@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4166
+        - id: row_4795
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4163
+            - id: button_4792
               component: button
               props:
                 label: Back
@@ -35,143 +35,173 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_4164
+            - id: icon_4793
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4165
+            - id: heading_4794
               component: heading
               props:
                 text: Custom analysis
                 level: 1
-        - id: divider_4170
-          component: divider
-          props: {}
-        - id: row_4169
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4167
+            - id: button_4791
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Custom analysis · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4168
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: section_1371
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_analysis
+        - id: divider_4805
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 12
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: analysis_chart
+        - id: split_4804
+          component: split
+          props:
+            gap: 20
           children:
-            - id: stack_1368
+            - id: stack_4803
               component: stack
               props:
-                gap: 4
-              size:
-                width: 100%
+                gap: 20
               children:
-                - id: text_1366
-                  component: text
+                - id: section_1371
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: analysis_chart
+                  children:
+                    - id: stack_1368
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_1366
+                          component: text
+                          props:
+                            text: Monthly travel by account
+                        - id: text_1367
+                          component: text
+                          props:
+                            text: Saved chart · last 6 months · original currencies
+                            variant: meta
+                    - id: text_1369
+                      component: text
+                      props:
+                        text: Open
+                    - id: icon_1370
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: row_1374
+                  component: row
                   props:
-                    text: Monthly travel by account
-                - id: text_1367
-                  component: text
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1372
+                      component: button
+                      props:
+                        label: New analysis
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: analysis_new
+                    - id: button_1373
+                      component: button
+                      props:
+                        label: Ask agent to build a chart
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_chart
+            - id: section_4802
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_analysis
+                  collapsedKey: help_analysis
+              children:
+                - id: heading_4796
+                  component: heading
                   props:
-                    text: Saved chart · last 6 months · original currencies
-                    variant: meta
-            - id: text_1369
-              component: text
-              props:
-                text: Open
-            - id: icon_1370
-              component: icon
-              props:
-                name: chevron-right
-        - id: row_1374
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_1372
-              component: button
-              props:
-                label: New analysis
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: analysis_new
-            - id: button_1373
-              component: button
-              props:
-                label: Ask agent to build a chart
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_chart
+                    text: Help
+                    level: 2
+                - id: paragraph_4797
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4798
+                  component: divider
+                  props: {}
+                - id: heading_4799
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4800
+                  component: paragraph
+                  props:
+                    text: Custom analysis
+                - id: button_4790
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Custom analysis · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4801
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_analysis
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4171
+        - id: text_4806
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4172
-          component: heading
-          props:
-            text: Custom analysis
-            level: 2
-        - id: paragraph_4173
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4174
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

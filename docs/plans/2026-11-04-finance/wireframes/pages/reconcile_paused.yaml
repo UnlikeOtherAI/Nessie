@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3519
+        - id: row_3878
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3516
+            - id: button_3875
               component: button
               props:
                 label: Back
@@ -35,110 +35,140 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account
-            - id: icon_3517
+            - id: icon_3876
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3518
+            - id: heading_3877
               component: heading
               props:
                 text: Reconciliation saved
                 level: 1
-        - id: divider_3523
-          component: divider
-          props: {}
-        - id: row_3522
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3520
+            - id: button_3874
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Reconciliation saved · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3521
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_860
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_reconcile_paused
+        - id: divider_3888
+          component: divider
+          props: {}
+        - id: split_3887
+          component: split
           props:
-            text: Your matching progress is saved. This statement is not yet reconciled.
-        - id: row_863
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_861
-              component: button
+            - id: stack_3886
+              component: stack
               props:
-                label: Continue matching
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: reconcile_match
-            - id: button_862
-              component: button
-              props:
-                label: Back to account
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: account
+                gap: 20
+              children:
+                - id: paragraph_860
+                  component: paragraph
+                  props:
+                    text: Your matching progress is saved. This statement is not yet reconciled.
+                - id: row_863
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_861
+                      component: button
+                      props:
+                        label: Continue matching
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: reconcile_match
+                    - id: button_862
+                      component: button
+                      props:
+                        label: Back to account
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: account
+            - id: section_3885
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_reconcile_paused
+                  collapsedKey: help_reconcile_paused
+              children:
+                - id: heading_3879
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3880
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_3881
+                  component: divider
+                  props: {}
+                - id: heading_3882
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3883
+                  component: paragraph
+                  props:
+                    text: Reconciliation saved
+                - id: button_3873
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Reconciliation saved · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3884
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_reconcile_paused
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3524
+        - id: text_3889
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3525
-          component: heading
-          props:
-            text: Reconciliation saved
-            level: 2
-        - id: paragraph_3526
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3527
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

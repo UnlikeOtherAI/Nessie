@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6141
+        - id: row_7480
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6138
+            - id: button_7477
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: icon_6139
+            - id: icon_7478
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6140
+            - id: heading_7479
               component: heading
               props:
                 text: Keep your changes?
                 level: 1
-        - id: divider_6145
-          component: divider
-          props: {}
-        - id: row_6144
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6142
+            - id: button_7476
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Keep your changes? · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6143
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7488
+          component: divider
+          props: {}
         - id: paragraph_441
           component: paragraph
           props:
@@ -121,7 +101,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6146
+        - id: text_7489
           component: text
           props:
             text: Northstar · Studio
@@ -135,12 +115,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_6147
+        - id: heading_7481
           component: heading
           props:
-            text: Keep your changes?
+            text: Help
             level: 2
-        - id: paragraph_6148
+        - id: paragraph_7482
           component: paragraph
           props:
             text: >-
@@ -148,10 +128,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_6149
+        - id: divider_7483
+          component: divider
+          props: {}
+        - id: heading_7484
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7485
+          component: paragraph
+          props:
+            text: Keep your changes?
+        - id: button_7475
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Keep your changes? · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7486
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

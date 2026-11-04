@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4513
+        - id: row_5287
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4510
+            - id: button_5284
               component: button
               props:
                 label: Back
@@ -35,143 +35,161 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview
-            - id: icon_4511
+            - id: icon_5285
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4512
+            - id: heading_5286
               component: heading
               props:
                 text: Finance assistant
                 level: 1
-        - id: divider_4517
-          component: divider
-          props: {}
-        - id: row_4516
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4515
+            - id: button_5283
               component: button
               props:
                 label: Help
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: text_1612
-          component: text
+                - type: toggle
+                  scope: app
+                  stateKey: help_agent_request
+        - id: divider_5294
+          component: divider
+          props: {}
+        - id: split_5293
+          component: split
           props:
-            text: "Context: {{appState.finance_context}}"
-          stateBindings:
-            text: "Context: {{appState.finance_context}}"
-        - id: badge_1613
-          component: badge
-          props:
-            text: Northstar · Studio team
-            variant: outline
-        - id: paragraph_1614
-          component: paragraph
-          props:
-            text: >-
-              Ask about these records, request a change, or describe the file you want. The agent uses your
-              current access.
-        - id: textarea_1615
-          component: textarea
-          props:
-            label: Message
-            placeholder: "For example: review these receipts, or create a spreadsheet for my accountant."
-            rows: 4
-        - id: button_1914
-          component: button
-          props:
-            label: Send message
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: agent_received
-        - id: row_1620
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1616
-              component: button
+            - id: stack_5292
+              component: stack
               props:
-                label: Review receipt suggestions
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_review
-            - id: button_1617
-              component: button
-              props:
-                label: Request a file
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_export
-            - id: button_1618
-              component: button
-              props:
-                label: Build a chart
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_chart
-            - id: button_1619
-              component: button
-              props:
-                label: What can you do here?
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_capabilities
+                gap: 20
+              children:
+                - id: text_1612
+                  component: text
+                  props:
+                    text: "Context: {{appState.finance_context}}"
+                  stateBindings:
+                    text: "Context: {{appState.finance_context}}"
+                - id: badge_1613
+                  component: badge
+                  props:
+                    text: Northstar · Studio team
+                    variant: outline
+                - id: paragraph_1614
+                  component: paragraph
+                  props:
+                    text: >-
+                      Ask about these records, request a change, or describe the file you want. The agent uses
+                      your current access.
+                - id: textarea_1615
+                  component: textarea
+                  props:
+                    label: Message
+                    placeholder: "For example: review these receipts, or create a spreadsheet for my accountant."
+                    rows: 4
+                - id: button_1914
+                  component: button
+                  props:
+                    label: Send message
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: agent_received
+                - id: row_1620
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1616
+                      component: button
+                      props:
+                        label: Review receipt suggestions
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_review
+                    - id: button_1617
+                      component: button
+                      props:
+                        label: Request a file
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_export
+                    - id: button_1618
+                      component: button
+                      props:
+                        label: Build a chart
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_chart
+                    - id: button_1619
+                      component: button
+                      props:
+                        label: What can you do here?
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_capabilities
+            - id: section_5291
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_agent_request
+                  collapsedKey: help_agent_request
+              children:
+                - id: heading_5288
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5289
+                  component: paragraph
+                  props:
+                    text: >-
+                      This is the existing Nessie conversation surface, opened with the current page or
+                      selected records. It does not create a second Finance chat system.
+                - id: button_5290
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_agent_request
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4518
+        - id: text_5295
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4519
-          component: heading
-          props:
-            text: Finance assistant
-            level: 2
-        - id: paragraph_4520
-          component: paragraph
-          props:
-            text: >-
-              This is the existing Nessie conversation surface, opened with the current page or selected
-              records. It does not create a second Finance chat system.
-        - id: button_4521
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3207
+        - id: row_3436
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3204
+            - id: button_3433
               component: button
               props:
                 label: Back
@@ -35,195 +35,225 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_3205
+            - id: icon_3434
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3206
+            - id: heading_3435
               component: heading
               props:
                 text: OfficeLab · £120.00
                 level: 1
-        - id: divider_3211
-          component: divider
-          props: {}
-        - id: row_3210
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3208
+            - id: button_3432
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: OfficeLab · £120.00 · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3209
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: badge_603
-          component: badge
-          props:
-            text: Expense · not reconciled
-            variant: outline
-        - id: table_604
-          component: table
-          props:
-            columns:
-              - key: c0
-                label: Field
-              - key: c1
-                label: Value
-            rows:
-              - c0: Account
-                c1: Main account · GBP
-              - c0: Date
-                c1: 2 November 2026
-              - c0: Amount
-                c1: −£120.00
-              - c0: Category
-                c1: Office supplies
-              - c0: Reference
-                c1: OL-1082
-        - id: section_610
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_transaction
+        - id: divider_3446
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 12
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: receipt_ready_linked
+        - id: split_3445
+          component: split
+          props:
+            gap: 20
           children:
-            - id: stack_607
+            - id: stack_3444
               component: stack
               props:
-                gap: 4
-              size:
-                width: 100%
+                gap: 20
               children:
-                - id: text_605
-                  component: text
+                - id: badge_603
+                  component: badge
                   props:
-                    text: OfficeLab receipt
-                - id: text_606
-                  component: text
+                    text: Expense · not reconciled
+                    variant: outline
+                - id: table_604
+                  component: table
                   props:
-                    text: Original and reviewed fields
-                    variant: meta
-            - id: text_608
-              component: text
-              props:
-                text: Ready
-            - id: icon_609
-              component: icon
-              props:
-                name: chevron-right
-        - id: tab_bar_611
-          component: tab_bar
-          props:
-            tabs:
-              - label: Details
-                route: transaction
-                active: true
-              - label: History
-                route: transaction_history
-                active: false
-        - id: row_616
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_612
-              component: button
-              props:
-                label: Edit transaction
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transaction_edit
-            - id: button_613
-              component: button
-              props:
-                label: Split categories
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: office_split
-            - id: button_614
-              component: button
-              props:
-                label: Add location
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transaction_location
-            - id: button_615
-              component: button
-              props:
-                label: Create template
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: template_edit
+                    columns:
+                      - key: c0
+                        label: Field
+                      - key: c1
+                        label: Value
+                    rows:
+                      - c0: Account
+                        c1: Main account · GBP
+                      - c0: Date
+                        c1: 2 November 2026
+                      - c0: Amount
+                        c1: −£120.00
+                      - c0: Category
+                        c1: Office supplies
+                      - c0: Reference
+                        c1: OL-1082
+                - id: section_610
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_ready_linked
+                  children:
+                    - id: stack_607
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_605
+                          component: text
+                          props:
+                            text: OfficeLab receipt
+                        - id: text_606
+                          component: text
+                          props:
+                            text: Original and reviewed fields
+                            variant: meta
+                    - id: text_608
+                      component: text
+                      props:
+                        text: Ready
+                    - id: icon_609
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: tab_bar_611
+                  component: tab_bar
+                  props:
+                    tabs:
+                      - label: Details
+                        route: transaction
+                        active: true
+                      - label: History
+                        route: transaction_history
+                        active: false
+                - id: row_616
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_612
+                      component: button
+                      props:
+                        label: Edit transaction
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transaction_edit
+                    - id: button_613
+                      component: button
+                      props:
+                        label: Split categories
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: office_split
+                    - id: button_614
+                      component: button
+                      props:
+                        label: Add location
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transaction_location
+                    - id: button_615
+                      component: button
+                      props:
+                        label: Create template
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: template_edit
+            - id: section_3443
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_transaction
+                  collapsedKey: help_transaction
+              children:
+                - id: heading_3437
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3438
+                  component: paragraph
+                  props:
+                    text: >-
+                      A linked receipt supplies evidence. Editing the transaction never silently changes its
+                      source document.
+                - id: divider_3439
+                  component: divider
+                  props: {}
+                - id: heading_3440
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3441
+                  component: paragraph
+                  props:
+                    text: OfficeLab · £120.00
+                - id: button_3431
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: OfficeLab · £120.00 · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3442
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_transaction
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3212
+        - id: text_3447
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3213
-          component: heading
-          props:
-            text: OfficeLab · £120.00
-            level: 2
-        - id: paragraph_3214
-          component: paragraph
-          props:
-            text: >-
-              A linked receipt supplies evidence. Editing the transaction never silently changes its source
-              document.
-        - id: button_3215
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

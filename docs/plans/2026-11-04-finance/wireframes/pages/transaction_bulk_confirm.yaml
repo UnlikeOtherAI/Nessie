@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5132
+        - id: row_6102
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5129
+            - id: button_6099
               component: button
               props:
                 label: Back
@@ -35,110 +35,140 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_bulk
-            - id: icon_5130
+            - id: icon_6100
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5131
+            - id: heading_6101
               component: heading
               props:
                 text: Apply transaction changes?
                 level: 1
-        - id: divider_5136
-          component: divider
-          props: {}
-        - id: row_5135
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5133
+            - id: button_6098
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Apply transaction changes? · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5134
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1942
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_transaction_bulk_confirm
+        - id: divider_6112
+          component: divider
+          props: {}
+        - id: split_6111
+          component: split
           props:
-            text: 2 selected Main account entries → Office supplies. No amounts, dates or receipts change.
-        - id: row_1945
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1943
-              component: button
+            - id: stack_6110
+              component: stack
               props:
-                label: Apply to 2 entries
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transaction_bulk_done
-            - id: button_1944
-              component: button
-              props:
-                label: Cancel
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transactions
+                gap: 20
+              children:
+                - id: paragraph_1942
+                  component: paragraph
+                  props:
+                    text: 2 selected Main account entries → Office supplies. No amounts, dates or receipts change.
+                - id: row_1945
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1943
+                      component: button
+                      props:
+                        label: Apply to 2 entries
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transaction_bulk_done
+                    - id: button_1944
+                      component: button
+                      props:
+                        label: Cancel
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transactions
+            - id: section_6109
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_transaction_bulk_confirm
+                  collapsedKey: help_transaction_bulk_confirm
+              children:
+                - id: heading_6103
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6104
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_6105
+                  component: divider
+                  props: {}
+                - id: heading_6106
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6107
+                  component: paragraph
+                  props:
+                    text: Apply transaction changes?
+                - id: button_6097
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Apply transaction changes? · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6108
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_transaction_bulk_confirm
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5137
+        - id: text_6113
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5138
-          component: heading
-          props:
-            text: Apply transaction changes?
-            level: 2
-        - id: paragraph_5139
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5140
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

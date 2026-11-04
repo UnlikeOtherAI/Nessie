@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2783
+        - id: row_2830
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2780
+            - id: button_2827
               component: button
               props:
                 label: Back
@@ -35,122 +35,152 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: scan
-            - id: icon_2781
+            - id: icon_2828
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2782
+            - id: heading_2829
               component: heading
               props:
                 text: Check your scan
                 level: 1
-        - id: divider_2787
-          component: divider
-          props: {}
-        - id: row_2786
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_2784
+            - id: button_2826
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Check your scan · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_2785
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: image_252
-          component: image
+                - type: toggle
+                  scope: app
+                  stateKey: help_scan_check
+        - id: divider_2840
+          component: divider
+          props: {}
+        - id: split_2839
+          component: split
           props:
-            alt: Captured OfficeLab receipt, ready for review
-            ratio: "4:3"
-        - id: row_256
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_253
-              component: button
+            - id: stack_2838
+              component: stack
               props:
-                label: Retake
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: scan
-            - id: button_254
-              component: button
-              props:
-                label: Add another page
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: scan
-            - id: button_255
-              component: button
-              props:
-                label: Use this scan
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_processing
+                gap: 20
+              children:
+                - id: image_252
+                  component: image
+                  props:
+                    alt: Captured OfficeLab receipt, ready for review
+                    ratio: "4:3"
+                - id: row_256
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_253
+                      component: button
+                      props:
+                        label: Retake
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: scan
+                    - id: button_254
+                      component: button
+                      props:
+                        label: Add another page
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: scan
+                    - id: button_255
+                      component: button
+                      props:
+                        label: Use this scan
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_processing
+            - id: section_2837
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_scan_check
+                  collapsedKey: help_scan_check
+              children:
+                - id: heading_2831
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_2832
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_2833
+                  component: divider
+                  props: {}
+                - id: heading_2834
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_2835
+                  component: paragraph
+                  props:
+                    text: Check your scan
+                - id: button_2825
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Check your scan · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_2836
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_scan_check
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2788
+        - id: text_2841
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_2789
-          component: heading
-          props:
-            text: Check your scan
-            level: 2
-        - id: paragraph_2790
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_2791
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

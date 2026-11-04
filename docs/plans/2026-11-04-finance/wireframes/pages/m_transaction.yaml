@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6362
+        - id: row_7764
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6359
+            - id: button_7761
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_6360
+            - id: icon_7762
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6361
+            - id: heading_7763
               component: heading
               props:
                 text: OfficeLab · £120.00
                 level: 1
-        - id: divider_6366
-          component: divider
-          props: {}
-        - id: row_6365
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6363
+            - id: button_7760
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: OfficeLab · £120.00 · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6364
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7772
+          component: divider
+          props: {}
         - id: badge_603
           component: badge
           props:
@@ -195,7 +175,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6367
+        - id: text_7773
           component: text
           props:
             text: Northstar · Studio
@@ -209,21 +189,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6368
+        - id: heading_7765
           component: heading
           props:
-            text: OfficeLab · £120.00
+            text: Help
             level: 2
-        - id: paragraph_6369
+        - id: paragraph_7766
           component: paragraph
           props:
             text: >-
               A linked receipt supplies evidence. Editing the transaction never silently changes its source
               document.
-        - id: button_6370
+        - id: divider_7767
+          component: divider
+          props: {}
+        - id: heading_7768
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7769
+          component: paragraph
+          props:
+            text: OfficeLab · £120.00
+        - id: button_7759
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: OfficeLab · £120.00 · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7770
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

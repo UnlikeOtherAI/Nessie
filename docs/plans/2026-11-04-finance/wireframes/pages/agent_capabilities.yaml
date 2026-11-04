@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4525
+        - id: row_5301
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4522
+            - id: button_5298
               component: button
               props:
                 label: Back
@@ -35,272 +35,298 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_4523
+            - id: icon_5299
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4524
+            - id: heading_5300
               component: heading
               props:
                 text: What the agent can do
                 level: 1
-        - id: divider_4529
-          component: divider
-          props: {}
-        - id: row_4528
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4527
+            - id: button_5297
               component: button
               props:
                 label: Help
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1621
-          component: paragraph
-          props:
-            text: "With the same permissions as you, Finance tools cover:"
-        - id: section_1652
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_agent_capabilities
+        - id: divider_5308
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: stack
-            gap: 0
-            separators: between
-          children:
-            - id: section_1627
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: agent_review
-              children:
-                - id: stack_1624
-                  component: stack
-                  props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_1622
-                      component: text
-                      props:
-                        text: Receipts and invoices
-                    - id: text_1623
-                      component: text
-                      props:
-                        text: Read originals, review fields, detect duplicates, link payments and prepare invoices
-                        variant: meta
-                - id: text_1625
-                  component: text
-                  props:
-                    text: Ask
-                - id: icon_1626
-                  component: icon
-                  props:
-                    name: chevron-right
-            - id: section_1633
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: agent_request
-              children:
-                - id: stack_1630
-                  component: stack
-                  props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_1628
-                      component: text
-                      props:
-                        text: Bookkeeping
-                    - id: text_1629
-                      component: text
-                      props:
-                        text: Accounts, transactions, splits, transfers, categories, tags and reconciliation
-                        variant: meta
-                - id: text_1631
-                  component: text
-                  props:
-                    text: Ask
-                - id: icon_1632
-                  component: icon
-                  props:
-                    name: chevron-right
-            - id: section_1639
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: agent_request
-              children:
-                - id: stack_1636
-                  component: stack
-                  props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_1634
-                      component: text
-                      props:
-                        text: Imports and schedules
-                    - id: text_1635
-                      component: text
-                      props:
-                        text: Preview and correct imports, resume failures, manage templates and scheduled entries
-                        variant: meta
-                - id: text_1637
-                  component: text
-                  props:
-                    text: Ask
-                - id: icon_1638
-                  component: icon
-                  props:
-                    name: chevron-right
-            - id: section_1645
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: agent_export
-              children:
-                - id: stack_1642
-                  component: stack
-                  props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_1640
-                      component: text
-                      props:
-                        text: Reports and files
-                    - id: text_1641
-                      component: text
-                      props:
-                        text: >-
-                          Explain figures, make charts, create the requested format from an explicit record
-                          selection
-                        variant: meta
-                - id: text_1643
-                  component: text
-                  props:
-                    text: Ask
-                - id: icon_1644
-                  component: icon
-                  props:
-                    name: chevron-right
-            - id: section_1651
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: agent_request
-              children:
-                - id: stack_1648
-                  component: stack
-                  props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_1646
-                      component: text
-                      props:
-                        text: Preferences and history
-                    - id: text_1647
-                      component: text
-                      props:
-                        text: Read or change permitted defaults and explain who changed a record
-                        variant: meta
-                - id: text_1649
-                  component: text
-                  props:
-                    text: Ask
-                - id: icon_1650
-                  component: icon
-                  props:
-                    name: chevron-right
-        - id: paragraph_1653
-          component: paragraph
+        - id: split_5307
+          component: split
           props:
-            text: Tools recheck team access before acting. A generated file is not sent to anyone unless you ask.
+            gap: 20
+          children:
+            - id: stack_5306
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: paragraph_1621
+                  component: paragraph
+                  props:
+                    text: "With the same permissions as you, Finance tools cover:"
+                - id: section_1652
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 0
+                    separators: between
+                  children:
+                    - id: section_1627
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_review
+                      children:
+                        - id: stack_1624
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_1622
+                              component: text
+                              props:
+                                text: Receipts and invoices
+                            - id: text_1623
+                              component: text
+                              props:
+                                text: >-
+                                  Read originals, review fields, detect duplicates, link payments and prepare
+                                  invoices
+                                variant: meta
+                        - id: text_1625
+                          component: text
+                          props:
+                            text: Ask
+                        - id: icon_1626
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_1633
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_request
+                      children:
+                        - id: stack_1630
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_1628
+                              component: text
+                              props:
+                                text: Bookkeeping
+                            - id: text_1629
+                              component: text
+                              props:
+                                text: >-
+                                  Accounts, transactions, splits, transfers, categories, tags and
+                                  reconciliation
+                                variant: meta
+                        - id: text_1631
+                          component: text
+                          props:
+                            text: Ask
+                        - id: icon_1632
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_1639
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_request
+                      children:
+                        - id: stack_1636
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_1634
+                              component: text
+                              props:
+                                text: Imports and schedules
+                            - id: text_1635
+                              component: text
+                              props:
+                                text: >-
+                                  Preview and correct imports, resume failures, manage templates and scheduled
+                                  entries
+                                variant: meta
+                        - id: text_1637
+                          component: text
+                          props:
+                            text: Ask
+                        - id: icon_1638
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_1645
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_export
+                      children:
+                        - id: stack_1642
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_1640
+                              component: text
+                              props:
+                                text: Reports and files
+                            - id: text_1641
+                              component: text
+                              props:
+                                text: >-
+                                  Explain figures, make charts, create the requested format from an explicit
+                                  record selection
+                                variant: meta
+                        - id: text_1643
+                          component: text
+                          props:
+                            text: Ask
+                        - id: icon_1644
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_1651
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_request
+                      children:
+                        - id: stack_1648
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_1646
+                              component: text
+                              props:
+                                text: Preferences and history
+                            - id: text_1647
+                              component: text
+                              props:
+                                text: Read or change permitted defaults and explain who changed a record
+                                variant: meta
+                        - id: text_1649
+                          component: text
+                          props:
+                            text: Ask
+                        - id: icon_1650
+                          component: icon
+                          props:
+                            name: chevron-right
+                - id: paragraph_1653
+                  component: paragraph
+                  props:
+                    text: >-
+                      Tools recheck team access before acting. A generated file is not sent to anyone unless
+                      you ask.
+            - id: section_5305
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_agent_capabilities
+                  collapsedKey: help_agent_capabilities
+              children:
+                - id: heading_5302
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5303
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: button_5304
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_agent_capabilities
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4530
+        - id: text_5309
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4531
-          component: heading
-          props:
-            text: What the agent can do
-            level: 2
-        - id: paragraph_4532
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4533
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

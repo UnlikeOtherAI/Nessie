@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3099
+        - id: row_3283
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3096
+            - id: button_3280
               component: button
               props:
                 label: Back
@@ -35,136 +35,166 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_queue
-            - id: icon_3097
+            - id: icon_3281
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3098
+            - id: heading_3282
               component: heading
               props:
                 text: Eurotrain · ET-432
                 level: 1
-        - id: divider_3103
-          component: divider
-          props: {}
-        - id: row_3102
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3100
+            - id: button_3279
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Eurotrain · ET-432 · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3101
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: badge_1990
-          component: badge
+                - type: toggle
+                  scope: app
+                  stateKey: help_receipt_fx
+        - id: divider_3293
+          component: divider
+          props: {}
+        - id: split_3292
+          component: split
           props:
-            text: Needs review
-            variant: outline
-        - id: paragraph_1991
-          component: paragraph
-          props:
-            text: Eurotrain · ET-432 · 1 November 2026
-        - id: input_1992
-          component: input
-          props:
-            label: Original total · EUR
-            value: "49.00"
-            inputType: text
-        - id: select_1993
-          component: select
-          props:
-            label: Category
-            options:
-              - Travel
-        - id: alert_1994
-          component: alert
-          props:
-            text: >-
-              A reporting rate is missing. You can finish reviewing the EUR document now; no GBP amount will
-              be invented.
-            variant: warning
-        - id: row_1997
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1995
-              component: button
+            - id: stack_3291
+              component: stack
               props:
-                label: Mark ready in EUR
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_fx_ready
-            - id: button_1996
-              component: button
-              props:
-                label: Review exchange rate
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: exchange_rates
+                gap: 20
+              children:
+                - id: badge_1990
+                  component: badge
+                  props:
+                    text: Needs review
+                    variant: outline
+                - id: paragraph_1991
+                  component: paragraph
+                  props:
+                    text: Eurotrain · ET-432 · 1 November 2026
+                - id: input_1992
+                  component: input
+                  props:
+                    label: Original total · EUR
+                    value: "49.00"
+                    inputType: text
+                - id: select_1993
+                  component: select
+                  props:
+                    label: Category
+                    options:
+                      - Travel
+                - id: alert_1994
+                  component: alert
+                  props:
+                    text: >-
+                      A reporting rate is missing. You can finish reviewing the EUR document now; no GBP
+                      amount will be invented.
+                    variant: warning
+                - id: row_1997
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1995
+                      component: button
+                      props:
+                        label: Mark ready in EUR
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_fx_ready
+                    - id: button_1996
+                      component: button
+                      props:
+                        label: Review exchange rate
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: exchange_rates
+            - id: section_3290
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_receipt_fx
+                  collapsedKey: help_receipt_fx
+              children:
+                - id: heading_3284
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3285
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_3286
+                  component: divider
+                  props: {}
+                - id: heading_3287
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3288
+                  component: paragraph
+                  props:
+                    text: Eurotrain · ET-432
+                - id: button_3278
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Eurotrain · ET-432 · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3289
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_receipt_fx
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3104
+        - id: text_3294
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3105
-          component: heading
-          props:
-            text: Eurotrain · ET-432
-            level: 2
-        - id: paragraph_3106
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_3107
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

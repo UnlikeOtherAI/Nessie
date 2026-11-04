@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7297
+        - id: row_8933
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7294
+            - id: button_8930
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reports
-            - id: icon_7295
+            - id: icon_8931
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7296
+            - id: heading_8932
               component: heading
               props:
                 text: Spending by category
                 level: 1
-        - id: divider_7301
-          component: divider
-          props: {}
-        - id: row_7300
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7298
+            - id: button_8929
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Spending by category · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7299
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8941
+          component: divider
+          props: {}
         - id: paragraph_1344
           component: paragraph
           props:
@@ -207,7 +187,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7302
+        - id: text_8942
           component: text
           props:
             text: Northstar · Studio
@@ -221,21 +201,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_7303
+        - id: heading_8934
           component: heading
           props:
-            text: Spending by category
+            text: Help
             level: 2
-        - id: paragraph_7304
+        - id: paragraph_8935
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7305
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_8936
+          component: divider
+          props: {}
+        - id: heading_8937
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8938
+          component: paragraph
+          props:
+            text: Spending by category
+        - id: button_8928
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Spending by category · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8939
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

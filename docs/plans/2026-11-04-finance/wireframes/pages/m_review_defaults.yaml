@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7524
+        - id: row_9217
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7521
+            - id: button_9214
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_7522
+            - id: icon_9215
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7523
+            - id: heading_9216
               component: heading
               props:
                 text: Receipt review defaults
                 level: 1
-        - id: divider_7528
-          component: divider
-          props: {}
-        - id: row_7527
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7525
+            - id: button_9213
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Receipt review defaults · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7526
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9225
+          component: divider
+          props: {}
         - id: checkbox_1527
           component: checkbox
           props:
@@ -115,7 +95,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7529
+        - id: text_9226
           component: text
           props:
             text: Northstar · Studio
@@ -129,21 +109,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_7530
+        - id: heading_9218
           component: heading
           props:
-            text: Receipt review defaults
+            text: Help
             level: 2
-        - id: paragraph_7531
+        - id: paragraph_9219
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7532
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_9220
+          component: divider
+          props: {}
+        - id: heading_9221
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9222
+          component: paragraph
+          props:
+            text: Receipt review defaults
+        - id: button_9212
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Receipt review defaults · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9223
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

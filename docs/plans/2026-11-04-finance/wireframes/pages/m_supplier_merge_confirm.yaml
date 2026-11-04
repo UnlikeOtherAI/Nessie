@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7034
+        - id: row_8604
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7031
+            - id: button_8601
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_merge
-            - id: icon_7032
+            - id: icon_8602
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7033
+            - id: heading_8603
               component: heading
               props:
                 text: Confirm supplier merge
                 level: 1
-        - id: divider_7038
-          component: divider
-          props: {}
-        - id: row_7037
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7035
+            - id: button_8600
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Confirm supplier merge · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7036
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8612
+          component: divider
+          props: {}
         - id: paragraph_1135
           component: paragraph
           props:
@@ -110,7 +90,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7039
+        - id: text_8613
           component: text
           props:
             text: Northstar · Studio
@@ -124,21 +104,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_7040
+        - id: heading_8605
           component: heading
           props:
-            text: Confirm supplier merge
+            text: Help
             level: 2
-        - id: paragraph_7041
+        - id: paragraph_8606
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7042
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_8607
+          component: divider
+          props: {}
+        - id: heading_8608
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8609
+          component: paragraph
+          props:
+            text: Confirm supplier merge
+        - id: button_8599
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Confirm supplier merge · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8610
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

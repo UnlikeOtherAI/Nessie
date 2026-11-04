@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6711
+        - id: row_8200
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6707
+            - id: button_8196
               component: button
               props:
                 label: Back
@@ -36,17 +36,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: icon_6708
+            - id: icon_8197
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6709
+            - id: heading_8198
               component: heading
               props:
                 text: Main account · statements
                 level: 1
-            - id: button_6710
+            - id: button_8199
               component: button
               props:
                 label: Reconcile another statement
@@ -55,38 +55,18 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile
-        - id: divider_6715
-          component: divider
-          props: {}
-        - id: row_6714
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6712
+            - id: button_8195
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Main account · statements · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6713
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8208
+          component: divider
+          props: {}
         - id: section_889
           component: section
           props: {}
@@ -164,7 +144,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6716
+        - id: text_8209
           component: text
           props:
             text: Northstar · Studio
@@ -178,21 +158,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6717
+        - id: heading_8201
           component: heading
           props:
-            text: Main account · statements
+            text: Help
             level: 2
-        - id: paragraph_6718
+        - id: paragraph_8202
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6719
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_8203
+          component: divider
+          props: {}
+        - id: heading_8204
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8205
+          component: paragraph
+          props:
+            text: Main account · statements
+        - id: button_8194
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Main account · statements · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8206
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

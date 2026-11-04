@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4154
+        - id: row_4778
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4151
+            - id: button_4775
               component: button
               props:
                 label: Back
@@ -35,128 +35,160 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_4152
+            - id: icon_4776
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4153
+            - id: heading_4777
               component: heading
               props:
                 text: Account balances
                 level: 1
-        - id: divider_4158
-          component: divider
-          props: {}
-        - id: row_4157
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4155
+            - id: button_4774
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Account balances · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4156
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: chart_1362
-          component: chart
+                - type: toggle
+                  scope: app
+                  stateKey: help_report_balances
+        - id: divider_4788
+          component: divider
+          props: {}
+        - id: split_4787
+          component: split
           props:
-            title: Balance trend
-            chartType: line
-            height: 180
-            data:
-              - 32
-              - 48
-              - 36
-              - 61
-              - 43
-              - 55
-            axes: true
-        - id: table_1363
-          component: table
-          props:
-            columns:
-              - key: c0
-                label: Account
-              - key: c1
-                label: Currency
-              - key: c2
-                label: Recorded balance
-            rows:
-              - c0: Main account
-                c1: GBP
-                c2: £12,345.67
-              - c0: Company card
-                c1: GBP
-                c2: −£685.20
-              - c0: Euro account
-                c1: EUR
-                c2: €2,300.00
-        - id: paragraph_1364
-          component: paragraph
-          props:
-            text: Balances are grouped by currency. A converted total requires a rate for the selected date.
-        - id: button_1365
-          component: button
-          props:
-            label: Review rates
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: exchange_rates
+            gap: 20
+          children:
+            - id: stack_4786
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: chart_1362
+                  component: chart
+                  props:
+                    title: Balance trend
+                    chartType: line
+                    height: 180
+                    data:
+                      - 32
+                      - 48
+                      - 36
+                      - 61
+                      - 43
+                      - 55
+                    axes: true
+                - id: table_1363
+                  component: table
+                  props:
+                    columns:
+                      - key: c0
+                        label: Account
+                      - key: c1
+                        label: Currency
+                      - key: c2
+                        label: Recorded balance
+                    rows:
+                      - c0: Main account
+                        c1: GBP
+                        c2: £12,345.67
+                      - c0: Company card
+                        c1: GBP
+                        c2: −£685.20
+                      - c0: Euro account
+                        c1: EUR
+                        c2: €2,300.00
+                - id: paragraph_1364
+                  component: paragraph
+                  props:
+                    text: >-
+                      Balances are grouped by currency. A converted total requires a rate for the selected
+                      date.
+                - id: button_1365
+                  component: button
+                  props:
+                    label: Review rates
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: exchange_rates
+            - id: section_4785
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_report_balances
+                  collapsedKey: help_report_balances
+              children:
+                - id: heading_4779
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4780
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4781
+                  component: divider
+                  props: {}
+                - id: heading_4782
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4783
+                  component: paragraph
+                  props:
+                    text: Account balances
+                - id: button_4773
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Account balances · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4784
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_report_balances
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4159
+        - id: text_4789
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4160
-          component: heading
-          props:
-            text: Account balances
-            level: 2
-        - id: paragraph_4161
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4162
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

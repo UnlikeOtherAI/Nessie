@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4982
+        - id: row_5901
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4979
+            - id: button_5898
               component: button
               props:
                 label: Back
@@ -35,118 +35,148 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: payment_new
-            - id: icon_4980
+            - id: icon_5899
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4981
+            - id: heading_5900
               component: heading
               props:
                 text: Check payment amount
                 level: 1
-        - id: divider_4986
-          component: divider
-          props: {}
-        - id: row_4985
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4983
+            - id: button_5897
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Check payment amount · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4984
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_1897
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_payment_invalid
+        - id: divider_5911
+          component: divider
+          props: {}
+        - id: split_5910
+          component: split
           props:
-            text: £800.00 exceeds the invoice’s £750.00 remaining balance. No payment was recorded.
-            variant: warning
-        - id: input_1898
-          component: input
-          props:
-            label: Amount received · GBP
-            value: "800.00"
-            inputType: text
-        - id: row_1901
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1899
-              component: button
+            - id: stack_5909
+              component: stack
               props:
-                label: Correct amount
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: payment_create
-            - id: button_1900
-              component: button
-              props:
-                label: Review transaction allocation
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: payment_pick
+                gap: 20
+              children:
+                - id: alert_1897
+                  component: alert
+                  props:
+                    text: £800.00 exceeds the invoice’s £750.00 remaining balance. No payment was recorded.
+                    variant: warning
+                - id: input_1898
+                  component: input
+                  props:
+                    label: Amount received · GBP
+                    value: "800.00"
+                    inputType: text
+                - id: row_1901
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1899
+                      component: button
+                      props:
+                        label: Correct amount
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: payment_create
+                    - id: button_1900
+                      component: button
+                      props:
+                        label: Review transaction allocation
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: payment_pick
+            - id: section_5908
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_payment_invalid
+                  collapsedKey: help_payment_invalid
+              children:
+                - id: heading_5902
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5903
+                  component: paragraph
+                  props:
+                    text: >-
+                      Drafts can be edited. Issuing records the amount due; sending and receiving payment are
+                      separate actions. Link an existing bank transaction before creating another one. A
+                      credit note preserves the original invoice and its history.
+                - id: divider_5904
+                  component: divider
+                  props: {}
+                - id: heading_5905
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5906
+                  component: paragraph
+                  props:
+                    text: Check payment amount
+                - id: button_5896
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Check payment amount · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5907
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_payment_invalid
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4987
+        - id: text_5912
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4988
-          component: heading
-          props:
-            text: Check payment amount
-            level: 2
-        - id: paragraph_4989
-          component: paragraph
-          props:
-            text: >-
-              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
-              actions. Link an existing bank transaction before creating another one. A credit note preserves
-              the original invoice and its history.
-        - id: button_4990
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

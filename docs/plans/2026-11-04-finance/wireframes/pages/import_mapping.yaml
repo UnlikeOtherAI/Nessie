@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3999
+        - id: row_4558
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3996
+            - id: button_4555
               component: button
               props:
                 label: Back
@@ -35,216 +35,246 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_upload
-            - id: icon_3997
+            - id: icon_4556
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3998
+            - id: heading_4557
               component: heading
               props:
                 text: Map statement fields
                 level: 1
-        - id: divider_4003
-          component: divider
-          props: {}
-        - id: row_4002
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4000
+            - id: button_4554
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Map statement fields · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4001
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: stepper_1208
-          component: stepper
+                - type: toggle
+                  scope: app
+                  stateKey: help_import_mapping
+        - id: divider_4568
+          component: divider
+          props: {}
+        - id: split_4567
+          component: split
           props:
-            steps:
-              - File
-              - Map fields
-              - Review
-              - Import
-            current: 2
-        - id: grid_1211
-          component: grid
-          props:
-            columns: 2
             gap: 20
           children:
-            - id: select_1209
-              component: select
+            - id: stack_4566
+              component: stack
               props:
-                label: Date column
-                options:
-                  - Booking date
-                  - Value date
-            - id: select_1210
-              component: select
-              props:
-                label: Date format
-                options:
-                  - DD/MM/YYYY
-                  - MM/DD/YYYY
-                  - YYYY-MM-DD
-        - id: grid_1214
-          component: grid
-          props:
-            columns: 2
-            gap: 20
-          children:
-            - id: select_1212
-              component: select
-              props:
-                label: Amount column
-                options:
-                  - Amount
-                  - Debit / Credit
-            - id: select_1213
-              component: select
-              props:
-                label: Decimal separator
-                options:
-                  - "Full stop: 120.50"
-                  - "Comma: 120,50"
-        - id: grid_1217
-          component: grid
-          props:
-            columns: 2
-            gap: 20
-          children:
-            - id: select_1215
-              component: select
-              props:
-                label: Payee column
-                options:
-                  - Description
-                  - Payee
-            - id: select_1216
-              component: select
-              props:
-                label: Reference column
-                options:
-                  - Reference
-                  - Transaction ID
-        - id: table_1218
-          component: table
-          props:
-            columns:
-              - key: c0
-                label: Sample date
-              - key: c1
-                label: Sample amount
-              - key: c2
-                label: Interpreted
-            rows:
-              - c0: 02/11/2026
-                c1: "-120.00"
-                c2: 2 Nov 2026 · expense £120.00
-        - id: row_1221
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_1219
-              component: button
-              props:
-                label: Continue to review
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: import_preview
-            - id: button_1220
-              component: button
-              props:
-                label: Save mapping template
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: import_template
-        - id: row_2232
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_2230
-              component: button
-              props:
-                label: Use saved mapping
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: import_saved_mapping
-            - id: button_2231
-              component: button
-              props:
-                label: Separate debit and credit columns
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: import_debit_credit
+                gap: 20
+              children:
+                - id: stepper_1208
+                  component: stepper
+                  props:
+                    steps:
+                      - File
+                      - Map fields
+                      - Review
+                      - Import
+                    current: 2
+                - id: grid_1211
+                  component: grid
+                  props:
+                    columns: 2
+                    gap: 20
+                  children:
+                    - id: select_1209
+                      component: select
+                      props:
+                        label: Date column
+                        options:
+                          - Booking date
+                          - Value date
+                    - id: select_1210
+                      component: select
+                      props:
+                        label: Date format
+                        options:
+                          - DD/MM/YYYY
+                          - MM/DD/YYYY
+                          - YYYY-MM-DD
+                - id: grid_1214
+                  component: grid
+                  props:
+                    columns: 2
+                    gap: 20
+                  children:
+                    - id: select_1212
+                      component: select
+                      props:
+                        label: Amount column
+                        options:
+                          - Amount
+                          - Debit / Credit
+                    - id: select_1213
+                      component: select
+                      props:
+                        label: Decimal separator
+                        options:
+                          - "Full stop: 120.50"
+                          - "Comma: 120,50"
+                - id: grid_1217
+                  component: grid
+                  props:
+                    columns: 2
+                    gap: 20
+                  children:
+                    - id: select_1215
+                      component: select
+                      props:
+                        label: Payee column
+                        options:
+                          - Description
+                          - Payee
+                    - id: select_1216
+                      component: select
+                      props:
+                        label: Reference column
+                        options:
+                          - Reference
+                          - Transaction ID
+                - id: table_1218
+                  component: table
+                  props:
+                    columns:
+                      - key: c0
+                        label: Sample date
+                      - key: c1
+                        label: Sample amount
+                      - key: c2
+                        label: Interpreted
+                    rows:
+                      - c0: 02/11/2026
+                        c1: "-120.00"
+                        c2: 2 Nov 2026 · expense £120.00
+                - id: row_1221
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1219
+                      component: button
+                      props:
+                        label: Continue to review
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_preview
+                    - id: button_1220
+                      component: button
+                      props:
+                        label: Save mapping template
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_template
+                - id: row_2232
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_2230
+                      component: button
+                      props:
+                        label: Use saved mapping
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_saved_mapping
+                    - id: button_2231
+                      component: button
+                      props:
+                        label: Separate debit and credit columns
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_debit_credit
+            - id: section_4565
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_import_mapping
+                  collapsedKey: help_import_mapping
+              children:
+                - id: heading_4559
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4560
+                  component: paragraph
+                  props:
+                    text: >-
+                      Choose an account and source file, inspect interpreted dates and amounts, then confirm.
+                      Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
+                      after a lost response.
+                - id: divider_4561
+                  component: divider
+                  props: {}
+                - id: heading_4562
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4563
+                  component: paragraph
+                  props:
+                    text: Map statement fields
+                - id: button_4553
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Map statement fields · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4564
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_import_mapping
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4004
+        - id: text_4569
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4005
-          component: heading
-          props:
-            text: Map statement fields
-            level: 2
-        - id: paragraph_4006
-          component: paragraph
-          props:
-            text: >-
-              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
-              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
-              response.
-        - id: button_4007
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6398
+        - id: row_7809
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6395
+            - id: button_7806
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction
-            - id: icon_6396
+            - id: icon_7807
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6397
+            - id: heading_7808
               component: heading
               props:
                 text: Remove transaction?
                 level: 1
-        - id: divider_6402
-          component: divider
-          props: {}
-        - id: row_6401
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6399
+            - id: button_7805
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Remove transaction? · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6400
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7817
+          component: divider
+          props: {}
         - id: paragraph_649
           component: paragraph
           props:
@@ -112,7 +92,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6403
+        - id: text_7818
           component: text
           props:
             text: Northstar · Studio
@@ -126,21 +106,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6404
+        - id: heading_7810
           component: heading
           props:
-            text: Remove transaction?
+            text: Help
             level: 2
-        - id: paragraph_6405
+        - id: paragraph_7811
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6406
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_7812
+          component: divider
+          props: {}
+        - id: heading_7813
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7814
+          component: paragraph
+          props:
+            text: Remove transaction?
+        - id: button_7804
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Remove transaction? · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7815
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

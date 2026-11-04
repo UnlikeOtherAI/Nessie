@@ -20,34 +20,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7873
+        - id: row_9611
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_7871
+            - id: icon_9609
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7872
+            - id: heading_9610
               component: heading
               props:
                 text: Finance · Retail team
                 level: 1
-        - id: divider_7877
-          component: divider
-          props: {}
-        - id: row_7876
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7875
+            - id: button_9608
               component: button
               props:
                 label: Help
@@ -56,6 +46,9 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9616
+          component: divider
+          props: {}
         - id: empty_state_1749
           component: empty_state
           props:
@@ -89,7 +82,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7878
+        - id: text_9617
           component: text
           props:
             text: Northstar · Retail
@@ -103,21 +96,22 @@ page:
         - escape
         - button
       content:
-        - id: heading_7879
+        - id: heading_9612
           component: heading
           props:
-            text: Finance · Retail team
+            text: Help
             level: 2
-        - id: paragraph_7880
+        - id: paragraph_9613
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7881
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: button_9614
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

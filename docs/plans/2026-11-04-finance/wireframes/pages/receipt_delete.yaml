@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2915
+        - id: row_3017
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2912
+            - id: button_3014
               component: button
               props:
                 label: Back
@@ -35,119 +35,149 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_edit_ready
-            - id: icon_2913
+            - id: icon_3015
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2914
+            - id: heading_3016
               component: heading
               props:
                 text: Delete this receipt?
                 level: 1
-        - id: divider_2919
-          component: divider
-          props: {}
-        - id: row_2918
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_2916
+            - id: button_3013
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Delete this receipt? · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_2917
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_391
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_receipt_delete
+        - id: divider_3027
+          component: divider
+          props: {}
+        - id: split_3026
+          component: split
           props:
-            text: OfficeLab · OL-1082 · £120.00
-        - id: alert_392
-          component: alert
-          props:
-            text: >-
-              The original and extracted fields will be removed. Linked financial entries remain and will show
-              that their receipt was removed.
-            variant: warning
-        - id: row_395
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_393
-              component: button
+            - id: stack_3025
+              component: stack
               props:
-                label: Delete receipt
-                variant: danger
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_deleted
-            - id: button_394
-              component: button
-              props:
-                label: Keep receipt
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_edit_ready
+                gap: 20
+              children:
+                - id: paragraph_391
+                  component: paragraph
+                  props:
+                    text: OfficeLab · OL-1082 · £120.00
+                - id: alert_392
+                  component: alert
+                  props:
+                    text: >-
+                      The original and extracted fields will be removed. Linked financial entries remain and
+                      will show that their receipt was removed.
+                    variant: warning
+                - id: row_395
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_393
+                      component: button
+                      props:
+                        label: Delete receipt
+                        variant: danger
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_deleted
+                    - id: button_394
+                      component: button
+                      props:
+                        label: Keep receipt
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_edit_ready
+            - id: section_3024
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_receipt_delete
+                  collapsedKey: help_receipt_delete
+              children:
+                - id: heading_3018
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3019
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_3020
+                  component: divider
+                  props: {}
+                - id: heading_3021
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3022
+                  component: paragraph
+                  props:
+                    text: Delete this receipt?
+                - id: button_3012
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Delete this receipt? · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3023
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_receipt_delete
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2920
+        - id: text_3028
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_2921
-          component: heading
-          props:
-            text: Delete this receipt?
-            level: 2
-        - id: paragraph_2922
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_2923
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

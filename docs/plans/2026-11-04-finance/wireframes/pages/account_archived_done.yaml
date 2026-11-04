@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5804
+        - id: row_7054
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5801
+            - id: button_7051
               component: button
               props:
                 label: Back
@@ -35,115 +35,145 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts
-            - id: icon_5802
+            - id: icon_7052
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5803
+            - id: heading_7053
               component: heading
               props:
                 text: Main account · archived
                 level: 1
-        - id: divider_5808
-          component: divider
-          props: {}
-        - id: row_5807
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5805
+            - id: button_7050
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Main account · archived · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5806
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: badge_2313
-          component: badge
+                - type: toggle
+                  scope: app
+                  stateKey: help_account_archived_done
+        - id: divider_7064
+          component: divider
+          props: {}
+        - id: split_7063
+          component: split
           props:
-            text: Archived
-            variant: outline
-        - id: paragraph_2314
-          component: paragraph
-          props:
-            text: £12,345.67 GBP · history retained · Studio rent now uses Reserve bank
-        - id: row_2317
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_2315
-              component: button
+            - id: stack_7062
+              component: stack
               props:
-                label: View retained history
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: account_history
-            - id: button_2316
-              component: button
-              props:
-                label: Back to accounts
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: accounts
+                gap: 20
+              children:
+                - id: badge_2313
+                  component: badge
+                  props:
+                    text: Archived
+                    variant: outline
+                - id: paragraph_2314
+                  component: paragraph
+                  props:
+                    text: £12,345.67 GBP · history retained · Studio rent now uses Reserve bank
+                - id: row_2317
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_2315
+                      component: button
+                      props:
+                        label: View retained history
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: account_history
+                    - id: button_2316
+                      component: button
+                      props:
+                        label: Back to accounts
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: accounts
+            - id: section_7061
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_account_archived_done
+                  collapsedKey: help_account_archived_done
+              children:
+                - id: heading_7055
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_7056
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_7057
+                  component: divider
+                  props: {}
+                - id: heading_7058
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_7059
+                  component: paragraph
+                  props:
+                    text: Main account · archived
+                - id: button_7049
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Main account · archived · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_7060
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_account_archived_done
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5809
+        - id: text_7065
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5810
-          component: heading
-          props:
-            text: Main account · archived
-            level: 2
-        - id: paragraph_5811
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5812
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

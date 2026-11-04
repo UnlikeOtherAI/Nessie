@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4405
+        - id: row_5134
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4402
+            - id: button_5131
               component: button
               props:
                 label: Back
@@ -35,136 +35,166 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: intake
-            - id: icon_4403
+            - id: icon_5132
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4404
+            - id: heading_5133
               component: heading
               props:
                 text: Receipt forwarding rule
                 level: 1
-        - id: divider_4409
-          component: divider
-          props: {}
-        - id: row_4408
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4406
+            - id: button_5130
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Receipt forwarding rule · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4407
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: select_1550
-          component: select
+                - type: toggle
+                  scope: app
+                  stateKey: help_intake_rule
+        - id: divider_5144
+          component: divider
+          props: {}
+        - id: split_5143
+          component: split
           props:
-            label: Connected mailbox
-            options:
-              - Studio billing mailbox
-              - Connect a mailbox in Apps
-        - id: input_1551
-          component: input
-          props:
-            label: Sender
-            value: billing@officelab.example
-            inputType: text
-        - id: input_1552
-          component: input
-          props:
-            label: Subject contains
-            value: Your receipt
-            inputType: text
-        - id: checkbox_1553
-          component: checkbox
-          props:
-            label: Include PDF and image attachments only
-            checked: true
-        - id: paragraph_1554
-          component: paragraph
-          props:
-            text: >-
-              This explicit mailbox rule is chosen by you. An agent may help configure it using the mailbox
-              permissions you grant.
-        - id: row_1557
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1555
-              component: button
+            - id: stack_5142
+              component: stack
               props:
-                label: Review and save rule
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: intake_rule_saved
-            - id: button_1556
-              component: button
-              props:
-                label: Open mailbox connection
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: connections
+                gap: 20
+              children:
+                - id: select_1550
+                  component: select
+                  props:
+                    label: Connected mailbox
+                    options:
+                      - Studio billing mailbox
+                      - Connect a mailbox in Apps
+                - id: input_1551
+                  component: input
+                  props:
+                    label: Sender
+                    value: billing@officelab.example
+                    inputType: text
+                - id: input_1552
+                  component: input
+                  props:
+                    label: Subject contains
+                    value: Your receipt
+                    inputType: text
+                - id: checkbox_1553
+                  component: checkbox
+                  props:
+                    label: Include PDF and image attachments only
+                    checked: true
+                - id: paragraph_1554
+                  component: paragraph
+                  props:
+                    text: >-
+                      This explicit mailbox rule is chosen by you. An agent may help configure it using the
+                      mailbox permissions you grant.
+                - id: row_1557
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1555
+                      component: button
+                      props:
+                        label: Review and save rule
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: intake_rule_saved
+                    - id: button_1556
+                      component: button
+                      props:
+                        label: Open mailbox connection
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: connections
+            - id: section_5141
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_intake_rule
+                  collapsedKey: help_intake_rule
+              children:
+                - id: heading_5135
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5136
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_5137
+                  component: divider
+                  props: {}
+                - id: heading_5138
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5139
+                  component: paragraph
+                  props:
+                    text: Receipt forwarding rule
+                - id: button_5129
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Receipt forwarding rule · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5140
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_intake_rule
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4410
+        - id: text_5145
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4411
-          component: heading
-          props:
-            text: Receipt forwarding rule
-            level: 2
-        - id: paragraph_4412
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4413
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

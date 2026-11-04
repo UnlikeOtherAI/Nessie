@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8659
+        - id: row_10577
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8656
+            - id: button_10574
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_templates
-            - id: icon_8657
+            - id: icon_10575
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8658
+            - id: heading_10576
               component: heading
               props:
                 text: Income template
                 level: 1
-        - id: divider_8663
-          component: divider
-          props: {}
-        - id: row_8662
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8660
+            - id: button_10573
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Income template · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8661
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_10585
+          component: divider
+          props: {}
         - id: input_2196
           component: input
           props:
@@ -137,7 +117,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8664
+        - id: text_10586
           component: text
           props:
             text: Northstar · Studio
@@ -151,22 +131,48 @@ page:
         - escape
         - button
       content:
-        - id: heading_8665
+        - id: heading_10578
           component: heading
           props:
-            text: Income template
+            text: Help
             level: 2
-        - id: paragraph_8666
+        - id: paragraph_10579
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: button_8667
+        - id: divider_10580
+          component: divider
+          props: {}
+        - id: heading_10581
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10582
+          component: paragraph
+          props:
+            text: Income template
+        - id: button_10572
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Income template · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10583
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

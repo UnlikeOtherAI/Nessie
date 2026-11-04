@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5516
+        - id: row_6646
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5513
+            - id: button_6643
               component: button
               props:
                 label: Back
@@ -35,112 +35,144 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: templates
-            - id: icon_5514
+            - id: icon_6644
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5515
+            - id: heading_6645
               component: heading
               props:
                 text: Record consulting income
                 level: 1
-        - id: divider_5520
-          component: divider
-          props: {}
-        - id: row_5519
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5517
+            - id: button_6642
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Record consulting income · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5518
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: input_2204
-          component: input
+                - type: toggle
+                  scope: app
+                  stateKey: help_income_new
+        - id: divider_6656
+          component: divider
+          props: {}
+        - id: split_6655
+          component: split
           props:
-            label: Payer
-            value: Oak & Co
-            inputType: text
-        - id: input_2205
-          component: input
-          props:
-            label: Amount · GBP
-            value: "300.00"
-            inputType: text
-        - id: input_2206
-          component: input
-          props:
-            label: Date
-            value: "2026-11-04"
-            inputType: date
-        - id: paragraph_2207
-          component: paragraph
-          props:
-            text: Main account · Client income · link any customer invoice before recording a duplicate payment.
-        - id: button_2208
-          component: button
-          props:
-            label: Record income
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: income_saved
+            gap: 20
+          children:
+            - id: stack_6654
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: input_2204
+                  component: input
+                  props:
+                    label: Payer
+                    value: Oak & Co
+                    inputType: text
+                - id: input_2205
+                  component: input
+                  props:
+                    label: Amount · GBP
+                    value: "300.00"
+                    inputType: text
+                - id: input_2206
+                  component: input
+                  props:
+                    label: Date
+                    value: "2026-11-04"
+                    inputType: date
+                - id: paragraph_2207
+                  component: paragraph
+                  props:
+                    text: >-
+                      Main account · Client income · link any customer invoice before recording a duplicate
+                      payment.
+                - id: button_2208
+                  component: button
+                  props:
+                    label: Record income
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: income_saved
+            - id: section_6653
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_income_new
+                  collapsedKey: help_income_new
+              children:
+                - id: heading_6647
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6648
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_6649
+                  component: divider
+                  props: {}
+                - id: heading_6650
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6651
+                  component: paragraph
+                  props:
+                    text: Record consulting income
+                - id: button_6641
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Record consulting income · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6652
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_income_new
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5521
+        - id: text_6657
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5522
-          component: heading
-          props:
-            text: Record consulting income
-            level: 2
-        - id: paragraph_5523
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5524
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

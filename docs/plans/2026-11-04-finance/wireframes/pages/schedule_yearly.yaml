@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5444
+        - id: row_6544
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5441
+            - id: button_6541
               component: button
               props:
                 label: Back
@@ -35,168 +35,198 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedule_new
-            - id: icon_5442
+            - id: icon_6542
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5443
+            - id: heading_6543
               component: heading
               props:
                 text: Yearly entry
                 level: 1
-        - id: divider_5448
-          component: divider
-          props: {}
-        - id: row_5447
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5445
+            - id: button_6540
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Yearly entry · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5446
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: input_2160
-          component: input
+                - type: toggle
+                  scope: app
+                  stateKey: help_schedule_yearly
+        - id: divider_6554
+          component: divider
+          props: {}
+        - id: split_6553
+          component: split
           props:
-            label: Name
-            value: Yearly entry
-            inputType: text
-        - id: input_2161
-          component: input
-          props:
-            label: Amount · GBP
-            value: "50.00"
-            inputType: text
-        - id: select_2162
-          component: select
-          props:
-            label: Account
-            options:
-              - Main account · GBP
-        - id: input_2139
-          component: input
-          props:
-            label: Month
-            value: "2"
-            inputType: text
-        - id: input_2140
-          component: input
-          props:
-            label: Day
-            value: "28"
-            inputType: text
-        - id: select_2141
-          component: select
-          props:
-            label: Leap-day policy
-            options:
-              - Use last day of February
-              - Skip non-leap years
-        - id: select_2163
-          component: select
-          props:
-            label: Ends
-            options:
-              - Never
-              - After a number of entries
-              - On a date
-        - id: input_2164
-          component: input
-          props:
-            label: Number of entries when limited
-            value: "12"
-            inputType: text
-        - id: input_2165
-          component: input
-          props:
-            label: End date when limited
-            value: "2027-12-31"
-            inputType: date
-        - id: paragraph_2166
-          component: paragraph
-          props:
-            text: "Next occurrences: 28 February 2027, 28 February 2028, 28 February 2029. Europe/London."
-        - id: row_2169
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_2167
-              component: button
+            - id: stack_6552
+              component: stack
               props:
-                label: Save schedule
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: schedule_yearly_saved
-            - id: button_2168
-              component: button
-              props:
-                label: Check invalid interval
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: schedule_invalid
+                gap: 20
+              children:
+                - id: input_2160
+                  component: input
+                  props:
+                    label: Name
+                    value: Yearly entry
+                    inputType: text
+                - id: input_2161
+                  component: input
+                  props:
+                    label: Amount · GBP
+                    value: "50.00"
+                    inputType: text
+                - id: select_2162
+                  component: select
+                  props:
+                    label: Account
+                    options:
+                      - Main account · GBP
+                - id: input_2139
+                  component: input
+                  props:
+                    label: Month
+                    value: "2"
+                    inputType: text
+                - id: input_2140
+                  component: input
+                  props:
+                    label: Day
+                    value: "28"
+                    inputType: text
+                - id: select_2141
+                  component: select
+                  props:
+                    label: Leap-day policy
+                    options:
+                      - Use last day of February
+                      - Skip non-leap years
+                - id: select_2163
+                  component: select
+                  props:
+                    label: Ends
+                    options:
+                      - Never
+                      - After a number of entries
+                      - On a date
+                - id: input_2164
+                  component: input
+                  props:
+                    label: Number of entries when limited
+                    value: "12"
+                    inputType: text
+                - id: input_2165
+                  component: input
+                  props:
+                    label: End date when limited
+                    value: "2027-12-31"
+                    inputType: date
+                - id: paragraph_2166
+                  component: paragraph
+                  props:
+                    text: "Next occurrences: 28 February 2027, 28 February 2028, 28 February 2029. Europe/London."
+                - id: row_2169
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_2167
+                      component: button
+                      props:
+                        label: Save schedule
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: schedule_yearly_saved
+                    - id: button_2168
+                      component: button
+                      props:
+                        label: Check invalid interval
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: schedule_invalid
+            - id: section_6551
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_schedule_yearly
+                  collapsedKey: help_schedule_yearly
+              children:
+                - id: heading_6545
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6546
+                  component: paragraph
+                  props:
+                    text: >-
+                      Schedules create dated bookkeeping entries, not bank payments. Review the next
+                      occurrences, currency and account before saving. Pausing leaves existing entries intact;
+                      missed entries require an explicit decision.
+                - id: divider_6547
+                  component: divider
+                  props: {}
+                - id: heading_6548
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6549
+                  component: paragraph
+                  props:
+                    text: Yearly entry
+                - id: button_6539
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Yearly entry · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6550
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_schedule_yearly
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5449
+        - id: text_6555
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5450
-          component: heading
-          props:
-            text: Yearly entry
-            level: 2
-        - id: paragraph_5451
-          component: paragraph
-          props:
-            text: >-
-              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
-              currency and account before saving. Pausing leaves existing entries intact; missed entries
-              require an explicit decision.
-        - id: button_5452
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

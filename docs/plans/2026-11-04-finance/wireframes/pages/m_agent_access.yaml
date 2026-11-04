@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7824
+        - id: row_9553
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7821
+            - id: button_9550
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_7822
+            - id: icon_9551
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7823
+            - id: heading_9552
               component: heading
               props:
                 text: Finance assistant · tool access
                 level: 1
-        - id: divider_7828
-          component: divider
-          props: {}
-        - id: row_7827
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7825
+            - id: button_9549
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Finance assistant · tool access · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7826
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9561
+          component: divider
+          props: {}
         - id: paragraph_1725
           component: paragraph
           props:
@@ -137,7 +117,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7829
+        - id: text_9562
           component: text
           props:
             text: Northstar · Studio
@@ -151,21 +131,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_7830
+        - id: heading_9554
           component: heading
           props:
-            text: Finance assistant · tool access
+            text: Help
             level: 2
-        - id: paragraph_7831
+        - id: paragraph_9555
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7832
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_9556
+          component: divider
+          props: {}
+        - id: heading_9557
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9558
+          component: paragraph
+          props:
+            text: Finance assistant · tool access
+        - id: button_9548
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Finance assistant · tool access · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9559
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

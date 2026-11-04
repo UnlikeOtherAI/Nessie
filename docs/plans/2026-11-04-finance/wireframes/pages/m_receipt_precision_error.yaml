@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8419
+        - id: row_10277
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8416
+            - id: button_10274
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_8417
+            - id: icon_10275
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_8418
+            - id: heading_10276
               component: heading
               props:
                 text: Check currency precision
                 level: 1
-        - id: divider_8423
-          component: divider
-          props: {}
-        - id: row_8422
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8420
+            - id: button_10273
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Check currency precision · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8421
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_10285
+          component: divider
+          props: {}
         - id: alert_2022
           component: alert
           props:
@@ -113,7 +93,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8424
+        - id: text_10286
           component: text
           props:
             text: Northstar · Studio
@@ -127,12 +107,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_8425
+        - id: heading_10278
           component: heading
           props:
-            text: Check currency precision
+            text: Help
             level: 2
-        - id: paragraph_8426
+        - id: paragraph_10279
           component: paragraph
           props:
             text: >-
@@ -140,10 +120,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_8427
+        - id: divider_10280
+          component: divider
+          props: {}
+        - id: heading_10281
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10282
+          component: paragraph
+          props:
+            text: Check currency precision
+        - id: button_10272
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Check currency precision · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10283
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

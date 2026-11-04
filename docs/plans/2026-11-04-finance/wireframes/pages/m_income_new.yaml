@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8671
+        - id: row_10592
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8668
+            - id: button_10589
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_templates
-            - id: icon_8669
+            - id: icon_10590
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8670
+            - id: heading_10591
               component: heading
               props:
                 text: Record consulting income
                 level: 1
-        - id: divider_8675
-          component: divider
-          props: {}
-        - id: row_8674
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8672
+            - id: button_10588
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Record consulting income · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8673
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_10600
+          component: divider
+          props: {}
         - id: input_2204
           component: input
           props:
@@ -112,7 +92,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8676
+        - id: text_10601
           component: text
           props:
             text: Northstar · Studio
@@ -126,21 +106,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_8677
+        - id: heading_10593
           component: heading
           props:
-            text: Record consulting income
+            text: Help
             level: 2
-        - id: paragraph_8678
+        - id: paragraph_10594
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_8679
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_10595
+          component: divider
+          props: {}
+        - id: heading_10596
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10597
+          component: paragraph
+          props:
+            text: Record consulting income
+        - id: button_10587
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Record consulting income · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10598
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

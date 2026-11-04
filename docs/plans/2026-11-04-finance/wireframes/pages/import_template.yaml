@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4011
+        - id: row_4575
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4008
+            - id: button_4572
               component: button
               props:
                 label: Back
@@ -35,117 +35,147 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_mapping
-            - id: icon_4009
+            - id: icon_4573
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4010
+            - id: heading_4574
               component: heading
               props:
                 text: Save import mapping
                 level: 1
-        - id: divider_4015
-          component: divider
-          props: {}
-        - id: row_4014
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4012
+            - id: button_4571
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Save import mapping · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4013
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: input_1222
-          component: input
+                - type: toggle
+                  scope: app
+                  stateKey: help_import_template
+        - id: divider_4585
+          component: divider
+          props: {}
+        - id: split_4584
+          component: split
           props:
-            label: Template name
-            value: Main bank CSV
-            inputType: text
-        - id: paragraph_1223
-          component: paragraph
-          props:
-            text: Saves column mapping, date format and decimal separator. It does not import this file.
-        - id: row_1226
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1224
-              component: button
+            - id: stack_4583
+              component: stack
               props:
-                label: Save and return
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: import_preview
-            - id: button_1225
-              component: button
-              props:
-                label: Cancel
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: import_mapping
+                gap: 20
+              children:
+                - id: input_1222
+                  component: input
+                  props:
+                    label: Template name
+                    value: Main bank CSV
+                    inputType: text
+                - id: paragraph_1223
+                  component: paragraph
+                  props:
+                    text: Saves column mapping, date format and decimal separator. It does not import this file.
+                - id: row_1226
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1224
+                      component: button
+                      props:
+                        label: Save and return
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_preview
+                    - id: button_1225
+                      component: button
+                      props:
+                        label: Cancel
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_mapping
+            - id: section_4582
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_import_template
+                  collapsedKey: help_import_template
+              children:
+                - id: heading_4576
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4577
+                  component: paragraph
+                  props:
+                    text: >-
+                      Choose an account and source file, inspect interpreted dates and amounts, then confirm.
+                      Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
+                      after a lost response.
+                - id: divider_4578
+                  component: divider
+                  props: {}
+                - id: heading_4579
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4580
+                  component: paragraph
+                  props:
+                    text: Save import mapping
+                - id: button_4570
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Save import mapping · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4581
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_import_template
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4016
+        - id: text_4586
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4017
-          component: heading
-          props:
-            text: Save import mapping
-            level: 2
-        - id: paragraph_4018
-          component: paragraph
-          props:
-            text: >-
-              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
-              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
-              response.
-        - id: button_4019
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

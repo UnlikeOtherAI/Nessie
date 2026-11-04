@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7488
+        - id: row_9172
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7485
+            - id: button_9169
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_category_edit
-            - id: icon_7486
+            - id: icon_9170
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7487
+            - id: heading_9171
               component: heading
               props:
                 text: Archive Office supplies?
                 level: 1
-        - id: divider_7492
-          component: divider
-          props: {}
-        - id: row_7491
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7489
+            - id: button_9168
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Archive Office supplies? · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7490
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9180
+          component: divider
+          props: {}
         - id: paragraph_1502
           component: paragraph
           props:
@@ -117,7 +97,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7493
+        - id: text_9181
           component: text
           props:
             text: Northstar · Studio
@@ -131,21 +111,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_7494
+        - id: heading_9173
           component: heading
           props:
-            text: Archive Office supplies?
+            text: Help
             level: 2
-        - id: paragraph_7495
+        - id: paragraph_9174
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7496
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_9175
+          component: divider
+          props: {}
+        - id: heading_9176
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9177
+          component: paragraph
+          props:
+            text: Archive Office supplies?
+        - id: button_9167
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Archive Office supplies? · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9178
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

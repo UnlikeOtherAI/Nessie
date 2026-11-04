@@ -4,14 +4,16 @@ id: templates
 templates:
   finance_desktop:
     layout:
-      type: stack
+      type: row
+      gap: 0
     regions:
       - id: prototype
         kind: persistent
+        sticky: top
         layout:
           type: row
           justify: space-between
-          padding: 10
+          padding: 8
           gap: 10
         children:
           - id: text_2656
@@ -29,9 +31,10 @@ templates:
                 targetRoute: review_map
       - id: team
         kind: persistent
+        sticky: top
         layout:
           type: row
-          padding: 12
+          padding: 8
           gap: 10
           align: center
         children:
@@ -116,22 +119,21 @@ templates:
       - id: main
         kind: slot
         role: main
-        size:
-          width: 100%
         layout:
           type: stack
           gap: 20
-          padding: 24
+          padding: 20
   restricted_desktop:
     layout:
       type: stack
     regions:
       - id: prototype
         kind: persistent
+        sticky: top
         layout:
           type: row
           justify: space-between
-          padding: 10
+          padding: 8
           gap: 10
         children:
           - id: text_2656
@@ -168,22 +170,21 @@ templates:
       - id: main
         kind: slot
         role: main
-        size:
-          width: 100%
         layout:
           type: stack
           gap: 20
-          padding: 24
+          padding: 20
   review_desktop:
     layout:
       type: stack
     regions:
       - id: prototype
         kind: persistent
+        sticky: top
         layout:
           type: row
           justify: space-between
-          padding: 10
+          padding: 8
           gap: 10
         children:
           - id: text_2656
@@ -202,22 +203,22 @@ templates:
       - id: main
         kind: slot
         role: main
-        size:
-          width: 100%
         layout:
           type: stack
           gap: 20
-          padding: 24
+          padding: 20
   finance_mobile:
     layout:
       type: stack
+      gap: 0
     regions:
       - id: prototype
         kind: persistent
+        sticky: top
         layout:
           type: row
           justify: space-between
-          padding: 10
+          padding: 8
           gap: 10
         children:
           - id: text_2664
@@ -235,9 +236,10 @@ templates:
                 targetRoute: m_review_map
       - id: team
         kind: persistent
+        sticky: top
         layout:
           type: row
-          padding: 12
+          padding: 8
           gap: 10
           align: center
         children:
@@ -271,22 +273,21 @@ templates:
       - id: main
         kind: slot
         role: main
-        size:
-          width: 100%
         layout:
           type: stack
           gap: 20
-          padding: 16
+          padding: 12
   restricted_mobile:
     layout:
       type: stack
     regions:
       - id: prototype
         kind: persistent
+        sticky: top
         layout:
           type: row
           justify: space-between
-          padding: 10
+          padding: 8
           gap: 10
         children:
           - id: text_2664
@@ -323,22 +324,21 @@ templates:
       - id: main
         kind: slot
         role: main
-        size:
-          width: 100%
         layout:
           type: stack
           gap: 20
-          padding: 16
+          padding: 12
   review_mobile:
     layout:
       type: stack
     regions:
       - id: prototype
         kind: persistent
+        sticky: top
         layout:
           type: row
           justify: space-between
-          padding: 10
+          padding: 8
           gap: 10
         children:
           - id: text_2664
@@ -357,9 +357,7 @@ templates:
       - id: main
         kind: slot
         role: main
-        size:
-          width: 100%
         layout:
           type: stack
           gap: 20
-          padding: 16
+          padding: 12

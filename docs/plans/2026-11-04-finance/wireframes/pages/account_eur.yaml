@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3387
+        - id: row_3691
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3384
+            - id: button_3688
               component: button
               props:
                 label: Back
@@ -35,157 +35,189 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts
-            - id: icon_3385
+            - id: icon_3689
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3386
+            - id: heading_3690
               component: heading
               props:
                 text: Euro account
                 level: 1
-        - id: divider_3391
-          component: divider
-          props: {}
-        - id: row_3390
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3388
+            - id: button_3687
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Euro account · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3389
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: badge_770
-          component: badge
-          props:
-            text: Bank · EUR
-            variant: outline
-        - id: stat_771
-          component: stat
-          props:
-            label: Recorded balance
-            value: €2,300.00
-        - id: paragraph_772
-          component: paragraph
-          props:
-            text: Amounts stay in EUR. Reporting conversion is separate and shows its rate date and source.
-        - id: section_778
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_account_eur
+        - id: divider_3701
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 12
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: transfer
+        - id: split_3700
+          component: split
+          props:
+            gap: 20
           children:
-            - id: stack_775
+            - id: stack_3699
               component: stack
               props:
-                gap: 4
-              size:
-                width: 100%
+                gap: 20
               children:
-                - id: text_773
-                  component: text
+                - id: badge_770
+                  component: badge
                   props:
-                    text: Transfer from Main account
-                - id: text_774
-                  component: text
+                    text: Bank · EUR
+                    variant: outline
+                - id: stat_771
+                  component: stat
                   props:
-                    text: 31 Oct · linked transfer
-                    variant: meta
-            - id: text_776
-              component: text
-              props:
-                text: +€115.00
-            - id: icon_777
-              component: icon
-              props:
-                name: chevron-right
-        - id: row_781
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_779
-              component: button
-              props:
-                label: Reconcile
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: reconcile_eur
-            - id: button_780
-              component: button
-              props:
-                label: Exchange rates
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: exchange_rates
+                    label: Recorded balance
+                    value: €2,300.00
+                - id: paragraph_772
+                  component: paragraph
+                  props:
+                    text: >-
+                      Amounts stay in EUR. Reporting conversion is separate and shows its rate date and
+                      source.
+                - id: section_778
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: transfer
+                  children:
+                    - id: stack_775
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_773
+                          component: text
+                          props:
+                            text: Transfer from Main account
+                        - id: text_774
+                          component: text
+                          props:
+                            text: 31 Oct · linked transfer
+                            variant: meta
+                    - id: text_776
+                      component: text
+                      props:
+                        text: +€115.00
+                    - id: icon_777
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: row_781
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_779
+                      component: button
+                      props:
+                        label: Reconcile
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: reconcile_eur
+                    - id: button_780
+                      component: button
+                      props:
+                        label: Exchange rates
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: exchange_rates
+            - id: section_3698
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_account_eur
+                  collapsedKey: help_account_eur
+              children:
+                - id: heading_3692
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3693
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_3694
+                  component: divider
+                  props: {}
+                - id: heading_3695
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3696
+                  component: paragraph
+                  props:
+                    text: Euro account
+                - id: button_3686
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Euro account · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3697
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_account_eur
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3392
+        - id: text_3702
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3393
-          component: heading
-          props:
-            text: Euro account
-            level: 2
-        - id: paragraph_3394
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3395
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

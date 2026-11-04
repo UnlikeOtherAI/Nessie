@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3700
+        - id: row_4134
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3697
+            - id: button_4131
               component: button
               props:
                 label: Back
@@ -35,117 +35,147 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice
-            - id: icon_3698
+            - id: icon_4132
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3699
+            - id: heading_4133
               component: heading
               props:
                 text: Record invoice payment
                 level: 1
-        - id: divider_3704
-          component: divider
-          props: {}
-        - id: row_3703
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3701
+            - id: button_4130
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Record invoice payment · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3702
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1870
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_payment_new
+        - id: divider_4144
+          component: divider
+          props: {}
+        - id: split_4143
+          component: split
           props:
-            text: INV-014 · Oak & Co · £750.00 GBP remains
-        - id: row_1873
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1871
-              component: button
+            - id: stack_4142
+              component: stack
               props:
-                label: Link an existing transaction
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: payment_pick
-            - id: button_1872
-              component: button
-              props:
-                label: Record a new incoming payment
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: payment_create
-        - id: paragraph_1874
-          component: paragraph
-          props:
-            text: >-
-              Choose the existing bank entry when it has already been imported. This avoids recording it
-              twice.
+                gap: 20
+              children:
+                - id: paragraph_1870
+                  component: paragraph
+                  props:
+                    text: INV-014 · Oak & Co · £750.00 GBP remains
+                - id: row_1873
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1871
+                      component: button
+                      props:
+                        label: Link an existing transaction
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: payment_pick
+                    - id: button_1872
+                      component: button
+                      props:
+                        label: Record a new incoming payment
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: payment_create
+                - id: paragraph_1874
+                  component: paragraph
+                  props:
+                    text: >-
+                      Choose the existing bank entry when it has already been imported. This avoids recording
+                      it twice.
+            - id: section_4141
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_payment_new
+                  collapsedKey: help_payment_new
+              children:
+                - id: heading_4135
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4136
+                  component: paragraph
+                  props:
+                    text: >-
+                      Drafts can be edited. Issuing records the amount due; sending and receiving payment are
+                      separate actions. Link an existing bank transaction before creating another one. A
+                      credit note preserves the original invoice and its history.
+                - id: divider_4137
+                  component: divider
+                  props: {}
+                - id: heading_4138
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4139
+                  component: paragraph
+                  props:
+                    text: Record invoice payment
+                - id: button_4129
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Record invoice payment · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4140
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_payment_new
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3705
+        - id: text_4145
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3706
-          component: heading
-          props:
-            text: Record invoice payment
-            level: 2
-        - id: paragraph_3707
-          component: paragraph
-          props:
-            text: >-
-              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
-              actions. Link an existing bank transaction before creating another one. A credit note preserves
-              the original invoice and its history.
-        - id: button_3708
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

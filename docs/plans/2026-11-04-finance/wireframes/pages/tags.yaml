@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4345
+        - id: row_5049
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4342
+            - id: button_5046
               component: button
               props:
                 label: Back
@@ -35,205 +35,235 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_4343
+            - id: icon_5047
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4344
+            - id: heading_5048
               component: heading
               props:
                 text: Tags
                 level: 1
-        - id: divider_4349
-          component: divider
-          props: {}
-        - id: row_4348
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4346
+            - id: button_5045
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Tags · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4347
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: tab_bar_1507
-          component: tab_bar
-          props:
-            tabs:
-              - label: Categories
-                route: categories
-                active: false
-              - label: Tags
-                route: tags
-                active: true
-        - id: input_1508
-          component: input
-          props:
-            label: New tag
-            value: November
-            inputType: text
-        - id: row_1511
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_1509
-              component: button
-              props:
-                label: Save tag
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: tags_saved
-            - id: button_1510
-              component: button
-              props:
-                label: Ask agent to organise tags
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_review
-        - id: section_1524
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_tags
+        - id: divider_5059
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: stack
-            gap: 0
-            separators: between
+        - id: split_5058
+          component: split
+          props:
+            gap: 20
           children:
-            - id: section_1517
+            - id: stack_5057
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: tab_bar_1507
+                  component: tab_bar
+                  props:
+                    tabs:
+                      - label: Categories
+                        route: categories
+                        active: false
+                      - label: Tags
+                        route: tags
+                        active: true
+                - id: input_1508
+                  component: input
+                  props:
+                    label: New tag
+                    value: November
+                    inputType: text
+                - id: row_1511
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1509
+                      component: button
+                      props:
+                        label: Save tag
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: tags_saved
+                    - id: button_1510
+                      component: button
+                      props:
+                        label: Ask agent to organise tags
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_review
+                - id: section_1524
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 0
+                    separators: between
+                  children:
+                    - id: section_1517
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: transactions
+                      children:
+                        - id: stack_1514
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_1512
+                              component: text
+                              props:
+                                text: Studio
+                            - id: text_1513
+                              component: text
+                              props:
+                                text: 5 transactions
+                                variant: meta
+                        - id: text_1515
+                          component: text
+                          props:
+                            text: Filter entries
+                        - id: icon_1516
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_1523
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: transactions
+                      children:
+                        - id: stack_1520
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_1518
+                              component: text
+                              props:
+                                text: November
+                            - id: text_1519
+                              component: text
+                              props:
+                                text: 8 transactions
+                                variant: meta
+                        - id: text_1521
+                          component: text
+                          props:
+                            text: Filter entries
+                        - id: icon_1522
+                          component: icon
+                          props:
+                            name: chevron-right
+            - id: section_5056
               component: section
               props: {}
               surface: false
               layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: transactions
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_tags
+                  collapsedKey: help_tags
               children:
-                - id: stack_1514
-                  component: stack
+                - id: heading_5050
+                  component: heading
                   props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_1512
-                      component: text
-                      props:
-                        text: Studio
-                    - id: text_1513
-                      component: text
-                      props:
-                        text: 5 transactions
-                        variant: meta
-                - id: text_1515
-                  component: text
+                    text: Help
+                    level: 2
+                - id: paragraph_5051
+                  component: paragraph
                   props:
-                    text: Filter entries
-                - id: icon_1516
-                  component: icon
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_5052
+                  component: divider
+                  props: {}
+                - id: heading_5053
+                  component: heading
                   props:
-                    name: chevron-right
-            - id: section_1523
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: transactions
-              children:
-                - id: stack_1520
-                  component: stack
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5054
+                  component: paragraph
                   props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_1518
-                      component: text
-                      props:
-                        text: November
-                    - id: text_1519
-                      component: text
-                      props:
-                        text: 8 transactions
-                        variant: meta
-                - id: text_1521
-                  component: text
+                    text: Tags
+                - id: button_5044
+                  component: button
                   props:
-                    text: Filter entries
-                - id: icon_1522
-                  component: icon
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Tags · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5055
+                  component: button
                   props:
-                    name: chevron-right
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_tags
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4350
+        - id: text_5060
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4351
-          component: heading
-          props:
-            text: Tags
-            level: 2
-        - id: paragraph_4352
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4353
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

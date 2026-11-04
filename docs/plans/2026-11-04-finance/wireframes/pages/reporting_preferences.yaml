@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4249
+        - id: row_4913
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4246
+            - id: button_4910
               component: button
               props:
                 label: Back
@@ -35,148 +35,178 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_4247
+            - id: icon_4911
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4248
+            - id: heading_4912
               component: heading
               props:
                 text: Reporting and locale
                 level: 1
-        - id: divider_4253
-          component: divider
-          props: {}
-        - id: row_4252
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4250
+            - id: button_4909
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Reporting and locale · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4251
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: select_1441
-          component: select
+                - type: toggle
+                  scope: app
+                  stateKey: help_reporting_preferences
+        - id: divider_4923
+          component: divider
+          props: {}
+        - id: split_4922
+          component: split
           props:
-            label: Reporting currency
-            options:
-              - GBP
-              - EUR
-              - USD
-              - CZK
-              - KWD
-        - id: select_1442
-          component: select
-          props:
-            label: Reporting timezone
-            options:
-              - Europe/London
-              - Europe/Prague
-              - UTC
-        - id: select_1443
-          component: select
-          props:
-            label: Financial year begins
-            options:
-              - January
-              - April
-              - July
-              - October
-        - id: paragraph_1444
-          component: paragraph
-          props:
-            text: >-
-              Display language: English (UK), from your Nessie account. Account and document currencies do not
-              change when language changes.
-        - id: row_1448
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1445
-              component: button
+            - id: stack_4921
+              component: stack
               props:
-                label: Save preferences
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: preferences
-            - id: button_1446
-              component: button
-              props:
-                label: Open account language
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: account_locale
-            - id: button_1447
-              component: button
-              props:
-                label: Review exchange rates
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: exchange_rates
+                gap: 20
+              children:
+                - id: select_1441
+                  component: select
+                  props:
+                    label: Reporting currency
+                    options:
+                      - GBP
+                      - EUR
+                      - USD
+                      - CZK
+                      - KWD
+                - id: select_1442
+                  component: select
+                  props:
+                    label: Reporting timezone
+                    options:
+                      - Europe/London
+                      - Europe/Prague
+                      - UTC
+                - id: select_1443
+                  component: select
+                  props:
+                    label: Financial year begins
+                    options:
+                      - January
+                      - April
+                      - July
+                      - October
+                - id: paragraph_1444
+                  component: paragraph
+                  props:
+                    text: >-
+                      Display language: English (UK), from your Nessie account. Account and document
+                      currencies do not change when language changes.
+                - id: row_1448
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1445
+                      component: button
+                      props:
+                        label: Save preferences
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: preferences
+                    - id: button_1446
+                      component: button
+                      props:
+                        label: Open account language
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: account_locale
+                    - id: button_1447
+                      component: button
+                      props:
+                        label: Review exchange rates
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: exchange_rates
+            - id: section_4920
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_reporting_preferences
+                  collapsedKey: help_reporting_preferences
+              children:
+                - id: heading_4914
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4915
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4916
+                  component: divider
+                  props: {}
+                - id: heading_4917
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4918
+                  component: paragraph
+                  props:
+                    text: Reporting and locale
+                - id: button_4908
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Reporting and locale · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4919
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_reporting_preferences
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4254
+        - id: text_4924
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4255
-          component: heading
-          props:
-            text: Reporting and locale
-            level: 2
-        - id: paragraph_4256
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4257
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

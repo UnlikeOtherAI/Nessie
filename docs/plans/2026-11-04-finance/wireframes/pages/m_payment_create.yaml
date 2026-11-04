@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8125
+        - id: row_9920
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8122
+            - id: button_9917
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_payment_new
-            - id: icon_8123
+            - id: icon_9918
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8124
+            - id: heading_9919
               component: heading
               props:
                 text: Record incoming payment
                 level: 1
-        - id: divider_8129
-          component: divider
-          props: {}
-        - id: row_8128
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8126
+            - id: button_9916
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Record incoming payment · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8127
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9928
+          component: divider
+          props: {}
         - id: paragraph_1889
           component: paragraph
           props:
@@ -142,7 +122,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8130
+        - id: text_9929
           component: text
           props:
             text: Northstar · Studio
@@ -156,22 +136,48 @@ page:
         - escape
         - button
       content:
-        - id: heading_8131
+        - id: heading_9921
           component: heading
           props:
-            text: Record incoming payment
+            text: Help
             level: 2
-        - id: paragraph_8132
+        - id: paragraph_9922
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: button_8133
+        - id: divider_9923
+          component: divider
+          props: {}
+        - id: heading_9924
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9925
+          component: paragraph
+          props:
+            text: Record incoming payment
+        - id: button_9915
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Record incoming payment · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9926
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

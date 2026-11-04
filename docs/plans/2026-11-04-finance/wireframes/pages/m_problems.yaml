@@ -20,55 +20,35 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6117
+        - id: row_7450
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_6115
+            - id: icon_7448
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6116
+            - id: heading_7449
               component: heading
               props:
                 text: Receipt problems
                 level: 1
-        - id: divider_6121
-          component: divider
-          props: {}
-        - id: row_6120
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6118
+            - id: button_7447
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Receipt problems · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6119
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7458
+          component: divider
+          props: {}
         - id: tab_bar_415
           component: tab_bar
           props:
@@ -211,7 +191,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6122
+        - id: text_7459
           component: text
           props:
             text: Northstar · Studio
@@ -225,12 +205,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_6123
+        - id: heading_7451
           component: heading
           props:
-            text: Receipt problems
+            text: Help
             level: 2
-        - id: paragraph_6124
+        - id: paragraph_7452
           component: paragraph
           props:
             text: >-
@@ -238,10 +218,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_6125
+        - id: divider_7453
+          component: divider
+          props: {}
+        - id: heading_7454
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7455
+          component: paragraph
+          props:
+            text: Receipt problems
+        - id: button_7446
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Receipt problems · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7456
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

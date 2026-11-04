@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8371
+        - id: row_10217
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8368
+            - id: button_10214
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_8369
+            - id: icon_10215
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_8370
+            - id: heading_10216
               component: heading
               props:
                 text: Kuwait Supplies · amount review
                 level: 1
-        - id: divider_8375
-          component: divider
-          props: {}
-        - id: row_8374
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8372
+            - id: button_10213
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Kuwait Supplies · amount review · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8373
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_10225
+          component: divider
+          props: {}
         - id: badge_2002
           component: badge
           props:
@@ -129,7 +109,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8376
+        - id: text_10226
           component: text
           props:
             text: Northstar · Studio
@@ -143,12 +123,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_8377
+        - id: heading_10218
           component: heading
           props:
-            text: Kuwait Supplies · amount review
+            text: Help
             level: 2
-        - id: paragraph_8378
+        - id: paragraph_10219
           component: paragraph
           props:
             text: >-
@@ -156,10 +136,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_8379
+        - id: divider_10220
+          component: divider
+          props: {}
+        - id: heading_10221
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10222
+          component: paragraph
+          props:
+            text: Kuwait Supplies · amount review
+        - id: button_10212
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Kuwait Supplies · amount review · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10223
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

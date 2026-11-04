@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4501
+        - id: row_5270
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4498
+            - id: button_5267
               component: button
               props:
                 label: Back
@@ -35,131 +35,161 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: clients
-            - id: icon_4499
+            - id: icon_5268
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4500
+            - id: heading_5269
               component: heading
               props:
                 text: Oak & Co
                 level: 1
-        - id: divider_4505
-          component: divider
-          props: {}
-        - id: row_4504
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4502
+            - id: button_5266
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Oak & Co · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4503
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1604
-          component: paragraph
-          props:
-            text: Existing customer record in Clients. Financial links remain scoped to the selected team.
-        - id: section_1610
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_clients_customer
+        - id: divider_5280
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 12
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: invoice
+        - id: split_5279
+          component: split
+          props:
+            gap: 20
           children:
-            - id: stack_1607
+            - id: stack_5278
               component: stack
               props:
-                gap: 4
-              size:
-                width: 100%
+                gap: 20
               children:
-                - id: text_1605
-                  component: text
+                - id: paragraph_1604
+                  component: paragraph
                   props:
-                    text: INV-014
-                - id: text_1606
-                  component: text
+                    text: Existing customer record in Clients. Financial links remain scoped to the selected team.
+                - id: section_1610
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: invoice
+                  children:
+                    - id: stack_1607
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_1605
+                          component: text
+                          props:
+                            text: INV-014
+                        - id: text_1606
+                          component: text
+                          props:
+                            text: £1,200.00 GBP · £750.00 outstanding
+                            variant: meta
+                    - id: text_1608
+                      component: text
+                      props:
+                        text: Open invoice
+                    - id: icon_1609
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: button_1611
+                  component: button
                   props:
-                    text: £1,200.00 GBP · £750.00 outstanding
-                    variant: meta
-            - id: text_1608
-              component: text
-              props:
-                text: Open invoice
-            - id: icon_1609
-              component: icon
-              props:
-                name: chevron-right
-        - id: button_1611
-          component: button
-          props:
-            label: Create invoice for this customer
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: invoice_new
+                    label: Create invoice for this customer
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: invoice_new
+            - id: section_5277
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_clients_customer
+                  collapsedKey: help_clients_customer
+              children:
+                - id: heading_5271
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5272
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_5273
+                  component: divider
+                  props: {}
+                - id: heading_5274
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5275
+                  component: paragraph
+                  props:
+                    text: Oak & Co
+                - id: button_5265
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Oak & Co · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5276
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_clients_customer
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4506
+        - id: text_5281
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4507
-          component: heading
-          props:
-            text: Oak & Co
-            level: 2
-        - id: paragraph_4508
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4509
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

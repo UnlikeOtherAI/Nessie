@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3975
+        - id: row_4524
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3972
+            - id: button_4521
               component: button
               props:
                 label: Back
@@ -35,173 +35,203 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: templates
-            - id: icon_3973
+            - id: icon_4522
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3974
+            - id: heading_4523
               component: heading
               props:
                 text: Transaction template
                 level: 1
-        - id: divider_3979
-          component: divider
-          props: {}
-        - id: row_3978
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3976
+            - id: button_4520
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Transaction template · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3977
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: select_2192
-          component: select
+                - type: toggle
+                  scope: app
+                  stateKey: help_template_edit
+        - id: divider_4534
+          component: divider
+          props: {}
+        - id: split_4533
+          component: split
           props:
-            label: Type
-            options:
-              - Expense
-              - Income
-              - Transfer
-        - id: input_1195
-          component: input
-          props:
-            label: Template name
-            value: Studio supplies
-            inputType: text
-        - id: input_1196
-          component: input
-          props:
-            label: Payee
-            value: OfficeLab
-            inputType: text
-        - id: select_1197
-          component: select
-          props:
-            label: Account
-            options:
-              - Main account · GBP
-              - Company card · GBP
-        - id: select_1198
-          component: select
-          props:
-            label: Category
-            options:
-              - Office supplies
-              - Software
-        - id: input_1199
-          component: input
-          props:
-            label: Default amount · GBP
-            value: ""
-            inputType: text
-            help: Leave blank to enter it each time.
-        - id: row_1202
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1200
-              component: button
+            - id: stack_4532
+              component: stack
               props:
-                label: Save template
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: templates
-            - id: button_1201
-              component: button
-              props:
-                label: Use now
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transaction_new
-        - id: row_2195
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_2193
-              component: button
-              props:
-                label: Income template
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: template_income
-            - id: button_2194
-              component: button
-              props:
-                label: Transfer template
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: template_transfer
+                gap: 20
+              children:
+                - id: select_2192
+                  component: select
+                  props:
+                    label: Type
+                    options:
+                      - Expense
+                      - Income
+                      - Transfer
+                - id: input_1195
+                  component: input
+                  props:
+                    label: Template name
+                    value: Studio supplies
+                    inputType: text
+                - id: input_1196
+                  component: input
+                  props:
+                    label: Payee
+                    value: OfficeLab
+                    inputType: text
+                - id: select_1197
+                  component: select
+                  props:
+                    label: Account
+                    options:
+                      - Main account · GBP
+                      - Company card · GBP
+                - id: select_1198
+                  component: select
+                  props:
+                    label: Category
+                    options:
+                      - Office supplies
+                      - Software
+                - id: input_1199
+                  component: input
+                  props:
+                    label: Default amount · GBP
+                    value: ""
+                    inputType: text
+                    help: Leave blank to enter it each time.
+                - id: row_1202
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1200
+                      component: button
+                      props:
+                        label: Save template
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: templates
+                    - id: button_1201
+                      component: button
+                      props:
+                        label: Use now
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transaction_new
+                - id: row_2195
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_2193
+                      component: button
+                      props:
+                        label: Income template
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: template_income
+                    - id: button_2194
+                      component: button
+                      props:
+                        label: Transfer template
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: template_transfer
+            - id: section_4531
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_template_edit
+                  collapsedKey: help_template_edit
+              children:
+                - id: heading_4525
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4526
+                  component: paragraph
+                  props:
+                    text: >-
+                      Schedules create dated bookkeeping entries, not bank payments. Review the next
+                      occurrences, currency and account before saving. Pausing leaves existing entries intact;
+                      missed entries require an explicit decision.
+                - id: divider_4527
+                  component: divider
+                  props: {}
+                - id: heading_4528
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4529
+                  component: paragraph
+                  props:
+                    text: Transaction template
+                - id: button_4519
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Transaction template · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4530
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_template_edit
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3980
+        - id: text_4535
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3981
-          component: heading
-          props:
-            text: Transaction template
-            level: 2
-        - id: paragraph_3982
-          component: paragraph
-          props:
-            text: >-
-              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
-              currency and account before saving. Pausing leaves existing entries intact; missed entries
-              require an explicit decision.
-        - id: button_3983
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

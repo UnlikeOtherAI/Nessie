@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5180
+        - id: row_6170
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5177
+            - id: button_6167
               component: button
               props:
                 label: Back
@@ -35,122 +35,152 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_ready
-            - id: icon_5178
+            - id: icon_6168
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5179
+            - id: heading_6169
               component: heading
               props:
                 text: Harbour Cafe · original
                 level: 1
-        - id: divider_5184
-          component: divider
-          props: {}
-        - id: row_5183
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5181
+            - id: button_6166
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Harbour Cafe · original · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5182
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: section_1984
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_harbour_source
+        - id: divider_6180
+          component: divider
+          props: {}
+        - id: split_6179
+          component: split
           props:
-            title: HC-018 · 1 November 2026
-          surface: false
-          layout:
-            type: stack
-            gap: 12
+            gap: 20
           children:
-            - id: image_1983
-              component: image
+            - id: stack_6178
+              component: stack
               props:
-                kind: image
-                ratio: "4:3"
-                alt: Harbour Cafe receipt · Meals £20.50 + tax £4.10 = £24.60 GBP
-        - id: table_1985
-          component: table
-          props:
-            columns:
-              - key: c0
-                label: Field
-              - key: c1
-                label: Original
-            rows:
-              - c0: Supplier
-                c1: Harbour Cafe
-              - c0: Reference
-                c1: HC-018
-              - c0: Total
-                c1: £24.60 GBP
-        - id: button_1986
-          component: button
-          props:
-            label: Return to reviewed receipt
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: receipt_ready
+                gap: 20
+              children:
+                - id: section_1984
+                  component: section
+                  props:
+                    title: HC-018 · 1 November 2026
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: image_1983
+                      component: image
+                      props:
+                        kind: image
+                        ratio: "4:3"
+                        alt: Harbour Cafe receipt · Meals £20.50 + tax £4.10 = £24.60 GBP
+                - id: table_1985
+                  component: table
+                  props:
+                    columns:
+                      - key: c0
+                        label: Field
+                      - key: c1
+                        label: Original
+                    rows:
+                      - c0: Supplier
+                        c1: Harbour Cafe
+                      - c0: Reference
+                        c1: HC-018
+                      - c0: Total
+                        c1: £24.60 GBP
+                - id: button_1986
+                  component: button
+                  props:
+                    label: Return to reviewed receipt
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_ready
+            - id: section_6177
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_harbour_source
+                  collapsedKey: help_harbour_source
+              children:
+                - id: heading_6171
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6172
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_6173
+                  component: divider
+                  props: {}
+                - id: heading_6174
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6175
+                  component: paragraph
+                  props:
+                    text: Harbour Cafe · original
+                - id: button_6165
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Harbour Cafe · original · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6176
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_harbour_source
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5185
+        - id: text_6181
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5186
-          component: heading
-          props:
-            text: Harbour Cafe · original
-            level: 2
-        - id: paragraph_5187
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_5188
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

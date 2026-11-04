@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2795
+        - id: row_2847
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2792
+            - id: button_2844
               component: button
               props:
                 label: Back
@@ -35,184 +35,214 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_2793
+            - id: icon_2845
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2794
+            - id: heading_2846
               component: heading
               props:
                 text: Uploading receipts
                 level: 1
-        - id: divider_2799
-          component: divider
-          props: {}
-        - id: row_2798
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_2796
+            - id: button_2843
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Uploading receipts · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_2797
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: progress_257
-          component: progress
-          props:
-            value: 50
-            label: 1 of 2 files uploaded
-        - id: paragraph_258
-          component: paragraph
-          props:
-            text: You can leave this page. Completed uploads will continue processing.
-        - id: section_271
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_upload_progress
+        - id: divider_2857
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: stack
-            gap: 0
-            separators: between
-          children:
-            - id: section_264
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_processing
-              children:
-                - id: stack_261
-                  component: stack
-                  props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_259
-                      component: text
-                      props:
-                        text: OfficeLab.pdf
-                    - id: text_260
-                      component: text
-                      props:
-                        text: Original stored · extraction queued
-                        variant: meta
-                - id: text_262
-                  component: text
-                  props:
-                    text: Uploaded
-                - id: icon_263
-                  component: icon
-                  props:
-                    name: chevron-right
-            - id: section_270
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: upload_partial
-              children:
-                - id: stack_267
-                  component: stack
-                  props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_265
-                      component: text
-                      props:
-                        text: Locked_invoice.pdf
-                    - id: text_266
-                      component: text
-                      props:
-                        text: Checking file
-                        variant: meta
-                - id: text_268
-                  component: text
-                  props:
-                    text: Uploading
-                - id: icon_269
-                  component: icon
-                  props:
-                    name: chevron-right
-        - id: button_272
-          component: button
+        - id: split_2856
+          component: split
           props:
-            label: View upload result
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: upload_partial
+            gap: 20
+          children:
+            - id: stack_2855
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: progress_257
+                  component: progress
+                  props:
+                    value: 50
+                    label: 1 of 2 files uploaded
+                - id: paragraph_258
+                  component: paragraph
+                  props:
+                    text: You can leave this page. Completed uploads will continue processing.
+                - id: section_271
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 0
+                    separators: between
+                  children:
+                    - id: section_264
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_processing
+                      children:
+                        - id: stack_261
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_259
+                              component: text
+                              props:
+                                text: OfficeLab.pdf
+                            - id: text_260
+                              component: text
+                              props:
+                                text: Original stored · extraction queued
+                                variant: meta
+                        - id: text_262
+                          component: text
+                          props:
+                            text: Uploaded
+                        - id: icon_263
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_270
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: upload_partial
+                      children:
+                        - id: stack_267
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_265
+                              component: text
+                              props:
+                                text: Locked_invoice.pdf
+                            - id: text_266
+                              component: text
+                              props:
+                                text: Checking file
+                                variant: meta
+                        - id: text_268
+                          component: text
+                          props:
+                            text: Uploading
+                        - id: icon_269
+                          component: icon
+                          props:
+                            name: chevron-right
+                - id: button_272
+                  component: button
+                  props:
+                    label: View upload result
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: upload_partial
+            - id: section_2854
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_upload_progress
+                  collapsedKey: help_upload_progress
+              children:
+                - id: heading_2848
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_2849
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_2850
+                  component: divider
+                  props: {}
+                - id: heading_2851
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_2852
+                  component: paragraph
+                  props:
+                    text: Uploading receipts
+                - id: button_2842
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Uploading receipts · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_2853
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_upload_progress
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2800
+        - id: text_2858
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_2801
-          component: heading
-          props:
-            text: Uploading receipts
-            level: 2
-        - id: paragraph_2802
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_2803
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

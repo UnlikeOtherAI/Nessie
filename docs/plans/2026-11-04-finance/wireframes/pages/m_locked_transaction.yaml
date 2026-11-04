@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6723
+        - id: row_8215
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6720
+            - id: button_8212
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_statement
-            - id: icon_6721
+            - id: icon_8213
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6722
+            - id: heading_8214
               component: heading
               props:
                 text: Correct reconciled transaction
                 level: 1
-        - id: divider_6727
-          component: divider
-          props: {}
-        - id: row_6726
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6724
+            - id: button_8211
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Correct reconciled transaction · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6725
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8223
+          component: divider
+          props: {}
         - id: alert_896
           component: alert
           props:
@@ -122,7 +102,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6728
+        - id: text_8224
           component: text
           props:
             text: Northstar · Studio
@@ -136,21 +116,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6729
+        - id: heading_8216
           component: heading
           props:
-            text: Correct reconciled transaction
+            text: Help
             level: 2
-        - id: paragraph_6730
+        - id: paragraph_8217
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6731
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_8218
+          component: divider
+          props: {}
+        - id: heading_8219
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8220
+          component: paragraph
+          props:
+            text: Correct reconciled transaction
+        - id: button_8210
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Correct reconciled transaction · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8221
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

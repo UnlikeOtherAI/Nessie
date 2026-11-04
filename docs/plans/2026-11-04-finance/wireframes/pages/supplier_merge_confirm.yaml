@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3879
+        - id: row_4388
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3876
+            - id: button_4385
               component: button
               props:
                 label: Back
@@ -35,110 +35,142 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier_merge
-            - id: icon_3877
+            - id: icon_4386
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3878
+            - id: heading_4387
               component: heading
               props:
                 text: Confirm supplier merge
                 level: 1
-        - id: divider_3883
-          component: divider
-          props: {}
-        - id: row_3882
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3880
+            - id: button_4384
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Confirm supplier merge · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3881
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1135
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_supplier_merge_confirm
+        - id: divider_4398
+          component: divider
+          props: {}
+        - id: split_4397
+          component: split
           props:
-            text: OfficeLab will own the 2 selected documents. No amounts, transactions or payments change.
-        - id: row_1138
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1136
-              component: button
+            - id: stack_4396
+              component: stack
               props:
-                label: Merge suppliers
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: supplier
-            - id: button_1137
-              component: button
-              props:
-                label: Keep separate
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: suppliers
+                gap: 20
+              children:
+                - id: paragraph_1135
+                  component: paragraph
+                  props:
+                    text: >-
+                      OfficeLab will own the 2 selected documents. No amounts, transactions or payments
+                      change.
+                - id: row_1138
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1136
+                      component: button
+                      props:
+                        label: Merge suppliers
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: supplier
+                    - id: button_1137
+                      component: button
+                      props:
+                        label: Keep separate
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: suppliers
+            - id: section_4395
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_supplier_merge_confirm
+                  collapsedKey: help_supplier_merge_confirm
+              children:
+                - id: heading_4389
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4390
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4391
+                  component: divider
+                  props: {}
+                - id: heading_4392
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4393
+                  component: paragraph
+                  props:
+                    text: Confirm supplier merge
+                - id: button_4383
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Confirm supplier merge · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4394
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_supplier_merge_confirm
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3884
+        - id: text_4399
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3885
-          component: heading
-          props:
-            text: Confirm supplier merge
-            level: 2
-        - id: paragraph_3886
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3887
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7548
+        - id: row_9247
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7545
+            - id: button_9244
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_intake
-            - id: icon_7546
+            - id: icon_9245
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7547
+            - id: heading_9246
               component: heading
               props:
                 text: Team receipt address
                 level: 1
-        - id: divider_7552
-          component: divider
-          props: {}
-        - id: row_7551
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7549
+            - id: button_9243
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Team receipt address · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7550
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9255
+          component: divider
+          props: {}
         - id: alert_1547
           component: alert
           props:
@@ -101,7 +81,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7553
+        - id: text_9256
           component: text
           props:
             text: Northstar · Studio
@@ -115,21 +95,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_7554
+        - id: heading_9248
           component: heading
           props:
-            text: Team receipt address
+            text: Help
             level: 2
-        - id: paragraph_7555
+        - id: paragraph_9249
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7556
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_9250
+          component: divider
+          props: {}
+        - id: heading_9251
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9252
+          component: paragraph
+          props:
+            text: Team receipt address
+        - id: button_9242
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Team receipt address · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9253
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3051
+        - id: row_3215
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3048
+            - id: button_3212
               component: button
               props:
                 label: Back
@@ -35,114 +35,144 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: duplicate_compare
-            - id: icon_3049
+            - id: icon_3213
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3050
+            - id: heading_3214
               component: heading
               props:
                 text: Keep the first upload?
                 level: 1
-        - id: divider_3055
-          component: divider
-          props: {}
-        - id: row_3054
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3052
+            - id: button_3211
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Keep the first upload? · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3053
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_480
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_duplicate_confirm
+        - id: divider_3225
+          component: divider
+          props: {}
+        - id: split_3224
+          component: split
           props:
-            text: >-
-              OfficeLab.pdf stays in your receipt list. The email copy becomes Duplicate and links back to it.
-              Linked transactions are shown for review; no financial entry is deleted.
-        - id: row_483
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_481
-              component: button
+            - id: stack_3223
+              component: stack
               props:
-                label: Confirm duplicate
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_duplicate
-            - id: button_482
-              component: button
-              props:
-                label: Change selection
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: duplicate_compare
+                gap: 20
+              children:
+                - id: paragraph_480
+                  component: paragraph
+                  props:
+                    text: >-
+                      OfficeLab.pdf stays in your receipt list. The email copy becomes Duplicate and links
+                      back to it. Linked transactions are shown for review; no financial entry is deleted.
+                - id: row_483
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_481
+                      component: button
+                      props:
+                        label: Confirm duplicate
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_duplicate
+                    - id: button_482
+                      component: button
+                      props:
+                        label: Change selection
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: duplicate_compare
+            - id: section_3222
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_duplicate_confirm
+                  collapsedKey: help_duplicate_confirm
+              children:
+                - id: heading_3216
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3217
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_3218
+                  component: divider
+                  props: {}
+                - id: heading_3219
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3220
+                  component: paragraph
+                  props:
+                    text: Keep the first upload?
+                - id: button_3210
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Keep the first upload? · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3221
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_duplicate_confirm
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3056
+        - id: text_3226
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3057
-          component: heading
-          props:
-            text: Keep the first upload?
-            level: 2
-        - id: paragraph_3058
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_3059
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6314
+        - id: row_7704
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6311
+            - id: button_7701
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_bulk
-            - id: icon_6312
+            - id: icon_7702
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6313
+            - id: heading_7703
               component: heading
               props:
                 text: Change category
                 level: 1
-        - id: divider_6318
-          component: divider
-          props: {}
-        - id: row_6317
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6315
+            - id: button_7700
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Change category · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6316
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7712
+          component: divider
+          props: {}
         - id: paragraph_550
           component: paragraph
           props:
@@ -118,7 +98,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6319
+        - id: text_7713
           component: text
           props:
             text: Northstar · Studio
@@ -132,12 +112,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_6320
+        - id: heading_7705
           component: heading
           props:
-            text: Change category
+            text: Help
             level: 2
-        - id: paragraph_6321
+        - id: paragraph_7706
           component: paragraph
           props:
             text: >-
@@ -145,10 +125,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_6322
+        - id: divider_7707
+          component: divider
+          props: {}
+        - id: heading_7708
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7709
+          component: paragraph
+          props:
+            text: Change category
+        - id: button_7699
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Change category · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7710
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

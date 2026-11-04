@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7010
+        - id: row_8574
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7007
+            - id: button_8571
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier
-            - id: icon_7008
+            - id: icon_8572
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7009
+            - id: heading_8573
               component: heading
               props:
                 text: OfficeLab · defaults
                 level: 1
-        - id: divider_7014
-          component: divider
-          props: {}
-        - id: row_7013
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7011
+            - id: button_8570
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: OfficeLab · defaults · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7012
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8582
+          component: divider
+          props: {}
         - id: tab_bar_1121
           component: tab_bar
           props:
@@ -145,7 +125,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7015
+        - id: text_8583
           component: text
           props:
             text: Northstar · Studio
@@ -159,21 +139,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_7016
+        - id: heading_8575
           component: heading
           props:
-            text: OfficeLab · defaults
+            text: Help
             level: 2
-        - id: paragraph_7017
+        - id: paragraph_8576
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7018
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_8577
+          component: divider
+          props: {}
+        - id: heading_8578
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8579
+          component: paragraph
+          props:
+            text: OfficeLab · defaults
+        - id: button_8569
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: OfficeLab · defaults · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8580
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

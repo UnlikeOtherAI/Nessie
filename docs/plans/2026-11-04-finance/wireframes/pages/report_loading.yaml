@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4226
+        - id: row_4880
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4223
+            - id: button_4877
               component: button
               props:
                 label: Back
@@ -35,102 +35,132 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_4224
+            - id: icon_4878
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4225
+            - id: heading_4879
               component: heading
               props:
                 text: Loading report
                 level: 1
-        - id: divider_4230
-          component: divider
-          props: {}
-        - id: row_4229
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4227
+            - id: button_4876
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Loading report · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4228
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1400
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_report_loading
+        - id: divider_4890
+          component: divider
+          props: {}
+        - id: split_4889
+          component: split
           props:
-            text: November 2026 · GBP · Studio team
-        - id: skeleton_1401
-          component: skeleton
-          props:
-            lines: 4
-        - id: paragraph_1402
-          component: paragraph
-          props:
-            text: Waiting for this team’s transactions.
-        - id: button_1403
-          component: button
-          props:
-            label: Check report
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: report_income
+            gap: 20
+          children:
+            - id: stack_4888
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: paragraph_1400
+                  component: paragraph
+                  props:
+                    text: November 2026 · GBP · Studio team
+                - id: skeleton_1401
+                  component: skeleton
+                  props:
+                    lines: 4
+                - id: paragraph_1402
+                  component: paragraph
+                  props:
+                    text: Waiting for this team’s transactions.
+                - id: button_1403
+                  component: button
+                  props:
+                    label: Check report
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: report_income
+            - id: section_4887
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_report_loading
+                  collapsedKey: help_report_loading
+              children:
+                - id: heading_4881
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4882
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4883
+                  component: divider
+                  props: {}
+                - id: heading_4884
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4885
+                  component: paragraph
+                  props:
+                    text: Loading report
+                - id: button_4875
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Loading report · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4886
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_report_loading
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4231
+        - id: text_4891
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4232
-          component: heading
-          props:
-            text: Loading report
-            level: 2
-        - id: paragraph_4233
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4234
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

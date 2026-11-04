@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3855
+        - id: row_4354
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3852
+            - id: button_4351
               component: button
               props:
                 label: Back
@@ -35,145 +35,177 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier
-            - id: icon_3853
+            - id: icon_4352
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3854
+            - id: heading_4353
               component: heading
               props:
                 text: OfficeLab · defaults
                 level: 1
-        - id: divider_3859
-          component: divider
-          props: {}
-        - id: row_3858
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3856
+            - id: button_4350
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: OfficeLab · defaults · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3857
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: tab_bar_1121
-          component: tab_bar
+                - type: toggle
+                  scope: app
+                  stateKey: help_supplier_defaults
+        - id: divider_4364
+          component: divider
+          props: {}
+        - id: split_4363
+          component: split
           props:
-            tabs:
-              - label: Receipts
-                route: supplier
-                active: false
-              - label: Defaults
-                route: supplier_defaults
-                active: true
-        - id: select_1122
-          component: select
-          props:
-            label: Suggested category
-            options:
-              - Office supplies
-              - Software
-              - Travel
-        - id: select_1123
-          component: select
-          props:
-            label: Expected currency
-            options:
-              - GBP
-              - EUR
-              - Any currency
-        - id: select_1124
-          component: select
-          props:
-            label: Suggested tax treatment
-            options:
-              - Use team default
-              - 20% VAT
-              - Zero rated
-              - Exempt
-        - id: paragraph_1125
-          component: paragraph
-          props:
-            text: Defaults suggest values for new receipts. They do not silently rewrite reviewed documents.
-        - id: row_1128
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1126
-              component: button
+            - id: stack_4362
+              component: stack
               props:
-                label: Save defaults
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: supplier
-            - id: button_1127
-              component: button
-              props:
-                label: Review email intake
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: intake
+                gap: 20
+              children:
+                - id: tab_bar_1121
+                  component: tab_bar
+                  props:
+                    tabs:
+                      - label: Receipts
+                        route: supplier
+                        active: false
+                      - label: Defaults
+                        route: supplier_defaults
+                        active: true
+                - id: select_1122
+                  component: select
+                  props:
+                    label: Suggested category
+                    options:
+                      - Office supplies
+                      - Software
+                      - Travel
+                - id: select_1123
+                  component: select
+                  props:
+                    label: Expected currency
+                    options:
+                      - GBP
+                      - EUR
+                      - Any currency
+                - id: select_1124
+                  component: select
+                  props:
+                    label: Suggested tax treatment
+                    options:
+                      - Use team default
+                      - 20% VAT
+                      - Zero rated
+                      - Exempt
+                - id: paragraph_1125
+                  component: paragraph
+                  props:
+                    text: >-
+                      Defaults suggest values for new receipts. They do not silently rewrite reviewed
+                      documents.
+                - id: row_1128
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1126
+                      component: button
+                      props:
+                        label: Save defaults
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: supplier
+                    - id: button_1127
+                      component: button
+                      props:
+                        label: Review email intake
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: intake
+            - id: section_4361
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_supplier_defaults
+                  collapsedKey: help_supplier_defaults
+              children:
+                - id: heading_4355
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4356
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4357
+                  component: divider
+                  props: {}
+                - id: heading_4358
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4359
+                  component: paragraph
+                  props:
+                    text: OfficeLab · defaults
+                - id: button_4349
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: OfficeLab · defaults · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4360
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_supplier_defaults
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3860
+        - id: text_4365
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3861
-          component: heading
-          props:
-            text: OfficeLab · defaults
-            level: 2
-        - id: paragraph_3862
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3863
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

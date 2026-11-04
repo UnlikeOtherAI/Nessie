@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3279
+        - id: row_3538
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3276
+            - id: button_3535
               component: button
               props:
                 label: Back
@@ -35,101 +35,131 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction
-            - id: icon_3277
+            - id: icon_3536
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3278
+            - id: heading_3537
               component: heading
               props:
                 text: Transaction history
                 level: 1
-        - id: divider_3283
-          component: divider
-          props: {}
-        - id: row_3282
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3280
+            - id: button_3534
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Transaction history · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3281
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: list_671
-          component: list
+                - type: toggle
+                  scope: app
+                  stateKey: help_transaction_history
+        - id: divider_3548
+          component: divider
+          props: {}
+        - id: split_3547
+          component: split
           props:
-            kind: timeline
-            items:
-              - title: You linked OfficeLab.pdf
-                text: 2 Nov, 10:20 · no amount changed
-              - title: Finance assistant categorised the transaction
-                text: 2 Nov, 10:18 · Uncategorised → Office supplies
-              - title: Imported from bank statement
-                text: 2 Nov, 10:17 · bank reference OL-1082
-        - id: button_672
-          component: button
-          props:
-            label: Open import batch
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: import_result
+            gap: 20
+          children:
+            - id: stack_3546
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: list_671
+                  component: list
+                  props:
+                    kind: timeline
+                    items:
+                      - title: You linked OfficeLab.pdf
+                        text: 2 Nov, 10:20 · no amount changed
+                      - title: Finance assistant categorised the transaction
+                        text: 2 Nov, 10:18 · Uncategorised → Office supplies
+                      - title: Imported from bank statement
+                        text: 2 Nov, 10:17 · bank reference OL-1082
+                - id: button_672
+                  component: button
+                  props:
+                    label: Open import batch
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: import_result
+            - id: section_3545
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_transaction_history
+                  collapsedKey: help_transaction_history
+              children:
+                - id: heading_3539
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3540
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_3541
+                  component: divider
+                  props: {}
+                - id: heading_3542
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3543
+                  component: paragraph
+                  props:
+                    text: Transaction history
+                - id: button_3533
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Transaction history · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3544
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_transaction_history
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3284
+        - id: text_3549
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3285
-          component: heading
-          props:
-            text: Transaction history
-            level: 2
-        - id: paragraph_3286
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3287
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5348
+        - id: row_6408
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5345
+            - id: button_6405
               component: button
               props:
                 label: Back
@@ -35,119 +35,149 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_5346
+            - id: icon_6406
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5347
+            - id: heading_6407
               component: heading
               props:
                 text: Studio Power · SP-224
                 level: 1
-        - id: divider_5352
-          component: divider
-          props: {}
-        - id: row_5351
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5349
+            - id: button_6404
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Studio Power · SP-224 · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5350
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: badge_2069
-          component: badge
+                - type: toggle
+                  scope: app
+                  stateKey: help_supplier_bill_paid
+        - id: divider_6418
+          component: divider
+          props: {}
+        - id: split_6417
+          component: split
           props:
-            text: "Document: Ready"
-            variant: outline
-        - id: badge_2070
-          component: badge
-          props:
-            text: "Payment: Paid"
-            variant: outline
-        - id: paragraph_2071
-          component: paragraph
-          props:
-            text: £240.00 paid · £0.00 due
-        - id: table_2072
-          component: table
-          props:
-            columns:
-              - key: c0
-                label: Payment
-              - key: c1
-                label: GBP
-            rows:
-              - c0: 3 November · SP224A
-                c1: "100.00"
-              - c0: 4 November · SP224B
-                c1: "140.00"
-        - id: button_2073
-          component: button
-          props:
-            label: View reviewed document
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: supplier_bill_source
+            gap: 20
+          children:
+            - id: stack_6416
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: badge_2069
+                  component: badge
+                  props:
+                    text: "Document: Ready"
+                    variant: outline
+                - id: badge_2070
+                  component: badge
+                  props:
+                    text: "Payment: Paid"
+                    variant: outline
+                - id: paragraph_2071
+                  component: paragraph
+                  props:
+                    text: £240.00 paid · £0.00 due
+                - id: table_2072
+                  component: table
+                  props:
+                    columns:
+                      - key: c0
+                        label: Payment
+                      - key: c1
+                        label: GBP
+                    rows:
+                      - c0: 3 November · SP224A
+                        c1: "100.00"
+                      - c0: 4 November · SP224B
+                        c1: "140.00"
+                - id: button_2073
+                  component: button
+                  props:
+                    label: View reviewed document
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: supplier_bill_source
+            - id: section_6415
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_supplier_bill_paid
+                  collapsedKey: help_supplier_bill_paid
+              children:
+                - id: heading_6409
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6410
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_6411
+                  component: divider
+                  props: {}
+                - id: heading_6412
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6413
+                  component: paragraph
+                  props:
+                    text: Studio Power · SP-224
+                - id: button_6403
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Studio Power · SP-224 · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6414
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_supplier_bill_paid
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5353
+        - id: text_6419
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5354
-          component: heading
-          props:
-            text: Studio Power · SP-224
-            level: 2
-        - id: paragraph_5355
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_5356
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

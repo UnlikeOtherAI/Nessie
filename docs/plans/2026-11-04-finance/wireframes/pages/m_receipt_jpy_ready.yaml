@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8407
+        - id: row_10262
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8404
+            - id: button_10259
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_jpy
-            - id: icon_8405
+            - id: icon_10260
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_8406
+            - id: heading_10261
               component: heading
               props:
                 text: Tokyo Stationery · ready
                 level: 1
-        - id: divider_8411
-          component: divider
-          props: {}
-        - id: row_8410
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8408
+            - id: button_10258
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Tokyo Stationery · ready · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8409
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_10270
+          component: divider
+          props: {}
         - id: badge_2019
           component: badge
           props:
@@ -99,7 +79,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8412
+        - id: text_10271
           component: text
           props:
             text: Northstar · Studio
@@ -113,12 +93,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_8413
+        - id: heading_10263
           component: heading
           props:
-            text: Tokyo Stationery · ready
+            text: Help
             level: 2
-        - id: paragraph_8414
+        - id: paragraph_10264
           component: paragraph
           props:
             text: >-
@@ -126,10 +106,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_8415
+        - id: divider_10265
+          component: divider
+          props: {}
+        - id: heading_10266
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10267
+          component: paragraph
+          props:
+            text: Tokyo Stationery · ready
+        - id: button_10257
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Tokyo Stationery · ready · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10268
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

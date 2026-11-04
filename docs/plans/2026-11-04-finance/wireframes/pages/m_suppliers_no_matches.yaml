@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8887
+        - id: row_10862
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8884
+            - id: button_10859
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_suppliers
-            - id: icon_8885
+            - id: icon_10860
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8886
+            - id: heading_10861
               component: heading
               props:
                 text: No matching suppliers
                 level: 1
-        - id: divider_8891
-          component: divider
-          props: {}
-        - id: row_8890
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8888
+            - id: button_10858
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: No matching suppliers · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8889
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_10870
+          component: divider
+          props: {}
         - id: input_2288
           component: input
           props:
@@ -100,7 +80,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8892
+        - id: text_10871
           component: text
           props:
             text: Northstar · Studio
@@ -114,21 +94,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_8893
+        - id: heading_10863
           component: heading
           props:
-            text: No matching suppliers
+            text: Help
             level: 2
-        - id: paragraph_8894
+        - id: paragraph_10864
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_8895
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_10865
+          component: divider
+          props: {}
+        - id: heading_10866
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10867
+          component: paragraph
+          props:
+            text: No matching suppliers
+        - id: button_10857
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: No matching suppliers · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10868
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

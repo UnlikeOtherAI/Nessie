@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4802
+        - id: row_5646
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4799
+            - id: button_5643
               component: button
               props:
                 label: Back
@@ -35,167 +35,197 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: ready_queue
-            - id: icon_4800
+            - id: icon_5644
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4801
+            - id: heading_5645
               component: heading
               props:
                 text: OfficeLab · OL-1082
                 level: 1
-        - id: divider_4806
-          component: divider
-          props: {}
-        - id: row_4805
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4803
+            - id: button_5642
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: OfficeLab · OL-1082 · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4804
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: badge_1787
-          component: badge
-          props:
-            text: Ready
-            variant: outline
-        - id: paragraph_1788
-          component: paragraph
-          props:
-            text: Reviewed by you · £120.00 GBP · 2 November 2026
-        - id: section_1794
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_receipt_ready_linked
+        - id: divider_5656
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 12
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: transaction
+        - id: split_5655
+          component: split
+          props:
+            gap: 20
           children:
-            - id: stack_1791
+            - id: stack_5654
               component: stack
               props:
-                gap: 4
-              size:
-                width: 100%
+                gap: 20
               children:
-                - id: text_1789
-                  component: text
+                - id: badge_1787
+                  component: badge
                   props:
-                    text: Linked transaction · OfficeLab
-                - id: text_1790
-                  component: text
+                    text: Ready
+                    variant: outline
+                - id: paragraph_1788
+                  component: paragraph
                   props:
-                    text: Main account · 2 November · expense
-                    variant: meta
-            - id: text_1792
-              component: text
-              props:
-                text: −£120.00
-            - id: icon_1793
-              component: icon
-              props:
-                name: chevron-right
-        - id: paragraph_1795
-          component: paragraph
-          props:
-            text: This document and transaction describe one purchase. No second expense is created.
-        - id: row_1799
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_1796
-              component: button
-              props:
-                label: View original
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_source
-            - id: button_1797
-              component: button
-              props:
-                label: Edit receipt
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_edit_ready
-            - id: button_1798
-              component: button
-              props:
-                label: History
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_history
+                    text: Reviewed by you · £120.00 GBP · 2 November 2026
+                - id: section_1794
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: transaction
+                  children:
+                    - id: stack_1791
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_1789
+                          component: text
+                          props:
+                            text: Linked transaction · OfficeLab
+                        - id: text_1790
+                          component: text
+                          props:
+                            text: Main account · 2 November · expense
+                            variant: meta
+                    - id: text_1792
+                      component: text
+                      props:
+                        text: −£120.00
+                    - id: icon_1793
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: paragraph_1795
+                  component: paragraph
+                  props:
+                    text: This document and transaction describe one purchase. No second expense is created.
+                - id: row_1799
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1796
+                      component: button
+                      props:
+                        label: View original
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_source
+                    - id: button_1797
+                      component: button
+                      props:
+                        label: Edit receipt
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_edit_ready
+                    - id: button_1798
+                      component: button
+                      props:
+                        label: History
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_history
+            - id: section_5653
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_receipt_ready_linked
+                  collapsedKey: help_receipt_ready_linked
+              children:
+                - id: heading_5647
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5648
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_5649
+                  component: divider
+                  props: {}
+                - id: heading_5650
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5651
+                  component: paragraph
+                  props:
+                    text: OfficeLab · OL-1082
+                - id: button_5641
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: OfficeLab · OL-1082 · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5652
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_receipt_ready_linked
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4807
+        - id: text_5657
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4808
-          component: heading
-          props:
-            text: OfficeLab · OL-1082
-            level: 2
-        - id: paragraph_4809
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_4810
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

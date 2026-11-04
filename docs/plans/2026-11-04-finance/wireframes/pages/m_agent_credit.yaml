@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8149
+        - id: row_9950
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8146
+            - id: button_9947
               component: button
               props:
                 label: Back
@@ -36,27 +36,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_credit
-            - id: icon_8147
+            - id: icon_9948
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8148
+            - id: heading_9949
               component: heading
               props:
                 text: Prepare credit note · INV-014
                 level: 1
-        - id: divider_8153
-          component: divider
-          props: {}
-        - id: row_8152
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8151
+            - id: button_9946
               component: button
               props:
                 label: Help
@@ -65,6 +55,9 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9955
+          component: divider
+          props: {}
         - id: paragraph_1902
           component: paragraph
           props:
@@ -103,7 +96,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8154
+        - id: text_9956
           component: text
           props:
             text: Northstar · Studio
@@ -117,21 +110,22 @@ page:
         - escape
         - button
       content:
-        - id: heading_8155
+        - id: heading_9951
           component: heading
           props:
-            text: Prepare credit note · INV-014
+            text: Help
             level: 2
-        - id: paragraph_8156
+        - id: paragraph_9952
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_8157
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: button_9953
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

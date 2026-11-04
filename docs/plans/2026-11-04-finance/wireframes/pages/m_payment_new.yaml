@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6855
+        - id: row_8380
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6852
+            - id: button_8377
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice
-            - id: icon_6853
+            - id: icon_8378
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6854
+            - id: heading_8379
               component: heading
               props:
                 text: Record invoice payment
                 level: 1
-        - id: divider_6859
-          component: divider
-          props: {}
-        - id: row_6858
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6856
+            - id: button_8376
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Record invoice payment · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6857
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8388
+          component: divider
+          props: {}
         - id: paragraph_1870
           component: paragraph
           props:
@@ -116,7 +96,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6860
+        - id: text_8389
           component: text
           props:
             text: Northstar · Studio
@@ -130,22 +110,48 @@ page:
         - escape
         - button
       content:
-        - id: heading_6861
+        - id: heading_8381
           component: heading
           props:
-            text: Record invoice payment
+            text: Help
             level: 2
-        - id: paragraph_6862
+        - id: paragraph_8382
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: button_6863
+        - id: divider_8383
+          component: divider
+          props: {}
+        - id: heading_8384
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8385
+          component: paragraph
+          props:
+            text: Record invoice payment
+        - id: button_8375
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Record invoice payment · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8386
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

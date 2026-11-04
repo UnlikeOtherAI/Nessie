@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2974
+        - id: row_3101
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2971
+            - id: button_3098
               component: button
               props:
                 label: Back
@@ -35,138 +35,168 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_2972
+            - id: icon_3099
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2973
+            - id: heading_3100
               component: heading
               props:
                 text: This receipt changed
                 level: 1
-        - id: divider_2978
-          component: divider
-          props: {}
-        - id: row_2977
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_2975
+            - id: button_3097
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: This receipt changed · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_2976
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_435
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_receipt_conflict
+        - id: divider_3111
+          component: divider
+          props: {}
+        - id: split_3110
+          component: split
           props:
-            text: Alex changed the total while you were editing. Your unsaved values are kept below.
-            variant: warning
-        - id: table_436
-          component: table
-          props:
-            columns:
-              - key: c0
-                label: Field
-              - key: c1
-                label: Your changes
-              - key: c2
-                label: Latest saved
-            rows:
-              - c0: Total
-                c1: £120.00
-                c2: £126.00
-              - c0: Category
-                c1: Office supplies
-                c2: Office supplies
-        - id: select_437
-          component: select
-          props:
-            label: Total to keep
-            options:
-              - Choose a value
-              - "My value: £120.00"
-              - "Latest value: £126.00"
-        - id: row_440
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_438
-              component: button
+            - id: stack_3109
+              component: stack
               props:
-                label: Review selected values
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_review
-            - id: button_439
-              component: button
-              props:
-                label: Use latest saved version
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_review
+                gap: 20
+              children:
+                - id: alert_435
+                  component: alert
+                  props:
+                    text: Alex changed the total while you were editing. Your unsaved values are kept below.
+                    variant: warning
+                - id: table_436
+                  component: table
+                  props:
+                    columns:
+                      - key: c0
+                        label: Field
+                      - key: c1
+                        label: Your changes
+                      - key: c2
+                        label: Latest saved
+                    rows:
+                      - c0: Total
+                        c1: £120.00
+                        c2: £126.00
+                      - c0: Category
+                        c1: Office supplies
+                        c2: Office supplies
+                - id: select_437
+                  component: select
+                  props:
+                    label: Total to keep
+                    options:
+                      - Choose a value
+                      - "My value: £120.00"
+                      - "Latest value: £126.00"
+                - id: row_440
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_438
+                      component: button
+                      props:
+                        label: Review selected values
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_review
+                    - id: button_439
+                      component: button
+                      props:
+                        label: Use latest saved version
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_review
+            - id: section_3108
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_receipt_conflict
+                  collapsedKey: help_receipt_conflict
+              children:
+                - id: heading_3102
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3103
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_3104
+                  component: divider
+                  props: {}
+                - id: heading_3105
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3106
+                  component: paragraph
+                  props:
+                    text: This receipt changed
+                - id: button_3096
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: This receipt changed · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3107
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_receipt_conflict
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2979
+        - id: text_3112
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_2980
-          component: heading
-          props:
-            text: This receipt changed
-            level: 2
-        - id: paragraph_2981
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_2982
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

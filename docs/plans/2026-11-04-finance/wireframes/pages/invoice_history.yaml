@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3760
+        - id: row_4219
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3757
+            - id: button_4216
               component: button
               props:
                 label: Back
@@ -35,103 +35,133 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice
-            - id: icon_3758
+            - id: icon_4217
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3759
+            - id: heading_4218
               component: heading
               props:
                 text: INV-014 · history
                 level: 1
-        - id: divider_3764
-          component: divider
-          props: {}
-        - id: row_3763
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3761
+            - id: button_4215
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: INV-014 · history · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3762
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1982
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_invoice_history
+        - id: divider_4229
+          component: divider
+          props: {}
+        - id: split_4228
+          component: split
           props:
-            text: 4 November · £750.00 GBP payment linked · remaining £0.00
-          visibility:
-            condition:
-              type: state_equals
-              scope: app
-              key: invoice_014_paid
-              equals: true
-        - id: list_1029
-          component: list
-          props:
-            kind: timeline
-            items:
-              - title: Payment recorded
-                text: £450.00 · 1 November · Main account
-              - title: Invoice issued
-                text: £1,200.00 GBP · due 15 November · issued by you
-              - title: Draft created
-                text: Design services · customer Oak & Co
+            gap: 20
+          children:
+            - id: stack_4227
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: paragraph_1982
+                  component: paragraph
+                  props:
+                    text: 4 November · £750.00 GBP payment linked · remaining £0.00
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: invoice_014_paid
+                      equals: true
+                - id: list_1029
+                  component: list
+                  props:
+                    kind: timeline
+                    items:
+                      - title: Payment recorded
+                        text: £450.00 · 1 November · Main account
+                      - title: Invoice issued
+                        text: £1,200.00 GBP · due 15 November · issued by you
+                      - title: Draft created
+                        text: Design services · customer Oak & Co
+            - id: section_4226
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_invoice_history
+                  collapsedKey: help_invoice_history
+              children:
+                - id: heading_4220
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4221
+                  component: paragraph
+                  props:
+                    text: >-
+                      Drafts can be edited. Issuing records the amount due; sending and receiving payment are
+                      separate actions. Link an existing bank transaction before creating another one. A
+                      credit note preserves the original invoice and its history.
+                - id: divider_4222
+                  component: divider
+                  props: {}
+                - id: heading_4223
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4224
+                  component: paragraph
+                  props:
+                    text: INV-014 · history
+                - id: button_4214
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: INV-014 · history · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4225
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_invoice_history
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3765
+        - id: text_4230
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3766
-          component: heading
-          props:
-            text: INV-014 · history
-            level: 2
-        - id: paragraph_3767
-          component: paragraph
-          props:
-            text: >-
-              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
-              actions. Link an existing bank transaction before creating another one. A credit note preserves
-              the original invoice and its history.
-        - id: button_3768
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

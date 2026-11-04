@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6290
+        - id: row_7674
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6287
+            - id: button_7671
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_match
-            - id: icon_6288
+            - id: icon_7672
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6289
+            - id: heading_7673
               component: heading
               props:
                 text: Link this transaction?
                 level: 1
-        - id: divider_6294
-          component: divider
-          props: {}
-        - id: row_6293
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6291
+            - id: button_7670
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Link this transaction? · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6292
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7682
+          component: divider
+          props: {}
         - id: table_537
           component: table
           props:
@@ -123,7 +103,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6295
+        - id: text_7683
           component: text
           props:
             text: Northstar · Studio
@@ -137,12 +117,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_6296
+        - id: heading_7675
           component: heading
           props:
-            text: Link this transaction?
+            text: Help
             level: 2
-        - id: paragraph_6297
+        - id: paragraph_7676
           component: paragraph
           props:
             text: >-
@@ -150,10 +130,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_6298
+        - id: divider_7677
+          component: divider
+          props: {}
+        - id: heading_7678
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7679
+          component: paragraph
+          props:
+            text: Link this transaction?
+        - id: button_7669
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Link this transaction? · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7680
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

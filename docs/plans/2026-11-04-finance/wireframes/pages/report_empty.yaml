@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4202
+        - id: row_4846
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4199
+            - id: button_4843
               component: button
               props:
                 label: Back
@@ -35,111 +35,141 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_4200
+            - id: icon_4844
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4201
+            - id: heading_4845
               component: heading
               props:
                 text: No matching transactions
                 level: 1
-        - id: divider_4206
-          component: divider
-          props: {}
-        - id: row_4205
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4203
+            - id: button_4842
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: No matching transactions · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4204
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: empty_state_1392
-          component: empty_state
+                - type: toggle
+                  scope: app
+                  stateKey: help_report_empty
+        - id: divider_4856
+          component: divider
+          props: {}
+        - id: split_4855
+          component: split
           props:
-            title: Nothing matches this period
-            text: There are no recorded transactions for January 2025 in this team.
-        - id: row_1395
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1393
-              component: button
+            - id: stack_4854
+              component: stack
               props:
-                label: Change period
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: reports
-            - id: button_1394
-              component: button
-              props:
-                label: Import a statement
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: import_upload
+                gap: 20
+              children:
+                - id: empty_state_1392
+                  component: empty_state
+                  props:
+                    title: Nothing matches this period
+                    text: There are no recorded transactions for January 2025 in this team.
+                - id: row_1395
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1393
+                      component: button
+                      props:
+                        label: Change period
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: reports
+                    - id: button_1394
+                      component: button
+                      props:
+                        label: Import a statement
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_upload
+            - id: section_4853
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_report_empty
+                  collapsedKey: help_report_empty
+              children:
+                - id: heading_4847
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4848
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4849
+                  component: divider
+                  props: {}
+                - id: heading_4850
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4851
+                  component: paragraph
+                  props:
+                    text: No matching transactions
+                - id: button_4841
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: No matching transactions · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4852
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_report_empty
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4207
+        - id: text_4857
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4208
-          component: heading
-          props:
-            text: No matching transactions
-            level: 2
-        - id: paragraph_4209
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4210
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

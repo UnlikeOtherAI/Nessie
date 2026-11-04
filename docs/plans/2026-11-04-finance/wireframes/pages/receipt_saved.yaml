@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2867
+        - id: row_2949
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2864
+            - id: button_2946
               component: button
               props:
                 label: Back
@@ -35,113 +35,143 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_2865
+            - id: icon_2947
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2866
+            - id: heading_2948
               component: heading
               props:
                 text: Receipt saved
                 level: 1
-        - id: divider_2871
-          component: divider
-          props: {}
-        - id: row_2870
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_2868
+            - id: button_2945
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Receipt saved · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_2869
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_345
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_receipt_saved
+        - id: divider_2959
+          component: divider
+          props: {}
+        - id: split_2958
+          component: split
           props:
-            text: Your changes are saved. This receipt still needs review.
-            variant: success
-        - id: row_348
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_346
-              component: button
+            - id: stack_2957
+              component: stack
               props:
-                label: Continue reviewing
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_review
-            - id: button_347
-              component: button
-              props:
-                label: Back to receipts
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipts
+                gap: 20
+              children:
+                - id: alert_345
+                  component: alert
+                  props:
+                    text: Your changes are saved. This receipt still needs review.
+                    variant: success
+                - id: row_348
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_346
+                      component: button
+                      props:
+                        label: Continue reviewing
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_review
+                    - id: button_347
+                      component: button
+                      props:
+                        label: Back to receipts
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipts
+            - id: section_2956
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_receipt_saved
+                  collapsedKey: help_receipt_saved
+              children:
+                - id: heading_2950
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_2951
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_2952
+                  component: divider
+                  props: {}
+                - id: heading_2953
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_2954
+                  component: paragraph
+                  props:
+                    text: Receipt saved
+                - id: button_2944
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Receipt saved · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_2955
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_receipt_saved
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2872
+        - id: text_2960
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_2873
-          component: heading
-          props:
-            text: Receipt saved
-            level: 2
-        - id: paragraph_2874
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_2875
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

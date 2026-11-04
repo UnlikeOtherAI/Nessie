@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3255
+        - id: row_3504
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3252
+            - id: button_3501
               component: button
               props:
                 label: Back
@@ -35,164 +35,194 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_3253
+            - id: icon_3502
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3254
+            - id: heading_3503
               component: heading
               props:
                 text: Split transaction
                 level: 1
-        - id: divider_3259
-          component: divider
-          props: {}
-        - id: row_3258
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3256
+            - id: button_3500
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Split transaction · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3257
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_653
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_transaction_split
+        - id: divider_3514
+          component: divider
+          props: {}
+        - id: split_3513
+          component: split
           props:
-            text: Harbour Cafe · Company card · £24.60 total
-        - id: grid_660
-          component: grid
-          props:
-            columns: 2
             gap: 20
           children:
-            - id: section_656
-              component: section
+            - id: stack_3512
+              component: stack
               props:
-                title: Line 1
+                gap: 20
+              children:
+                - id: paragraph_653
+                  component: paragraph
+                  props:
+                    text: Harbour Cafe · Company card · £24.60 total
+                - id: grid_660
+                  component: grid
+                  props:
+                    columns: 2
+                    gap: 20
+                  children:
+                    - id: section_656
+                      component: section
+                      props:
+                        title: Line 1
+                      surface: false
+                      layout:
+                        type: stack
+                        gap: 12
+                      children:
+                        - id: input_654
+                          component: input
+                          props:
+                            label: Amount · GBP
+                            value: "20.00"
+                            inputType: text
+                        - id: select_655
+                          component: select
+                          props:
+                            label: Category
+                            options:
+                              - Meals
+                              - Travel
+                    - id: section_659
+                      component: section
+                      props:
+                        title: Line 2
+                      surface: false
+                      layout:
+                        type: stack
+                        gap: 12
+                      children:
+                        - id: input_657
+                          component: input
+                          props:
+                            label: Amount · GBP
+                            value: "4.60"
+                            inputType: text
+                        - id: select_658
+                          component: select
+                          props:
+                            label: Category
+                            options:
+                              - Meals
+                              - Tips
+                - id: paragraph_661
+                  component: paragraph
+                  props:
+                    text: Allocated £24.60 of £24.60. Remaining £0.00.
+                - id: row_664
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_662
+                      component: button
+                      props:
+                        label: Save split
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: harbour_transaction
+                    - id: button_663
+                      component: button
+                      props:
+                        label: Attach receipt
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_ready
+            - id: section_3511
+              component: section
+              props: {}
               surface: false
               layout:
                 type: stack
-                gap: 12
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_transaction_split
+                  collapsedKey: help_transaction_split
               children:
-                - id: input_654
-                  component: input
+                - id: heading_3505
+                  component: heading
                   props:
-                    label: Amount · GBP
-                    value: "20.00"
-                    inputType: text
-                - id: select_655
-                  component: select
+                    text: Help
+                    level: 2
+                - id: paragraph_3506
+                  component: paragraph
                   props:
-                    label: Category
-                    options:
-                      - Meals
-                      - Travel
-            - id: section_659
-              component: section
-              props:
-                title: Line 2
-              surface: false
-              layout:
-                type: stack
-                gap: 12
-              children:
-                - id: input_657
-                  component: input
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_3507
+                  component: divider
+                  props: {}
+                - id: heading_3508
+                  component: heading
                   props:
-                    label: Amount · GBP
-                    value: "4.60"
-                    inputType: text
-                - id: select_658
-                  component: select
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3509
+                  component: paragraph
                   props:
-                    label: Category
-                    options:
-                      - Meals
-                      - Tips
-        - id: paragraph_661
-          component: paragraph
-          props:
-            text: Allocated £24.60 of £24.60. Remaining £0.00.
-        - id: row_664
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_662
-              component: button
-              props:
-                label: Save split
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: harbour_transaction
-            - id: button_663
-              component: button
-              props:
-                label: Attach receipt
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_ready
+                    text: Split transaction
+                - id: button_3499
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Split transaction · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3510
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_transaction_split
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3260
+        - id: text_3515
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3261
-          component: heading
-          props:
-            text: Split transaction
-            level: 2
-        - id: paragraph_3262
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3263
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

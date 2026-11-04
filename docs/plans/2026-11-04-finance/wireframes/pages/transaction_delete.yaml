@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3243
+        - id: row_3487
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3240
+            - id: button_3484
               component: button
               props:
                 label: Back
@@ -35,112 +35,142 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction
-            - id: icon_3241
+            - id: icon_3485
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3242
+            - id: heading_3486
               component: heading
               props:
                 text: Remove transaction?
                 level: 1
-        - id: divider_3247
-          component: divider
-          props: {}
-        - id: row_3246
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3244
+            - id: button_3483
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Remove transaction? · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3245
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_649
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_transaction_delete
+        - id: divider_3497
+          component: divider
+          props: {}
+        - id: split_3496
+          component: split
           props:
-            text: >-
-              Remove OfficeLab · −£120.00 from Main account. The receipt remains available and becomes
-              unlinked.
-        - id: row_652
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_650
-              component: button
+            - id: stack_3495
+              component: stack
               props:
-                label: Remove transaction
-                variant: danger
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transactions
-            - id: button_651
-              component: button
-              props:
-                label: Keep transaction
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transaction
+                gap: 20
+              children:
+                - id: paragraph_649
+                  component: paragraph
+                  props:
+                    text: >-
+                      Remove OfficeLab · −£120.00 from Main account. The receipt remains available and becomes
+                      unlinked.
+                - id: row_652
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_650
+                      component: button
+                      props:
+                        label: Remove transaction
+                        variant: danger
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transactions
+                    - id: button_651
+                      component: button
+                      props:
+                        label: Keep transaction
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transaction
+            - id: section_3494
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_transaction_delete
+                  collapsedKey: help_transaction_delete
+              children:
+                - id: heading_3488
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3489
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_3490
+                  component: divider
+                  props: {}
+                - id: heading_3491
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3492
+                  component: paragraph
+                  props:
+                    text: Remove transaction?
+                - id: button_3482
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Remove transaction? · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3493
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_transaction_delete
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3248
+        - id: text_3498
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3249
-          component: heading
-          props:
-            text: Remove transaction?
-            level: 2
-        - id: paragraph_3250
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3251
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

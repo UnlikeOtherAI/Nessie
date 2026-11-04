@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3951
+        - id: row_4490
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3948
+            - id: button_4487
               component: button
               props:
                 label: Back
@@ -35,121 +35,151 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedules
-            - id: icon_3949
+            - id: icon_4488
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3950
+            - id: heading_4489
               component: heading
               props:
                 text: Software subscription · needs attention
                 level: 1
-        - id: divider_3955
-          component: divider
-          props: {}
-        - id: row_3954
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3952
+            - id: button_4486
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Software subscription · needs attention · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3953
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_1183
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_schedule_failed
+        - id: divider_4500
+          component: divider
+          props: {}
+        - id: split_4499
+          component: split
           props:
-            text: The destination account is archived. No entry was recorded for 1 November.
-            variant: warning
-        - id: row_1187
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1184
-              component: button
+            - id: stack_4498
+              component: stack
               props:
-                label: Choose an active account
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: software_schedule_edit
-            - id: button_1185
-              component: button
-              props:
-                label: Review missed entry
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: software_missed_entry
-            - id: button_1186
-              component: button
-              props:
-                label: Pause schedule
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: software_schedule_paused
+                gap: 20
+              children:
+                - id: alert_1183
+                  component: alert
+                  props:
+                    text: The destination account is archived. No entry was recorded for 1 November.
+                    variant: warning
+                - id: row_1187
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1184
+                      component: button
+                      props:
+                        label: Choose an active account
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: software_schedule_edit
+                    - id: button_1185
+                      component: button
+                      props:
+                        label: Review missed entry
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: software_missed_entry
+                    - id: button_1186
+                      component: button
+                      props:
+                        label: Pause schedule
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: software_schedule_paused
+            - id: section_4497
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_schedule_failed
+                  collapsedKey: help_schedule_failed
+              children:
+                - id: heading_4491
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4492
+                  component: paragraph
+                  props:
+                    text: >-
+                      Schedules create dated bookkeeping entries, not bank payments. Review the next
+                      occurrences, currency and account before saving. Pausing leaves existing entries intact;
+                      missed entries require an explicit decision.
+                - id: divider_4493
+                  component: divider
+                  props: {}
+                - id: heading_4494
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4495
+                  component: paragraph
+                  props:
+                    text: Software subscription · needs attention
+                - id: button_4485
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Software subscription · needs attention · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4496
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_schedule_failed
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3956
+        - id: text_4501
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3957
-          component: heading
-          props:
-            text: Software subscription · needs attention
-            level: 2
-        - id: paragraph_3958
-          component: paragraph
-          props:
-            text: >-
-              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
-              currency and account before saving. Pausing leaves existing entries intact; missed entries
-              require an explicit decision.
-        - id: button_3959
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

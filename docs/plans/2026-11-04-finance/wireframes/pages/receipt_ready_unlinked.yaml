@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2879
+        - id: row_2966
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2876
+            - id: button_2963
               component: button
               props:
                 label: Back
@@ -35,164 +35,194 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: ready_queue
-            - id: icon_2877
+            - id: icon_2964
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2878
+            - id: heading_2965
               component: heading
               props:
                 text: OfficeLab · OL-1082
                 level: 1
-        - id: divider_2883
-          component: divider
-          props: {}
-        - id: row_2882
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_2880
+            - id: button_2962
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: OfficeLab · OL-1082 · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_2881
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: badge_349
-          component: badge
+                - type: toggle
+                  scope: app
+                  stateKey: help_receipt_ready_unlinked
+        - id: divider_2976
+          component: divider
+          props: {}
+        - id: split_2975
+          component: split
           props:
-            text: Ready
-            variant: outline
-        - id: paragraph_350
-          component: paragraph
-          props:
-            text: Reviewed by you · £120.00 GBP · 2 November 2026
-        - id: section_355
-          component: section
-          props:
-            title: Transaction
-          surface: false
-          layout:
-            type: stack
-            gap: 12
+            gap: 20
           children:
-            - id: paragraph_351
-              component: paragraph
+            - id: stack_2974
+              component: stack
               props:
-                text: No transaction linked. This document has not added another cash movement.
-            - id: row_354
-              component: row
-              props:
-                gap: 12
-                wrap: true
-                align: center
+                gap: 20
               children:
-                - id: button_352
+                - id: badge_349
+                  component: badge
+                  props:
+                    text: Ready
+                    variant: outline
+                - id: paragraph_350
+                  component: paragraph
+                  props:
+                    text: Reviewed by you · £120.00 GBP · 2 November 2026
+                - id: section_355
+                  component: section
+                  props:
+                    title: Transaction
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: paragraph_351
+                      component: paragraph
+                      props:
+                        text: No transaction linked. This document has not added another cash movement.
+                    - id: row_354
+                      component: row
+                      props:
+                        gap: 12
+                        wrap: true
+                        align: center
+                      children:
+                        - id: button_352
+                          component: button
+                          props:
+                            label: Find matching transaction
+                            variant: primary
+                            size: lg
+                          interaction:
+                            - type: navigation
+                              targetRoute: receipt_match
+                        - id: button_353
+                          component: button
+                          props:
+                            label: Create transaction
+                            variant: secondary
+                            size: lg
+                          interaction:
+                            - type: navigation
+                              targetRoute: transaction_new
+                - id: row_359
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_356
+                      component: button
+                      props:
+                        label: View original
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_source
+                    - id: button_357
+                      component: button
+                      props:
+                        label: Edit receipt
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_edit_ready
+                    - id: button_358
+                      component: button
+                      props:
+                        label: History
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_history
+            - id: section_2973
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_receipt_ready_unlinked
+                  collapsedKey: help_receipt_ready_unlinked
+              children:
+                - id: heading_2967
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_2968
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_2969
+                  component: divider
+                  props: {}
+                - id: heading_2970
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_2971
+                  component: paragraph
+                  props:
+                    text: OfficeLab · OL-1082
+                - id: button_2961
                   component: button
                   props:
-                    label: Find matching transaction
-                    variant: primary
-                    size: lg
-                  interaction:
-                    - type: navigation
-                      targetRoute: receipt_match
-                - id: button_353
-                  component: button
-                  props:
-                    label: Create transaction
+                    label: Ask agent
                     variant: secondary
                     size: lg
                   interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: OfficeLab · OL-1082 · Studio team
                     - type: navigation
-                      targetRoute: transaction_new
-        - id: row_359
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_356
-              component: button
-              props:
-                label: View original
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_source
-            - id: button_357
-              component: button
-              props:
-                label: Edit receipt
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_edit_ready
-            - id: button_358
-              component: button
-              props:
-                label: History
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_history
+                      targetRoute: agent_request
+                - id: button_2972
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_receipt_ready_unlinked
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2884
+        - id: text_2977
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_2885
-          component: heading
-          props:
-            text: OfficeLab · OL-1082
-            level: 2
-        - id: paragraph_2886
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_2887
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

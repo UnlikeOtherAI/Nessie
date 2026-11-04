@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3652
+        - id: row_4066
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3649
+            - id: button_4063
               component: button
               props:
                 label: Back
@@ -35,141 +35,171 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_draft
-            - id: icon_3650
+            - id: icon_4064
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3651
+            - id: heading_4065
               component: heading
               props:
                 text: Invoice preview
                 level: 1
-        - id: divider_3656
-          component: divider
-          props: {}
-        - id: row_3655
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3653
+            - id: button_4062
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Invoice preview · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3654
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: section_963
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_invoice_preview
+        - id: divider_4076
+          component: divider
+          props: {}
+        - id: split_4075
+          component: split
           props:
-            title: Northstar Studio → Oak & Co
-          surface: false
-          layout:
-            type: stack
-            gap: 12
+            gap: 20
           children:
-            - id: paragraph_960
-              component: paragraph
+            - id: stack_4074
+              component: stack
               props:
-                text: INV-015 · issue 4 November · due 18 November 2026
-            - id: table_961
-              component: table
-              props:
-                columns:
-                  - key: c0
-                    label: Line
-                  - key: c1
-                    label: Net
-                  - key: c2
-                    label: Tax
-                  - key: c3
-                    label: Total
-                rows:
-                  - c0: Design services
-                    c1: £500.00
-                    c2: £100.00
-                    c3: £600.00
-            - id: paragraph_962
-              component: paragraph
-              props:
-                text: "Currency: GBP · payment reference INV-015"
-        - id: row_966
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_964
-              component: button
-              props:
-                label: Return to invoice
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: invoice_draft
-            - id: button_965
-              component: button
-              props:
-                label: Ask agent for a PDF
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_export
+                gap: 20
+              children:
+                - id: section_963
+                  component: section
+                  props:
+                    title: Northstar Studio → Oak & Co
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: paragraph_960
+                      component: paragraph
+                      props:
+                        text: INV-015 · issue 4 November · due 18 November 2026
+                    - id: table_961
+                      component: table
+                      props:
+                        columns:
+                          - key: c0
+                            label: Line
+                          - key: c1
+                            label: Net
+                          - key: c2
+                            label: Tax
+                          - key: c3
+                            label: Total
+                        rows:
+                          - c0: Design services
+                            c1: £500.00
+                            c2: £100.00
+                            c3: £600.00
+                    - id: paragraph_962
+                      component: paragraph
+                      props:
+                        text: "Currency: GBP · payment reference INV-015"
+                - id: row_966
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_964
+                      component: button
+                      props:
+                        label: Return to invoice
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoice_draft
+                    - id: button_965
+                      component: button
+                      props:
+                        label: Ask agent for a PDF
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_export
+            - id: section_4073
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_invoice_preview
+                  collapsedKey: help_invoice_preview
+              children:
+                - id: heading_4067
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4068
+                  component: paragraph
+                  props:
+                    text: >-
+                      Drafts can be edited. Issuing records the amount due; sending and receiving payment are
+                      separate actions. Link an existing bank transaction before creating another one. A
+                      credit note preserves the original invoice and its history.
+                - id: divider_4069
+                  component: divider
+                  props: {}
+                - id: heading_4070
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4071
+                  component: paragraph
+                  props:
+                    text: Invoice preview
+                - id: button_4061
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Invoice preview · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4072
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_invoice_preview
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3657
+        - id: text_4077
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3658
-          component: heading
-          props:
-            text: Invoice preview
-            level: 2
-        - id: paragraph_3659
-          component: paragraph
-          props:
-            text: >-
-              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
-              actions. Link an existing bank transaction before creating another one. A credit note preserves
-              the original invoice and its history.
-        - id: button_3660
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

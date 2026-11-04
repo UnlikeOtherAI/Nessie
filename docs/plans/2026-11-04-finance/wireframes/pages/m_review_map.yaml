@@ -20,24 +20,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8970
+        - id: row_10966
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_8968
+            - id: icon_10964
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8969
+            - id: heading_10965
               component: heading
               props:
                 text: Finance · review map
                 level: 1
-        - id: divider_8974
+        - id: divider_10971
           component: divider
           props: {}
         - id: alert_2318

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8479
+        - id: row_10352
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8476
+            - id: button_10349
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_pay
-            - id: icon_8477
+            - id: icon_10350
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_8478
+            - id: heading_10351
               component: heading
               props:
                 text: Record supplier payment
                 level: 1
-        - id: divider_8483
-          component: divider
-          props: {}
-        - id: row_8482
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8480
+            - id: button_10348
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Record supplier payment · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8481
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_10360
+          component: divider
+          props: {}
         - id: input_2060
           component: input
           props:
@@ -114,7 +94,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8484
+        - id: text_10361
           component: text
           props:
             text: Northstar · Studio
@@ -128,12 +108,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_8485
+        - id: heading_10353
           component: heading
           props:
-            text: Record supplier payment
+            text: Help
             level: 2
-        - id: paragraph_8486
+        - id: paragraph_10354
           component: paragraph
           props:
             text: >-
@@ -141,10 +121,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_8487
+        - id: divider_10355
+          component: divider
+          props: {}
+        - id: heading_10356
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10357
+          component: paragraph
+          props:
+            text: Record supplier payment
+        - id: button_10347
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Record supplier payment · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10358
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

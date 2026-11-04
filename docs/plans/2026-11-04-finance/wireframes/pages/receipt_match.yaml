@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3123
+        - id: row_3317
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3120
+            - id: button_3314
               component: button
               props:
                 label: Back
@@ -35,158 +35,188 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_ready_unlinked
-            - id: icon_3121
+            - id: icon_3315
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3122
+            - id: heading_3316
               component: heading
               props:
                 text: Match receipt to transaction
                 level: 1
-        - id: divider_3127
-          component: divider
-          props: {}
-        - id: row_3126
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3124
+            - id: button_3313
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Match receipt to transaction · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3125
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_526
-          component: paragraph
-          props:
-            text: OfficeLab · £120.00 GBP · 2 November
-        - id: section_533
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_receipt_match
+        - id: divider_3327
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: stack
-            gap: 0
-            separators: between
+        - id: split_3326
+          component: split
+          props:
+            gap: 20
           children:
-            - id: section_532
+            - id: stack_3325
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: paragraph_526
+                  component: paragraph
+                  props:
+                    text: OfficeLab · £120.00 GBP · 2 November
+                - id: section_533
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 0
+                    separators: between
+                  children:
+                    - id: section_532
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_match_confirm
+                      children:
+                        - id: stack_529
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_527
+                              component: text
+                              props:
+                                text: OfficeLab · Main account
+                            - id: text_528
+                              component: text
+                              props:
+                                text: 2 Nov · reference OL-1082 · no receipt attached
+                                variant: meta
+                        - id: text_530
+                          component: text
+                          props:
+                            text: −£120.00
+                        - id: icon_531
+                          component: icon
+                          props:
+                            name: chevron-right
+                - id: row_536
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_534
+                      component: button
+                      props:
+                        label: Search other transactions
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transactions
+                    - id: button_535
+                      component: button
+                      props:
+                        label: Create a transaction instead
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transaction_new
+            - id: section_3324
               component: section
               props: {}
               surface: false
               layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_match_confirm
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_receipt_match
+                  collapsedKey: help_receipt_match
               children:
-                - id: stack_529
-                  component: stack
+                - id: heading_3318
+                  component: heading
                   props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_527
-                      component: text
-                      props:
-                        text: OfficeLab · Main account
-                    - id: text_528
-                      component: text
-                      props:
-                        text: 2 Nov · reference OL-1082 · no receipt attached
-                        variant: meta
-                - id: text_530
-                  component: text
+                    text: Help
+                    level: 2
+                - id: paragraph_3319
+                  component: paragraph
                   props:
-                    text: −£120.00
-                - id: icon_531
-                  component: icon
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_3320
+                  component: divider
+                  props: {}
+                - id: heading_3321
+                  component: heading
                   props:
-                    name: chevron-right
-        - id: row_536
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_534
-              component: button
-              props:
-                label: Search other transactions
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transactions
-            - id: button_535
-              component: button
-              props:
-                label: Create a transaction instead
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transaction_new
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3322
+                  component: paragraph
+                  props:
+                    text: Match receipt to transaction
+                - id: button_3312
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Match receipt to transaction · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3323
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_receipt_match
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3128
+        - id: text_3328
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3129
-          component: heading
-          props:
-            text: Match receipt to transaction
-            level: 2
-        - id: paragraph_3130
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_3131
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

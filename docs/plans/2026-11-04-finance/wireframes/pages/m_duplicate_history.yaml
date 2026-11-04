@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6242
+        - id: row_7614
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6239
+            - id: button_7611
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicates
-            - id: icon_6240
+            - id: icon_7612
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6241
+            - id: heading_7613
               component: heading
               props:
                 text: Duplicate decisions
                 level: 1
-        - id: divider_6246
-          component: divider
-          props: {}
-        - id: row_6245
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6243
+            - id: button_7610
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Duplicate decisions · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6244
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7622
+          component: divider
+          props: {}
         - id: section_507
           component: section
           props: {}
@@ -164,7 +144,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6247
+        - id: text_7623
           component: text
           props:
             text: Northstar · Studio
@@ -178,12 +158,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_6248
+        - id: heading_7615
           component: heading
           props:
-            text: Duplicate decisions
+            text: Help
             level: 2
-        - id: paragraph_6249
+        - id: paragraph_7616
           component: paragraph
           props:
             text: >-
@@ -191,10 +171,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_6250
+        - id: divider_7617
+          component: divider
+          props: {}
+        - id: heading_7618
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7619
+          component: paragraph
+          props:
+            text: Duplicate decisions
+        - id: button_7609
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Duplicate decisions · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7620
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

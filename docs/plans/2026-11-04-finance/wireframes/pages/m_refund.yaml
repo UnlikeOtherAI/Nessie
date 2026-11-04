@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6494
+        - id: row_7929
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6491
+            - id: button_7926
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_credit_note
-            - id: icon_6492
+            - id: icon_7927
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6493
+            - id: heading_7928
               component: heading
               props:
                 text: Link refund
                 level: 1
-        - id: divider_6498
-          component: divider
-          props: {}
-        - id: row_6497
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6495
+            - id: button_7925
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Link refund · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6496
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7937
+          component: divider
+          props: {}
         - id: paragraph_700
           component: paragraph
           props:
@@ -110,7 +90,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6499
+        - id: text_7938
           component: text
           props:
             text: Northstar · Studio
@@ -124,21 +104,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6500
+        - id: heading_7930
           component: heading
           props:
-            text: Link refund
+            text: Help
             level: 2
-        - id: paragraph_6501
+        - id: paragraph_7931
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6502
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_7932
+          component: divider
+          props: {}
+        - id: heading_7933
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7934
+          component: paragraph
+          props:
+            text: Link refund
+        - id: button_7924
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Link refund · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7935
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

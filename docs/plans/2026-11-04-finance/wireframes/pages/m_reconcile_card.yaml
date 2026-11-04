@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8041
+        - id: row_9815
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8038
+            - id: button_9812
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_card
-            - id: icon_8039
+            - id: icon_9813
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8040
+            - id: heading_9814
               component: heading
               props:
                 text: Reconcile Company card
                 level: 1
-        - id: divider_8045
-          component: divider
-          props: {}
-        - id: row_8044
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8042
+            - id: button_9811
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Reconcile Company card · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8043
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9823
+          component: divider
+          props: {}
         - id: paragraph_1853
           component: paragraph
           props:
@@ -106,7 +86,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8046
+        - id: text_9824
           component: text
           props:
             text: Northstar · Studio
@@ -120,21 +100,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_8047
+        - id: heading_9816
           component: heading
           props:
-            text: Reconcile Company card
+            text: Help
             level: 2
-        - id: paragraph_8048
+        - id: paragraph_9817
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_8049
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_9818
+          component: divider
+          props: {}
+        - id: heading_9819
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9820
+          component: paragraph
+          props:
+            text: Reconcile Company card
+        - id: button_9810
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Reconcile Company card · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9821
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

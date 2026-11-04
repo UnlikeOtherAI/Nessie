@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4261
+        - id: row_4930
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4258
+            - id: button_4927
               component: button
               props:
                 label: Back
@@ -35,124 +35,154 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reporting_preferences
-            - id: icon_4259
+            - id: icon_4928
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4260
+            - id: heading_4929
               component: heading
               props:
                 text: Your settings · language
                 level: 1
-        - id: divider_4265
-          component: divider
-          props: {}
-        - id: row_4264
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4262
+            - id: button_4926
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Your settings · language · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4263
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: select_1449
-          component: select
+                - type: toggle
+                  scope: app
+                  stateKey: help_account_locale
+        - id: divider_4940
+          component: divider
+          props: {}
+        - id: split_4939
+          component: split
           props:
-            label: Language
-            options:
-              - English (UK)
-              - English (US)
-              - Čeština
-              - Deutsch
-              - Français
-              - Italiano
-              - Español
-        - id: paragraph_1450
-          component: paragraph
-          props:
-            text: >-
-              This is the existing account-level language preference, shared with UOA. It changes labels and
-              formatting, not amounts or currencies.
-        - id: row_1453
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1451
-              component: button
+            - id: stack_4938
+              component: stack
               props:
-                label: Return to Finance
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: reporting_preferences
-            - id: button_1452
-              component: button
-              props:
-                label: Preview Czech number formatting
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: locale_example
+                gap: 20
+              children:
+                - id: select_1449
+                  component: select
+                  props:
+                    label: Language
+                    options:
+                      - English (UK)
+                      - English (US)
+                      - Čeština
+                      - Deutsch
+                      - Français
+                      - Italiano
+                      - Español
+                - id: paragraph_1450
+                  component: paragraph
+                  props:
+                    text: >-
+                      This is the existing account-level language preference, shared with UOA. It changes
+                      labels and formatting, not amounts or currencies.
+                - id: row_1453
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1451
+                      component: button
+                      props:
+                        label: Return to Finance
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: reporting_preferences
+                    - id: button_1452
+                      component: button
+                      props:
+                        label: Preview Czech number formatting
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: locale_example
+            - id: section_4937
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_account_locale
+                  collapsedKey: help_account_locale
+              children:
+                - id: heading_4931
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4932
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4933
+                  component: divider
+                  props: {}
+                - id: heading_4934
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4935
+                  component: paragraph
+                  props:
+                    text: Your settings · language
+                - id: button_4925
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Your settings · language · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4936
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_account_locale
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4266
+        - id: text_4941
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4267
-          component: heading
-          props:
-            text: Your settings · language
-            level: 2
-        - id: paragraph_4268
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4269
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

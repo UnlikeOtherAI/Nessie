@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2807
+        - id: row_2864
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2804
+            - id: button_2861
               component: button
               props:
                 label: Back
@@ -35,128 +35,158 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_2805
+            - id: icon_2862
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2806
+            - id: heading_2863
               component: heading
               props:
                 text: One file needs attention
                 level: 1
-        - id: divider_2811
-          component: divider
-          props: {}
-        - id: row_2810
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_2808
+            - id: button_2860
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: One file needs attention · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_2809
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_273
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_upload_partial
+        - id: divider_2874
+          component: divider
+          props: {}
+        - id: split_2873
+          component: split
           props:
-            text: >-
-              OfficeLab.pdf was uploaded. Locked_invoice.pdf could not be read because it is
-              password-protected.
-            variant: warning
-        - id: row_277
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_274
-              component: button
+            - id: stack_2872
+              component: stack
               props:
-                label: Open uploaded receipt
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_processing
-            - id: button_275
-              component: button
-              props:
-                label: Choose an unlocked copy
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: upload
-            - id: button_276
-              component: button
-              props:
-                label: Enter details manually
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_manual
-        - id: paragraph_278
-          component: paragraph
-          props:
-            text: Retry only the failed file. The successful upload is already retained.
+                gap: 20
+              children:
+                - id: alert_273
+                  component: alert
+                  props:
+                    text: >-
+                      OfficeLab.pdf was uploaded. Locked_invoice.pdf could not be read because it is
+                      password-protected.
+                    variant: warning
+                - id: row_277
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_274
+                      component: button
+                      props:
+                        label: Open uploaded receipt
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_processing
+                    - id: button_275
+                      component: button
+                      props:
+                        label: Choose an unlocked copy
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: upload
+                    - id: button_276
+                      component: button
+                      props:
+                        label: Enter details manually
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_manual
+                - id: paragraph_278
+                  component: paragraph
+                  props:
+                    text: Retry only the failed file. The successful upload is already retained.
+            - id: section_2871
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_upload_partial
+                  collapsedKey: help_upload_partial
+              children:
+                - id: heading_2865
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_2866
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_2867
+                  component: divider
+                  props: {}
+                - id: heading_2868
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_2869
+                  component: paragraph
+                  props:
+                    text: One file needs attention
+                - id: button_2859
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: One file needs attention · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_2870
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_upload_partial
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2812
+        - id: text_2875
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_2813
-          component: heading
-          props:
-            text: One file needs attention
-            level: 2
-        - id: paragraph_2814
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_2815
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

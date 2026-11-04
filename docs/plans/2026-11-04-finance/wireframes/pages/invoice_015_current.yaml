@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5168
+        - id: row_6153
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5165
+            - id: button_6150
               component: button
               props:
                 label: Back
@@ -35,152 +35,182 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_5166
+            - id: icon_6151
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5167
+            - id: heading_6152
               component: heading
               props:
                 text: INV-015 · Oak & Co
                 level: 1
-        - id: divider_5172
-          component: divider
-          props: {}
-        - id: row_5171
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5169
+            - id: button_6149
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: INV-015 · Oak & Co · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5170
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1971
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_invoice_015_current
+        - id: divider_6163
+          component: divider
+          props: {}
+        - id: split_6162
+          component: split
           props:
-            text: "£600.00 GBP · current prototype state:"
-        - id: text_1972
-          component: text
-          props:
-            text: "{{appState.invoice_015_summary}}"
-          stateBindings:
-            text: "{{appState.invoice_015_summary}}"
-        - id: button_1973
-          component: button
-          props:
-            label: Open draft
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: invoice_draft
-          visibility:
-            condition:
-              type: state_equals
-              scope: app
-              key: invoice_015_status
-              equals: draft
-        - id: button_1974
-          component: button
-          props:
-            label: Open issued invoice
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: invoice_issued
-          visibility:
-            condition:
-              type: state_equals
-              scope: app
-              key: invoice_015_status
-              equals: issued
-        - id: button_1975
-          component: button
-          props:
-            label: Open paid invoice
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: invoice_015_paid
-          visibility:
-            condition:
-              type: state_equals
-              scope: app
-              key: invoice_015_status
-              equals: paid
-        - id: button_1976
-          component: button
-          props:
-            label: Open cancelled invoice
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: invoice_015_cancelled
-          visibility:
-            condition:
-              type: state_equals
-              scope: app
-              key: invoice_015_status
-              equals: cancelled
+            gap: 20
+          children:
+            - id: stack_6161
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: paragraph_1971
+                  component: paragraph
+                  props:
+                    text: "£600.00 GBP · current prototype state:"
+                - id: text_1972
+                  component: text
+                  props:
+                    text: "{{appState.invoice_015_summary}}"
+                  stateBindings:
+                    text: "{{appState.invoice_015_summary}}"
+                - id: button_1973
+                  component: button
+                  props:
+                    label: Open draft
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: invoice_draft
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: invoice_015_status
+                      equals: draft
+                - id: button_1974
+                  component: button
+                  props:
+                    label: Open issued invoice
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: invoice_issued
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: invoice_015_status
+                      equals: issued
+                - id: button_1975
+                  component: button
+                  props:
+                    label: Open paid invoice
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: invoice_015_paid
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: invoice_015_status
+                      equals: paid
+                - id: button_1976
+                  component: button
+                  props:
+                    label: Open cancelled invoice
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: invoice_015_cancelled
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: invoice_015_status
+                      equals: cancelled
+            - id: section_6160
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_invoice_015_current
+                  collapsedKey: help_invoice_015_current
+              children:
+                - id: heading_6154
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6155
+                  component: paragraph
+                  props:
+                    text: >-
+                      Drafts can be edited. Issuing records the amount due; sending and receiving payment are
+                      separate actions. Link an existing bank transaction before creating another one. A
+                      credit note preserves the original invoice and its history.
+                - id: divider_6156
+                  component: divider
+                  props: {}
+                - id: heading_6157
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6158
+                  component: paragraph
+                  props:
+                    text: INV-015 · Oak & Co
+                - id: button_6148
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: INV-015 · Oak & Co · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6159
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_invoice_015_current
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5173
+        - id: text_6164
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5174
-          component: heading
-          props:
-            text: INV-015 · Oak & Co
-            level: 2
-        - id: paragraph_5175
-          component: paragraph
-          props:
-            text: >-
-              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
-              actions. Link an existing bank transaction before creating another one. A credit note preserves
-              the original invoice and its history.
-        - id: button_5176
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

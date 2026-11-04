@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6686
+        - id: row_8169
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6683
+            - id: button_8166
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile_match
-            - id: icon_6684
+            - id: icon_8167
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6685
+            - id: heading_8168
               component: heading
               props:
                 text: Ready to reconcile
                 level: 1
-        - id: divider_6690
-          component: divider
-          props: {}
-        - id: row_6689
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6687
+            - id: button_8165
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Ready to reconcile · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6688
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8177
+          component: divider
+          props: {}
         - id: row_867
           component: row
           props:
@@ -132,7 +112,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6691
+        - id: text_8178
           component: text
           props:
             text: Northstar · Studio
@@ -146,21 +126,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6692
+        - id: heading_8170
           component: heading
           props:
-            text: Ready to reconcile
+            text: Help
             level: 2
-        - id: paragraph_6693
+        - id: paragraph_8171
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6694
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_8172
+          component: divider
+          props: {}
+        - id: heading_8173
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8174
+          component: paragraph
+          props:
+            text: Ready to reconcile
+        - id: button_8164
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Ready to reconcile · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8175
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

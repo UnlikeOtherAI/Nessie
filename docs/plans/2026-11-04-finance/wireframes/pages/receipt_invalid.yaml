@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5096
+        - id: row_6051
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5093
+            - id: button_6048
               component: button
               props:
                 label: Back
@@ -35,113 +35,145 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_5094
+            - id: icon_6049
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5095
+            - id: heading_6050
               component: heading
               props:
                 text: Check receipt amounts
                 level: 1
-        - id: divider_5100
-          component: divider
-          props: {}
-        - id: row_5099
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5097
+            - id: button_6047
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Check receipt amounts · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5098
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_1929
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_receipt_invalid
+        - id: divider_6061
+          component: divider
+          props: {}
+        - id: split_6060
+          component: split
           props:
-            text: The £120.00 total does not match £100.00 net plus £25.00 tax. The receipt remains Needs review.
-            variant: warning
-        - id: row_1932
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1930
-              component: button
+            - id: stack_6059
+              component: stack
               props:
-                label: Correct fields
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_review
-            - id: button_1931
-              component: button
-              props:
-                label: Compare original
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_source
+                gap: 20
+              children:
+                - id: alert_1929
+                  component: alert
+                  props:
+                    text: >-
+                      The £120.00 total does not match £100.00 net plus £25.00 tax. The receipt remains Needs
+                      review.
+                    variant: warning
+                - id: row_1932
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1930
+                      component: button
+                      props:
+                        label: Correct fields
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_review
+                    - id: button_1931
+                      component: button
+                      props:
+                        label: Compare original
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_source
+            - id: section_6058
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_receipt_invalid
+                  collapsedKey: help_receipt_invalid
+              children:
+                - id: heading_6052
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6053
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_6054
+                  component: divider
+                  props: {}
+                - id: heading_6055
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6056
+                  component: paragraph
+                  props:
+                    text: Check receipt amounts
+                - id: button_6046
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Check receipt amounts · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6057
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_receipt_invalid
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5101
+        - id: text_6062
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5102
-          component: heading
-          props:
-            text: Check receipt amounts
-            level: 2
-        - id: paragraph_5103
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_5104
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

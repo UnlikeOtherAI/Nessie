@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4994
+        - id: row_5918
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4991
+            - id: button_5915
               component: button
               props:
                 label: Back
@@ -35,103 +35,121 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_credit
-            - id: icon_4992
+            - id: icon_5916
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4993
+            - id: heading_5917
               component: heading
               props:
                 text: Prepare credit note · INV-014
                 level: 1
-        - id: divider_4998
-          component: divider
-          props: {}
-        - id: row_4997
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4996
+            - id: button_5914
               component: button
               props:
                 label: Help
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1902
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_agent_credit
+        - id: divider_5925
+          component: divider
+          props: {}
+        - id: split_5924
+          component: split
           props:
-            text: "You: Prepare a full credit note for INV-014 because the project was cancelled."
-        - id: paragraph_1903
-          component: paragraph
-          props:
-            text: >-
-              Finance assistant: The credit is £1,200.00 GBP. The existing £450.00 payment remains linked; any
-              refund is recorded separately.
-        - id: row_1906
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1904
-              component: button
+            - id: stack_5923
+              component: stack
               props:
-                label: Review credit note
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: invoice_credit_review
-            - id: button_1905
-              component: button
-              props:
-                label: Change request
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_request
+                gap: 20
+              children:
+                - id: paragraph_1902
+                  component: paragraph
+                  props:
+                    text: "You: Prepare a full credit note for INV-014 because the project was cancelled."
+                - id: paragraph_1903
+                  component: paragraph
+                  props:
+                    text: >-
+                      Finance assistant: The credit is £1,200.00 GBP. The existing £450.00 payment remains
+                      linked; any refund is recorded separately.
+                - id: row_1906
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1904
+                      component: button
+                      props:
+                        label: Review credit note
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoice_credit_review
+                    - id: button_1905
+                      component: button
+                      props:
+                        label: Change request
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_request
+            - id: section_5922
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_agent_credit
+                  collapsedKey: help_agent_credit
+              children:
+                - id: heading_5919
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5920
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: button_5921
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_agent_credit
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4999
+        - id: text_5926
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5000
-          component: heading
-          props:
-            text: Prepare credit note · INV-014
-            level: 2
-        - id: paragraph_5001
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5002
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4441
+        - id: row_5185
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4438
+            - id: button_5182
               component: button
               props:
                 label: Back
@@ -35,126 +35,156 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: connections
-            - id: icon_4439
+            - id: icon_5183
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4440
+            - id: heading_5184
               component: heading
               props:
                 text: Xero · Northstar Studio
                 level: 1
-        - id: divider_4445
-          component: divider
-          props: {}
-        - id: row_4444
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4442
+            - id: button_5181
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Xero · Northstar Studio · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4443
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: badge_1577
-          component: badge
+                - type: toggle
+                  scope: app
+                  stateKey: help_connection_xero
+        - id: divider_5195
+          component: divider
+          props: {}
+        - id: split_5194
+          component: split
           props:
-            text: Connected
-            variant: outline
-        - id: paragraph_1578
-          component: paragraph
-          props:
-            text: >-
-              Organisation selected: Northstar Studio. Available tools: read accounts, tax rates and supplier
-              bills; create/edit draft bills; attach files.
-        - id: row_1582
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1579
-              component: button
+            - id: stack_5193
+              component: stack
               props:
-                label: Ask agent to prepare a supplier bill
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_review
-            - id: button_1580
-              component: button
-              props:
-                label: Review agent grants
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_access
-            - id: button_1581
-              component: button
-              props:
-                label: Check access
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: connection_checked
+                gap: 20
+              children:
+                - id: badge_1577
+                  component: badge
+                  props:
+                    text: Connected
+                    variant: outline
+                - id: paragraph_1578
+                  component: paragraph
+                  props:
+                    text: >-
+                      Organisation selected: Northstar Studio. Available tools: read accounts, tax rates and
+                      supplier bills; create/edit draft bills; attach files.
+                - id: row_1582
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1579
+                      component: button
+                      props:
+                        label: Ask agent to prepare a supplier bill
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_review
+                    - id: button_1580
+                      component: button
+                      props:
+                        label: Review agent grants
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_access
+                    - id: button_1581
+                      component: button
+                      props:
+                        label: Check access
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: connection_checked
+            - id: section_5192
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_connection_xero
+                  collapsedKey: help_connection_xero
+              children:
+                - id: heading_5186
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5187
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_5188
+                  component: divider
+                  props: {}
+                - id: heading_5189
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5190
+                  component: paragraph
+                  props:
+                    text: Xero · Northstar Studio
+                - id: button_5180
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Xero · Northstar Studio · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5191
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_connection_xero
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4446
+        - id: text_5196
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4447
-          component: heading
-          props:
-            text: Xero · Northstar Studio
-            level: 2
-        - id: paragraph_4448
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4449
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

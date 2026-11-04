@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4297
+        - id: row_4981
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4294
+            - id: button_4978
               component: button
               props:
                 label: Back
@@ -35,151 +35,181 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: exchange_rates
-            - id: icon_4295
+            - id: icon_4979
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4296
+            - id: heading_4980
               component: heading
               props:
                 text: Dated exchange rate
                 level: 1
-        - id: divider_4301
-          component: divider
-          props: {}
-        - id: row_4300
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4298
+            - id: button_4977
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Dated exchange rate · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4299
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: grid_1466
-          component: grid
+                - type: toggle
+                  scope: app
+                  stateKey: help_exchange_rate_edit
+        - id: divider_4991
+          component: divider
+          props: {}
+        - id: split_4990
+          component: split
           props:
-            columns: 2
             gap: 20
           children:
-            - id: select_1464
-              component: select
+            - id: stack_4989
+              component: stack
               props:
-                label: From currency
-                options:
-                  - EUR
-                  - KWD
-                  - USD
-            - id: select_1465
-              component: select
-              props:
-                label: To currency
-                options:
-                  - GBP
-                  - CZK
-        - id: input_1467
-          component: input
-          props:
-            label: Rate date
-            value: "2026-11-01"
-            inputType: date
-        - id: input_1468
-          component: input
-          props:
-            label: "Rate: 1 EUR in GBP"
-            value: "0.87"
-            inputType: text
-        - id: input_1469
-          component: input
-          props:
-            label: Source or note
-            value: Statement conversion supplied by you
-            inputType: text
-        - id: paragraph_1470
-          component: paragraph
-          props:
-            text: >-
-              This updates reporting conversion for the selected date. Original account amounts remain
-              unchanged.
-        - id: row_1473
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_1471
-              component: button
-              props:
-                label: Save rate
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: report_income
-            - id: button_1472
-              component: button
-              props:
-                label: Cancel
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: exchange_rates
+                gap: 20
+              children:
+                - id: grid_1466
+                  component: grid
+                  props:
+                    columns: 2
+                    gap: 20
+                  children:
+                    - id: select_1464
+                      component: select
+                      props:
+                        label: From currency
+                        options:
+                          - EUR
+                          - KWD
+                          - USD
+                    - id: select_1465
+                      component: select
+                      props:
+                        label: To currency
+                        options:
+                          - GBP
+                          - CZK
+                - id: input_1467
+                  component: input
+                  props:
+                    label: Rate date
+                    value: "2026-11-01"
+                    inputType: date
+                - id: input_1468
+                  component: input
+                  props:
+                    label: "Rate: 1 EUR in GBP"
+                    value: "0.87"
+                    inputType: text
+                - id: input_1469
+                  component: input
+                  props:
+                    label: Source or note
+                    value: Statement conversion supplied by you
+                    inputType: text
+                - id: paragraph_1470
+                  component: paragraph
+                  props:
+                    text: >-
+                      This updates reporting conversion for the selected date. Original account amounts remain
+                      unchanged.
+                - id: row_1473
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1471
+                      component: button
+                      props:
+                        label: Save rate
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: report_income
+                    - id: button_1472
+                      component: button
+                      props:
+                        label: Cancel
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: exchange_rates
+            - id: section_4988
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_exchange_rate_edit
+                  collapsedKey: help_exchange_rate_edit
+              children:
+                - id: heading_4982
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4983
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4984
+                  component: divider
+                  props: {}
+                - id: heading_4985
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4986
+                  component: paragraph
+                  props:
+                    text: Dated exchange rate
+                - id: button_4976
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Dated exchange rate · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4987
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_exchange_rate_edit
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4302
+        - id: text_4992
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4303
-          component: heading
-          props:
-            text: Dated exchange rate
-            level: 2
-        - id: paragraph_4304
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4305
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

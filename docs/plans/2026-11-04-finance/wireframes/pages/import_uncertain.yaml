@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4083
+        - id: row_4677
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4080
+            - id: button_4674
               component: button
               props:
                 label: Back
@@ -35,118 +35,150 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_4081
+            - id: icon_4675
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4082
+            - id: heading_4676
               component: heading
               props:
                 text: Checking import result
                 level: 1
-        - id: divider_4087
-          component: divider
-          props: {}
-        - id: row_4086
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4084
+            - id: button_4673
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Checking import result · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4085
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_1282
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_import_uncertain
+        - id: divider_4687
+          component: divider
+          props: {}
+        - id: split_4686
+          component: split
           props:
-            text: >-
-              The connection ended before the result arrived. Nessie is checking the original import
-              reference.
-            variant: warning
-        - id: paragraph_1283
-          component: paragraph
-          props:
-            text: Do not upload the file again. A retry uses the same import and preserves completed entries.
-        - id: row_1286
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1284
-              component: button
+            - id: stack_4685
+              component: stack
               props:
-                label: Check original import
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: import_result
-            - id: button_1285
-              component: button
-              props:
-                label: Back to transactions
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transactions
+                gap: 20
+              children:
+                - id: alert_1282
+                  component: alert
+                  props:
+                    text: >-
+                      The connection ended before the result arrived. Nessie is checking the original import
+                      reference.
+                    variant: warning
+                - id: paragraph_1283
+                  component: paragraph
+                  props:
+                    text: >-
+                      Do not upload the file again. A retry uses the same import and preserves completed
+                      entries.
+                - id: row_1286
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1284
+                      component: button
+                      props:
+                        label: Check original import
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_result
+                    - id: button_1285
+                      component: button
+                      props:
+                        label: Back to transactions
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transactions
+            - id: section_4684
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_import_uncertain
+                  collapsedKey: help_import_uncertain
+              children:
+                - id: heading_4678
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4679
+                  component: paragraph
+                  props:
+                    text: >-
+                      Choose an account and source file, inspect interpreted dates and amounts, then confirm.
+                      Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
+                      after a lost response.
+                - id: divider_4680
+                  component: divider
+                  props: {}
+                - id: heading_4681
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4682
+                  component: paragraph
+                  props:
+                    text: Checking import result
+                - id: button_4672
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Checking import result · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4683
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_import_uncertain
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4088
+        - id: text_4688
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4089
-          component: heading
-          props:
-            text: Checking import result
-            level: 2
-        - id: paragraph_4090
-          component: paragraph
-          props:
-            text: >-
-              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
-              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
-              response.
-        - id: button_4091
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6590
+        - id: row_8049
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6587
+            - id: button_8046
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_edit
-            - id: icon_6588
+            - id: icon_8047
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6589
+            - id: heading_8048
               component: heading
               props:
                 text: Archive Main account?
                 level: 1
-        - id: divider_6594
-          component: divider
-          props: {}
-        - id: row_6593
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6591
+            - id: button_8045
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Archive Main account? · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6592
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8057
+          component: divider
+          props: {}
         - id: paragraph_807
           component: paragraph
           props:
@@ -126,7 +106,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6595
+        - id: text_8058
           component: text
           props:
             text: Northstar · Studio
@@ -140,21 +120,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6596
+        - id: heading_8050
           component: heading
           props:
-            text: Archive Main account?
+            text: Help
             level: 2
-        - id: paragraph_6597
+        - id: paragraph_8051
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6598
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_8052
+          component: divider
+          props: {}
+        - id: heading_8053
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8054
+          component: paragraph
+          props:
+            text: Archive Main account?
+        - id: button_8044
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Archive Main account? · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8055
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

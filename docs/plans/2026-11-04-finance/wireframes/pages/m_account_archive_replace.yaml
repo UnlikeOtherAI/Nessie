@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8935
+        - id: row_10922
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8932
+            - id: button_10919
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_archive
-            - id: icon_8933
+            - id: icon_10920
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8934
+            - id: heading_10921
               component: heading
               props:
                 text: Replace schedule account
                 level: 1
-        - id: divider_8939
-          component: divider
-          props: {}
-        - id: row_8938
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8936
+            - id: button_10918
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Replace schedule account · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8937
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_10930
+          component: divider
+          props: {}
         - id: paragraph_2305
           component: paragraph
           props:
@@ -104,7 +84,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8940
+        - id: text_10931
           component: text
           props:
             text: Northstar · Studio
@@ -118,21 +98,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_8941
+        - id: heading_10923
           component: heading
           props:
-            text: Replace schedule account
+            text: Help
             level: 2
-        - id: paragraph_8942
+        - id: paragraph_10924
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_8943
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_10925
+          component: divider
+          props: {}
+        - id: heading_10926
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10927
+          component: paragraph
+          props:
+            text: Replace schedule account
+        - id: button_10917
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Replace schedule account · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10928
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

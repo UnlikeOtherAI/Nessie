@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4669
+        - id: row_5469
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4666
+            - id: button_5466
               component: button
               props:
                 label: Back
@@ -35,137 +35,167 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_4667
+            - id: icon_5467
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4668
+            - id: heading_5468
               component: heading
               props:
                 text: Finance assistant · tool access
                 level: 1
-        - id: divider_4673
-          component: divider
-          props: {}
-        - id: row_4672
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4670
+            - id: button_5465
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Finance assistant · tool access · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4671
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1725
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_agent_access
+        - id: divider_5479
+          component: divider
+          props: {}
+        - id: split_5478
+          component: split
           props:
-            text: >-
-              Existing agent settings. Grant only the Finance capabilities this agent needs; no separate
-              Finance identity or permission system.
-        - id: checkbox_1726
-          component: checkbox
-          props:
-            label: Read permitted financial records
-            checked: true
-        - id: checkbox_1727
-          component: checkbox
-          props:
-            label: Create and edit permitted financial records
-            checked: true
-        - id: checkbox_1728
-          component: checkbox
-          props:
-            label: Read permitted receipt attachments
-            checked: true
-        - id: checkbox_1729
-          component: checkbox
-          props:
-            label: Create files from permitted records
-            checked: true
-        - id: checkbox_1730
-          component: checkbox
-          props:
-            label: Use connected accounting tools
-            checked: false
-        - id: row_1733
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1731
-              component: button
+            - id: stack_5477
+              component: stack
               props:
-                label: Save tool grants
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: preferences
-            - id: button_1732
-              component: button
-              props:
-                label: Open conversation
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_request
+                gap: 20
+              children:
+                - id: paragraph_1725
+                  component: paragraph
+                  props:
+                    text: >-
+                      Existing agent settings. Grant only the Finance capabilities this agent needs; no
+                      separate Finance identity or permission system.
+                - id: checkbox_1726
+                  component: checkbox
+                  props:
+                    label: Read permitted financial records
+                    checked: true
+                - id: checkbox_1727
+                  component: checkbox
+                  props:
+                    label: Create and edit permitted financial records
+                    checked: true
+                - id: checkbox_1728
+                  component: checkbox
+                  props:
+                    label: Read permitted receipt attachments
+                    checked: true
+                - id: checkbox_1729
+                  component: checkbox
+                  props:
+                    label: Create files from permitted records
+                    checked: true
+                - id: checkbox_1730
+                  component: checkbox
+                  props:
+                    label: Use connected accounting tools
+                    checked: false
+                - id: row_1733
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1731
+                      component: button
+                      props:
+                        label: Save tool grants
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: preferences
+                    - id: button_1732
+                      component: button
+                      props:
+                        label: Open conversation
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_request
+            - id: section_5476
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_agent_access
+                  collapsedKey: help_agent_access
+              children:
+                - id: heading_5470
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5471
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_5472
+                  component: divider
+                  props: {}
+                - id: heading_5473
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5474
+                  component: paragraph
+                  props:
+                    text: Finance assistant · tool access
+                - id: button_5464
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Finance assistant · tool access · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5475
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_agent_access
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4674
+        - id: text_5480
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4675
-          component: heading
-          props:
-            text: Finance assistant · tool access
-            level: 2
-        - id: paragraph_4676
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4677
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

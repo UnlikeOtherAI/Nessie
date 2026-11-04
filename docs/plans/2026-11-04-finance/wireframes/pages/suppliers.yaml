@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3807
+        - id: row_4286
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_3804
+            - id: icon_4283
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3805
+            - id: heading_4284
               component: heading
               props:
                 text: Suppliers
                 level: 1
-            - id: button_3806
+            - id: button_4285
               component: button
               props:
                 label: New supplier
@@ -45,191 +45,221 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier_new
-        - id: divider_3811
-          component: divider
-          props: {}
-        - id: row_3810
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3808
+            - id: button_4282
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Suppliers · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3809
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: input_1073
-          component: input
-          props:
-            label: Search suppliers
-            value: ""
-            inputType: search
-        - id: section_1086
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_suppliers
+        - id: divider_4296
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: stack
-            gap: 0
-            separators: between
+        - id: split_4295
+          component: split
+          props:
+            gap: 20
           children:
-            - id: section_1079
+            - id: stack_4294
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: input_1073
+                  component: input
+                  props:
+                    label: Search suppliers
+                    value: ""
+                    inputType: search
+                - id: section_1086
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 0
+                    separators: between
+                  children:
+                    - id: section_1079
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: supplier
+                      children:
+                        - id: stack_1076
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_1074
+                              component: text
+                              props:
+                                text: OfficeLab
+                            - id: text_1075
+                              component: text
+                              props:
+                                text: £120 purchase − £12 credit · duplicate excluded
+                                variant: meta
+                        - id: text_1077
+                          component: text
+                          props:
+                            text: £108.00 net documents
+                        - id: icon_1078
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_1085
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_fx
+                      children:
+                        - id: stack_1082
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_1080
+                              component: text
+                              props:
+                                text: Eurotrain
+                            - id: text_1081
+                              component: text
+                              props:
+                                text: Travel · 1 document
+                                variant: meta
+                        - id: text_1083
+                          component: text
+                          props:
+                            text: €49.00 EUR
+                        - id: icon_1084
+                          component: icon
+                          props:
+                            name: chevron-right
+                - id: paragraph_1087
+                  component: paragraph
+                  props:
+                    text: >-
+                      Reviewed document totals stay grouped by currency; these are not cash-spend totals.
+                      Supplier details are financial counterparty data, not SSO profiles.
+                - id: row_2295
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_2293
+                      component: button
+                      props:
+                        label: Next page
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: suppliers_page_2
+                    - id: button_2294
+                      component: button
+                      props:
+                        label: Search no-match example
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: suppliers_no_matches
+            - id: section_4293
               component: section
               props: {}
               surface: false
               layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: supplier
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_suppliers
+                  collapsedKey: help_suppliers
               children:
-                - id: stack_1076
-                  component: stack
+                - id: heading_4287
+                  component: heading
                   props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_1074
-                      component: text
-                      props:
-                        text: OfficeLab
-                    - id: text_1075
-                      component: text
-                      props:
-                        text: £120 purchase − £12 credit · duplicate excluded
-                        variant: meta
-                - id: text_1077
-                  component: text
+                    text: Help
+                    level: 2
+                - id: paragraph_4288
+                  component: paragraph
                   props:
-                    text: £108.00 net documents
-                - id: icon_1078
-                  component: icon
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4289
+                  component: divider
+                  props: {}
+                - id: heading_4290
+                  component: heading
                   props:
-                    name: chevron-right
-            - id: section_1085
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_fx
-              children:
-                - id: stack_1082
-                  component: stack
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4291
+                  component: paragraph
                   props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_1080
-                      component: text
-                      props:
-                        text: Eurotrain
-                    - id: text_1081
-                      component: text
-                      props:
-                        text: Travel · 1 document
-                        variant: meta
-                - id: text_1083
-                  component: text
+                    text: Suppliers
+                - id: button_4281
+                  component: button
                   props:
-                    text: €49.00 EUR
-                - id: icon_1084
-                  component: icon
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Suppliers · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4292
+                  component: button
                   props:
-                    name: chevron-right
-        - id: paragraph_1087
-          component: paragraph
-          props:
-            text: >-
-              Reviewed document totals stay grouped by currency; these are not cash-spend totals. Supplier
-              details are financial counterparty data, not SSO profiles.
-        - id: row_2295
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_2293
-              component: button
-              props:
-                label: Next page
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: suppliers_page_2
-            - id: button_2294
-              component: button
-              props:
-                label: Search no-match example
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: suppliers_no_matches
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_suppliers
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3812
+        - id: text_4297
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3813
-          component: heading
-          props:
-            text: Suppliers
-            level: 2
-        - id: paragraph_3814
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3815
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

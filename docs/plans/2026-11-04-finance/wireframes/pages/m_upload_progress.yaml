@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5950
+        - id: row_7241
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5947
+            - id: button_7238
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_5948
+            - id: icon_7239
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5949
+            - id: heading_7240
               component: heading
               props:
                 text: Uploading receipts
                 level: 1
-        - id: divider_5954
-          component: divider
-          props: {}
-        - id: row_5953
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5951
+            - id: button_7237
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Uploading receipts · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_5952
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7249
+          component: divider
+          props: {}
         - id: progress_257
           component: progress
           props:
@@ -182,7 +162,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5955
+        - id: text_7250
           component: text
           props:
             text: Northstar · Studio
@@ -196,12 +176,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_5956
+        - id: heading_7242
           component: heading
           props:
-            text: Uploading receipts
+            text: Help
             level: 2
-        - id: paragraph_5957
+        - id: paragraph_7243
           component: paragraph
           props:
             text: >-
@@ -209,10 +189,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_5958
+        - id: divider_7244
+          component: divider
+          props: {}
+        - id: heading_7245
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7246
+          component: paragraph
+          props:
+            text: Uploading receipts
+        - id: button_7236
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Uploading receipts · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7247
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

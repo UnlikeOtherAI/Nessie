@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4730
+        - id: row_5547
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4727
+            - id: button_5544
               component: button
               props:
                 label: Back
@@ -35,102 +35,120 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_4728
+            - id: icon_5545
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4729
+            - id: heading_5546
               component: heading
               props:
                 text: You are offline
                 level: 1
-        - id: divider_4734
-          component: divider
-          props: {}
-        - id: row_4733
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4732
+            - id: button_5543
               component: button
               props:
                 label: Help
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_1753
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_offline
+        - id: divider_5554
+          component: divider
+          props: {}
+        - id: split_5553
+          component: split
           props:
-            text: Changes could not be saved. Your edits are retained on this screen.
-            variant: warning
-        - id: row_1756
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1754
-              component: button
+            - id: stack_5552
+              component: stack
               props:
-                label: Retry saving
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_saved
-            - id: button_1755
-              component: button
-              props:
-                label: Keep editing
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_review
-        - id: paragraph_1757
-          component: paragraph
-          props:
-            text: No success message is shown until the server confirms the saved revision.
+                gap: 20
+              children:
+                - id: alert_1753
+                  component: alert
+                  props:
+                    text: Changes could not be saved. Your edits are retained on this screen.
+                    variant: warning
+                - id: row_1756
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1754
+                      component: button
+                      props:
+                        label: Retry saving
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_saved
+                    - id: button_1755
+                      component: button
+                      props:
+                        label: Keep editing
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_review
+                - id: paragraph_1757
+                  component: paragraph
+                  props:
+                    text: No success message is shown until the server confirms the saved revision.
+            - id: section_5551
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_offline
+                  collapsedKey: help_offline
+              children:
+                - id: heading_5548
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5549
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: button_5550
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_offline
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4735
+        - id: text_5555
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4736
-          component: heading
-          props:
-            text: You are offline
-            level: 2
-        - id: paragraph_4737
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4738
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

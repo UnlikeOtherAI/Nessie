@@ -20,24 +20,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6747
+        - id: row_8245
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_6744
+            - id: icon_8242
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6745
+            - id: heading_8243
               component: heading
               props:
                 text: Invoices
                 level: 1
-            - id: button_6746
+            - id: button_8244
               component: button
               props:
                 label: New invoice
@@ -46,38 +46,18 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_new
-        - id: divider_6751
-          component: divider
-          props: {}
-        - id: row_6750
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6748
+            - id: button_8241
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Invoices · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6749
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8253
+          component: divider
+          props: {}
         - id: row_908
           component: row
           props:
@@ -225,7 +205,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6752
+        - id: text_8254
           component: text
           props:
             text: Northstar · Studio
@@ -239,21 +219,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6753
+        - id: heading_8246
           component: heading
           props:
-            text: Invoices
+            text: Help
             level: 2
-        - id: paragraph_6754
+        - id: paragraph_8247
           component: paragraph
           props:
             text: >-
               Invoices track what customers owe. Issuing is distinct from sending. Recorded payments link to
               account transactions.
-        - id: button_6755
+        - id: divider_8248
+          component: divider
+          props: {}
+        - id: heading_8249
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8250
+          component: paragraph
+          props:
+            text: Invoices
+        - id: button_8240
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Invoices · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8251
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

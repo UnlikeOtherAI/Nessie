@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3676
+        - id: row_4100
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3673
+            - id: button_4097
               component: button
               props:
                 label: Back
@@ -35,142 +35,172 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_3674
+            - id: icon_4098
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3675
+            - id: heading_4099
               component: heading
               props:
                 text: INV-015 · Oak & Co
                 level: 1
-        - id: divider_3680
-          component: divider
-          props: {}
-        - id: row_3679
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3677
+            - id: button_4096
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: INV-015 · Oak & Co · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3678
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: badge_1955
-          component: badge
+                - type: toggle
+                  scope: app
+                  stateKey: help_invoice_issued
+        - id: divider_4110
+          component: divider
+          props: {}
+        - id: split_4109
+          component: split
           props:
-            text: Issued · not sent
-            variant: outline
-          visibility:
-            condition:
-              type: state_equals
-              scope: app
-              key: invoice_015_sent
-              equals: false
-        - id: badge_1956
-          component: badge
-          props:
-            text: Issued · sent to customer
-            variant: outline
-          visibility:
-            condition:
-              type: state_equals
-              scope: app
-              key: invoice_015_sent
-              equals: true
-        - id: paragraph_973
-          component: paragraph
-          props:
-            text: £600.00 GBP outstanding · due 18 November
-        - id: row_977
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_974
-              component: button
+            - id: stack_4108
+              component: stack
               props:
-                label: Ask agent to send invoice
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_send
-            - id: button_975
-              component: button
-              props:
-                label: Record payment
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: payment_new_015
-            - id: button_976
-              component: button
-              props:
-                label: Cancel invoice
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: invoice_015_cancel
+                gap: 20
+              children:
+                - id: badge_1955
+                  component: badge
+                  props:
+                    text: Issued · not sent
+                    variant: outline
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: invoice_015_sent
+                      equals: false
+                - id: badge_1956
+                  component: badge
+                  props:
+                    text: Issued · sent to customer
+                    variant: outline
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: invoice_015_sent
+                      equals: true
+                - id: paragraph_973
+                  component: paragraph
+                  props:
+                    text: £600.00 GBP outstanding · due 18 November
+                - id: row_977
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_974
+                      component: button
+                      props:
+                        label: Ask agent to send invoice
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_send
+                    - id: button_975
+                      component: button
+                      props:
+                        label: Record payment
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: payment_new_015
+                    - id: button_976
+                      component: button
+                      props:
+                        label: Cancel invoice
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoice_015_cancel
+            - id: section_4107
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_invoice_issued
+                  collapsedKey: help_invoice_issued
+              children:
+                - id: heading_4101
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4102
+                  component: paragraph
+                  props:
+                    text: >-
+                      Drafts can be edited. Issuing records the amount due; sending and receiving payment are
+                      separate actions. Link an existing bank transaction before creating another one. A
+                      credit note preserves the original invoice and its history.
+                - id: divider_4103
+                  component: divider
+                  props: {}
+                - id: heading_4104
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4105
+                  component: paragraph
+                  props:
+                    text: INV-015 · Oak & Co
+                - id: button_4095
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: INV-015 · Oak & Co · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4106
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_invoice_issued
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3681
+        - id: text_4111
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3682
-          component: heading
-          props:
-            text: INV-015 · Oak & Co
-            level: 2
-        - id: paragraph_3683
-          component: paragraph
-          props:
-            text: >-
-              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
-              actions. Link an existing bank transaction before creating another one. A credit note preserves
-              the original invoice and its history.
-        - id: button_3684
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

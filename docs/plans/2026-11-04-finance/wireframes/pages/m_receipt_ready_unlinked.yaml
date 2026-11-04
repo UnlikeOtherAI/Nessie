@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6034
+        - id: row_7346
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6031
+            - id: button_7343
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_ready_queue
-            - id: icon_6032
+            - id: icon_7344
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6033
+            - id: heading_7345
               component: heading
               props:
                 text: OfficeLab · OL-1082
                 level: 1
-        - id: divider_6038
-          component: divider
-          props: {}
-        - id: row_6037
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6035
+            - id: button_7342
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: OfficeLab · OL-1082 · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6036
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7354
+          component: divider
+          props: {}
         - id: badge_349
           component: badge
           props:
@@ -162,7 +142,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6039
+        - id: text_7355
           component: text
           props:
             text: Northstar · Studio
@@ -176,12 +156,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_6040
+        - id: heading_7347
           component: heading
           props:
-            text: OfficeLab · OL-1082
+            text: Help
             level: 2
-        - id: paragraph_6041
+        - id: paragraph_7348
           component: paragraph
           props:
             text: >-
@@ -189,10 +169,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_6042
+        - id: divider_7349
+          component: divider
+          props: {}
+        - id: heading_7350
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7351
+          component: paragraph
+          props:
+            text: OfficeLab · OL-1082
+        - id: button_7341
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: OfficeLab · OL-1082 · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7352
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

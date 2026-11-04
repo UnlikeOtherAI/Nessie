@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3016
+        - id: row_3165
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3013
+            - id: button_3162
               component: button
               props:
                 label: Back
@@ -35,118 +35,148 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_3014
+            - id: icon_3163
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3015
+            - id: heading_3164
               component: heading
               props:
                 text: Receipt history
                 level: 1
-        - id: divider_3020
-          component: divider
-          props: {}
-        - id: row_3019
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3017
+            - id: button_3161
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Receipt history · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3018
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: tab_bar_455
-          component: tab_bar
+                - type: toggle
+                  scope: app
+                  stateKey: help_receipt_history
+        - id: divider_3175
+          component: divider
+          props: {}
+        - id: split_3174
+          component: split
           props:
-            tabs:
-              - label: Details
-                route: receipt_review
-                active: false
-              - label: Line items
-                route: receipt_lines
-                active: false
-              - label: History
-                route: receipt_history
-                active: true
-        - id: list_456
-          component: list
-          props:
-            kind: timeline
-            items:
-              - title: You changed the category
-                text: Today, 10:15 · Uncategorised → Office supplies
-              - title: Finance assistant read the receipt
-                text: Today, 10:12 · No saved fields changed
-              - title: Extraction finished
-                text: "Today, 10:10 · Needs review: category missing"
-              - title: You uploaded OfficeLab.pdf
-                text: Today, 10:09 · 2 original pages retained
-        - id: button_457
-          component: button
-          props:
-            label: View original
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: receipt_source
+            gap: 20
+          children:
+            - id: stack_3173
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: tab_bar_455
+                  component: tab_bar
+                  props:
+                    tabs:
+                      - label: Details
+                        route: receipt_review
+                        active: false
+                      - label: Line items
+                        route: receipt_lines
+                        active: false
+                      - label: History
+                        route: receipt_history
+                        active: true
+                - id: list_456
+                  component: list
+                  props:
+                    kind: timeline
+                    items:
+                      - title: You changed the category
+                        text: Today, 10:15 · Uncategorised → Office supplies
+                      - title: Finance assistant read the receipt
+                        text: Today, 10:12 · No saved fields changed
+                      - title: Extraction finished
+                        text: "Today, 10:10 · Needs review: category missing"
+                      - title: You uploaded OfficeLab.pdf
+                        text: Today, 10:09 · 2 original pages retained
+                - id: button_457
+                  component: button
+                  props:
+                    label: View original
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_source
+            - id: section_3172
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_receipt_history
+                  collapsedKey: help_receipt_history
+              children:
+                - id: heading_3166
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3167
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_3168
+                  component: divider
+                  props: {}
+                - id: heading_3169
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3170
+                  component: paragraph
+                  props:
+                    text: Receipt history
+                - id: button_3160
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Receipt history · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3171
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_receipt_history
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3021
+        - id: text_3176
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3022
-          component: heading
-          props:
-            text: Receipt history
-            level: 2
-        - id: paragraph_3023
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_3024
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

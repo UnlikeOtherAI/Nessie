@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3063
+        - id: row_3232
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3060
+            - id: button_3229
               component: button
               props:
                 label: Back
@@ -35,118 +35,148 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: duplicate_compare
-            - id: icon_3061
+            - id: icon_3230
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3062
+            - id: heading_3231
               component: heading
               props:
                 text: Keep both receipts
                 level: 1
-        - id: divider_3067
-          component: divider
-          props: {}
-        - id: row_3066
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3064
+            - id: button_3228
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Keep both receipts · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3065
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: input_484
-          component: input
+                - type: toggle
+                  scope: app
+                  stateKey: help_duplicate_separate
+        - id: divider_3242
+          component: divider
+          props: {}
+        - id: split_3241
+          component: split
           props:
-            label: Reason
-            value: Two separate purchases with the same total
-            inputType: text
-        - id: paragraph_485
-          component: paragraph
-          props:
-            text: This pair will not be suggested again unless its matching details change.
-        - id: row_488
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_486
-              component: button
+            - id: stack_3240
+              component: stack
               props:
-                label: Keep separate
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: duplicate_history
-            - id: button_487
-              component: button
-              props:
-                label: Back to comparison
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: duplicate_compare
+                gap: 20
+              children:
+                - id: input_484
+                  component: input
+                  props:
+                    label: Reason
+                    value: Two separate purchases with the same total
+                    inputType: text
+                - id: paragraph_485
+                  component: paragraph
+                  props:
+                    text: This pair will not be suggested again unless its matching details change.
+                - id: row_488
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_486
+                      component: button
+                      props:
+                        label: Keep separate
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: duplicate_history
+                    - id: button_487
+                      component: button
+                      props:
+                        label: Back to comparison
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: duplicate_compare
+            - id: section_3239
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_duplicate_separate
+                  collapsedKey: help_duplicate_separate
+              children:
+                - id: heading_3233
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3234
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_3235
+                  component: divider
+                  props: {}
+                - id: heading_3236
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3237
+                  component: paragraph
+                  props:
+                    text: Keep both receipts
+                - id: button_3227
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Keep both receipts · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3238
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_duplicate_separate
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3068
+        - id: text_3243
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3069
-          component: heading
-          props:
-            text: Keep both receipts
-            level: 2
-        - id: paragraph_3070
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_3071
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

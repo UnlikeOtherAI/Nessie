@@ -20,24 +20,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6962
+        - id: row_8514
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_6959
+            - id: icon_8511
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6960
+            - id: heading_8512
               component: heading
               props:
                 text: Suppliers
                 level: 1
-            - id: button_6961
+            - id: button_8513
               component: button
               props:
                 label: New supplier
@@ -46,38 +46,18 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_new
-        - id: divider_6966
-          component: divider
-          props: {}
-        - id: row_6965
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6963
+            - id: button_8510
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Suppliers · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6964
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8522
+          component: divider
+          props: {}
         - id: input_1073
           component: input
           props:
@@ -201,7 +181,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6967
+        - id: text_8523
           component: text
           props:
             text: Northstar · Studio
@@ -215,21 +195,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6968
+        - id: heading_8515
           component: heading
           props:
-            text: Suppliers
+            text: Help
             level: 2
-        - id: paragraph_6969
+        - id: paragraph_8516
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6970
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_8517
+          component: divider
+          props: {}
+        - id: heading_8518
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8519
+          component: paragraph
+          props:
+            text: Suppliers
+        - id: button_8509
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Suppliers · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8520
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3219
+        - id: row_3453
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3216
+            - id: button_3450
               component: button
               props:
                 label: Back
@@ -35,227 +35,257 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_3217
+            - id: icon_3451
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3218
+            - id: heading_3452
               component: heading
               props:
                 text: New transaction
                 level: 1
-        - id: divider_3223
-          component: divider
-          props: {}
-        - id: row_3222
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3220
+            - id: button_3449
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: New transaction · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3221
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: select_617
-          component: select
-          props:
-            label: Type
-            options:
-              - Expense
-              - Income
-              - Transfer
-              - Balance adjustment
-        - id: grid_620
-          component: grid
-          props:
-            columns: 2
-            gap: 20
-          children:
-            - id: input_618
-              component: input
-              props:
-                label: Payee or payer
-                value: OfficeLab
-                inputType: text
-            - id: select_619
-              component: select
-              props:
-                label: Account
-                options:
-                  - Main account · GBP
-                  - Company card · GBP
-                  - Euro account · EUR
-        - id: grid_623
-          component: grid
-          props:
-            columns: 2
-            gap: 20
-          children:
-            - id: input_621
-              component: input
-              props:
-                label: Amount · GBP
-                value: "120.00"
-                inputType: text
-                help: Use the account currency.
-            - id: input_622
-              component: input
-              props:
-                label: Date
-                value: "2026-11-02"
-                inputType: date
-        - id: select_624
-          component: select
-          props:
-            label: Category
-            options:
-              - Office supplies
-              - Meals
-              - Travel
-              - Client income
-        - id: input_625
-          component: input
-          props:
-            label: Reference
-            value: OL-1082
-            inputType: text
-        - id: input_626
-          component: input
-          props:
-            label: Note
-            value: ""
-            inputType: text
-        - id: input_627
-          component: input
-          props:
-            label: Tags
-            value: November
-            inputType: text
-        - id: section_633
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_transaction_new
+        - id: divider_3463
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 12
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: receipt_ready_unlinked
+        - id: split_3462
+          component: split
+          props:
+            gap: 20
           children:
-            - id: stack_630
+            - id: stack_3461
               component: stack
               props:
-                gap: 4
-              size:
-                width: 100%
+                gap: 20
               children:
-                - id: text_628
-                  component: text
+                - id: select_617
+                  component: select
                   props:
-                    text: "Receipt selected: OfficeLab"
-                - id: text_629
-                  component: text
+                    label: Type
+                    options:
+                      - Expense
+                      - Income
+                      - Transfer
+                      - Balance adjustment
+                - id: grid_620
+                  component: grid
                   props:
-                    text: £120.00 · Ready
-                    variant: meta
-            - id: text_631
-              component: text
-              props:
-                text: Review
-            - id: icon_632
-              component: icon
-              props:
-                name: chevron-right
-        - id: row_637
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_634
-              component: button
-              props:
-                label: Save transaction
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transaction
-            - id: button_635
-              component: button
-              props:
-                label: Use template
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: templates
-            - id: button_636
-              component: button
-              props:
-                label: Split amount
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transaction_split
+                    columns: 2
+                    gap: 20
+                  children:
+                    - id: input_618
+                      component: input
+                      props:
+                        label: Payee or payer
+                        value: OfficeLab
+                        inputType: text
+                    - id: select_619
+                      component: select
+                      props:
+                        label: Account
+                        options:
+                          - Main account · GBP
+                          - Company card · GBP
+                          - Euro account · EUR
+                - id: grid_623
+                  component: grid
+                  props:
+                    columns: 2
+                    gap: 20
+                  children:
+                    - id: input_621
+                      component: input
+                      props:
+                        label: Amount · GBP
+                        value: "120.00"
+                        inputType: text
+                        help: Use the account currency.
+                    - id: input_622
+                      component: input
+                      props:
+                        label: Date
+                        value: "2026-11-02"
+                        inputType: date
+                - id: select_624
+                  component: select
+                  props:
+                    label: Category
+                    options:
+                      - Office supplies
+                      - Meals
+                      - Travel
+                      - Client income
+                - id: input_625
+                  component: input
+                  props:
+                    label: Reference
+                    value: OL-1082
+                    inputType: text
+                - id: input_626
+                  component: input
+                  props:
+                    label: Note
+                    value: ""
+                    inputType: text
+                - id: input_627
+                  component: input
+                  props:
+                    label: Tags
+                    value: November
+                    inputType: text
+                - id: section_633
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_ready_unlinked
+                  children:
+                    - id: stack_630
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_628
+                          component: text
+                          props:
+                            text: "Receipt selected: OfficeLab"
+                        - id: text_629
+                          component: text
+                          props:
+                            text: £120.00 · Ready
+                            variant: meta
+                    - id: text_631
+                      component: text
+                      props:
+                        text: Review
+                    - id: icon_632
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: row_637
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_634
+                      component: button
+                      props:
+                        label: Save transaction
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transaction
+                    - id: button_635
+                      component: button
+                      props:
+                        label: Use template
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: templates
+                    - id: button_636
+                      component: button
+                      props:
+                        label: Split amount
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transaction_split
+            - id: section_3460
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_transaction_new
+                  collapsedKey: help_transaction_new
+              children:
+                - id: heading_3454
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3455
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_3456
+                  component: divider
+                  props: {}
+                - id: heading_3457
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3458
+                  component: paragraph
+                  props:
+                    text: New transaction
+                - id: button_3448
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: New transaction · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3459
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_transaction_new
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3224
+        - id: text_3464
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3225
-          component: heading
-          props:
-            text: New transaction
-            level: 2
-        - id: paragraph_3226
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3227
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

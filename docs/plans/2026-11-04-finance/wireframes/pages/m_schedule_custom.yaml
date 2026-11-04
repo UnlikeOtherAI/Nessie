@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8623
+        - id: row_10532
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8620
+            - id: button_10529
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedule_new
-            - id: icon_8621
+            - id: icon_10530
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8622
+            - id: heading_10531
               component: heading
               props:
                 text: Custom interval
                 level: 1
-        - id: divider_8627
-          component: divider
-          props: {}
-        - id: row_8626
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8624
+            - id: button_10528
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Custom interval · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8625
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_10540
+          component: divider
+          props: {}
         - id: input_2175
           component: input
           props:
@@ -168,7 +148,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8628
+        - id: text_10541
           component: text
           props:
             text: Northstar · Studio
@@ -182,22 +162,48 @@ page:
         - escape
         - button
       content:
-        - id: heading_8629
+        - id: heading_10533
           component: heading
           props:
-            text: Custom interval
+            text: Help
             level: 2
-        - id: paragraph_8630
+        - id: paragraph_10534
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: button_8631
+        - id: divider_10535
+          component: divider
+          props: {}
+        - id: heading_10536
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10537
+          component: paragraph
+          props:
+            text: Custom interval
+        - id: button_10527
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Custom interval · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10538
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3843
+        - id: row_4337
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3840
+            - id: button_4334
               component: button
               props:
                 label: Back
@@ -35,133 +35,163 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_3841
+            - id: icon_4335
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3842
+            - id: heading_4336
               component: heading
               props:
                 text: Choose supplier
                 level: 1
-        - id: divider_3847
-          component: divider
-          props: {}
-        - id: row_3846
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3844
+            - id: button_4333
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Choose supplier · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3845
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: input_1113
-          component: input
-          props:
-            label: Search suppliers
-            value: Office
-            inputType: search
-        - id: section_1119
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_supplier_picker
+        - id: divider_4347
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 12
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: receipt_review
+        - id: split_4346
+          component: split
+          props:
+            gap: 20
           children:
-            - id: stack_1116
+            - id: stack_4345
               component: stack
               props:
-                gap: 4
-              size:
-                width: 100%
+                gap: 20
               children:
-                - id: text_1114
-                  component: text
+                - id: input_1113
+                  component: input
                   props:
-                    text: OfficeLab
-                - id: text_1115
-                  component: text
+                    label: Search suppliers
+                    value: Office
+                    inputType: search
+                - id: section_1119
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_review
+                  children:
+                    - id: stack_1116
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_1114
+                          component: text
+                          props:
+                            text: OfficeLab
+                        - id: text_1115
+                          component: text
+                          props:
+                            text: London · default category Office supplies
+                            variant: meta
+                    - id: text_1117
+                      component: text
+                      props:
+                        text: Select
+                    - id: icon_1118
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: button_1120
+                  component: button
                   props:
-                    text: London · default category Office supplies
-                    variant: meta
-            - id: text_1117
-              component: text
-              props:
-                text: Select
-            - id: icon_1118
-              component: icon
-              props:
-                name: chevron-right
-        - id: button_1120
-          component: button
-          props:
-            label: Add supplier
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: supplier_new
+                    label: Add supplier
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: supplier_new
+            - id: section_4344
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_supplier_picker
+                  collapsedKey: help_supplier_picker
+              children:
+                - id: heading_4338
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4339
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4340
+                  component: divider
+                  props: {}
+                - id: heading_4341
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4342
+                  component: paragraph
+                  props:
+                    text: Choose supplier
+                - id: button_4332
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Choose supplier · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4343
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_supplier_picker
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3848
+        - id: text_4348
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3849
-          component: heading
-          props:
-            text: Choose supplier
-            level: 2
-        - id: paragraph_3850
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3851
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

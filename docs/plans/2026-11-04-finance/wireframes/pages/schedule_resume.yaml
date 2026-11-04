@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3939
+        - id: row_4473
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3936
+            - id: button_4470
               component: button
               props:
                 label: Back
@@ -35,118 +35,148 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedule_paused
-            - id: icon_3937
+            - id: icon_4471
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3938
+            - id: heading_4472
               component: heading
               props:
                 text: Resume Studio rent
                 level: 1
-        - id: divider_3943
-          component: divider
-          props: {}
-        - id: row_3942
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3940
+            - id: button_4469
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Resume Studio rent · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3941
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1178
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_schedule_resume
+        - id: divider_4483
+          component: divider
+          props: {}
+        - id: split_4482
+          component: split
           props:
-            text: 1 scheduled date was missed while paused.
-        - id: select_1179
-          component: select
-          props:
-            label: Missed entry
-            options:
-              - Skip missed date; continue from 1 December
-              - Review the missed entry before recording
-        - id: row_1182
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1180
-              component: button
+            - id: stack_4481
+              component: stack
               props:
-                label: Resume schedule
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: schedule
-            - id: button_1181
-              component: button
-              props:
-                label: Keep paused
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: schedule_paused
+                gap: 20
+              children:
+                - id: paragraph_1178
+                  component: paragraph
+                  props:
+                    text: 1 scheduled date was missed while paused.
+                - id: select_1179
+                  component: select
+                  props:
+                    label: Missed entry
+                    options:
+                      - Skip missed date; continue from 1 December
+                      - Review the missed entry before recording
+                - id: row_1182
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1180
+                      component: button
+                      props:
+                        label: Resume schedule
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: schedule
+                    - id: button_1181
+                      component: button
+                      props:
+                        label: Keep paused
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: schedule_paused
+            - id: section_4480
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_schedule_resume
+                  collapsedKey: help_schedule_resume
+              children:
+                - id: heading_4474
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4475
+                  component: paragraph
+                  props:
+                    text: >-
+                      Schedules create dated bookkeeping entries, not bank payments. Review the next
+                      occurrences, currency and account before saving. Pausing leaves existing entries intact;
+                      missed entries require an explicit decision.
+                - id: divider_4476
+                  component: divider
+                  props: {}
+                - id: heading_4477
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4478
+                  component: paragraph
+                  props:
+                    text: Resume Studio rent
+                - id: button_4468
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Resume Studio rent · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4479
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_schedule_resume
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3944
+        - id: text_4484
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3945
-          component: heading
-          props:
-            text: Resume Studio rent
-            level: 2
-        - id: paragraph_3946
-          component: paragraph
-          props:
-            text: >-
-              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
-              currency and account before saving. Pausing leaves existing entries intact; missed entries
-              require an explicit decision.
-        - id: button_3947
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

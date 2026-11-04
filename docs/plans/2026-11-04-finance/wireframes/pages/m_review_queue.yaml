@@ -20,24 +20,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5879
+        - id: row_7152
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_5876
+            - id: icon_7149
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5877
+            - id: heading_7150
               component: heading
               props:
                 text: Needs review
                 level: 1
-            - id: button_5878
+            - id: button_7151
               component: button
               props:
                 label: Review next receipt
@@ -46,38 +46,18 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-        - id: divider_5883
-          component: divider
-          props: {}
-        - id: row_5882
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5880
+            - id: button_7148
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Needs review · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_5881
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7160
+          component: divider
+          props: {}
         - id: tab_bar_142
           component: tab_bar
           props:
@@ -196,7 +176,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5884
+        - id: text_7161
           component: text
           props:
             text: Northstar · Studio
@@ -210,12 +190,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_5885
+        - id: heading_7153
           component: heading
           props:
-            text: Needs review
+            text: Help
             level: 2
-        - id: paragraph_5886
+        - id: paragraph_7154
           component: paragraph
           props:
             text: >-
@@ -223,10 +203,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_5887
+        - id: divider_7155
+          component: divider
+          props: {}
+        - id: heading_7156
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7157
+          component: paragraph
+          props:
+            text: Needs review
+        - id: button_7147
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Needs review · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7158
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3628
+        - id: row_4032
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3625
+            - id: button_4029
               component: button
               props:
                 label: Back
@@ -35,134 +35,164 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_new
-            - id: icon_3626
+            - id: icon_4030
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3627
+            - id: heading_4031
               component: heading
               props:
                 text: Choose customer
                 level: 1
-        - id: divider_3632
-          component: divider
-          props: {}
-        - id: row_3631
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3629
+            - id: button_4028
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Choose customer · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3630
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: input_945
-          component: input
-          props:
-            label: Search Clients
-            value: Oak
-            inputType: search
-        - id: section_951
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_customer_picker
+        - id: divider_4042
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 12
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: invoice_new
+        - id: split_4041
+          component: split
+          props:
+            gap: 20
           children:
-            - id: stack_948
+            - id: stack_4040
               component: stack
               props:
-                gap: 4
-              size:
-                width: 100%
+                gap: 20
               children:
-                - id: text_946
-                  component: text
+                - id: input_945
+                  component: input
                   props:
-                    text: Oak & Co
-                - id: text_947
-                  component: text
+                    label: Search Clients
+                    value: Oak
+                    inputType: search
+                - id: section_951
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: invoice_new
+                  children:
+                    - id: stack_948
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_946
+                          component: text
+                          props:
+                            text: Oak & Co
+                        - id: text_947
+                          component: text
+                          props:
+                            text: Existing customer · accounts@oak.example
+                            variant: meta
+                    - id: text_949
+                      component: text
+                      props:
+                        text: Select
+                    - id: icon_950
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: button_952
+                  component: button
                   props:
-                    text: Existing customer · accounts@oak.example
-                    variant: meta
-            - id: text_949
-              component: text
-              props:
-                text: Select
-            - id: icon_950
-              component: icon
-              props:
-                name: chevron-right
-        - id: button_952
-          component: button
-          props:
-            label: Open Clients to add a customer
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: clients
+                    label: Open Clients to add a customer
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: clients
+            - id: section_4039
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_customer_picker
+                  collapsedKey: help_customer_picker
+              children:
+                - id: heading_4033
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4034
+                  component: paragraph
+                  props:
+                    text: >-
+                      Drafts can be edited. Issuing records the amount due; sending and receiving payment are
+                      separate actions. Link an existing bank transaction before creating another one. A
+                      credit note preserves the original invoice and its history.
+                - id: divider_4035
+                  component: divider
+                  props: {}
+                - id: heading_4036
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4037
+                  component: paragraph
+                  props:
+                    text: Choose customer
+                - id: button_4027
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Choose customer · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4038
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_customer_picker
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3633
+        - id: text_4043
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3634
-          component: heading
-          props:
-            text: Choose customer
-            level: 2
-        - id: paragraph_3635
-          component: paragraph
-          props:
-            text: >-
-              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
-              actions. Link an existing bank transaction before creating another one. A credit note preserves
-              the original invoice and its history.
-        - id: button_3636
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

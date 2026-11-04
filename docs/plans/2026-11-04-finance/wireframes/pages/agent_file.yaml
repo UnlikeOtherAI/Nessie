@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4597
+        - id: row_5385
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4594
+            - id: button_5382
               component: button
               props:
                 label: Back
@@ -35,118 +35,136 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_export_done
-            - id: icon_4595
+            - id: icon_5383
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4596
+            - id: heading_5384
               component: heading
               props:
                 text: Attachment preview
                 level: 1
-        - id: divider_4601
-          component: divider
-          props: {}
-        - id: row_4600
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4599
+            - id: button_5381
               component: button
               props:
                 label: Help
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1694
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_agent_file
+        - id: divider_5392
+          component: divider
+          props: {}
+        - id: split_5391
+          component: split
           props:
-            text: ready-receipts-november.xlsx · prototype preview
-        - id: table_1695
-          component: table
-          props:
-            columns:
-              - key: c0
-                label: Supplier
-              - key: c1
-                label: Date
-              - key: c2
-                label: Total
-              - key: c3
-                label: Currency
-            rows:
-              - c0: Harbour Cafe
-                c1: 1 Nov 2026
-                c2: "24.60"
-                c3: GBP
-              - c0: OfficeLab
-                c1: 2 Nov 2026
-                c2: "120.00"
-                c3: GBP
-        - id: row_1698
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1696
-              component: button
+            - id: stack_5390
+              component: stack
               props:
-                label: Download sample file
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_file_downloaded
-            - id: button_1697
-              component: button
-              props:
-                label: Return to conversation
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_export_done
+                gap: 20
+              children:
+                - id: paragraph_1694
+                  component: paragraph
+                  props:
+                    text: ready-receipts-november.xlsx · prototype preview
+                - id: table_1695
+                  component: table
+                  props:
+                    columns:
+                      - key: c0
+                        label: Supplier
+                      - key: c1
+                        label: Date
+                      - key: c2
+                        label: Total
+                      - key: c3
+                        label: Currency
+                    rows:
+                      - c0: Harbour Cafe
+                        c1: 1 Nov 2026
+                        c2: "24.60"
+                        c3: GBP
+                      - c0: OfficeLab
+                        c1: 2 Nov 2026
+                        c2: "120.00"
+                        c3: GBP
+                - id: row_1698
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1696
+                      component: button
+                      props:
+                        label: Download sample file
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_file_downloaded
+                    - id: button_1697
+                      component: button
+                      props:
+                        label: Return to conversation
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_export_done
+            - id: section_5389
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_agent_file
+                  collapsedKey: help_agent_file
+              children:
+                - id: heading_5386
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5387
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: button_5388
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_agent_file
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4602
+        - id: text_5393
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4603
-          component: heading
-          props:
-            text: Attachment preview
-            level: 2
-        - id: paragraph_4604
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4605
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

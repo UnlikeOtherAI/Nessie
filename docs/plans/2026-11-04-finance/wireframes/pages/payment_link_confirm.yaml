@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4958
+        - id: row_5867
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4955
+            - id: button_5864
               component: button
               props:
                 label: Back
@@ -35,134 +35,164 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: payment_pick
-            - id: icon_4956
+            - id: icon_5865
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4957
+            - id: heading_5866
               component: heading
               props:
                 text: Allocate £750.00 to INV-014?
                 level: 1
-        - id: divider_4962
-          component: divider
-          props: {}
-        - id: row_4961
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4959
+            - id: button_5863
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Allocate £750.00 to INV-014? · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4960
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: table_1884
-          component: table
+                - type: toggle
+                  scope: app
+                  stateKey: help_payment_link_confirm
+        - id: divider_5877
+          component: divider
+          props: {}
+        - id: split_5876
+          component: split
           props:
-            columns:
-              - key: c0
-                label: Item
-              - key: c1
-                label: Value
-            rows:
-              - c0: Bank transaction
-                c1: OAK014 · 4 Nov · Main account
-              - c0: Unallocated amount
-                c1: £750.00 GBP
-              - c0: Invoice balance
-                c1: £750.00 GBP
-        - id: paragraph_1885
-          component: paragraph
-          props:
-            text: The existing transaction will be linked. No new bank entry is created.
-        - id: row_1888
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1886
-              component: button
+            - id: stack_5875
+              component: stack
               props:
-                label: Link payment
-                variant: primary
-                size: lg
-              interaction:
-                - type: set_state
+                gap: 20
+              children:
+                - id: table_1884
+                  component: table
+                  props:
+                    columns:
+                      - key: c0
+                        label: Item
+                      - key: c1
+                        label: Value
+                    rows:
+                      - c0: Bank transaction
+                        c1: OAK014 · 4 Nov · Main account
+                      - c0: Unallocated amount
+                        c1: £750.00 GBP
+                      - c0: Invoice balance
+                        c1: £750.00 GBP
+                - id: paragraph_1885
+                  component: paragraph
+                  props:
+                    text: The existing transaction will be linked. No new bank entry is created.
+                - id: row_1888
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1886
+                      component: button
+                      props:
+                        label: Link payment
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_014_paid
+                          value: true
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_014_summary
+                          value: Paid · £0.00 remaining
+                        - type: navigation
+                          targetRoute: invoice_paid
+                    - id: button_1887
+                      component: button
+                      props:
+                        label: Choose another transaction
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: payment_pick
+            - id: section_5874
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
                   scope: app
-                  stateKey: invoice_014_paid
-                  value: true
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_014_summary
-                  value: Paid · £0.00 remaining
-                - type: navigation
-                  targetRoute: invoice_paid
-            - id: button_1887
-              component: button
-              props:
-                label: Choose another transaction
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: payment_pick
+                  sizeKey: help_size_payment_link_confirm
+                  collapsedKey: help_payment_link_confirm
+              children:
+                - id: heading_5868
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5869
+                  component: paragraph
+                  props:
+                    text: >-
+                      Drafts can be edited. Issuing records the amount due; sending and receiving payment are
+                      separate actions. Link an existing bank transaction before creating another one. A
+                      credit note preserves the original invoice and its history.
+                - id: divider_5870
+                  component: divider
+                  props: {}
+                - id: heading_5871
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5872
+                  component: paragraph
+                  props:
+                    text: Allocate £750.00 to INV-014?
+                - id: button_5862
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Allocate £750.00 to INV-014? · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5873
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_payment_link_confirm
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4963
+        - id: text_5878
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4964
-          component: heading
-          props:
-            text: Allocate £750.00 to INV-014?
-            level: 2
-        - id: paragraph_4965
-          component: paragraph
-          props:
-            text: >-
-              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
-              actions. Link an existing bank transaction before creating another one. A credit note preserves
-              the original invoice and its history.
-        - id: button_4966
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

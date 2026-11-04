@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6518
+        - id: row_7959
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6515
+            - id: button_7956
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts
-            - id: icon_6516
+            - id: icon_7957
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6517
+            - id: heading_7958
               component: heading
               props:
                 text: New account
                 level: 1
-        - id: divider_6522
-          component: divider
-          props: {}
-        - id: row_6521
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6519
+            - id: button_7955
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: New account · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6520
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7967
+          component: divider
+          props: {}
         - id: input_727
           component: input
           props:
@@ -149,7 +129,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6523
+        - id: text_7968
           component: text
           props:
             text: Northstar · Studio
@@ -163,21 +143,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6524
+        - id: heading_7960
           component: heading
           props:
-            text: New account
+            text: Help
             level: 2
-        - id: paragraph_6525
+        - id: paragraph_7961
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6526
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_7962
+          component: divider
+          props: {}
+        - id: heading_7963
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7964
+          component: paragraph
+          props:
+            text: New account
+        - id: button_7954
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: New account · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7965
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay
