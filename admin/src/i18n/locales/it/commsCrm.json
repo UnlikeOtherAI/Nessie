@@ -1085,7 +1085,7 @@
     "linkFailed": "Aggiunta al tuo CRM, ma non è stato possibile collegare {{contact}}. Sceglila qui per finire."
   },
   "person": {
-    "notReached": "Nessuna attività nei canali collegati",
+    "notReached": "Nessuna conversazione collegata",
     "lastActive": "ultima attività {{time}}",
     "duplicate": "Anche {{name}} è collegato a questa persona e potrebbe essere lo stesso contatto.",
     "noIdentities": "Nessuna email o numero è ancora collegato a questa persona.",
@@ -1164,10 +1164,9 @@
     "addNote": "Aggiungi nota",
     "logInteraction": "Registra interazione",
     "kind": "Tipo",
-    "title": "Riepilogo",
+    "title": "Titolo",
     "body": "Note",
     "when": "Data e ora",
-    "save": "Salva voce",
     "empty": "Nessuna nota o interazione registrata.",
     "loadFailed": "Impossibile caricare la cronologia.",
     "restricted": "Voce con accesso limitato",
@@ -1182,6 +1181,10 @@
     },
     "moreFollowUps": "Apri tutte le attività di ricontatto per vedere quelle rimanenti.",
     "moreRelationships": "Nessuna relazione in questa pagina. Scegli Mostra altro per continuare.",
-    "untitled": "Voce senza titolo"
+    "untitled": "Voce senza titolo",
+    "saveNote": "Salva nota",
+    "saveInteraction": "Salva interazione",
+    "saveFailed": "Il salvataggio non è stato confermato. La bozza è ancora qui. Puoi riprovare.",
+    "atDueTime": "Alla scadenza"
   }
 }

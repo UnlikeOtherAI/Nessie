@@ -6,7 +6,7 @@ Add business creates a record in the authenticated current team's DeepCRM
 and opens it. A directory filter never silently redirects creation to another
 team, and the creation dialog has no redundant team selector.
 Discovery failures show the shared retry state in creation and field management.
-Each record has Fields; Contacts has the same doorway. A CRM person's record
+Contacts has the Fields doorway for native data definitions; non-person records also expose it in their header. A CRM person's record
 is the one page about that person: its fields beside every email and number
 linked to it, the linked contact's languages, conversations and history, and
 a second linked contact named as a possible duplicate (see
@@ -300,8 +300,11 @@ CRM record values remain provider-owned.
 Contacts opens each person's Overview by default. It shows permitted contact
 fields, job title and lifecycle stage, the latest DeepCRM note or interaction,
 open follow-ups with their due and reminder times, and current typed relationships.
-Overview links to Details, Timeline, Next steps and Relationships on this same
-record. Generic records whose native type is `person` reuse the same surface.
+Overview links to Details, Timeline, Follow-ups and Relationships on this same
+record. Add note opens the inline Timeline editor directly through a consumed
+`entry=note` navigation intent. Failed writes preserve the draft and its idempotency
+key for retry; native confirmations keep the frozen draft readable. Dates follow
+the interface locale, and overdue follow-ups carry a text label as well as colour. Generic records whose native type is `person` reuse the same surface.
 
 Timeline reads `crm_record_timeline` with `hops: 0` and activity/note kinds only.
 Add note and Log interaction write through `crm_note_add`/`crm_activity_log`;

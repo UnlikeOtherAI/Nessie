@@ -1085,7 +1085,7 @@
     "linkFailed": "Zum CRM hinzugefügt, aber {{contact}} konnte nicht damit verknüpft werden. Wählen Sie die Person hier aus, um es abzuschließen."
   },
   "person": {
-    "notReached": "Noch keine Aktivität in verknüpften Kanälen",
+    "notReached": "Noch keine Gespräche verknüpft",
     "lastActive": "zuletzt aktiv {{time}}",
     "duplicate": "{{name}} ist ebenfalls mit dieser Person verknüpft und könnte derselbe Kontakt sein.",
     "noIdentities": "Mit dieser Person sind noch keine E-Mails oder Nummern verknüpft.",
@@ -1164,10 +1164,9 @@
     "addNote": "Notiz hinzufügen",
     "logInteraction": "Interaktion erfassen",
     "kind": "Typ",
-    "title": "Zusammenfassung",
+    "title": "Titel",
     "body": "Notizen",
     "when": "Zeitpunkt",
-    "save": "Eintrag speichern",
     "empty": "Noch keine Notizen oder Interaktionen erfasst.",
     "loadFailed": "Der Verlauf konnte nicht geladen werden.",
     "restricted": "Eintrag mit eingeschränktem Zugriff",
@@ -1182,6 +1181,10 @@
     },
     "moreFollowUps": "Öffnen Sie alle Nachfassaufgaben, um die übrigen Aufgaben zu sehen.",
     "moreRelationships": "Auf dieser Seite gibt es keine Beziehungen. Mit Mehr anzeigen geht es weiter.",
-    "untitled": "Eintrag ohne Titel"
+    "untitled": "Eintrag ohne Titel",
+    "saveNote": "Notiz speichern",
+    "saveInteraction": "Interaktion speichern",
+    "saveFailed": "Das Speichern wurde nicht bestätigt. Ihr Entwurf ist noch hier. Versuchen Sie es erneut.",
+    "atDueTime": "Zum Fälligkeitstermin"
   }
 }

@@ -14,7 +14,7 @@ export const captureDoorways = async ({ page, fixture, adminUrl, before, take })
   if (before) await page.getByRole('heading', { name: 'Customer records', exact: true }).waitFor()
   else {
     await page.waitForURL('**/admin/apps/deep-crm')
-    await page.getByRole('heading', { name: 'DeepCRM', exact: true }).waitFor()
+    await page.getByRole('heading', { name: 'DeepCRM', level: 1, exact: true }).waitFor()
   }
   await page.getByRole('heading', { level: 1 }).last().waitFor()
   await take('storage-settings')

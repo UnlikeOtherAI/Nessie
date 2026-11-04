@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CrmJournalEntry, CrmJournalInput, CrmObject } from '@nessie/schemas'
 import { useCrmAction } from '../../../../facades/comms-crm/records'
 import { crmJournalBase, useCrmJournal } from '../../../../facades/comms-crm/journal'
+import { useConsumedIntent } from '../../../../navigation/intent'
+import { formatDateTime } from '../../../../i18n/formatters'
 import { FormField } from '../../../shared/FormField'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
 import { QueryState } from '../../../shared/QueryState'
@@ -13,12 +15,12 @@ const localNow = () => {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
 }
 export const PersonTimelineEntry = ({ entry, compact = false }: { entry: CrmJournalEntry; compact?: boolean }) => {
-  const { t } = useTranslation('commsCrm')
+  const { t, i18n } = useTranslation('commsCrm')
   const known = ['call', 'meeting', 'email', 'message', 'custom', 'note'].includes(entry.activityKind ?? '')
-  return <article className="grid min-w-0 gap-2 border-b border-[color:var(--border)] py-3">
+  return <article className="grid min-w-0 gap-2 border-b border-[color:var(--sep)] py-3">
     <p className="text-xs text-[color:var(--tx3)]">
       {t(`personJournal.kinds.${entry.kind === 'note' ? 'note' : known ? entry.activityKind : 'custom'}`)}
-      {' · '}<time dateTime={entry.occurredAt}>{new Date(entry.occurredAt).toLocaleString()}</time>
+      {' · '}<time dateTime={entry.occurredAt}>{formatDateTime(entry.occurredAt, i18n.language)}</time>
     </p>
     <h3 className="break-words font-medium">{entry.title ?? t('personJournal.untitled')}</h3>
     {entry.body ? <p className={`whitespace-pre-wrap break-words text-sm text-[color:var(--tx2)] ${compact ? 'line-clamp-3' : ''}`}>
@@ -37,14 +39,15 @@ const PersonJournalForm = ({ schema, recordId, initialKind, onClose }: {
   const [occurredAt, setOccurredAt] = useState(localNow)
   const [idempotencyKey] = useState(() => crypto.randomUUID())
   const action = useCrmAction(schema, onClose, { basePath: crmJournalBase(schema, recordId) })
-  return <form className="grid gap-4 border-b border-[color:var(--border)] pb-4"
+  return <form className="grid gap-4 border-b border-[color:var(--sep)] pb-4"
     onSubmit={event => {
       event.preventDefault()
       void action.run({ method: 'post', path: '', body: { authorityVersion: schema.authorityVersion,
         schemaVersion: schema.schemaVersion,
         entry: { kind, title, body, occurredAt: new Date(occurredAt).toISOString(), idempotencyKey } } })
     }}>
-    <fieldset disabled={action.pending || action.result?.state === 'confirmation'} className="grid gap-4">
+    <fieldset disabled={action.pending || action.result?.state === 'confirmation'}
+      className="grid gap-4 [&_:disabled]:opacity-100 [&_:disabled]:text-[color:var(--tx)]">
       <FormField label={t('personJournal.kind')}><Select value={kind}
         onChange={event => setKind(event.target.value as CrmJournalInput['kind'])}>
         {(['note', 'call', 'meeting', 'email', 'message', 'custom'] as const).map(value =>
@@ -58,11 +61,12 @@ const PersonJournalForm = ({ schema, recordId, initialKind, onClose }: {
       <FormField label={t('personJournal.body')}><Textarea required={kind === 'note'} maxLength={100000}
         rows={5} value={body} onChange={event => setBody(event.target.value)} /></FormField>
     </fieldset>
-    <CrmMutationFeedback action={action} onDismiss={onClose} showSaved={false} />
+    <CrmMutationFeedback errorLabel={['CRM_UNAVAILABLE', 'CRM_UPSTREAM_ERROR', 'failed'].includes(action.error)
+      ? t('personJournal.saveFailed') : undefined} action={action} onDismiss={onClose} showSaved={false} />
     {action.result?.state !== 'confirmation' ? <div className="flex flex-wrap gap-2">
       <button className="admin-button admin-button-primary" disabled={action.pending
-        || action.result?.state === 'confirmation' || !title.trim() || (kind === 'note' && !body.trim())}>
-        {t('personJournal.save')}</button>
+        || !title.trim() || (kind === 'note' && !body.trim())}>
+        {t(kind === 'note' ? 'personJournal.saveNote' : 'personJournal.saveInteraction')}</button>
       <button className="admin-button admin-button-secondary" type="button" disabled={action.pending}
         onClick={onClose}>{t('fields.cancel')}</button>
     </div> : null}
@@ -72,7 +76,9 @@ const PersonJournalForm = ({ schema, recordId, initialKind, onClose }: {
 export const PersonTimeline = ({ schema, recordId }: { schema: CrmObject; recordId: string }) => {
   const { t } = useTranslation('commsCrm')
   const query = useCrmJournal(schema, recordId)
+  const intent = useConsumedIntent('entry')
   const [entry, setEntry] = useState<'note' | 'call' | null>(null)
+  useEffect(() => { if (intent.value === 'note') setEntry('note') }, [intent.serial, intent.value])
   const items = query.data?.pages.flatMap(page => page.items) ?? []
   return <section className="grid min-w-0 max-w-3xl gap-4" aria-label={t('personJournal.timeline')}>
     {entry ? <PersonJournalForm schema={schema} recordId={recordId} initialKind={entry}

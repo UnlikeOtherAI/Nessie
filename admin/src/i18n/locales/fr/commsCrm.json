@@ -1085,7 +1085,7 @@
     "linkFailed": "Ajoutée à votre CRM, mais {{contact}} n’a pas pu y être lié. Choisissez-la ici pour terminer."
   },
   "person": {
-    "notReached": "Aucune activité dans les canaux liés pour le moment",
+    "notReached": "Aucune conversation liée pour le moment",
     "lastActive": "dernière activité {{time}}",
     "duplicate": "{{name}} est aussi associé à cette personne et pourrait être le même contact.",
     "noIdentities": "Aucun e-mail ni numéro n’est encore associé à cette personne.",
@@ -1164,10 +1164,9 @@
     "addNote": "Ajouter une note",
     "logInteraction": "Consigner une interaction",
     "kind": "Type",
-    "title": "Résumé",
+    "title": "Titre",
     "body": "Notes",
     "when": "Date et heure",
-    "save": "Enregistrer",
     "empty": "Aucune note ni interaction consignée pour le moment.",
     "loadFailed": "Impossible de charger la chronologie.",
     "restricted": "Entrée à accès restreint",
@@ -1182,6 +1181,10 @@
     },
     "moreFollowUps": "Ouvrez tous les suivis pour voir les tâches restantes.",
     "moreRelationships": "Aucune relation sur cette page. Choisissez Afficher plus pour continuer.",
-    "untitled": "Entrée sans titre"
+    "untitled": "Entrée sans titre",
+    "saveNote": "Enregistrer la note",
+    "saveInteraction": "Enregistrer l’interaction",
+    "saveFailed": "L’enregistrement n’a pas été confirmé. Votre brouillon est toujours là. Vous pouvez réessayer.",
+    "atDueTime": "À l’échéance"
   }
 }
