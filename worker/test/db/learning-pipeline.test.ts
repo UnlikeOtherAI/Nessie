@@ -256,7 +256,7 @@ runDatabaseTest('NF-09 starts every arm in the same agent documents home without
         snapshot.push({ title: page.title, parent: page.parentPageId ? titles.get(page.parentPageId) : null, body })
       }
       snapshot.sort((a, b) => a.title.localeCompare(b.title))
-      assert.equal(snapshot.filter(page => page.title === 'Novak s.r.o. — dossier').length, 1)
+      assert.equal(snapshot.filter(page => page.title === 'Novak s.r.o. — dossier.md').length, 1)
       assert.ok(snapshot.some(page => page.title === '2026' && page.parent === 'Dossiers'))
       snapshots.push(snapshot)
       if (id === 'B0' || id === 'B5') {
