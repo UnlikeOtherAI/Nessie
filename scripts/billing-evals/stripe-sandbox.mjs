@@ -43,6 +43,7 @@ export function createStripeEvaluation(account, suite) {
     assert.equal(identity.account_id, account, 'Unexpected Stripe account');
     assert.equal(identity.mode, 'test', 'This verification requires sandbox mode');
     const args = [method, path, '--stripe-version', version];
+    if (method === 'delete') args.push('--confirm');
     for (const [name, value] of Object.entries(data)) args.push('-d', `${name}=${value}`);
     if (key) args.push('--idempotency', `${run}-${key}`);
     const result = command(args);
