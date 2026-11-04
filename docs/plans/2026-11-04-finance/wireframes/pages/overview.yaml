@@ -112,13 +112,13 @@ page:
                     - id: chart_1035
                       component: image
                       props:
-                        src: assets/income.svg
+                        src: income.svg
                         alt: Income and spending · recorded transactions
                         ratio: "62:33"
                     - id: chart_1036
                       component: image
                       props:
-                        src: assets/categories.svg
+                        src: categories.svg
                         alt: Spending by category
                         ratio: "62:33"
                 - id: alert_1038

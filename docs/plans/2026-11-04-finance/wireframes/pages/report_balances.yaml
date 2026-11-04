@@ -71,7 +71,7 @@ page:
                 - id: chart_1362
                   component: image
                   props:
-                    src: assets/balance.svg
+                    src: balance.svg
                     alt: Balance trend
                     ratio: "62:33"
                 - id: table_1363

@@ -89,7 +89,7 @@ page:
         - id: chart_1337
           component: image
           props:
-            src: assets/income.svg
+            src: income.svg
             alt: Recorded income and spending
             ratio: "62:33"
         - id: paragraph_1338

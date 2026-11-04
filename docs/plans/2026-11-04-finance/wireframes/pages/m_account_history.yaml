@@ -63,7 +63,7 @@ page:
         - id: chart_797
           component: image
           props:
-            src: assets/balance.svg
+            src: balance.svg
             alt: Recorded GBP balance
             ratio: "62:33"
         - id: table_798

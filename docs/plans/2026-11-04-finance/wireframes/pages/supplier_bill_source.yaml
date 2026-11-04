@@ -100,7 +100,7 @@ page:
                     kind: image
                     ratio: "6:7"
                     alt: Studio Power supplier invoice SP-224 · £240.00 GBP
-                    src: assets/power.svg
+                    src: power.svg
                 - id: button_2044
                   component: button
                   props:

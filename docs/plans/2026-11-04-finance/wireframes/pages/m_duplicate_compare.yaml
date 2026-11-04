@@ -80,7 +80,7 @@ page:
                   props:
                     alt: Original OfficeLab receipt
                     ratio: "6:7"
-                    src: assets/officelab.svg
+                    src: officelab.svg
                 - id: paragraph_469
                   component: paragraph
                   props:
@@ -106,7 +106,7 @@ page:
                   props:
                     alt: Email copy of OfficeLab receipt
                     ratio: "6:7"
-                    src: assets/officelab.svg
+                    src: officelab.svg
                 - id: paragraph_473
                   component: paragraph
                   props:

@@ -65,7 +65,7 @@ page:
           props:
             alt: Captured OfficeLab receipt, ready for review
             ratio: "6:7"
-            src: assets/officelab.svg
+            src: officelab.svg
         - id: row_256
           component: row
           props:

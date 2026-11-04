@@ -75,7 +75,7 @@ page:
                 kind: image
                 ratio: "6:7"
                 alt: Harbour Cafe receipt · Meals £20.50 + tax £4.10 = £24.60 GBP
-                src: assets/harbour.svg
+                src: harbour.svg
         - id: table_1985
           component: table
           props:
