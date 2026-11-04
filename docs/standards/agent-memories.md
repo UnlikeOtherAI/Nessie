@@ -158,8 +158,10 @@ the agent page's Save authority and shown, disabled with the reason, to
 everyone else. On, the agent's runs recall from and admit to the memory
 service ("Learned recall and admission" below); off, they do neither. The view
 itself lists, corrects and forgets regardless, so switching it off never
-strands what was already kept. The existing Thoughts pipeline — capture into
-Nessie's own memories and thought recall — runs either way.
+strands what was already kept. It also gates local procedure/template/example
+capture and automatic index suggestions. Explicit requested reads remain
+available through the same live source gate. The existing ordinary Thoughts
+pipeline — fact/episode capture and thought recall — runs either way.
 
 ## The source callback
 

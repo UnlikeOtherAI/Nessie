@@ -1,5 +1,10 @@
 # r2 — remember.ninja in production: the source-epoch fence and the release
 
+**4 November decision:** keep production disabled. The historical asynchronous
+epoch proposal below does not close revocation races and is superseded by the
+[commit protocol design for review](production-revocation-design.md). The owner
+authorized preparing that design, not implementing or enabling this rollout.
+
 Repo: remember.ninja, with a small Nessie ops/API part. Wave 1. Depends on
 r1. Branches `codex/learning-source-epoch` (Remember) and
 `claude/learning-r2-nessie-ops` (Nessie). Everything here is gated by the
