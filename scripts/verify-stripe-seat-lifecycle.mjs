@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createStripeEvaluation, timestamp } from './billing-evals/stripe-sandbox.mjs';
+import { verifyCancellation } from './billing-evals/stripe-cancellation.mjs';
 
 // Opt-in provider verification, never a production billing implementation or CI task.
 const account = process.argv[2];
@@ -179,23 +180,10 @@ async function verify() {
   assert.equal(active.items.data[0].current_period_end, timestamp('2026-05-31T12:00:00'));
   report('renewal_recovered', { invoice: invoice(overdue.latest_invoice), same_invoice_on_replay: true });
 
-  const cancelled = api('delete', `/v1/subscriptions/${subscription.id}`, {
-    prorate: false, invoice_now: false,
-  }, 'cancellation');
-  assert.equal(cancelled.status, 'canceled');
-  await advance('2026-05-31T14:00:00');
-  const afterCancellation = api('get', '/v1/invoices', { customer: customer.id, limit: 100 });
-  assert.equal(afterCancellation.has_more, false);
-  assert.equal(afterCancellation.data.length, 9);
-  assert.ok(afterCancellation.data.every((value) => value.total >= 0 && value.status === 'paid'));
-  assert.equal(api('get', `/v1/customers/${customer.id}`).balance, 0);
-  report('cancellation_stopped_renewal', { invoice_count: 9 });
-  const charges = api('get', '/v1/charges', { customer: customer.id, limit: 100 });
-  assert.equal(charges.has_more, false);
-  assert.ok(charges.data.every((charge) => charge.amount_refunded === 0));
+  const afterCancellation = await verifyCancellation(evaluation);
   report('passed', {
     account, mode: 'test', billingMode, seatMinor, currency, ...created,
-    invoice_totals_minor: afterCancellation.data.map((value) => value.total),
+    invoice_totals_minor: afterCancellation.map((value) => value.total),
     constraint: 'Sub-minimum amounts carry to the next invoice; they are not charged immediately',
     customer_balance: 0, scope: 'Stripe primitives only; not Nessie or UOA integration',
   });
