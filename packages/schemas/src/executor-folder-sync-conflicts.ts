@@ -32,6 +32,7 @@ export const FOLDER_SYNC_CONFLICT_REASONS = [
   'folder_deleted_here_child_restored',
   'folder_deleted_in_nessie_child_recreated',
   'renamed_in_nessie',
+  'moved_to_other_space',
   'type_changed',
   'read_only_document_formatting',
   'read_only_spreadsheet',
@@ -56,6 +57,7 @@ export const FOLDER_SYNC_CONFLICT_REASON_KIND: Readonly<Record<FolderSyncConflic
   folder_deleted_here_child_restored: 'info',
   folder_deleted_in_nessie_child_recreated: 'info',
   renamed_in_nessie: 'info',
+  moved_to_other_space: 'info',
   type_changed: 'info',
   read_only_document_formatting: 'quarantined',
   read_only_spreadsheet: 'quarantined',
@@ -149,7 +151,7 @@ export const FOLDER_SYNC_CASE_REASONS: Readonly<Record<FolderSyncMatrixCase, rea
     'folder_deleted_in_nessie_child_recreated',
   ],
   R5: [],
-  R6: ['renamed_in_nessie', 'type_changed'],
+  R6: ['renamed_in_nessie', 'moved_to_other_space', 'type_changed'],
   R7: [],
 }
 

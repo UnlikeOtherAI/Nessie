@@ -92,6 +92,29 @@ test('a simultaneous edit keeps both: Nessie keeps the path, the copy is on disk
   assert.equal(state.conflicts.length, 1)
 })
 
+test('the copy and the change comment carry the computer\'s label from Nessie, not the host name', async (t) => {
+  const comments: string[] = []
+  const h = await createSyncHarness({ wrap: (transport) => ({
+    ...transport,
+    writeDocument: (body) => { comments.push(body.changeComment); return transport.writeDocument(body) },
+  }) })
+  t.after(h.cleanup)
+  // Two computers on one host differ only by the label Nessie shows.
+  h.server.computerLabel = 'Ondrej\'s PC: work'
+  const doc = h.server.actor.create({ spaceId: h.space.id, parentPageId: null, kind: 'document', title: 'Plan', content: 'a\nb\nc\n' })
+  await h.enable()
+  await h.settle()
+  await h.write('Projects/Plan.md', 'a\nb\nc\nd\n')
+  await h.settle()
+  assert.deepEqual(comments, ['Synced from Ondrej\'s PC: work'])
+  h.server.actor.edit(doc.id, 'a\nB from Nessie\nc\nd\n')
+  await h.write('Projects/Plan.md', 'a\nB from here\nc\nd\n')
+  await h.settle()
+  const copies = (await readdir(h.path('Projects'))).filter((name) => name.includes('(conflicted copy – '))
+  assert.equal(copies.length, 1)
+  assert.match(copies[0]!, /^Plan \(conflicted copy – Ondrej's PC_ work – \d{4}-\d{2}-\d{2} \d{4}\)\.md$/u)
+})
+
 test('non-overlapping edits on both sides merge cleanly into one version, with no conflict', async (t) => {
   const h = await createSyncHarness()
   t.after(h.cleanup)

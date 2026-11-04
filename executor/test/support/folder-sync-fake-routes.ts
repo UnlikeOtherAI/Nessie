@@ -185,7 +185,7 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
   { method: 'POST', path: /\/handshake$/u, operation: 'handshake', handle: (server, body) => {
     parseSigned(server, FolderSyncHandshakeRequestSchema, body)
     return FolderSyncHandshakeResponseSchema.parse({
-      status: server.status, teamLabel: server.teamLabel, includeSensitive: true,
+      status: server.status, teamLabel: server.teamLabel, computerLabel: server.computerLabel, includeSensitive: true,
       manageUrl: `https://unlikeotherai.nessie.test/team/computers/${server.executorId}?tab=sync`,
       limits: {
         maxUploadBytes: server.maxUploadBytes, partBytes: FOLDER_SYNC_PART_BYTES,
@@ -279,7 +279,7 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
     const request = parseSigned(server, FolderSyncArchiveRequestSchema, body)
     return receipted(server, request.operationKey, requestDigest(body), () => {
       const page = guarded(server, server.pages.get(request.pageId), request.baseRevision)
-      if (request.descendantCount !== undefined && request.descendantCount !== server.descendants(page.id).length) {
+      if (request.descendantCount !== server.descendants(page.id).length) {
         throw new Refusal(409, 'EXECUTOR_FOLDER_SYNC_CONFLICT', { page: server.project(page), reason: 'subtree_changed' })
       }
       return FolderSyncArchiveResponseSchema.parse({ archivedPageIds: server.archiveRecord(page, server.executorId) })

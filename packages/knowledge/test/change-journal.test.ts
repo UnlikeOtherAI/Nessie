@@ -15,6 +15,7 @@ import {
   recordKnowledgeChange,
   type KnowledgeChangeRecord,
 } from '../src/change-journal.js'
+import { archivePageInTransaction, KnowledgeArchiveSubtreeChangedError } from '../src/native-page-archive.js'
 import { createNativeKnowledgeProvider } from '../src/native-provider.js'
 import { removePageShare, setPageShareAccess, upsertPageShare } from '../src/page-shares.js'
 import { ensureProjectDocumentsSpace } from '../src/provisioning.js'
@@ -291,6 +292,26 @@ dbTest('an archive is one operation, and a restore brings back only that operati
   await assert.rejects(provider.updatePage(kept.id, {
     ...scope, body: '<p>Stale</p>', expectedRevision: before.kept.revision,
   }), KnowledgePageRevisionConflictError)
+})
+
+dbTest('an archive\'s planned descendant count is of live pages: a child archived earlier is not one', async (t) => {
+  const s = await seed(t, 'archive-count')
+  const { provider, scope, prisma } = s
+  const folder = await provider.createPage({ ...scope, kind: 'folder', title: 'Specs' })
+  await provider.createPage({ ...scope, body: '<p>Live</p>', parentPageId: folder.id, title: 'Live' })
+  const earlier = await provider.createPage({ ...scope, body: '<p>Old</p>', parentPageId: folder.id, title: 'Old' })
+  await provider.archivePage(s.organization.id, earlier.id)
+  const earlierOperation = (await prisma.knowledgePage.findUniqueOrThrow({
+    where: { id: earlier.id },
+  })).archiveOperationId
+  const archive = (expectedDescendantCount: number) => prisma.$transaction((tx) =>
+    archivePageInTransaction(tx, s.organization.id, folder.id, { expectedDescendantCount }))
+  await assert.rejects(archive(2), KnowledgeArchiveSubtreeChangedError, 'the earlier archive is not counted')
+  const archived = await archive(1)
+  assert.ok(archived)
+  assert.equal((await prisma.knowledgePage.findUniqueOrThrow({ where: { id: folder.id } })).status, 'archived')
+  assert.equal((await prisma.knowledgePage.findUniqueOrThrow({ where: { id: earlier.id } })).archiveOperationId,
+    earlierOperation, 'the earlier archive keeps its own operation')
 })
 
 dbTest('transfers: a cross-space move is one row in the destination; a copy journals each page', async (t) => {

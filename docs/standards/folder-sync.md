@@ -93,7 +93,13 @@ The engine's own types, `SyncEntry` and the `ReconcileAction` union, are in
 Row statuses (`ExecutorFolderSync.status`): `requested` → `live` ⇄ `paused`;
 any → `disabled` (authority dropped; the daemon stops and leaves its files) and
 `needs_reauthorization` (cleared only by the owner's reauthorize). `paused`
-admits reads and refuses writes with `EXECUTOR_FOLDER_SYNC_PAUSED`. Each
+refuses reads (snapshot, changes, downloads) and writes alike with
+`EXECUTOR_FOLDER_SYNC_PAUSED`, so a pause stops downloads as promptly as
+uploads; the handshake and the report still answer, which is how the daemon
+learns of the resume. A long-poll in progress re-reads the row at each
+fallback poll (5 s) and answers `PAUSED` (or `DISABLED`, …) when it is no
+longer `live`, so an idle daemon learns within seconds rather than at its next
+write or ten-minute report. Each
 person transition is one conditional update on the status it starts from, so a
 stale screen answers `EXECUTOR_FOLDER_SYNC_STATE_INVALID`.
 
@@ -122,7 +128,12 @@ Excluded spaces travel as ids and a reason, never names.
 A page with no bytes to put on disk yet (no version, unreadable stored bytes,
 a workbook that cannot be rendered) is described with `head: null` and
 `notSyncedReason: no_content_yet`. It is never described as gone, which would
-send the computer's copy to the trash.
+send the computer's copy to the trash. A new spreadsheet has no version when it
+is created; the worker's idle sweep takes its first one within a sweep tick
+(about a minute), and its journal row brings the file to the mirror
+([spreadsheets](spreadsheets.md#versions-compaction-and-the-sweeps)). The
+mirror of any spreadsheet is its latest version, rendered on each download, so
+live edits reach the disk when the next version is taken, not before.
 
 ### Kind mapping
 
@@ -144,7 +155,12 @@ a spreadsheet version (memoised per version), a file's stored bytes (its
 `sourceContentHash` when Nessie keeps one, otherwise a digest of the stored
 object, cached per replica). Images are re-encoded on upload when the
 organisation strips metadata, so the stored bytes can differ from the sent
-ones; the client always takes the server's head as its new base.
+ones; the client always takes the server's head as its new base. When the
+head it gets back differs from what it sent (a re-encoded photo without its
+EXIF/GPS, Markdown whose front matter, footnotes or raw HTML came back
+rewritten), the file is replaced by Nessie's bytes only after the sent bytes
+are copied to the local trash (Deleted files, 30 days): the original is never
+lost, but the synced file is Nessie's version.
 
 ### Documents as Markdown
 
@@ -356,6 +372,13 @@ won) and `details.reason`:
 | `lifecycle_changed` | An archive, restore or publish moved the revision on (read from the page's journal rows) | replan |
 | `subtree_changed` | An archive's `descendantCount` no longer matches the live descendants | replan; the brake rules are unchanged |
 
+An archive takes only pages the mirror shows: if any live page under it is
+one the computer was never shown (restricted, agent-private, excluded as
+sensitive, undisclosed), the whole archive is refused
+`EXECUTOR_FOLDER_SYNC_READ_ONLY` and the daemon restores the folder (R1); a
+`descendantCount` is required on every archive. A move or archive of a page
+read-only on the computer is refused the same way.
+
 An archived or deleted page answers `EXECUTOR_FOLDER_SYNC_NOT_FOUND`; sync
 never recreates a page implicitly — the client keeps its edit as a new page
 (C2). A cycle (a folder moved below itself) is `head_changed`.
@@ -408,15 +431,18 @@ when they touch different pages and paths.
   overlap is R2. A missing base is R2, never a fabricated ancestor. The base
   advances to the merged version only after the merged text is the file on
   disk. Change comments: `Synced from <computer>`, `Merged edits from
-  <computer>`.
+  <computer>`, with the computer's label from the handshake.
 - **Open conflict (A4).** While an entry's conflict row is open, further local
   divergence of the canonical file is uploaded as new versions of the copy
   page, never as another copy. Once the row is resolved the next divergence is
   planned afresh (C31).
 - **Local moves.** A path that disappears while an untracked path appears with
   the same file id is a move, not a delete and a create. A move to a folder in
-  another space is refused by the server (`EXECUTOR_FOLDER_SYNC_READ_ONLY`,
-  `details.reason: other_space`); move a page between spaces in Nessie.
+  another space is never sent: the item is moved back and one
+  `moved_to_other_space` row says files cannot move between spaces here and to
+  move it in Nessie. The server refuses such a move anyway
+  (`EXECUTOR_FOLDER_SYNC_READ_ONLY`, `details.reason: other_space`); the
+  engine replans on that answer without marking the page read-only.
 - **Snapshots never trash dirty work.** A page absent from a complete
   snapshot whose local file is dirty is C2, not a delete. Access loss is never
   a delete in Nessie.
@@ -464,9 +490,12 @@ Rules, in priority order:
 - **R2 Server is the arbiter.** When both sides changed, the server's head
   keeps the canonical path; the local version becomes a conflicted copy on
   disk, `<name> (conflicted copy – <computer label> – <yyyy-mm-dd HHmm>).<ext>`,
-  and a sibling page of that name in Nessie. The name is allocated once at
-  planning, checked against index and disk, stored in `openConflict.copyRelPath`
-  and never renamed by a retry. The steps are local move, receipted create,
+  and a sibling page of that name in Nessie. The computer label is the
+  computer's name as Nessie shows it (the handshake's `computerLabel`, never
+  the host name, so two computers on one host differ), cleaned like a title
+  and cut to 64 bytes so the file's own name and extension survive. The name
+  is allocated once at planning, checked against index and disk, stored in
+  `openConflict.copyRelPath` and never renamed by a retry. The steps are local move, receipted create,
   head download, row — each journaled. Exception R3.
 - **R3 Clean three-way merge for text.** See the merge rule above; the
   pre-merge local text stays in the local trash for 30 days.
@@ -475,7 +504,9 @@ Rules, in priority order:
 - **R5 Deletes are soft.** Local → server is an archive that keeps file bytes
   30 days; server → local is a move to the local trash, kept 30 days.
 - **R6 Names are structural.** Server wins the name; the local name is
-  reported. A create–create at one path with different content is R2.
+  reported. A local move into another space's folder is put back
+  (`moved_to_other_space`). A create–create at one path with different
+  content is R2.
 - **R7 Everything is told once.** Every row is one `ExecutorFolderSyncConflict`
   (unique per executor and `clientConflictId`), one alert to the owner, and one
   line in the console.
@@ -493,7 +524,7 @@ beside the file, or none when the edit went to the trash), `info`, and
 |---|---|
 | `edited_on_both_sides`, `created_on_both_sides` | `conflicted_copy` |
 | `read_only_document_formatting`, `read_only_spreadsheet`, `read_only_published`, `read_only_no_write_access`, `access_removed_edit_kept` | `quarantined` |
-| `deleted_in_nessie_edit_kept`, `deleted_here_restored`, `folder_deleted_here_child_restored`, `folder_deleted_in_nessie_child_recreated`, `renamed_in_nessie`, `type_changed`, `access_removed`, `link_not_synced` | `info` |
+| `deleted_in_nessie_edit_kept`, `deleted_here_restored`, `folder_deleted_here_child_restored`, `folder_deleted_in_nessie_child_recreated`, `renamed_in_nessie`, `moved_to_other_space`, `type_changed`, `access_removed`, `link_not_synced` | `info` |
 | `too_large`, `storage_full`, `file_in_use`, `name_not_supported` | `error` |
 
 The admin and the console translate each one (`sync-reasons-words.js` in the
@@ -652,8 +683,13 @@ home. It is hidden on a shared computer, and from an administrator who is not
 the owner until the computer has asked. The owner sees the state pill, the
 folder's name, counts, the allow step with its disclosure (documents stored
 unencrypted on that computer's disk), Pause/Resume, Reauthorize, held
-deletions (Put the files back, Delete in Nessie too), the conflicts list with Open document, Keep mine, Keep Nessie's
-and Dismiss, and Turn off. An administrator sees the state and Turn off,
+deletions (Put the files back, Delete in Nessie too), the rows in two groups
+(`syncConflictGroups`) — "Needs your decision" holds only conflicted copies,
+with Keep mine and Keep Nessie's; "Notes from sync" holds every other row
+(quarantined edits, closed spaces, refused moves, errors), each with Dismiss —
+with Open document where a row names a page, and Turn off. The not-synced line
+counts items, not documents: excluded spaces, pages with nothing to copy yet
+and links are all in `counts.notSynced`. An administrator sees the state and Turn off,
 never a file name. The state is `computerSyncState`, derived from the report's
 counts as under Honest status; the tab's badge counts open conflicts.
 
@@ -689,7 +725,11 @@ resumes; a fresh folder gets a new `syncId`.
 
 The root rule (`syncRootRefusal`): absolute; an existing directory the
 account can write; not a link; not inside, equal to or containing any
-workspace folder or the agents' `~/Nessie`; nowhere near the executor's state.
+workspace folder or the agents' `~/Nessie`; nowhere near the executor's state;
+not inside another sync's team folder on this computer
+(`root_inside_other_sync`, found from the markers beside and above the root).
+Independently, a scan never walks into a directory that holds a sync marker:
+another team's mirror there is that team's, never this team's new files.
 `~/Documents/Nessie` is created on first use when it is the chosen default;
 any other root must exist. The mirror is never added to `workspaceFolders`:
 agents reach documents through the knowledge tools under disclosure rules, and
@@ -705,7 +745,11 @@ file settling (2 s), or the 10-minute full reconcile, every sixth of which
 takes a full snapshot. A watcher error or overflow asks for a full rescan.
 Failures back off from 1 s to 5 minutes. The server's long-poll wakes on the
 journal notification for a mirrored space, a listener reconnect or a 5 s
-fallback poll.
+fallback poll, which also ends the wait when the sync is no longer `live`.
+The wait ends early only when the daemon hangs up (the response closes before
+it is written). After a wait the answer is read afresh: the row's status, the
+owner's live authority and the mirrored spaces, so access lost during the
+wait is never answered with what was readable before it.
 
 ## Security and disclosure
 
@@ -729,10 +773,19 @@ fallback poll.
 - Audit: `executor.folder_sync.requested` at the handshake, the person's
   transitions as above, and every sync write under the existing
   `kb.page.created|updated|moved|archived` actions with
-  `metadata: { via: 'folder_sync', executorId }`.
-- Rate limits: per IP `executorSyncIp` (300/min) and `executorSyncBytesIp`
-  (120/min) before parsing; per executor 600 calls/min and 60 parts/min after
-  the signature.
+  `metadata: { via: 'folder_sync', executorId }`. An archive is audited once,
+  when it is applied — a receipt replay is not audited again — and names
+  `heldDeleteBatchId` only when the owner confirmed that batch in Nessie; a
+  batch the daemon names that Nessie did not record (confirmed on the
+  computer) is audited as `heldDeleteDecidedOnComputer: true`.
+- Rate limits: per IP before parsing, `executorSyncIp` (300/min) for the JSON
+  routes, `executorSyncDownloadIp` (1,200/min) for downloads and
+  `executorSyncBytesIp` (120/min) for upload parts; per executor after the
+  signature, 600 calls/min, 600 downloads/min (a window of their own) and 60
+  parts/min. An initial sync is one download per file, so 600 a minute brings
+  a team of 5,000 files down in about nine minutes; the per-IP download floor
+  is twice that so two computers behind one address sync at full rate. The
+  engine backs off on any 429.
 
 ## Retention
 
@@ -759,8 +812,8 @@ once and is unchanged.
 - Pages reachable only through a per-page share are not mirrored.
 - Agent homes and agent-private spaces are not mirrored, and there is no
   per-space selection.
-- A local move into another space's folder is refused; move between spaces in
-  Nessie.
+- A local move into another space's folder is put back, with a row saying so;
+  move between spaces in Nessie.
 - Lossy documents are read-only; there is no HTML mirror.
 - Bandwidth is not shaped; package directories and live SQLite files are not
   coordinated beyond the editor-held rule.
@@ -779,8 +832,6 @@ once and is unchanged.
   audited (the confirmed archives carry `heldDeleteBatchId`, which is).
 - A non-owner administrator's view of a computer's sync refreshes only on
   their next read; realtime frames go to the owner alone.
-- A local move into another space's folder is refused as read-only with
-  reason `no_write_access` shown, which does not say why.
 - Not journaled: the hard-delete rollbacks and agent ownership changes listed
   under the change journal.
 - **An editor that saves a stale buffer replaces what sync downloaded.** A

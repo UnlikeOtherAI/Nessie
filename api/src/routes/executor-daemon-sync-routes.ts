@@ -68,9 +68,9 @@ import type { RouteDeps } from './types.js'
  * routes carry their signed envelope in headers; the part route takes the raw
  * part as `application/octet-stream`, parsed only inside its own scope.
  *
- * Rate limits: the global hook's `executorSyncIp` / `executorSyncBytesIp`
- * per IP before anything is parsed, then the per-executor windows after the
- * signature (`FOLDER_SYNC_RATE`).
+ * Rate limits: the global hook's `executorSyncIp` / `executorSyncDownloadIp` /
+ * `executorSyncBytesIp` per IP before anything is parsed, then the
+ * per-executor windows after the signature (`FOLDER_SYNC_RATE`).
  */
 
 const PART_BODY_LIMIT = FOLDER_SYNC_PART_BYTES + 1024
@@ -95,13 +95,20 @@ const auditOwner = async (prisma: PrismaClient, executorId: string) => {
   return parsed.success ? parsed.data : null
 }
 
-export const registerExecutorDaemonSyncRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+/**
+ * `spreadsheetContext` is the process's one spreadsheet service
+ * (`register-api-routes.ts`), so a rendition reads the same model cache as the
+ * spreadsheet routes. A harness that registers these routes alone gets its
+ * own, built on first use.
+ */
+export const registerExecutorDaemonSyncRoutes = (
+  app: FastifyInstance, deps: RouteDeps, spreadsheetContext?: SpreadsheetRouteContext,
+): void => {
   const { prisma } = deps
   const knowledgeOptions = apiKnowledgeProviderOptions(deps)
   const provider = createNativeKnowledgeProvider(prisma, knowledgeOptions)
-  // Built on first use: most replicas never render a spreadsheet for sync,
-  // and the LISTEN connection is opened only by a daemon that waits.
-  let spreadsheets: SpreadsheetRouteContext | null = null
+  let spreadsheets: SpreadsheetRouteContext | null = spreadsheetContext ?? null
+  // Opened only by a daemon that waits.
   let listener: PgListener | null = null
   app.addHook('onClose', async () => { await listener?.close() })
   const syncDeps: FolderSyncUploadDeps & FolderSyncChangesDeps = {
@@ -145,12 +152,12 @@ export const registerExecutorDaemonSyncRoutes = (app: FastifyInstance, deps: Rou
     path: string,
     bodySchema: z.ZodType<TBody, z.ZodTypeDef, unknown>,
     answerSchema: z.ZodType<TAnswer, z.ZodTypeDef, unknown>,
-    handler: (body: TBody, request: FastifyRequest) => Promise<TAnswer>,
+    handler: (body: TBody, request: FastifyRequest, reply: FastifyReply) => Promise<TAnswer>,
   ) => app.post(path, { bodyLimit: JSON_BODY_LIMIT, config: { public: true } }, async (request, reply) => {
     const body = parseInput(bodySchema, request.body, reply)
     if (!body) return reply
     try {
-      return createApiResponse(answerSchema.parse(await handler(body, request)))
+      return createApiResponse(answerSchema.parse(await handler(body, request, reply)))
     } catch (error) {
       if (sendFolderSyncError(reply, error)) return reply
       throw error
@@ -185,10 +192,12 @@ export const registerExecutorDaemonSyncRoutes = (app: FastifyInstance, deps: Rou
     (body) => snapshotFolderSync(prisma, syncDeps, body))
 
   route('/api/executor-daemon/sync/changes', FolderSyncChangesRequestSchema, FolderSyncChangesResponseSchema,
-    (body, request) => {
-      // A daemon that hangs up ends its long-poll.
+    (body, _request, reply) => {
+      // A daemon that hangs up ends its long-poll. The response is watched,
+      // not the request: the request stream closes as soon as its body has
+      // been read, which aborted every wait a millisecond after it began.
       const aborted = new AbortController()
-      request.raw.once('close', () => aborted.abort())
+      reply.raw.once('close', () => { if (!reply.raw.writableEnded) aborted.abort() })
       return pullFolderSyncChanges(prisma, syncDeps, body, { signal: aborted.signal })
     })
 
@@ -217,14 +226,19 @@ export const registerExecutorDaemonSyncRoutes = (app: FastifyInstance, deps: Rou
       return answer
     })
 
+  // Audited once, when the archive is applied — a receipt replay is not
+  // another archive — and with a held-delete batch only when the owner
+  // confirmed that batch in Nessie.
   route('/api/executor-daemon/sync/pages/:pageId/archive', FolderSyncArchiveRequestSchema,
-    FolderSyncArchiveResponseSchema, async (body, request) => {
-      const answer = await archiveFolderSyncPage(prisma, syncDeps, pathId(request, 'pageId'), body)
-      await audit(request, body.executorId, 'kb.page.archived', body.pageId, {
-        archivedPageIds: answer.archivedPageIds.length, heldDeleteBatchId: body.heldDeleteBatchId,
-      })
-      return answer
-    })
+    FolderSyncArchiveResponseSchema, (body, request) => archiveFolderSyncPage(
+      prisma, syncDeps, pathId(request, 'pageId'), body, {
+        onApplied: (applied) => audit(request, body.executorId, 'kb.page.archived', body.pageId, {
+          archivedPageIds: applied.archivedPageIds.length,
+          heldDeleteBatchId: applied.heldDeleteBatchId,
+          ...(applied.heldDeleteClaimed && applied.heldDeleteBatchId === null
+            ? { heldDeleteDecidedOnComputer: true } : {}),
+        }),
+      }))
 
   route('/api/executor-daemon/sync/uploads', FolderSyncUploadBeginRequestSchema, FolderSyncUploadBeginResponseSchema,
     (body) => beginFolderSyncUpload(prisma, syncDeps, body))

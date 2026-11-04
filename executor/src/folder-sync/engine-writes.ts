@@ -18,6 +18,7 @@ import {
   hashFile,
   installFile,
   keepCopyInTrash,
+  keepFileCopyInTrash,
   lstatOrNull,
   matchesExpected,
   openForUpload,
@@ -251,7 +252,8 @@ const baseTextOf = async (page: SyncPage, part: string): Promise<Uint8Array | un
  * move the base to the answer's head with the hash that was sent (A5) — the
  * file stays dirty if it moved on meanwhile. When the server stored other bytes
  * than were sent (a document's rendering, a re-encoded image; A11), the file is
- * rewritten with them only if it is still exactly what was sent. `remote_only`
+ * rewritten with them only if it is still exactly what was sent, and the sent
+ * bytes are kept in the local trash first. `remote_only`
  * leaves the bytes `preserved` and the head to be downloaded.
  */
 export const afterWrite = async (
@@ -290,6 +292,10 @@ export const afterWrite = async (
     try {
       const part = await fetchVerified(ctx, page.id, head.versionId, head.contentHash, head.byteLength)
       const baseBytes = await baseTextOf(page, part)
+      // Nessie keeps its rendering (re-encoded, metadata stripped, Markdown
+      // re-written); the person's own bytes go to the trash, never nowhere.
+      const kept = await keepFileCopyInTrash(ctx.paths.trash, ctx.teamDir, relPath, ctx.now())
+      await recordTrashed(ctx.paths, relPath, kept, ctx.now(), ctx.security)
       await installFile(ctx.teamDir, part, absolute, {
         expectHash: sentHash, readOnly: page.readOnly, ...(tag ? { tag } : {}),
       })

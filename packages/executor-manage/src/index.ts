@@ -277,6 +277,7 @@ export {
   createFolderSyncPage,
   moveFolderSyncPage,
   writeFolderSyncDocument,
+  type FolderSyncArchiveApplied,
 } from './folder-sync-writes.js'
 export type { CreatePageWithReceiptInTransaction, FolderSyncWriteDeps } from './folder-sync-write-support.js'
 export {

@@ -53,7 +53,7 @@ export const computerSyncState = (sync: ComputerSync): ComputerSyncState => {
     || report.state === 'offline' || report.state === 'paused') return report.state
   if (report.state === 'needs_reauthorization') return 'needs_reauthorization'
   const { counts } = report
-  if (counts.openConflicts > 0 || counts.heldDeletes > 0) return 'needs_attention'
+  if (counts.openConflicts > 0 || counts.heldDeletes > 0 || counts.errors > 0) return 'needs_attention'
   if (!folderSyncCountsAreSettled(counts)) return 'syncing'
   if (report.state === 'up_to_date') return 'up_to_date'
   return report.state === 'syncing' || report.state === 'needs_attention' ? 'syncing' : 'starting'
@@ -70,6 +70,19 @@ export const computerSyncVisible = (sync: ComputerSync | null | undefined): sync
 /** Rows still waiting for the owner's choice (not those already being applied). */
 export const openSyncConflicts = (sync: ComputerSync): FolderSyncConflictRow[] =>
   sync.conflicts?.items.filter((row) => row.state === 'open') ?? []
+
+/**
+ * The rows as the tab groups them: a file edited in both places is the only
+ * decision (Keep mine or Keep Nessie's); everything else is a note to read and
+ * dismiss — an edit kept beside a read-only file, a space that went away, a
+ * file too large to sync.
+ */
+export const syncConflictGroups = (rows: readonly FolderSyncConflictRow[]): {
+  decisions: FolderSyncConflictRow[]; notes: FolderSyncConflictRow[]
+} => ({
+  decisions: rows.filter((row) => row.kind === 'conflicted_copy'),
+  notes: rows.filter((row) => row.kind !== 'conflicted_copy'),
+})
 
 /** The tab's badge: open conflicts, as the owner's list has them or the report counts them. */
 export const computerSyncBadge = (sync: ComputerSync): number =>

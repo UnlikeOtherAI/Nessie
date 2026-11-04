@@ -60,8 +60,12 @@ const ID_TAG_LENGTH = 6
 const encoder = new TextEncoder()
 export const utf8Bytes = (value: string): number => encoder.encode(value).length
 
-/** The key two sibling names collide on: NFC, then case-folded. */
-export const nameKey = (name: string): string => name.normalize('NFC').toLowerCase()
+/**
+ * The key two sibling names collide on: NFC, then case-folded through upper
+ * case, as NTFS and APFS compare — `ς`/`σ`, `ſ`/`s`, `ı`/`i` and `µ`/`μ` name
+ * one file there although their plain lower cases differ.
+ */
+export const nameKey = (name: string): string => name.normalize('NFC').toUpperCase().toLowerCase()
 
 /** The `~<6 hex>` tag a truncated name carries: the page id's first hex digits. */
 export const idTag = (id: string): string => id.replace(/[^0-9a-f]/giu, '').slice(0, ID_TAG_LENGTH).toLowerCase()
@@ -97,8 +101,19 @@ const cleanBase = (base: string): string => {
 /** Free text made safe as one path segment, without an extension. */
 export const cleanSegment = (text: string): string => cleanBase(cleanTitle(text))
 
-/** Split a title into base and extension by the page's kind (plan §2.2). */
-export const nameParts = (
+/**
+ * A mapped name is never one the scanner skips (`ignore.ts`): a file there
+ * would be written but its edits never read, and its page would wait forever.
+ * `~$x`, `#x#` and `Thumbs.db` take a leading `_`; a temporary extension
+ * (`.tmp`, `.part`, …) takes a trailing one.
+ */
+const unignored = (parts: NameParts): NameParts => {
+  if (!isIgnoredName(`${parts.base}${parts.ext}`)) return parts
+  if (!isIgnoredName(`_${parts.base}${parts.ext}`)) return { ...parts, base: `_${parts.base}` }
+  return parts.ext === '' ? { ...parts, base: `${parts.base}_` } : { ...parts, ext: `${parts.ext}_` }
+}
+
+const rawNameParts = (
   page: Pick<MappingPage, 'id' | 'kind' | 'title' | 'head'>,
 ): NameParts => {
   const title = cleanTitle(page.title)
@@ -113,6 +128,11 @@ export const nameParts = (
   }
   return { base: cleanBase(title), ext: suffix, id: page.id, dup: null }
 }
+
+/** Split a title into base and extension by the page's kind (plan §2.2). */
+export const nameParts = (
+  page: Pick<MappingPage, 'id' | 'kind' | 'title' | 'head'>,
+): NameParts => unignored(rawNameParts(page))
 
 const truncateToBytes = (value: string, maxBytes: number): string => {
   let result = ''
@@ -196,7 +216,7 @@ export const allocateSiblingNames = (
 }
 
 /** A space's directory name before sibling disambiguation. */
-const spaceParts = (space: MappingSpace): NameParts => ({
+const spaceParts = (space: MappingSpace): NameParts => unignored({
   base: cleanBase(cleanTitle(space.personal ? PERSONAL_SPACE_DIR_NAME : space.name)),
   ext: '',
   id: space.id,
@@ -293,7 +313,7 @@ export const titleForLocalName = (name: string, kind: FolderSyncPageKind): strin
  * name (plan §2.2).
  */
 export const teamFolderName = (teamLabel: string, teamId: string, takenNames: readonly string[]): string => {
-  const parts: NameParts = { base: cleanBase(cleanTitle(teamLabel)), ext: '', id: teamId, dup: null }
+  const parts = unignored({ base: cleanBase(cleanTitle(teamLabel)), ext: '', id: teamId, dup: null })
   const plain = renderName(parts, FOLDER_SYNC_PATH_LIMITS.segmentBytes) ?? `_~${idTag(teamId)}`
   const taken = new Set(takenNames.map(nameKey))
   if (!taken.has(nameKey(plain))) return plain
