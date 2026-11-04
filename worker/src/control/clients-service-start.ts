@@ -1,7 +1,9 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { enqueueQueueJob } from '@nessie/db'
 import { QueueRetryAfterError } from '@nessie/runtime'
 import {
-  CLIENTS_SERVICE_PURPOSE, ClientsServiceStartJobSchema, CommsServiceCapabilitySchema, withActionContext,
+  CLIENTS_SERVICE_PURPOSE, COMMS_ATTENTION_ALERT_TOPIC, ClientsServiceStartJobSchema, CommsServiceCapabilitySchema,
+  withActionContext,
   type CommsServiceFailureReason, type CommsServiceInput,
 } from '@nessie/schemas'
 import {
@@ -31,6 +33,21 @@ import { renderClientsServicePrompt } from './clients-service-prompt.js'
  * service's capability. A start that finds the request already moved on does
  * nothing, so a redelivered job is harmless.
  */
+
+/**
+ * The grantor no longer manages the channel: the service stops until a manager
+ * saves it again (docs/standards/capability-health-alerts.md). The conditional
+ * update claims the transition, so its managers are alerted exactly once.
+ */
+const pauseServiceForHealth = async (tx: Prisma.TransactionClient, serviceId: string): Promise<void> => {
+  const pausedAt = new Date()
+  const paused = await tx.commsEndpointService.updateMany({ where: { id: serviceId, pausedAt: null },
+    data: { pausedAt, healthReason: 'grantor_lost_channel' } })
+  if (paused.count !== 1) return
+  await enqueueQueueJob(tx, { topic: COMMS_ATTENTION_ALERT_TOPIC,
+    payload: { reason: 'service_paused', serviceId, pausedAt: pausedAt.toISOString() },
+    idempotencyKey: `clients-attention:service:${serviceId}:${pausedAt.getTime()}` })
+}
 
 export type ClientsServiceStartOutcome = 'started' | 'pended' | 'settled' | 'skipped'
 
@@ -78,11 +95,7 @@ export const startClientsServiceRequest = async (
     if (job.startedBy === 'grant') {
       // Only an `automatic` service runs on its standing grant; an `ask` one waits for Approve.
       if (service.approval !== 'automatic' || !grant || !await grant(tx)) {
-        if (service.approval === 'automatic') {
-          // The grantor no longer manages the channel: the service stops until a manager saves it again.
-          await tx.commsEndpointService.updateMany({ where: { id: service.id, pausedAt: null },
-            data: { pausedAt: new Date(), healthReason: 'grantor_lost_channel' } })
-        }
+        if (service.approval === 'automatic') await pauseServiceForHealth(tx, service.id)
         return fail('authority')
       }
       actingUserId = service.grantedByUserId

@@ -31,7 +31,8 @@ import {
 
 type Reason = CommsAttentionAlertJobPayload['reason']
 type ChannelPayload = Extract<CommsAttentionAlertJobPayload, { reason: 'channel_needs_reconnecting' }>
-type ConversationPayload = Exclude<CommsAttentionAlertJobPayload, ChannelPayload>
+type ServicePayload = Extract<CommsAttentionAlertJobPayload, { reason: 'service_paused' }>
+type ConversationPayload = Exclude<CommsAttentionAlertJobPayload, ChannelPayload | ServicePayload>
 
 /** What one alert is about, as it stands when the job runs. */
 export type CommsAttentionCause = {
@@ -123,6 +124,37 @@ const channelCause = async (
   }
 }
 
+/**
+ * A customer service that paused itself (docs/standards/clients-services.md):
+ * its channel's managers, because the remedy is a manager saving it again.
+ * The pause's own timestamp is the transition, so each self-pause alerts once.
+ */
+const serviceCause = async (
+  prisma: PrismaClient,
+  payload: ServicePayload,
+): Promise<CommsAttentionCause | null> => {
+  const service = await prisma.commsEndpointService.findUnique({
+    where: { id: payload.serviceId },
+    select: { organizationId: true, endpointId: true, pausedAt: true, healthReason: true,
+      endpoint: { select: { status: true } } },
+  })
+  // Gone, saved again (which clears the pause), or paused again on a later transition.
+  if (!service || !service.healthReason || service.pausedAt?.toISOString() !== payload.pausedAt
+    || service.endpoint.status === 'disconnected') return null
+  return {
+    reason: payload.reason,
+    organizationId: service.organizationId,
+    endpointId: service.endpointId,
+    conversationId: null,
+    agentId: null,
+    eventKey: `clients-attention:service:${payload.serviceId}:${Date.parse(payload.pausedAt)}`,
+    path: `/comms/accounts/${service.endpointId}`,
+    recipientUserIds: await liveGrantHolders(prisma, {
+      organizationId: service.organizationId, endpointId: service.endpointId, role: 'manager',
+    }),
+  }
+}
+
 const conversationCause = async (
   prisma: PrismaClient,
   payload: ConversationPayload,
@@ -173,8 +205,8 @@ export const resolveCommsAttentionCause = (
   prisma: PrismaClient,
   payload: CommsAttentionAlertJobPayload,
 ): Promise<CommsAttentionCause | null> =>
-  payload.reason === 'channel_needs_reconnecting'
-    ? channelCause(prisma, payload)
+  payload.reason === 'channel_needs_reconnecting' ? channelCause(prisma, payload)
+    : payload.reason === 'service_paused' ? serviceCause(prisma, payload)
     : conversationCause(prisma, payload)
 
 /**
@@ -216,6 +248,7 @@ const PUSH_TITLES: Readonly<Record<Reason, PushCopyKey>> = {
   channel_needs_reconnecting: 'clientsReconnectTitle',
   agent_needs_help: 'clientsHelpTitle',
   auto_replies_paused: 'clientsPausedTitle',
+  service_paused: 'clientsServicePausedTitle',
 }
 
 /**

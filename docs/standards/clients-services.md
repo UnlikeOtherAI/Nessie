@@ -144,7 +144,13 @@ person it acts for still standing behind it:
   (`prepareCommsServiceGrantAuthority`, the writer's predicate, pinned to the
   request's revision): the saver still the channel's `manager`, the channel
   connected. Losing it pauses the service (`healthReason: grantor_lost_channel`) and
-  ends the request `failed` / `authority`.
+  ends the request `failed` / `authority`. The pause claims its transition by
+  a conditional update and queues one `comms.attention.alert`
+  (`service_paused`) for the channel's managers, keyed by the pause's
+  timestamp, so each self-pause rings once
+  ([capability health](capability-health-alerts.md)). Recovery is explicit: a
+  manager saving the service again clears the health pause
+  (`setCommsEndpointService`), and the bell row stops showing with it.
 - `approval`: the request's approval row must be `approved`, by the job's
   `approverUserId`, who is still an active member.
 - `calendar`: the person it acts for must own the named connected account.

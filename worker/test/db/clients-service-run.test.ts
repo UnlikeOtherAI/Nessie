@@ -6,11 +6,13 @@ import { BUILTIN_TOOL_DEFINITIONS, BUILTIN_TOOL_IDS } from '@nessie/runtime'
 
 import {
   AuthorizedActionContextSchema, CLIENTS_REPLY_PURPOSE, CLIENTS_SERVICE_PURPOSE, CLIENTS_SERVICE_RESULT_TOOL_ID,
-  COMMS_AGENT_WAKE_TOPIC, type CommsServiceCapability,
+  COMMS_AGENT_WAKE_TOPIC, COMMS_ATTENTION_ALERT_TOPIC, CommsAttentionAlertJobPayloadSchema,
+  type CommsServiceCapability,
 } from '@nessie/schemas'
 import { prepareCommsServiceReplyAuthority, settleCommsServiceApprovalDeclined } from '@nessie/team-admin'
 
 import { wakeClientsConversation } from '../../src/control/clients-reply-run.js'
+import { writeCommsAttentionAlerts } from '../../src/control/comms-attention-alerts.js'
 import { rerenderClientsReplyKickoff } from '../../src/control/clients-reply-kickoff.js'
 import { startClientsServiceRequest } from '../../src/control/clients-service-start.js'
 import { clientsServiceRunRefusal } from '../../src/run/execute/clients-service-confinement.js'
@@ -290,6 +292,8 @@ databaseTest('the grantor losing the channel pauses the automatic service and ha
     assert.equal(await prisma.run.count({ where: { agentId: fixture.agentId,
       thread: { metadata: { path: ['clientsServiceRequestId'], equals: setup.requestId } } } }), 0)
     await cleanQueue(fixture, setup.requestId)
+    await prisma.queueJob.deleteMany({ where: {
+      idempotencyKey: { startsWith: `clients-attention:service:${setup.serviceId}:` } } })
   })
 })
 
@@ -339,5 +343,69 @@ databaseTest('an ask request starts only on Approve, as the approver; Cancel han
     const note = await prisma.commsMessage.findFirstOrThrow({ where: { conversationId: setup.conversationId, kind: 'note' } })
     assert.match(note.body ?? '', /a manager cancelled it/)
     await cleanQueue(fixture, setup.requestId)
+  })
+})
+
+databaseTest('a service that pauses itself alerts its managers once per transition, and a save clears it', async () => {
+  await withClients(async (fixture) => {
+    const { prisma } = fixture
+    const first = await requestFor(fixture, { text: CUSTOMER_TEXT.czech })
+    /** One more customer's request for the same service. */
+    const another = async (text: string) => {
+      const { conversationId } = await fixture.customerWrites(text)
+      const inbound = await prisma.commsMessage.findFirstOrThrow({ where: { conversationId, kind: 'inbound' },
+        select: { id: true, streamId: true, stream: { select: { customerAddress: true } } } })
+      const service = await prisma.commsEndpointService.findUniqueOrThrow({ where: { id: first.serviceId } })
+      return (await prisma.commsServiceRequest.create({ data: {
+        organizationId: fixture.organizationId, teamId: fixture.teamId, endpointId: fixture.facebookEndpointId,
+        serviceId: first.serviceId, serviceRevision: service.revision, conversationId, inboundMessageId: inbound.id,
+        streamId: inbound.streamId!, agentId: fixture.agentId, customerAddress: inbound.stream!.customerAddress,
+        input: { date: '2026-11-08', guests: 2 }, status: 'proposed',
+      } })).id
+    }
+    const grantRole = (role: 'manager' | 'responder') => prisma.commsEndpointGrant.update({ where: {
+      endpointId_userId: { endpointId: fixture.facebookEndpointId, userId: fixture.memberId } }, data: { role } })
+    const alertJobs = () => prisma.queueJob.findMany({ where: { topic: COMMS_ATTENTION_ALERT_TOPIC,
+      idempotencyKey: { startsWith: `clients-attention:service:${first.serviceId}:` } },
+    orderBy: { createdAt: 'asc' }, select: { payload: true } })
+    await prisma.organizationMember.update({ where: { organizationId_userId: {
+      organizationId: fixture.organizationId, userId: fixture.memberId } }, data: { role: 'member' } })
+    try {
+      await grantRole('responder')
+      assert.equal(await startClientsServiceRequest(prisma, { requestId: first.requestId, startedBy: 'grant' }),
+        'settled')
+      const second = await another(CUSTOMER_TEXT.slang)
+      assert.equal(await startClientsServiceRequest(prisma, { requestId: second, startedBy: 'grant' }), 'settled')
+      const queued = await alertJobs()
+      assert.equal(queued.length, 1, 'the second refusal finds the service already paused: no second alert')
+      const payload = CommsAttentionAlertJobPayloadSchema.parse(queued[0]!.payload)
+      assert.equal(payload.reason, 'service_paused')
+
+      // The managers as they stand when the job runs; the bell row is written once.
+      await grantRole('manager')
+      const written = await writeCommsAttentionAlerts(prisma, payload)
+      assert.deepEqual([written?.written, written?.cause.recipientUserIds, written?.cause.path],
+        [1, [fixture.memberId], `/comms/accounts/${fixture.facebookEndpointId}`])
+      assert.equal((await writeCommsAttentionAlerts(prisma, payload))?.written, 0, 'a retried job writes nothing')
+      const rows = await prisma.userAlert.findMany({ where: { userId: fixture.memberId, kind: 'clients_attention' } })
+      assert.deepEqual(rows.map((row) => [row.commsEndpointId, row.metadata]),
+        [[fixture.facebookEndpointId, { reason: 'service_paused' }]])
+
+      // Saving it again (the writer clears a health pause) ends the cause: the job writes nothing more.
+      await prisma.commsEndpointService.update({ where: { id: first.serviceId },
+        data: { pausedAt: null, healthReason: null, revision: { increment: 1 } } })
+      assert.equal(await writeCommsAttentionAlerts(prisma, payload), null)
+
+      // A later loss is a new transition with its own alert.
+      await grantRole('responder')
+      const third = await another(CUSTOMER_TEXT.misspelled)
+      assert.equal(await startClientsServiceRequest(prisma, { requestId: third, startedBy: 'grant' }), 'settled')
+      assert.equal((await alertJobs()).length, 2)
+    } finally {
+      await prisma.queueJob.deleteMany({ where: {
+        idempotencyKey: { startsWith: `clients-attention:service:${first.serviceId}:` } } })
+      await prisma.userAlert.deleteMany({ where: { userId: fixture.memberId, kind: 'clients_attention' } })
+      await cleanQueue(fixture, first.requestId)
+    }
   })
 })
