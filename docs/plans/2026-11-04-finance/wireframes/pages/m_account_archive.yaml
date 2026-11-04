@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8049
+        - id: row_8082
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8046
+            - id: button_8080
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_edit
-            - id: icon_8047
+            - id: icon_8081
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8048
+            - id: heading_8079
               component: heading
               props:
                 text: Archive Main account?
                 level: 1
-            - id: button_8045
+              size:
+                width: 180
+            - id: button_8078
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8057
+        - id: divider_8090
           component: divider
           props: {}
         - id: paragraph_807
@@ -106,7 +108,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8058
+        - id: text_8091
           component: text
           props:
             text: Northstar · Studio
@@ -120,30 +122,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8050
+        - id: heading_8083
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8051
+        - id: paragraph_8084
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_8052
+        - id: divider_8085
           component: divider
           props: {}
-        - id: heading_8053
+        - id: heading_8086
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8054
+        - id: paragraph_8087
           component: paragraph
           props:
             text: Archive Main account?
-        - id: button_8044
+        - id: button_8077
           component: button
           props:
             label: Ask agent
@@ -156,7 +158,7 @@ page:
               value: Archive Main account? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8055
+        - id: button_8088
           component: button
           props:
             label: Close help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3964
+        - id: row_3978
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3961
+            - id: button_3976
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: locked_transaction
-            - id: icon_3962
+            - id: icon_3977
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3963
+            - id: heading_3975
               component: heading
               props:
                 text: Reopen November statement?
                 level: 1
-            - id: button_3960
+            - id: button_3974
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_reopen
-        - id: divider_3974
+        - id: divider_3988
           component: divider
           props: {}
-        - id: split_3973
+        - id: split_3987
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3972
+            - id: stack_3986
               component: stack
               props:
                 gap: 20
@@ -105,7 +105,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: statement
-            - id: section_3971
+            - id: section_3985
               component: section
               props: {}
               surface: false
@@ -126,30 +126,30 @@ page:
                   sizeKey: help_size_reconcile_reopen
                   collapsedKey: help_reconcile_reopen
               children:
-                - id: heading_3965
+                - id: heading_3979
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3966
+                - id: paragraph_3980
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_3967
+                - id: divider_3981
                   component: divider
                   props: {}
-                - id: heading_3968
+                - id: heading_3982
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3969
+                - id: paragraph_3983
                   component: paragraph
                   props:
                     text: Reopen November statement?
-                - id: button_3959
+                - id: button_3973
                   component: button
                   props:
                     label: Ask agent
@@ -162,7 +162,7 @@ page:
                       value: Reopen November statement? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3970
+                - id: button_3984
                   component: button
                   props:
                     label: Close help
@@ -176,7 +176,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3975
+        - id: text_3989
           component: text
           props:
             text: Northstar · Studio

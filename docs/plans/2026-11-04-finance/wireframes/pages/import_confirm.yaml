@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4643
+        - id: row_4657
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4640
+            - id: button_4655
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_preview
-            - id: icon_4641
+            - id: icon_4656
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4642
+            - id: heading_4654
               component: heading
               props:
                 text: Import 5 transactions?
                 level: 1
-            - id: button_4639
+            - id: button_4653
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_confirm
-        - id: divider_4653
+        - id: divider_4667
           component: divider
           props: {}
-        - id: split_4652
+        - id: split_4666
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4651
+            - id: stack_4665
               component: stack
               props:
                 gap: 20
@@ -105,7 +105,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: import_preview
-            - id: section_4650
+            - id: section_4664
               component: section
               props: {}
               surface: false
@@ -126,31 +126,31 @@ page:
                   sizeKey: help_size_import_confirm
                   collapsedKey: help_import_confirm
               children:
-                - id: heading_4644
+                - id: heading_4658
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4645
+                - id: paragraph_4659
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_4646
+                - id: divider_4660
                   component: divider
                   props: {}
-                - id: heading_4647
+                - id: heading_4661
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4648
+                - id: paragraph_4662
                   component: paragraph
                   props:
                     text: Import 5 transactions?
-                - id: button_4638
+                - id: button_4652
                   component: button
                   props:
                     label: Ask agent
@@ -163,7 +163,7 @@ page:
                       value: Import 5 transactions? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4649
+                - id: button_4663
                   component: button
                   props:
                     label: Close help
@@ -177,7 +177,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4654
+        - id: text_4668
           component: text
           props:
             text: Northstar · Studio

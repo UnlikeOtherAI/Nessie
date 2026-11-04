@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6816
+        - id: row_6830
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6813
+            - id: button_6828
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview_empty
-            - id: icon_6814
+            - id: icon_6829
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6815
+            - id: heading_6827
               component: heading
               props:
                 text: Transactions
                 level: 1
-            - id: button_6812
+            - id: button_6826
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions_empty
-        - id: divider_6826
+        - id: divider_6840
           component: divider
           props: {}
-        - id: split_6825
+        - id: split_6839
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6824
+            - id: stack_6838
               component: stack
               props:
                 gap: 20
@@ -90,7 +90,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: import_upload
-            - id: section_6823
+            - id: section_6837
               component: section
               props: {}
               surface: false
@@ -111,30 +111,30 @@ page:
                   sizeKey: help_size_transactions_empty
                   collapsedKey: help_transactions_empty
               children:
-                - id: heading_6817
+                - id: heading_6831
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6818
+                - id: paragraph_6832
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_6819
+                - id: divider_6833
                   component: divider
                   props: {}
-                - id: heading_6820
+                - id: heading_6834
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6821
+                - id: paragraph_6835
                   component: paragraph
                   props:
                     text: Transactions
-                - id: button_6811
+                - id: button_6825
                   component: button
                   props:
                     label: Ask agent
@@ -147,7 +147,7 @@ page:
                       value: Transactions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6822
+                - id: button_6836
                   component: button
                   props:
                     label: Close help
@@ -161,7 +161,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6827
+        - id: text_6841
           component: text
           props:
             text: Northstar · Studio

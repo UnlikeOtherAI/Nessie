@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9950
+        - id: row_9983
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9947
+            - id: button_9981
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_credit
-            - id: icon_9948
+            - id: icon_9982
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9949
+            - id: heading_9980
               component: heading
               props:
                 text: Prepare credit note · INV-014
                 level: 1
-            - id: button_9946
+              size:
+                width: 180
+            - id: button_9979
               component: button
               props:
                 label: Help
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9955
+        - id: divider_9988
           component: divider
           props: {}
         - id: paragraph_1902
@@ -96,7 +98,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9956
+        - id: text_9989
           component: text
           props:
             text: Northstar · Studio
@@ -110,18 +112,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_9951
+        - id: heading_9984
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9952
+        - id: paragraph_9985
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: button_9953
+        - id: button_9986
           component: button
           props:
             label: Close help

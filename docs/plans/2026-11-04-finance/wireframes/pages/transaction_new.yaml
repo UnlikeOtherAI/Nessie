@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3453
+        - id: row_3467
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3450
+            - id: button_3465
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_3451
+            - id: icon_3466
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3452
+            - id: heading_3464
               component: heading
               props:
                 text: New transaction
                 level: 1
-            - id: button_3449
+            - id: button_3463
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_new
-        - id: divider_3463
+        - id: divider_3477
           component: divider
           props: {}
-        - id: split_3462
+        - id: split_3476
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3461
+            - id: stack_3475
               component: stack
               props:
                 gap: 20
@@ -77,6 +77,7 @@ page:
                       - Income
                       - Transfer
                       - Balance adjustment
+                    placeholder: Expense
                 - id: grid_620
                   component: grid
                   props:
@@ -97,6 +98,7 @@ page:
                           - Main account · GBP
                           - Company card · GBP
                           - Euro account · EUR
+                        placeholder: Main account · GBP
                 - id: grid_623
                   component: grid
                   props:
@@ -125,6 +127,7 @@ page:
                       - Meals
                       - Travel
                       - Client income
+                    placeholder: Office supplies
                 - id: input_625
                   component: input
                   props:
@@ -214,7 +217,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transaction_split
-            - id: section_3460
+            - id: section_3474
               component: section
               props: {}
               surface: false
@@ -235,30 +238,30 @@ page:
                   sizeKey: help_size_transaction_new
                   collapsedKey: help_transaction_new
               children:
-                - id: heading_3454
+                - id: heading_3468
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3455
+                - id: paragraph_3469
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_3456
+                - id: divider_3470
                   component: divider
                   props: {}
-                - id: heading_3457
+                - id: heading_3471
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3458
+                - id: paragraph_3472
                   component: paragraph
                   props:
                     text: New transaction
-                - id: button_3448
+                - id: button_3462
                   component: button
                   props:
                     label: Ask agent
@@ -271,7 +274,7 @@ page:
                       value: New transaction · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3459
+                - id: button_3473
                   component: button
                   props:
                     label: Close help
@@ -285,7 +288,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3464
+        - id: text_3478
           component: text
           props:
             text: Northstar · Studio

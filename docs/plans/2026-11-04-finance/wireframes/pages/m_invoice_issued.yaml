@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8350
+        - id: row_8383
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8347
+            - id: button_8381
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_8348
+            - id: icon_8382
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8349
+            - id: heading_8380
               component: heading
               props:
                 text: INV-015 · Oak & Co
                 level: 1
-            - id: button_8346
+              size:
+                width: 180
+            - id: button_8379
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8358
+        - id: divider_8391
           component: divider
           props: {}
         - id: badge_1955
@@ -121,7 +123,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8359
+        - id: text_8392
           component: text
           props:
             text: Northstar · Studio
@@ -135,31 +137,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_8351
+        - id: heading_8384
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8352
+        - id: paragraph_8385
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_8353
+        - id: divider_8386
           component: divider
           props: {}
-        - id: heading_8354
+        - id: heading_8387
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8355
+        - id: paragraph_8388
           component: paragraph
           props:
             text: INV-015 · Oak & Co
-        - id: button_8345
+        - id: button_8378
           component: button
           props:
             label: Ask agent
@@ -172,7 +174,7 @@ page:
               value: INV-015 · Oak & Co · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8356
+        - id: button_8389
           component: button
           props:
             label: Close help

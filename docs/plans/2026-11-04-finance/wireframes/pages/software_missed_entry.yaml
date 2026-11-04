@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6017
+        - id: row_6031
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6014
+            - id: button_6029
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedule_failed
-            - id: icon_6015
+            - id: icon_6030
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6016
+            - id: heading_6028
               component: heading
               props:
                 text: Software subscription · missed entry
                 level: 1
-            - id: button_6013
+            - id: button_6027
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_software_missed_entry
-        - id: divider_6027
+        - id: divider_6041
           component: divider
           props: {}
-        - id: split_6026
+        - id: split_6040
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6025
+            - id: stack_6039
               component: stack
               props:
                 gap: 20
@@ -77,6 +77,7 @@ page:
                       - Income
                       - Transfer
                       - Balance adjustment
+                    placeholder: Expense
                 - id: grid_620
                   component: grid
                   props:
@@ -97,6 +98,7 @@ page:
                           - Main account · GBP
                           - Company card · GBP
                           - Euro account · EUR
+                        placeholder: Euro account · EUR
                 - id: grid_623
                   component: grid
                   props:
@@ -125,6 +127,7 @@ page:
                       - Meals
                       - Travel
                       - Client income
+                    placeholder: Office supplies
                 - id: input_625
                   component: input
                   props:
@@ -214,7 +217,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transaction_split
-            - id: section_6024
+            - id: section_6038
               component: section
               props: {}
               surface: false
@@ -235,30 +238,30 @@ page:
                   sizeKey: help_size_software_missed_entry
                   collapsedKey: help_software_missed_entry
               children:
-                - id: heading_6018
+                - id: heading_6032
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6019
+                - id: paragraph_6033
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_6020
+                - id: divider_6034
                   component: divider
                   props: {}
-                - id: heading_6021
+                - id: heading_6035
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6022
+                - id: paragraph_6036
                   component: paragraph
                   props:
                     text: Software subscription · missed entry
-                - id: button_6012
+                - id: button_6026
                   component: button
                   props:
                     label: Ask agent
@@ -271,7 +274,7 @@ page:
                       value: Software subscription · missed entry · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6023
+                - id: button_6037
                   component: button
                   props:
                     label: Close help
@@ -285,7 +288,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6028
+        - id: text_6042
           component: text
           props:
             text: Northstar · Studio

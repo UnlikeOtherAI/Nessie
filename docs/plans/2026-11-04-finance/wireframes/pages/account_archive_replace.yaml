@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7020
+        - id: row_7034
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7017
+            - id: button_7032
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_archive
-            - id: icon_7018
+            - id: icon_7033
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7019
+            - id: heading_7031
               component: heading
               props:
                 text: Replace schedule account
                 level: 1
-            - id: button_7016
+            - id: button_7030
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account_archive_replace
-        - id: divider_7030
+        - id: divider_7044
           component: divider
           props: {}
-        - id: split_7029
+        - id: split_7043
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7028
+            - id: stack_7042
               component: stack
               props:
                 gap: 20
@@ -78,6 +78,7 @@ page:
                     label: Replacement account
                     options:
                       - Reserve bank · GBP
+                    placeholder: Reserve bank · GBP
                 - id: paragraph_2307
                   component: paragraph
                   props:
@@ -91,7 +92,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account_archive_confirm
-            - id: section_7027
+            - id: section_7041
               component: section
               props: {}
               surface: false
@@ -112,30 +113,30 @@ page:
                   sizeKey: help_size_account_archive_replace
                   collapsedKey: help_account_archive_replace
               children:
-                - id: heading_7021
+                - id: heading_7035
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_7022
+                - id: paragraph_7036
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_7023
+                - id: divider_7037
                   component: divider
                   props: {}
-                - id: heading_7024
+                - id: heading_7038
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7025
+                - id: paragraph_7039
                   component: paragraph
                   props:
                     text: Replace schedule account
-                - id: button_7015
+                - id: button_7029
                   component: button
                   props:
                     label: Ask agent
@@ -148,7 +149,7 @@ page:
                       value: Replace schedule account · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7026
+                - id: button_7040
                   component: button
                   props:
                     label: Close help
@@ -162,7 +163,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7031
+        - id: text_7045
           component: text
           props:
             text: Northstar · Studio

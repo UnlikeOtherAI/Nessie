@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3640
+        - id: row_3654
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_3637
+            - id: icon_3652
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3638
+            - id: heading_3651
               component: heading
               props:
                 text: Accounts
                 level: 1
-            - id: button_3639
+            - id: button_3653
               component: button
               props:
                 label: New account
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_new
-            - id: button_3636
+            - id: button_3650
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_accounts
-        - id: divider_3650
+        - id: divider_3664
           component: divider
           props: {}
-        - id: split_3649
+        - id: split_3663
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3648
+            - id: stack_3662
               component: stack
               props:
                 gap: 20
@@ -213,7 +213,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: exchange_rates
-            - id: section_3647
+            - id: section_3661
               component: section
               props: {}
               surface: false
@@ -234,30 +234,30 @@ page:
                   sizeKey: help_size_accounts
                   collapsedKey: help_accounts
               children:
-                - id: heading_3641
+                - id: heading_3655
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3642
+                - id: paragraph_3656
                   component: paragraph
                   props:
                     text: >-
                       Accounts hold one currency each. Cash, bank, credit, debt, receivable, investment and
                       savings accounts share the same transaction controls.
-                - id: divider_3643
+                - id: divider_3657
                   component: divider
                   props: {}
-                - id: heading_3644
+                - id: heading_3658
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3645
+                - id: paragraph_3659
                   component: paragraph
                   props:
                     text: Accounts
-                - id: button_3635
+                - id: button_3649
                   component: button
                   props:
                     label: Ask agent
@@ -270,7 +270,7 @@ page:
                       value: Accounts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3646
+                - id: button_3660
                   component: button
                   props:
                     label: Close help
@@ -284,7 +284,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3651
+        - id: text_3665
           component: text
           props:
             text: Northstar · Studio

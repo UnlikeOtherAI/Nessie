@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4626
+        - id: row_4640
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4623
+            - id: button_4638
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_preview
-            - id: icon_4624
+            - id: icon_4639
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4625
+            - id: heading_4637
               component: heading
               props:
                 text: Already imported entries
                 level: 1
-            - id: button_4622
+            - id: button_4636
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_duplicates
-        - id: divider_4636
+        - id: divider_4650
           component: divider
           props: {}
-        - id: split_4635
+        - id: split_4649
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4634
+            - id: stack_4648
               component: stack
               props:
                 gap: 20
@@ -118,6 +118,7 @@ page:
                     options:
                       - Keep excluded
                       - Treat as a separate transaction after review
+                    placeholder: Keep excluded
                 - id: row_1269
                   component: row
                   props:
@@ -143,7 +144,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: import_preview
-            - id: section_4633
+            - id: section_4647
               component: section
               props: {}
               surface: false
@@ -164,31 +165,31 @@ page:
                   sizeKey: help_size_import_duplicates
                   collapsedKey: help_import_duplicates
               children:
-                - id: heading_4627
+                - id: heading_4641
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4628
+                - id: paragraph_4642
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_4629
+                - id: divider_4643
                   component: divider
                   props: {}
-                - id: heading_4630
+                - id: heading_4644
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4631
+                - id: paragraph_4645
                   component: paragraph
                   props:
                     text: Already imported entries
-                - id: button_4621
+                - id: button_4635
                   component: button
                   props:
                     label: Ask agent
@@ -201,7 +202,7 @@ page:
                       value: Already imported entries · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4632
+                - id: button_4646
                   component: button
                   props:
                     label: Close help
@@ -215,7 +216,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4637
+        - id: text_4651
           component: text
           props:
             text: Northstar · Studio

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5100
+        - id: row_5114
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5097
+            - id: button_5112
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_5098
+            - id: icon_5113
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5099
+            - id: heading_5111
               component: heading
               props:
                 text: Receipt intake
                 level: 1
-            - id: button_5096
+            - id: button_5110
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_intake
-        - id: divider_5110
+        - id: divider_5124
           component: divider
           props: {}
-        - id: split_5109
+        - id: split_5123
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5108
+            - id: stack_5122
               component: stack
               props:
                 gap: 20
@@ -173,7 +173,7 @@ page:
                   component: paragraph
                   props:
                     text: Messages from other teams and private mailboxes are not included automatically.
-            - id: section_5107
+            - id: section_5121
               component: section
               props: {}
               surface: false
@@ -194,30 +194,30 @@ page:
                   sizeKey: help_size_intake
                   collapsedKey: help_intake
               children:
-                - id: heading_5101
+                - id: heading_5115
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5102
+                - id: paragraph_5116
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_5103
+                - id: divider_5117
                   component: divider
                   props: {}
-                - id: heading_5104
+                - id: heading_5118
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5105
+                - id: paragraph_5119
                   component: paragraph
                   props:
                     text: Receipt intake
-                - id: button_5095
+                - id: button_5109
                   component: button
                   props:
                     label: Ask agent
@@ -230,7 +230,7 @@ page:
                       value: Receipt intake · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5106
+                - id: button_5120
                   component: button
                   props:
                     label: Close help
@@ -244,7 +244,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5111
+        - id: text_5125
           component: text
           props:
             text: Northstar · Studio

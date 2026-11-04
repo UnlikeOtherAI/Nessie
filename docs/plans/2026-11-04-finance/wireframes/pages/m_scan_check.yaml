@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7226
+        - id: row_7257
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7223
+            - id: button_7255
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_scan
-            - id: icon_7224
+            - id: icon_7256
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7225
+            - id: heading_7254
               component: heading
               props:
                 text: Check your scan
                 level: 1
-            - id: button_7222
+              size:
+                width: 180
+            - id: button_7253
               component: button
               props:
                 label: Help / chat
@@ -55,14 +57,15 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7234
+        - id: divider_7265
           component: divider
           props: {}
         - id: image_252
           component: image
           props:
             alt: Captured OfficeLab receipt, ready for review
-            ratio: "4:3"
+            ratio: "6:7"
+            src: assets/officelab.svg
         - id: row_256
           component: row
           props:
@@ -100,7 +103,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7235
+        - id: text_7266
           component: text
           props:
             text: Northstar · Studio
@@ -114,12 +117,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7227
+        - id: heading_7258
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7228
+        - id: paragraph_7259
           component: paragraph
           props:
             text: >-
@@ -127,19 +130,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7229
+        - id: divider_7260
           component: divider
           props: {}
-        - id: heading_7230
+        - id: heading_7261
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7231
+        - id: paragraph_7262
           component: paragraph
           props:
             text: Check your scan
-        - id: button_7221
+        - id: button_7252
           component: button
           props:
             label: Ask agent
@@ -152,7 +155,7 @@ page:
               value: Check your scan · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7232
+        - id: button_7263
           component: button
           props:
             label: Close help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6629
+        - id: row_6643
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6626
+            - id: button_6641
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: templates
-            - id: icon_6627
+            - id: icon_6642
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6628
+            - id: heading_6640
               component: heading
               props:
                 text: Income template
                 level: 1
-            - id: button_6625
+            - id: button_6639
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_template_income
-        - id: divider_6639
+        - id: divider_6653
           component: divider
           props: {}
-        - id: split_6638
+        - id: split_6652
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6637
+            - id: stack_6651
               component: stack
               props:
                 gap: 20
@@ -86,12 +86,14 @@ page:
                     label: Account
                     options:
                       - Main account · GBP
+                    placeholder: Main account · GBP
                 - id: select_2199
                   component: select
                   props:
                     label: Category
                     options:
                       - Client income
+                    placeholder: Client income
                 - id: input_2200
                   component: input
                   props:
@@ -124,7 +126,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: income_new
-            - id: section_6636
+            - id: section_6650
               component: section
               props: {}
               surface: false
@@ -145,31 +147,31 @@ page:
                   sizeKey: help_size_template_income
                   collapsedKey: help_template_income
               children:
-                - id: heading_6630
+                - id: heading_6644
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6631
+                - id: paragraph_6645
                   component: paragraph
                   props:
                     text: >-
                       Schedules create dated bookkeeping entries, not bank payments. Review the next
                       occurrences, currency and account before saving. Pausing leaves existing entries intact;
                       missed entries require an explicit decision.
-                - id: divider_6632
+                - id: divider_6646
                   component: divider
                   props: {}
-                - id: heading_6633
+                - id: heading_6647
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6634
+                - id: paragraph_6648
                   component: paragraph
                   props:
                     text: Income template
-                - id: button_6624
+                - id: button_6638
                   component: button
                   props:
                     label: Ask agent
@@ -182,7 +184,7 @@ page:
                       value: Income template · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6635
+                - id: button_6649
                   component: button
                   props:
                     label: Close help
@@ -196,7 +198,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6640
+        - id: text_6654
           component: text
           props:
             text: Northstar · Studio

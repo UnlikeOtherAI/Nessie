@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7959
+        - id: row_7992
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7956
+            - id: button_7990
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts
-            - id: icon_7957
+            - id: icon_7991
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7958
+            - id: heading_7989
               component: heading
               props:
                 text: New account
                 level: 1
-            - id: button_7955
+              size:
+                width: 180
+            - id: button_7988
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7967
+        - id: divider_8000
           component: divider
           props: {}
         - id: input_727
@@ -78,6 +80,7 @@ page:
               - Savings
               - Asset
               - Other
+            placeholder: Cash
         - id: select_729
           component: select
           props:
@@ -85,6 +88,7 @@ page:
             options:
               - None
               - Business accounts
+            placeholder: None
         - id: select_730
           component: select
           props:
@@ -95,6 +99,7 @@ page:
               - USD
               - CZK
               - KWD
+            placeholder: GBP
         - id: grid_733
           component: grid
           props:
@@ -129,7 +134,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7968
+        - id: text_8001
           component: text
           props:
             text: Northstar · Studio
@@ -143,30 +148,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_7960
+        - id: heading_7993
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7961
+        - id: paragraph_7994
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_7962
+        - id: divider_7995
           component: divider
           props: {}
-        - id: heading_7963
+        - id: heading_7996
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7964
+        - id: paragraph_7997
           component: paragraph
           props:
             text: New account
-        - id: button_7954
+        - id: button_7987
           component: button
           props:
             label: Ask agent
@@ -179,7 +184,7 @@ page:
               value: New account · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7965
+        - id: button_7998
           component: button
           props:
             label: Close help

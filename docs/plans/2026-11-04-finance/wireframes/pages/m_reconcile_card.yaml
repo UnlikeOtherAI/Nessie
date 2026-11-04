@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9815
+        - id: row_9848
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9812
+            - id: button_9846
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_card
-            - id: icon_9813
+            - id: icon_9847
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9814
+            - id: heading_9845
               component: heading
               props:
                 text: Reconcile Company card
                 level: 1
-            - id: button_9811
+              size:
+                width: 180
+            - id: button_9844
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9823
+        - id: divider_9856
           component: divider
           props: {}
         - id: paragraph_1853
@@ -86,7 +88,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9824
+        - id: text_9857
           component: text
           props:
             text: Northstar · Studio
@@ -100,30 +102,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9816
+        - id: heading_9849
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9817
+        - id: paragraph_9850
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9818
+        - id: divider_9851
           component: divider
           props: {}
-        - id: heading_9819
+        - id: heading_9852
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9820
+        - id: paragraph_9853
           component: paragraph
           props:
             text: Reconcile Company card
-        - id: button_9810
+        - id: button_9843
           component: button
           props:
             label: Ask agent
@@ -136,7 +138,7 @@ page:
               value: Reconcile Company card · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9821
+        - id: button_9854
           component: button
           props:
             label: Close help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9172
+        - id: row_9205
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9169
+            - id: button_9203
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_category_edit
-            - id: icon_9170
+            - id: icon_9204
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9171
+            - id: heading_9202
               component: heading
               props:
                 text: Archive Office supplies?
                 level: 1
-            - id: button_9168
+              size:
+                width: 180
+            - id: button_9201
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9180
+        - id: divider_9213
           component: divider
           props: {}
         - id: paragraph_1502
@@ -69,6 +71,7 @@ page:
             options:
               - Other expenses
               - Choose a category
+            placeholder: Other expenses
         - id: row_1506
           component: row
           props:
@@ -97,7 +100,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9181
+        - id: text_9214
           component: text
           props:
             text: Northstar · Studio
@@ -111,30 +114,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9173
+        - id: heading_9206
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9174
+        - id: paragraph_9207
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9175
+        - id: divider_9208
           component: divider
           props: {}
-        - id: heading_9176
+        - id: heading_9209
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9177
+        - id: paragraph_9210
           component: paragraph
           props:
             text: Archive Office supplies?
-        - id: button_9167
+        - id: button_9200
           component: button
           props:
             label: Ask agent
@@ -147,7 +150,7 @@ page:
               value: Archive Office supplies? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9178
+        - id: button_9211
           component: button
           props:
             label: Close help

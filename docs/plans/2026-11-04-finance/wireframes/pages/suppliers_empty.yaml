@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6850
+        - id: row_6864
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6847
+            - id: button_6862
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview_empty
-            - id: icon_6848
+            - id: icon_6863
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6849
+            - id: heading_6861
               component: heading
               props:
                 text: Suppliers
                 level: 1
-            - id: button_6846
+            - id: button_6860
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_suppliers_empty
-        - id: divider_6860
+        - id: divider_6874
           component: divider
           props: {}
-        - id: split_6859
+        - id: split_6873
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6858
+            - id: stack_6872
               component: stack
               props:
                 gap: 20
@@ -81,7 +81,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: supplier_new
-            - id: section_6857
+            - id: section_6871
               component: section
               props: {}
               surface: false
@@ -102,30 +102,30 @@ page:
                   sizeKey: help_size_suppliers_empty
                   collapsedKey: help_suppliers_empty
               children:
-                - id: heading_6851
+                - id: heading_6865
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6852
+                - id: paragraph_6866
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_6853
+                - id: divider_6867
                   component: divider
                   props: {}
-                - id: heading_6854
+                - id: heading_6868
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6855
+                - id: paragraph_6869
                   component: paragraph
                   props:
                     text: Suppliers
-                - id: button_6845
+                - id: button_6859
                   component: button
                   props:
                     label: Ask agent
@@ -138,7 +138,7 @@ page:
                       value: Suppliers · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6856
+                - id: button_6870
                   component: button
                   props:
                     label: Close help
@@ -152,7 +152,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6861
+        - id: text_6875
           component: text
           props:
             text: Northstar · Studio

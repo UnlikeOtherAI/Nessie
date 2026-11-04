@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4981
+        - id: row_4995
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4978
+            - id: button_4993
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: exchange_rates
-            - id: icon_4979
+            - id: icon_4994
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4980
+            - id: heading_4992
               component: heading
               props:
                 text: Dated exchange rate
                 level: 1
-            - id: button_4977
+            - id: button_4991
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_exchange_rate_edit
-        - id: divider_4991
+        - id: divider_5005
           component: divider
           props: {}
-        - id: split_4990
+        - id: split_5004
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4989
+            - id: stack_5003
               component: stack
               props:
                 gap: 20
@@ -82,6 +82,7 @@ page:
                           - EUR
                           - KWD
                           - USD
+                        placeholder: EUR
                     - id: select_1465
                       component: select
                       props:
@@ -89,6 +90,7 @@ page:
                         options:
                           - GBP
                           - CZK
+                        placeholder: GBP
                 - id: input_1467
                   component: input
                   props:
@@ -138,7 +140,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: exchange_rates
-            - id: section_4988
+            - id: section_5002
               component: section
               props: {}
               surface: false
@@ -159,30 +161,30 @@ page:
                   sizeKey: help_size_exchange_rate_edit
                   collapsedKey: help_exchange_rate_edit
               children:
-                - id: heading_4982
+                - id: heading_4996
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4983
+                - id: paragraph_4997
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_4984
+                - id: divider_4998
                   component: divider
                   props: {}
-                - id: heading_4985
+                - id: heading_4999
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4986
+                - id: paragraph_5000
                   component: paragraph
                   props:
                     text: Dated exchange rate
-                - id: button_4976
+                - id: button_4990
                   component: button
                   props:
                     label: Ask agent
@@ -195,7 +197,7 @@ page:
                       value: Dated exchange rate · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4987
+                - id: button_5001
                   component: button
                   props:
                     label: Close help
@@ -209,7 +211,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4992
+        - id: text_5006
           component: text
           props:
             text: Northstar · Studio

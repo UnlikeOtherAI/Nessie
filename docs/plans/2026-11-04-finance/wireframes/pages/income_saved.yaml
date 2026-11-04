@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6663
+        - id: row_6677
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6660
+            - id: button_6675
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_6661
+            - id: icon_6676
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6662
+            - id: heading_6674
               component: heading
               props:
                 text: Consulting income · £300.00
                 level: 1
-            - id: button_6659
+            - id: button_6673
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_income_saved
-        - id: divider_6673
+        - id: divider_6687
           component: divider
           props: {}
-        - id: split_6672
+        - id: split_6686
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6671
+            - id: stack_6685
               component: stack
               props:
                 gap: 20
@@ -81,7 +81,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transactions
-            - id: section_6670
+            - id: section_6684
               component: section
               props: {}
               surface: false
@@ -102,30 +102,30 @@ page:
                   sizeKey: help_size_income_saved
                   collapsedKey: help_income_saved
               children:
-                - id: heading_6664
+                - id: heading_6678
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6665
+                - id: paragraph_6679
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_6666
+                - id: divider_6680
                   component: divider
                   props: {}
-                - id: heading_6667
+                - id: heading_6681
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6668
+                - id: paragraph_6682
                   component: paragraph
                   props:
                     text: Consulting income · £300.00
-                - id: button_6658
+                - id: button_6672
                   component: button
                   props:
                     label: Ask agent
@@ -138,7 +138,7 @@ page:
                       value: Consulting income · £300.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6669
+                - id: button_6683
                   component: button
                   props:
                     label: Close help
@@ -152,7 +152,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6674
+        - id: text_6688
           component: text
           props:
             text: Northstar · Studio

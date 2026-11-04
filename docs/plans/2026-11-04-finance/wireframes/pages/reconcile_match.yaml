@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3844
+        - id: row_3858
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3841
+            - id: button_3856
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reconcile
-            - id: icon_3842
+            - id: icon_3857
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3843
+            - id: heading_3855
               component: heading
               props:
                 text: Match statement entries
                 level: 1
-            - id: button_3840
+            - id: button_3854
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_match
-        - id: divider_3854
+        - id: divider_3868
           component: divider
           props: {}
-        - id: split_3853
+        - id: split_3867
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3852
+            - id: stack_3866
               component: stack
               props:
                 gap: 20
@@ -95,11 +95,15 @@ page:
                   props:
                     label: OfficeLab · −£120.00 · 2 Nov
                     checked: true
+                  stateBindings:
+                    checked: "{{appState.prototype_checked}}"
                 - id: checkbox_842
                   component: checkbox
                   props:
                     label: Oak & Co · +£450.00 · 1 Nov
                     checked: true
+                  stateBindings:
+                    checked: "{{appState.prototype_checked}}"
                 - id: checkbox_843
                   component: checkbox
                   props:
@@ -139,7 +143,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: reconcile_difference
-            - id: section_3851
+            - id: section_3865
               component: section
               props: {}
               surface: false
@@ -160,30 +164,30 @@ page:
                   sizeKey: help_size_reconcile_match
                   collapsedKey: help_reconcile_match
               children:
-                - id: heading_3845
+                - id: heading_3859
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3846
+                - id: paragraph_3860
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_3847
+                - id: divider_3861
                   component: divider
                   props: {}
-                - id: heading_3848
+                - id: heading_3862
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3849
+                - id: paragraph_3863
                   component: paragraph
                   props:
                     text: Match statement entries
-                - id: button_3839
+                - id: button_3853
                   component: button
                   props:
                     label: Ask agent
@@ -196,7 +200,7 @@ page:
                       value: Match statement entries · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3850
+                - id: button_3864
                   component: button
                   props:
                     label: Close help
@@ -210,7 +214,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3855
+        - id: text_3869
           component: text
           props:
             text: Northstar · Studio

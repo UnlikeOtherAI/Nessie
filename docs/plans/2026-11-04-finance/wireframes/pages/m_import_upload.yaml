@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8739
+        - id: row_8772
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8736
+            - id: button_8770
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_8737
+            - id: icon_8771
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8738
+            - id: heading_8769
               component: heading
               props:
                 text: Import transactions
                 level: 1
-            - id: button_8735
+              size:
+                width: 180
+            - id: button_8768
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8747
+        - id: divider_8780
           component: divider
           props: {}
         - id: stepper_1203
@@ -74,6 +76,7 @@ page:
             options:
               - Main account · GBP
               - Euro account · EUR
+            placeholder: Main account · GBP
         - id: select_1205
           component: select
           props:
@@ -85,6 +88,7 @@ page:
               - CAMT.052 / CAMT.053 / MT940
               - GnuCash / Firefly III / Beancount
               - Other supported format
+            placeholder: Detect from file
         - id: upload_1206
           component: upload
           props:
@@ -111,7 +115,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8748
+        - id: text_8781
           component: text
           props:
             text: Northstar · Studio
@@ -125,31 +129,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_8740
+        - id: heading_8773
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8741
+        - id: paragraph_8774
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_8742
+        - id: divider_8775
           component: divider
           props: {}
-        - id: heading_8743
+        - id: heading_8776
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8744
+        - id: paragraph_8777
           component: paragraph
           props:
             text: Import transactions
-        - id: button_8734
+        - id: button_8767
           component: button
           props:
             label: Ask agent
@@ -162,7 +166,7 @@ page:
               value: Import transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8745
+        - id: button_8778
           component: button
           props:
             label: Close help

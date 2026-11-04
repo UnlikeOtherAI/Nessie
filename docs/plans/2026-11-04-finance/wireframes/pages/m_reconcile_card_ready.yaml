@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9830
+        - id: row_9863
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9827
+            - id: button_9861
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile_card
-            - id: icon_9828
+            - id: icon_9862
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9829
+            - id: heading_9860
               component: heading
               props:
                 text: Company card · ready to reconcile
                 level: 1
-            - id: button_9826
+              size:
+                width: 180
+            - id: button_9859
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9838
+        - id: divider_9871
           component: divider
           props: {}
         - id: paragraph_1857
@@ -74,7 +76,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9839
+        - id: text_9872
           component: text
           props:
             text: Northstar · Studio
@@ -88,30 +90,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9831
+        - id: heading_9864
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9832
+        - id: paragraph_9865
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9833
+        - id: divider_9866
           component: divider
           props: {}
-        - id: heading_9834
+        - id: heading_9867
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9835
+        - id: paragraph_9868
           component: paragraph
           props:
             text: Company card · ready to reconcile
-        - id: button_9825
+        - id: button_9858
           component: button
           props:
             label: Ask agent
@@ -124,7 +126,7 @@ page:
               value: Company card · ready to reconcile · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9836
+        - id: button_9869
           component: button
           props:
             label: Close help

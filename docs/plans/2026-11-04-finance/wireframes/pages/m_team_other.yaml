@@ -20,24 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9611
+        - id: row_9644
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_9609
+            - id: icon_9643
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9610
+            - id: heading_9642
               component: heading
               props:
                 text: Finance · Retail team
                 level: 1
-            - id: button_9608
+              size:
+                width: 240
+            - id: button_9641
               component: button
               props:
                 label: Help
@@ -46,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9616
+        - id: divider_9649
           component: divider
           props: {}
         - id: empty_state_1749
@@ -82,7 +84,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9617
+        - id: text_9650
           component: text
           props:
             text: Northstar · Retail
@@ -96,18 +98,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_9612
+        - id: heading_9645
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9613
+        - id: paragraph_9646
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: button_9614
+        - id: button_9647
           component: button
           props:
             label: Close help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7107
+        - id: row_7138
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7104
+            - id: button_7136
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_7105
+            - id: icon_7137
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7106
+            - id: heading_7135
               component: heading
               props:
                 text: Receipts
                 level: 1
-            - id: button_7103
+              size:
+                width: 180
+            - id: button_7134
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7115
+        - id: divider_7146
           component: divider
           props: {}
         - id: tab_bar_41
@@ -91,8 +93,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -119,17 +121,23 @@ page:
                   component: text
                   props:
                     text: £12.00 · Credit note
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_46
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_53
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -156,17 +164,23 @@ page:
                   component: text
                   props:
                     text: Failed
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_52
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_59
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -193,10 +207,16 @@ page:
                   component: text
                   props:
                     text: £48.00 · Needs review
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_58
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
         - id: row_64
           component: row
           props:
@@ -229,7 +249,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7116
+        - id: text_7147
           component: text
           props:
             text: Northstar · Studio
@@ -243,12 +263,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7108
+        - id: heading_7139
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7109
+        - id: paragraph_7140
           component: paragraph
           props:
             text: >-
@@ -256,19 +276,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7110
+        - id: divider_7141
           component: divider
           props: {}
-        - id: heading_7111
+        - id: heading_7142
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7112
+        - id: paragraph_7143
           component: paragraph
           props:
             text: Receipts
-        - id: button_7102
+        - id: button_7133
           component: button
           props:
             label: Ask agent
@@ -281,7 +301,7 @@ page:
               value: Receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7113
+        - id: button_7144
           component: button
           props:
             label: Close help

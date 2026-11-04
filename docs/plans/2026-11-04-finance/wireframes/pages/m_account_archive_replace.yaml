@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10922
+        - id: row_10955
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10919
+            - id: button_10953
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_archive
-            - id: icon_10920
+            - id: icon_10954
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10921
+            - id: heading_10952
               component: heading
               props:
                 text: Replace schedule account
                 level: 1
-            - id: button_10918
+              size:
+                width: 180
+            - id: button_10951
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10930
+        - id: divider_10963
           component: divider
           props: {}
         - id: paragraph_2305
@@ -68,6 +70,7 @@ page:
             label: Replacement account
             options:
               - Reserve bank · GBP
+            placeholder: Reserve bank · GBP
         - id: paragraph_2307
           component: paragraph
           props:
@@ -84,7 +87,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10931
+        - id: text_10964
           component: text
           props:
             text: Northstar · Studio
@@ -98,30 +101,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_10923
+        - id: heading_10956
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10924
+        - id: paragraph_10957
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_10925
+        - id: divider_10958
           component: divider
           props: {}
-        - id: heading_10926
+        - id: heading_10959
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10927
+        - id: paragraph_10960
           component: paragraph
           props:
             text: Replace schedule account
-        - id: button_10917
+        - id: button_10950
           component: button
           props:
             label: Ask agent
@@ -134,7 +137,7 @@ page:
               value: Replace schedule account · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10928
+        - id: button_10961
           component: button
           props:
             label: Close help

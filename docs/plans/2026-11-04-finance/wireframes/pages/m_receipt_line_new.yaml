@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7316
+        - id: row_7349
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7313
+            - id: button_7347
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_lines
-            - id: icon_7314
+            - id: icon_7348
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7315
+            - id: heading_7346
               component: heading
               props:
                 text: Add receipt line
                 level: 1
-            - id: button_7312
+              size:
+                width: 180
+            - id: button_7345
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7324
+        - id: divider_7357
           component: divider
           props: {}
         - id: input_336
@@ -92,6 +94,7 @@ page:
               - Exempt
               - Reverse charge
               - Unknown
+            placeholder: Standard VAT
         - id: paragraph_341
           component: paragraph
           props:
@@ -124,7 +127,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7325
+        - id: text_7358
           component: text
           props:
             text: Northstar · Studio
@@ -138,12 +141,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7317
+        - id: heading_7350
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7318
+        - id: paragraph_7351
           component: paragraph
           props:
             text: >-
@@ -151,19 +154,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7319
+        - id: divider_7352
           component: divider
           props: {}
-        - id: heading_7320
+        - id: heading_7353
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7321
+        - id: paragraph_7354
           component: paragraph
           props:
             text: Add receipt line
-        - id: button_7311
+        - id: button_7344
           component: button
           props:
             label: Ask agent
@@ -176,7 +179,7 @@ page:
               value: Add receipt line · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7322
+        - id: button_7355
           component: button
           props:
             label: Close help

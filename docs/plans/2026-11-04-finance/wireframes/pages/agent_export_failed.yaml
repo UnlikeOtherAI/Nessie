@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5413
+        - id: row_5427
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5410
+            - id: button_5425
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_5411
+            - id: icon_5426
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5412
+            - id: heading_5424
               component: heading
               props:
                 text: File creation needs attention
                 level: 1
-            - id: button_5409
+            - id: button_5423
               component: button
               props:
                 label: Help
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_agent_export_failed
-        - id: divider_5420
+        - id: divider_5434
           component: divider
           props: {}
-        - id: split_5419
+        - id: split_5433
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5418
+            - id: stack_5432
               component: stack
               props:
                 gap: 20
@@ -104,7 +104,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: ready_queue
-            - id: section_5417
+            - id: section_5431
               component: section
               props: {}
               surface: false
@@ -125,18 +125,18 @@ page:
                   sizeKey: help_size_agent_export_failed
                   collapsedKey: help_agent_export_failed
               children:
-                - id: heading_5414
+                - id: heading_5428
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5415
+                - id: paragraph_5429
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: button_5416
+                - id: button_5430
                   component: button
                   props:
                     label: Close help
@@ -150,7 +150,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5421
+        - id: text_5435
           component: text
           props:
             text: Northstar · Studio

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6714
+        - id: row_6728
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6711
+            - id: button_6726
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_mapping
-            - id: icon_6712
+            - id: icon_6727
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6713
+            - id: heading_6725
               component: heading
               props:
                 text: Map debit and credit columns
                 level: 1
-            - id: button_6710
+            - id: button_6724
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_debit_credit
-        - id: divider_6724
+        - id: divider_6738
           component: divider
           props: {}
-        - id: split_6723
+        - id: split_6737
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6722
+            - id: stack_6736
               component: stack
               props:
                 gap: 20
@@ -74,12 +74,14 @@ page:
                     label: Debit column
                     options:
                       - Debit
+                    placeholder: Debit
                 - id: select_2242
                   component: select
                   props:
                     label: Credit column
                     options:
                       - Credit
+                    placeholder: Credit
                 - id: select_2243
                   component: select
                   props:
@@ -87,6 +89,7 @@ page:
                     options:
                       - Currency
                       - Use account currency
+                    placeholder: Currency
                 - id: table_2244
                   component: table
                   props:
@@ -133,7 +136,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: import_currency_error
-            - id: section_6721
+            - id: section_6735
               component: section
               props: {}
               surface: false
@@ -154,31 +157,31 @@ page:
                   sizeKey: help_size_import_debit_credit
                   collapsedKey: help_import_debit_credit
               children:
-                - id: heading_6715
+                - id: heading_6729
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6716
+                - id: paragraph_6730
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_6717
+                - id: divider_6731
                   component: divider
                   props: {}
-                - id: heading_6718
+                - id: heading_6732
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6719
+                - id: paragraph_6733
                   component: paragraph
                   props:
                     text: Map debit and credit columns
-                - id: button_6709
+                - id: button_6723
                   component: button
                   props:
                     label: Ask agent
@@ -191,7 +194,7 @@ page:
                       value: Map debit and credit columns · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6720
+                - id: button_6734
                   component: button
                   props:
                     label: Close help
@@ -205,7 +208,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6725
+        - id: text_6739
           component: text
           props:
             text: Northstar · Studio

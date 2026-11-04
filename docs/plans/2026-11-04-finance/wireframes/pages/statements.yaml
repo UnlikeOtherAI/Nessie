@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3930
+        - id: row_3944
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3926
+            - id: button_3941
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account
-            - id: icon_3927
+            - id: icon_3942
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3928
+            - id: heading_3940
               component: heading
               props:
                 text: Main account · statements
                 level: 1
-            - id: button_3929
+            - id: button_3943
               component: button
               props:
                 label: Reconcile another statement
@@ -54,7 +54,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reconcile
-            - id: button_3925
+            - id: button_3939
               component: button
               props:
                 label: Help / chat
@@ -64,15 +64,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_statements
-        - id: divider_3940
+        - id: divider_3954
           component: divider
           props: {}
-        - id: split_3939
+        - id: split_3953
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3938
+            - id: stack_3952
               component: stack
               props:
                 gap: 20
@@ -151,7 +151,7 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_3937
+            - id: section_3951
               component: section
               props: {}
               surface: false
@@ -172,30 +172,30 @@ page:
                   sizeKey: help_size_statements
                   collapsedKey: help_statements
               children:
-                - id: heading_3931
+                - id: heading_3945
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3932
+                - id: paragraph_3946
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_3933
+                - id: divider_3947
                   component: divider
                   props: {}
-                - id: heading_3934
+                - id: heading_3948
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3935
+                - id: paragraph_3949
                   component: paragraph
                   props:
                     text: Main account · statements
-                - id: button_3924
+                - id: button_3938
                   component: button
                   props:
                     label: Ask agent
@@ -208,7 +208,7 @@ page:
                       value: Main account · statements · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3936
+                - id: button_3950
                   component: button
                   props:
                     label: Close help
@@ -222,7 +222,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3941
+        - id: text_3955
           component: text
           props:
             text: Northstar · Studio

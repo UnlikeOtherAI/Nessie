@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6170
+        - id: row_6184
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6167
+            - id: button_6182
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_ready
-            - id: icon_6168
+            - id: icon_6183
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6169
+            - id: heading_6181
               component: heading
               props:
                 text: Harbour Cafe · original
                 level: 1
-            - id: button_6166
+            - id: button_6180
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_harbour_source
-        - id: divider_6180
+        - id: divider_6194
           component: divider
           props: {}
-        - id: split_6179
+        - id: split_6193
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6178
+            - id: stack_6192
               component: stack
               props:
                 gap: 20
@@ -81,8 +81,9 @@ page:
                       component: image
                       props:
                         kind: image
-                        ratio: "4:3"
+                        ratio: "6:7"
                         alt: Harbour Cafe receipt · Meals £20.50 + tax £4.10 = £24.60 GBP
+                        src: assets/harbour.svg
                 - id: table_1985
                   component: table
                   props:
@@ -107,7 +108,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: receipt_ready
-            - id: section_6177
+            - id: section_6191
               component: section
               props: {}
               surface: false
@@ -128,12 +129,12 @@ page:
                   sizeKey: help_size_harbour_source
                   collapsedKey: help_harbour_source
               children:
-                - id: heading_6171
+                - id: heading_6185
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6172
+                - id: paragraph_6186
                   component: paragraph
                   props:
                     text: >-
@@ -141,19 +142,19 @@ page:
                       Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
                       alternate, not another purchase. Failed: original retained; retry or enter details.
                       Compare amounts with the original before marking ready.
-                - id: divider_6173
+                - id: divider_6187
                   component: divider
                   props: {}
-                - id: heading_6174
+                - id: heading_6188
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6175
+                - id: paragraph_6189
                   component: paragraph
                   props:
                     text: Harbour Cafe · original
-                - id: button_6165
+                - id: button_6179
                   component: button
                   props:
                     label: Ask agent
@@ -166,7 +167,7 @@ page:
                       value: Harbour Cafe · original · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6176
+                - id: button_6190
                   component: button
                   props:
                     label: Close help
@@ -180,7 +181,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6181
+        - id: text_6195
           component: text
           props:
             text: Northstar · Studio

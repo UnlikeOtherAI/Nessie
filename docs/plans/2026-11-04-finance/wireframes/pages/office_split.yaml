@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5663
+        - id: row_5677
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5660
+            - id: button_5675
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_5661
+            - id: icon_5676
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5662
+            - id: heading_5674
               component: heading
               props:
                 text: Split OfficeLab transaction
                 level: 1
-            - id: button_5659
+            - id: button_5673
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_office_split
-        - id: divider_5673
+        - id: divider_5687
           component: divider
           props: {}
-        - id: split_5672
+        - id: split_5686
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5671
+            - id: stack_5685
               component: stack
               props:
                 gap: 20
@@ -100,6 +100,7 @@ page:
                             options:
                               - Meals
                               - Travel
+                            placeholder: Office supplies
                     - id: section_659
                       component: section
                       props:
@@ -122,6 +123,7 @@ page:
                             options:
                               - Meals
                               - Tips
+                            placeholder: Office supplies
                 - id: paragraph_661
                   component: paragraph
                   props:
@@ -151,7 +153,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_ready_linked
-            - id: section_5670
+            - id: section_5684
               component: section
               props: {}
               surface: false
@@ -172,30 +174,30 @@ page:
                   sizeKey: help_size_office_split
                   collapsedKey: help_office_split
               children:
-                - id: heading_5664
+                - id: heading_5678
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5665
+                - id: paragraph_5679
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_5666
+                - id: divider_5680
                   component: divider
                   props: {}
-                - id: heading_5667
+                - id: heading_5681
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5668
+                - id: paragraph_5682
                   component: paragraph
                   props:
                     text: Split OfficeLab transaction
-                - id: button_5658
+                - id: button_5672
                   component: button
                   props:
                     label: Ask agent
@@ -208,7 +210,7 @@ page:
                       value: Split OfficeLab transaction · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5669
+                - id: button_5683
                   component: button
                   props:
                     label: Close help
@@ -222,7 +224,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5674
+        - id: text_5688
           component: text
           props:
             text: Northstar · Studio

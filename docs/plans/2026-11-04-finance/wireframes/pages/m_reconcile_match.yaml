@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8124
+        - id: row_8157
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8121
+            - id: button_8155
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile
-            - id: icon_8122
+            - id: icon_8156
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8123
+            - id: heading_8154
               component: heading
               props:
                 text: Match statement entries
                 level: 1
-            - id: button_8120
+              size:
+                width: 180
+            - id: button_8153
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8132
+        - id: divider_8165
           component: divider
           props: {}
         - id: row_840
@@ -85,11 +87,15 @@ page:
           props:
             label: OfficeLab · −£120.00 · 2 Nov
             checked: true
+          stateBindings:
+            checked: "{{appState.prototype_checked}}"
         - id: checkbox_842
           component: checkbox
           props:
             label: Oak & Co · +£450.00 · 1 Nov
             checked: true
+          stateBindings:
+            checked: "{{appState.prototype_checked}}"
         - id: checkbox_843
           component: checkbox
           props:
@@ -132,7 +138,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8133
+        - id: text_8166
           component: text
           props:
             text: Northstar · Studio
@@ -146,30 +152,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8125
+        - id: heading_8158
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8126
+        - id: paragraph_8159
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_8127
+        - id: divider_8160
           component: divider
           props: {}
-        - id: heading_8128
+        - id: heading_8161
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8129
+        - id: paragraph_8162
           component: paragraph
           props:
             text: Match statement entries
-        - id: button_8119
+        - id: button_8152
           component: button
           props:
             label: Ask agent
@@ -182,7 +188,7 @@ page:
               value: Match statement entries · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8130
+        - id: button_8163
           component: button
           props:
             label: Close help

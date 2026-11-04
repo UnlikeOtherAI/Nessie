@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4913
+        - id: row_4927
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4910
+            - id: button_4925
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_4911
+            - id: icon_4926
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4912
+            - id: heading_4924
               component: heading
               props:
                 text: Reporting and locale
                 level: 1
-            - id: button_4909
+            - id: button_4923
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_reporting_preferences
-        - id: divider_4923
+        - id: divider_4937
           component: divider
           props: {}
-        - id: split_4922
+        - id: split_4936
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4921
+            - id: stack_4935
               component: stack
               props:
                 gap: 20
@@ -78,6 +78,7 @@ page:
                       - USD
                       - CZK
                       - KWD
+                    placeholder: GBP
                 - id: select_1442
                   component: select
                   props:
@@ -86,6 +87,7 @@ page:
                       - Europe/London
                       - Europe/Prague
                       - UTC
+                    placeholder: Europe/London
                 - id: select_1443
                   component: select
                   props:
@@ -95,6 +97,7 @@ page:
                       - April
                       - July
                       - October
+                    placeholder: January
                 - id: paragraph_1444
                   component: paragraph
                   props:
@@ -135,7 +138,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: exchange_rates
-            - id: section_4920
+            - id: section_4934
               component: section
               props: {}
               surface: false
@@ -156,30 +159,30 @@ page:
                   sizeKey: help_size_reporting_preferences
                   collapsedKey: help_reporting_preferences
               children:
-                - id: heading_4914
+                - id: heading_4928
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4915
+                - id: paragraph_4929
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_4916
+                - id: divider_4930
                   component: divider
                   props: {}
-                - id: heading_4917
+                - id: heading_4931
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4918
+                - id: paragraph_4932
                   component: paragraph
                   props:
                     text: Reporting and locale
-                - id: button_4908
+                - id: button_4922
                   component: button
                   props:
                     label: Ask agent
@@ -192,7 +195,7 @@ page:
                       value: Reporting and locale · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4919
+                - id: button_4933
                   component: button
                   props:
                     label: Close help
@@ -206,7 +209,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4924
+        - id: text_4938
           component: text
           props:
             text: Northstar · Studio

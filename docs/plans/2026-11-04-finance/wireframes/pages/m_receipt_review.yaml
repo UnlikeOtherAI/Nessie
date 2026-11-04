@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7271
+        - id: row_7302
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7268
+            - id: button_7300
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_queue
-            - id: icon_7269
+            - id: icon_7301
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7270
+            - id: heading_7299
               component: heading
               props:
                 text: OfficeLab · OL-1082
                 level: 1
-            - id: button_7267
+              size:
+                width: 180
+            - id: button_7298
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7279
+        - id: divider_7310
           component: divider
           props: {}
         - id: badge_279
@@ -81,120 +83,127 @@ page:
               - label: History
                 route: m_receipt_history
                 active: false
-        - id: section_284
-          component: section
-          props:
-            title: Original receipt · page 1 of 2
-          surface: false
-          layout:
-            type: stack
-            gap: 12
-          children:
-            - id: image_282
-              component: image
-              props:
-                alt: "OfficeLab receipt: 2 November 2026 · net £100.00 · VAT £20.00 · total £120.00"
-                kind: image
-                ratio: "4:3"
-            - id: button_283
-              component: button
-              props:
-                label: Open original
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_receipt_source
-        - id: grid_297
+        - id: grid_2321
           component: grid
           props:
             columns: 1
             gap: 20
           children:
-            - id: section_290
+            - id: section_284
               component: section
               props:
-                title: Document
+                title: Original receipt · page 1 of 2
               surface: false
               layout:
                 type: stack
                 gap: 12
               children:
-                - id: select_285
-                  component: select
+                - id: paragraph_7311
+                  component: paragraph
                   props:
-                    label: Type
-                    options:
-                      - Receipt
-                      - Supplier invoice
-                      - Credit note
-                - id: input_286
-                  component: input
+                    text: OL-1082 · original retained · 2 pages
+                - id: button_7312
+                  component: button
                   props:
-                    label: Supplier
-                    value: OfficeLab
-                    inputType: text
-                - id: input_287
-                  component: input
-                  props:
-                    label: Reference
-                    value: OL-1082
-                    inputType: text
-                - id: input_288
-                  component: input
-                  props:
-                    label: Document date
-                    value: "2026-11-02"
-                    inputType: date
-                - id: select_289
-                  component: select
-                  props:
-                    label: Currency
-                    options:
-                      - GBP — British pound
-                      - EUR — Euro
-                      - KWD — Kuwaiti dinar
-            - id: section_296
-              component: section
+                    label: Compare original
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: m_receipt_source
+            - id: grid_297
+              component: grid
               props:
-                title: Amounts
-              surface: false
-              layout:
-                type: stack
-                gap: 12
+                columns: 1
+                gap: 20
               children:
-                - id: input_291
-                  component: input
+                - id: section_290
+                  component: section
                   props:
-                    label: Net amount
-                    value: "100.00"
-                    inputType: text
-                - id: input_292
-                  component: input
+                    title: Document
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: select_285
+                      component: select
+                      props:
+                        label: Type
+                        options:
+                          - Receipt
+                          - Supplier invoice
+                          - Credit note
+                        placeholder: Receipt
+                    - id: input_286
+                      component: input
+                      props:
+                        label: Supplier
+                        value: OfficeLab
+                        inputType: text
+                    - id: input_287
+                      component: input
+                      props:
+                        label: Reference
+                        value: OL-1082
+                        inputType: text
+                    - id: input_288
+                      component: input
+                      props:
+                        label: Document date
+                        value: "2026-11-02"
+                        inputType: date
+                    - id: select_289
+                      component: select
+                      props:
+                        label: Currency
+                        options:
+                          - GBP — British pound
+                          - EUR — Euro
+                          - KWD — Kuwaiti dinar
+                        placeholder: GBP — British pound
+                - id: section_296
+                  component: section
                   props:
-                    label: Tax amount
-                    value: "20.00"
-                    inputType: text
-                - id: input_293
-                  component: input
-                  props:
-                    label: Total amount
-                    value: "120.00"
-                    inputType: text
-                - id: select_294
-                  component: select
-                  props:
-                    label: Category
-                    options:
-                      - Office supplies
-                      - Software
-                      - Travel
-                - id: input_295
-                  component: input
-                  props:
-                    label: Tags
-                    value: Studio, November
-                    inputType: text
+                    title: Amounts
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: input_291
+                      component: input
+                      props:
+                        label: Net amount
+                        value: "100.00"
+                        inputType: text
+                    - id: input_292
+                      component: input
+                      props:
+                        label: Tax amount
+                        value: "20.00"
+                        inputType: text
+                    - id: input_293
+                      component: input
+                      props:
+                        label: Total amount
+                        value: "120.00"
+                        inputType: text
+                    - id: select_294
+                      component: select
+                      props:
+                        label: Category
+                        options:
+                          - Office supplies
+                          - Software
+                          - Travel
+                        placeholder: Office supplies
+                    - id: input_295
+                      component: input
+                      props:
+                        label: Tags
+                        value: Studio, November
+                        inputType: text
         - id: row_300
           component: row
           props:
@@ -254,19 +263,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_unsaved_receipt
-        - id: button_2026
-          component: button
-          props:
-            label: Review amount mismatch example
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_receipt_invalid
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7280
+        - id: text_7313
           component: text
           props:
             text: Northstar · Studio
@@ -280,12 +280,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7272
+        - id: heading_7303
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7273
+        - id: paragraph_7304
           component: paragraph
           props:
             text: >-
@@ -293,19 +293,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7274
+        - id: divider_7305
           component: divider
           props: {}
-        - id: heading_7275
+        - id: heading_7306
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7276
+        - id: paragraph_7307
           component: paragraph
           props:
             text: OfficeLab · OL-1082
-        - id: button_7266
+        - id: button_7297
           component: button
           props:
             label: Ask agent
@@ -318,7 +318,7 @@ page:
               value: OfficeLab · OL-1082 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7277
+        - id: button_7308
           component: button
           props:
             label: Close help

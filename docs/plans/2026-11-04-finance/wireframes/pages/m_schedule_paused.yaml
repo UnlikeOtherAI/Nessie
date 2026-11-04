@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8664
+        - id: row_8697
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8661
+            - id: button_8695
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: icon_8662
+            - id: icon_8696
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8663
+            - id: heading_8694
               component: heading
               props:
                 text: Studio rent · paused
                 level: 1
-            - id: button_8660
+              size:
+                width: 180
+            - id: button_8693
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8672
+        - id: divider_8705
           component: divider
           props: {}
         - id: badge_1173
@@ -95,7 +97,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8673
+        - id: text_8706
           component: text
           props:
             text: Northstar · Studio
@@ -109,31 +111,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_8665
+        - id: heading_8698
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8666
+        - id: paragraph_8699
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: divider_8667
+        - id: divider_8700
           component: divider
           props: {}
-        - id: heading_8668
+        - id: heading_8701
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8669
+        - id: paragraph_8702
           component: paragraph
           props:
             text: Studio rent · paused
-        - id: button_8659
+        - id: button_8692
           component: button
           props:
             label: Ask agent
@@ -146,7 +148,7 @@ page:
               value: Studio rent · paused · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8670
+        - id: button_8703
           component: button
           props:
             label: Close help

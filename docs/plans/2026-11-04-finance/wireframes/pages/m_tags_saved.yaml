@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9202
+        - id: row_9235
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9199
+            - id: button_9233
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_tags
-            - id: icon_9200
+            - id: icon_9234
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9201
+            - id: heading_9232
               component: heading
               props:
                 text: Tag saved
                 level: 1
-            - id: button_9198
+              size:
+                width: 180
+            - id: button_9231
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9210
+        - id: divider_9243
           component: divider
           props: {}
         - id: alert_1525
@@ -75,7 +77,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9211
+        - id: text_9244
           component: text
           props:
             text: Northstar · Studio
@@ -89,30 +91,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9203
+        - id: heading_9236
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9204
+        - id: paragraph_9237
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9205
+        - id: divider_9238
           component: divider
           props: {}
-        - id: heading_9206
+        - id: heading_9239
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9207
+        - id: paragraph_9240
           component: paragraph
           props:
             text: Tag saved
-        - id: button_9197
+        - id: button_9230
           component: button
           props:
             label: Ask agent
@@ -125,7 +127,7 @@ page:
               value: Tag saved · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9208
+        - id: button_9241
           component: button
           props:
             label: Close help

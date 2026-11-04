@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3165
+        - id: row_3179
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3162
+            - id: button_3177
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_3163
+            - id: icon_3178
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3164
+            - id: heading_3176
               component: heading
               props:
                 text: Receipt history
                 level: 1
-            - id: button_3161
+            - id: button_3175
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_history
-        - id: divider_3175
+        - id: divider_3189
           component: divider
           props: {}
-        - id: split_3174
+        - id: split_3188
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3173
+            - id: stack_3187
               component: stack
               props:
                 gap: 20
@@ -103,7 +103,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: receipt_source
-            - id: section_3172
+            - id: section_3186
               component: section
               props: {}
               surface: false
@@ -124,12 +124,12 @@ page:
                   sizeKey: help_size_receipt_history
                   collapsedKey: help_receipt_history
               children:
-                - id: heading_3166
+                - id: heading_3180
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3167
+                - id: paragraph_3181
                   component: paragraph
                   props:
                     text: >-
@@ -137,19 +137,19 @@ page:
                       Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
                       alternate, not another purchase. Failed: original retained; retry or enter details.
                       Compare amounts with the original before marking ready.
-                - id: divider_3168
+                - id: divider_3182
                   component: divider
                   props: {}
-                - id: heading_3169
+                - id: heading_3183
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3170
+                - id: paragraph_3184
                   component: paragraph
                   props:
                     text: Receipt history
-                - id: button_3160
+                - id: button_3174
                   component: button
                   props:
                     label: Ask agent
@@ -162,7 +162,7 @@ page:
                       value: Receipt history · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3171
+                - id: button_3185
                   component: button
                   props:
                     label: Close help
@@ -176,7 +176,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3176
+        - id: text_3190
           component: text
           props:
             text: Northstar · Studio

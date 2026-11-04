@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7929
+        - id: row_7962
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7926
+            - id: button_7960
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_credit_note
-            - id: icon_7927
+            - id: icon_7961
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7928
+            - id: heading_7959
               component: heading
               props:
                 text: Link refund
                 level: 1
-            - id: button_7925
+              size:
+                width: 180
+            - id: button_7958
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7937
+        - id: divider_7970
           component: divider
           props: {}
         - id: paragraph_700
@@ -68,12 +70,14 @@ page:
             label: Original purchase
             options:
               - OfficeLab · OL-1082 · £120.00
+            placeholder: OfficeLab · OL-1082 · £120.00
         - id: select_702
           component: select
           props:
             label: Refund transaction
             options:
               - OfficeLab refund · Main account · +£12.00
+            placeholder: OfficeLab refund · Main account · +£12.00
         - id: paragraph_703
           component: paragraph
           props:
@@ -90,7 +94,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7938
+        - id: text_7971
           component: text
           props:
             text: Northstar · Studio
@@ -104,30 +108,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_7930
+        - id: heading_7963
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7931
+        - id: paragraph_7964
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_7932
+        - id: divider_7965
           component: divider
           props: {}
-        - id: heading_7933
+        - id: heading_7966
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7934
+        - id: paragraph_7967
           component: paragraph
           props:
             text: Link refund
-        - id: button_7924
+        - id: button_7957
           component: button
           props:
             label: Ask agent
@@ -140,7 +144,7 @@ page:
               value: Link refund · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7935
+        - id: button_7968
           component: button
           props:
             label: Close help

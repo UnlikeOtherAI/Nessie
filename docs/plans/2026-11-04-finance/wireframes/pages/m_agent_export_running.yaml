@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9457
+        - id: row_9490
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9454
+            - id: button_9488
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_9455
+            - id: icon_9489
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9456
+            - id: heading_9487
               component: heading
               props:
                 text: Creating your file
                 level: 1
-            - id: button_9453
+              size:
+                width: 180
+            - id: button_9486
               component: button
               props:
                 label: Help
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9462
+        - id: divider_9495
           component: divider
           props: {}
         - id: progress_1678
@@ -96,7 +98,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9463
+        - id: text_9496
           component: text
           props:
             text: Northstar · Studio
@@ -110,18 +112,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_9458
+        - id: heading_9491
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9459
+        - id: paragraph_9492
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: button_9460
+        - id: button_9493
           component: button
           props:
             label: Close help

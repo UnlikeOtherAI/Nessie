@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5578
+        - id: row_5592
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5575
+            - id: button_5590
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_issued
-            - id: icon_5576
+            - id: icon_5591
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5577
+            - id: heading_5589
               component: heading
               props:
                 text: Record payment · INV-015
                 level: 1
-            - id: button_5574
+            - id: button_5588
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_payment_new_015
-        - id: divider_5588
+        - id: divider_5602
           component: divider
           props: {}
-        - id: split_5587
+        - id: split_5601
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5586
+            - id: stack_5600
               component: stack
               props:
                 gap: 20
@@ -90,6 +90,7 @@ page:
                     label: Account
                     options:
                       - Main account · GBP
+                    placeholder: Main account · GBP
                 - id: paragraph_1768
                   component: paragraph
                   props:
@@ -113,7 +114,7 @@ page:
                       value: Paid · £0.00 outstanding
                     - type: navigation
                       targetRoute: invoice_015_paid
-            - id: section_5585
+            - id: section_5599
               component: section
               props: {}
               surface: false
@@ -134,31 +135,31 @@ page:
                   sizeKey: help_size_payment_new_015
                   collapsedKey: help_payment_new_015
               children:
-                - id: heading_5579
+                - id: heading_5593
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5580
+                - id: paragraph_5594
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_5581
+                - id: divider_5595
                   component: divider
                   props: {}
-                - id: heading_5582
+                - id: heading_5596
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5583
+                - id: paragraph_5597
                   component: paragraph
                   props:
                     text: Record payment · INV-015
-                - id: button_5573
+                - id: button_5587
                   component: button
                   props:
                     label: Ask agent
@@ -171,7 +172,7 @@ page:
                       value: Record payment · INV-015 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5584
+                - id: button_5598
                   component: button
                   props:
                     label: Close help
@@ -185,7 +186,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5589
+        - id: text_5603
           component: text
           props:
             text: Northstar · Studio

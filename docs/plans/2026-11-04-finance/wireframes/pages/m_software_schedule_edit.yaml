@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10007
+        - id: row_10040
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10004
+            - id: button_10038
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedule_failed
-            - id: icon_10005
+            - id: icon_10039
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10006
+            - id: heading_10037
               component: heading
               props:
                 text: Software subscription
                 level: 1
-            - id: button_10003
+              size:
+                width: 180
+            - id: button_10036
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10015
+        - id: divider_10048
           component: divider
           props: {}
         - id: input_1160
@@ -83,6 +85,7 @@ page:
                 options:
                   - Main account · GBP
                   - Euro account · EUR
+                placeholder: Euro account · EUR
         - id: select_1164
           component: select
           props:
@@ -91,6 +94,7 @@ page:
               - Rent
               - Software
               - Other
+            placeholder: Rent
         - id: select_1165
           component: select
           props:
@@ -100,6 +104,7 @@ page:
               - Weekly
               - Yearly
               - Custom interval
+            placeholder: Monthly
         - id: grid_1168
           component: grid
           props:
@@ -125,6 +130,7 @@ page:
             options:
               - Use the last day of the month
               - Skip that month
+            placeholder: Use the last day of the month
         - id: select_1170
           component: select
           props:
@@ -133,6 +139,7 @@ page:
               - Europe/London
               - Europe/Prague
               - UTC
+            placeholder: Europe/London
         - id: paragraph_1171
           component: paragraph
           props:
@@ -151,7 +158,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10016
+        - id: text_10049
           component: text
           props:
             text: Northstar · Studio
@@ -165,31 +172,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10008
+        - id: heading_10041
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10009
+        - id: paragraph_10042
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: divider_10010
+        - id: divider_10043
           component: divider
           props: {}
-        - id: heading_10011
+        - id: heading_10044
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10012
+        - id: paragraph_10045
           component: paragraph
           props:
             text: Software subscription
-        - id: button_10002
+        - id: button_10035
           component: button
           props:
             label: Ask agent
@@ -202,7 +209,7 @@ page:
               value: Software subscription · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10013
+        - id: button_10046
           component: button
           props:
             label: Close help

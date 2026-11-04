@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9337
+        - id: row_9370
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9334
+            - id: button_9368
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connections
-            - id: icon_9335
+            - id: icon_9369
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9336
+            - id: heading_9367
               component: heading
               props:
                 text: Reconnect Studio mailbox
                 level: 1
-            - id: button_9333
+              size:
+                width: 180
+            - id: button_9366
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9345
+        - id: divider_9378
           component: divider
           props: {}
         - id: alert_1586
@@ -93,7 +95,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9346
+        - id: text_9379
           component: text
           props:
             text: Northstar · Studio
@@ -107,30 +109,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9338
+        - id: heading_9371
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9339
+        - id: paragraph_9372
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9340
+        - id: divider_9373
           component: divider
           props: {}
-        - id: heading_9341
+        - id: heading_9374
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9342
+        - id: paragraph_9375
           component: paragraph
           props:
             text: Reconnect Studio mailbox
-        - id: button_9332
+        - id: button_9365
           component: button
           props:
             label: Ask agent
@@ -143,7 +145,7 @@ page:
               value: Reconnect Studio mailbox · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9343
+        - id: button_9376
           component: button
           props:
             label: Close help

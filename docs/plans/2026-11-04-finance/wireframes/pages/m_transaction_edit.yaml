@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7794
+        - id: row_7827
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7791
+            - id: button_7825
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction
-            - id: icon_7792
+            - id: icon_7826
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7793
+            - id: heading_7824
               component: heading
               props:
                 text: Edit OfficeLab transaction
                 level: 1
-            - id: button_7790
+              size:
+                width: 180
+            - id: button_7823
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7802
+        - id: divider_7835
           component: divider
           props: {}
         - id: grid_640
@@ -84,6 +86,7 @@ page:
               - Office supplies
               - Software
               - Travel
+            placeholder: Office supplies
         - id: select_642
           component: select
           props:
@@ -91,6 +94,7 @@ page:
             options:
               - Main account · GBP
               - Company card · GBP
+            placeholder: Main account · GBP
         - id: input_643
           component: input
           props:
@@ -140,7 +144,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7803
+        - id: text_7836
           component: text
           props:
             text: Northstar · Studio
@@ -154,30 +158,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_7795
+        - id: heading_7828
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7796
+        - id: paragraph_7829
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_7797
+        - id: divider_7830
           component: divider
           props: {}
-        - id: heading_7798
+        - id: heading_7831
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7799
+        - id: paragraph_7832
           component: paragraph
           props:
             text: Edit OfficeLab transaction
-        - id: button_7789
+        - id: button_7822
           component: button
           props:
             label: Ask agent
@@ -190,7 +194,7 @@ page:
               value: Edit OfficeLab transaction · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7800
+        - id: button_7833
           component: button
           props:
             label: Close help

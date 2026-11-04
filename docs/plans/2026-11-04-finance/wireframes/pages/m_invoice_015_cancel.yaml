@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9860
+        - id: row_9893
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9857
+            - id: button_9891
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_issued
-            - id: icon_9858
+            - id: icon_9892
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9859
+            - id: heading_9890
               component: heading
               props:
                 text: Cancel INV-015?
                 level: 1
-            - id: button_9856
+              size:
+                width: 180
+            - id: button_9889
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9868
+        - id: divider_9901
           component: divider
           props: {}
         - id: paragraph_1862
@@ -104,7 +106,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9869
+        - id: text_9902
           component: text
           props:
             text: Northstar · Studio
@@ -118,31 +120,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_9861
+        - id: heading_9894
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9862
+        - id: paragraph_9895
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_9863
+        - id: divider_9896
           component: divider
           props: {}
-        - id: heading_9864
+        - id: heading_9897
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9865
+        - id: paragraph_9898
           component: paragraph
           props:
             text: Cancel INV-015?
-        - id: button_9855
+        - id: button_9888
           component: button
           props:
             label: Ask agent
@@ -155,7 +157,7 @@ page:
               value: Cancel INV-015? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9866
+        - id: button_9899
           component: button
           props:
             label: Close help

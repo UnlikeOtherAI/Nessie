@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5287
+        - id: row_5301
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5284
+            - id: button_5299
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview
-            - id: icon_5285
+            - id: icon_5300
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5286
+            - id: heading_5298
               component: heading
               props:
                 text: Finance assistant
                 level: 1
-            - id: button_5283
+            - id: button_5297
               component: button
               props:
                 label: Help
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_agent_request
-        - id: divider_5294
+        - id: divider_5308
           component: divider
           props: {}
-        - id: split_5293
+        - id: split_5307
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5292
+            - id: stack_5306
               component: stack
               props:
                 gap: 20
@@ -73,7 +73,7 @@ page:
                   props:
                     text: "Context: {{appState.finance_context}}"
                   stateBindings:
-                    text: "Context: {{appState.finance_context}}"
+                    text: "{{appState.finance_context}}"
                 - id: badge_1613
                   component: badge
                   props:
@@ -143,7 +143,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: agent_capabilities
-            - id: section_5291
+            - id: section_5305
               component: section
               props: {}
               surface: false
@@ -164,18 +164,18 @@ page:
                   sizeKey: help_size_agent_request
                   collapsedKey: help_agent_request
               children:
-                - id: heading_5288
+                - id: heading_5302
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5289
+                - id: paragraph_5303
                   component: paragraph
                   props:
                     text: >-
                       This is the existing Nessie conversation surface, opened with the current page or
                       selected records. It does not create a second Finance chat system.
-                - id: button_5290
+                - id: button_5304
                   component: button
                   props:
                     label: Close help
@@ -189,7 +189,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5295
+        - id: text_5309
           component: text
           props:
             text: Northstar · Studio

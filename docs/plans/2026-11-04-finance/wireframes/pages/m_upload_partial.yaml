@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7256
+        - id: row_7287
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7253
+            - id: button_7285
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_7254
+            - id: icon_7286
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7255
+            - id: heading_7284
               component: heading
               props:
                 text: One file needs attention
                 level: 1
-            - id: button_7252
+              size:
+                width: 180
+            - id: button_7283
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7264
+        - id: divider_7295
           component: divider
           props: {}
         - id: alert_273
@@ -106,7 +108,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7265
+        - id: text_7296
           component: text
           props:
             text: Northstar · Studio
@@ -120,12 +122,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7257
+        - id: heading_7288
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7258
+        - id: paragraph_7289
           component: paragraph
           props:
             text: >-
@@ -133,19 +135,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7259
+        - id: divider_7290
           component: divider
           props: {}
-        - id: heading_7260
+        - id: heading_7291
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7261
+        - id: paragraph_7292
           component: paragraph
           props:
             text: One file needs attention
-        - id: button_7251
+        - id: button_7282
           component: button
           props:
             label: Ask agent
@@ -158,7 +160,7 @@ page:
               value: One file needs attention · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7262
+        - id: button_7293
           component: button
           props:
             label: Close help

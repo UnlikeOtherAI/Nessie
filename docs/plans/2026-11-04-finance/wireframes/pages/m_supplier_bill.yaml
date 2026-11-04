@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10292
+        - id: row_10325
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10289
+            - id: button_10323
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_10290
+            - id: icon_10324
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10291
+            - id: heading_10322
               component: heading
               props:
                 text: Studio Power · SP-224
                 level: 1
-            - id: button_10288
+              size:
+                width: 180
+            - id: button_10321
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10300
+        - id: divider_10333
           component: divider
           props: {}
         - id: badge_2027
@@ -92,8 +94,8 @@ page:
           props: {}
           surface: false
           layout:
-            type: stack
-            gap: 12
+            type: row
+            gap: 8
             padding: 14
             align: center
           interaction:
@@ -120,10 +122,16 @@ page:
               component: text
               props:
                 text: −£100.00
+              size:
+                width: 98
+                minWidth: 86
             - id: icon_2035
               component: icon
               props:
                 name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
         - id: row_2039
           component: row
           props:
@@ -152,7 +160,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10301
+        - id: text_10334
           component: text
           props:
             text: Northstar · Studio
@@ -166,12 +174,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_10293
+        - id: heading_10326
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10294
+        - id: paragraph_10327
           component: paragraph
           props:
             text: >-
@@ -179,19 +187,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_10295
+        - id: divider_10328
           component: divider
           props: {}
-        - id: heading_10296
+        - id: heading_10329
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10297
+        - id: paragraph_10330
           component: paragraph
           props:
             text: Studio Power · SP-224
-        - id: button_10287
+        - id: button_10320
           component: button
           props:
             label: Ask agent
@@ -204,7 +212,7 @@ page:
               value: Studio Power · SP-224 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10298
+        - id: button_10331
           component: button
           props:
             label: Close help

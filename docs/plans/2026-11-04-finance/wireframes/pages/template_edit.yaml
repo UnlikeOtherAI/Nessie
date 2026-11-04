@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4524
+        - id: row_4538
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4521
+            - id: button_4536
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: templates
-            - id: icon_4522
+            - id: icon_4537
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4523
+            - id: heading_4535
               component: heading
               props:
                 text: Transaction template
                 level: 1
-            - id: button_4520
+            - id: button_4534
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_template_edit
-        - id: divider_4534
+        - id: divider_4548
           component: divider
           props: {}
-        - id: split_4533
+        - id: split_4547
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4532
+            - id: stack_4546
               component: stack
               props:
                 gap: 20
@@ -76,6 +76,7 @@ page:
                       - Expense
                       - Income
                       - Transfer
+                    placeholder: Expense
                 - id: input_1195
                   component: input
                   props:
@@ -95,6 +96,7 @@ page:
                     options:
                       - Main account · GBP
                       - Company card · GBP
+                    placeholder: Main account · GBP
                 - id: select_1198
                   component: select
                   props:
@@ -102,6 +104,7 @@ page:
                     options:
                       - Office supplies
                       - Software
+                    placeholder: Office supplies
                 - id: input_1199
                   component: input
                   props:
@@ -159,7 +162,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: template_transfer
-            - id: section_4531
+            - id: section_4545
               component: section
               props: {}
               surface: false
@@ -180,31 +183,31 @@ page:
                   sizeKey: help_size_template_edit
                   collapsedKey: help_template_edit
               children:
-                - id: heading_4525
+                - id: heading_4539
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4526
+                - id: paragraph_4540
                   component: paragraph
                   props:
                     text: >-
                       Schedules create dated bookkeeping entries, not bank payments. Review the next
                       occurrences, currency and account before saving. Pausing leaves existing entries intact;
                       missed entries require an explicit decision.
-                - id: divider_4527
+                - id: divider_4541
                   component: divider
                   props: {}
-                - id: heading_4528
+                - id: heading_4542
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4529
+                - id: paragraph_4543
                   component: paragraph
                   props:
                     text: Transaction template
-                - id: button_4519
+                - id: button_4533
                   component: button
                   props:
                     label: Ask agent
@@ -217,7 +220,7 @@ page:
                       value: Transaction template · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4530
+                - id: button_4544
                   component: button
                   props:
                     label: Close help
@@ -231,7 +234,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4535
+        - id: text_4549
           component: text
           props:
             text: Northstar · Studio

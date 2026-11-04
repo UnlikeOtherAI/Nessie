@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6544
+        - id: row_6558
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6541
+            - id: button_6556
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedule_new
-            - id: icon_6542
+            - id: icon_6557
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6543
+            - id: heading_6555
               component: heading
               props:
                 text: Yearly entry
                 level: 1
-            - id: button_6540
+            - id: button_6554
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_schedule_yearly
-        - id: divider_6554
+        - id: divider_6568
           component: divider
           props: {}
-        - id: split_6553
+        - id: split_6567
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6552
+            - id: stack_6566
               component: stack
               props:
                 gap: 20
@@ -86,6 +86,7 @@ page:
                     label: Account
                     options:
                       - Main account · GBP
+                    placeholder: Main account · GBP
                 - id: input_2139
                   component: input
                   props:
@@ -105,6 +106,7 @@ page:
                     options:
                       - Use last day of February
                       - Skip non-leap years
+                    placeholder: Use last day of February
                 - id: select_2163
                   component: select
                   props:
@@ -113,6 +115,7 @@ page:
                       - Never
                       - After a number of entries
                       - On a date
+                    placeholder: Never
                 - id: input_2164
                   component: input
                   props:
@@ -154,7 +157,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: schedule_invalid
-            - id: section_6551
+            - id: section_6565
               component: section
               props: {}
               surface: false
@@ -175,31 +178,31 @@ page:
                   sizeKey: help_size_schedule_yearly
                   collapsedKey: help_schedule_yearly
               children:
-                - id: heading_6545
+                - id: heading_6559
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6546
+                - id: paragraph_6560
                   component: paragraph
                   props:
                     text: >-
                       Schedules create dated bookkeeping entries, not bank payments. Review the next
                       occurrences, currency and account before saving. Pausing leaves existing entries intact;
                       missed entries require an explicit decision.
-                - id: divider_6547
+                - id: divider_6561
                   component: divider
                   props: {}
-                - id: heading_6548
+                - id: heading_6562
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6549
+                - id: paragraph_6563
                   component: paragraph
                   props:
                     text: Yearly entry
-                - id: button_6539
+                - id: button_6553
                   component: button
                   props:
                     label: Ask agent
@@ -212,7 +215,7 @@ page:
                       value: Yearly entry · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6550
+                - id: button_6564
                   component: button
                   props:
                     label: Close help
@@ -226,7 +229,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6555
+        - id: text_6569
           component: text
           props:
             text: Northstar · Studio

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5441
+        - id: row_5455
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5438
+            - id: button_5453
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_issued
-            - id: icon_5439
+            - id: icon_5454
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5440
+            - id: heading_5452
               component: heading
               props:
                 text: Send invoice to Oak & Co
                 level: 1
-            - id: button_5437
+            - id: button_5451
               component: button
               props:
                 label: Help
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_agent_send
-        - id: divider_5448
+        - id: divider_5462
           component: divider
           props: {}
-        - id: split_5447
+        - id: split_5461
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5446
+            - id: stack_5460
               component: stack
               props:
                 gap: 20
@@ -135,7 +135,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: invoice_issued
-            - id: section_5445
+            - id: section_5459
               component: section
               props: {}
               surface: false
@@ -156,18 +156,18 @@ page:
                   sizeKey: help_size_agent_send
                   collapsedKey: help_agent_send
               children:
-                - id: heading_5442
+                - id: heading_5456
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5443
+                - id: paragraph_5457
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: button_5444
+                - id: button_5458
                   component: button
                   props:
                     label: Close help
@@ -181,7 +181,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5449
+        - id: text_5463
           component: text
           props:
             text: Northstar · Studio

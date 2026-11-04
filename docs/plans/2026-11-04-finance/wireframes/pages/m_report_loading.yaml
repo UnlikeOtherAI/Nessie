@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9038
+        - id: row_9071
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9035
+            - id: button_9069
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reports
-            - id: icon_9036
+            - id: icon_9070
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9037
+            - id: heading_9068
               component: heading
               props:
                 text: Loading report
                 level: 1
-            - id: button_9034
+              size:
+                width: 180
+            - id: button_9067
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9046
+        - id: divider_9079
           component: divider
           props: {}
         - id: paragraph_1400
@@ -82,7 +84,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9047
+        - id: text_9080
           component: text
           props:
             text: Northstar · Studio
@@ -96,30 +98,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9039
+        - id: heading_9072
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9040
+        - id: paragraph_9073
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9041
+        - id: divider_9074
           component: divider
           props: {}
-        - id: heading_9042
+        - id: heading_9075
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9043
+        - id: paragraph_9076
           component: paragraph
           props:
             text: Loading report
-        - id: button_9033
+        - id: button_9066
           component: button
           props:
             label: Ask agent
@@ -132,7 +134,7 @@ page:
               value: Loading report · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9044
+        - id: button_9077
           component: button
           props:
             label: Close help

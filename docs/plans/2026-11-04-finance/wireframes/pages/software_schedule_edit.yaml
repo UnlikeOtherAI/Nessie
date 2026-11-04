@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5983
+        - id: row_5997
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5980
+            - id: button_5995
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedule_failed
-            - id: icon_5981
+            - id: icon_5996
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5982
+            - id: heading_5994
               component: heading
               props:
                 text: Software subscription
                 level: 1
-            - id: button_5979
+            - id: button_5993
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_software_schedule_edit
-        - id: divider_5993
+        - id: divider_6007
           component: divider
           props: {}
-        - id: split_5992
+        - id: split_6006
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5991
+            - id: stack_6005
               component: stack
               props:
                 gap: 20
@@ -93,6 +93,7 @@ page:
                         options:
                           - Main account · GBP
                           - Euro account · EUR
+                        placeholder: Euro account · EUR
                 - id: select_1164
                   component: select
                   props:
@@ -101,6 +102,7 @@ page:
                       - Rent
                       - Software
                       - Other
+                    placeholder: Rent
                 - id: select_1165
                   component: select
                   props:
@@ -110,6 +112,7 @@ page:
                       - Weekly
                       - Yearly
                       - Custom interval
+                    placeholder: Monthly
                 - id: grid_1168
                   component: grid
                   props:
@@ -135,6 +138,7 @@ page:
                     options:
                       - Use the last day of the month
                       - Skip that month
+                    placeholder: Use the last day of the month
                 - id: select_1170
                   component: select
                   props:
@@ -143,6 +147,7 @@ page:
                       - Europe/London
                       - Europe/Prague
                       - UTC
+                    placeholder: Europe/London
                 - id: paragraph_1171
                   component: paragraph
                   props:
@@ -158,7 +163,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: software_schedule_fixed
-            - id: section_5990
+            - id: section_6004
               component: section
               props: {}
               surface: false
@@ -179,31 +184,31 @@ page:
                   sizeKey: help_size_software_schedule_edit
                   collapsedKey: help_software_schedule_edit
               children:
-                - id: heading_5984
+                - id: heading_5998
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5985
+                - id: paragraph_5999
                   component: paragraph
                   props:
                     text: >-
                       Schedules create dated bookkeeping entries, not bank payments. Review the next
                       occurrences, currency and account before saving. Pausing leaves existing entries intact;
                       missed entries require an explicit decision.
-                - id: divider_5986
+                - id: divider_6000
                   component: divider
                   props: {}
-                - id: heading_5987
+                - id: heading_6001
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5988
+                - id: paragraph_6002
                   component: paragraph
                   props:
                     text: Software subscription
-                - id: button_5978
+                - id: button_5992
                   component: button
                   props:
                     label: Ask agent
@@ -216,7 +221,7 @@ page:
                       value: Software subscription · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5989
+                - id: button_6003
                   component: button
                   props:
                     label: Close help
@@ -230,7 +235,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5994
+        - id: text_6008
           component: text
           props:
             text: Northstar · Studio

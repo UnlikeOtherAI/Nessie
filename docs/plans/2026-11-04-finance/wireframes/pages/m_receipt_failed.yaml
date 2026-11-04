@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7436
+        - id: row_7469
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7433
+            - id: button_7467
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_problems
-            - id: icon_7434
+            - id: icon_7468
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7435
+            - id: heading_7466
               component: heading
               props:
                 text: Damaged_scan.pdf
                 level: 1
-            - id: button_7432
+              size:
+                width: 180
+            - id: button_7465
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7444
+        - id: divider_7477
           component: divider
           props: {}
         - id: badge_408
@@ -109,7 +111,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7445
+        - id: text_7478
           component: text
           props:
             text: Northstar · Studio
@@ -123,12 +125,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7437
+        - id: heading_7470
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7438
+        - id: paragraph_7471
           component: paragraph
           props:
             text: >-
@@ -136,19 +138,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7439
+        - id: divider_7472
           component: divider
           props: {}
-        - id: heading_7440
+        - id: heading_7473
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7441
+        - id: paragraph_7474
           component: paragraph
           props:
             text: Damaged_scan.pdf
-        - id: button_7431
+        - id: button_7464
           component: button
           props:
             label: Ask agent
@@ -161,7 +163,7 @@ page:
               value: Damaged_scan.pdf · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7442
+        - id: button_7475
           component: button
           props:
             label: Close help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8709
+        - id: row_8742
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8706
+            - id: button_8740
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_8707
+            - id: icon_8741
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8708
+            - id: heading_8739
               component: heading
               props:
                 text: Transaction templates
                 level: 1
-            - id: button_8705
+              size:
+                width: 180
+            - id: button_8738
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8717
+        - id: divider_8750
           component: divider
           props: {}
         - id: section_1193
@@ -63,8 +65,8 @@ page:
           props: {}
           surface: false
           layout:
-            type: stack
-            gap: 12
+            type: row
+            gap: 8
             padding: 14
             align: center
           interaction:
@@ -91,10 +93,16 @@ page:
               component: text
               props:
                 text: Use template
+              size:
+                width: 98
+                minWidth: 86
             - id: icon_1192
               component: icon
               props:
                 name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
         - id: button_1194
           component: button
           props:
@@ -109,8 +117,8 @@ page:
           props: {}
           surface: false
           layout:
-            type: stack
-            gap: 12
+            type: row
+            gap: 8
             padding: 14
             align: center
           interaction:
@@ -137,17 +145,23 @@ page:
               component: text
               props:
                 text: Use
+              size:
+                width: 98
+                minWidth: 86
             - id: icon_2222
               component: icon
               props:
                 name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
         - id: section_2229
           component: section
           props: {}
           surface: false
           layout:
-            type: stack
-            gap: 12
+            type: row
+            gap: 8
             padding: 14
             align: center
           interaction:
@@ -174,14 +188,20 @@ page:
               component: text
               props:
                 text: Use
+              size:
+                width: 98
+                minWidth: 86
             - id: icon_2228
               component: icon
               props:
                 name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8718
+        - id: text_8751
           component: text
           props:
             text: Northstar · Studio
@@ -195,31 +215,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_8710
+        - id: heading_8743
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8711
+        - id: paragraph_8744
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: divider_8712
+        - id: divider_8745
           component: divider
           props: {}
-        - id: heading_8713
+        - id: heading_8746
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8714
+        - id: paragraph_8747
           component: paragraph
           props:
             text: Transaction templates
-        - id: button_8704
+        - id: button_8737
           component: button
           props:
             label: Ask agent
@@ -232,7 +252,7 @@ page:
               value: Transaction templates · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8715
+        - id: button_8748
           component: button
           props:
             label: Close help

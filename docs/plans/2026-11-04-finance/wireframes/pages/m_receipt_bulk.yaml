@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7689
+        - id: row_7722
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7686
+            - id: button_7720
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_7687
+            - id: icon_7721
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7688
+            - id: heading_7719
               component: heading
               props:
                 text: Selected receipts
                 level: 1
-            - id: button_7685
+              size:
+                width: 180
+            - id: button_7718
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7697
+        - id: divider_7730
           component: divider
           props: {}
         - id: paragraph_542
@@ -67,16 +69,22 @@ page:
           props:
             label: OfficeLab · £120.00 · Needs review
             checked: true
+          stateBindings:
+            checked: "{{appState.prototype_checked}}"
         - id: checkbox_544
           component: checkbox
           props:
             label: Eurotrain · €49.00 · Needs review
             checked: true
+          stateBindings:
+            checked: "{{appState.prototype_checked}}"
         - id: checkbox_545
           component: checkbox
           props:
             label: Harbour Cafe · £24.60 · Ready
             checked: true
+          stateBindings:
+            checked: "{{appState.prototype_checked}}"
         - id: row_549
           component: row
           props:
@@ -114,7 +122,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7698
+        - id: text_7731
           component: text
           props:
             text: Northstar · Studio
@@ -128,12 +136,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7690
+        - id: heading_7723
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7691
+        - id: paragraph_7724
           component: paragraph
           props:
             text: >-
@@ -141,19 +149,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7692
+        - id: divider_7725
           component: divider
           props: {}
-        - id: heading_7693
+        - id: heading_7726
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7694
+        - id: paragraph_7727
           component: paragraph
           props:
             text: Selected receipts
-        - id: button_7684
+        - id: button_7717
           component: button
           props:
             label: Ask agent
@@ -166,7 +174,7 @@ page:
               value: Selected receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7695
+        - id: button_7728
           component: button
           props:
             label: Close help

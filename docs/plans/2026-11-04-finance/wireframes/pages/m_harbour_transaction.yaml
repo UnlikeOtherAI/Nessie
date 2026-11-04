@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9740
+        - id: row_9773
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9737
+            - id: button_9771
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_9738
+            - id: icon_9772
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9739
+            - id: heading_9770
               component: heading
               props:
                 text: Harbour Cafe · £24.60
                 level: 1
-            - id: button_9736
+              size:
+                width: 180
+            - id: button_9769
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9748
+        - id: divider_9781
           component: divider
           props: {}
         - id: badge_1800
@@ -72,8 +74,8 @@ page:
           props: {}
           surface: false
           layout:
-            type: stack
-            gap: 12
+            type: row
+            gap: 8
             padding: 14
             align: center
           interaction:
@@ -100,10 +102,16 @@ page:
               component: text
               props:
                 text: £24.60
+              size:
+                width: 98
+                minWidth: 86
             - id: icon_1806
               component: icon
               props:
                 name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
         - id: row_1810
           component: row
           props:
@@ -132,7 +140,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9749
+        - id: text_9782
           component: text
           props:
             text: Northstar · Studio
@@ -146,30 +154,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9741
+        - id: heading_9774
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9742
+        - id: paragraph_9775
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9743
+        - id: divider_9776
           component: divider
           props: {}
-        - id: heading_9744
+        - id: heading_9777
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9745
+        - id: paragraph_9778
           component: paragraph
           props:
             text: Harbour Cafe · £24.60
-        - id: button_9735
+        - id: button_9768
           component: button
           props:
             label: Ask agent
@@ -182,7 +190,7 @@ page:
               value: Harbour Cafe · £24.60 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9746
+        - id: button_9779
           component: button
           props:
             label: Close help

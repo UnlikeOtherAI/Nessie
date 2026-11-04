@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2712
+        - id: row_2726
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2709
+            - id: button_2724
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_2710
+            - id: icon_2725
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2711
+            - id: heading_2723
               component: heading
               props:
                 text: Filter receipts
                 level: 1
-            - id: button_2708
+            - id: button_2722
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_filters
-        - id: divider_2722
+        - id: divider_2736
           component: divider
           props: {}
-        - id: split_2721
+        - id: split_2735
           component: split
           props:
             gap: 20
           children:
-            - id: stack_2720
+            - id: stack_2734
               component: stack
               props:
                 gap: 20
@@ -101,6 +101,7 @@ page:
                       - Receipt
                       - Supplier invoice
                       - Credit note
+                    placeholder: All
                 - id: select_70
                   component: select
                   props:
@@ -110,6 +111,7 @@ page:
                       - Upload
                       - Email
                       - Scan
+                    placeholder: All
                 - id: select_71
                   component: select
                   props:
@@ -118,6 +120,7 @@ page:
                       - All currencies
                       - GBP
                       - EUR
+                    placeholder: All currencies
                 - id: select_72
                   component: select
                   props:
@@ -126,6 +129,7 @@ page:
                       - Any category
                       - Uncategorised
                       - Office supplies
+                    placeholder: Any category
                 - id: row_75
                   component: row
                   props:
@@ -151,7 +155,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipts
-            - id: section_2719
+            - id: section_2733
               component: section
               props: {}
               surface: false
@@ -172,12 +176,12 @@ page:
                   sizeKey: help_size_receipt_filters
                   collapsedKey: help_receipt_filters
               children:
-                - id: heading_2713
+                - id: heading_2727
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_2714
+                - id: paragraph_2728
                   component: paragraph
                   props:
                     text: >-
@@ -185,19 +189,19 @@ page:
                       Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
                       alternate, not another purchase. Failed: original retained; retry or enter details.
                       Compare amounts with the original before marking ready.
-                - id: divider_2715
+                - id: divider_2729
                   component: divider
                   props: {}
-                - id: heading_2716
+                - id: heading_2730
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_2717
+                - id: paragraph_2731
                   component: paragraph
                   props:
                     text: Filter receipts
-                - id: button_2707
+                - id: button_2721
                   component: button
                   props:
                     label: Ask agent
@@ -210,7 +214,7 @@ page:
                       value: Filter receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_2718
+                - id: button_2732
                   component: button
                   props:
                     label: Close help
@@ -224,7 +228,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2723
+        - id: text_2737
           component: text
           props:
             text: Northstar · Studio

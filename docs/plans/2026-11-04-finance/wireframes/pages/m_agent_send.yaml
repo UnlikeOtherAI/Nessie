@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9529
+        - id: row_9562
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9526
+            - id: button_9560
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_issued
-            - id: icon_9527
+            - id: icon_9561
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9528
+            - id: heading_9559
               component: heading
               props:
                 text: Send invoice to Oak & Co
                 level: 1
-            - id: button_9525
+              size:
+                width: 180
+            - id: button_9558
               component: button
               props:
                 label: Help
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9534
+        - id: divider_9567
           component: divider
           props: {}
         - id: paragraph_1713
@@ -128,7 +130,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9535
+        - id: text_9568
           component: text
           props:
             text: Northstar · Studio
@@ -142,18 +144,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_9530
+        - id: heading_9563
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9531
+        - id: paragraph_9564
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: button_9532
+        - id: button_9565
           component: button
           props:
             label: Close help

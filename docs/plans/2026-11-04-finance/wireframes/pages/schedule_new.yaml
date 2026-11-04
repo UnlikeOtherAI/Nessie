@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4439
+        - id: row_4453
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4436
+            - id: button_4451
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedules
-            - id: icon_4437
+            - id: icon_4452
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4438
+            - id: heading_4450
               component: heading
               props:
                 text: Scheduled entry
                 level: 1
-            - id: button_4435
+            - id: button_4449
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_schedule_new
-        - id: divider_4449
+        - id: divider_4463
           component: divider
           props: {}
-        - id: split_4448
+        - id: split_4462
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4447
+            - id: stack_4461
               component: stack
               props:
                 gap: 20
@@ -93,6 +93,7 @@ page:
                         options:
                           - Main account · GBP
                           - Euro account · EUR
+                        placeholder: Main account · GBP
                 - id: select_1164
                   component: select
                   props:
@@ -101,6 +102,7 @@ page:
                       - Rent
                       - Software
                       - Other
+                    placeholder: Rent
                 - id: select_1165
                   component: select
                   props:
@@ -110,6 +112,7 @@ page:
                       - Weekly
                       - Yearly
                       - Custom interval
+                    placeholder: Monthly
                 - id: grid_1168
                   component: grid
                   props:
@@ -135,6 +138,7 @@ page:
                     options:
                       - Use the last day of the month
                       - Skip that month
+                    placeholder: Use the last day of the month
                 - id: select_1170
                   component: select
                   props:
@@ -143,6 +147,7 @@ page:
                       - Europe/London
                       - Europe/Prague
                       - UTC
+                    placeholder: Europe/London
                 - id: paragraph_1171
                   component: paragraph
                   props:
@@ -192,7 +197,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: schedule_custom
-            - id: section_4446
+            - id: section_4460
               component: section
               props: {}
               surface: false
@@ -213,31 +218,31 @@ page:
                   sizeKey: help_size_schedule_new
                   collapsedKey: help_schedule_new
               children:
-                - id: heading_4440
+                - id: heading_4454
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4441
+                - id: paragraph_4455
                   component: paragraph
                   props:
                     text: >-
                       Schedules create dated bookkeeping entries, not bank payments. Review the next
                       occurrences, currency and account before saving. Pausing leaves existing entries intact;
                       missed entries require an explicit decision.
-                - id: divider_4442
+                - id: divider_4456
                   component: divider
                   props: {}
-                - id: heading_4443
+                - id: heading_4457
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4444
+                - id: paragraph_4458
                   component: paragraph
                   props:
                     text: Scheduled entry
-                - id: button_4434
+                - id: button_4448
                   component: button
                   props:
                     label: Ask agent
@@ -250,7 +255,7 @@ page:
                       value: Scheduled entry · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4445
+                - id: button_4459
                   component: button
                   props:
                     label: Close help
@@ -264,7 +269,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4450
+        - id: text_4464
           component: text
           props:
             text: Northstar · Studio

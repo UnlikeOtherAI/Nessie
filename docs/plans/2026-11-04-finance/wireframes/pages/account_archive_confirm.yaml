@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7037
+        - id: row_7051
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7034
+            - id: button_7049
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_archive_replace
-            - id: icon_7035
+            - id: icon_7050
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7036
+            - id: heading_7048
               component: heading
               props:
                 text: Archive Main account?
                 level: 1
-            - id: button_7033
+            - id: button_7047
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account_archive_confirm
-        - id: divider_7047
+        - id: divider_7061
           component: divider
           props: {}
-        - id: split_7046
+        - id: split_7060
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7045
+            - id: stack_7059
               component: stack
               props:
                 gap: 20
@@ -99,7 +99,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: account
-            - id: section_7044
+            - id: section_7058
               component: section
               props: {}
               surface: false
@@ -120,30 +120,30 @@ page:
                   sizeKey: help_size_account_archive_confirm
                   collapsedKey: help_account_archive_confirm
               children:
-                - id: heading_7038
+                - id: heading_7052
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_7039
+                - id: paragraph_7053
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_7040
+                - id: divider_7054
                   component: divider
                   props: {}
-                - id: heading_7041
+                - id: heading_7055
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7042
+                - id: paragraph_7056
                   component: paragraph
                   props:
                     text: Archive Main account?
-                - id: button_7032
+                - id: button_7046
                   component: button
                   props:
                     label: Ask agent
@@ -156,7 +156,7 @@ page:
                       value: Archive Main account? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7043
+                - id: button_7057
                   component: button
                   props:
                     label: Close help
@@ -170,7 +170,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7048
+        - id: text_7062
           component: text
           props:
             text: Northstar · Studio

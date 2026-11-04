@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9553
+        - id: row_9586
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9550
+            - id: button_9584
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_9551
+            - id: icon_9585
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9552
+            - id: heading_9583
               component: heading
               props:
                 text: Finance assistant · tool access
                 level: 1
-            - id: button_9549
+              size:
+                width: 180
+            - id: button_9582
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9561
+        - id: divider_9594
           component: divider
           props: {}
         - id: paragraph_1725
@@ -69,21 +71,29 @@ page:
           props:
             label: Read permitted financial records
             checked: true
+          stateBindings:
+            checked: "{{appState.prototype_checked}}"
         - id: checkbox_1727
           component: checkbox
           props:
             label: Create and edit permitted financial records
             checked: true
+          stateBindings:
+            checked: "{{appState.prototype_checked}}"
         - id: checkbox_1728
           component: checkbox
           props:
             label: Read permitted receipt attachments
             checked: true
+          stateBindings:
+            checked: "{{appState.prototype_checked}}"
         - id: checkbox_1729
           component: checkbox
           props:
             label: Create files from permitted records
             checked: true
+          stateBindings:
+            checked: "{{appState.prototype_checked}}"
         - id: checkbox_1730
           component: checkbox
           props:
@@ -117,7 +127,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9562
+        - id: text_9595
           component: text
           props:
             text: Northstar · Studio
@@ -131,30 +141,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9554
+        - id: heading_9587
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9555
+        - id: paragraph_9588
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9556
+        - id: divider_9589
           component: divider
           props: {}
-        - id: heading_9557
+        - id: heading_9590
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9558
+        - id: paragraph_9591
           component: paragraph
           props:
             text: Finance assistant · tool access
-        - id: button_9548
+        - id: button_9581
           component: button
           props:
             label: Ask agent
@@ -167,7 +177,7 @@ page:
               value: Finance assistant · tool access · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9559
+        - id: button_9592
           component: button
           props:
             label: Close help

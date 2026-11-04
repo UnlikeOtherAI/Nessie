@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7884
+        - id: row_7917
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7881
+            - id: button_7915
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_7882
+            - id: icon_7916
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7883
+            - id: heading_7914
               component: heading
               props:
                 text: Transfer between accounts
                 level: 1
-            - id: button_7880
+              size:
+                width: 180
+            - id: button_7913
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7892
+        - id: divider_7925
           component: divider
           props: {}
         - id: grid_679
@@ -70,6 +72,7 @@ page:
                 label: From
                 options:
                   - Main account · GBP
+                placeholder: Main account · GBP
             - id: select_678
               component: select
               props:
@@ -77,6 +80,7 @@ page:
                 options:
                   - Euro account · EUR
                   - Company card · GBP
+                placeholder: Euro account · EUR
         - id: grid_682
           component: grid
           props:
@@ -131,7 +135,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7893
+        - id: text_7926
           component: text
           props:
             text: Northstar · Studio
@@ -145,30 +149,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_7885
+        - id: heading_7918
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7886
+        - id: paragraph_7919
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_7887
+        - id: divider_7920
           component: divider
           props: {}
-        - id: heading_7888
+        - id: heading_7921
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7889
+        - id: paragraph_7922
           component: paragraph
           props:
             text: Transfer between accounts
-        - id: button_7879
+        - id: button_7912
           component: button
           props:
             label: Ask agent
@@ -181,7 +185,7 @@ page:
               value: Transfer between accounts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7890
+        - id: button_7923
           component: button
           props:
             label: Close help

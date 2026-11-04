@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10337
+        - id: row_10370
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10334
+            - id: button_10368
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_bill
-            - id: icon_10335
+            - id: icon_10369
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10336
+            - id: heading_10367
               component: heading
               props:
                 text: Link payment · SP-224
                 level: 1
-            - id: button_10333
+              size:
+                width: 180
+            - id: button_10366
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10345
+        - id: divider_10378
           component: divider
           props: {}
         - id: paragraph_2052
@@ -67,8 +69,8 @@ page:
           props: {}
           surface: false
           layout:
-            type: stack
-            gap: 12
+            type: row
+            gap: 8
             padding: 14
             align: center
           interaction:
@@ -95,10 +97,16 @@ page:
               component: text
               props:
                 text: −£140.00
+              size:
+                width: 98
+                minWidth: 86
             - id: icon_2057
               component: icon
               props:
                 name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
         - id: button_2059
           component: button
           props:
@@ -111,7 +119,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10346
+        - id: text_10379
           component: text
           props:
             text: Northstar · Studio
@@ -125,12 +133,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_10338
+        - id: heading_10371
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10339
+        - id: paragraph_10372
           component: paragraph
           props:
             text: >-
@@ -138,19 +146,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_10340
+        - id: divider_10373
           component: divider
           props: {}
-        - id: heading_10341
+        - id: heading_10374
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10342
+        - id: paragraph_10375
           component: paragraph
           props:
             text: Link payment · SP-224
-        - id: button_10332
+        - id: button_10365
           component: button
           props:
             label: Ask agent
@@ -163,7 +171,7 @@ page:
               value: Link payment · SP-224 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10343
+        - id: button_10376
           component: button
           props:
             label: Close help

@@ -20,24 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9052
+        - id: row_9085
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_9050
+            - id: icon_9084
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9051
+            - id: heading_9083
               component: heading
               props:
                 text: Finance preferences
                 level: 1
-            - id: button_9049
+              size:
+                width: 240
+            - id: button_9082
               component: button
               props:
                 label: Help / chat
@@ -46,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9060
+        - id: divider_9093
           component: divider
           props: {}
         - id: section_1440
@@ -63,8 +65,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -91,17 +93,23 @@ page:
                   component: text
                   props:
                     text: Open
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1408
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1415
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -128,17 +136,23 @@ page:
                   component: text
                   props:
                     text: Open
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1414
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1421
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -165,17 +179,23 @@ page:
                   component: text
                   props:
                     text: Open
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1420
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1427
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -202,17 +222,23 @@ page:
                   component: text
                   props:
                     text: Open
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1426
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1433
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -239,17 +265,23 @@ page:
                   component: text
                   props:
                     text: Open
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1432
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1439
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -276,14 +308,20 @@ page:
                   component: text
                   props:
                     text: Open
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1438
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9061
+        - id: text_9094
           component: text
           props:
             text: Northstar · Studio
@@ -297,30 +335,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9053
+        - id: heading_9086
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9054
+        - id: paragraph_9087
           component: paragraph
           props:
             text: >-
               These settings affect this team’s financial records. Your UI language comes from your existing
               Nessie account preference.
-        - id: divider_9055
+        - id: divider_9088
           component: divider
           props: {}
-        - id: heading_9056
+        - id: heading_9089
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9057
+        - id: paragraph_9090
           component: paragraph
           props:
             text: Finance preferences
-        - id: button_9048
+        - id: button_9081
           component: button
           props:
             label: Ask agent
@@ -333,7 +371,7 @@ page:
               value: Finance preferences · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9058
+        - id: button_9091
           component: button
           props:
             label: Close help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3623
+        - id: row_3637
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3620
+            - id: button_3635
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: credit_note
-            - id: icon_3621
+            - id: icon_3636
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3622
+            - id: heading_3634
               component: heading
               props:
                 text: Link refund
                 level: 1
-            - id: button_3619
+            - id: button_3633
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_refund
-        - id: divider_3633
+        - id: divider_3647
           component: divider
           props: {}
-        - id: split_3632
+        - id: split_3646
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3631
+            - id: stack_3645
               component: stack
               props:
                 gap: 20
@@ -78,12 +78,14 @@ page:
                     label: Original purchase
                     options:
                       - OfficeLab · OL-1082 · £120.00
+                    placeholder: OfficeLab · OL-1082 · £120.00
                 - id: select_702
                   component: select
                   props:
                     label: Refund transaction
                     options:
                       - OfficeLab refund · Main account · +£12.00
+                    placeholder: OfficeLab refund · Main account · +£12.00
                 - id: paragraph_703
                   component: paragraph
                   props:
@@ -97,7 +99,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: credit_note
-            - id: section_3630
+            - id: section_3644
               component: section
               props: {}
               surface: false
@@ -118,30 +120,30 @@ page:
                   sizeKey: help_size_refund
                   collapsedKey: help_refund
               children:
-                - id: heading_3624
+                - id: heading_3638
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3625
+                - id: paragraph_3639
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_3626
+                - id: divider_3640
                   component: divider
                   props: {}
-                - id: heading_3627
+                - id: heading_3641
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3628
+                - id: paragraph_3642
                   component: paragraph
                   props:
                     text: Link refund
-                - id: button_3618
+                - id: button_3632
                   component: button
                   props:
                     label: Ask agent
@@ -154,7 +156,7 @@ page:
                       value: Link refund · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3629
+                - id: button_3643
                   component: button
                   props:
                     label: Close help
@@ -168,7 +170,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3634
+        - id: text_3648
           component: text
           props:
             text: Northstar · Studio

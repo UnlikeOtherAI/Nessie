@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3351
+        - id: row_3365
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3348
+            - id: button_3363
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_3349
+            - id: icon_3364
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3350
+            - id: heading_3362
               component: heading
               props:
                 text: Selected receipts
                 level: 1
-            - id: button_3347
+            - id: button_3361
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_bulk
-        - id: divider_3361
+        - id: divider_3375
           component: divider
           props: {}
-        - id: split_3360
+        - id: split_3374
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3359
+            - id: stack_3373
               component: stack
               props:
                 gap: 20
@@ -77,16 +77,22 @@ page:
                   props:
                     label: OfficeLab · £120.00 · Needs review
                     checked: true
+                  stateBindings:
+                    checked: "{{appState.prototype_checked}}"
                 - id: checkbox_544
                   component: checkbox
                   props:
                     label: Eurotrain · €49.00 · Needs review
                     checked: true
+                  stateBindings:
+                    checked: "{{appState.prototype_checked}}"
                 - id: checkbox_545
                   component: checkbox
                   props:
                     label: Harbour Cafe · £24.60 · Ready
                     checked: true
+                  stateBindings:
+                    checked: "{{appState.prototype_checked}}"
                 - id: row_549
                   component: row
                   props:
@@ -121,7 +127,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipts
-            - id: section_3358
+            - id: section_3372
               component: section
               props: {}
               surface: false
@@ -142,12 +148,12 @@ page:
                   sizeKey: help_size_receipt_bulk
                   collapsedKey: help_receipt_bulk
               children:
-                - id: heading_3352
+                - id: heading_3366
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3353
+                - id: paragraph_3367
                   component: paragraph
                   props:
                     text: >-
@@ -155,19 +161,19 @@ page:
                       Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
                       alternate, not another purchase. Failed: original retained; retry or enter details.
                       Compare amounts with the original before marking ready.
-                - id: divider_3354
+                - id: divider_3368
                   component: divider
                   props: {}
-                - id: heading_3355
+                - id: heading_3369
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3356
+                - id: paragraph_3370
                   component: paragraph
                   props:
                     text: Selected receipts
-                - id: button_3346
+                - id: button_3360
                   component: button
                   props:
                     label: Ask agent
@@ -180,7 +186,7 @@ page:
                       value: Selected receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3357
+                - id: button_3371
                   component: button
                   props:
                     label: Close help
@@ -194,7 +200,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3362
+        - id: text_3376
           component: text
           props:
             text: Northstar · Studio

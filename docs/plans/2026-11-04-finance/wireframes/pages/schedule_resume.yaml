@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4473
+        - id: row_4487
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4470
+            - id: button_4485
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedule_paused
-            - id: icon_4471
+            - id: icon_4486
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4472
+            - id: heading_4484
               component: heading
               props:
                 text: Resume Studio rent
                 level: 1
-            - id: button_4469
+            - id: button_4483
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_schedule_resume
-        - id: divider_4483
+        - id: divider_4497
           component: divider
           props: {}
-        - id: split_4482
+        - id: split_4496
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4481
+            - id: stack_4495
               component: stack
               props:
                 gap: 20
@@ -79,6 +79,7 @@ page:
                     options:
                       - Skip missed date; continue from 1 December
                       - Review the missed entry before recording
+                    placeholder: Skip missed date; continue from 1 December
                 - id: row_1182
                   component: row
                   props:
@@ -104,7 +105,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: schedule_paused
-            - id: section_4480
+            - id: section_4494
               component: section
               props: {}
               surface: false
@@ -125,31 +126,31 @@ page:
                   sizeKey: help_size_schedule_resume
                   collapsedKey: help_schedule_resume
               children:
-                - id: heading_4474
+                - id: heading_4488
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4475
+                - id: paragraph_4489
                   component: paragraph
                   props:
                     text: >-
                       Schedules create dated bookkeeping entries, not bank payments. Review the next
                       occurrences, currency and account before saving. Pausing leaves existing entries intact;
                       missed entries require an explicit decision.
-                - id: divider_4476
+                - id: divider_4490
                   component: divider
                   props: {}
-                - id: heading_4477
+                - id: heading_4491
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4478
+                - id: paragraph_4492
                   component: paragraph
                   props:
                     text: Resume Studio rent
-                - id: button_4468
+                - id: button_4482
                   component: button
                   props:
                     label: Ask agent
@@ -162,7 +163,7 @@ page:
                       value: Resume Studio rent · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4479
+                - id: button_4493
                   component: button
                   props:
                     label: Close help
@@ -176,7 +177,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4484
+        - id: text_4498
           component: text
           props:
             text: Northstar · Studio

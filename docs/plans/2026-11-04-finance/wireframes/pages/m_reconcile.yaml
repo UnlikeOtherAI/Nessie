@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8109
+        - id: row_8142
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8106
+            - id: button_8140
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: icon_8107
+            - id: icon_8141
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8108
+            - id: heading_8139
               component: heading
               props:
                 text: Reconcile Main account
                 level: 1
-            - id: button_8105
+              size:
+                width: 180
+            - id: button_8138
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8117
+        - id: divider_8150
           component: divider
           props: {}
         - id: grid_831
@@ -113,7 +115,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8118
+        - id: text_8151
           component: text
           props:
             text: Northstar · Studio
@@ -127,30 +129,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8110
+        - id: heading_8143
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8111
+        - id: paragraph_8144
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_8112
+        - id: divider_8145
           component: divider
           props: {}
-        - id: heading_8113
+        - id: heading_8146
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8114
+        - id: paragraph_8147
           component: paragraph
           props:
             text: Reconcile Main account
-        - id: button_8104
+        - id: button_8137
           component: button
           props:
             label: Ask agent
@@ -163,7 +165,7 @@ page:
               value: Reconcile Main account · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8115
+        - id: button_8148
           component: button
           props:
             label: Close help

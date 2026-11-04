@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7495
+        - id: row_7528
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7492
+            - id: button_7526
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: icon_7493
+            - id: icon_7527
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7494
+            - id: heading_7525
               component: heading
               props:
                 text: Original receipt
                 level: 1
-            - id: button_7490
+              size:
+                width: 180
+            - id: button_7523
               component: button
               props:
                 label: Ask agent
@@ -59,7 +61,7 @@ page:
                   value: Original receipt · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-        - id: divider_7503
+        - id: divider_7536
           component: divider
           props: {}
         - id: paragraph_446
@@ -70,7 +72,8 @@ page:
           component: image
           props:
             alt: "Original OfficeLab receipt: Paper 2 × £50.00; net £100.00; VAT £20.00; total £120.00"
-            ratio: "3:4"
+            ratio: "6:7"
+            src: assets/officelab.svg
         - id: row_450
           component: row
           props:
@@ -99,7 +102,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7504
+        - id: text_7537
           component: text
           props:
             text: Northstar · Studio

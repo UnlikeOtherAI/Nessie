@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10607
+        - id: row_10640
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10604
+            - id: button_10638
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_10605
+            - id: icon_10639
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10606
+            - id: heading_10637
               component: heading
               props:
                 text: Consulting income · £300.00
                 level: 1
-            - id: button_10603
+              size:
+                width: 180
+            - id: button_10636
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10615
+        - id: divider_10648
           component: divider
           props: {}
         - id: paragraph_2209
@@ -74,7 +76,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10616
+        - id: text_10649
           component: text
           props:
             text: Northstar · Studio
@@ -88,30 +90,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_10608
+        - id: heading_10641
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10609
+        - id: paragraph_10642
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_10610
+        - id: divider_10643
           component: divider
           props: {}
-        - id: heading_10611
+        - id: heading_10644
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10612
+        - id: paragraph_10645
           component: paragraph
           props:
             text: Consulting income · £300.00
-        - id: button_10602
+        - id: button_10635
           component: button
           props:
             label: Ask agent
@@ -124,7 +126,7 @@ page:
               value: Consulting income · £300.00 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10613
+        - id: button_10646
           component: button
           props:
             label: Close help

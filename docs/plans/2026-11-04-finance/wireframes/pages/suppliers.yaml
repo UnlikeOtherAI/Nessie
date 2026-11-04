@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4286
+        - id: row_4300
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_4283
+            - id: icon_4298
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4284
+            - id: heading_4297
               component: heading
               props:
                 text: Suppliers
                 level: 1
-            - id: button_4285
+            - id: button_4299
               component: button
               props:
                 label: New supplier
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier_new
-            - id: button_4282
+            - id: button_4296
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_suppliers
-        - id: divider_4296
+        - id: divider_4310
           component: divider
           props: {}
-        - id: split_4295
+        - id: split_4309
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4294
+            - id: stack_4308
               component: stack
               props:
                 gap: 20
@@ -179,16 +179,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: suppliers_page_2
-                    - id: button_2294
-                      component: button
-                      props:
-                        label: Search no-match example
-                        variant: secondary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: suppliers_no_matches
-            - id: section_4293
+            - id: section_4307
               component: section
               props: {}
               surface: false
@@ -209,30 +200,30 @@ page:
                   sizeKey: help_size_suppliers
                   collapsedKey: help_suppliers
               children:
-                - id: heading_4287
+                - id: heading_4301
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4288
+                - id: paragraph_4302
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_4289
+                - id: divider_4303
                   component: divider
                   props: {}
-                - id: heading_4290
+                - id: heading_4304
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4291
+                - id: paragraph_4305
                   component: paragraph
                   props:
                     text: Suppliers
-                - id: button_4281
+                - id: button_4295
                   component: button
                   props:
                     label: Ask agent
@@ -245,7 +236,7 @@ page:
                       value: Suppliers · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4292
+                - id: button_4306
                   component: button
                   props:
                     label: Close help
@@ -259,7 +250,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4297
+        - id: text_4311
           component: text
           props:
             text: Northstar · Studio

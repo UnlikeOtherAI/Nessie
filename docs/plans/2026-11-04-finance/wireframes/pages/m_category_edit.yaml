@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9157
+        - id: row_9190
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9154
+            - id: button_9188
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_categories
-            - id: icon_9155
+            - id: icon_9189
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9156
+            - id: heading_9187
               component: heading
               props:
                 text: Category
                 level: 1
-            - id: button_9153
+              size:
+                width: 180
+            - id: button_9186
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9165
+        - id: divider_9198
           component: divider
           props: {}
         - id: input_1495
@@ -72,6 +74,7 @@ page:
               - Expense
               - Income
               - Transfer fee
+            placeholder: Expense
         - id: select_1497
           component: select
           props:
@@ -79,6 +82,7 @@ page:
             options:
               - Expenses
               - None
+            placeholder: Expenses
         - id: row_1500
           component: row
           props:
@@ -111,7 +115,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9166
+        - id: text_9199
           component: text
           props:
             text: Northstar · Studio
@@ -125,30 +129,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9158
+        - id: heading_9191
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9159
+        - id: paragraph_9192
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9160
+        - id: divider_9193
           component: divider
           props: {}
-        - id: heading_9161
+        - id: heading_9194
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9162
+        - id: paragraph_9195
           component: paragraph
           props:
             text: Category
-        - id: button_9152
+        - id: button_9185
           component: button
           props:
             label: Ask agent
@@ -161,7 +165,7 @@ page:
               value: Category · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9163
+        - id: button_9196
           component: button
           props:
             label: Close help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9277
+        - id: row_9310
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9274
+            - id: button_9308
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_intake
-            - id: icon_9275
+            - id: icon_9309
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9276
+            - id: heading_9307
               component: heading
               props:
                 text: Forwarding rule saved
                 level: 1
-            - id: button_9273
+              size:
+                width: 180
+            - id: button_9306
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9285
+        - id: divider_9318
           component: divider
           props: {}
         - id: alert_1558
@@ -93,7 +95,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9286
+        - id: text_9319
           component: text
           props:
             text: Northstar · Studio
@@ -107,30 +109,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9278
+        - id: heading_9311
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9279
+        - id: paragraph_9312
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9280
+        - id: divider_9313
           component: divider
           props: {}
-        - id: heading_9281
+        - id: heading_9314
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9282
+        - id: paragraph_9315
           component: paragraph
           props:
             text: Forwarding rule saved
-        - id: button_9272
+        - id: button_9305
           component: button
           props:
             label: Ask agent
@@ -143,7 +145,7 @@ page:
               value: Forwarding rule saved · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9283
+        - id: button_9316
           component: button
           props:
             label: Close help

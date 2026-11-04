@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8200
+        - id: row_8233
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8196
+            - id: button_8230
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: icon_8197
+            - id: icon_8231
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8198
+            - id: heading_8229
               component: heading
               props:
                 text: Main account · statements
                 level: 1
-            - id: button_8199
+              size:
+                width: 180
+            - id: button_8232
               component: button
               props:
                 label: Reconcile another statement
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile
-            - id: button_8195
+            - id: button_8228
               component: button
               props:
                 label: Help / chat
@@ -64,7 +66,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8208
+        - id: divider_8241
           component: divider
           props: {}
         - id: section_889
@@ -72,8 +74,8 @@ page:
           props: {}
           surface: false
           layout:
-            type: stack
-            gap: 12
+            type: row
+            gap: 8
             padding: 14
             align: center
           interaction:
@@ -100,17 +102,23 @@ page:
               component: text
               props:
                 text: Reconciled
+              size:
+                width: 98
+                minWidth: 86
             - id: icon_888
               component: icon
               props:
                 name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
         - id: section_895
           component: section
           props: {}
           surface: false
           layout:
-            type: stack
-            gap: 12
+            type: row
+            gap: 8
             padding: 14
             align: center
           interaction:
@@ -137,14 +145,20 @@ page:
               component: text
               props:
                 text: Reconciled
+              size:
+                width: 98
+                minWidth: 86
             - id: icon_894
               component: icon
               props:
                 name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8209
+        - id: text_8242
           component: text
           props:
             text: Northstar · Studio
@@ -158,30 +172,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8201
+        - id: heading_8234
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8202
+        - id: paragraph_8235
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_8203
+        - id: divider_8236
           component: divider
           props: {}
-        - id: heading_8204
+        - id: heading_8237
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8205
+        - id: paragraph_8238
           component: paragraph
           props:
             text: Main account · statements
-        - id: button_8194
+        - id: button_8227
           component: button
           props:
             label: Ask agent
@@ -194,7 +208,7 @@ page:
               value: Main account · statements · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8206
+        - id: button_8239
           component: button
           props:
             label: Close help

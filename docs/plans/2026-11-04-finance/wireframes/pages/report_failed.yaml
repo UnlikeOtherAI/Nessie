@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4863
+        - id: row_4877
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4860
+            - id: button_4875
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_4861
+            - id: icon_4876
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4862
+            - id: heading_4874
               component: heading
               props:
                 text: Report unavailable
                 level: 1
-            - id: button_4859
+            - id: button_4873
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_report_failed
-        - id: divider_4873
+        - id: divider_4887
           component: divider
           props: {}
-        - id: split_4872
+        - id: split_4886
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4871
+            - id: stack_4885
               component: stack
               props:
                 gap: 20
@@ -100,7 +100,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: reports
-            - id: section_4870
+            - id: section_4884
               component: section
               props: {}
               surface: false
@@ -121,30 +121,30 @@ page:
                   sizeKey: help_size_report_failed
                   collapsedKey: help_report_failed
               children:
-                - id: heading_4864
+                - id: heading_4878
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4865
+                - id: paragraph_4879
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_4866
+                - id: divider_4880
                   component: divider
                   props: {}
-                - id: heading_4867
+                - id: heading_4881
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4868
+                - id: paragraph_4882
                   component: paragraph
                   props:
                     text: Report unavailable
-                - id: button_4858
+                - id: button_4872
                   component: button
                   props:
                     label: Ask agent
@@ -157,7 +157,7 @@ page:
                       value: Report unavailable · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4869
+                - id: button_4883
                   component: button
                   props:
                     label: Close help
@@ -171,7 +171,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4874
+        - id: text_4888
           component: text
           props:
             text: Northstar · Studio

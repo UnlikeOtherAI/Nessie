@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4660
+        - id: row_4674
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4657
+            - id: button_4672
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_4658
+            - id: icon_4673
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4659
+            - id: heading_4671
               component: heading
               props:
                 text: Statement imported
                 level: 1
-            - id: button_4656
+            - id: button_4670
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_result
-        - id: divider_4670
+        - id: divider_4684
           component: divider
           props: {}
-        - id: split_4669
+        - id: split_4683
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4668
+            - id: stack_4682
               component: stack
               props:
                 gap: 20
@@ -111,7 +111,7 @@ page:
                   component: paragraph
                   props:
                     text: Original filename, row decisions and the import reference remain available in history.
-            - id: section_4667
+            - id: section_4681
               component: section
               props: {}
               surface: false
@@ -132,31 +132,31 @@ page:
                   sizeKey: help_size_import_result
                   collapsedKey: help_import_result
               children:
-                - id: heading_4661
+                - id: heading_4675
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4662
+                - id: paragraph_4676
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_4663
+                - id: divider_4677
                   component: divider
                   props: {}
-                - id: heading_4664
+                - id: heading_4678
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4665
+                - id: paragraph_4679
                   component: paragraph
                   props:
                     text: Statement imported
-                - id: button_4655
+                - id: button_4669
                   component: button
                   props:
                     label: Ask agent
@@ -169,7 +169,7 @@ page:
                       value: Statement imported · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4666
+                - id: button_4680
                   component: button
                   props:
                     label: Close help
@@ -183,7 +183,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4671
+        - id: text_4685
           component: text
           props:
             text: Northstar · Studio

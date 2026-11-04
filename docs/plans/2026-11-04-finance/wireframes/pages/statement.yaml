@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3912
+        - id: row_3926
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3909
+            - id: button_3924
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: statements
-            - id: icon_3910
+            - id: icon_3925
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3911
+            - id: heading_3923
               component: heading
               props:
                 text: November statement
                 level: 1
-            - id: button_3908
+            - id: button_3922
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_statement
-        - id: divider_3922
+        - id: divider_3936
           component: divider
           props: {}
-        - id: split_3921
+        - id: split_3935
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3920
+            - id: stack_3934
               component: stack
               props:
                 gap: 20
@@ -148,7 +148,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: locked_transaction
-            - id: section_3919
+            - id: section_3933
               component: section
               props: {}
               surface: false
@@ -169,30 +169,30 @@ page:
                   sizeKey: help_size_statement
                   collapsedKey: help_statement
               children:
-                - id: heading_3913
+                - id: heading_3927
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3914
+                - id: paragraph_3928
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_3915
+                - id: divider_3929
                   component: divider
                   props: {}
-                - id: heading_3916
+                - id: heading_3930
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3917
+                - id: paragraph_3931
                   component: paragraph
                   props:
                     text: November statement
-                - id: button_3907
+                - id: button_3921
                   component: button
                   props:
                     label: Ask agent
@@ -205,7 +205,7 @@ page:
                       value: November statement · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3918
+                - id: button_3932
                   component: button
                   props:
                     label: Close help
@@ -219,7 +219,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3923
+        - id: text_3937
           component: text
           props:
             text: Northstar · Studio

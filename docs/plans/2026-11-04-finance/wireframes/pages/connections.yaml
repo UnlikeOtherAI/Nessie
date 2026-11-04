@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5168
+        - id: row_5182
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5165
+            - id: button_5180
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_5166
+            - id: icon_5181
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5167
+            - id: heading_5179
               component: heading
               props:
                 text: Apps and connections
                 level: 1
-            - id: button_5164
+            - id: button_5178
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_connections
-        - id: divider_5178
+        - id: divider_5192
           component: divider
           props: {}
-        - id: split_5177
+        - id: split_5191
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5176
+            - id: stack_5190
               component: stack
               props:
                 gap: 20
@@ -159,7 +159,7 @@ page:
                   component: paragraph
                   props:
                     text: A connected account does not imply payment, bank-feed or payroll access.
-            - id: section_5175
+            - id: section_5189
               component: section
               props: {}
               surface: false
@@ -180,30 +180,30 @@ page:
                   sizeKey: help_size_connections
                   collapsedKey: help_connections
               children:
-                - id: heading_5169
+                - id: heading_5183
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5170
+                - id: paragraph_5184
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_5171
+                - id: divider_5185
                   component: divider
                   props: {}
-                - id: heading_5172
+                - id: heading_5186
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5173
+                - id: paragraph_5187
                   component: paragraph
                   props:
                     text: Apps and connections
-                - id: button_5163
+                - id: button_5177
                   component: button
                   props:
                     label: Ask agent
@@ -216,7 +216,7 @@ page:
                       value: Apps and connections · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5174
+                - id: button_5188
                   component: button
                   props:
                     label: Close help
@@ -230,7 +230,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5179
+        - id: text_5193
           component: text
           props:
             text: Northstar · Studio

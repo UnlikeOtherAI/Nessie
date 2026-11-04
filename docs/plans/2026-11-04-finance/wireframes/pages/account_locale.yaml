@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4930
+        - id: row_4944
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4927
+            - id: button_4942
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reporting_preferences
-            - id: icon_4928
+            - id: icon_4943
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4929
+            - id: heading_4941
               component: heading
               props:
                 text: Your settings · language
                 level: 1
-            - id: button_4926
+            - id: button_4940
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account_locale
-        - id: divider_4940
+        - id: divider_4954
           component: divider
           props: {}
-        - id: split_4939
+        - id: split_4953
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4938
+            - id: stack_4952
               component: stack
               props:
                 gap: 20
@@ -80,6 +80,7 @@ page:
                       - Français
                       - Italiano
                       - Español
+                    placeholder: English (UK)
                 - id: paragraph_1450
                   component: paragraph
                   props:
@@ -111,7 +112,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: locale_example
-            - id: section_4937
+            - id: section_4951
               component: section
               props: {}
               surface: false
@@ -132,30 +133,30 @@ page:
                   sizeKey: help_size_account_locale
                   collapsedKey: help_account_locale
               children:
-                - id: heading_4931
+                - id: heading_4945
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4932
+                - id: paragraph_4946
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_4933
+                - id: divider_4947
                   component: divider
                   props: {}
-                - id: heading_4934
+                - id: heading_4948
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4935
+                - id: paragraph_4949
                   component: paragraph
                   props:
                     text: Your settings · language
-                - id: button_4925
+                - id: button_4939
                   component: button
                   props:
                     label: Ask agent
@@ -168,7 +169,7 @@ page:
                       value: Your settings · language · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4936
+                - id: button_4950
                   component: button
                   props:
                     label: Close help
@@ -182,7 +183,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4941
+        - id: text_4955
           component: text
           props:
             text: Northstar · Studio

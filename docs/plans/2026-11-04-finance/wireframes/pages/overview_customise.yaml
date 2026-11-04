@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4269
+        - id: row_4283
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4266
+            - id: button_4281
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview
-            - id: icon_4267
+            - id: icon_4282
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4268
+            - id: heading_4280
               component: heading
               props:
                 text: Choose your overview
                 level: 1
-            - id: button_4265
+            - id: button_4279
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_overview_customise
-        - id: divider_4279
+        - id: divider_4293
           component: divider
           props: {}
-        - id: split_4278
+        - id: split_4292
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4277
+            - id: stack_4291
               component: stack
               props:
                 gap: 20
@@ -77,26 +77,36 @@ page:
                   props:
                     label: Receipts needing review
                     checked: true
+                  stateBindings:
+                    checked: "{{appState.prototype_checked}}"
                 - id: checkbox_1063
                   component: checkbox
                   props:
                     label: Unreconciled accounts
                     checked: true
+                  stateBindings:
+                    checked: "{{appState.prototype_checked}}"
                 - id: checkbox_1064
                   component: checkbox
                   props:
                     label: Invoices due
                     checked: true
+                  stateBindings:
+                    checked: "{{appState.prototype_checked}}"
                 - id: checkbox_1065
                   component: checkbox
                   props:
                     label: Income and spending
                     checked: true
+                  stateBindings:
+                    checked: "{{appState.prototype_checked}}"
                 - id: checkbox_1066
                   component: checkbox
                   props:
                     label: Spending by category
                     checked: true
+                  stateBindings:
+                    checked: "{{appState.prototype_checked}}"
                 - id: checkbox_1067
                   component: checkbox
                   props:
@@ -137,7 +147,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: overview
-            - id: section_4276
+            - id: section_4290
               component: section
               props: {}
               surface: false
@@ -158,30 +168,30 @@ page:
                   sizeKey: help_size_overview_customise
                   collapsedKey: help_overview_customise
               children:
-                - id: heading_4270
+                - id: heading_4284
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4271
+                - id: paragraph_4285
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_4272
+                - id: divider_4286
                   component: divider
                   props: {}
-                - id: heading_4273
+                - id: heading_4287
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4274
+                - id: paragraph_4288
                   component: paragraph
                   props:
                     text: Choose your overview
-                - id: button_4264
+                - id: button_4278
                   component: button
                   props:
                     label: Ask agent
@@ -194,7 +204,7 @@ page:
                       value: Choose your overview · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4275
+                - id: button_4289
                   component: button
                   props:
                     label: Close help
@@ -208,7 +218,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4280
+        - id: text_4294
           component: text
           props:
             text: Northstar · Studio

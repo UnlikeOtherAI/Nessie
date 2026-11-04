@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4354
+        - id: row_4368
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4351
+            - id: button_4366
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier
-            - id: icon_4352
+            - id: icon_4367
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4353
+            - id: heading_4365
               component: heading
               props:
                 text: OfficeLab · defaults
                 level: 1
-            - id: button_4350
+            - id: button_4364
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_defaults
-        - id: divider_4364
+        - id: divider_4378
           component: divider
           props: {}
-        - id: split_4363
+        - id: split_4377
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4362
+            - id: stack_4376
               component: stack
               props:
                 gap: 20
@@ -86,6 +86,7 @@ page:
                       - Office supplies
                       - Software
                       - Travel
+                    placeholder: Office supplies
                 - id: select_1123
                   component: select
                   props:
@@ -94,6 +95,7 @@ page:
                       - GBP
                       - EUR
                       - Any currency
+                    placeholder: GBP
                 - id: select_1124
                   component: select
                   props:
@@ -103,6 +105,7 @@ page:
                       - 20% VAT
                       - Zero rated
                       - Exempt
+                    placeholder: Use team default
                 - id: paragraph_1125
                   component: paragraph
                   props:
@@ -134,7 +137,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: intake
-            - id: section_4361
+            - id: section_4375
               component: section
               props: {}
               surface: false
@@ -155,30 +158,30 @@ page:
                   sizeKey: help_size_supplier_defaults
                   collapsedKey: help_supplier_defaults
               children:
-                - id: heading_4355
+                - id: heading_4369
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4356
+                - id: paragraph_4370
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_4357
+                - id: divider_4371
                   component: divider
                   props: {}
-                - id: heading_4358
+                - id: heading_4372
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4359
+                - id: paragraph_4373
                   component: paragraph
                   props:
                     text: OfficeLab · defaults
-                - id: button_4349
+                - id: button_4363
                   component: button
                   props:
                     label: Ask agent
@@ -191,7 +194,7 @@ page:
                       value: OfficeLab · defaults · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4360
+                - id: button_4374
                   component: button
                   props:
                     label: Close help
@@ -205,7 +208,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4365
+        - id: text_4379
           component: text
           props:
             text: Northstar · Studio

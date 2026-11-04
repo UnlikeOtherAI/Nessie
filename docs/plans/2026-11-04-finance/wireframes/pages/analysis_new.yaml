@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4812
+        - id: row_4826
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4809
+            - id: button_4824
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: analysis
-            - id: icon_4810
+            - id: icon_4825
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4811
+            - id: heading_4823
               component: heading
               props:
                 text: Build an analysis
                 level: 1
-            - id: button_4808
+            - id: button_4822
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_analysis_new
-        - id: divider_4822
+        - id: divider_4836
           component: divider
           props: {}
-        - id: split_4821
+        - id: split_4835
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4820
+            - id: stack_4834
               component: stack
               props:
                 gap: 20
@@ -100,6 +100,7 @@ page:
                       - Expense amount
                       - Income amount
                       - Transaction count
+                    placeholder: Expense amount
                 - id: grid_2113
                   component: grid
                   props:
@@ -114,6 +115,7 @@ page:
                           - Month
                           - Category
                           - Supplier
+                        placeholder: Month
                     - id: select_2112
                       component: select
                       props:
@@ -122,6 +124,7 @@ page:
                           - Account
                           - Tag
                           - None
+                        placeholder: Account
                 - id: select_2114
                   component: select
                   props:
@@ -129,6 +132,7 @@ page:
                     options:
                       - Main account and Company card
                       - All accounts
+                    placeholder: Main account and Company card
                 - id: select_2115
                   component: select
                   props:
@@ -136,6 +140,7 @@ page:
                     options:
                       - Travel
                       - All categories
+                    placeholder: Travel
                 - id: input_2116
                   component: input
                   props:
@@ -151,6 +156,7 @@ page:
                       - Bar
                       - Line
                       - Pie
+                    placeholder: Bar
                 - id: select_2118
                   component: select
                   props:
@@ -158,6 +164,7 @@ page:
                     options:
                       - Original currencies separately
                       - Convert using dated rates
+                    placeholder: Original currencies separately
                 - id: button_2119
                   component: button
                   props:
@@ -167,7 +174,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: analysis_chart
-            - id: section_4819
+            - id: section_4833
               component: section
               props: {}
               surface: false
@@ -188,30 +195,30 @@ page:
                   sizeKey: help_size_analysis_new
                   collapsedKey: help_analysis_new
               children:
-                - id: heading_4813
+                - id: heading_4827
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4814
+                - id: paragraph_4828
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_4815
+                - id: divider_4829
                   component: divider
                   props: {}
-                - id: heading_4816
+                - id: heading_4830
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4817
+                - id: paragraph_4831
                   component: paragraph
                   props:
                     text: Build an analysis
-                - id: button_4807
+                - id: button_4821
                   component: button
                   props:
                     label: Ask agent
@@ -224,7 +231,7 @@ page:
                       value: Build an analysis · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4818
+                - id: button_4832
                   component: button
                   props:
                     label: Close help
@@ -238,7 +245,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4823
+        - id: text_4837
           component: text
           props:
             text: Northstar · Studio

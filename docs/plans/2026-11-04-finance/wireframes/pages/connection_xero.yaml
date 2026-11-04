@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5185
+        - id: row_5199
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5182
+            - id: button_5197
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: connections
-            - id: icon_5183
+            - id: icon_5198
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5184
+            - id: heading_5196
               component: heading
               props:
                 text: Xero · Northstar Studio
                 level: 1
-            - id: button_5181
+            - id: button_5195
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_connection_xero
-        - id: divider_5195
+        - id: divider_5209
           component: divider
           props: {}
-        - id: split_5194
+        - id: split_5208
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5193
+            - id: stack_5207
               component: stack
               props:
                 gap: 20
@@ -113,7 +113,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: connection_checked
-            - id: section_5192
+            - id: section_5206
               component: section
               props: {}
               surface: false
@@ -134,30 +134,30 @@ page:
                   sizeKey: help_size_connection_xero
                   collapsedKey: help_connection_xero
               children:
-                - id: heading_5186
+                - id: heading_5200
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5187
+                - id: paragraph_5201
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_5188
+                - id: divider_5202
                   component: divider
                   props: {}
-                - id: heading_5189
+                - id: heading_5203
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5190
+                - id: paragraph_5204
                   component: paragraph
                   props:
                     text: Xero · Northstar Studio
-                - id: button_5180
+                - id: button_5194
                   component: button
                   props:
                     label: Ask agent
@@ -170,7 +170,7 @@ page:
                       value: Xero · Northstar Studio · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5191
+                - id: button_5205
                   component: button
                   props:
                     label: Close help
@@ -184,7 +184,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5196
+        - id: text_5210
           component: text
           props:
             text: Northstar · Studio

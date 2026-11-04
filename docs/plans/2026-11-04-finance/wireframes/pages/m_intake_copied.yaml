@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9247
+        - id: row_9280
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9244
+            - id: button_9278
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_intake
-            - id: icon_9245
+            - id: icon_9279
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9246
+            - id: heading_9277
               component: heading
               props:
                 text: Team receipt address
                 level: 1
-            - id: button_9243
+              size:
+                width: 180
+            - id: button_9276
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9255
+        - id: divider_9288
           component: divider
           props: {}
         - id: alert_1547
@@ -81,7 +83,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9256
+        - id: text_9289
           component: text
           props:
             text: Northstar · Studio
@@ -95,30 +97,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9248
+        - id: heading_9281
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9249
+        - id: paragraph_9282
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9250
+        - id: divider_9283
           component: divider
           props: {}
-        - id: heading_9251
+        - id: heading_9284
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9252
+        - id: paragraph_9285
           component: paragraph
           props:
             text: Team receipt address
-        - id: button_9242
+        - id: button_9275
           component: button
           props:
             label: Ask agent
@@ -131,7 +133,7 @@ page:
               value: Team receipt address · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9253
+        - id: button_9286
           component: button
           props:
             label: Close help

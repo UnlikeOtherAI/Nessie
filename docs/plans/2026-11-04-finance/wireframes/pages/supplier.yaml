@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4303
+        - id: row_4317
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4300
+            - id: button_4315
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: suppliers
-            - id: icon_4301
+            - id: icon_4316
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4302
+            - id: heading_4314
               component: heading
               props:
                 text: OfficeLab
                 level: 1
-            - id: button_4299
+            - id: button_4313
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier
-        - id: divider_4313
+        - id: divider_4327
           component: divider
           props: {}
-        - id: split_4312
+        - id: split_4326
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4311
+            - id: stack_4325
               component: stack
               props:
                 gap: 20
@@ -190,7 +190,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: supplier_merge
-            - id: section_4310
+            - id: section_4324
               component: section
               props: {}
               surface: false
@@ -211,30 +211,30 @@ page:
                   sizeKey: help_size_supplier
                   collapsedKey: help_supplier
               children:
-                - id: heading_4304
+                - id: heading_4318
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4305
+                - id: paragraph_4319
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_4306
+                - id: divider_4320
                   component: divider
                   props: {}
-                - id: heading_4307
+                - id: heading_4321
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4308
+                - id: paragraph_4322
                   component: paragraph
                   props:
                     text: OfficeLab
-                - id: button_4298
+                - id: button_4312
                   component: button
                   props:
                     label: Ask agent
@@ -247,7 +247,7 @@ page:
                       value: OfficeLab · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4309
+                - id: button_4323
                   component: button
                   props:
                     label: Close help
@@ -261,7 +261,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4314
+        - id: text_4328
           component: text
           props:
             text: Northstar · Studio

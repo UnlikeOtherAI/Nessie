@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10382
+        - id: row_10415
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10379
+            - id: button_10413
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_10380
+            - id: icon_10414
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10381
+            - id: heading_10412
               component: heading
               props:
                 text: Studio Power · SP-224
                 level: 1
-            - id: button_10378
+              size:
+                width: 180
+            - id: button_10411
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10390
+        - id: divider_10423
           component: divider
           props: {}
         - id: badge_2069
@@ -97,7 +99,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10391
+        - id: text_10424
           component: text
           props:
             text: Northstar · Studio
@@ -111,12 +113,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_10383
+        - id: heading_10416
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10384
+        - id: paragraph_10417
           component: paragraph
           props:
             text: >-
@@ -124,19 +126,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_10385
+        - id: divider_10418
           component: divider
           props: {}
-        - id: heading_10386
+        - id: heading_10419
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10387
+        - id: paragraph_10420
           component: paragraph
           props:
             text: Studio Power · SP-224
-        - id: button_10377
+        - id: button_10410
           component: button
           props:
             label: Ask agent
@@ -149,7 +151,7 @@ page:
               value: Studio Power · SP-224 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10388
+        - id: button_10421
           component: button
           props:
             label: Close help

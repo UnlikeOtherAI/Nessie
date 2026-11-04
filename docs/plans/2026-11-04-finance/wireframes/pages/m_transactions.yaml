@@ -20,24 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7734
+        - id: row_7767
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_7731
+            - id: icon_7765
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7732
+            - id: heading_7764
               component: heading
               props:
                 text: Transactions
                 level: 1
-            - id: button_7733
+              size:
+                width: 240
+            - id: button_7766
               component: button
               props:
                 label: New transaction
@@ -46,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_new
-            - id: button_7730
+            - id: button_7763
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7742
+        - id: divider_7775
           component: divider
           props: {}
         - id: row_561
@@ -108,8 +110,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -136,17 +138,23 @@ page:
                   component: text
                   props:
                     text: −£120.00
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_567
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_574
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -173,17 +181,23 @@ page:
                   component: text
                   props:
                     text: −£24.60
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_573
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_580
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -210,17 +224,23 @@ page:
                   component: text
                   props:
                     text: +£450.00
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_579
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_586
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -247,10 +267,16 @@ page:
                   component: text
                   props:
                     text: −£100.00 / +€115.00
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_585
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
         - id: row_590
           component: row
           props:
@@ -301,19 +327,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions_page_2
-            - id: button_2278
-              component: button
-              props:
-                label: Search no-match example
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_transactions_no_matches
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7743
+        - id: text_7776
           component: text
           props:
             text: Northstar · Studio
@@ -327,30 +344,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_7735
+        - id: heading_7768
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7736
+        - id: paragraph_7769
           component: paragraph
           props:
             text: >-
               Transactions record money in and out. Transfers move money between your accounts and do not
               count as income or spending.
-        - id: divider_7737
+        - id: divider_7770
           component: divider
           props: {}
-        - id: heading_7738
+        - id: heading_7771
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7739
+        - id: paragraph_7772
           component: paragraph
           props:
             text: Transactions
-        - id: button_7729
+        - id: button_7762
           component: button
           props:
             label: Ask agent
@@ -363,7 +380,7 @@ page:
               value: Transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7740
+        - id: button_7773
           component: button
           props:
             label: Close help

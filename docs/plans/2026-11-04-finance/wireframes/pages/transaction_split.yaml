@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3504
+        - id: row_3518
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3501
+            - id: button_3516
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_3502
+            - id: icon_3517
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3503
+            - id: heading_3515
               component: heading
               props:
                 text: Split transaction
                 level: 1
-            - id: button_3500
+            - id: button_3514
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_split
-        - id: divider_3514
+        - id: divider_3528
           component: divider
           props: {}
-        - id: split_3513
+        - id: split_3527
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3512
+            - id: stack_3526
               component: stack
               props:
                 gap: 20
@@ -100,6 +100,7 @@ page:
                             options:
                               - Meals
                               - Travel
+                            placeholder: Meals
                     - id: section_659
                       component: section
                       props:
@@ -122,6 +123,7 @@ page:
                             options:
                               - Meals
                               - Tips
+                            placeholder: Meals
                 - id: paragraph_661
                   component: paragraph
                   props:
@@ -151,7 +153,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_ready
-            - id: section_3511
+            - id: section_3525
               component: section
               props: {}
               surface: false
@@ -172,30 +174,30 @@ page:
                   sizeKey: help_size_transaction_split
                   collapsedKey: help_transaction_split
               children:
-                - id: heading_3505
+                - id: heading_3519
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3506
+                - id: paragraph_3520
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_3507
+                - id: divider_3521
                   component: divider
                   props: {}
-                - id: heading_3508
+                - id: heading_3522
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3509
+                - id: paragraph_3523
                   component: paragraph
                   props:
                     text: Split transaction
-                - id: button_3499
+                - id: button_3513
                   component: button
                   props:
                     label: Ask agent
@@ -208,7 +210,7 @@ page:
                       value: Split transaction · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3510
+                - id: button_3524
                   component: button
                   props:
                     label: Close help
@@ -222,7 +224,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3515
+        - id: text_3529
           component: text
           props:
             text: Northstar · Studio

@@ -20,24 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7166
+        - id: row_7197
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_7164
+            - id: icon_7196
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7165
+            - id: heading_7195
               component: heading
               props:
                 text: Ready receipts
                 level: 1
-            - id: button_7163
+              size:
+                width: 240
+            - id: button_7194
               component: button
               props:
                 label: Help / chat
@@ -46,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7174
+        - id: divider_7205
           component: divider
           props: {}
         - id: tab_bar_206
@@ -86,8 +88,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -114,17 +116,23 @@ page:
                   component: text
                   props:
                     text: Ready
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_212
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_219
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -151,10 +159,16 @@ page:
                   component: text
                   props:
                     text: Ready
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_218
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
         - id: button_221
           component: button
           props:
@@ -167,7 +181,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7175
+        - id: text_7206
           component: text
           props:
             text: Northstar · Studio
@@ -181,12 +195,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7167
+        - id: heading_7198
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7168
+        - id: paragraph_7199
           component: paragraph
           props:
             text: >-
@@ -194,19 +208,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7169
+        - id: divider_7200
           component: divider
           props: {}
-        - id: heading_7170
+        - id: heading_7201
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7171
+        - id: paragraph_7202
           component: paragraph
           props:
             text: Ready receipts
-        - id: button_7162
+        - id: button_7193
           component: button
           props:
             label: Ask agent
@@ -219,7 +233,7 @@ page:
               value: Ready receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7172
+        - id: button_7203
           component: button
           props:
             label: Close help

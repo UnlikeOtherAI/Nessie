@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7465
+        - id: row_7498
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7462
+            - id: button_7496
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: icon_7463
+            - id: icon_7497
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7464
+            - id: heading_7495
               component: heading
               props:
                 text: This receipt changed
                 level: 1
-            - id: button_7461
+              size:
+                width: 180
+            - id: button_7494
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7473
+        - id: divider_7506
           component: divider
           props: {}
         - id: alert_435
@@ -88,6 +90,7 @@ page:
               - Choose a value
               - "My value: £120.00"
               - "Latest value: £126.00"
+            placeholder: Choose a value
         - id: row_440
           component: row
           props:
@@ -116,7 +119,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7474
+        - id: text_7507
           component: text
           props:
             text: Northstar · Studio
@@ -130,12 +133,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7466
+        - id: heading_7499
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7467
+        - id: paragraph_7500
           component: paragraph
           props:
             text: >-
@@ -143,19 +146,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7468
+        - id: divider_7501
           component: divider
           props: {}
-        - id: heading_7469
+        - id: heading_7502
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7470
+        - id: paragraph_7503
           component: paragraph
           props:
             text: This receipt changed
-        - id: button_7460
+        - id: button_7493
           component: button
           props:
             label: Ask agent
@@ -168,7 +171,7 @@ page:
               value: This receipt changed · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7471
+        - id: button_7504
           component: button
           props:
             label: Close help

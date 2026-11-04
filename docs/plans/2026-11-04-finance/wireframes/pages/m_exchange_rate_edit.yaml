@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9127
+        - id: row_9160
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9124
+            - id: button_9158
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_exchange_rates
-            - id: icon_9125
+            - id: icon_9159
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9126
+            - id: heading_9157
               component: heading
               props:
                 text: Dated exchange rate
                 level: 1
-            - id: button_9123
+              size:
+                width: 180
+            - id: button_9156
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9135
+        - id: divider_9168
           component: divider
           props: {}
         - id: grid_1466
@@ -72,6 +74,7 @@ page:
                   - EUR
                   - KWD
                   - USD
+                placeholder: EUR
             - id: select_1465
               component: select
               props:
@@ -79,6 +82,7 @@ page:
                 options:
                   - GBP
                   - CZK
+                placeholder: GBP
         - id: input_1467
           component: input
           props:
@@ -131,7 +135,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9136
+        - id: text_9169
           component: text
           props:
             text: Northstar · Studio
@@ -145,30 +149,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9128
+        - id: heading_9161
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9129
+        - id: paragraph_9162
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9130
+        - id: divider_9163
           component: divider
           props: {}
-        - id: heading_9131
+        - id: heading_9164
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9132
+        - id: paragraph_9165
           component: paragraph
           props:
             text: Dated exchange rate
-        - id: button_9122
+        - id: button_9155
           component: button
           props:
             label: Ask agent
@@ -181,7 +185,7 @@ page:
               value: Dated exchange rate · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9133
+        - id: button_9166
           component: button
           props:
             label: Close help

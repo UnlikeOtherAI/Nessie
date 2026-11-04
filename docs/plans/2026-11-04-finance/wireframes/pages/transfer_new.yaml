@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3572
+        - id: row_3586
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3569
+            - id: button_3584
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_3570
+            - id: icon_3585
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3571
+            - id: heading_3583
               component: heading
               props:
                 text: Transfer between accounts
                 level: 1
-            - id: button_3568
+            - id: button_3582
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transfer_new
-        - id: divider_3582
+        - id: divider_3596
           component: divider
           props: {}
-        - id: split_3581
+        - id: split_3595
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3580
+            - id: stack_3594
               component: stack
               props:
                 gap: 20
@@ -80,6 +80,7 @@ page:
                         label: From
                         options:
                           - Main account · GBP
+                        placeholder: Main account · GBP
                     - id: select_678
                       component: select
                       props:
@@ -87,6 +88,7 @@ page:
                         options:
                           - Euro account · EUR
                           - Company card · GBP
+                        placeholder: Euro account · EUR
                 - id: grid_682
                   component: grid
                   props:
@@ -138,7 +140,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transfer_confirm
-            - id: section_3579
+            - id: section_3593
               component: section
               props: {}
               surface: false
@@ -159,30 +161,30 @@ page:
                   sizeKey: help_size_transfer_new
                   collapsedKey: help_transfer_new
               children:
-                - id: heading_3573
+                - id: heading_3587
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3574
+                - id: paragraph_3588
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_3575
+                - id: divider_3589
                   component: divider
                   props: {}
-                - id: heading_3576
+                - id: heading_3590
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3577
+                - id: paragraph_3591
                   component: paragraph
                   props:
                     text: Transfer between accounts
-                - id: button_3567
+                - id: button_3581
                   component: button
                   props:
                     label: Ask agent
@@ -195,7 +197,7 @@ page:
                       value: Transfer between accounts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3578
+                - id: button_3592
                   component: button
                   props:
                     label: Close help
@@ -209,7 +211,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3583
+        - id: text_3597
           component: text
           props:
             text: Northstar · Studio

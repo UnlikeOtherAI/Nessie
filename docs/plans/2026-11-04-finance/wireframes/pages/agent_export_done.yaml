@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5371
+        - id: row_5385
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5368
+            - id: button_5383
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_5369
+            - id: icon_5384
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5370
+            - id: heading_5382
               component: heading
               props:
                 text: Your file is ready
                 level: 1
-            - id: button_5367
+            - id: button_5381
               component: button
               props:
                 label: Help
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_agent_export_done
-        - id: divider_5378
+        - id: divider_5392
           component: divider
           props: {}
-        - id: split_5377
+        - id: split_5391
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5376
+            - id: stack_5390
               component: stack
               props:
                 gap: 20
@@ -140,7 +140,7 @@ page:
                   component: paragraph
                   props:
                     text: No external recipient received this file.
-            - id: section_5375
+            - id: section_5389
               component: section
               props: {}
               surface: false
@@ -161,18 +161,18 @@ page:
                   sizeKey: help_size_agent_export_done
                   collapsedKey: help_agent_export_done
               children:
-                - id: heading_5372
+                - id: heading_5386
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5373
+                - id: paragraph_5387
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: button_5374
+                - id: button_5388
                   component: button
                   props:
                     label: Close help
@@ -186,7 +186,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5379
+        - id: text_5393
           component: text
           props:
             text: Northstar · Studio

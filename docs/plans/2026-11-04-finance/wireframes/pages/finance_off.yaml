@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5499
+        - id: row_5513
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_5497
+            - id: icon_5512
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5498
+            - id: heading_5511
               component: heading
               props:
                 text: Finance is unavailable
                 level: 1
-        - id: divider_5504
+        - id: divider_5518
           component: divider
           props: {}
         - id: empty_state_1738

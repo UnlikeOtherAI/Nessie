@@ -20,24 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8903
+        - id: row_8936
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_8901
+            - id: icon_8935
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8902
+            - id: heading_8934
               component: heading
               props:
                 text: Reports
                 level: 1
-            - id: button_8900
+              size:
+                width: 240
+            - id: button_8933
               component: button
               props:
                 label: Help / chat
@@ -46,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8911
+        - id: divider_8944
           component: divider
           props: {}
         - id: grid_1303
@@ -75,6 +77,7 @@ page:
               - GBP
               - EUR
               - CZK
+            placeholder: GBP
         - id: paragraph_1305
           component: paragraph
           props:
@@ -93,8 +96,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -121,17 +124,23 @@ page:
                   component: text
                   props:
                     text: Open report
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1310
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1317
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -158,17 +167,23 @@ page:
                   component: text
                   props:
                     text: Open report
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1316
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1323
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -195,17 +210,23 @@ page:
                   component: text
                   props:
                     text: Open report
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1322
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1329
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -232,10 +253,16 @@ page:
                   component: text
                   props:
                     text: Open analysis
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1328
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
         - id: button_1331
           component: button
           props:
@@ -257,7 +284,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8912
+        - id: text_8945
           component: text
           props:
             text: Northstar · Studio
@@ -271,30 +298,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8904
+        - id: heading_8937
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8905
+        - id: paragraph_8938
           component: paragraph
           props:
             text: >-
               Reports name their date basis, source records and exclusions. Cash movement and invoice amounts
               are not added together.
-        - id: divider_8906
+        - id: divider_8939
           component: divider
           props: {}
-        - id: heading_8907
+        - id: heading_8940
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8908
+        - id: paragraph_8941
           component: paragraph
           props:
             text: Reports
-        - id: button_8899
+        - id: button_8932
           component: button
           props:
             label: Ask agent
@@ -307,7 +334,7 @@ page:
               value: Reports · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8909
+        - id: button_8942
           component: button
           props:
             label: Close help

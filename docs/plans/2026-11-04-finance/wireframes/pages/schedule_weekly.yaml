@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6510
+        - id: row_6524
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6507
+            - id: button_6522
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedule_new
-            - id: icon_6508
+            - id: icon_6523
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6509
+            - id: heading_6521
               component: heading
               props:
                 text: Weekly entry
                 level: 1
-            - id: button_6506
+            - id: button_6520
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_schedule_weekly
-        - id: divider_6520
+        - id: divider_6534
           component: divider
           props: {}
-        - id: split_6519
+        - id: split_6533
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6518
+            - id: stack_6532
               component: stack
               props:
                 gap: 20
@@ -86,16 +86,21 @@ page:
                     label: Account
                     options:
                       - Main account · GBP
+                    placeholder: Main account · GBP
                 - id: checkbox_2136
                   component: checkbox
                   props:
                     label: Monday
                     checked: true
+                  stateBindings:
+                    checked: "{{appState.prototype_checked}}"
                 - id: checkbox_2137
                   component: checkbox
                   props:
                     label: Wednesday
                     checked: true
+                  stateBindings:
+                    checked: "{{appState.prototype_checked}}"
                 - id: input_2138
                   component: input
                   props:
@@ -110,6 +115,7 @@ page:
                       - Never
                       - After a number of entries
                       - On a date
+                    placeholder: Never
                 - id: input_2149
                   component: input
                   props:
@@ -151,7 +157,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: schedule_invalid
-            - id: section_6517
+            - id: section_6531
               component: section
               props: {}
               surface: false
@@ -172,31 +178,31 @@ page:
                   sizeKey: help_size_schedule_weekly
                   collapsedKey: help_schedule_weekly
               children:
-                - id: heading_6511
+                - id: heading_6525
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6512
+                - id: paragraph_6526
                   component: paragraph
                   props:
                     text: >-
                       Schedules create dated bookkeeping entries, not bank payments. Review the next
                       occurrences, currency and account before saving. Pausing leaves existing entries intact;
                       missed entries require an explicit decision.
-                - id: divider_6513
+                - id: divider_6527
                   component: divider
                   props: {}
-                - id: heading_6514
+                - id: heading_6528
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6515
+                - id: paragraph_6529
                   component: paragraph
                   props:
                     text: Weekly entry
-                - id: button_6505
+                - id: button_6519
                   component: button
                   props:
                     label: Ask agent
@@ -209,7 +215,7 @@ page:
                       value: Weekly entry · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6516
+                - id: button_6530
                   component: button
                   props:
                     label: Close help
@@ -223,7 +229,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6521
+        - id: text_6535
           component: text
           props:
             text: Northstar · Studio

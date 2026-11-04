@@ -20,24 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8245
+        - id: row_8278
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_8242
+            - id: icon_8276
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8243
+            - id: heading_8275
               component: heading
               props:
                 text: Invoices
                 level: 1
-            - id: button_8244
+              size:
+                width: 240
+            - id: button_8277
               component: button
               props:
                 label: New invoice
@@ -46,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_new
-            - id: button_8241
+            - id: button_8274
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8253
+        - id: divider_8286
           component: divider
           props: {}
         - id: row_908
@@ -95,8 +97,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -125,17 +127,23 @@ page:
                     text: "{{appState.invoice_014_summary}}"
                   stateBindings:
                     text: "{{appState.invoice_014_summary}}"
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1961
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1968
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -164,10 +172,16 @@ page:
                     text: "{{appState.invoice_015_summary}}"
                   stateBindings:
                     text: "{{appState.invoice_015_summary}}"
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1967
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
         - id: button_1970
           component: button
           props:
@@ -193,19 +207,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices_page_2
-            - id: button_2286
-              component: button
-              props:
-                label: Search no-match example
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_invoices_no_matches
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8254
+        - id: text_8287
           component: text
           props:
             text: Northstar · Studio
@@ -219,30 +224,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8246
+        - id: heading_8279
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8247
+        - id: paragraph_8280
           component: paragraph
           props:
             text: >-
               Invoices track what customers owe. Issuing is distinct from sending. Recorded payments link to
               account transactions.
-        - id: divider_8248
+        - id: divider_8281
           component: divider
           props: {}
-        - id: heading_8249
+        - id: heading_8282
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8250
+        - id: paragraph_8283
           component: paragraph
           props:
             text: Invoices
-        - id: button_8240
+        - id: button_8273
           component: button
           props:
             label: Ask agent
@@ -255,7 +260,7 @@ page:
               value: Invoices · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8251
+        - id: button_8284
           component: button
           props:
             label: Close help

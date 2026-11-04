@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4744
+        - id: row_4758
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4741
+            - id: button_4756
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_4742
+            - id: icon_4757
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4743
+            - id: heading_4755
               component: heading
               props:
                 text: Income and spending
                 level: 1
-            - id: button_4740
+            - id: button_4754
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_report_income
-        - id: divider_4754
+        - id: divider_4768
           component: divider
           props: {}
-        - id: split_4753
+        - id: split_4767
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4752
+            - id: stack_4766
               component: stack
               props:
                 gap: 20
@@ -71,7 +71,7 @@ page:
                 - id: paragraph_1332
                   component: paragraph
                   props:
-                    text: 1 October–30 November 2026 · GBP · transaction date · Europe/London
+                    text: 1–30 November 2026 · GBP · transaction date · Europe/London
                 - id: row_1336
                   component: row
                   props:
@@ -95,19 +95,11 @@ page:
                         label: Difference
                         value: £1,150.00
                 - id: chart_1337
-                  component: chart
+                  component: image
                   props:
-                    title: Recorded income and spending
-                    chartType: bar
-                    height: 180
-                    data:
-                      - 32
-                      - 48
-                      - 36
-                      - 61
-                      - 43
-                      - 55
-                    axes: true
+                    src: assets/income.svg
+                    alt: Recorded income and spending
+                    ratio: "62:33"
                 - id: paragraph_1338
                   component: paragraph
                   props:
@@ -116,7 +108,7 @@ page:
                   component: alert
                   props:
                     text: >-
-                      The €29.00 software transaction dated 1 October lacks an EUR → GBP rate and is excluded
+                      Euro cloud services · €29.00 dated 2 November lacks an EUR → GBP rate and is excluded
                       from conversion. Unlinked receipts and unpaid invoices are not cash movements.
                     variant: warning
                 - id: row_1343
@@ -153,7 +145,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: agent_export
-            - id: section_4751
+            - id: section_4765
               component: section
               props: {}
               surface: false
@@ -174,30 +166,30 @@ page:
                   sizeKey: help_size_report_income
                   collapsedKey: help_report_income
               children:
-                - id: heading_4745
+                - id: heading_4759
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4746
+                - id: paragraph_4760
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_4747
+                - id: divider_4761
                   component: divider
                   props: {}
-                - id: heading_4748
+                - id: heading_4762
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4749
+                - id: paragraph_4763
                   component: paragraph
                   props:
                     text: Income and spending
-                - id: button_4739
+                - id: button_4753
                   component: button
                   props:
                     label: Ask agent
@@ -210,7 +202,7 @@ page:
                       value: Income and spending · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4750
+                - id: button_4764
                   component: button
                   props:
                     label: Close help
@@ -224,7 +216,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4755
+        - id: text_4769
           component: text
           props:
             text: Northstar · Studio

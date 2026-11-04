@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6374
+        - id: row_6388
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6371
+            - id: button_6386
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier_pay
-            - id: icon_6372
+            - id: icon_6387
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6373
+            - id: heading_6385
               component: heading
               props:
                 text: Record supplier payment
                 level: 1
-            - id: button_6370
+            - id: button_6384
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_pay_new
-        - id: divider_6384
+        - id: divider_6398
           component: divider
           props: {}
-        - id: split_6383
+        - id: split_6397
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6382
+            - id: stack_6396
               component: stack
               props:
                 gap: 20
@@ -86,6 +86,7 @@ page:
                     label: Account
                     options:
                       - Main account · GBP
+                    placeholder: Main account · GBP
                 - id: paragraph_2063
                   component: paragraph
                   props:
@@ -101,7 +102,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: supplier_pay_confirm
-            - id: section_6381
+            - id: section_6395
               component: section
               props: {}
               surface: false
@@ -122,12 +123,12 @@ page:
                   sizeKey: help_size_supplier_pay_new
                   collapsedKey: help_supplier_pay_new
               children:
-                - id: heading_6375
+                - id: heading_6389
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6376
+                - id: paragraph_6390
                   component: paragraph
                   props:
                     text: >-
@@ -135,19 +136,19 @@ page:
                       Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
                       alternate, not another purchase. Failed: original retained; retry or enter details.
                       Compare amounts with the original before marking ready.
-                - id: divider_6377
+                - id: divider_6391
                   component: divider
                   props: {}
-                - id: heading_6378
+                - id: heading_6392
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6379
+                - id: paragraph_6393
                   component: paragraph
                   props:
                     text: Record supplier payment
-                - id: button_6369
+                - id: button_6383
                   component: button
                   props:
                     label: Ask agent
@@ -160,7 +161,7 @@ page:
                       value: Record supplier payment · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6380
+                - id: button_6394
                   component: button
                   props:
                     label: Close help
@@ -174,7 +175,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6385
+        - id: text_6399
           component: text
           props:
             text: Northstar · Studio

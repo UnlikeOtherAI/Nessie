@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8064
+        - id: row_8097
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8061
+            - id: button_8095
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts
-            - id: icon_8062
+            - id: icon_8096
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8063
+            - id: heading_8094
               component: heading
               props:
                 text: Archived accounts
                 level: 1
-            - id: button_8060
+              size:
+                width: 180
+            - id: button_8093
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8072
+        - id: divider_8105
           component: divider
           props: {}
         - id: section_817
@@ -63,8 +65,8 @@ page:
           props: {}
           surface: false
           layout:
-            type: stack
-            gap: 12
+            type: row
+            gap: 8
             padding: 14
             align: center
           interaction:
@@ -91,14 +93,20 @@ page:
               component: text
               props:
                 text: Restore
+              size:
+                width: 98
+                minWidth: 86
             - id: icon_816
               component: icon
               props:
                 name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8073
+        - id: text_8106
           component: text
           props:
             text: Northstar · Studio
@@ -112,30 +120,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8065
+        - id: heading_8098
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8066
+        - id: paragraph_8099
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_8067
+        - id: divider_8100
           component: divider
           props: {}
-        - id: heading_8068
+        - id: heading_8101
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8069
+        - id: paragraph_8102
           component: paragraph
           props:
             text: Archived accounts
-        - id: button_8059
+        - id: button_8092
           component: button
           props:
             label: Ask agent
@@ -148,7 +156,7 @@ page:
               value: Archived accounts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8070
+        - id: button_8103
           component: button
           props:
             label: Close help

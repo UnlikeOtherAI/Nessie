@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9409
+        - id: row_9442
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9406
+            - id: button_9440
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_9407
+            - id: icon_9441
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9408
+            - id: heading_9439
               component: heading
               props:
                 text: What the agent can do
                 level: 1
-            - id: button_9405
+              size:
+                width: 180
+            - id: button_9438
               component: button
               props:
                 label: Help
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9414
+        - id: divider_9447
           component: divider
           props: {}
         - id: paragraph_1621
@@ -76,8 +78,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -104,17 +106,23 @@ page:
                   component: text
                   props:
                     text: Ask
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1626
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1633
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -141,17 +149,23 @@ page:
                   component: text
                   props:
                     text: Ask
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1632
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1639
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -178,17 +192,23 @@ page:
                   component: text
                   props:
                     text: Ask
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1638
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1645
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -217,17 +237,23 @@ page:
                   component: text
                   props:
                     text: Ask
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1644
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1651
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -254,10 +280,16 @@ page:
                   component: text
                   props:
                     text: Ask
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1650
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
         - id: paragraph_1653
           component: paragraph
           props:
@@ -265,7 +297,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9415
+        - id: text_9448
           component: text
           props:
             text: Northstar · Studio
@@ -279,18 +311,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_9410
+        - id: heading_9443
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9411
+        - id: paragraph_9444
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: button_9412
+        - id: button_9445
           component: button
           props:
             label: Close help

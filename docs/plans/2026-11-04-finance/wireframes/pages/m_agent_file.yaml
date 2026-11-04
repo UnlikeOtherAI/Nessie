@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9481
+        - id: row_9514
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9478
+            - id: button_9512
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_export_done
-            - id: icon_9479
+            - id: icon_9513
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9480
+            - id: heading_9511
               component: heading
               props:
                 text: Attachment preview
                 level: 1
-            - id: button_9477
+              size:
+                width: 180
+            - id: button_9510
               component: button
               props:
                 label: Help
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9486
+        - id: divider_9519
           component: divider
           props: {}
         - id: paragraph_1694
@@ -113,7 +115,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9487
+        - id: text_9520
           component: text
           props:
             text: Northstar · Studio
@@ -127,18 +129,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_9482
+        - id: heading_9515
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9483
+        - id: paragraph_9516
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: button_9484
+        - id: button_9517
           component: button
           props:
             label: Close help

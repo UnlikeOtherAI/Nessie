@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9292
+        - id: row_9325
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9289
+            - id: button_9323
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_9290
+            - id: icon_9324
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9291
+            - id: heading_9322
               component: heading
               props:
                 text: Apps and connections
                 level: 1
-            - id: button_9288
+              size:
+                width: 180
+            - id: button_9321
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9300
+        - id: divider_9333
           component: divider
           props: {}
         - id: paragraph_1562
@@ -76,8 +78,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -104,17 +106,23 @@ page:
                   component: text
                   props:
                     text: Connected
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1567
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1574
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -141,10 +149,16 @@ page:
                   component: text
                   props:
                     text: Reconnect needed
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1573
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
         - id: paragraph_1576
           component: paragraph
           props:
@@ -152,7 +166,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9301
+        - id: text_9334
           component: text
           props:
             text: Northstar · Studio
@@ -166,30 +180,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9293
+        - id: heading_9326
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9294
+        - id: paragraph_9327
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9295
+        - id: divider_9328
           component: divider
           props: {}
-        - id: heading_9296
+        - id: heading_9329
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9297
+        - id: paragraph_9330
           component: paragraph
           props:
             text: Apps and connections
-        - id: button_9287
+        - id: button_9320
           component: button
           props:
             label: Ask agent
@@ -202,7 +216,7 @@ page:
               value: Apps and connections · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9298
+        - id: button_9331
           component: button
           props:
             label: Close help

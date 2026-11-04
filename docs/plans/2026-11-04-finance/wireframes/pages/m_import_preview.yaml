@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8784
+        - id: row_8817
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8781
+            - id: button_8815
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_mapping
-            - id: icon_8782
+            - id: icon_8816
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8783
+            - id: heading_8814
               component: heading
               props:
                 text: Review statement import
                 level: 1
-            - id: button_8780
+              size:
+                width: 180
+            - id: button_8813
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8792
+        - id: divider_8825
           component: divider
           props: {}
         - id: stepper_1227
@@ -85,8 +87,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -113,17 +115,23 @@ page:
                   component: text
                   props:
                     text: −£120.00 · Ready
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1233
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1240
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -150,17 +158,23 @@ page:
                   component: text
                   props:
                     text: −£120.00 · Duplicate
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1239
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1246
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -187,10 +201,16 @@ page:
                   component: text
                   props:
                     text: Needs correction
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1245
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
         - id: row_1251
           component: row
           props:
@@ -228,7 +248,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8793
+        - id: text_8826
           component: text
           props:
             text: Northstar · Studio
@@ -242,31 +262,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_8785
+        - id: heading_8818
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8786
+        - id: paragraph_8819
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_8787
+        - id: divider_8820
           component: divider
           props: {}
-        - id: heading_8788
+        - id: heading_8821
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8789
+        - id: paragraph_8822
           component: paragraph
           props:
             text: Review statement import
-        - id: button_8779
+        - id: button_8812
           component: button
           props:
             label: Ask agent
@@ -279,7 +299,7 @@ page:
               value: Review statement import · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8790
+        - id: button_8823
           component: button
           props:
             label: Close help

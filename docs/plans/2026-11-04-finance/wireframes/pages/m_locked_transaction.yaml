@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8215
+        - id: row_8248
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8212
+            - id: button_8246
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_statement
-            - id: icon_8213
+            - id: icon_8247
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8214
+            - id: heading_8245
               component: heading
               props:
                 text: Correct reconciled transaction
                 level: 1
-            - id: button_8211
+              size:
+                width: 180
+            - id: button_8244
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8223
+        - id: divider_8256
           component: divider
           props: {}
         - id: alert_896
@@ -102,7 +104,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8224
+        - id: text_8257
           component: text
           props:
             text: Northstar · Studio
@@ -116,30 +118,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8216
+        - id: heading_8249
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8217
+        - id: paragraph_8250
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_8218
+        - id: divider_8251
           component: divider
           props: {}
-        - id: heading_8219
+        - id: heading_8252
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8220
+        - id: paragraph_8253
           component: paragraph
           props:
             text: Correct reconciled transaction
-        - id: button_8210
+        - id: button_8243
           component: button
           props:
             label: Ask agent
@@ -152,7 +154,7 @@ page:
               value: Correct reconciled transaction · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8221
+        - id: button_8254
           component: button
           props:
             label: Close help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10202
+        - id: row_10235
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10199
+            - id: button_10233
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_10200
+            - id: icon_10234
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10201
+            - id: heading_10232
               component: heading
               props:
                 text: Eurotrain · ET-432
                 level: 1
-            - id: button_10198
+              size:
+                width: 180
+            - id: button_10231
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10210
+        - id: divider_10243
           component: divider
           props: {}
         - id: badge_1998
@@ -83,7 +85,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10211
+        - id: text_10244
           component: text
           props:
             text: Northstar · Studio
@@ -97,12 +99,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_10203
+        - id: heading_10236
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10204
+        - id: paragraph_10237
           component: paragraph
           props:
             text: >-
@@ -110,19 +112,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_10205
+        - id: divider_10238
           component: divider
           props: {}
-        - id: heading_10206
+        - id: heading_10239
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10207
+        - id: paragraph_10240
           component: paragraph
           props:
             text: Eurotrain · ET-432
-        - id: button_10197
+        - id: button_10230
           component: button
           props:
             label: Ask agent
@@ -135,7 +137,7 @@ page:
               value: Eurotrain · ET-432 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10208
+        - id: button_10241
           component: button
           props:
             label: Close help

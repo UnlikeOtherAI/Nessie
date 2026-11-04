@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7989
+        - id: row_8022
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7986
+            - id: button_8020
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts
-            - id: icon_7987
+            - id: icon_8021
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7988
+            - id: heading_8019
               component: heading
               props:
                 text: Euro account
                 level: 1
-            - id: button_7985
+              size:
+                width: 180
+            - id: button_8018
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7997
+        - id: divider_8030
           component: divider
           props: {}
         - id: badge_770
@@ -68,6 +70,49 @@ page:
           props:
             label: Recorded balance
             value: €2,300.00
+        - id: section_2327
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_eur_cloud_transaction
+          children:
+            - id: stack_2324
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2322
+                  component: text
+                  props:
+                    text: Euro cloud services
+                - id: text_2323
+                  component: text
+                  props:
+                    text: 2 Nov · expense · missing reporting rate
+                    variant: meta
+            - id: text_2325
+              component: text
+              props:
+                text: −€29.00
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_2326
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
         - id: paragraph_772
           component: paragraph
           props:
@@ -77,8 +122,8 @@ page:
           props: {}
           surface: false
           layout:
-            type: stack
-            gap: 12
+            type: row
+            gap: 8
             padding: 14
             align: center
           interaction:
@@ -105,10 +150,16 @@ page:
               component: text
               props:
                 text: +€115.00
+              size:
+                width: 98
+                minWidth: 86
             - id: icon_777
               component: icon
               props:
                 name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
         - id: row_781
           component: row
           props:
@@ -137,7 +188,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7998
+        - id: text_8031
           component: text
           props:
             text: Northstar · Studio
@@ -151,30 +202,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_7990
+        - id: heading_8023
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7991
+        - id: paragraph_8024
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_7992
+        - id: divider_8025
           component: divider
           props: {}
-        - id: heading_7993
+        - id: heading_8026
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7994
+        - id: paragraph_8027
           component: paragraph
           props:
             text: Euro account
-        - id: button_7984
+        - id: button_8017
           component: button
           props:
             label: Ask agent
@@ -187,7 +238,7 @@ page:
               value: Euro account · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7995
+        - id: button_8028
           component: button
           props:
             label: Close help

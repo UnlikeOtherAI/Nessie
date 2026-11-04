@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9082
+        - id: row_9115
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9079
+            - id: button_9113
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reporting_preferences
-            - id: icon_9080
+            - id: icon_9114
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9081
+            - id: heading_9112
               component: heading
               props:
                 text: Your settings · language
                 level: 1
-            - id: button_9078
+              size:
+                width: 180
+            - id: button_9111
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9090
+        - id: divider_9123
           component: divider
           props: {}
         - id: select_1449
@@ -70,6 +72,7 @@ page:
               - Français
               - Italiano
               - Español
+            placeholder: English (UK)
         - id: paragraph_1450
           component: paragraph
           props:
@@ -104,7 +107,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9091
+        - id: text_9124
           component: text
           props:
             text: Northstar · Studio
@@ -118,30 +121,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9083
+        - id: heading_9116
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9084
+        - id: paragraph_9117
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9085
+        - id: divider_9118
           component: divider
           props: {}
-        - id: heading_9086
+        - id: heading_9119
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9087
+        - id: paragraph_9120
           component: paragraph
           props:
             text: Your settings · language
-        - id: button_9077
+        - id: button_9110
           component: button
           props:
             label: Ask agent
@@ -154,7 +157,7 @@ page:
               value: Your settings · language · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9088
+        - id: button_9121
           component: button
           props:
             label: Close help

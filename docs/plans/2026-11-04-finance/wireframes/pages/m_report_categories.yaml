@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8933
+        - id: row_8966
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8930
+            - id: button_8964
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reports
-            - id: icon_8931
+            - id: icon_8965
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8932
+            - id: heading_8963
               component: heading
               props:
                 text: Spending by category
                 level: 1
-            - id: button_8929
+              size:
+                width: 180
+            - id: button_8962
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8941
+        - id: divider_8974
           component: divider
           props: {}
         - id: paragraph_1344
@@ -63,19 +65,11 @@ page:
           props:
             text: November 2026 · GBP · expense transactions and linked refunds
         - id: chart_1345
-          component: chart
+          component: image
           props:
-            title: Spending by category
-            chartType: horizontal
-            height: 180
-            data:
-              - 32
-              - 48
-              - 36
-              - 61
-              - 43
-              - 55
-            axes: true
+            src: assets/categories.svg
+            alt: Spending by category
+            ratio: "62:33"
         - id: section_1358
           component: section
           props: {}
@@ -90,8 +84,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -118,17 +112,23 @@ page:
                   component: text
                   props:
                     text: £108.00 net
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1350
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1357
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -155,10 +155,16 @@ page:
                   component: text
                   props:
                     text: £24.60
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1356
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
         - id: row_1361
           component: row
           props:
@@ -187,7 +193,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8942
+        - id: text_8975
           component: text
           props:
             text: Northstar · Studio
@@ -201,30 +207,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8934
+        - id: heading_8967
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8935
+        - id: paragraph_8968
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_8936
+        - id: divider_8969
           component: divider
           props: {}
-        - id: heading_8937
+        - id: heading_8970
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8938
+        - id: paragraph_8971
           component: paragraph
           props:
             text: Spending by category
-        - id: button_8928
+        - id: button_8961
           component: button
           props:
             label: Ask agent
@@ -237,7 +243,7 @@ page:
               value: Spending by category · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8939
+        - id: button_8972
           component: button
           props:
             label: Close help
