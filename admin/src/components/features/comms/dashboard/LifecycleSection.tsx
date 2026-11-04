@@ -1,6 +1,5 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { CommsOverviewLifecycle } from '@nessie/schemas'
-import { Settings } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -39,16 +38,7 @@ export const LifecycleSection = ({
         <h2 className="text-lg font-semibold text-[color:var(--tx)]" id="comms-dashboard-lifecycle">
           {t('dashboard.lifecycle.title')}
         </h2>
-        {canConfigureCrm ? (
-          <Link
-            aria-label={t('dashboard.lifecycle.settings')}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[color:var(--tx3)] hover:bg-[color:var(--overlay-weak)] hover:text-[color:var(--tx)]"
-            title={t('dashboard.lifecycle.settings')}
-            to="/comms/crm-settings"
-          >
-            <Settings aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={1.8} />
-          </Link>
-        ) : null}
+
       </div>
       <QueryState
         className="py-4"
@@ -117,7 +107,7 @@ export const LifecycleSection = ({
             <Notice>
               <span>{t('dashboard.lifecycle.notConfigured')}</span>
               {canConfigureCrm ? (
-                <Link className="admin-button admin-button-primary admin-button-compact" to="/comms/crm-settings">
+                <Link className="admin-button admin-button-primary admin-button-compact" to="/admin/apps/deep-crm">
                   {t('dashboard.lifecycle.setUp')}
                 </Link>
               ) : (

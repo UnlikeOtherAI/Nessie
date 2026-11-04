@@ -1,0 +1,230 @@
+documentType: page
+specVersion: "1.1"
+id: transaction_bulk_confirm
+page:
+  id: transaction_bulk_confirm
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_7081
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_7079
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: transaction_bulk
+            - id: icon_7080
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_7078
+              component: heading
+              props:
+                text: Apply transaction changes?
+                level: 1
+            - id: button_7077
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: toggle
+                  scope: app
+                  stateKey: help_transaction_bulk_confirm
+        - id: divider_7088
+          component: divider
+          props: {}
+        - id: split_7087
+          component: split
+          props:
+            gap: 20
+          children:
+            - id: stack_7086
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: paragraph_1942
+                  component: paragraph
+                  props:
+                    text: 2 selected Main account entries → Office supplies. No amounts, dates or receipts change.
+                - id: row_1945
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1943
+                      component: button
+                      props:
+                        label: Apply to 2 entries
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transaction_bulk_done
+                    - id: button_1944
+                      component: button
+                      props:
+                        label: Cancel
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transactions
+            - id: section_7085
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_transaction_bulk_confirm
+                  collapsedKey: help_transaction_bulk_confirm
+              children:
+                - id: heading_7082
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_7083
+                  component: paragraph
+                  props:
+                    text: Apply transaction changes?
+                - id: button_7076
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Apply transaction changes? · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_7084
+                  component: button
+                  props:
+                    label: Close panel
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_transaction_bulk_confirm
+                      value: true
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_7089
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_7090
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_7091
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: true
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

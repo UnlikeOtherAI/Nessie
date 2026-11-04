@@ -458,7 +458,8 @@
     "descriptionHelp": "Se muestra bajo el campo al rellenarlo. Opcional.",
     "technical": "Detalles técnicos",
     "optionKeys": "Guardado como: {{keys}}",
-    "targetObjectsHelp": "A qué tipos de registro puede apuntar este campo."
+    "targetObjectsHelp": "A qué tipos de registro puede apuntar este campo.",
+    "customData": "Datos personalizados"
   },
   "import": {
     "documentSearch": "Buscar una hoja de cálculo guardada",
@@ -1085,7 +1086,7 @@
     "linkFailed": "Se ha añadido a tu CRM, pero no se pudo vincular a {{contact}}. Elígela aquí para terminar."
   },
   "person": {
-    "notReached": "Aún no ha escrito",
+    "notReached": "Aún no hay conversaciones vinculadas",
     "lastActive": "última actividad {{time}}",
     "duplicate": "{{name}} también está vinculado a esta persona y puede ser el mismo contacto.",
     "noIdentities": "Todavía no hay correos ni números vinculados a esta persona.",
@@ -1145,5 +1146,47 @@
     "timezone": "Horas en {{timezone}}",
     "reminderTime": "Hora del recordatorio",
     "loading": "Cargando tareas…"
+  },
+  "personJournal": {
+    "overview": "Resumen",
+    "timeline": "Cronología",
+    "about": "Acerca de la persona",
+    "editDetails": "Editar datos",
+    "followUps": "Seguimientos",
+    "addFollowUp": "Añadir seguimiento",
+    "noFollowUps": "No hay seguimientos pendientes.",
+    "allFollowUps": "Todos los seguimientos",
+    "latest": "Última nota o interacción",
+    "openTimeline": "Abrir cronología",
+    "relationships": "Relaciones",
+    "noRelationships": "Aún no hay relaciones vinculadas.",
+    "manageRelationships": "Gestionar relaciones",
+    "relationshipsFailed": "No se pudieron cargar las relaciones.",
+    "addNote": "Añadir nota",
+    "logInteraction": "Registrar interacción",
+    "kind": "Tipo",
+    "title": "Título",
+    "body": "Notas",
+    "when": "Cuándo ocurrió",
+    "empty": "Aún no se han registrado notas ni interacciones.",
+    "loadFailed": "No se pudo cargar la cronología.",
+    "restricted": "Entrada con acceso restringido",
+    "someRestricted": "Algunos datos están ocultos por tus permisos de acceso.",
+    "kinds": {
+      "note": "Nota",
+      "call": "Llamada",
+      "meeting": "Reunión",
+      "email": "Correo electrónico",
+      "message": "Mensaje",
+      "custom": "Otra interacción"
+    },
+    "moreFollowUps": "Abre todos los seguimientos para ver las tareas restantes.",
+    "moreRelationships": "No hay relaciones en esta página. Pulsa Mostrar más para continuar.",
+    "untitled": "Entrada sin título",
+    "saveNote": "Guardar nota",
+    "saveInteraction": "Guardar interacción",
+    "saveFailed": "No se confirmó el guardado. Tu borrador sigue aquí. Pulsa {{action}} para intentarlo de nuevo.",
+    "atDueTime": "En la fecha de vencimiento",
+    "addRelationship": "Añadir relación"
   }
 }

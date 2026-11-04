@@ -1,0 +1,228 @@
+documentType: page
+specVersion: "1.1"
+id: m_receipt_ready
+page:
+  id: m_receipt_ready
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_9321
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_9319
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_ready_queue
+            - id: icon_9320
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_9318
+              component: heading
+              props:
+                text: Harbour Cafe · HC-018
+                level: 1
+              size:
+                width: 180
+            - id: button_9317
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_9333
+          component: divider
+          props: {}
+        - id: badge_360
+          component: badge
+          props:
+            text: Ready
+            variant: outline
+        - id: paragraph_361
+          component: paragraph
+          props:
+            text: 1 November 2026 · £24.60 GBP · Meals
+        - id: section_368
+          component: section
+          props:
+            title: Linked transaction
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: section_367
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_harbour_transaction
+              children:
+                - id: stack_364
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_362
+                      component: text
+                      props:
+                        text: Harbour Cafe · Company card
+                    - id: text_363
+                      component: text
+                      props:
+                        text: 1 Nov · expense · matched receipt
+                        variant: meta
+                - id: text_365
+                  component: text
+                  props:
+                    text: −£24.60
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_366
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+        - id: paragraph_369
+          component: paragraph
+          props:
+            text: The source document and transaction are linked; reports count the transaction once.
+        - id: row_372
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_370
+              component: button
+              props:
+                label: View original
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_harbour_source
+            - id: button_371
+              component: button
+              props:
+                label: History
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_harbour_history
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_9334
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_9322
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_9323
+          component: paragraph
+          props:
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_9324
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_9325
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_9326
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_9327
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_9328
+          component: divider
+          props: {}
+        - id: heading_9329
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9330
+          component: paragraph
+          props:
+            text: Harbour Cafe · HC-018
+        - id: button_9316
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Harbour Cafe · HC-018 · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9331
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

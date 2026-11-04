@@ -5,20 +5,22 @@ import { memoryErrorText } from './memory-labels'
 
 /**
  * Correcting a memory: the whole text of the version the person read, proposed
- * as a draft version of it — the version in use stays in use until it is
- * approved. A personal preference is replaced outright. Either way the button
+ * as a connected draft, or replacing a local record. Local learned documents
+ * return to an unverified candidate. Either way the button
  * makes a new version, so it is a button, named for that, never Save.
  */
-export const LearningRevisionEditor = ({ close, local = false, markdown: initial, save }: {
+export const LearningRevisionEditor = ({ close, local = false, localCandidate = false, markdown: initial, save }: {
   close: () => void
   markdown: string
   local?: boolean
+  localCandidate?: boolean
   save: (markdown: string) => Promise<unknown>
 }) => {
   const { t } = useTranslation('agents')
   const [markdown, setMarkdown] = useState(initial)
   const [pending, setPending] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
+  const guidance = local ? 'memories.personalEditGuidance' : 'memories.editGuidance'
   const commit = async () => {
     setPending(true)
     setFailure(null)
@@ -33,7 +35,7 @@ export const LearningRevisionEditor = ({ close, local = false, markdown: initial
   }
   return (
     <Dialog
-      description={t(local ? 'memories.personalEditGuidance' : 'memories.editGuidance')}
+      description={t(localCandidate ? 'memories.localCandidateEditGuidance' : guidance)}
       dismissDisabled={pending}
       onClose={close}
       open

@@ -1,10 +1,11 @@
+import { renderProcedureMarkdown } from '@remember-ninja/learning'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { Pool } from 'pg'
-import { computeFingerprint } from '@nessie/memory'
+import { computeFingerprint, markRecallApplied, recordRecallOutcome, retireMemoryDerivations } from '@nessie/memory'
 import { isAgentAccessibleToActor } from '@nessie/runtime'
 import { registerAgentMemoryRoutes } from '../src/routes/agent-memories.js'
 import { cleanLocalMemory, seedLocalMemory, seedOtherAgentPreferences, type LocalMemoryFixture } from '../../packages/runtime/test/explicit-personal-thought-fixture.js'
@@ -12,7 +13,7 @@ import { prepareLocalFixtureActor } from '../../worker/test-harness/local-human-
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const fixture = async (body: (f: LocalMemoryFixture, deps: {
-  prisma: PrismaClient; call: (method: 'GET' | 'POST', suffix: string, payload?: unknown) =>
+  prisma: PrismaClient; pool: Pool; call: (method: 'GET' | 'POST' | 'PUT', suffix: string, payload?: unknown) =>
     Promise<Awaited<ReturnType<ReturnType<typeof Fastify>['inject']>>>;
   select: (teamId?: string, userId?: string) => void
 }) => Promise<void>) => {
@@ -25,7 +26,7 @@ const fixture = async (body: (f: LocalMemoryFixture, deps: {
     isAgentAccessibleToActor: (actor, agentId) => isAgentAccessibleToActor(prisma, actor, agentId),
     requireActorContext: () => actor } as Parameters<typeof registerAgentMemoryRoutes>[1])
   try {
-    await body(f, { prisma, select: (teamId, userId) => { actor = f.actor(teamId, userId) },
+    await body(f, { prisma, pool, select: (teamId, userId) => { actor = f.actor(teamId, userId) },
       call: async (method, suffix, payload) => {
         actor = await prepareLocalFixtureActor(prisma, actor)
         return app.inject({ method, url: `/api/agents/${f.agent.id}/memories${suffix}`,
@@ -67,6 +68,63 @@ dbTest('explicit local preference review/correction/forget works with Remember d
   assert.equal(forget.statusCode, 200, forget.body)
   assert.equal((await d.call('GET', `/${nextId}`)).statusCode, 404)
   assert.deepEqual((await d.call('GET', '?store=local')).json().data.records, [])
+}))
+
+dbTest('a fact saved in a private chat can be reviewed and corrected without retaining its source copy', () => fixture(async (f, d) => {
+  const saved = await f.save('Lantern reference KRM-0083')
+  await d.prisma.thought.update({ where: { id: saved.id }, data: { ownerType: 'agent', ownerId: f.agent.id,
+    audienceType: 'channel', audienceId: f.channel.id, userId: null, memoryCategory: 'fact' } })
+  const sourceCopy = await d.prisma.thought.create({ data: { organizationId: f.org.id, teamId: f.a.id,
+    ownerType: 'user', ownerId: f.user.id, userId: f.user.id, audienceType: 'user', audienceId: f.user.id,
+    content: 'Please remember Lantern reference KRM-0083', contentHash: randomUUID(),
+    metadata: { memory_origin: 'user_authored_team_message', source_message_id: f.message.id } } })
+  const automaticCopy = await d.prisma.thought.create({ data: { organizationId: f.org.id, teamId: f.a.id,
+    ownerType: 'agent', ownerId: f.agent.id, audienceType: 'channel', audienceId: f.channel.id,
+    content: 'Consolidated release reference KRM-0083', contentHash: randomUUID(),
+    memoryType: 'semantic', memoryCategory: 'fact', metadata: { memory_origin: 'post_run_consolidation',
+      source_run_id: f.run.id, source_message_ids: [f.message.id] } } })
+  const sibling = await d.prisma.thought.create({ data: { organizationId: f.org.id, teamId: f.a.id,
+    ownerType: 'agent', ownerId: f.agent.id, audienceType: 'channel', audienceId: f.channel.id,
+    content: 'An independent procedure from the same experience', contentHash: randomUUID(),
+    memoryType: 'procedural', memoryCategory: 'fact', metadata: { memory_origin: 'post_run_consolidation',
+      source_run_id: f.run.id, source_message_ids: [f.message.id] } } })
+  const reader = await d.prisma.run.create({ data: { agentId: f.agent.id, threadId: f.thread.id, status: 'completed' } })
+  await markRecallApplied({ organizationId: f.org.id, runId: reader.id, thoughtId: saved.id }, d.pool)
+  const derivative = await d.prisma.thought.create({ data: { organizationId: f.org.id, teamId: f.a.id,
+    ownerType: 'agent', ownerId: f.agent.id, audienceType: 'channel', audienceId: f.channel.id,
+    content: 'The recalled reference was KRM-0083', contentHash: randomUUID(), memoryType: 'episodic',
+    memoryCategory: 'intent', metadata: { memory_origin: 'post_run_consolidation', source_run_id: reader.id } } })
+  const id = `local.${saved.id}`
+  const listed = await d.call('GET', '?store=local')
+  assert.equal(listed.statusCode, 200, listed.body)
+  assert.equal(listed.json().data.records[0]?.role, 'knowledge')
+  assert.equal((await d.call('GET', `/${id}`)).json().data.canEdit, true)
+  const edit = await d.call('POST', `/${id}/revisions`, { markdown: 'Lantern reference KRM-0091', requestId: randomUUID() })
+  assert.equal(edit.statusCode, 200, edit.body)
+  for (const retiredId of [saved.id, sourceCopy.id, automaticCopy.id, derivative.id]) {
+    assert.ok((await d.prisma.thought.findUniqueOrThrow({ where: { id: retiredId } })).deletedAt)
+  }
+  assert.equal((await d.prisma.thought.findUniqueOrThrow({ where: { id: sibling.id } })).deletedAt, null,
+    'an independent procedure is not an automatic copy of the forgotten fact')
+  await retireMemoryDerivations(d.pool, saved.id)
+  const retired = await d.prisma.thought.findUniqueOrThrow({ where: { id: saved.id } })
+  assert.ok((retired.metadata as { memory_forgotten_run_ids: string[] }).memory_forgotten_run_ids.includes(reader.id),
+    'a retry preserves the delayed reader tombstone after its recall ledger is cleared')
+  const nextId = edit.json().data.revisionId as string
+  assert.equal((await d.call('GET', `/${nextId}`)).json().data.markdown, 'Lantern reference KRM-0091')
+  assert.equal((await d.call('POST', `/${nextId}/forget`)).statusCode, 200)
+  assert.deepEqual((await d.call('GET', '?store=local')).json().data.records, [])
+}))
+
+dbTest('a public-room fact never becomes a personal revision through its known ID', () => fixture(async (f, d) => {
+  const saved = await f.save('A room-owned release fact')
+  await d.prisma.thought.update({ where: { id: saved.id }, data: { ownerType: 'agent', ownerId: f.agent.id,
+    audienceType: 'channel', audienceId: f.channel.id, userId: null, memoryCategory: 'fact' } })
+  await d.prisma.channel.update({ where: { id: f.channel.id }, data: { dmKey: null, type: 'standard', visibility: 'public' } })
+  assert.deepEqual((await d.call('GET', '?store=local')).json().data.records, [])
+  assert.equal((await d.call('GET', `/local.${saved.id}`)).statusCode, 404)
+  assert.equal((await d.call('POST', `/local.${saved.id}/forget`)).statusCode, 404)
+  assert.equal((await d.prisma.thought.findUniqueOrThrow({ where: { id: saved.id } })).deletedAt, null)
 }))
 
 dbTest('both-entitled sibling team, other requester and revoked original source cannot list/read/change local preferences', () => fixture(async (f, d) => {
@@ -163,3 +221,105 @@ dbTest('saved preferences use bounded independent pages and recheck private owne
     assert.equal((await d.call('GET', `?store=local&limit=10&cursor=${cursor}`)).statusCode, 404)
   }
 }))
+
+
+dbTest('offline write, unknown and unrecorded procedures need trials; a correction cannot inherit a safe-tool shortcut',
+  () => fixture(async (f, d) => {
+    for (const toolName of ['kb_draft_write', 'unknown_dynamic_tool', 'kb_page_read', '']) {
+      const markdown = renderProcedureMarkdown({ applicability: 'Working on a report.', inputs: 'A page.',
+        preconditions: 'The page is accessible.', steps: `Use \`${toolName || 'kb_page_read'}({pageId})\`.`,
+        'completion-checks': 'Check the result.', recovery: 'Stop on an error.',
+        'evidence-and-limitations': 'A fixture; not independently verified.' })
+      const saved = await f.save(markdown)
+      await d.prisma.thought.update({ where: { id: saved.id }, data: { ownerId: f.agent.id, ownerType: 'agent',
+        audienceType: 'channel', audienceId: f.channel.id, memoryType: 'procedural', memoryCategory: 'fact',
+        metadata: { kind: 'procedure', memory_origin: 'post_run_consolidation', source_run_id: f.run.id,
+          source_message_ids: [f.message.id], learning: { kind: 'procedure', state: 'candidate',
+            descriptor: 'Work on a report', applicability: 'Working on a report.', toolNames: toolName ? [toolName] : [],
+            evidence: { runIds: [f.run.id], toolCallIds: [] }, supersedes: [], uncertainty: 0.5,
+            provenance: 'observed' } } } })
+      let id = `learned.${saved.id}`
+      if (toolName === 'kb_page_read') {
+        assert.equal((await d.call('GET', `/${id}`)).json().data.learning.canSetReliable, true)
+        const edited = await d.call('POST', `/${id}/revisions`, {
+          markdown: markdown.replace('kb_page_read', 'kb_draft_write'), requestId: randomUUID(),
+        })
+        assert.equal(edited.statusCode, 200, edited.body)
+        id = edited.json().data.revisionId
+      }
+      const detail = (await d.call('GET', `/${id}`)).json().data
+      assert.equal(detail.learning.canSetReliable, false, toolName)
+      assert.equal(detail.learning.reliableRefusal, 'requires_trials', toolName)
+      assert.equal((await d.call('PUT', `/${id}/reliable`, { reliable: true })).statusCode, 409, toolName)
+      assert.equal((await d.call('GET', `/${id}`)).json().data.state, 'candidate', toolName)
+      // Negative decisions remain available even when positive promotion is refused.
+      assert.equal((await d.call('PUT', `/${id}/reliable`, { reliable: false })).statusCode, 200, toolName)
+    }
+  }))
+
+dbTest('learned procedures support reliable decisions, immutable correction, replay and complete Forget offline',
+  () => fixture(async (f, d) => {
+    const markdown = renderProcedureMarkdown({ applicability: 'Reviewing reports.', inputs: 'Current records.',
+      preconditions: 'The records are readable.', steps: 'Use `kb_page_read({pageId})` to check the current totals.',
+      'completion-checks': 'The totals agree.', recovery: 'Stop on a mismatch.',
+      'evidence-and-limitations': 'Observed once; unverified elsewhere.' })
+    const saved = await f.save(markdown)
+    await d.prisma.thought.update({ where: { id: saved.id }, data: { ownerId: f.agent.id, ownerType: 'agent',
+      audienceType: 'channel', audienceId: f.channel.id, memoryType: 'procedural', memoryCategory: 'fact',
+      metadata: { kind: 'procedure', memory_origin: 'post_run_consolidation', source_run_id: f.run.id,
+        source_message_ids: [f.message.id], learning: { kind: 'procedure',
+        state: 'candidate', descriptor: 'Check report totals', applicability: 'Reviewing reports.', toolNames: ['kb_page_read'],
+        evidence: { runIds: [f.run.id], toolCallIds: [] }, supersedes: [], uncertainty: 0.5, provenance: 'observed' } } } })
+    const derivative = await d.prisma.thought.create({ data: { organizationId: f.org.id, teamId: f.a.id,
+      ownerId: f.agent.id, ownerType: 'agent', audienceType: 'channel', audienceId: f.channel.id,
+      content: 'The run summarized the same source.', contentHash: randomUUID(), memoryType: 'episodic',
+      memoryCategory: 'intent', appliedCount: 3, passedCount: 2, metadata: { kind: 'experience',
+        memory_origin: 'post_run_consolidation', source_run_id: f.run.id, source_message_ids: [f.message.id] } } })
+    const independent = await d.prisma.thought.create({ data: { organizationId: f.org.id, teamId: f.a.id,
+      ownerId: f.agent.id, ownerType: 'agent', audienceType: 'channel', audienceId: f.channel.id,
+      content: markdown, contentHash: randomUUID(), memoryType: 'episodic', memoryCategory: 'intent',
+      metadata: { kind: 'experience', memory_origin: 'post_run_consolidation', source_run_id: randomUUID(),
+        source_message_ids: [randomUUID()] } } })
+    const id = `learned.${saved.id}`
+    const listed = await d.call('GET', '?store=learned')
+    assert.equal(listed.statusCode, 200, listed.body)
+    assert.equal(listed.json().data.records[0]?.revisionId, id)
+    assert.equal((await d.call('GET', `/${id}`)).json().data.state, 'candidate')
+    assert.equal((await d.call('PUT', `/${id}/reliable`, { reliable: true })).statusCode, 200)
+    assert.equal((await d.call('GET', `/${id}`)).json().data.state, 'active')
+    const applied = await markRecallApplied({ organizationId: f.org.id, runId: f.run.id, thoughtId: saved.id }, d.pool)
+    assert.ok(applied)
+    const receipt = await d.prisma.thoughtRecall.findUniqueOrThrow({ where: { id: applied.recallId } })
+    assert.ok(receipt.appliedAt)
+    // Fabricated evidence follows the receipt clock even when the database runs on another host.
+    await d.prisma.toolCall.create({ data: { runId: f.run.id, agentId: f.agent.id, toolName: 'kb_page_read',
+      inputSummary: '', success: true, startedAt: new Date(receipt.appliedAt.getTime() + 1) } })
+    await recordRecallOutcome({ organizationId: f.org.id, outcome: 'pass', source: 'verifier',
+      target: { runId: f.run.id } }, d.pool)
+    const detail = (await d.call('GET', `/${id}`)).json().data
+    assert.equal(detail.learning.passed, 1)
+    assert.match(detail.learning.lastSuccessfulRunHref, new RegExp(`/channels/${f.channel.id}/threads/${f.thread.id}/`))
+    const requestId = randomUUID()
+    const nextText = markdown.replace('current totals', 'current totals twice')
+    const edit = await d.call('POST', `/${id}/revisions`, { markdown: nextText, requestId })
+    assert.equal(edit.statusCode, 200, edit.body)
+    const nextId = edit.json().data.revisionId as string
+    assert.notEqual(nextId, id)
+    const retiredDerivative = await d.prisma.thought.findUniqueOrThrow({ where: { id: derivative.id } })
+    assert.ok(retiredDerivative.deletedAt, 'the same source cannot survive inside an episode')
+    assert.deepEqual([retiredDerivative.appliedCount, retiredDerivative.passedCount], [0, 0])
+    assert.equal((await d.prisma.thought.findUniqueOrThrow({ where: { id: independent.id } })).deletedAt, null,
+      'identical prose with independent evidence is not a derivative')
+
+    assert.equal((await d.call('GET', `/${nextId}`)).json().data.state, 'candidate')
+    const replay = await d.call('POST', `/${id}/revisions`, { markdown: nextText, requestId })
+    assert.equal(replay.statusCode, 200, replay.body)
+    assert.equal(replay.json().data.revisionId, nextId)
+    assert.equal((await d.call('GET', `/${id}`)).statusCode, 404)
+    assert.equal((await d.call('GET', `/learned.${'-'.repeat(36)}`)).statusCode, 404)
+    assert.equal((await d.call('POST', `/${nextId}/forget`)).statusCode, 200)
+    assert.equal((await d.call('GET', `/${nextId}`)).statusCode, 404)
+    assert.equal(await d.prisma.thoughtRecall.count({ where: { thoughtId: saved.id } }), 0)
+    const retired = await d.prisma.thought.findUniqueOrThrow({ where: { id: saved.id } })
+    assert.deepEqual([retired.appliedCount, retired.passedCount, retired.failedCount], [0, 0, 0])
+  }))

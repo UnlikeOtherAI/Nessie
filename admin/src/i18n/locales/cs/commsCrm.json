@@ -462,7 +462,8 @@
     "descriptionHelp": "Zobrazí se pod polem při vyplňování. Nepovinné.",
     "technical": "Technické detaily",
     "optionKeys": "Uloženo jako: {{keys}}",
-    "targetObjectsHelp": "Na jaké typy záznamů může toto pole odkazovat."
+    "targetObjectsHelp": "Na jaké typy záznamů může toto pole odkazovat.",
+    "customData": "Vlastní data"
   },
   "import": {
     "documentSearch": "Najít uloženou tabulku",
@@ -1099,7 +1100,7 @@
     "linkFailed": "Osoba je v CRM, ale kontakt {{contact}} se s ní nepodařilo propojit. Vyberte ji zde a dokončete to."
   },
   "person": {
-    "notReached": "Zatím bez zpráv",
+    "notReached": "Zatím nejsou propojené žádné konverzace",
     "lastActive": "naposledy aktivní {{time}}",
     "duplicate": "S touto osobou je propojen i kontakt {{name}}; může jít o tentýž kontakt.",
     "noIdentities": "S touto osobou zatím nejsou propojeny žádné e-maily ani čísla.",
@@ -1159,5 +1160,47 @@
     "timezone": "Časy jsou uvedeny v pásmu {{timezone}}",
     "reminderTime": "Čas připomínky",
     "loading": "Načítání úkolů…"
+  },
+  "personJournal": {
+    "overview": "Přehled",
+    "timeline": "Časová osa",
+    "about": "O osobě",
+    "editDetails": "Upravit údaje",
+    "followUps": "Další kroky",
+    "addFollowUp": "Přidat další krok",
+    "noFollowUps": "Žádné otevřené další kroky.",
+    "allFollowUps": "Všechny další kroky",
+    "latest": "Poslední poznámka nebo kontakt",
+    "openTimeline": "Otevřít časovou osu",
+    "relationships": "Vztahy",
+    "noRelationships": "Zatím nejsou propojené žádné vztahy.",
+    "manageRelationships": "Spravovat vztahy",
+    "relationshipsFailed": "Vztahy se nepodařilo načíst.",
+    "addNote": "Přidat poznámku",
+    "logInteraction": "Zaznamenat kontakt",
+    "kind": "Typ",
+    "title": "Název",
+    "body": "Poznámky",
+    "when": "Kdy se to stalo",
+    "empty": "Zatím nejsou zaznamenané žádné poznámky ani kontakty.",
+    "loadFailed": "Časovou osu se nepodařilo načíst.",
+    "restricted": "Záznam s omezeným přístupem",
+    "someRestricted": "Některé údaje jsou skryté podle vašich přístupových oprávnění.",
+    "kinds": {
+      "note": "Poznámka",
+      "call": "Hovor",
+      "meeting": "Schůzka",
+      "email": "E-mail",
+      "message": "Zpráva",
+      "custom": "Jiný kontakt"
+    },
+    "moreFollowUps": "Zbývající úkoly najdete ve všech dalších krocích.",
+    "moreRelationships": "Na této stránce nejsou žádné vztahy. Pokračujte tlačítkem Zobrazit více.",
+    "untitled": "Záznam bez názvu",
+    "saveNote": "Uložit poznámku",
+    "saveInteraction": "Uložit interakci",
+    "saveFailed": "Uložení nebylo potvrzeno. Rozepsaný obsah zůstal zachovaný. Zkuste to znovu tlačítkem {{action}}.",
+    "atDueTime": "V čase termínu",
+    "addRelationship": "Přidat vztah"
   }
 }

@@ -3,10 +3,11 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 import type { InvocationRecord } from '@nessie/runtime'
-import { MemoryConsolidationInferenceOriginSchema } from '@nessie/schemas'
+import { MemoryConsolidationInferenceOriginSchema, MemoryConsolidationExtractionSchema } from '@nessie/schemas'
 
 import {
   createMemoryCandidateExtractor,
+  parseMemoryExtractionJson,
   MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS,
 } from './memory-candidate-extraction.js'
 import type { runInferenceGraph } from './inference.js'
@@ -117,7 +118,8 @@ test('utility extraction is bounded, attributed, and metered before JSON is pars
   // same on every call of its kind, so a provider caches it.
   assert.equal(inferenceInput?.baseMessages[0]?.role, 'system')
   assert.equal('messages' in prompt, false)
-  assert.deepEqual(JSON.parse(String(inferenceInput?.baseMessages[1]?.content)), { messages: extractionInput.messages })
+  assert.deepEqual(JSON.parse(String(inferenceInput?.baseMessages[1]?.content)),
+    { messages: extractionInput.messages, tools: [], existing: [] })
   assert.deepEqual(raw, JSON.parse(JSON.stringify(raw)))
 })
 
@@ -161,7 +163,7 @@ test('memory routing reads source before optional deployment inference and never
   assert.equal(sourcePinAccesses, 2, 'memory extraction reads source policy without changing its pin')
 })
 
-test('malformed and provider failures propagate, with completed invocations still metered', async () => {
+test('malformed completed output is refused once; provider failures still propagate for retry', async () => {
   const prisma = { run: { findFirst: async ({ where }: { where: { id?: string } }) =>
       where.id ? { personalInferenceSnapshot: null } : null } } as unknown as PrismaClient
   let metered = 0
@@ -179,7 +181,7 @@ test('malformed and provider failures propagate, with completed invocations stil
       toolExecutionOwner: null,
     })) as typeof runInferenceGraph,
   }, { origin, sourceRunId: origin.runId })
-  await assert.rejects(malformed(extractionInput), SyntaxError)
+  assert.deepEqual(await malformed(extractionInput), { candidates: [] })
   assert.equal(metered, 1)
 
   const providerFailure = createMemoryCandidateExtractor({
@@ -251,4 +253,28 @@ test('paid current source cannot extract earlier personal history from the same 
   assert.deepEqual(await extractor(privateInput), { candidates: [] })
   assert.equal(queries.length, 1)
   assert.equal((queries[0] as { where: { threadId: string } }).where.threadId, origin.threadId)
+})
+
+
+test('one JSON fence from a local writer is formatting, while prose and multiple payloads stay invalid', () => {
+  const json = '{"candidates":[]}'
+  for (const output of [json, `\`\`\`json\n${json}\n\`\`\``, `\`\`\`\r\n${json}\r\n\`\`\``]) {
+    assert.deepEqual(parseMemoryExtractionJson(output), { candidates: [] })
+  }
+  for (const output of [`Here is the answer: ${json}`, `\`\`\`json\n${json}\n\`\`\` trailing prose`,
+    `\`\`\`json\n${json}\n\`\`\`\n\`\`\`json\n${json}\n\`\`\``, 'not JSON']) {
+    assert.throws(() => parseMemoryExtractionJson(output), SyntaxError)
+  }
+})
+
+test('unused blank document fields do not kill factual capture, while incomplete procedures still fail', () => {
+  const fact = { kind: 'knowledge', content: 'Retry allowance is three.', importance: 0.5,
+    sourceMessageIds: [ids[0]], descriptor: '', applicability: '  ', procedure: null,
+    uncertainty: null, provenance: null, supersedes: null }
+  const parsed = parseMemoryExtractionJson(JSON.stringify({ candidates: [fact] }))
+  assert.ok(MemoryConsolidationExtractionSchema.safeParse(parsed).success)
+  assert.deepEqual(parsed, { candidates: [{ kind: fact.kind, content: fact.content,
+    importance: fact.importance, sourceMessageIds: fact.sourceMessageIds }] })
+  const procedure = parseMemoryExtractionJson(JSON.stringify({ candidates: [{ ...fact, kind: 'procedure' }] }))
+  assert.equal(MemoryConsolidationExtractionSchema.safeParse(procedure).success, false)
 })

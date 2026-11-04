@@ -4,7 +4,7 @@ import {
   createRememberClient, rememberCanonicalJson, rememberRequestHash, type RememberConnection,
 } from '@nessie/memory'
 import type { UoaDelegatedIdentityService } from '@nessie/runtime'
-import { RememberCohortSchema, type RememberCohort } from '@nessie/schemas'
+import { RememberCohortSchema, type RememberCohort, type RememberState } from '@nessie/schemas'
 
 import { createLearnedMemoryService } from '../../src/run/learned-memory.js'
 
@@ -18,6 +18,7 @@ import { createLearnedMemoryService } from '../../src/run/learned-memory.js'
  */
 
 export type StandInMemory = {
+  state?: RememberState
   bundleHash: string
   cardSlot: string | null
   cohort: RememberCohort
@@ -121,7 +122,7 @@ export const createRememberStandIn = (options: {
     const token = headers.get('x-nessie-memory-context') ?? ''
     const binding = JSON.parse(Buffer.from(token.split('.')[1] ?? '', 'base64url').toString('utf8') || '{}')
       .binding as Record<string, unknown> | undefined
-    const operation = ['admit', 'forget', 'use', 'writeHealth'].includes(endpoint) ? 'memory.write' : 'memory.read'
+    const operation = ['admit', 'forget', 'use', 'activate', 'suspend', 'writeHealth'].includes(endpoint) ? 'memory.write' : 'memory.read'
     if (!binding || binding.bodyHash !== rememberRequestHash({ body, endpoint }) || binding.operation !== operation
       || headers.get('x-uoa-delegation') !== `uoa.${operation}`) {
       return envelope(403, { error: { code: 'learning_authority_denied' }, status: 'forbidden' })
@@ -163,7 +164,7 @@ export const createRememberStandIn = (options: {
             descriptors: found.map((memory) => ({
               applicability: 'When it applies.', bundleHash: memory.bundleHash, cohort: memory.cohort,
               descriptor: memory.markdown, recordId: memory.recordId, revisionId: memory.revisionId, role: memory.role,
-              state: 'active', teamId: memory.cohort.teamId,
+              state: memory.state ?? 'active', teamId: memory.cohort.teamId,
             })),
             nextOffset: null,
             retrieval: { mode: 'hybrid', queryProfile: null, queryVector: body.queryVector ? 'supplied' : 'computed' },
@@ -196,8 +197,27 @@ export const createRememberStandIn = (options: {
         memories.push(memory)
         return envelope(200, { data: { disposition: 'committed', revisionId: memory.revisionId }, status: 'success' })
       }
-      case 'use':
-        return envelope(200, { data: { acknowledged: true }, status: 'success' })
+      case 'materialise': {
+        const memory = memories.find(item => item.revisionId === body.revisionId && inTeam(item))
+        if (!memory) return envelope(200, { data: { status: 'not_materialised', reason: 'access_denied' }, status: 'success' })
+        const sources = memory.scopeKeys.map(scopeKey => ({ epoch: 1, id: 'source', kind: 'message',
+          revision: '1', rootId: 'root', scopeKey }))
+        const revision = { ...memory, state: memory.state ?? 'active', applicability: 'When it applies.',
+          canonicalHash: sha256(memory.markdown), parentRevisionId: null, teamId: memory.cohort.teamId,
+          support: 'unverified', execution: 'untested', risk: 'read_only', descriptor: memory.markdown.slice(0, 200),
+          manifest: null, evidence: sources.map(source => ({ source, relation: 'supports' })),
+          createdAt: 1, revalidateAfter: null, approvalRef: null, stateReason: null, stateAt: 1 }
+        // Only the actual shared wire fields are returned.
+        const { scopeKeys: _keys, ...wireRevision } = revision
+        return envelope(200, { data: { status: 'materialised', revision: wireRevision, dependencies: [],
+          sourceGraph: [{ revisionId: memory.revisionId, cohort: memory.cohort, sources }],
+          estimatedBytes: memory.markdown.length, estimatedTokens: Math.ceil(memory.markdown.length / 4) }, status: 'success' })
+      }
+      case 'use': {
+        const memory = memories.find(item => item.revisionId === body.revisionId && inTeam(item))
+        return envelope(200, { data: { acknowledged: true, revisionId: body.revisionId,
+          state: memory?.state ?? 'active', stateReason: null }, status: 'success' })
+      }
       default:
         return envelope(404, { error: { code: 'learning_route_not_found' }, status: 'rejected' })
     }

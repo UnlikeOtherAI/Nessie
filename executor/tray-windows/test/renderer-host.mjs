@@ -19,6 +19,7 @@ await context.addInitScript(({ host, paired }) => {
   }
   const invoke = async (command, args = {}) => {
     window.calls.push({ command, args })
+    if (window.syncHost && (command.startsWith('executor_sync_') || command === 'executor_open_path')) return window.syncHost(command, args)
     const id = args.executorId
     if (command === 'executor_personal_chatgpt') {
       if (window.chatgptOffline) throw new Error('offline')
@@ -100,8 +101,19 @@ await context.addInitScript(({ host, paired }) => {
   function assertBackgroundRevision(operation, profile) {
     if (operation.expectedRevision !== profile.backgroundConsentRevision) throw new Error('stale permission')
   }
-  if (host === 'windows') window.__TAURI__ = { core: { invoke }, event: { listen: async () => undefined } }
-  else window.webkit = { messageHandlers: { executor: { postMessage: ({ command, args }) => invoke(command, args) } } }
+  // A tray or menu bar event, delivered as each host delivers it: a Tauri event
+  // carrying `payload`, or a macOS CustomEvent carrying `detail`.
+  const trayListeners = {}
+  if (host === 'windows') {
+    window.__TAURI__ = { core: { invoke }, event: { listen: async (event, handler) => {
+      (trayListeners[event] ??= []).push(handler)
+      return () => undefined
+    } } }
+    window.emitTray = (event, payload) => { for (const handler of trayListeners[event] ?? []) handler({ event, payload }) }
+  } else {
+    window.webkit = { messageHandlers: { executor: { postMessage: ({ command, args }) => invoke(command, args) } } }
+    window.emitTray = (event, payload) => window.dispatchEvent(new CustomEvent(event, { detail: payload }))
+  }
   if (paired) window.claimInNessie()
 }, { host, paired })
 }

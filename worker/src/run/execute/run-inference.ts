@@ -37,6 +37,7 @@ import { runReplyIsRestricted } from './agent-message.js'
 import { createStreamRedactor } from './stream-redaction.js'
 import { dispatchLocalInference } from './local-inference-dispatch.js'
 import { estimatePromptTokensByAdapter } from './run-timing-stages.js'
+import { memorySectionBudgetTokens } from './memory-budget.js'
 import { redactInferenceFailure } from './inference-failure-redaction.js'
 import type { RunLocalInferenceBinding } from './local-inference-binding.js'
 import {
@@ -438,7 +439,10 @@ export const createRunInference = (
       if (callOptions?.prepareMessages) mainPrepareMessages = callOptions.prepareMessages
       return call(
         // Timing only: the prompt's size per source adapter, for run.stages.
-        { invocationMetadata: () => ({ promptTokensByAdapter: estimatePromptTokensByAdapter(messages, tools) }) },
+        { invocationMetadata: () => ({
+          memoryBudgetTokens: memorySectionBudgetTokens(context.run.modelContextWindowTokens),
+          promptTokensByAdapter: estimatePromptTokensByAdapter(messages, tools, context.promptSections),
+        }) },
         messages, tools, runModel, true, callOptions?.stream !== false && !context.mailAutomation,
         callOptions?.maxOutputTokens, callOptions?.signal, callOptions?.prepareMessages,
       )
@@ -456,7 +460,8 @@ export const createRunInference = (
           : runModel,
         false,
         false,
-        undefined, utilityOptions?.signal,
+        // A personal subscription cannot set an output cap; it keeps its pinned natural capacity.
+        personalInference ? undefined : utilityOptions?.maxOutputTokens, utilityOptions?.signal,
         utilityOptions?.continuesMainCall ? mainPrepareMessages : undefined,
         utilityOptions?.responseFormat, undefined, true,
       ),

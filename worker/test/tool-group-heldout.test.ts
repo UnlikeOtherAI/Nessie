@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto'
 import test from 'node:test'
 import { TOOL_CATEGORIES } from '@nessie/schemas'
 import type { InferenceResult } from '@nessie/runtime'
+import { HTTP_HELDOUT_CASE } from './fixtures/web-http-discovery.js'
+import { RUN_UPDATE_HELDOUT_CASE } from './fixtures/web-run-update-discovery.js'
 import { CASES } from '../src/evaluation/tool-groups/cases.js'
 import { discoveryInventory, discoveryMembers } from '../src/evaluation/tool-groups/catalog.js'
 import { getToolGroupFixtureSetup } from '../src/evaluation/tool-groups/fixture-setup.js'
@@ -11,7 +13,7 @@ import { HELDOUT_CASES, HELDOUT_CASE_BANK_VERSION, HELDOUT_FIXTURES,
 import { HELDOUT_LANGUAGES } from '../src/evaluation/tool-groups/heldout/types.js'
 import { probeGroup } from '../src/evaluation/tool-groups/probe.js'
 
-test('held-out fixtures pair every frozen case and every declared catalog group exactly once', () => {
+test('frozen held-out pairing stays exact while supplemental coverage includes new catalog groups', () => {
   assert.equal(HELDOUT_CASE_BANK_VERSION, 1)
   assert.equal(HELDOUT_CASES.length, 26)
   assert.equal(HELDOUT_FIXTURES.length, 26)
@@ -30,6 +32,15 @@ test('held-out fixtures pair every frozen case and every declared catalog group 
       const member = members.find(operation => operation.descriptor.toolName === id)
       assert.ok(member, `${scenario.id}: unknown operation ${id}`)
       assert.equal(member.capabilityId, scenario.capabilityId)
+      covered.add(JSON.stringify([member.capabilityId, member.groupId ?? null]))
+    }
+  }
+  for (const supplemental of [HTTP_HELDOUT_CASE, RUN_UPDATE_HELDOUT_CASE]) {
+    assert.ok(!HELDOUT_CASES.some(scenario => scenario.id === supplemental.id))
+    for (const id of supplemental.operationIds) {
+      const member = members.find(operation => operation.descriptor.toolName === id)
+      assert.ok(member)
+      assert.equal(member.capabilityId, supplemental.capabilityId)
       covered.add(JSON.stringify([member.capabilityId, member.groupId ?? null]))
     }
   }

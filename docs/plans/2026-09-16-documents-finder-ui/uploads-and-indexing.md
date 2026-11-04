@@ -319,3 +319,11 @@ The selected-folder welcome also offers New folder, New document and New
 spreadsheet below Upload. They reuse the Finder creation flows with the displayed
 folder as parent, on desktop and in empty phone folders. Read-only folders show
 none of these write actions.
+
+### Phone folder doorway
+
+On a phone, every active folder carries the shared **New → Upload** menu,
+including nested folders in Documents, project Docs and agent documents.
+Ancestor columns are underlays and do not own the active folder actions.
+The file picker queues selected files into the folder currently being viewed;
+read-only folders do not offer upload.

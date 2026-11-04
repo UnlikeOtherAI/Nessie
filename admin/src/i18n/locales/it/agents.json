@@ -873,11 +873,11 @@
     "documents": "Documenti",
     "memories": "Ricordi",
     "title": "Ricordi",
-    "description": "Ciò che questo agente ha imparato, conservato dal servizio di memoria. Vedi solo i ricordi imparati in luoghi che puoi aprire.",
+    "description": "Ciò che questo agente ha imparato. Vedi solo i ricordi di luoghi che puoi aprire.",
     "switchLabel": "Conserva i ricordi di questo agente",
     "switchOn": "Attivo",
     "switchOff": "Disattivo",
-    "switchDescription": "Se attivo, questo agente conserva ciò che impara. Se disattivato non conserva nulla di nuovo; ciò che è già conservato resta qui da leggere e dimenticare.",
+    "switchDescription": "Se attivo, questo agente impara procedure riutilizzabili e usa il servizio di memoria. Disattivandolo si interrompono entrambe le funzioni. I ricordi esistenti restano disponibili da leggere e dimenticare.",
     "notConfigured": "Il servizio di memoria non è ancora collegato a questo Nessie.",
     "identityRequired": "Accedi con UnlikeOtherAI in questo team per vedere i ricordi.",
     "openSettings": "Apri le impostazioni della memoria",
@@ -906,6 +906,7 @@
     "forget": "Dimentica",
     "editTitle": "Correggi questo ricordo",
     "editGuidance": "La tua correzione viene salvata come bozza. La versione in uso resta in uso.",
+    "localCandidateEditGuidance": "La correzione sostituisce questo ricordo con una versione non verificata. Controlla i passaggi corretti prima di farvi affidamento.",
     "editLabel": "Testo del ricordo",
     "cancel": "Annulla",
     "saved": "Salvato come bozza.",
@@ -959,11 +960,35 @@
       "MEMORY_UNCHANGED": "Non è stato modificato nulla.",
       "generic": "Qualcosa è andato storto. Riprova."
     },
-    "savedPreferences": "Preferenze salvate",
-    "localAvailable": "Le preferenze che chiedi a questo agente di salvare restano disponibili anche se la memoria appresa è disattivata o scollegata.",
+    "savedPreferences": "Ricordi salvati",
+    "localAvailable": "I ricordi che chiedi a questo agente di salvare restano disponibili quando l’apprendimento è disattivato o scollegato.",
     "personalEditGuidance": "Aggiorna ciò che l’agente deve ricordare per te. La versione precedente non sarà più utilizzata.",
-    "corrected": "La tua preferenza salvata è stata aggiornata.",
+    "corrected": "Il tuo ricordo salvato è stato aggiornato.",
     "proposeCorrection": "Proponi la correzione",
-    "updatePreference": "Aggiorna preferenza"
+    "updatePreference": "Aggiorna ricordo",
+    "procedures": "Procedure apprese",
+    "reliable": "Affidabile",
+    "unverifiedProcedure": "Procedura non verificata. Controllane l’applicabilità e i passaggi prima di usarla.",
+    "lastSuccessfulRun": "Ultima esecuzione riuscita",
+    "learningStates": {
+      "candidate": "Candidato",
+      "suspended": "Sospeso"
+    },
+    "reliableHelp": "Segna una procedura come affidabile dopo averne verificato passaggi e condizioni. Senza connessione, può farlo solo una persona.",
+    "evidence": "Utilizzi: {{applied}} · Successi: {{passed}} · Errori: {{failed}}",
+    "stateReasons": {
+      "passed_in_runs": "Confermata nelle esecuzioni successive",
+      "failed_in_run": "Fallita durante un’esecuzione",
+      "failed_trial": "Non ha superato una prova",
+      "marked_reliable": "Segnata come affidabile da una persona",
+      "marked_unreliable": "Segnata come non affidabile da una persona",
+      "corrected": "Corretta; da verificare di nuovo",
+      "forgotten": "Dimenticata"
+    },
+    "reliableBlocked": {
+      "requires_trials": "Questa procedura richiede una verifica indipendente prima di poter essere contrassegnata come affidabile.",
+      "write_denied": "Serve il permesso per modificare questo agente.",
+      "retired": "Questa versione è stata ritirata."
+    }
   }
 }

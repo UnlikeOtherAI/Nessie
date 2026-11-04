@@ -1,3 +1,4 @@
+import { pageLink } from '../src/lib/document-link.js'
 import assert from 'node:assert/strict'
 import { before, test } from 'node:test'
 
@@ -16,7 +17,6 @@ before(async () => {
 })
 import {
   deleteConfirmCopy,
-  pageLink,
   spaceAccessSummary,
 } from '../src/components/features/knowledge/finder/finder-menu-context.js'
 import { sharingSurfaceFor } from '../src/components/features/knowledge/finder/finder-menu.js'

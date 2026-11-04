@@ -147,9 +147,9 @@ export const DocumentsFinder = ({
   const deepestKey = virtualColumnKey ?? levels.at(-1)?.key ?? agentsColumnKey ?? 'root'
   const [selection, dispatch] = useReducer(finderSelectionReducer, emptyFinderSelection(deepestKey))
 
-  // The column holding the selection, else the deepest open one — where a new
-  // folder or file lands.
-  const activeKey = selection.ids.length > 0 ? selection.columnKey : deepestKey
+  // Phones act on the visible folder even if Back left a selection in an
+  // underlay. Wider layouts can target the column holding the selection.
+  const activeKey = !single && selection.ids.length > 0 ? selection.columnKey : deepestKey
   const activeLevel = levels.find((level) => level.key === activeKey)
   const activeParentPageId = activeLevel?.parentPageId ?? null
   const rootColumnActive = activeKey === 'root'
@@ -383,14 +383,12 @@ export const DocumentsFinder = ({
       : levels.map((level, index) => (
         <ColumnBrowserColumn
           actions={(() => {
-            // On `single` the first column is the screen and carries the whole
-            // toolbar: a project's or an agent's Docs tab has no root column
-            // above it, and in org scope a space is a screen of its own, so
-            // the root column's New and Sort are out of sight beneath it. The
-            // agent documents column additionally carries its `Open` doorway
-            // on every layout. One list, never two doorways.
+            // On phones the active folder owns the toolbar. Ancestor columns
+            // are underlays; leaving actions there hides New and Upload as
+            // soon as a person opens a subfolder. Callbacks already target
+            // activeParentPageId. The agent doorway stays at its home.
             const columnActions = [
-              ...(single && index === 0 ? actions : []),
+              ...(single && activeKey === level.key ? actions : []),
               ...(index === 0 && agentOpenAction ? [agentOpenAction] : []),
             ]
             return columnActions.length > 0 ? columnActions : undefined

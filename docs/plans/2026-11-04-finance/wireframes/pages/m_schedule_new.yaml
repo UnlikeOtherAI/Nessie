@@ -1,0 +1,266 @@
+documentType: page
+specVersion: "1.1"
+id: m_schedule_new
+page:
+  id: m_schedule_new
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_10705
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_10703
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedules
+            - id: icon_10704
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_10702
+              component: heading
+              props:
+                text: Scheduled entry
+                level: 1
+              size:
+                width: 180
+            - id: button_10701
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_10713
+          component: divider
+          props: {}
+        - id: input_1160
+          component: input
+          props:
+            label: Name
+            value: Studio rent
+            inputType: text
+        - id: grid_1163
+          component: grid
+          props:
+            columns: 1
+            gap: 20
+          children:
+            - id: input_1161
+              component: input
+              props:
+                label: Amount · GBP
+                value: "800.00"
+                inputType: text
+            - id: select_1162
+              component: select
+              props:
+                label: Account
+                options:
+                  - Main account · GBP
+                  - Euro account · EUR
+                placeholder: Main account · GBP
+        - id: select_1164
+          component: select
+          props:
+            label: Category
+            options:
+              - Rent
+              - Software
+              - Other
+            placeholder: Rent
+        - id: select_1165
+          component: select
+          props:
+            label: Repeats
+            options:
+              - Monthly
+              - Weekly
+              - Yearly
+              - Custom interval
+            placeholder: Monthly
+        - id: grid_1168
+          component: grid
+          props:
+            columns: 1
+            gap: 20
+          children:
+            - id: input_1166
+              component: input
+              props:
+                label: Day of month
+                value: "1"
+                inputType: text
+            - id: input_1167
+              component: input
+              props:
+                label: Start date
+                value: "2026-12-01"
+                inputType: date
+        - id: select_1169
+          component: select
+          props:
+            label: When the day is missing
+            options:
+              - Use the last day of the month
+              - Skip that month
+            placeholder: Use the last day of the month
+        - id: select_1170
+          component: select
+          props:
+            label: Timezone
+            options:
+              - Europe/London
+              - Europe/Prague
+              - UTC
+            placeholder: Europe/London
+        - id: paragraph_1171
+          component: paragraph
+          props:
+            text: >-
+              Preview: 1 December, 1 January, 1 February. Existing missed dates are not created without
+              review.
+        - id: button_1172
+          component: button
+          props:
+            label: Save schedule
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_schedule
+        - id: row_2135
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children: []
+        - id: divider_10714
+          component: divider
+          props: {}
+        - id: section_10718
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_10715
+              component: button
+              props:
+                label: Weekly configuration
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_weekly
+            - id: button_10716
+              component: button
+              props:
+                label: Yearly configuration
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_yearly
+            - id: button_10717
+              component: button
+              props:
+                label: Custom configuration
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_custom
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_10719
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_10706
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_10707
+          component: paragraph
+          props:
+            text: >-
+              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
+              currency and account before saving. Pausing leaves existing entries intact; missed entries
+              require an explicit decision.
+        - id: divider_10708
+          component: divider
+          props: {}
+        - id: heading_10709
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10710
+          component: paragraph
+          props:
+            text: Scheduled entry
+        - id: button_10700
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Scheduled entry · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10711
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

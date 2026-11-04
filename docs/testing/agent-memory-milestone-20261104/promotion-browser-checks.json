@@ -1,0 +1,99 @@
+{
+  "sourceRevision": "5fa5ec56624fa1ec846a216c9fca0fb17d54aefb",
+  "scope": "Controlled local UI authorization fixtures; excluded from all learning and cost evals.",
+  "records": [
+    {
+      "id": "3a0f1889-b6a9-4b4c-982e-f4943257649f",
+      "name": "Read-only control fixture",
+      "tool": "kb_page_read"
+    },
+    {
+      "id": "0c25b486-8033-43a7-9b06-81f9643d0fae",
+      "name": "Write control fixture",
+      "tool": "kb_draft_write"
+    }
+  ],
+  "capturedAt": "2026-11-04T19:25:33.641Z",
+  "browserObservations": {
+    "writeReliableDisabled": true,
+    "independentTrialReasonVisible": true,
+    "desktop": {
+      "width": 1497,
+      "height": 774
+    },
+    "phone": {
+      "width": 390,
+      "height": 844
+    },
+    "readOnlyMarkedReliable": true,
+    "readOnlySuspended": true,
+    "bothForgottenThroughUI": true
+  },
+  "databaseAfterForget": [
+    {
+      "id": "0c25b486-8033-43a7-9b06-81f9643d0fae",
+      "deletedAt": "2026-11-04T19:18:36.615Z",
+      "appliedCount": 0,
+      "passedCount": 0,
+      "failedCount": 0,
+      "metadata": {
+        "kind": "procedure",
+        "learning": {
+          "kind": "procedure",
+          "state": "candidate",
+          "evidence": {
+            "runIds": [],
+            "toolCallIds": []
+          },
+          "toolNames": [
+            "kb_draft_write"
+          ],
+          "descriptor": "Write control fixture",
+          "provenance": "inferred",
+          "supersedes": [],
+          "uncertainty": 1,
+          "applicability": "Isolated control verification; not learning evidence."
+        },
+        "memory_origin": "manual_lifecycle_control_fixture",
+        "remember_admission": "forgotten",
+        "memory_source_forgotten": true,
+        "memory_forgotten_run_ids": []
+      }
+    },
+    {
+      "id": "3a0f1889-b6a9-4b4c-982e-f4943257649f",
+      "deletedAt": "2026-11-04T19:22:03.982Z",
+      "appliedCount": 0,
+      "passedCount": 0,
+      "failedCount": 0,
+      "metadata": {
+        "kind": "procedure",
+        "learning": {
+          "kind": "procedure",
+          "state": "suspended",
+          "stateAt": 1793820057433,
+          "evidence": {
+            "runIds": [],
+            "toolCallIds": []
+          },
+          "toolNames": [
+            "kb_page_read"
+          ],
+          "descriptor": "Read-only control fixture",
+          "provenance": "inferred",
+          "supersedes": [],
+          "stateReason": {
+            "code": "marked_unreliable",
+            "note": null
+          },
+          "uncertainty": 1,
+          "applicability": "Isolated control verification; not learning evidence."
+        },
+        "memory_origin": "manual_lifecycle_control_fixture",
+        "remember_admission": "forgotten",
+        "memory_source_forgotten": true,
+        "memory_forgotten_run_ids": []
+      }
+    }
+  ]
+}

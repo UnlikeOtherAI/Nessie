@@ -1,0 +1,287 @@
+documentType: page
+specVersion: "1.1"
+id: transaction_calendar
+page:
+  id: transaction_calendar
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4505
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4503
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: transactions
+            - id: icon_4504
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_4502
+              component: heading
+              props:
+                text: Transaction calendar
+                level: 1
+            - id: button_4501
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: toggle
+                  scope: app
+                  stateKey: help_transaction_calendar
+        - id: divider_4512
+          component: divider
+          props: {}
+        - id: split_4511
+          component: split
+          props:
+            gap: 20
+          children:
+            - id: stack_4510
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: tab_bar_673
+                  component: tab_bar
+                  props:
+                    tabs:
+                      - label: List
+                        route: transactions
+                        active: false
+                      - label: Calendar
+                        route: transaction_calendar
+                        active: true
+                      - label: Templates
+                        route: templates
+                        active: false
+                - id: paragraph_674
+                  component: paragraph
+                  props:
+                    text: November 2026 · Main account · Europe/London
+                - id: grid_1786
+                  component: grid
+                  props:
+                    columns: 2
+                    gap: 20
+                  children:
+                    - id: button_1779
+                      component: button
+                      props:
+                        label: 1 Nov · Oak +£450 · refund +£24.60
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transactions
+                    - id: button_1780
+                      component: button
+                      props:
+                        label: 2 November · OfficeLab −£120.00
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transaction
+                    - id: button_1781
+                      component: button
+                      props:
+                        label: 3 November
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transactions
+                    - id: button_1782
+                      component: button
+                      props:
+                        label: 4 November
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transactions
+                    - id: button_1783
+                      component: button
+                      props:
+                        label: 5 November
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transactions
+                    - id: button_1784
+                      component: button
+                      props:
+                        label: 6 November
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transactions
+                    - id: button_1785
+                      component: button
+                      props:
+                        label: 7 November
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transactions
+            - id: section_4509
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_transaction_calendar
+                  collapsedKey: help_transaction_calendar
+              children:
+                - id: heading_4506
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4507
+                  component: paragraph
+                  props:
+                    text: Transaction calendar
+                - id: button_4500
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Transaction calendar · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4508
+                  component: button
+                  props:
+                    label: Close panel
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_transaction_calendar
+                      value: true
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4513
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_4514
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_4515
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: true
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

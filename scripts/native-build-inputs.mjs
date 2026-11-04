@@ -13,7 +13,8 @@ const ROOT_BUILD_TOOLS = ['@types/node', 'typescript', 'tsx', 'turbo'];
 // These browser contracts are consumed by web/admin and API, never by the
 // executor or desktop runtime. The regression gate checks that boundary.
 const SERVER_ADMIN_SCHEMA_FILES = ['packages/schemas/src/site-agent-routes.ts',
-  'packages/schemas/src/site-agent-chat.ts', 'packages/schemas/src/landing-teams.ts'];
+  'packages/schemas/src/site-agent-chat.ts', 'packages/schemas/src/landing-teams.ts',
+  'packages/schemas/src/clients-profile-model.ts', 'packages/schemas/src/crm-journal.ts'];
 
 const scalar = (value) => value.startsWith("'") ? value.slice(1, -1).replaceAll("''", "'")
   : value.startsWith('"') ? JSON.parse(value) : value;
@@ -186,12 +187,23 @@ export function nativeConfigurationChanged(file, before, after, platform = 'wind
   } catch { return true; }
 }
 
+// A barrel export alone does not make an excluded browser contract a native input.
+function nativeSchemaIndexChanged(before, after) {
+  if (before == null || after == null) return true;
+  const browserExports = new Set(SERVER_ADMIN_SCHEMA_FILES.map(file =>
+    `export * from './${posix.basename(file, '.ts')}.js'`));
+  const nativeLines = source => source.split(/\r?\n/).map(line => line.trim().replace(/;$/, ''))
+    .filter(line => line && !browserExports.has(line)).join('\n');
+  return nativeLines(before) !== nativeLines(after);
+}
+
 // Both CI and edge publication use this filter. A lockfile or manifest path
 // becomes a native input only when its native build meaning actually changed.
 export function filterNativeInputs(files, readBefore, readAfter, platform = 'windows', release = false) {
   return files.filter((file) => {
     if (isNativeDocumentation(file) || isOtherPlatformInput(file)) return false;
     if (SERVER_ADMIN_SCHEMA_FILES.includes(file)) return false;
+    if (file === 'packages/schemas/src/index.ts') return nativeSchemaIndexChanged(readBefore(file), readAfter(file));
     if (isTestInput(file) && (release || EXECUTOR_PACKAGE_INPUTS.some((prefix) => file.startsWith(prefix)))) return false;
     if (file === 'pnpm-lock.yaml') return nativeLockfileChanged(readBefore(file), readAfter(file), platform);
     if (file.endsWith('package.json') || NATIVE_CONFIG_FILES.includes(file)

@@ -1,0 +1,214 @@
+documentType: page
+specVersion: "1.1"
+id: m_invoice_multiline_draft
+page:
+  id: m_invoice_multiline_draft
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_12560
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_12558
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoices
+            - id: icon_12559
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_12557
+              component: heading
+              props:
+                text: INV-015 · two-line draft
+                level: 1
+              size:
+                width: 180
+            - id: button_12556
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_12568
+          component: divider
+          props: {}
+        - id: badge_2094
+          component: badge
+          props:
+            text: Draft
+            variant: outline
+        - id: table_2095
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: section_12573
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_12569
+                  component: paragraph
+                  props:
+                    text: "Line: Design services"
+                - id: paragraph_12570
+                  component: paragraph
+                  props:
+                    text: "Net: £450.00"
+                - id: paragraph_12571
+                  component: paragraph
+                  props:
+                    text: "Tax: £90.00"
+                - id: paragraph_12572
+                  component: paragraph
+                  props:
+                    text: "Total: £540.00"
+            - id: section_12578
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_12574
+                  component: paragraph
+                  props:
+                    text: "Line: Printed handbook"
+                - id: paragraph_12575
+                  component: paragraph
+                  props:
+                    text: "Net: £60.00"
+                - id: paragraph_12576
+                  component: paragraph
+                  props:
+                    text: "Tax: £0.00"
+                - id: paragraph_12577
+                  component: paragraph
+                  props:
+                    text: "Total: £60.00"
+        - id: paragraph_2096
+          component: paragraph
+          props:
+            text: Total £600.00 GBP
+        - id: row_2099
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2097
+              component: button
+              props:
+                label: Edit lines
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_lines
+            - id: button_2098
+              component: button
+              props:
+                label: Issue invoice
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_issue
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_12579
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_12561
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_12562
+          component: paragraph
+          props:
+            text: >-
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: divider_12563
+          component: divider
+          props: {}
+        - id: heading_12564
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_12565
+          component: paragraph
+          props:
+            text: INV-015 · two-line draft
+        - id: button_12555
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: INV-015 · two-line draft · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_12566
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

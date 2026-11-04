@@ -3,11 +3,12 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { toggleUserReaction } from '../src/services/message-reactions.js'
+import { reactionOutcome, toggleUserReaction } from '../src/services/message-reactions.js'
 
 const input = {
   emoji: '\u{1F44D}',
   messageId: 'message-1',
+  organizationId: '00000000-0000-4000-8000-0000000000aa',
   threadId: 'thread-1',
   userId: '00000000-0000-4000-8000-000000000001',
 }
@@ -21,7 +22,7 @@ const expectedWhere = {
 }
 
 const makePrisma = (inputExisting: {
-  message?: { id: string } | null
+  message?: { id: string; metadata?: unknown; role?: string } | null
   reaction?: { id: string } | null
 }) => {
   const existing = {
@@ -34,8 +35,13 @@ const makePrisma = (inputExisting: {
     delete: [] as unknown[],
     findUnique: [] as unknown[],
     messageFindFirst: [] as unknown[],
+    rawQueries: [] as unknown[][],
   }
   const tx = {
+    $queryRawUnsafe: async (...args: unknown[]) => {
+      calls.rawQueries.push(args)
+      return []
+    },
     message: {
       findFirst: async (args: unknown) => {
         calls.messageFindFirst.push(args)
@@ -73,7 +79,7 @@ test('toggleUserReaction creates the current user reaction when absent', async (
   assert.deepEqual(result, { kind: 'created' })
   assert.deepEqual(calls.messageFindFirst, [
     {
-      select: { id: true },
+      select: { id: true, metadata: true, role: true },
       where: {
         deletedAt: null,
         id: input.messageId,
@@ -115,4 +121,34 @@ test('toggleUserReaction rejects messages outside the requested thread', async (
   assert.deepEqual(calls.findUnique, [])
   assert.deepEqual(calls.create, [])
   assert.deepEqual(calls.delete, [])
+})
+
+test('a thumb on a reply a run wrote is its outcome; any other reaction is only a reaction', async () => {
+  const runId = '00000000-0000-4000-8000-0000000000bb'
+  const reply = { id: input.messageId, metadata: { postedByRunId: runId }, role: 'assistant' }
+  const down = makePrisma({ message: reply })
+  await toggleUserReaction(down.prisma, { ...input, emoji: '\u{1F44E}\u{1F3FD}' })
+  assert.equal(down.calls.rawQueries.length, 1)
+  assert.deepEqual(down.calls.rawQueries[0]!.slice(1), [null, runId, input.organizationId, 'fail', 'reaction'])
+
+  const party = makePrisma({ message: reply })
+  await toggleUserReaction(party.prisma, { ...input, emoji: '\u{1F389}' })
+  assert.equal(party.calls.rawQueries.length, 0)
+
+  const onPerson = makePrisma({ message: { id: input.messageId, metadata: {}, role: 'user' } })
+  await toggleUserReaction(onPerson.prisma, input)
+  assert.equal(onPerson.calls.rawQueries.length, 0)
+
+  // Taking a thumb back withdraws no verdict.
+  const undo = makePrisma({ message: reply, reaction: { id: 'reaction-1' } })
+  await toggleUserReaction(undo.prisma, input)
+  assert.equal(undo.calls.rawQueries.length, 0)
+})
+
+test('only the two thumbs carry a verdict', () => {
+  assert.equal(reactionOutcome('\u{1F44D}'), 'pass')
+  assert.equal(reactionOutcome('\u{1F44D}\u{1F3FF}'), 'pass')
+  assert.equal(reactionOutcome('\u{1F44E}'), 'fail')
+  assert.equal(reactionOutcome('✅'), null)
+  assert.equal(reactionOutcome('❤️'), null)
 })

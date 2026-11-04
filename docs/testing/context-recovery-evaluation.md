@@ -6,6 +6,14 @@ tools. Run only the selected cases, on test-owned documents and conversations,
 under the requested model/account and spending scope. This protocol is not a
 completed live evaluation or a new release gate.
 
+## Deterministic tool-result gate
+
+Run `pnpm exec turbo run test:tool-results --filter=@nessie/worker --concurrency=1`
+with `DATABASE_URL` and `TZ=UTC` exported. This unit gate covers literal truncation
+notices, complete preview bounds, smaller downstream caps, redacted original
+retention and the actual loop input. It opens no database and makes no provider
+calls. The uncoached model recovery evaluation below remains separate and opt-in.
+
 ## Existing coverage and the remaining question
 
 | Existing evidence | What it proves |

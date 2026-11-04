@@ -260,7 +260,7 @@ test('executeWorkflowBuiltinTool returns workflow failure when web_fetch hits SS
   assert.equal(result.success, false)
   assert.match(
     String((result.output as { error?: unknown }).error ?? ''),
-    /private or local network/i,
+    /private or local (?:network|web)/i,
   )
 })
 

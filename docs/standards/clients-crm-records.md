@@ -6,7 +6,7 @@ Add business creates a record in the authenticated current team's DeepCRM
 and opens it. A directory filter never silently redirects creation to another
 team, and the creation dialog has no redundant team selector.
 Discovery failures show the shared retry state in creation and field management.
-Each record has Fields; Contacts has the same doorway. A CRM person's record
+Contacts has the Fields doorway for native data definitions; non-person records also expose it in their header. A CRM person's record
 is the one page about that person: its fields beside every email and number
 linked to it, the linked contact's languages, conversations and history, and
 a second linked contact named as a possible duplicate (see
@@ -124,15 +124,14 @@ Locations panels offer creation of those records; unrelated creation actions
 belong to Relationships. Every related row and typed
 reference opens the same owning detail. The Locations directory and
 `/comms/objects/:provider/:teamId/:objectId` are additional doorways; generic
-details use `/comms/records/:provider/:teamId/:objectId/:recordId`. Fields and
-Client profile setup are available from directories and detail. Record types
-are reachable from both surfaces. Native custom objects use the same directory,
+details use `/comms/records/:provider/:teamId/:objectId/:recordId`. Fields are available from directories and non-person details. Record types
+are reachable from the Fields screen and non-person record details. Native custom objects use the same directory,
 form, authorization and field editor.
 
 Profile roles map person, business, location, affiliation, address, financial
 observation and social profile to actual upstream object IDs. Mapping stores
 only references and presentation choices, never copied definitions or customer
-values. The selected CRM remains the sole schema/record authority. CRM people
+values. DeepCRM remains the sole schema/record authority. CRM people
 are customer records, separate from UOA's sign-in identities and memberships.
 Query keys, drafts and mutation results are fenced by signed-in identity, team,
 authority/revision, object and record. A newly selected identity cannot reuse an
@@ -149,9 +148,9 @@ who they are in Clients ([People list](../plans/2026-10-16-clients-people-list.m
 [surfaces](../plans/2026-09-28-comms/contact-identities/surfaces.md) §3a).
 Its title row carries the linked contact's tile (the record key's when none
 is linked); under the rule, "Reached through {n} channels · last active
-{time}" or "Not reached yet"; its tabs are Details · Conversations ·
-Affiliations · Relationships · History, Conversations and History only once a
-contact is linked. Details is the record form, then **Emails and numbers**
+{time}" or "No conversations linked yet". Overview opens first, followed by
+Timeline, Details, Follow-ups and Relationships. Conversations and History appear
+once a contact is linked; Affiliations appears when that native object is mapped. Details is the record form, then **Emails and numbers**
 (the addresses `GET /api/comms/contact-assignments` names, with Change and
 Unlink), then **Languages**, then the newsletter block. Creating a person —
 Add contacts, the Contacts plus, or Create a person on a contact not in the
@@ -163,6 +162,14 @@ reverse **Linked emails and numbers** list with View contact.
 
 Legal business parent and physical location parent are separate many-to-one
 relationships. Owned-by and operated-by are distinct many-to-many links.
+The standard `person_works_at` relationship is editable from Relationships without
+profile setup. Company remains protected in the record form; an explicit native
+link or unlink changes it. The provider's `nativeRelationWritable` metadata
+distinguishes that link operation from a direct field write. Derived or redacted
+references stay protected. An existing employer must be unlinked before linking
+another; no generic link silently displaces it, and required references cannot
+be cleared. DeepCRM retains the ended link's history and enforces the caller's
+current permissions.
 Parent replacement previews the displaced visible parent. Traversal is bounded
 at 20 levels, 500 nodes and 20 pages; hidden or incomplete evidence fails closed
 before mutation. This is cooperative, not a provider-wide atomic cycle guarantee.
@@ -210,9 +217,9 @@ that same business; it never picks the latest-written row or aggregates
 currencies, venues or businesses. Socials and labelled addresses are additional
 native related records.
 
-## Additive profile setup
+## Advanced profile definitions
 
-Client profile setup reads the live catalogue and offers a reviewable proposal
+The machine-only profile setup API reads the live catalogue and offers a reviewable proposal
 for native objects, fields, typed relations and presentation choices. Approval
 of that proposal is explicit. Conflicts stay visible; setup never overwrites a
 conflicting definition or deletes objects that may hold records. Mapping checks
@@ -295,3 +302,44 @@ doorway. Transient stage failures distinguish a failed refresh from a cold read.
 Operational next steps and their person assignments, optional reminders, history,
 Tasks home and per-record doorway follow [client next steps](client-next-steps.md).
 CRM record values remain provider-owned.
+
+## Person overview and timeline
+
+Contacts opens each person's Overview by default. It shows permitted contact
+fields, job title and lifecycle stage, the latest DeepCRM note or interaction,
+open follow-ups with their due and reminder times, and current typed relationships.
+Overview links to Details, Timeline, Follow-ups and Relationships on this same
+record. Add note opens the inline Timeline editor directly through a consumed
+`entry=note` navigation intent. Failed writes preserve the draft and its idempotency
+key for retry; native confirmations keep the frozen draft readable. Dates follow
+the interface locale, and overdue follow-ups carry a text label as well as colour. Generic records whose native type is `person` reuse the same surface.
+
+Timeline reads `crm_record_timeline` with `hops: 0` and activity/note kinds only.
+Add note and Log interaction write through `crm_note_add`/`crm_activity_log`;
+logging an email records an interaction and does not send mail. DeepCRM remains
+the only durable store for these values. Its native policy filters every read
+and mutation; attribute redaction is retained and never filled from a display
+name or another source. Pages follow upstream cursors and cannot imply that an
+inaccessible or failed read is empty. Nessie conversations remain in their
+existing Conversations tab; this is not a claim to ingest every channel.
+
+The journal facade binds the current UOA caller, selected team, authority, native
+object and record. Writes recheck the authority and schema revision, re-read the
+anchor record, and use an idempotency key. Native confirmation is sealed to that
+caller, team, record, authority and schema with a fourteen-minute expiry; a
+confirmation reauthorizes before replay. No CRM contents are copied into Nessie
+identity or task records. Relationship context uses native directional labels,
+visible linked records and cursor pagination; standard person/company links
+work without installing a second profile model.
+
+Follow-ups reuse [client tasks](client-next-steps.md), including their recipient-
+private in-app reminders. The preview has its own record-scoped query and never
+inherits another tab's filters. Add follow-up opens the existing task editor;
+completion, rescheduling and reminder history remain in that one task surface.
+
+There is no CRM storage or profile-model onboarding screen or Admin Customer records setup entry. The standard schema
+and exact UOA team link are automatic. Old `/comms/crm-settings` bookmarks redirect
+to `/admin/apps/deep-crm` for connection repair; old profile-model bookmarks redirect
+to Contacts. Fields still edits native custom data definitions. Advanced profile
+installation APIs remain for deliberate machine-only schema administration, not
+as a prerequisite for reading or creating people.
