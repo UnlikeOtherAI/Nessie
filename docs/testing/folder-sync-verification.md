@@ -38,7 +38,8 @@ dependency is the schemas package. They remain in the full gate too.
   resolving rows that outlive a settled report. UI execution stays outside CI.
 - `@nessie/api`: daemon/person routes, owner/admin permissions, transitions,
   stale refusals and bell alerts against Postgres, plus existing executor-route
-  registration, space provisioning and human-publication CAS compatibility.
+  registration (including the existing lease, session, review and promotion
+  fixtures), space provisioning and human-publication/transfer CAS compatibility.
 
 Simulator switches pass through Turbo: `SEED=<n>` replays one seed (use one
 shard file); `SIM_STEPS` and `SIM_RUNS` default to 12 and 8 per shard;
