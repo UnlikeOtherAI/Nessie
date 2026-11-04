@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9427
+        - id: row_10339
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9425
+            - id: button_10337
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_cancel
-            - id: icon_9426
+            - id: icon_10338
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9424
+            - id: heading_10336
               component: heading
               props:
                 text: Credit INV-014
                 level: 1
               size:
                 width: 180
-            - id: button_9423
+            - id: button_10335
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9435
+        - id: divider_10347
           component: divider
           props: {}
         - id: input_1023
@@ -106,7 +106,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9436
+        - id: text_10348
           component: text
           props:
             text: Northstar · Studio
@@ -120,31 +120,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_9428
+        - id: heading_10340
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9429
+        - id: paragraph_10341
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_9430
+        - id: divider_10342
           component: divider
           props: {}
-        - id: heading_9431
+        - id: heading_10343
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9432
+        - id: paragraph_10344
           component: paragraph
           props:
             text: Credit INV-014
-        - id: button_9422
+        - id: button_10334
           component: button
           props:
             label: Ask agent
@@ -157,7 +157,7 @@ page:
               value: Credit INV-014 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9433
+        - id: button_10345
           component: button
           props:
             label: Close panel

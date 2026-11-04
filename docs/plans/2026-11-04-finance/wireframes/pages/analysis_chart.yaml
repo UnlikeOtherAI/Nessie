@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5401
+        - id: row_5777
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5399
+            - id: button_5775
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: analysis
-            - id: icon_5400
+            - id: icon_5776
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5398
+            - id: heading_5774
               component: heading
               props:
                 text: Monthly travel by account
                 level: 1
-            - id: button_5397
+            - id: button_5773
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_analysis_chart
-        - id: divider_5408
+        - id: divider_5784
           component: divider
           props: {}
-        - id: split_5407
+        - id: split_5783
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5406
+            - id: stack_5782
               component: stack
               props:
                 gap: 20
@@ -71,7 +71,7 @@ page:
                 - id: paragraph_2120
                   component: paragraph
                   props:
-                    text: June–November 2026 · Travel · Main account and Company card · GBP · transaction dates
+                    text: June–October 2026 · Travel · Main account and Company card · GBP · transaction dates
                 - id: chart_2121
                   component: image
                   props:
@@ -104,9 +104,6 @@ page:
                       - c0: October
                         c1: £43.00
                         c2: £14.00
-                      - c0: November
-                        c1: £55.00
-                        c2: £24.00
                 - id: row_2127
                   component: row
                   props:
@@ -135,13 +132,13 @@ page:
                     - id: button_2126
                       component: button
                       props:
-                        label: Inspect November sources
+                        label: Inspect October sources
                         variant: secondary
                         size: lg
                       interaction:
                         - type: navigation
                           targetRoute: analysis_sources
-            - id: section_5405
+            - id: section_5781
               component: section
               props: {}
               surface: false
@@ -162,16 +159,16 @@ page:
                   sizeKey: help_size_analysis_chart
                   collapsedKey: help_analysis_chart
               children:
-                - id: heading_5402
+                - id: heading_5778
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5403
+                - id: paragraph_5779
                   component: paragraph
                   props:
                     text: Monthly travel by account
-                - id: button_5396
+                - id: button_5772
                   component: button
                   props:
                     label: Ask agent
@@ -184,7 +181,7 @@ page:
                       value: Monthly travel by account · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5404
+                - id: button_5780
                   component: button
                   props:
                     label: Close panel
@@ -198,13 +195,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5409
+        - id: text_5785
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5410
+        - id: nav_5786
           component: nav
           props:
             items:
@@ -230,7 +227,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5411
+        - id: nav_5787
           component: nav
           props:
             items:

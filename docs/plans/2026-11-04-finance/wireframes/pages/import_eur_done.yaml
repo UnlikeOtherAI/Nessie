@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7444
+        - id: row_7820
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7442
+            - id: button_7818
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_eur
-            - id: icon_7443
+            - id: icon_7819
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7441
+            - id: heading_7817
               component: heading
               props:
                 text: Euro statement imported
                 level: 1
-            - id: button_7440
+            - id: button_7816
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_eur_done
-        - id: divider_7454
+        - id: divider_7830
           component: divider
           props: {}
-        - id: split_7453
+        - id: split_7829
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7452
+            - id: stack_7828
               component: stack
               props:
                 gap: 20
@@ -81,7 +81,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account_eur
-            - id: section_7451
+            - id: section_7827
               component: section
               props: {}
               surface: false
@@ -102,31 +102,31 @@ page:
                   sizeKey: help_size_import_eur_done
                   collapsedKey: help_import_eur_done
               children:
-                - id: heading_7445
+                - id: heading_7821
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_7446
+                - id: paragraph_7822
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_7447
+                - id: divider_7823
                   component: divider
                   props: {}
-                - id: heading_7448
+                - id: heading_7824
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7449
+                - id: paragraph_7825
                   component: paragraph
                   props:
                     text: Euro statement imported
-                - id: button_7439
+                - id: button_7815
                   component: button
                   props:
                     label: Ask agent
@@ -139,7 +139,7 @@ page:
                       value: Euro statement imported · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7450
+                - id: button_7826
                   component: button
                   props:
                     label: Close panel
@@ -153,13 +153,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7455
+        - id: text_7831
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_7456
+        - id: nav_7832
           component: nav
           props:
             items:
@@ -185,7 +185,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7457
+        - id: nav_7833
           component: nav
           props:
             items:

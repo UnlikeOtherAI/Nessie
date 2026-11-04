@@ -569,6 +569,90 @@ appState:
   help_size_agent_xero: 250
   help_receipt_xero_sent: false
   help_size_receipt_xero_sent: 250
+  help_rent_transaction: false
+  help_size_rent_transaction: 250
+  help_power_payment: false
+  help_size_power_payment: 250
+  help_statement_october: false
+  help_size_statement_october: 250
+  help_payment_new_013: false
+  help_size_payment_new_013: 250
+  help_invoice_013_paid: false
+  help_size_invoice_013_paid: 250
+  help_account_reserve: false
+  help_size_account_reserve: 250
+  help_account_old_eur: false
+  help_size_account_old_eur: 250
+  help_imported_cleaner_locked: false
+  help_size_imported_cleaner_locked: 250
+  help_invoice_012: false
+  help_size_invoice_012: 250
+  help_supplier_cafe: false
+  help_size_supplier_cafe: 250
+  help_review_receipts_1: false
+  help_size_review_receipts_1: 250
+  help_review_receipts_2: false
+  help_size_review_receipts_2: 250
+  help_review_receipts_3: false
+  help_size_review_receipts_3: 250
+  help_review_receipts_4: false
+  help_size_review_receipts_4: 250
+  help_review_receipts_5: false
+  help_size_review_receipts_5: 250
+  help_review_receipts_6: false
+  help_size_review_receipts_6: 250
+  help_review_bookkeeping_1: false
+  help_size_review_bookkeeping_1: 250
+  help_review_bookkeeping_2: false
+  help_size_review_bookkeeping_2: 250
+  help_review_bookkeeping_3: false
+  help_size_review_bookkeeping_3: 250
+  help_review_bookkeeping_4: false
+  help_size_review_bookkeeping_4: 250
+  help_review_reconciliation_1: false
+  help_size_review_reconciliation_1: 250
+  help_review_reconciliation_2: false
+  help_size_review_reconciliation_2: 250
+  help_review_invoices_1: false
+  help_size_review_invoices_1: 250
+  help_review_invoices_2: false
+  help_size_review_invoices_2: 250
+  help_review_invoices_3: false
+  help_size_review_invoices_3: 250
+  help_review_invoices_4: false
+  help_size_review_invoices_4: 250
+  help_review_overview_1: false
+  help_size_review_overview_1: 250
+  help_review_suppliers_1: false
+  help_size_review_suppliers_1: 250
+  help_review_schedules_1: false
+  help_size_review_schedules_1: 250
+  help_review_schedules_2: false
+  help_size_review_schedules_2: 250
+  help_review_imports_1: false
+  help_size_review_imports_1: 250
+  help_review_imports_2: false
+  help_size_review_imports_2: 250
+  help_review_reports_1: false
+  help_size_review_reports_1: 250
+  help_review_preferences_1: false
+  help_size_review_preferences_1: 250
+  help_review_preferences_2: false
+  help_size_review_preferences_2: 250
+  help_review_existing_nessie_1: false
+  help_size_review_existing_nessie_1: 250
+  help_review_agents_1: false
+  help_size_review_agents_1: 250
+  help_review_agents_2: false
+  help_size_review_agents_2: 250
+  help_review_access_1: false
+  help_size_review_access_1: 250
+  help_review_first_use_1: false
+  help_size_review_first_use_1: 250
+  help_review_list_states_1: false
+  help_size_review_list_states_1: 250
+  help_review_rollout_review_1: false
+  help_size_review_rollout_review_1: 250
   help_review_map: false
   help_size_review_map: 250
   help_finance_menu: false
@@ -1699,6 +1783,174 @@ routes:
     path: /receipt-xero-sent
     page: receipt_xero_sent
     template: finance_desktop
+  - id: rent_transaction
+    path: /rent-transaction
+    page: rent_transaction
+    template: finance_desktop
+  - id: power_payment
+    path: /power-payment
+    page: power_payment
+    template: finance_desktop
+  - id: statement_october
+    path: /statement-october
+    page: statement_october
+    template: finance_desktop
+  - id: payment_new_013
+    path: /payment-new-013
+    page: payment_new_013
+    template: finance_desktop
+  - id: invoice_013_paid
+    path: /invoice-013-paid
+    page: invoice_013_paid
+    template: finance_desktop
+  - id: account_reserve
+    path: /account-reserve
+    page: account_reserve
+    template: finance_desktop
+  - id: account_old_eur
+    path: /account-old-eur
+    page: account_old_eur
+    template: finance_desktop
+  - id: imported_cleaner_locked
+    path: /imported-cleaner-locked
+    page: imported_cleaner_locked
+    template: finance_desktop
+  - id: invoice_012
+    path: /invoice-012
+    page: invoice_012
+    template: finance_desktop
+  - id: supplier_cafe
+    path: /supplier-cafe
+    page: supplier_cafe
+    template: finance_desktop
+  - id: review_receipts_1
+    path: /review-receipts-1
+    page: review_receipts_1
+    template: review_desktop
+  - id: review_receipts_2
+    path: /review-receipts-2
+    page: review_receipts_2
+    template: review_desktop
+  - id: review_receipts_3
+    path: /review-receipts-3
+    page: review_receipts_3
+    template: review_desktop
+  - id: review_receipts_4
+    path: /review-receipts-4
+    page: review_receipts_4
+    template: review_desktop
+  - id: review_receipts_5
+    path: /review-receipts-5
+    page: review_receipts_5
+    template: review_desktop
+  - id: review_receipts_6
+    path: /review-receipts-6
+    page: review_receipts_6
+    template: review_desktop
+  - id: review_bookkeeping_1
+    path: /review-bookkeeping-1
+    page: review_bookkeeping_1
+    template: review_desktop
+  - id: review_bookkeeping_2
+    path: /review-bookkeeping-2
+    page: review_bookkeeping_2
+    template: review_desktop
+  - id: review_bookkeeping_3
+    path: /review-bookkeeping-3
+    page: review_bookkeeping_3
+    template: review_desktop
+  - id: review_bookkeeping_4
+    path: /review-bookkeeping-4
+    page: review_bookkeeping_4
+    template: review_desktop
+  - id: review_reconciliation_1
+    path: /review-reconciliation-1
+    page: review_reconciliation_1
+    template: review_desktop
+  - id: review_reconciliation_2
+    path: /review-reconciliation-2
+    page: review_reconciliation_2
+    template: review_desktop
+  - id: review_invoices_1
+    path: /review-invoices-1
+    page: review_invoices_1
+    template: review_desktop
+  - id: review_invoices_2
+    path: /review-invoices-2
+    page: review_invoices_2
+    template: review_desktop
+  - id: review_invoices_3
+    path: /review-invoices-3
+    page: review_invoices_3
+    template: review_desktop
+  - id: review_invoices_4
+    path: /review-invoices-4
+    page: review_invoices_4
+    template: review_desktop
+  - id: review_overview_1
+    path: /review-overview-1
+    page: review_overview_1
+    template: review_desktop
+  - id: review_suppliers_1
+    path: /review-suppliers-1
+    page: review_suppliers_1
+    template: review_desktop
+  - id: review_schedules_1
+    path: /review-schedules-1
+    page: review_schedules_1
+    template: review_desktop
+  - id: review_schedules_2
+    path: /review-schedules-2
+    page: review_schedules_2
+    template: review_desktop
+  - id: review_imports_1
+    path: /review-imports-1
+    page: review_imports_1
+    template: review_desktop
+  - id: review_imports_2
+    path: /review-imports-2
+    page: review_imports_2
+    template: review_desktop
+  - id: review_reports_1
+    path: /review-reports-1
+    page: review_reports_1
+    template: review_desktop
+  - id: review_preferences_1
+    path: /review-preferences-1
+    page: review_preferences_1
+    template: review_desktop
+  - id: review_preferences_2
+    path: /review-preferences-2
+    page: review_preferences_2
+    template: review_desktop
+  - id: review_existing_nessie_1
+    path: /review-existing-nessie-1
+    page: review_existing_nessie_1
+    template: review_desktop
+  - id: review_agents_1
+    path: /review-agents-1
+    page: review_agents_1
+    template: review_desktop
+  - id: review_agents_2
+    path: /review-agents-2
+    page: review_agents_2
+    template: review_desktop
+  - id: review_access_1
+    path: /review-access-1
+    page: review_access_1
+    template: review_desktop
+  - id: review_first_use_1
+    path: /review-first-use-1
+    page: review_first_use_1
+    template: review_desktop
+  - id: review_list_states_1
+    path: /review-list-states-1
+    page: review_list_states_1
+    template: review_desktop
+  - id: review_rollout_review_1
+    path: /review-rollout-review-1
+    page: review_rollout_review_1
+    template: review_desktop
   - id: review_map
     path: /review-map
     page: review_map
@@ -2827,6 +3079,174 @@ routes:
     path: /phone/receipt-xero-sent
     page: m_receipt_xero_sent
     template: finance_mobile
+  - id: m_rent_transaction
+    path: /phone/rent-transaction
+    page: m_rent_transaction
+    template: finance_mobile
+  - id: m_power_payment
+    path: /phone/power-payment
+    page: m_power_payment
+    template: finance_mobile
+  - id: m_statement_october
+    path: /phone/statement-october
+    page: m_statement_october
+    template: finance_mobile
+  - id: m_payment_new_013
+    path: /phone/payment-new-013
+    page: m_payment_new_013
+    template: finance_mobile
+  - id: m_invoice_013_paid
+    path: /phone/invoice-013-paid
+    page: m_invoice_013_paid
+    template: finance_mobile
+  - id: m_account_reserve
+    path: /phone/account-reserve
+    page: m_account_reserve
+    template: finance_mobile
+  - id: m_account_old_eur
+    path: /phone/account-old-eur
+    page: m_account_old_eur
+    template: finance_mobile
+  - id: m_imported_cleaner_locked
+    path: /phone/imported-cleaner-locked
+    page: m_imported_cleaner_locked
+    template: finance_mobile
+  - id: m_invoice_012
+    path: /phone/invoice-012
+    page: m_invoice_012
+    template: finance_mobile
+  - id: m_supplier_cafe
+    path: /phone/supplier-cafe
+    page: m_supplier_cafe
+    template: finance_mobile
+  - id: m_review_receipts_1
+    path: /phone/review-receipts-1
+    page: m_review_receipts_1
+    template: review_mobile
+  - id: m_review_receipts_2
+    path: /phone/review-receipts-2
+    page: m_review_receipts_2
+    template: review_mobile
+  - id: m_review_receipts_3
+    path: /phone/review-receipts-3
+    page: m_review_receipts_3
+    template: review_mobile
+  - id: m_review_receipts_4
+    path: /phone/review-receipts-4
+    page: m_review_receipts_4
+    template: review_mobile
+  - id: m_review_receipts_5
+    path: /phone/review-receipts-5
+    page: m_review_receipts_5
+    template: review_mobile
+  - id: m_review_receipts_6
+    path: /phone/review-receipts-6
+    page: m_review_receipts_6
+    template: review_mobile
+  - id: m_review_bookkeeping_1
+    path: /phone/review-bookkeeping-1
+    page: m_review_bookkeeping_1
+    template: review_mobile
+  - id: m_review_bookkeeping_2
+    path: /phone/review-bookkeeping-2
+    page: m_review_bookkeeping_2
+    template: review_mobile
+  - id: m_review_bookkeeping_3
+    path: /phone/review-bookkeeping-3
+    page: m_review_bookkeeping_3
+    template: review_mobile
+  - id: m_review_bookkeeping_4
+    path: /phone/review-bookkeeping-4
+    page: m_review_bookkeeping_4
+    template: review_mobile
+  - id: m_review_reconciliation_1
+    path: /phone/review-reconciliation-1
+    page: m_review_reconciliation_1
+    template: review_mobile
+  - id: m_review_reconciliation_2
+    path: /phone/review-reconciliation-2
+    page: m_review_reconciliation_2
+    template: review_mobile
+  - id: m_review_invoices_1
+    path: /phone/review-invoices-1
+    page: m_review_invoices_1
+    template: review_mobile
+  - id: m_review_invoices_2
+    path: /phone/review-invoices-2
+    page: m_review_invoices_2
+    template: review_mobile
+  - id: m_review_invoices_3
+    path: /phone/review-invoices-3
+    page: m_review_invoices_3
+    template: review_mobile
+  - id: m_review_invoices_4
+    path: /phone/review-invoices-4
+    page: m_review_invoices_4
+    template: review_mobile
+  - id: m_review_overview_1
+    path: /phone/review-overview-1
+    page: m_review_overview_1
+    template: review_mobile
+  - id: m_review_suppliers_1
+    path: /phone/review-suppliers-1
+    page: m_review_suppliers_1
+    template: review_mobile
+  - id: m_review_schedules_1
+    path: /phone/review-schedules-1
+    page: m_review_schedules_1
+    template: review_mobile
+  - id: m_review_schedules_2
+    path: /phone/review-schedules-2
+    page: m_review_schedules_2
+    template: review_mobile
+  - id: m_review_imports_1
+    path: /phone/review-imports-1
+    page: m_review_imports_1
+    template: review_mobile
+  - id: m_review_imports_2
+    path: /phone/review-imports-2
+    page: m_review_imports_2
+    template: review_mobile
+  - id: m_review_reports_1
+    path: /phone/review-reports-1
+    page: m_review_reports_1
+    template: review_mobile
+  - id: m_review_preferences_1
+    path: /phone/review-preferences-1
+    page: m_review_preferences_1
+    template: review_mobile
+  - id: m_review_preferences_2
+    path: /phone/review-preferences-2
+    page: m_review_preferences_2
+    template: review_mobile
+  - id: m_review_existing_nessie_1
+    path: /phone/review-existing-nessie-1
+    page: m_review_existing_nessie_1
+    template: review_mobile
+  - id: m_review_agents_1
+    path: /phone/review-agents-1
+    page: m_review_agents_1
+    template: review_mobile
+  - id: m_review_agents_2
+    path: /phone/review-agents-2
+    page: m_review_agents_2
+    template: review_mobile
+  - id: m_review_access_1
+    path: /phone/review-access-1
+    page: m_review_access_1
+    template: review_mobile
+  - id: m_review_first_use_1
+    path: /phone/review-first-use-1
+    page: m_review_first_use_1
+    template: review_mobile
+  - id: m_review_list_states_1
+    path: /phone/review-list-states-1
+    page: m_review_list_states_1
+    template: review_mobile
+  - id: m_review_rollout_review_1
+    path: /phone/review-rollout-review-1
+    page: m_review_rollout_review_1
+    template: review_mobile
   - id: m_review_map
     path: /phone/review-map
     page: m_review_map

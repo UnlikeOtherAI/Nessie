@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6877
+        - id: row_7253
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6875
+            - id: button_7251
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_6876
+            - id: icon_7252
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6874
+            - id: heading_7250
               component: heading
               props:
                 text: Tokyo Stationery · check JPY amount
                 level: 1
-            - id: button_6873
+            - id: button_7249
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_precision_error
-        - id: divider_6891
+        - id: divider_7267
           component: divider
           props: {}
-        - id: split_6890
+        - id: split_7266
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6889
+            - id: stack_7265
               component: stack
               props:
                 gap: 20
@@ -90,7 +90,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: receipt_jpy
-            - id: section_6888
+            - id: section_7264
               component: section
               props: {}
               surface: false
@@ -111,44 +111,44 @@ page:
                   sizeKey: help_size_receipt_precision_error
                   collapsedKey: help_receipt_precision_error
               children:
-                - id: heading_6878
+                - id: heading_7254
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6879
+                - id: paragraph_7255
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_6880
+                - id: paragraph_7256
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_6881
+                - id: paragraph_7257
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_6882
+                - id: paragraph_7258
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_6883
+                - id: paragraph_7259
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_6884
+                - id: divider_7260
                   component: divider
                   props: {}
-                - id: heading_6885
+                - id: heading_7261
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6886
+                - id: paragraph_7262
                   component: paragraph
                   props:
                     text: Tokyo Stationery · check JPY amount
-                - id: button_6872
+                - id: button_7248
                   component: button
                   props:
                     label: Ask agent
@@ -161,7 +161,7 @@ page:
                       value: Tokyo Stationery · check JPY amount · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6887
+                - id: button_7263
                   component: button
                   props:
                     label: Close panel
@@ -175,13 +175,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6892
+        - id: text_7268
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_6893
+        - id: nav_7269
           component: nav
           props:
             items:
@@ -207,7 +207,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6894
+        - id: nav_7270
           component: nav
           props:
             items:

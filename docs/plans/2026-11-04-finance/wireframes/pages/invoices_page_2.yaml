@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7594
+        - id: row_7970
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7592
+            - id: button_7968
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_7593
+            - id: icon_7969
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7591
+            - id: heading_7967
               component: heading
               props:
                 text: Invoices · next page
                 level: 1
-            - id: button_7590
+            - id: button_7966
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoices_page_2
-        - id: divider_7601
+        - id: divider_7977
           component: divider
           props: {}
-        - id: split_7600
+        - id: split_7976
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7599
+            - id: stack_7975
               component: stack
               props:
                 gap: 20
@@ -72,7 +72,7 @@ page:
                   component: paragraph
                   props:
                     text: Older matching records · selection includes only the rows you explicitly choose.
-                - id: section_2539
+                - id: section_2873
                   component: section
                   props: {}
                   surface: false
@@ -83,29 +83,29 @@ page:
                     align: center
                   interaction:
                     - type: navigation
-                      targetRoute: invoice_overdue
+                      targetRoute: invoice_012
                   children:
-                    - id: stack_2536
+                    - id: stack_2870
                       component: stack
                       props:
                         gap: 4
                       size:
                         width: 100%
                       children:
-                        - id: text_2534
+                        - id: text_2868
                           component: text
                           props:
-                            text: INV-013 · Oak & Co
-                        - id: text_2535
+                            text: INV-012 · Oak & Co
+                        - id: text_2869
                           component: text
                           props:
-                            text: Due 30 Oct · Overdue
+                            text: October · Paid
                             variant: meta
-                    - id: text_2537
+                    - id: text_2871
                       component: text
                       props:
-                        text: £300.00
-                    - id: icon_2538
+                        text: £0.00 remaining
+                    - id: icon_2872
                       component: icon
                       props:
                         name: chevron-right
@@ -118,7 +118,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoices
-            - id: section_7598
+            - id: section_7974
               component: section
               props: {}
               surface: false
@@ -139,16 +139,16 @@ page:
                   sizeKey: help_size_invoices_page_2
                   collapsedKey: help_invoices_page_2
               children:
-                - id: heading_7595
+                - id: heading_7971
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7596
+                - id: paragraph_7972
                   component: paragraph
                   props:
                     text: Invoices · next page
-                - id: button_7589
+                - id: button_7965
                   component: button
                   props:
                     label: Ask agent
@@ -161,7 +161,7 @@ page:
                       value: Invoices · next page · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7597
+                - id: button_7973
                   component: button
                   props:
                     label: Close panel
@@ -175,13 +175,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7602
+        - id: text_7978
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_7603
+        - id: nav_7979
           component: nav
           props:
             items:
@@ -207,7 +207,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7604
+        - id: nav_7980
           component: nav
           props:
             items:
@@ -216,7 +216,7 @@ page:
               - label: Overview
                 route: overview
                 icon: chart-line
-                active: true
+                active: false
               - label: Receipts
                 route: receipts
                 icon: receipt
@@ -232,7 +232,7 @@ page:
               - label: Invoices
                 route: invoices
                 icon: file-invoice
-                active: false
+                active: true
               - label: Suppliers
                 route: suppliers
                 icon: store

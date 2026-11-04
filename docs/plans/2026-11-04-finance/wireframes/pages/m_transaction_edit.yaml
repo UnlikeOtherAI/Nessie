@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8861
+        - id: row_9722
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8859
+            - id: button_9720
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction
-            - id: icon_8860
+            - id: icon_9721
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8858
+            - id: heading_9719
               component: heading
               props:
                 text: Edit OfficeLab transaction
                 level: 1
               size:
                 width: 180
-            - id: button_8857
+            - id: button_9718
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8866
+        - id: divider_9727
           component: divider
           props: {}
         - id: grid_640
@@ -144,7 +144,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8867
+        - id: text_9728
           component: text
           props:
             text: Northstar · Studio
@@ -158,16 +158,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_8862
+        - id: heading_9723
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8863
+        - id: paragraph_9724
           component: paragraph
           props:
             text: Edit OfficeLab transaction
-        - id: button_8856
+        - id: button_9717
           component: button
           props:
             label: Ask agent
@@ -180,7 +180,7 @@ page:
               value: Edit OfficeLab transaction · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8864
+        - id: button_9725
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10863
+        - id: row_11907
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10861
+            - id: button_11905
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedule_failed
-            - id: icon_10862
+            - id: icon_11906
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10860
+            - id: heading_11904
               component: heading
               props:
                 text: Software subscription · missed entry
                 level: 1
               size:
                 width: 180
-            - id: button_10859
+            - id: button_11903
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10868
+        - id: divider_11912
           component: divider
           props: {}
         - id: select_617
@@ -108,23 +108,22 @@ page:
               component: input
               props:
                 label: Date
-                value: "2026-11-02"
+                value: "2026-11-01"
                 inputType: date
         - id: select_624
           component: select
           props:
             label: Category
             options:
+              - Software
               - Office supplies
-              - Meals
               - Travel
-              - Client income
-            placeholder: Office supplies
+            placeholder: Software
         - id: input_625
           component: input
           props:
             label: Reference
-            value: OL-1082
+            value: ""
             inputType: text
         - id: input_626
           component: input
@@ -138,49 +137,6 @@ page:
             label: Tags
             value: November
             inputType: text
-        - id: section_633
-          component: section
-          props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 8
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: m_receipt_ready_unlinked
-          children:
-            - id: stack_630
-              component: stack
-              props:
-                gap: 4
-              size:
-                width: 100%
-              children:
-                - id: text_628
-                  component: text
-                  props:
-                    text: "Receipt selected: Software supplier"
-                - id: text_629
-                  component: text
-                  props:
-                    text: £29.00 · Ready
-                    variant: meta
-            - id: text_631
-              component: text
-              props:
-                text: Review
-              size:
-                width: 98
-                minWidth: 86
-            - id: icon_632
-              component: icon
-              props:
-                name: chevron-right
-              size:
-                width: 16
-                minWidth: 16
         - id: row_637
           component: row
           props:
@@ -218,7 +174,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10869
+        - id: text_11913
           component: text
           props:
             text: Northstar · Studio
@@ -232,16 +188,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10864
+        - id: heading_11908
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10865
+        - id: paragraph_11909
           component: paragraph
           props:
             text: Software subscription · missed entry
-        - id: button_10858
+        - id: button_11902
           component: button
           props:
             label: Ask agent
@@ -254,7 +210,7 @@ page:
               value: Software subscription · missed entry · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10866
+        - id: button_11910
           component: button
           props:
             label: Close panel

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7738
+        - id: row_8114
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7736
+            - id: button_8112
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_7737
+            - id: icon_8113
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7735
+            - id: heading_8111
               component: heading
               props:
                 text: Supplier invoices to pay
                 level: 1
-            - id: button_7734
+            - id: button_8110
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_payables
-        - id: divider_7748
+        - id: divider_8124
           component: divider
           props: {}
-        - id: split_7747
+        - id: split_8123
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7746
+            - id: stack_8122
               component: stack
               props:
                 gap: 20
@@ -130,7 +130,7 @@ page:
                     text: >-
                       Document review and payment status are separate. Recording a payment does not send
                       money.
-            - id: section_7745
+            - id: section_8121
               component: section
               props: {}
               surface: false
@@ -151,30 +151,30 @@ page:
                   sizeKey: help_size_payables
                   collapsedKey: help_payables
               children:
-                - id: heading_7739
+                - id: heading_8115
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_7740
+                - id: paragraph_8116
                   component: paragraph
                   props:
                     text: >-
                       Use this list to see supplier obligations. Link a payment already present in an account
                       before recording another one.
-                - id: divider_7741
+                - id: divider_8117
                   component: divider
                   props: {}
-                - id: heading_7742
+                - id: heading_8118
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7743
+                - id: paragraph_8119
                   component: paragraph
                   props:
                     text: Supplier invoices to pay
-                - id: button_7733
+                - id: button_8109
                   component: button
                   props:
                     label: Ask agent
@@ -187,7 +187,7 @@ page:
                       value: Supplier invoices to pay · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7744
+                - id: button_8120
                   component: button
                   props:
                     label: Close panel
@@ -201,13 +201,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7749
+        - id: text_8125
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_7750
+        - id: nav_8126
           component: nav
           props:
             items:
@@ -233,7 +233,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7751
+        - id: nav_8127
           component: nav
           props:
             items:

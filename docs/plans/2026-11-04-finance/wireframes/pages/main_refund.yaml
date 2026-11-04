@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6227
+        - id: row_6603
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6225
+            - id: button_6601
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account
-            - id: icon_6226
+            - id: icon_6602
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6224
+            - id: heading_6600
               component: heading
               props:
                 text: Paper Depot refund · £24.60
                 level: 1
-            - id: button_6223
+            - id: button_6599
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_main_refund
-        - id: divider_6234
+        - id: divider_6610
           component: divider
           props: {}
-        - id: split_6233
+        - id: split_6609
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6232
+            - id: stack_6608
               component: stack
               props:
                 gap: 20
@@ -72,12 +72,12 @@ page:
                   component: paragraph
                   props:
                     text: Main account · GBP · incoming refund · 1 November 2026
-                - id: paragraph_1831
+                - id: paragraph_2718
                   component: paragraph
                   props:
                     text: >-
-                      This is a Main account movement. It is separate from the Harbour Cafe purchase on
-                      Company card.
+                      Paper Depot credit · Office supplies. This £24.60 incoming movement reduces spending
+                      once.
                 - id: button_1832
                   component: button
                   props:
@@ -87,7 +87,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: reconcile_match
-            - id: section_6231
+            - id: section_6607
               component: section
               props: {}
               surface: false
@@ -108,16 +108,16 @@ page:
                   sizeKey: help_size_main_refund
                   collapsedKey: help_main_refund
               children:
-                - id: heading_6228
+                - id: heading_6604
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6229
+                - id: paragraph_6605
                   component: paragraph
                   props:
                     text: Paper Depot refund · £24.60
-                - id: button_6222
+                - id: button_6598
                   component: button
                   props:
                     label: Ask agent
@@ -130,7 +130,7 @@ page:
                       value: Paper Depot refund · £24.60 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6230
+                - id: button_6606
                   component: button
                   props:
                     label: Close panel
@@ -144,13 +144,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6235
+        - id: text_6611
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_6236
+        - id: nav_6612
           component: nav
           props:
             items:
@@ -176,7 +176,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6237
+        - id: nav_6613
           component: nav
           props:
             items:

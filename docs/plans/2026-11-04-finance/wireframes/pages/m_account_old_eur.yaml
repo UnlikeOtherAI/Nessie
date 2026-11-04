@@ -1,0 +1,128 @@
+documentType: page
+specVersion: "1.1"
+id: m_account_old_eur
+page:
+  id: m_account_old_eur
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_13220
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_13218
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_accounts_archived
+            - id: icon_13219
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_13217
+              component: heading
+              props:
+                text: Old Euro account
+                level: 1
+              size:
+                width: 180
+            - id: button_13216
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_13225
+          component: divider
+          props: {}
+        - id: badge_2819
+          component: badge
+          props:
+            text: Archived · EUR
+            variant: outline
+        - id: paragraph_2820
+          component: paragraph
+          props:
+            text: Balance €0.00 · retained historical transactions remain readable.
+        - id: button_2821
+          component: button
+          props:
+            label: Back to archived accounts
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_accounts_archived
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_13226
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_13221
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_13222
+          component: paragraph
+          props:
+            text: Old Euro account
+        - id: button_13215
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Old Euro account · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_13223
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

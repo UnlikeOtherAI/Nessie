@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7562
+        - id: row_7938
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7560
+            - id: button_7936
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_7561
+            - id: icon_7937
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7559
+            - id: heading_7935
               component: heading
               props:
                 text: Transactions · next page
                 level: 1
-            - id: button_7558
+            - id: button_7934
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions_page_2
-        - id: divider_7569
+        - id: divider_7945
           component: divider
           props: {}
-        - id: split_7568
+        - id: split_7944
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7567
+            - id: stack_7943
               component: stack
               props:
                 gap: 20
@@ -72,7 +72,7 @@ page:
                   component: paragraph
                   props:
                     text: Older matching records · selection includes only the rows you explicitly choose.
-                - id: section_2532
+                - id: section_2711
                   component: section
                   props: {}
                   surface: false
@@ -85,27 +85,64 @@ page:
                     - type: navigation
                       targetRoute: income_saved
                   children:
-                    - id: stack_2529
+                    - id: stack_2708
                       component: stack
                       props:
                         gap: 4
                       size:
                         width: 100%
                       children:
-                        - id: text_2527
+                        - id: text_2706
                           component: text
                           props:
-                            text: Consulting income
-                        - id: text_2528
+                            text: Harbour Studio
+                        - id: text_2707
                           component: text
                           props:
-                            text: 4 Nov · Main account · incoming
+                            text: 28 Oct · Main account · Client income
                             variant: meta
-                    - id: text_2530
+                    - id: text_2709
                       component: text
                       props:
                         text: +£300.00
-                    - id: icon_2531
+                    - id: icon_2710
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: section_2717
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: transfer
+                  children:
+                    - id: stack_2714
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_2712
+                          component: text
+                          props:
+                            text: Main → Euro account
+                        - id: text_2713
+                          component: text
+                          props:
+                            text: 31 Oct · transfer · fee £2.50
+                            variant: meta
+                    - id: text_2715
+                      component: text
+                      props:
+                        text: −£100.00 / +€115.00
+                    - id: icon_2716
                       component: icon
                       props:
                         name: chevron-right
@@ -118,7 +155,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transactions
-            - id: section_7566
+            - id: section_7942
               component: section
               props: {}
               surface: false
@@ -139,16 +176,16 @@ page:
                   sizeKey: help_size_transactions_page_2
                   collapsedKey: help_transactions_page_2
               children:
-                - id: heading_7563
+                - id: heading_7939
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7564
+                - id: paragraph_7940
                   component: paragraph
                   props:
                     text: Transactions · next page
-                - id: button_7557
+                - id: button_7933
                   component: button
                   props:
                     label: Ask agent
@@ -161,7 +198,7 @@ page:
                       value: Transactions · next page · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7565
+                - id: button_7941
                   component: button
                   props:
                     label: Close panel
@@ -175,13 +212,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7570
+        - id: text_7946
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_7571
+        - id: nav_7947
           component: nav
           props:
             items:
@@ -207,7 +244,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7572
+        - id: nav_7948
           component: nav
           props:
             items:
@@ -216,7 +253,7 @@ page:
               - label: Overview
                 route: overview
                 icon: chart-line
-                active: true
+                active: false
               - label: Receipts
                 route: receipts
                 icon: receipt
@@ -224,7 +261,7 @@ page:
               - label: Transactions
                 route: transactions
                 icon: list
-                active: false
+                active: true
               - label: Accounts
                 route: accounts
                 icon: building-columns

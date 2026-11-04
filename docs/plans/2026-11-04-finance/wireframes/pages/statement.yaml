@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4406
+        - id: row_4782
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4404
+            - id: button_4780
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: statements
-            - id: icon_4405
+            - id: icon_4781
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4403
+            - id: heading_4779
               component: heading
               props:
                 text: Statement to 3 November
                 level: 1
-            - id: button_4402
+            - id: button_4778
               component: button
               props:
                 label: Chat
@@ -55,29 +55,29 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_statement
-        - id: divider_4413
+        - id: divider_4789
           component: divider
           props: {}
-        - id: split_4412
+        - id: split_4788
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4411
+            - id: stack_4787
               component: stack
               props:
                 gap: 20
               children:
-                - id: badge_872
+                - id: badge_2600
                   component: badge
                   props:
                     text: Reconciled
                     variant: outline
-                - id: paragraph_873
+                - id: paragraph_2601
                   component: paragraph
                   props:
-                    text: Main account · 3 November 2026 · closing balance £12,345.67
-                - id: section_880
+                    text: Main account · statement to 3 November 2026 · closing balance £12,345.67
+                - id: section_2638
                   component: section
                   props: {}
                   surface: false
@@ -86,7 +86,7 @@ page:
                     gap: 0
                     separators: between
                   children:
-                    - id: section_879
+                    - id: section_2607
                       component: section
                       props: {}
                       surface: false
@@ -97,114 +97,225 @@ page:
                         align: center
                       interaction:
                         - type: navigation
-                          targetRoute: locked_transaction
+                          targetRoute: rent_transaction
                       children:
-                        - id: stack_876
+                        - id: stack_2604
                           component: stack
                           props:
                             gap: 4
                           size:
                             width: 100%
                           children:
-                            - id: text_874
+                            - id: text_2602
                               component: text
                               props:
-                                text: OfficeLab
-                            - id: text_875
+                                text: Studio rent
+                            - id: text_2603
                               component: text
                               props:
-                                text: Matched in this statement
+                                text: 1 Nov · Main account · Rent
                                 variant: meta
-                        - id: text_877
+                        - id: text_2605
                           component: text
                           props:
-                            text: −£120.00
-                        - id: icon_878
+                            text: −£800.00
+                        - id: icon_2606
                           component: icon
                           props:
                             name: chevron-right
-                - id: section_2392
-                  component: section
-                  props: {}
-                  surface: false
-                  layout:
-                    type: row
-                    gap: 12
-                    padding: 14
-                    align: center
-                  interaction:
-                    - type: navigation
-                      targetRoute: invoice_payment
-                  children:
-                    - id: stack_2389
-                      component: stack
-                      props:
-                        gap: 4
-                      size:
-                        width: 100%
+                    - id: section_2613
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoice_payment
                       children:
-                        - id: text_2387
+                        - id: stack_2610
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_2608
+                              component: text
+                              props:
+                                text: Oak & Co · INV-014
+                            - id: text_2609
+                              component: text
+                              props:
+                                text: 1 Nov · Main account · invoice payment
+                                variant: meta
+                        - id: text_2611
                           component: text
                           props:
-                            text: Oak & Co · INV-014 payment
-                        - id: text_2388
-                          component: text
+                            text: +£450.00
+                        - id: icon_2612
+                          component: icon
                           props:
-                            text: Matched · Main account · 1 Nov
-                            variant: meta
-                    - id: text_2390
-                      component: text
-                      props:
-                        text: +£450.00
-                    - id: icon_2391
-                      component: icon
-                      props:
-                        name: chevron-right
-                - id: section_2398
-                  component: section
-                  props: {}
-                  surface: false
-                  layout:
-                    type: row
-                    gap: 12
-                    padding: 14
-                    align: center
-                  interaction:
-                    - type: navigation
-                      targetRoute: main_refund
-                  children:
-                    - id: stack_2395
-                      component: stack
-                      props:
-                        gap: 4
-                      size:
-                        width: 100%
+                            name: chevron-right
+                    - id: section_2619
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: main_refund
                       children:
-                        - id: text_2393
+                        - id: stack_2616
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_2614
+                              component: text
+                              props:
+                                text: Paper Depot refund
+                            - id: text_2615
+                              component: text
+                              props:
+                                text: 1 Nov · Main account · Office supplies
+                                variant: meta
+                        - id: text_2617
                           component: text
                           props:
-                            text: Paper Depot refund
-                        - id: text_2394
+                            text: +£24.60
+                        - id: icon_2618
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_2625
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: transaction
+                      children:
+                        - id: stack_2622
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_2620
+                              component: text
+                              props:
+                                text: OfficeLab · OL-1082
+                            - id: text_2621
+                              component: text
+                              props:
+                                text: 2 Nov · Main account · Office supplies
+                                variant: meta
+                        - id: text_2623
                           component: text
                           props:
-                            text: Matched · Main account · 1 Nov
-                            variant: meta
-                    - id: text_2396
-                      component: text
-                      props:
-                        text: +£24.60
-                    - id: icon_2397
-                      component: icon
-                      props:
-                        name: chevron-right
-                - id: row_883
+                            text: −£120.00
+                        - id: icon_2624
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_2631
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: refund
+                      children:
+                        - id: stack_2628
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_2626
+                              component: text
+                              props:
+                                text: OfficeLab refund
+                            - id: text_2627
+                              component: text
+                              props:
+                                text: 3 Nov · Main account · Office supplies
+                                variant: meta
+                        - id: text_2629
+                          component: text
+                          props:
+                            text: +£12.00
+                        - id: icon_2630
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_2637
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: power_payment
+                      children:
+                        - id: stack_2634
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_2632
+                              component: text
+                              props:
+                                text: Studio Power · SP224A
+                            - id: text_2633
+                              component: text
+                              props:
+                                text: 3 Nov · Main account · Utilities
+                                variant: meta
+                        - id: text_2635
+                          component: text
+                          props:
+                            text: −£100.00
+                        - id: icon_2636
+                          component: icon
+                          props:
+                            name: chevron-right
+                - id: row_2641
                   component: row
                   props:
                     gap: 12
                     wrap: true
                     align: center
                   children:
-                    - id: button_881
+                    - id: button_2639
                       component: button
                       props:
                         label: Review matched entries
@@ -213,7 +324,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: reconcile_match
-                    - id: button_882
+                    - id: button_2640
                       component: button
                       props:
                         label: Correct a reconciled entry
@@ -222,7 +333,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: locked_transaction
-            - id: section_4410
+            - id: section_4786
               component: section
               props: {}
               surface: false
@@ -243,16 +354,16 @@ page:
                   sizeKey: help_size_statement
                   collapsedKey: help_statement
               children:
-                - id: heading_4407
+                - id: heading_4783
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4408
+                - id: paragraph_4784
                   component: paragraph
                   props:
                     text: Statement to 3 November
-                - id: button_4401
+                - id: button_4777
                   component: button
                   props:
                     label: Ask agent
@@ -265,7 +376,7 @@ page:
                       value: Statement to 3 November · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4409
+                - id: button_4785
                   component: button
                   props:
                     label: Close panel
@@ -279,13 +390,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4414
+        - id: text_4790
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_4415
+        - id: nav_4791
           component: nav
           props:
             items:
@@ -311,7 +422,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4416
+        - id: nav_4792
           component: nav
           props:
             items:

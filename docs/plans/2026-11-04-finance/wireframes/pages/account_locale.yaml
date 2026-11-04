@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5499
+        - id: row_5875
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5497
+            - id: button_5873
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reporting_preferences
-            - id: icon_5498
+            - id: icon_5874
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5496
+            - id: heading_5872
               component: heading
               props:
                 text: Your settings · language
                 level: 1
-            - id: button_5495
+            - id: button_5871
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account_locale
-        - id: divider_5506
+        - id: divider_5882
           component: divider
           props: {}
-        - id: split_5505
+        - id: split_5881
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5504
+            - id: stack_5880
               component: stack
               props:
                 gap: 20
@@ -103,7 +103,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: reporting_preferences
-            - id: section_5503
+            - id: section_5879
               component: section
               props: {}
               surface: false
@@ -124,16 +124,16 @@ page:
                   sizeKey: help_size_account_locale
                   collapsedKey: help_account_locale
               children:
-                - id: heading_5500
+                - id: heading_5876
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5501
+                - id: paragraph_5877
                   component: paragraph
                   props:
                     text: Your settings · language
-                - id: button_5494
+                - id: button_5870
                   component: button
                   props:
                     label: Ask agent
@@ -146,7 +146,7 @@ page:
                       value: Your settings · language · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5502
+                - id: button_5878
                   component: button
                   props:
                     label: Close panel
@@ -157,10 +157,10 @@ page:
                       scope: app
                       stateKey: help_account_locale
                       value: true
-        - id: divider_5507
+        - id: divider_5883
           component: divider
           props: {}
-        - id: section_5509
+        - id: section_5885
           component: section
           props:
             title: "Prototype only: show another state"
@@ -169,7 +169,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_5508
+            - id: button_5884
               component: button
               props:
                 label: Czech formatting
@@ -181,13 +181,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5510
+        - id: text_5886
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5511
+        - id: nav_5887
           component: nav
           props:
             items:
@@ -213,7 +213,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5512
+        - id: nav_5888
           component: nav
           props:
             items:
@@ -234,7 +234,7 @@ page:
               - label: Accounts
                 route: accounts
                 icon: building-columns
-                active: true
+                active: false
               - label: Invoices
                 route: invoices
                 icon: file-invoice
@@ -254,4 +254,4 @@ page:
               - label: Preferences
                 route: preferences
                 icon: sliders
-                active: false
+                active: true

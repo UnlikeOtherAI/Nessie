@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5902
+        - id: row_6278
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5900
+            - id: button_6276
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_5901
+            - id: icon_6277
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5899
+            - id: heading_6275
               component: heading
               props:
                 text: Creating your file
                 level: 1
-        - id: divider_5905
+        - id: divider_6281
           component: divider
           props: {}
         - id: progress_1678
@@ -74,10 +74,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview
-        - id: divider_5906
+        - id: divider_6282
           component: divider
           props: {}
-        - id: section_5908
+        - id: section_6284
           component: section
           props:
             title: "Prototype only: show another state"
@@ -86,7 +86,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_5907
+            - id: button_6283
               component: button
               props:
                 label: File ready
@@ -98,13 +98,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5909
+        - id: text_6285
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5910
+        - id: nav_6286
           component: nav
           props:
             items:
@@ -130,7 +130,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5911
+        - id: nav_6287
           component: nav
           props:
             items:

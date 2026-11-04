@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8116
+        - id: row_8940
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8114
+            - id: button_8938
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_8115
+            - id: icon_8939
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_8113
+            - id: heading_8937
               component: heading
               props:
                 text: Add receipts
                 level: 1
               size:
                 width: 180
-            - id: button_8112
+            - id: button_8936
               component: button
               props:
                 label: Help / chat
@@ -57,22 +57,22 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8128
+        - id: divider_8952
           component: divider
           props: {}
-        - id: upload_227
+        - id: upload_2844
           component: upload
           props:
             label: Choose files or drop them here
             hint: PDF, JPEG, PNG or HEIC. Original files stay attached to each receipt.
-        - id: row_231
+        - id: row_2848
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_228
+            - id: button_2845
               component: button
               props:
                 label: Scan a receipt
@@ -81,7 +81,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_scan
-            - id: button_229
+            - id: button_2846
               component: button
               props:
                 label: Use the team inbox
@@ -90,7 +90,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_intake
-            - id: button_230
+            - id: button_2847
               component: button
               props:
                 label: Enter details manually
@@ -99,7 +99,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_manual
-        - id: section_245
+        - id: section_2862
           component: section
           props:
             title: Selected files
@@ -108,7 +108,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: section_244
+            - id: section_2861
               component: section
               props: {}
               surface: false
@@ -117,7 +117,7 @@ page:
                 gap: 0
                 separators: between
               children:
-                - id: section_237
+                - id: section_2854
                   component: section
                   props: {}
                   surface: false
@@ -130,37 +130,37 @@ page:
                     - type: navigation
                       targetRoute: m_upload_progress
                   children:
-                    - id: stack_234
+                    - id: stack_2851
                       component: stack
                       props:
                         gap: 4
                       size:
                         width: 100%
                       children:
-                        - id: text_232
+                        - id: text_2849
                           component: text
                           props:
                             text: OfficeLab.pdf
-                        - id: text_233
+                        - id: text_2850
                           component: text
                           props:
                             text: 2 pages · PDF
                             variant: meta
-                    - id: text_235
+                    - id: text_2852
                       component: text
                       props:
                         text: Ready to upload
                       size:
                         width: 98
                         minWidth: 86
-                    - id: icon_236
+                    - id: icon_2853
                       component: icon
                       props:
                         name: chevron-right
                       size:
                         width: 16
                         minWidth: 16
-                - id: section_243
+                - id: section_2860
                   component: section
                   props: {}
                   surface: false
@@ -171,42 +171,42 @@ page:
                     align: center
                   interaction:
                     - type: navigation
-                      targetRoute: m_upload_partial
+                      targetRoute: m_upload_progress
                   children:
-                    - id: stack_240
+                    - id: stack_2857
                       component: stack
                       props:
                         gap: 4
                       size:
                         width: 100%
                       children:
-                        - id: text_238
+                        - id: text_2855
                           component: text
                           props:
                             text: Locked_invoice.pdf
-                        - id: text_239
+                        - id: text_2856
                           component: text
                           props:
-                            text: Password-protected PDF
+                            text: PDF · checked after upload
                             variant: meta
-                    - id: text_241
+                    - id: text_2858
                       component: text
                       props:
-                        text: Not selected · needs unlocked copy
+                        text: Ready to upload
                       size:
                         width: 98
                         minWidth: 86
-                    - id: icon_242
+                    - id: icon_2859
                       component: icon
                       props:
                         name: chevron-right
                       size:
                         width: 16
                         minWidth: 16
-        - id: button_246
+        - id: button_2863
           component: button
           props:
-            label: Upload 1 file
+            label: Upload 2 files
             variant: primary
             size: lg
           interaction:
@@ -215,7 +215,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8129
+        - id: text_8953
           component: text
           props:
             text: Northstar · Studio
@@ -229,44 +229,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_8117
+        - id: heading_8941
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8118
+        - id: paragraph_8942
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_8119
+        - id: paragraph_8943
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_8120
+        - id: paragraph_8944
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_8121
+        - id: paragraph_8945
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_8122
+        - id: paragraph_8946
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_8123
+        - id: divider_8947
           component: divider
           props: {}
-        - id: heading_8124
+        - id: heading_8948
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8125
+        - id: paragraph_8949
           component: paragraph
           props:
             text: Add receipts
-        - id: button_8111
+        - id: button_8935
           component: button
           props:
             label: Ask agent
@@ -279,7 +279,7 @@ page:
               value: Add receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8126
+        - id: button_8950
           component: button
           props:
             label: Close panel

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7514
+        - id: row_7890
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7512
+            - id: button_7888
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview_empty
-            - id: icon_7513
+            - id: icon_7889
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7511
+            - id: heading_7887
               component: heading
               props:
                 text: Suppliers
                 level: 1
-            - id: button_7510
+            - id: button_7886
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_suppliers_empty
-        - id: divider_7521
+        - id: divider_7897
           component: divider
           props: {}
-        - id: split_7520
+        - id: split_7896
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7519
+            - id: stack_7895
               component: stack
               props:
                 gap: 20
@@ -81,7 +81,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: supplier_new
-            - id: section_7518
+            - id: section_7894
               component: section
               props: {}
               surface: false
@@ -102,16 +102,16 @@ page:
                   sizeKey: help_size_suppliers_empty
                   collapsedKey: help_suppliers_empty
               children:
-                - id: heading_7515
+                - id: heading_7891
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7516
+                - id: paragraph_7892
                   component: paragraph
                   props:
                     text: Suppliers
-                - id: button_7509
+                - id: button_7885
                   component: button
                   props:
                     label: Ask agent
@@ -124,7 +124,7 @@ page:
                       value: Suppliers · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7517
+                - id: button_7893
                   component: button
                   props:
                     label: Close panel
@@ -138,13 +138,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7522
+        - id: text_7898
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_7523
+        - id: nav_7899
           component: nav
           props:
             items:
@@ -170,7 +170,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7524
+        - id: nav_7900
           component: nav
           props:
             items:
@@ -179,7 +179,7 @@ page:
               - label: Overview
                 route: overview
                 icon: chart-line
-                active: true
+                active: false
               - label: Receipts
                 route: receipts
                 icon: receipt
@@ -199,7 +199,7 @@ page:
               - label: Suppliers
                 route: suppliers
                 icon: store
-                active: false
+                active: true
               - label: Scheduled entries
                 route: schedules
                 icon: calendar

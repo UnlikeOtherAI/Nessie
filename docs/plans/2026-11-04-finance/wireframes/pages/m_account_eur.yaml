@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9020
+        - id: row_9899
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9018
+            - id: button_9897
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts
-            - id: icon_9019
+            - id: icon_9898
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9017
+            - id: heading_9896
               component: heading
               props:
                 text: Euro account
                 level: 1
               size:
                 width: 180
-            - id: button_9016
+            - id: button_9895
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9025
+        - id: divider_9904
           component: divider
           props: {}
         - id: badge_770
@@ -188,7 +188,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9026
+        - id: text_9905
           component: text
           props:
             text: Northstar · Studio
@@ -202,16 +202,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9021
+        - id: heading_9900
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9022
+        - id: paragraph_9901
           component: paragraph
           props:
             text: Euro account
-        - id: button_9015
+        - id: button_9894
           component: button
           props:
             label: Ask agent
@@ -224,7 +224,7 @@ page:
               value: Euro account · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9023
+        - id: button_9902
           component: button
           props:
             label: Close panel

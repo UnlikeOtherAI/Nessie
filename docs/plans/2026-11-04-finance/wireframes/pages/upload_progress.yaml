@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3157
+        - id: row_3533
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3155
+            - id: button_3531
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_3156
+            - id: icon_3532
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3154
+            - id: heading_3530
               component: heading
               props:
                 text: Uploading receipts
                 level: 1
-            - id: button_3153
+            - id: button_3529
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_upload_progress
-        - id: divider_3171
+        - id: divider_3547
           component: divider
           props: {}
-        - id: split_3170
+        - id: split_3546
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3169
+            - id: stack_3545
               component: stack
               props:
                 gap: 20
@@ -169,7 +169,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: upload_partial
-            - id: section_3168
+            - id: section_3544
               component: section
               props: {}
               surface: false
@@ -190,44 +190,44 @@ page:
                   sizeKey: help_size_upload_progress
                   collapsedKey: help_upload_progress
               children:
-                - id: heading_3158
+                - id: heading_3534
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3159
+                - id: paragraph_3535
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_3160
+                - id: paragraph_3536
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_3161
+                - id: paragraph_3537
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_3162
+                - id: paragraph_3538
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_3163
+                - id: paragraph_3539
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_3164
+                - id: divider_3540
                   component: divider
                   props: {}
-                - id: heading_3165
+                - id: heading_3541
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3166
+                - id: paragraph_3542
                   component: paragraph
                   props:
                     text: Uploading receipts
-                - id: button_3152
+                - id: button_3528
                   component: button
                   props:
                     label: Ask agent
@@ -240,7 +240,7 @@ page:
                       value: Uploading receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3167
+                - id: button_3543
                   component: button
                   props:
                     label: Close panel
@@ -254,13 +254,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3172
+        - id: text_3548
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_3173
+        - id: nav_3549
           component: nav
           props:
             items:
@@ -286,7 +286,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_3174
+        - id: nav_3550
           component: nav
           props:
             items:

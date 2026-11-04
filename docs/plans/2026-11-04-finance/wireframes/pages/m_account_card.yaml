@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9032
+        - id: row_9911
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9030
+            - id: button_9909
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts
-            - id: icon_9031
+            - id: icon_9910
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9029
+            - id: heading_9908
               component: heading
               props:
                 text: Company card
                 level: 1
               size:
                 width: 180
-            - id: button_9028
+            - id: button_9907
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9037
+        - id: divider_9916
           component: divider
           props: {}
         - id: badge_782
@@ -166,7 +166,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9038
+        - id: text_9917
           component: text
           props:
             text: Northstar · Studio
@@ -180,16 +180,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9033
+        - id: heading_9912
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9034
+        - id: paragraph_9913
           component: paragraph
           props:
             text: Company card
-        - id: button_9027
+        - id: button_9906
           component: button
           props:
             label: Ask agent
@@ -202,7 +202,7 @@ page:
               value: Company card · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9035
+        - id: button_9914
           component: button
           props:
             label: Close panel

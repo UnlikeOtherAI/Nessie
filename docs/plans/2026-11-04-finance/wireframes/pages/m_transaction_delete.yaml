@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8873
+        - id: row_9734
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8871
+            - id: button_9732
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction
-            - id: icon_8872
+            - id: icon_9733
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8870
+            - id: heading_9731
               component: heading
               props:
                 text: Remove transaction?
                 level: 1
               size:
                 width: 180
-            - id: button_8869
+            - id: button_9730
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8878
+        - id: divider_9739
           component: divider
           props: {}
         - id: paragraph_649
@@ -94,7 +94,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8879
+        - id: text_9740
           component: text
           props:
             text: Northstar · Studio
@@ -108,16 +108,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_8874
+        - id: heading_9735
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8875
+        - id: paragraph_9736
           component: paragraph
           props:
             text: Remove transaction?
-        - id: button_8868
+        - id: button_9729
           component: button
           props:
             label: Ask agent
@@ -130,7 +130,7 @@ page:
               value: Remove transaction? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8876
+        - id: button_9737
           component: button
           props:
             label: Close panel

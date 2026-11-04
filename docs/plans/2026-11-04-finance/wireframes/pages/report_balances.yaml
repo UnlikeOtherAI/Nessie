@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5353
+        - id: row_5729
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5351
+            - id: button_5727
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_5352
+            - id: icon_5728
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5350
+            - id: heading_5726
               component: heading
               props:
                 text: Account balances
                 level: 1
-            - id: button_5349
+            - id: button_5725
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_report_balances
-        - id: divider_5360
+        - id: divider_5736
           component: divider
           props: {}
-        - id: split_5359
+        - id: split_5735
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5358
+            - id: stack_5734
               component: stack
               props:
                 gap: 20
@@ -94,6 +94,9 @@ page:
                       - c0: Euro account
                         c1: EUR
                         c2: €2,300.00
+                      - c0: Reserve bank
+                        c1: GBP
+                        c2: £0.00
                 - id: paragraph_1364
                   component: paragraph
                   props:
@@ -109,7 +112,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: exchange_rates
-            - id: section_5357
+            - id: section_5733
               component: section
               props: {}
               surface: false
@@ -130,16 +133,16 @@ page:
                   sizeKey: help_size_report_balances
                   collapsedKey: help_report_balances
               children:
-                - id: heading_5354
+                - id: heading_5730
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5355
+                - id: paragraph_5731
                   component: paragraph
                   props:
                     text: Account balances
-                - id: button_5348
+                - id: button_5724
                   component: button
                   props:
                     label: Ask agent
@@ -152,7 +155,7 @@ page:
                       value: Account balances · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5356
+                - id: button_5732
                   component: button
                   props:
                     label: Close panel
@@ -166,13 +169,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5361
+        - id: text_5737
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5362
+        - id: nav_5738
           component: nav
           props:
             items:
@@ -198,7 +201,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5363
+        - id: nav_5739
           component: nav
           props:
             items:

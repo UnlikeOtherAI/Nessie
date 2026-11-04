@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9994
+        - id: row_10961
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9992
+            - id: button_10959
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reports
-            - id: icon_9993
+            - id: icon_10960
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9991
+            - id: heading_10958
               component: heading
               props:
                 text: Loading report
                 level: 1
               size:
                 width: 180
-            - id: button_9990
+            - id: button_10957
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9999
+        - id: divider_10966
           component: divider
           props: {}
         - id: paragraph_1400
@@ -84,7 +84,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10000
+        - id: text_10967
           component: text
           props:
             text: Northstar · Studio
@@ -98,16 +98,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9995
+        - id: heading_10962
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9996
+        - id: paragraph_10963
           component: paragraph
           props:
             text: Loading report
-        - id: button_9989
+        - id: button_10956
           component: button
           props:
             label: Ask agent
@@ -120,7 +120,7 @@ page:
               value: Loading report · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9997
+        - id: button_10964
           component: button
           props:
             label: Close panel

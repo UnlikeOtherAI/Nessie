@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4230
+        - id: row_4606
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4228
+            - id: button_4604
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account
-            - id: icon_4229
+            - id: icon_4605
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4227
+            - id: heading_4603
               component: heading
               props:
                 text: Main account · balance history
                 level: 1
-            - id: button_4226
+            - id: button_4602
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account_history
-        - id: divider_4237
+        - id: divider_4613
           component: divider
           props: {}
-        - id: split_4236
+        - id: split_4612
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4235
+            - id: stack_4611
               component: stack
               props:
                 gap: 20
@@ -74,21 +74,23 @@ page:
                     src: balance.svg
                     alt: Recorded GBP balance
                     ratio: "62:33"
-                - id: table_798
+                - id: table_2599
                   component: table
                   props:
                     columns:
                       - key: c0
                         label: Date
                       - key: c1
-                        label: Balance
+                        label: Closing balance
                     rows:
-                      - c0: 2 Nov 2026
+                      - c0: 3 Nov 2026
                         c1: £12,345.67
+                      - c0: 2 Nov 2026
+                        c1: £12,433.67
                       - c0: 1 Nov 2026
-                        c1: £12,465.67
+                        c1: £12,553.67
                       - c0: 31 Oct 2026
-                        c1: £12,040.27
+                        c1: £12,879.07
                 - id: button_799
                   component: button
                   props:
@@ -98,7 +100,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account
-            - id: section_4234
+            - id: section_4610
               component: section
               props: {}
               surface: false
@@ -119,16 +121,16 @@ page:
                   sizeKey: help_size_account_history
                   collapsedKey: help_account_history
               children:
-                - id: heading_4231
+                - id: heading_4607
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4232
+                - id: paragraph_4608
                   component: paragraph
                   props:
                     text: Main account · balance history
-                - id: button_4225
+                - id: button_4601
                   component: button
                   props:
                     label: Ask agent
@@ -141,7 +143,7 @@ page:
                       value: Main account · balance history · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4233
+                - id: button_4609
                   component: button
                   props:
                     label: Close panel
@@ -155,13 +157,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4238
+        - id: text_4614
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_4239
+        - id: nav_4615
           component: nav
           props:
             items:
@@ -187,7 +189,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4240
+        - id: nav_4616
           component: nav
           props:
             items:

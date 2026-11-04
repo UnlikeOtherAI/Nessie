@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9080
+        - id: row_9971
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9078
+            - id: button_9969
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts
-            - id: icon_9079
+            - id: icon_9970
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9077
+            - id: heading_9968
               component: heading
               props:
                 text: Archived accounts
                 level: 1
               size:
                 width: 180
-            - id: button_9076
+            - id: button_9967
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9085
+        - id: divider_9976
           component: divider
           props: {}
         - id: section_817
@@ -103,10 +103,53 @@ page:
               size:
                 width: 16
                 minWidth: 16
+        - id: section_2827
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_account_old_eur
+          children:
+            - id: stack_2824
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2822
+                  component: text
+                  props:
+                    text: Old Euro account
+                - id: text_2823
+                  component: text
+                  props:
+                    text: Archived · EUR · history retained
+                    variant: meta
+            - id: text_2825
+              component: text
+              props:
+                text: €0.00
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_2826
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9086
+        - id: text_9977
           component: text
           props:
             text: Northstar · Studio
@@ -120,16 +163,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9081
+        - id: heading_9972
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9082
+        - id: paragraph_9973
           component: paragraph
           props:
             text: Archived accounts
-        - id: button_9075
+        - id: button_9966
           component: button
           props:
             label: Ask agent
@@ -142,7 +185,7 @@ page:
               value: Archived accounts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9083
+        - id: button_9974
           component: button
           props:
             label: Close panel

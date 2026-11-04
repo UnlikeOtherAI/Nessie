@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5151
+        - id: row_5527
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5149
+            - id: button_5525
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_mapping
-            - id: icon_5150
+            - id: icon_5526
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5148
+            - id: heading_5524
               component: heading
               props:
                 text: Review statement import
                 level: 1
-            - id: button_5147
+            - id: button_5523
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_preview
-        - id: divider_5161
+        - id: divider_5537
           component: divider
           props: {}
-        - id: split_5160
+        - id: split_5536
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5159
+            - id: stack_5535
               component: stack
               props:
                 gap: 20
@@ -90,7 +90,7 @@ page:
                     gap: 0
                     separators: between
                   children:
-                    - id: section_1234
+                    - id: section_2833
                       component: section
                       props: {}
                       surface: false
@@ -103,27 +103,27 @@ page:
                         - type: navigation
                           targetRoute: import_confirm
                       children:
-                        - id: stack_1231
+                        - id: stack_2830
                           component: stack
                           props:
                             gap: 4
                           size:
                             width: 100%
                           children:
-                            - id: text_1229
+                            - id: text_2828
                               component: text
                               props:
-                                text: OfficeLab
-                            - id: text_1230
+                                text: Studio Cleaners
+                            - id: text_2829
                               component: text
                               props:
-                                text: 2 Nov · valid amount and account
+                                text: 3 Nov · valid amount and account
                                 variant: meta
-                        - id: text_1232
+                        - id: text_2831
                           component: text
                           props:
-                            text: −£120.00 · Ready
-                        - id: icon_1233
+                            text: −£64.00 · Ready
+                        - id: icon_2832
                           component: icon
                           props:
                             name: chevron-right
@@ -191,7 +191,7 @@ page:
                             - id: text_1242
                               component: text
                               props:
-                                text: Date 31/11/2026 is invalid
+                                text: Date 32/11/2026 is invalid
                                 variant: meta
                         - id: text_1244
                           component: text
@@ -235,7 +235,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: import_duplicates
-            - id: section_5158
+            - id: section_5534
               component: section
               props: {}
               surface: false
@@ -256,31 +256,31 @@ page:
                   sizeKey: help_size_import_preview
                   collapsedKey: help_import_preview
               children:
-                - id: heading_5152
+                - id: heading_5528
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5153
+                - id: paragraph_5529
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_5154
+                - id: divider_5530
                   component: divider
                   props: {}
-                - id: heading_5155
+                - id: heading_5531
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5156
+                - id: paragraph_5532
                   component: paragraph
                   props:
                     text: Review statement import
-                - id: button_5146
+                - id: button_5522
                   component: button
                   props:
                     label: Ask agent
@@ -293,7 +293,7 @@ page:
                       value: Review statement import · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5157
+                - id: button_5533
                   component: button
                   props:
                     label: Close panel
@@ -307,13 +307,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5162
+        - id: text_5538
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5163
+        - id: nav_5539
           component: nav
           props:
             items:
@@ -339,7 +339,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5164
+        - id: nav_5540
           component: nav
           props:
             items:

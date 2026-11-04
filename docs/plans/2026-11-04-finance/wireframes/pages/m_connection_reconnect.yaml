@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10243
+        - id: row_11235
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10241
+            - id: button_11233
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connections
-            - id: icon_10242
+            - id: icon_11234
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10240
+            - id: heading_11232
               component: heading
               props:
                 text: Reconnect Studio mailbox
                 level: 1
               size:
                 width: 180
-            - id: button_10239
+            - id: button_11231
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10248
+        - id: divider_11240
           component: divider
           props: {}
         - id: alert_1586
@@ -95,7 +95,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10249
+        - id: text_11241
           component: text
           props:
             text: Northstar · Studio
@@ -109,16 +109,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10244
+        - id: heading_11236
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10245
+        - id: paragraph_11237
           component: paragraph
           props:
             text: Reconnect Studio mailbox
-        - id: button_10238
+        - id: button_11230
           component: button
           props:
             label: Ask agent
@@ -131,7 +131,7 @@ page:
               value: Reconnect Studio mailbox · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10246
+        - id: button_11238
           component: button
           props:
             label: Close panel

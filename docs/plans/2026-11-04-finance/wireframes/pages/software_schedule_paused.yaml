@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6531
+        - id: row_6907
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6529
+            - id: button_6905
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedule_failed
-            - id: icon_6530
+            - id: icon_6906
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6528
+            - id: heading_6904
               component: heading
               props:
                 text: Software subscription · paused
                 level: 1
-            - id: button_6527
+            - id: button_6903
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_software_schedule_paused
-        - id: divider_6541
+        - id: divider_6917
           component: divider
           props: {}
-        - id: split_6540
+        - id: split_6916
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6539
+            - id: stack_6915
               component: stack
               props:
                 gap: 20
@@ -102,7 +102,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: schedules
-            - id: section_6538
+            - id: section_6914
               component: section
               props: {}
               surface: false
@@ -123,31 +123,31 @@ page:
                   sizeKey: help_size_software_schedule_paused
                   collapsedKey: help_software_schedule_paused
               children:
-                - id: heading_6532
+                - id: heading_6908
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6533
+                - id: paragraph_6909
                   component: paragraph
                   props:
                     text: >-
                       Schedules create dated bookkeeping entries, not bank payments. Review the next
                       occurrences, currency and account before saving. Pausing leaves existing entries intact;
                       missed entries require an explicit decision.
-                - id: divider_6534
+                - id: divider_6910
                   component: divider
                   props: {}
-                - id: heading_6535
+                - id: heading_6911
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6536
+                - id: paragraph_6912
                   component: paragraph
                   props:
                     text: Software subscription · paused
-                - id: button_6526
+                - id: button_6902
                   component: button
                   props:
                     label: Ask agent
@@ -160,7 +160,7 @@ page:
                       value: Software subscription · paused · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6537
+                - id: button_6913
                   component: button
                   props:
                     label: Close panel
@@ -174,13 +174,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6542
+        - id: text_6918
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_6543
+        - id: nav_6919
           component: nav
           props:
             items:
@@ -206,7 +206,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6544
+        - id: nav_6920
           component: nav
           props:
             items:

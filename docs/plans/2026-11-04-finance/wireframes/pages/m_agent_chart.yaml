@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10398
+        - id: row_11412
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10396
+            - id: button_11410
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_analysis
-            - id: icon_10397
+            - id: icon_11411
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10395
+            - id: heading_11409
               component: heading
               props:
                 text: Build a chart with an agent
                 level: 1
               size:
                 width: 180
-        - id: divider_10401
+        - id: divider_11415
           component: divider
           props: {}
         - id: paragraph_1708
@@ -59,7 +59,7 @@ page:
           component: paragraph
           props:
             text: >-
-              CFO: I will use recorded travel transactions from the last six months and separate currencies.
+              CFO: I will use recorded travel transactions from the June–October 2026 and separate currencies.
               You can inspect the source records and change the chart before saving.
         - id: row_1712
           component: row
@@ -89,7 +89,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10402
+        - id: text_11416
           component: text
           props:
             text: Northstar · Studio

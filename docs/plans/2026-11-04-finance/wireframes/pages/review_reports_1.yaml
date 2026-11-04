@@ -1,0 +1,158 @@
+documentType: page
+specVersion: "1.1"
+id: review_reports_1
+page:
+  id: review_reports_1
+  template: review_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8699
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8697
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: review_map
+            - id: icon_8698
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_8696
+              component: heading
+              props:
+                text: Reports · review 1
+                level: 1
+        - id: divider_8702
+          component: divider
+          props: {}
+        - id: button_3130
+          component: button
+          props:
+            label: Reports
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: reports
+        - id: button_3131
+          component: button
+          props:
+            label: Income and spending
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: report_income
+        - id: button_3132
+          component: button
+          props:
+            label: Spending by category
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: report_categories
+        - id: button_3133
+          component: button
+          props:
+            label: Account balances
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: report_balances
+        - id: button_3134
+          component: button
+          props:
+            label: Custom analysis
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: analysis
+        - id: button_3135
+          component: button
+          props:
+            label: Build an analysis
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: analysis_new
+        - id: button_3136
+          component: button
+          props:
+            label: Monthly travel by account
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: analysis_chart
+        - id: button_3137
+          component: button
+          props:
+            label: No matching transactions
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: report_empty
+        - id: button_3138
+          component: button
+          props:
+            label: Income and spending did not load
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: report_failed
+        - id: button_3139
+          component: button
+          props:
+            label: Loading report
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: report_loading
+        - id: button_3140
+          component: button
+          props:
+            label: Transaction activity
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: report_activity
+        - id: button_3141
+          component: button
+          props:
+            label: October travel · source entries
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: analysis_sources

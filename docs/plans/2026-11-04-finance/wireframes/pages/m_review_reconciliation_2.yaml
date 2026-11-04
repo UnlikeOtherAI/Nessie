@@ -1,0 +1,89 @@
+documentType: page
+specVersion: "1.1"
+id: m_review_reconciliation_2
+page:
+  id: m_review_reconciliation_2
+  template: review_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_13367
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_13365
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_review_map
+            - id: icon_13366
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_13364
+              component: heading
+              props:
+                text: Reconciliation · review 2
+                level: 1
+              size:
+                width: 180
+        - id: divider_13370
+          component: divider
+          props: {}
+        - id: button_3020
+          component: button
+          props:
+            label: Reconcile Company card
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_reconcile_card
+        - id: button_3021
+          component: button
+          props:
+            label: Company card · ready to reconcile
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_reconcile_card_ready
+        - id: button_3022
+          component: button
+          props:
+            label: Company card · Statement to 3 November
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_statement_card
+        - id: button_3023
+          component: button
+          props:
+            label: October statement
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_statement_october

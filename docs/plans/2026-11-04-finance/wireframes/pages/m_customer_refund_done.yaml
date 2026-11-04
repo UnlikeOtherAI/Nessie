@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11870
+        - id: row_13015
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11868
+            - id: button_13013
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_credited
-            - id: icon_11869
+            - id: icon_13014
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11867
+            - id: heading_13012
               component: heading
               props:
                 text: INV-014 · refund recorded
                 level: 1
               size:
                 width: 180
-            - id: button_11866
+            - id: button_13011
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11875
+        - id: divider_13020
           component: divider
           props: {}
         - id: paragraph_2431
@@ -78,7 +78,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11876
+        - id: text_13021
           component: text
           props:
             text: Northstar · Studio
@@ -92,16 +92,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11871
+        - id: heading_13016
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11872
+        - id: paragraph_13017
           component: paragraph
           props:
             text: INV-014 · refund recorded
-        - id: button_11865
+        - id: button_13010
           component: button
           props:
             label: Ask agent
@@ -114,7 +114,7 @@ page:
               value: INV-014 · refund recorded · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11873
+        - id: button_13018
           component: button
           props:
             label: Close panel

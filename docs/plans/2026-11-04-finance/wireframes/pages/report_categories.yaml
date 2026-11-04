@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5337
+        - id: row_5713
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5335
+            - id: button_5711
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_5336
+            - id: icon_5712
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5334
+            - id: heading_5710
               component: heading
               props:
                 text: Spending by category
                 level: 1
-            - id: button_5333
+            - id: button_5709
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_report_categories
-        - id: divider_5344
+        - id: divider_5720
           component: divider
           props: {}
-        - id: split_5343
+        - id: split_5719
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5342
+            - id: stack_5718
               component: stack
               props:
                 gap: 20
@@ -71,14 +71,14 @@ page:
                 - id: paragraph_1344
                   component: paragraph
                   props:
-                    text: November 2026 · GBP · expense transactions and linked refunds
+                    text: Recorded to 4 Nov 2026 · GBP · expense transactions and linked refunds
                 - id: chart_1345
                   component: image
                   props:
                     src: categories.svg
                     alt: Spending by category
                     ratio: "62:33"
-                - id: section_1358
+                - id: section_2763
                   component: section
                   props: {}
                   surface: false
@@ -87,7 +87,7 @@ page:
                     gap: 0
                     separators: between
                   children:
-                    - id: section_1351
+                    - id: section_2744
                       component: section
                       props: {}
                       surface: false
@@ -98,33 +98,107 @@ page:
                         align: center
                       interaction:
                         - type: navigation
-                          targetRoute: transaction
+                          targetRoute: rent_transaction
                       children:
-                        - id: stack_1348
+                        - id: stack_2741
                           component: stack
                           props:
                             gap: 4
                           size:
                             width: 100%
                           children:
-                            - id: text_1346
+                            - id: text_2739
                               component: text
                               props:
-                                text: Office supplies
-                            - id: text_1347
+                                text: Rent
+                            - id: text_2740
                               component: text
                               props:
-                                text: £120.00 purchase − £12.00 refund
+                                text: Studio rent · 1 Nov
                                 variant: meta
-                        - id: text_1349
+                        - id: text_2742
                           component: text
                           props:
-                            text: £108.00 net
-                        - id: icon_1350
+                            text: £800.00
+                        - id: icon_2743
                           component: icon
                           props:
                             name: chevron-right
-                    - id: section_1357
+                    - id: section_2750
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: power_payment
+                      children:
+                        - id: stack_2747
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_2745
+                              component: text
+                              props:
+                                text: Utilities
+                            - id: text_2746
+                              component: text
+                              props:
+                                text: Studio Power payment · 3 Nov
+                                variant: meta
+                        - id: text_2748
+                          component: text
+                          props:
+                            text: £100.00
+                        - id: icon_2749
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_2756
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: account
+                      children:
+                        - id: stack_2753
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_2751
+                              component: text
+                              props:
+                                text: Office supplies
+                            - id: text_2752
+                              component: text
+                              props:
+                                text: £120.00 purchase − £12.00 and £24.60 refunds
+                                variant: meta
+                        - id: text_2754
+                          component: text
+                          props:
+                            text: £83.40 net
+                        - id: icon_2755
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_2762
                       component: section
                       props: {}
                       surface: false
@@ -137,27 +211,27 @@ page:
                         - type: navigation
                           targetRoute: transaction_split
                       children:
-                        - id: stack_1354
+                        - id: stack_2759
                           component: stack
                           props:
                             gap: 4
                           size:
                             width: 100%
                           children:
-                            - id: text_1352
+                            - id: text_2757
                               component: text
                               props:
                                 text: Meals
-                            - id: text_1353
+                            - id: text_2758
                               component: text
                               props:
-                                text: 1 recorded transaction
+                                text: Harbour Cafe · Company card · 1 Nov
                                 variant: meta
-                        - id: text_1355
+                        - id: text_2760
                           component: text
                           props:
                             text: £24.60
-                        - id: icon_1356
+                        - id: icon_2761
                           component: icon
                           props:
                             name: chevron-right
@@ -186,7 +260,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: agent_request
-            - id: section_5341
+            - id: section_5717
               component: section
               props: {}
               surface: false
@@ -207,16 +281,16 @@ page:
                   sizeKey: help_size_report_categories
                   collapsedKey: help_report_categories
               children:
-                - id: heading_5338
+                - id: heading_5714
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5339
+                - id: paragraph_5715
                   component: paragraph
                   props:
                     text: Spending by category
-                - id: button_5332
+                - id: button_5708
                   component: button
                   props:
                     label: Ask agent
@@ -229,7 +303,7 @@ page:
                       value: Spending by category · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5340
+                - id: button_5716
                   component: button
                   props:
                     label: Close panel
@@ -243,13 +317,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5345
+        - id: text_5721
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5346
+        - id: nav_5722
           component: nav
           props:
             items:
@@ -275,7 +349,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5347
+        - id: nav_5723
           component: nav
           props:
             items:

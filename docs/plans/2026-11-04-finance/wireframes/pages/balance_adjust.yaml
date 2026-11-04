@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4310
+        - id: row_4686
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4308
+            - id: button_4684
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_edit
-            - id: icon_4309
+            - id: icon_4685
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4307
+            - id: heading_4683
               component: heading
               props:
                 text: Adjust recorded balance
                 level: 1
-            - id: button_4306
+            - id: button_4682
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_balance_adjust
-        - id: divider_4317
+        - id: divider_4693
           component: divider
           props: {}
-        - id: split_4316
+        - id: split_4692
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4315
+            - id: stack_4691
               component: stack
               props:
                 gap: 20
@@ -115,7 +115,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: account
-            - id: section_4314
+            - id: section_4690
               component: section
               props: {}
               surface: false
@@ -136,16 +136,16 @@ page:
                   sizeKey: help_size_balance_adjust
                   collapsedKey: help_balance_adjust
               children:
-                - id: heading_4311
+                - id: heading_4687
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4312
+                - id: paragraph_4688
                   component: paragraph
                   props:
                     text: Adjust recorded balance
-                - id: button_4305
+                - id: button_4681
                   component: button
                   props:
                     label: Ask agent
@@ -158,7 +158,7 @@ page:
                       value: Adjust recorded balance · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4313
+                - id: button_4689
                   component: button
                   props:
                     label: Close panel
@@ -172,13 +172,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4318
+        - id: text_4694
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_4319
+        - id: nav_4695
           component: nav
           props:
             items:
@@ -204,7 +204,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4320
+        - id: nav_4696
           component: nav
           props:
             items:

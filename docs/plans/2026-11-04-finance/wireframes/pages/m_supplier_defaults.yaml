@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9550
+        - id: row_10462
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9548
+            - id: button_10460
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier
-            - id: icon_9549
+            - id: icon_10461
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9547
+            - id: heading_10459
               component: heading
               props:
                 text: OfficeLab · defaults
                 level: 1
               size:
                 width: 180
-            - id: button_9546
+            - id: button_10458
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9555
+        - id: divider_10467
           component: divider
           props: {}
         - id: tab_bar_1121
@@ -130,7 +130,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9556
+        - id: text_10468
           component: text
           props:
             text: Northstar · Studio
@@ -144,16 +144,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9551
+        - id: heading_10463
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9552
+        - id: paragraph_10464
           component: paragraph
           props:
             text: OfficeLab · defaults
-        - id: button_9545
+        - id: button_10457
           component: button
           props:
             label: Ask agent
@@ -166,7 +166,7 @@ page:
               value: OfficeLab · defaults · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9553
+        - id: button_10465
           component: button
           props:
             label: Close panel

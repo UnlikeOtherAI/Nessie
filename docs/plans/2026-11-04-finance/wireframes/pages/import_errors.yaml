@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5170
+        - id: row_5546
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5168
+            - id: button_5544
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_preview
-            - id: icon_5169
+            - id: icon_5545
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5167
+            - id: heading_5543
               component: heading
               props:
                 text: Fix import row
                 level: 1
-            - id: button_5166
+            - id: button_5542
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_errors
-        - id: divider_5180
+        - id: divider_5556
           component: divider
           props: {}
-        - id: split_5179
+        - id: split_5555
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5178
+            - id: stack_5554
               component: stack
               props:
                 gap: 20
@@ -77,13 +77,13 @@ page:
                   component: input
                   props:
                     label: Source value
-                    value: 31/11/2026
+                    value: 32/11/2026
                     inputType: text
                 - id: input_1254
                   component: input
                   props:
                     label: Correct date
-                    value: "2026-11-30"
+                    value: "2026-11-03"
                     inputType: date
                 - id: row_1258
                   component: row
@@ -119,7 +119,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: import_mapping
-            - id: section_5177
+            - id: section_5553
               component: section
               props: {}
               surface: false
@@ -140,31 +140,31 @@ page:
                   sizeKey: help_size_import_errors
                   collapsedKey: help_import_errors
               children:
-                - id: heading_5171
+                - id: heading_5547
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5172
+                - id: paragraph_5548
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_5173
+                - id: divider_5549
                   component: divider
                   props: {}
-                - id: heading_5174
+                - id: heading_5550
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5175
+                - id: paragraph_5551
                   component: paragraph
                   props:
                     text: Fix import row
-                - id: button_5165
+                - id: button_5541
                   component: button
                   props:
                     label: Ask agent
@@ -177,7 +177,7 @@ page:
                       value: Fix import row · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5176
+                - id: button_5552
                   component: button
                   props:
                     label: Close panel
@@ -191,13 +191,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5181
+        - id: text_5557
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5182
+        - id: nav_5558
           component: nav
           props:
             items:
@@ -223,7 +223,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5183
+        - id: nav_5559
           component: nav
           props:
             items:

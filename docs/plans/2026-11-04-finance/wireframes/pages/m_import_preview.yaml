@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9764
+        - id: row_10695
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9762
+            - id: button_10693
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_mapping
-            - id: icon_9763
+            - id: icon_10694
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9761
+            - id: heading_10692
               component: heading
               props:
                 text: Review statement import
                 level: 1
               size:
                 width: 180
-            - id: button_9760
+            - id: button_10691
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9772
+        - id: divider_10703
           component: divider
           props: {}
         - id: stepper_1227
@@ -82,7 +82,7 @@ page:
             gap: 0
             separators: between
           children:
-            - id: section_1234
+            - id: section_2833
               component: section
               props: {}
               surface: false
@@ -95,30 +95,30 @@ page:
                 - type: navigation
                   targetRoute: m_import_confirm
               children:
-                - id: stack_1231
+                - id: stack_2830
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_1229
+                    - id: text_2828
                       component: text
                       props:
-                        text: OfficeLab
-                    - id: text_1230
+                        text: Studio Cleaners
+                    - id: text_2829
                       component: text
                       props:
-                        text: 2 Nov · valid amount and account
+                        text: 3 Nov · valid amount and account
                         variant: meta
-                - id: text_1232
+                - id: text_2831
                   component: text
                   props:
-                    text: −£120.00 · Ready
+                    text: −£64.00 · Ready
                   size:
                     width: 98
                     minWidth: 86
-                - id: icon_1233
+                - id: icon_2832
                   component: icon
                   props:
                     name: chevron-right
@@ -195,7 +195,7 @@ page:
                     - id: text_1242
                       component: text
                       props:
-                        text: Date 31/11/2026 is invalid
+                        text: Date 32/11/2026 is invalid
                         variant: meta
                 - id: text_1244
                   component: text
@@ -248,7 +248,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9773
+        - id: text_10704
           component: text
           props:
             text: Northstar · Studio
@@ -262,31 +262,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_9765
+        - id: heading_10696
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9766
+        - id: paragraph_10697
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_9767
+        - id: divider_10698
           component: divider
           props: {}
-        - id: heading_9768
+        - id: heading_10699
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9769
+        - id: paragraph_10700
           component: paragraph
           props:
             text: Review statement import
-        - id: button_9759
+        - id: button_10690
           component: button
           props:
             label: Ask agent
@@ -299,7 +299,7 @@ page:
               value: Review statement import · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9770
+        - id: button_10701
           component: button
           props:
             label: Close panel

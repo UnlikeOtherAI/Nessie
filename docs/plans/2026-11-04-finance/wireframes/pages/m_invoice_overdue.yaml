@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11890
+        - id: row_13053
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11888
+            - id: button_13051
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_11889
+            - id: icon_13052
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11887
+            - id: heading_13050
               component: heading
               props:
                 text: INV-013 · overdue
                 level: 1
               size:
                 width: 180
-            - id: button_11886
+            - id: button_13049
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11895
+        - id: divider_13058
           component: divider
           props: {}
         - id: badge_2452
@@ -70,16 +70,27 @@ page:
           props:
             text: Oak & Co · due 30 October 2026 · £300.00 GBP remaining
         - id: table_2454
-          component: table
+          component: stack
           props:
-            columns:
-              - key: c0
-                label: Line
-              - key: c1
-                label: Total
-            rows:
-              - c0: Consulting
-                c1: £300.00 GBP
+            gap: 16
+          children:
+            - id: section_13061
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_13059
+                  component: paragraph
+                  props:
+                    text: "Line: Consulting"
+                - id: paragraph_13060
+                  component: paragraph
+                  props:
+                    text: "Total: £300.00 GBP"
         - id: row_2457
           component: row
           props:
@@ -105,10 +116,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_clients_customer
+        - id: button_2768
+          component: button
+          props:
+            label: Record payment
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_payment_new_013
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11896
+        - id: text_13062
           component: text
           props:
             text: Northstar · Studio
@@ -122,16 +142,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11891
+        - id: heading_13054
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11892
+        - id: paragraph_13055
           component: paragraph
           props:
             text: INV-013 · overdue
-        - id: button_11885
+        - id: button_13048
           component: button
           props:
             label: Ask agent
@@ -144,7 +164,7 @@ page:
               value: INV-013 · overdue · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11893
+        - id: button_13056
           component: button
           props:
             label: Close panel

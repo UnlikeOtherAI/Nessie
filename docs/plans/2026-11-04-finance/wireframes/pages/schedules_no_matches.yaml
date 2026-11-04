@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7642
+        - id: row_8018
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7640
+            - id: button_8016
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedules
-            - id: icon_7641
+            - id: icon_8017
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7639
+            - id: heading_8015
               component: heading
               props:
                 text: No matching scheduled entries
                 level: 1
-            - id: button_7638
+            - id: button_8014
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_schedules_no_matches
-        - id: divider_7649
+        - id: divider_8025
           component: divider
           props: {}
-        - id: split_7648
+        - id: split_8024
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7647
+            - id: stack_8023
               component: stack
               props:
                 gap: 20
@@ -87,7 +87,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: schedules
-            - id: section_7646
+            - id: section_8022
               component: section
               props: {}
               surface: false
@@ -108,16 +108,16 @@ page:
                   sizeKey: help_size_schedules_no_matches
                   collapsedKey: help_schedules_no_matches
               children:
-                - id: heading_7643
+                - id: heading_8019
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7644
+                - id: paragraph_8020
                   component: paragraph
                   props:
                     text: No matching scheduled entries
-                - id: button_7637
+                - id: button_8013
                   component: button
                   props:
                     label: Ask agent
@@ -130,7 +130,7 @@ page:
                       value: No matching scheduled entries · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7645
+                - id: button_8021
                   component: button
                   props:
                     label: Close panel
@@ -144,13 +144,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7650
+        - id: text_8026
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_7651
+        - id: nav_8027
           component: nav
           props:
             items:
@@ -176,7 +176,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7652
+        - id: nav_8028
           component: nav
           props:
             items:
@@ -185,7 +185,7 @@ page:
               - label: Overview
                 route: overview
                 icon: chart-line
-                active: true
+                active: false
               - label: Receipts
                 route: receipts
                 icon: receipt
@@ -209,7 +209,7 @@ page:
               - label: Scheduled entries
                 route: schedules
                 icon: calendar
-                active: false
+                active: true
               - label: Reports
                 route: reports
                 icon: chart-pie

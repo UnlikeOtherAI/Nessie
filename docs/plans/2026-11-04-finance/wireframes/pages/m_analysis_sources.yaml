@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11333
+        - id: row_12457
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11331
+            - id: button_12455
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_analysis_chart
-            - id: icon_11332
+            - id: icon_12456
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11330
+            - id: heading_12454
               component: heading
               props:
-                text: November travel · source entries
+                text: October travel · source entries
                 level: 1
               size:
                 width: 180
-            - id: button_11329
+            - id: button_12453
               component: button
               props:
                 label: Chat
@@ -57,31 +57,100 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11338
+        - id: divider_12462
           component: divider
           props: {}
-        - id: paragraph_2128
+        - id: paragraph_2764
           component: paragraph
           props:
-            text: Travel · Main account and Company card · 1–30 November · GBP
-        - id: table_2129
-          component: table
+            text: Travel · Main account and Company card · October 2026 · GBP
+        - id: table_2765
+          component: stack
           props:
-            columns:
-              - key: c0
-                label: Account
-              - key: c1
-                label: Travel expenses
-            rows:
-              - c0: Main account
-                c1: £55.00
-              - c0: Company card
-                c1: £24.00
-        - id: paragraph_2130
+            gap: 16
+          children:
+            - id: section_12467
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_12463
+                  component: paragraph
+                  props:
+                    text: "Date: 5 Oct"
+                - id: paragraph_12464
+                  component: paragraph
+                  props:
+                    text: "Entry: Train ticket"
+                - id: paragraph_12465
+                  component: paragraph
+                  props:
+                    text: "Account: Main account"
+                - id: paragraph_12466
+                  component: paragraph
+                  props:
+                    text: "Expense: £28.00"
+            - id: section_12472
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_12468
+                  component: paragraph
+                  props:
+                    text: "Date: 18 Oct"
+                - id: paragraph_12469
+                  component: paragraph
+                  props:
+                    text: "Entry: Local transport"
+                - id: paragraph_12470
+                  component: paragraph
+                  props:
+                    text: "Account: Main account"
+                - id: paragraph_12471
+                  component: paragraph
+                  props:
+                    text: "Expense: £15.00"
+            - id: section_12477
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_12473
+                  component: paragraph
+                  props:
+                    text: "Date: 22 Oct"
+                - id: paragraph_12474
+                  component: paragraph
+                  props:
+                    text: "Entry: Taxi"
+                - id: paragraph_12475
+                  component: paragraph
+                  props:
+                    text: "Account: Company card"
+                - id: paragraph_12476
+                  component: paragraph
+                  props:
+                    text: "Expense: £14.00"
+        - id: paragraph_2766
           component: paragraph
           props:
-            text: The selected month and account series remain attached when an agent inspects this analysis.
-        - id: button_2131
+            text: >-
+              Main account: £43.00. Company card: £14.00. These are October movements, before the November
+              opening balances.
+        - id: button_2767
           component: button
           props:
             label: Back to analysis
@@ -93,7 +162,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11339
+        - id: text_12478
           component: text
           props:
             text: Northstar · Studio
@@ -107,16 +176,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11334
+        - id: heading_12458
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11335
+        - id: paragraph_12459
           component: paragraph
           props:
-            text: November travel · source entries
-        - id: button_11328
+            text: October travel · source entries
+        - id: button_12452
           component: button
           props:
             label: Ask agent
@@ -126,10 +195,10 @@ page:
             - type: set_state
               scope: app
               stateKey: finance_context
-              value: November travel · source entries · Studio team
+              value: October travel · source entries · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11336
+        - id: button_12460
           component: button
           props:
             label: Close panel

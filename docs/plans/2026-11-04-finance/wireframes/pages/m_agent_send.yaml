@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10408
+        - id: row_11422
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10406
+            - id: button_11420
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_issued
-            - id: icon_10407
+            - id: icon_11421
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10405
+            - id: heading_11419
               component: heading
               props:
                 text: Send invoice to Oak & Co
                 level: 1
               size:
                 width: 180
-        - id: divider_10411
+        - id: divider_11425
           component: divider
           props: {}
         - id: paragraph_1713
@@ -56,20 +56,61 @@ page:
           props:
             text: "CFO: I can send INV-015 as a PDF using your connected Studio mailbox."
         - id: table_1714
-          component: table
+          component: stack
           props:
-            columns:
-              - key: c0
-                label: Field
-              - key: c1
-                label: Value
-            rows:
-              - c0: To
-                c1: accounts@oak.example
-              - c0: Subject
-                c1: Invoice INV-015 from Northstar Studio
-              - c0: Attachment
-                c1: INV-015.pdf · £600.00 GBP
+            gap: 16
+          children:
+            - id: section_11428
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_11426
+                  component: paragraph
+                  props:
+                    text: "Field: To"
+                - id: paragraph_11427
+                  component: paragraph
+                  props:
+                    text: "Value: accounts@oak.example"
+            - id: section_11431
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_11429
+                  component: paragraph
+                  props:
+                    text: "Field: Subject"
+                - id: paragraph_11430
+                  component: paragraph
+                  props:
+                    text: "Value: Invoice INV-015 from Northstar Studio"
+            - id: section_11434
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_11432
+                  component: paragraph
+                  props:
+                    text: "Field: Attachment"
+                - id: paragraph_11433
+                  component: paragraph
+                  props:
+                    text: "Value: INV-015.pdf · £600.00 GBP"
         - id: input_1715
           component: input
           props:
@@ -121,7 +162,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10412
+        - id: text_11435
           component: text
           props:
             text: Northstar · Studio

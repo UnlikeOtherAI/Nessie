@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11902
+        - id: row_13068
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11900
+            - id: button_13066
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_overdue
-            - id: icon_11901
+            - id: icon_13067
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11899
+            - id: heading_13065
               component: heading
               props:
                 text: Review reminder · INV-013
                 level: 1
               size:
                 width: 180
-        - id: divider_11905
+        - id: divider_13071
           component: divider
           props: {}
         - id: paragraph_2458
@@ -62,13 +62,14 @@ page:
             value: "Reminder: invoice INV-013"
             inputType: text
         - id: input_2460
-          component: input
+          component: textarea
           props:
             label: Message
             value: >-
               Invoice INV-013 for £300.00 was due on 30 October. Please let us know when we can expect
               payment.
             inputType: text
+            rows: 5
         - id: paragraph_2461
           component: paragraph
           props:
@@ -101,7 +102,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11906
+        - id: text_13072
           component: text
           props:
             text: Northstar · Studio

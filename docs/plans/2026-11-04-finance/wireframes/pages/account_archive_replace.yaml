@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7674
+        - id: row_8050
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7672
+            - id: button_8048
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_archive
-            - id: icon_7673
+            - id: icon_8049
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7671
+            - id: heading_8047
               component: heading
               props:
                 text: Replace schedule account
                 level: 1
-            - id: button_7670
+            - id: button_8046
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account_archive_replace
-        - id: divider_7681
+        - id: divider_8057
           component: divider
           props: {}
-        - id: split_7680
+        - id: split_8056
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7679
+            - id: stack_8055
               component: stack
               props:
                 gap: 20
@@ -92,7 +92,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account_archive_confirm
-            - id: section_7678
+            - id: section_8054
               component: section
               props: {}
               surface: false
@@ -113,16 +113,16 @@ page:
                   sizeKey: help_size_account_archive_replace
                   collapsedKey: help_account_archive_replace
               children:
-                - id: heading_7675
+                - id: heading_8051
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7676
+                - id: paragraph_8052
                   component: paragraph
                   props:
                     text: Replace schedule account
-                - id: button_7669
+                - id: button_8045
                   component: button
                   props:
                     label: Ask agent
@@ -135,7 +135,7 @@ page:
                       value: Replace schedule account · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7677
+                - id: button_8053
                   component: button
                   props:
                     label: Close panel
@@ -149,13 +149,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7682
+        - id: text_8058
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_7683
+        - id: nav_8059
           component: nav
           props:
             items:
@@ -181,7 +181,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7684
+        - id: nav_8060
           component: nav
           props:
             items:

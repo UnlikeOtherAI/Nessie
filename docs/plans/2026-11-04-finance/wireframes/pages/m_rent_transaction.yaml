@@ -1,0 +1,136 @@
+documentType: page
+specVersion: "1.1"
+id: m_rent_transaction
+page:
+  id: m_rent_transaction
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_13148
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_13146
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account
+            - id: icon_13147
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_13145
+              component: heading
+              props:
+                text: Studio rent · £800.00
+                level: 1
+              size:
+                width: 180
+            - id: button_13144
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_13153
+          component: divider
+          props: {}
+        - id: paragraph_2555
+          component: paragraph
+          props:
+            text: 1 November 2026 · Main account · Rent · £800.00 expense
+        - id: paragraph_2556
+          component: paragraph
+          props:
+            text: Created by Studio rent schedule. This is the account movement, not another bill.
+        - id: button_2557
+          component: button
+          props:
+            label: Open schedule
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_schedule
+        - id: button_2558
+          component: button
+          props:
+            label: Back to Main account
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_account
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_13154
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_13149
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_13150
+          component: paragraph
+          props:
+            text: Studio rent · £800.00
+        - id: button_13143
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Studio rent · £800.00 · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_13151
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

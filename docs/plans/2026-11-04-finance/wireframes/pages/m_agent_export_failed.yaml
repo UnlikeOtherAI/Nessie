@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10388
+        - id: row_11402
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10386
+            - id: button_11400
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_10387
+            - id: icon_11401
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10385
+            - id: heading_11399
               component: heading
               props:
                 text: File creation needs attention
                 level: 1
               size:
                 width: 180
-        - id: divider_10391
+        - id: divider_11405
           component: divider
           props: {}
         - id: alert_1703
@@ -90,7 +90,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10392
+        - id: text_11406
           component: text
           props:
             text: Northstar · Studio

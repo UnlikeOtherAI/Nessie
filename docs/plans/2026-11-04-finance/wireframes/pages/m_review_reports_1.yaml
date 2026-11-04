@@ -1,0 +1,161 @@
+documentType: page
+specVersion: "1.1"
+id: m_review_reports_1
+page:
+  id: m_review_reports_1
+  template: review_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_13466
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_13464
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_review_map
+            - id: icon_13465
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_13463
+              component: heading
+              props:
+                text: Reports · review 1
+                level: 1
+              size:
+                width: 180
+        - id: divider_13469
+          component: divider
+          props: {}
+        - id: button_3130
+          component: button
+          props:
+            label: Reports
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_reports
+        - id: button_3131
+          component: button
+          props:
+            label: Income and spending
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_report_income
+        - id: button_3132
+          component: button
+          props:
+            label: Spending by category
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_report_categories
+        - id: button_3133
+          component: button
+          props:
+            label: Account balances
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_report_balances
+        - id: button_3134
+          component: button
+          props:
+            label: Custom analysis
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_analysis
+        - id: button_3135
+          component: button
+          props:
+            label: Build an analysis
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_analysis_new
+        - id: button_3136
+          component: button
+          props:
+            label: Monthly travel by account
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_analysis_chart
+        - id: button_3137
+          component: button
+          props:
+            label: No matching transactions
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_report_empty
+        - id: button_3138
+          component: button
+          props:
+            label: Income and spending did not load
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_report_failed
+        - id: button_3139
+          component: button
+          props:
+            label: Loading report
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_report_loading
+        - id: button_3140
+          component: button
+          props:
+            label: Transaction activity
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_report_activity
+        - id: button_3141
+          component: button
+          props:
+            label: October travel · source entries
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_analysis_sources
