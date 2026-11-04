@@ -24,7 +24,8 @@ import { renderClientsServicePrompt } from './clients-service-prompt.js'
  * revision it pinned and not paused, the agent still on the channel, and the
  * person the run acts for still standing behind it — the saved grantor, whose
  * grant must still stand (`prepareCommsServiceGrantAuthority`, pinned to the
- * request's revision; losing it pauses the service), or the approver. Then a thread of the request's own in the channel's activity room,
+ * request's revision; losing it pauses the service), or the approver. Then a
+ * thread of the request's own in the channel's activity room,
  * a kickoff built from the service and the typed values, and one
  * `clients.service` run as the agent, for that person, holding only the
  * service's capability. A start that finds the request already moved on does
