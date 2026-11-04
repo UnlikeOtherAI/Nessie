@@ -50,6 +50,13 @@ test('IntegratedProductResponseSchema accepts active team enablement state', () 
     slug: 'deep-water',
     sortOrder: 10,
     summary: 'Deep research runs.',
+    surfaces: [{
+      type: 'documents_section',
+      id: 'deep-water-research',
+      label: 'Research',
+      view: 'research-runs',
+      requires: { teamEnabled: true },
+    }],
     teamEnablement: {
       id: '8f3a5a00-0e64-4d10-a517-0d0b69c1d201',
       authority: 'nessie_projection',
@@ -72,6 +79,7 @@ test('IntegratedProductResponseSchema accepts active team enablement state', () 
   assert.equal(parsed.teamEnablement?.externalTeamId, 'uoa-team-1')
   assert.equal(parsed.mcpInstallation?.lifecycleState, 'active')
   assert.equal(parsed.mcpInstallation?.toolCount, 5)
+  assert.equal(parsed.surfaces[0]?.type, 'documents_section', 'the product carries its manifest surfaces')
   assert.equal('usageSummary' in parsed, false)
 })
 

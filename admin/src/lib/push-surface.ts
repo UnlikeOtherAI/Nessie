@@ -118,3 +118,11 @@ export const resolvePushSurface = (pathname: string, tab: string | null = null):
   }
   return pathname === '/admin/usage' ? { kind: 'ops_usage' } : null
 }
+
+/**
+ * Identity of one presence heartbeat: the surface it reports (null in the
+ * background) under the token it carries. A render that would send the same
+ * key again sends nothing; only the heartbeat interval repeats it.
+ */
+export const pushSurfaceHeartbeatKey = (surface: PushSurface | null, token: string): string =>
+  JSON.stringify([surface, token])
