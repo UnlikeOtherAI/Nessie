@@ -1,6 +1,12 @@
 # Nessie folder sync — implementation plan
 
-Date: 2026-11-03. Status: proposed, implementation-ready. Repo root referenced as `C:\Users\ondre\Projects\Nessie` (paths below are repo-relative unless absolute).
+Date: 2026-11-03. Status: implemented. Current contract: [folder sync standard](../standards/folder-sync.md). Automated results and remaining owner-run production checks are recorded in [delivery evidence](../evidence/2026-11-04-folder-sync/README.md). Repo root referenced as `C:\Users\ondre\Projects\Nessie` (paths below are repo-relative unless absolute).
+
+This is the archived design, not a claim that every proposed acceptance
+benchmark was run. The 2,000-run/60-second simulator target was not demonstrated;
+the implementation uses real filesystems and its executed runs are recorded in
+the delivery evidence. The signed-in owner's real-document production check
+also remains separate from the automated fixture checks.
 
 Scope of this document: two-way, Dropbox-style sync between a person's Nessie Documents (one paired team) and a real folder on their computer, run by the Nessie executor daemon, controlled from the executor's native console (macOS menu bar, Windows tray) and visible in the admin. Acceptance gate: every document the person can read in the UnlikeOtherAI team is present, byte-correct, under `~/Documents/Nessie` on this Windows machine, and edits on either side converge — including a simultaneous-edit conflict — verified against the real app.
 

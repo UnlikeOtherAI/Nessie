@@ -10,8 +10,8 @@ standard. The daemon's wire format is in
 console's Sync tab in [local executor controls](../executor-local-controls.md),
 and the real-data check in
 [the verification runbook](../testing/folder-sync-verification.md). The design
-and its reasoning are in [the plan](../plans/2026-11-03-nessie-folder-sync.md)
-and [its amendments](../plans/2026-11-03-nessie-folder-sync-amendments.md);
+and its reasoning are in [the plan](../done/2026-11-03-nessie-folder-sync.md)
+and [its amendments](../done/2026-11-03-nessie-folder-sync-amendments.md);
 where they and this file disagree, this file states what was built.
 
 Status: built end to end — the change journal, the server service, the daemon
@@ -411,7 +411,9 @@ never recreates a page implicitly — the client keeps its edit as a new page
 
 `archivePage`, `movePage`, `publishPage` and `restoreArchivedPage` all bump
 the revision of every page they touch, so one CAS counter guards content,
-placement and lifecycle. A sync archive stamps `archivedAt` and one
+placement and lifecycle. Publishing the same current head again is a no-op
+at its current revision; an older revision still conflicts. A sync archive
+stamps `archivedAt` and one
 `archiveOperationId` on the whole subtree without purging its bytes;
 `restoreArchivedPage` restores only rows carrying that operation id.
 
@@ -938,6 +940,10 @@ once and is unchanged.
 | `FOLDER_SYNC_REPORT_LIMITS` | 200 conflicts, 500 resolved, 20 held-delete samples per report |
 
 ## Verification
+
+A choice remains pending in the admin until the computer acknowledges it.
+A settled report cannot override a visible resolving row; the tab says Syncing
+and waits for that acknowledgment. Decision rows wrap their complete paths.
 
 The focused gate is `test:folder-sync` in `@nessie/executor` (engine, matrix,
 simulator), `@nessie/knowledge` (journal, document projection),
