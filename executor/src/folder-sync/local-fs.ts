@@ -57,7 +57,7 @@ export const confinedPath = (root: string, relPath: string): string => {
   const segments = relPath.split('/')
   for (const segment of segments) {
     if (segment === '' || segment === '.' || segment === '..' || /[\0\\]/u.test(segment)
-      || (process.platform === 'win32' && segment.includes(':'))) {
+      || segment.includes(':')) {
       throw new FolderSyncPathRefusedError(`Refused path segment in ${JSON.stringify(relPath)}.`)
     }
   }

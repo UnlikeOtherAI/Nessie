@@ -28,6 +28,7 @@ import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mj
 import { ADMIN_URL, API_URL, REPO_ROOT, databaseUrl } from '../navigation/lib/config.mjs'
 import { call, seedKnowledgeNavigation, seedTeam } from '../navigation/lib/seed.mjs'
 import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
+import { installLocalAlertFixture } from './local-alert-fixture.mjs'
 
 const OUT = resolve(process.env.FOLDER_SYNC_ARTIFACTS_DIR ?? resolve(REPO_ROOT, '.artifacts', 'folder-sync'))
 const BASE_ADMIN_URL = process.env.FOLDER_SYNC_BASE_ADMIN_URL?.replace(/\/$/, '')
@@ -222,22 +223,24 @@ try {
       await page.getByText('3 items aren’t synced', { exact: false }).waitFor()
       await shot(page, '05-live-conflicts')
 
-      // 5. The bell names neither the computer nor the file and opens the Sync tab.
-      // A local-mode stack cannot admit an alert reader (`/api/alerts` answers
-      // 503 UOA_AUTHORIZATION_UNAVAILABLE for every kind); the step says so and
-      // the bell is covered by api/test/executor-folder-sync-alerts-db.test.ts.
+      // 5. The new alert row opens Sync without naming the computer or file.
+      // Local mode lacks UOA alert-reader authority; only that response is
+      // projected from this run's persisted row for the browser rendering check.
       const bell = await fetch(`${API_URL}/api/alerts/summary`, { headers: { authorization: `Bearer ${seed.token}` } })
-      if (viewport === 'desktop' && !bell.ok) {
-        console.log(`folder-sync e2e: bell step skipped — /api/alerts answers ${bell.status} on this stack`)
-      } else if (viewport === 'desktop') {
-        await page.goto(`${ADMIN_URL}/alerts`)
-        const row = page.getByText('A synced file changed in two places and needs your decision.').first()
-        await row.waitFor()
-        await shot(page, '06-alerts')
-        await row.click()
-        await page.waitForURL(new RegExp(`/admin/computers/${pc.id}\\?tab=sync`))
-        await page.locator('[data-sync-conflict-path]').first().waitFor()
+      if (!bell.ok) {
+        assert.equal(bell.status, 503)
+        await installLocalAlertFixture(page, prisma, pc.id)
+        console.log('folder-sync e2e: local alert-reader fixture; API gate covers authorization')
       }
+      await page.goto(`${ADMIN_URL}/alerts`)
+      const row = page.getByText('A synced file changed in two places and needs your decision.').first()
+      await row.waitFor()
+      assert.equal(await row.getByText(pc.label, { exact: false }).count(), 0)
+      assert.equal(await row.getByText('Quarterly plan', { exact: false }).count(), 0)
+      await shot(page, '06-alerts', true)
+      await row.click()
+      await page.waitForURL((url) => url.pathname === `/admin/computers/${pc.id}` && url.searchParams.get('tab') === 'sync')
+      await page.locator('[data-sync-conflict-path]').first().waitFor()
 
       // 6. Open document goes to the page in Documents.
       await page.getByRole('button', { name: 'Open document' }).first().click()
