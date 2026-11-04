@@ -32,6 +32,13 @@ try {
       const base = project ? `/projects/${projectId}/docs/spaces/${spaceId}` : `/knowledge-base/spaces/${spaceId}`
       await page.goto(`${ADMIN_URL}${base}/items/${folderId}/${nestedId}?view=columns`, { timeout: 120_000 })
       const current = page.locator('[data-phone-navigation-layer="current"]')
+      if (width === 390) {
+        await current.locator('[data-finder-row]:visible').first().press('ArrowDown')
+        await current.getByRole('button', { name: /^Back/ }).filter({ visible: true }).last().click()
+        await page.waitForURL(`**/items/${folderId}?*`)
+        await current.getByRole('button', { name: 'New', exact: true }).waitFor()
+        await page.goto(`${ADMIN_URL}${base}/items/${folderId}/${nestedId}?view=columns`)
+      }
       const create = current.getByRole('button', { name: 'New', exact: true })
       await create.click().catch(async error => {
         await page.screenshot({ animations: 'disabled', path: resolve(output, 'failure.png') })
