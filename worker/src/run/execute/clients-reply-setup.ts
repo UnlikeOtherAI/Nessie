@@ -6,8 +6,11 @@ import { BUILTIN_TOOL_DEFINITIONS, CLIENTS_AFFILIATION_CONFIRM_TOOL_ID,
   TOOL_CATALOG_NAME } from '@nessie/runtime'
 import { CLIENTS_CRM_SUGGESTIONS_TOOL_ID, CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID,
   CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID } from '@nessie/runtime'
-import { CLIENTS_REPLY_PURPOSE, type ToolCategoryId } from '@nessie/schemas'
+import { CLIENTS_REPLY_PURPOSE, CLIENTS_SERVICE_REQUEST_TOOL_ID, CLIENTS_SERVICES_TOOL_ID,
+  type ToolCategoryId } from '@nessie/schemas'
 import { agentHasClientChannel } from '@nessie/team-admin'
+
+import { websiteChatOffersServices } from '../../control/clients-service-offer.js'
 
 import type { ExecutorToolset } from '../executor-toolset.js'
 import type { McpToolset } from '../mcp-toolset.js'
@@ -78,9 +81,24 @@ export const CLIENTS_REPLY_RUN_REFUSAL = 'A customer\'s message woke this run, s
  */
 export const WEBSITE_CHAT_RUN_TOOL_IDS: ReadonlySet<string> = new Set([
   CLIENTS_READ_TOOL_ID, CLIENTS_REPLY_TOOL_ID, CLIENTS_HANDOVER_TOOL_ID, 'kb_search', 'kb_page_read', 'kb_list',
+  CLIENTS_SERVICES_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID,
 ])
 
-/** Whether a website visitor's wake may hold a tool of this name: the six, and the catalogue that offers them. */
+/*
+ * The two customer-service tools (docs/standards/clients-services.md → "The
+ * customer run") are a visitor's only when the widget's channel offers a
+ * service that keys on nobody (`websiteChatOffersServices`): otherwise they are
+ * withheld, so the visitor's wake holds the six. Holding them reaches nothing
+ * else — a request only proposes, and `clients_service_request` refuses a
+ * service keyed on the sender on a website chat whatever was offered.
+ */
+export const WEBSITE_CHAT_SERVICE_TOOL_IDS: ReadonlySet<string> = new Set([
+  CLIENTS_SERVICES_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID,
+])
+
+export { websiteChatOffersServices }
+
+/** Whether a website visitor's wake may hold a tool of this name: the six, the two service tools, and the catalogue. */
 export const websiteChatRunHolds = (toolName: string): boolean =>
   toolName === TOOL_CATALOG_NAME || WEBSITE_CHAT_RUN_TOOL_IDS.has(toolName)
 

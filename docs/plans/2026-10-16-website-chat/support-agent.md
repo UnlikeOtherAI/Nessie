@@ -46,7 +46,9 @@ manager chooses an agent under Who answers.
 On a wake from a website visitor, the worker's run setup gives the run:
 
 - the Clients tools of the channel (`clients_read`, `clients_reply`,
-  `clients_handover`);
+  `clients_handover`), and `clients_services` / `clients_service_request`
+  only when the channel offers a customer service that keys on nobody
+  ([customer services](../../standards/clients-services.md#the-customer-run));
 - `kb_search`, `kb_page_read` and `kb_list` fenced to the widget's answer
   sources (`CommsWebsiteChatWidget.answerSpaceIds`): each resolves inside
   those spaces and refuses anything else in words

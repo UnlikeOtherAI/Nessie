@@ -26,6 +26,7 @@ import {
   agentHoldsClientsChannel,
   isClientsReplyRun,
   runForeignToolsets as runClientsReplyForeignToolsets,
+  websiteChatOffersServices,
 } from './clients-reply-setup.js'
 import { confinedInternalEventRun, internalEventEntryOfRun, runForeignToolsets } from './internal-event-run-setup.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -100,6 +101,9 @@ export const admitRunToolset = async (
   const clientsReply = isClientsReplyRun(payload.actorContext)
   // A website visitor's wake holds six of them, and reads only its channel's folders.
   const websiteChat = clientsReply && context.websiteChatAnswerSpaceIds != null
+  // And the two service tools only when its channel offers a service that keys on nobody.
+  const websiteChatServices = websiteChat
+    && await websiteChatOffersServices(deps.prisma, context.commsConversationId ?? null)
   // An internal event's wake holds what its entry allows, and only an untrusted
   // one is confined (`internal-event-run-setup.ts`).
   const internalEvent = internalEventEntryOfRun(payload.actorContext)
@@ -204,6 +208,7 @@ export const admitRunToolset = async (
         clientsChannels,
         clientsReply,
         websiteChat,
+        websiteChatServices,
         internalEvent,
         clientsService: clientsService !== undefined,
         socialReach,
