@@ -11,7 +11,9 @@ import {
   knowledgeEmbeddingJobKey,
   markdownToHtml,
   readCanonicalMarkdownAttachment,
+  recordKnowledgeChange,
   restoreArchivedPage,
+  SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
 } from '@nessie/knowledge'
 import {
   completeLedgerAttribution,
@@ -268,8 +270,10 @@ const reportPageProblem = (page: ReportPageRow, runId: string, reportFileId: str
  * to the run's stored report, which is what the page was made from — and only
  * for an undelivered run whose report is stored. An archived page comes back
  * through `restoreArchivedPage`, which undoes the archive that took it (the
- * pages archived with it too) and journals the restore for folder sync. True
- * when it restored something.
+ * pages archived with it too) and journals the restore for folder sync; a
+ * deleted page, or an archive with no operation, is journaled `page_restored`
+ * here, in the transaction that brings it back. True when it restored
+ * something.
  */
 export const restoreDeepWaterReportPage = async (
   prisma: PrismaClient,
@@ -285,7 +289,10 @@ export const restoreDeepWaterReportPage = async (
     await consumeDeepWaterSource(tx, scoped.sourceAuthority!)
     const page = await tx.knowledgePage.findFirst({
       where: { id: pageId, organizationId: run.organizationId },
-      select: { deletedAt: true, status: true, metadata: true, archiveOperationId: true },
+      select: {
+        deletedAt: true, status: true, metadata: true, archiveOperationId: true,
+        spaceId: true, parentPageId: true, title: true,
+      },
     })
     if (!page) return null
     const problem = reportPageProblem(page, run.id, reportFileId)
@@ -293,19 +300,34 @@ export const restoreDeepWaterReportPage = async (
     const metadata = page.metadata && typeof page.metadata === 'object' && !Array.isArray(page.metadata)
       ? page.metadata as Record<string, unknown>
       : {}
-    await tx.knowledgePage.update({
+    // Comes back into view here, rather than through `restoreArchivedPage`
+    // below: a deleted page, or an archive from before archive operations were
+    // recorded, which has no operation to undo — it was created as a draft,
+    // which is what it returns to.
+    const revived = page.status === 'archived' ? !page.archiveOperationId : page.deletedAt !== null
+    const updated = await tx.knowledgePage.update({
       where: { id: pageId },
       data: {
         deletedAt: null,
-        // An archive from before archive operations were recorded has no
-        // operation to undo: it was created as a draft, which is what it returns to.
         ...(page.status === 'archived' && !page.archiveOperationId ? { status: 'draft' as const } : {}),
+        // A lifecycle change moves the revision, as every restore does.
+        ...(revived ? { revision: { increment: 1 } } : {}),
         metadata: {
           ...metadata,
           deepWaterReport: { runId: run.id, reportFileId: run.reportFileId },
         } as Prisma.InputJsonValue,
       },
+      select: { revision: true },
     })
+    // Journaled like every other restore, so a folder-sync mirror sees the
+    // page come back; the journal lock is this transaction's last.
+    if (revived) {
+      await recordKnowledgeChange(tx, {
+        organizationId: run.organizationId, spaceId: page.spaceId, kind: 'page_restored', pageId,
+        revision: updated.revision, parentPageId: page.parentPageId, title: page.title,
+        actor: SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
+      })
+    }
     console.info(`[deep-water] run ${run.id}: Retry import restored its report page (${problem})`)
     return { operationId: page.status === 'archived' ? page.archiveOperationId : null }
   })

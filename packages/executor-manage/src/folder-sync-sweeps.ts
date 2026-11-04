@@ -17,8 +17,11 @@ import { FOLDER_SYNC_RETENTION_DAYS } from '@nessie/schemas'
  * - the bytes of pages a folder sync archived are purged 30 days after the
  *   archive, under `lockNativePage`, once the page is re-read as still
  *   archived by that same operation and old enough;
- * - the change journal is pruned to its 30-day retention, after the purge, so
- *   the archive rows the purge reads are still there.
+ * - the change journal is pruned to its retention, after the purge. That
+ *   retention is the bytes' 30 days plus a day's margin
+ *   (`FOLDER_SYNC_RETENTION_DAYS`), so an archive row the purge needs is never
+ *   pruned in a tick that skipped its page because the page's `archivedAt`
+ *   landed a moment after the row's `createdAt`.
  */
 
 export const FOLDER_SYNC_SWEEP_LOCK = 'executor-folder-sync-retention'
@@ -77,6 +80,15 @@ export const pruneFolderSyncReceipts = async (prisma: PrismaClient, now = new Da
   })).count
 
 /**
+ * Pages archived before this have their bytes purged. Always at least
+ * `FOLDER_SYNC_JOURNAL_RETENTION_MARGIN_DAYS` later than
+ * `knowledgeChangeRetentionCutoff`: the journal row the purge reads outlives
+ * the window it waits for.
+ */
+export const folderSyncArchivedBytesCutoff = (now: Date): Date =>
+  new Date(now.getTime() - FOLDER_SYNC_RETENTION_DAYS.archivedBytes * DAY_MS)
+
+/**
  * Purges the stored files of pages a folder sync archived at least 30 days
  * ago. The archive is the sync's when its journal row (naming the root of the
  * operation) carries an `actorExecutorId`; every page that operation archived
@@ -88,7 +100,7 @@ export const purgeArchivedFolderSyncBytes = async (
   files: Files,
   now = new Date(),
 ): Promise<number> => {
-  const cutoff = new Date(now.getTime() - FOLDER_SYNC_RETENTION_DAYS.archivedBytes * DAY_MS)
+  const cutoff = folderSyncArchivedBytesCutoff(now)
   const roots = await prisma.knowledgeChangeJournal.findMany({
     where: { kind: 'page_archived', actorExecutorId: { not: null }, createdAt: { lt: cutoff } },
     select: { organizationId: true, pageId: true },

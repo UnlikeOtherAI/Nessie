@@ -6,7 +6,6 @@ import {
   archiveFolderSyncPage,
   beginFolderSyncUpload,
   completeFolderSyncUpload,
-  createFolderSyncDigestCache,
   createFolderSyncPage,
   FOLDER_SYNC_RATE,
   FolderSyncError,
@@ -120,7 +119,6 @@ export const registerExecutorDaemonSyncRoutes = (
       createKnowledgePageWithReceiptInTransaction(tx, provider, actor, key, body, input, onCreated),
     renderSpreadsheet: (input) =>
       spreadsheetRendition((spreadsheets ??= createSpreadsheetRouteContext(deps)).service, input),
-    digests: createFolderSyncDigestCache(),
     maxUploadBytes: deps.config.storage.maxUploadBytes,
     get listener() { return listener ??= createPgListener(deps.config.database.url) },
   }

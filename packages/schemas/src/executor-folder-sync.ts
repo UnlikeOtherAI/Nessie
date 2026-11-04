@@ -48,12 +48,22 @@ export const FOLDER_SYNC_MERGE_MAX_BYTES = 5 * MIB
 export const FOLDER_SYNC_STABLE_MS = 2_000
 /** One pass archiving more than `max(min, fraction × entries)` is held. */
 export const FOLDER_SYNC_DELETE_BRAKE = { min: 10, fraction: 0.2 } as const
+const ARCHIVED_BYTES_RETENTION_DAYS = 30
+/**
+ * How much longer the journal keeps a row than the purge keeps archived bytes.
+ * The purge finds a sync archive by its `page_archived` row (stamped with the
+ * database's transaction start) but waits on the page's `archivedAt` (the
+ * application's clock, read later in that transaction), so the row has to
+ * outlive the bytes' window or the prune could take it in the very tick that
+ * skips the page, and its bytes would never be purged.
+ */
+export const FOLDER_SYNC_JOURNAL_RETENTION_MARGIN_DAYS = 1
 /** How long each kind of kept copy is kept. */
 export const FOLDER_SYNC_RETENTION_DAYS = {
-  /** Server journal rows; an older cursor is expired. */
-  journal: 30,
+  /** Server journal rows; an older cursor is expired. Derived, never set on its own. */
+  journal: ARCHIVED_BYTES_RETENTION_DAYS + FOLDER_SYNC_JOURNAL_RETENTION_MARGIN_DAYS,
   /** File bytes of a page sync archived, before the purge sweep. */
-  archivedBytes: 30,
+  archivedBytes: ARCHIVED_BYTES_RETENTION_DAYS,
   /** Local recycle copies under the state directory's `trash/`. */
   localTrash: 30,
 } as const
