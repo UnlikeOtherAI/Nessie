@@ -117,7 +117,8 @@ test('utility extraction is bounded, attributed, and metered before JSON is pars
   // same on every call of its kind, so a provider caches it.
   assert.equal(inferenceInput?.baseMessages[0]?.role, 'system')
   assert.equal('messages' in prompt, false)
-  assert.deepEqual(JSON.parse(String(inferenceInput?.baseMessages[1]?.content)), { messages: extractionInput.messages, tools: [], existing: [] })
+  assert.deepEqual(JSON.parse(String(inferenceInput?.baseMessages[1]?.content)),
+    { messages: extractionInput.messages, tools: [], existing: [] })
   assert.deepEqual(raw, JSON.parse(JSON.stringify(raw)))
 })
 
