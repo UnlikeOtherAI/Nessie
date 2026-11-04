@@ -3,7 +3,6 @@
 import argparse
 from collections import defaultdict
 from datetime import datetime, timezone
-import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.metadata import version
 import json
@@ -12,17 +11,16 @@ from pathlib import Path
 import platform
 import queue
 import random
-import statistics
 import subprocess
 import sys
 import threading
 import time
-import unicodedata
 
 import psutil
 import tiktoken
 
 from corpus import FIXTURES, LIVE
+from quality import score
 
 
 ENGINES = ("crawl4ai-raw", "crawl4ai-pruned", "scrapling-http", "scrapling-browser")
@@ -40,30 +38,6 @@ class FixtureHandler(BaseHTTPRequestHandler):
 
     def log_message(self, *_args):
         pass
-
-
-def normalized(text):
-    return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
-
-
-def score(text, case, encoding):
-    value = normalized(text)
-    found = [fact for fact in case.facts if normalized(fact) in value]
-    noise = [fact for fact in case.noise if normalized(fact) in value]
-    lines = [normalized(line) for line in text.splitlines() if line.strip()]
-    return {
-        "facts_found": len(found), "facts_total": len(case.facts),
-        "missing_facts": [fact for fact in case.facts if fact not in found],
-        "noise_found": len(noise), "noise_total": len(case.noise),
-        "duplicate_line_fraction": (1 - len(set(lines)) / len(lines)) if lines else 0,
-        "chars": len(text), "utf8_bytes": len(text.encode("utf-8")),
-        "tokens_cl100k": len(encoding.encode(text, disallowed_special=())),
-        "content_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
-        # Measure actual current head-only preview budgets without confusing them
-        # with the quality of the complete extractor output.
-        "facts_in_first_4000_chars": sum(normalized(fact) in normalized(text[:3999]) for fact in case.facts),
-        "facts_in_first_6000_chars": sum(normalized(fact) in normalized(text[:5999]) for fact in case.facts),
-    }
 
 
 def process_sample(pid):
