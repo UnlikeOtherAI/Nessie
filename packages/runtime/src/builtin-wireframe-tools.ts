@@ -15,6 +15,8 @@ export const WIREFRAME_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     safe: true,
     parameters: { type: 'object', properties: {
       pageId: { type: 'string', description: 'Knowledge document ID of the package.' }, path,
+      offset: { type: 'integer', minimum: 0, description: 'Continue a file read from nextOffset; default 0.' },
+      maxChars: { type: 'integer', minimum: 1, maximum: 16000, description: 'Characters to read; default 12000.' },
     }, required: ['pageId'] },
   },
   {

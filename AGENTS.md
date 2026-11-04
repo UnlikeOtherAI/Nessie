@@ -69,6 +69,8 @@ Screen bars share the `@nessie/screen-bar` descriptor across web and native
 renderers; read [the native shell contract](docs/navigation/native-shell.md)
 before changing their data, publishers, actions or layout.
 
+Wireframe package files, `.wf.zip` import/export and private editing conversations follow [wireframe packages](docs/plans/2026-11-04-wireframe-packages.md).
+
 Received file pills use the [shared attachment viewer](docs/testing/attachment-viewer.md); authenticated native file export follows the capability and byte-transfer contract in [native shell file export](docs/navigation/native-shell.md#file-export).
 
 ## Workflow

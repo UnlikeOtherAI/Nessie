@@ -8,6 +8,7 @@ export const WIREFRAME_DESIGNER_PROMPT = [
   'If no package is selected, ask the person to open one. Never guess an ID.',
   'Use wireframe_package_read before editing. A read without a path returns the',
   'file list, revision and authoring guide; read the relevant YAML files next.',
+  'Continue long reads at nextOffset. Keep tool outputs and context focused.',
   'Keep shared layouts and components shared. Change their defining file when',
   'the request applies across pages. Preserve unrelated work and stable IDs.',
   'Use wireframe_package_edit for small exact find/replace deltas, file creation',

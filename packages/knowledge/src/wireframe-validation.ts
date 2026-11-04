@@ -7,8 +7,43 @@ const assertBoundedTree = (value: unknown, ancestors: Set<object>, budget: { lef
   if (value === null || typeof value !== 'object') return
   if (ancestors.has(value)) throw new Error('Wireframe YAML must not contain recursive aliases')
   ancestors.add(value)
-  for (const child of Object.values(value)) assertBoundedTree(child, ancestors, budget, depth + 1)
+  for (const [key, child] of Object.entries(value)) {
+    if (['__proto__', 'prototype', 'constructor'].includes(key)) throw new Error('Unsafe wireframe property')
+    assertBoundedTree(child, ancestors, budget, depth + 1)
+  }
   ancestors.delete(value)
+}
+
+/** Bound component expansion before the renderer materializes reused trees. */
+const assertBoundedExpansion = (roots: unknown[], componentsDocument: Record<string, unknown> | null, pages: number) => {
+  const components = componentsDocument?.components
+  const definitions = components && typeof components === 'object' && !Array.isArray(components)
+    ? components as Record<string, unknown> : {}
+  const memo = new Map<string, number>()
+  const visiting = new Set<string>()
+  const cost = (value: unknown): number => {
+    if (!value || typeof value !== 'object') return 1
+    const node = value as Record<string, unknown>
+    let size = 1
+    if (typeof node.use === 'string') {
+      const id = node.use
+      if (visiting.has(id)) throw new Error('Circular wireframe component reference')
+      if (!memo.has(id)) {
+        if (!Object.hasOwn(definitions, id)) throw new Error(`Unknown component: ${id}`)
+        visiting.add(id)
+        memo.set(id, cost(definitions[id]))
+        visiting.delete(id)
+      }
+      size += memo.get(id) ?? 0
+    }
+    for (const child of Object.values(node)) {
+      size += cost(child)
+      if (size > 50_000) throw new Error('Expanded wireframe is too large')
+    }
+    return size
+  }
+  const total = roots.reduce<number>((sum, root) => sum + cost(root), 0)
+  if (total * Math.max(1, pages) > 200_000) throw new Error('Expanded wireframe package is too large')
 }
 
 export const validateWireframePackage = (content: DocumentPackage): void => {
@@ -26,5 +61,6 @@ export const validateWireframePackage = (content: DocumentPackage): void => {
   if (!documentMap.manifest || !documentMap.sitemap || !documentMap.templates) {
     throw new Error('A wireframe package needs manifest, sitemap and templates documents')
   }
+  assertBoundedExpansion(roots, documentMap.components, parsed.pageIds.length)
   renderProject(files, { mode: content.settings.mode })
 }

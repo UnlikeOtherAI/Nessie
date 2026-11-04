@@ -9,7 +9,10 @@ import { recordKnowledgeSpaceRead } from './knowledge-basis.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import { createAgentPresencePublisher, presencePublishFor, writingInPage } from './collaboration-presence.js'
 
-const ReadSchema = z.object({ pageId: z.string().uuid(), path: PackagePathSchema.optional() }).strict()
+const ReadSchema = z.object({ pageId: z.string().uuid(), path: PackagePathSchema.optional(),
+  offset: z.number().int().min(0).max(131072).default(0),
+  maxChars: z.number().int().min(1).max(16000).default(12000),
+}).strict()
 const EditSchema = PackageDeltaSchema.extend({ pageId: z.string().uuid() })
 
 const GUIDE = [
@@ -50,12 +53,15 @@ export const runWireframePackageTool = async (
     toolName, inputSummary: `pageId=${page.id}`, outputPreview: JSON.stringify(value),
   })
   if (toolName === 'wireframe_package_read') {
-    const { path } = ReadSchema.parse(input)
+    const { path, offset, maxChars } = ReadSchema.parse(input)
     if (path && !Object.hasOwn(content.files, path)) throw new Error('That package file does not exist')
     await createAgentPresencePublisher(context, { resourceId: page.id, surface: 'wireframe', canWrite: false })
       .announce({ mode: 'reading', anchor: path ? { kind: 'file', path } : null })
     return result({ pageId: page.id, revision: page.revision, mode: content.settings.mode,
-      ...(path ? { path, content: content.files[path] } : { files: Object.keys(content.files), guide: GUIDE }) })
+      ...(path ? { path, offset, totalChars: content.files[path].length,
+        content: content.files[path].slice(offset, offset + maxChars),
+        nextOffset: offset + maxChars < content.files[path].length ? offset + maxChars : null }
+        : { files: Object.keys(content.files), guide: GUIDE }) })
   }
   if (!canWriteSpace(space, access.viewer) || space.sensitivityTier === 'restricted') {
     throw new Error('You do not have write access to this package')
