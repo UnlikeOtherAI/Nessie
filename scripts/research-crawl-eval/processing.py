@@ -53,6 +53,8 @@ def main():
             rows.append({"case": case.name, "engine": engine,
                          "median_processing_seconds": statistics.median(elapsed),
                          "median_processing_cpu_seconds": statistics.median(cpu),
+                         "mean_processing_cpu_seconds": sum(cpu) / len(cpu),
+                         "total_processing_cpu_seconds": sum(cpu),
                          **score(text, case, encoding)})
     args.output.write_text(json.dumps({"repeats": args.repeats, "rows": rows}, indent=2), encoding="utf-8")
     print(f"Saved {len(rows)} processing measurements to {args.output}")
