@@ -121,3 +121,14 @@ against the common-world folder setup. Its reply says it ensured the folder.
 This grounds the folder operation in actual tool evidence, alongside list and
 compose; an unsuccessful native reference aborts preparation and retains its
 run for inspection. No held-out result has been used to make this change.
+
+## Recall initiation experiment
+
+Before confirmation, compare the current prompt/catalogue with explicit recall
+guidance and first-turn availability of the already-authorized memory_search
+operation. Use the normal structured tool call and its query; add no classifier
+call or may_need_memory field. Reading remains gated; memory_read is preloaded
+only for an offered procedure index. Record actual successful search calls,
+including a prior-context request with no matching automatic index, and check
+NF-06 for unnecessary searches. Include the extra prompt/schema tokens in costs.
+The ordinary browser reference and held-out requests must not name memory tools.

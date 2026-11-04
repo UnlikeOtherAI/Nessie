@@ -221,6 +221,9 @@ export const runCatalogMembers = (input: RunCatalogInput): {
 export const createRunToolCatalog = (input: RunCatalogInput): ToolCatalog => {
   const { operations, guides } = runCatalogMembers(input)
   const catalog = new ToolCatalog(operations, undefined, guides)
+  // The first ordinary model turn can choose a focused recall directly.
+  // Membership, capability selection and schema limits still apply.
+  if (catalog.hasOperation('memory_search')) catalog.execute({ action: 'load', operationIds: ['memory_search'] })
   // An admitted procedure should cost one read, not a model-led discovery walk.
   // Membership and the schema budget still apply; dispatch rechecks the source.
   if (input.hasProcedureIndex && catalog.hasOperation('memory_read')) {

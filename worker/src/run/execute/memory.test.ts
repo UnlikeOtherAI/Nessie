@@ -299,6 +299,17 @@ test('memory guidance names only the memory tools the run holds', () => {
   assert.doesNotMatch(buildMemoryToolsBlock({ hasSave: true, hasSearch: false }) ?? '', /memory_search/)
 })
 
+test('recall guidance covers missing index matches and lets self-contained requests proceed without a search', () => {
+  const guidance = buildMemoryToolsBlock({ hasSave: false, hasSearch: true, hasRead: true })!
+  assert.match(guidance, /established procedure/u)
+  assert.match(guidance, /shortlist, not a complete inventory/u)
+  assert.match(guidance, /Do not wait for the person to mention memory/u)
+  assert.match(guidance, /Skip recall when the request is self-contained/u)
+  assert.match(guidance, /unverified/u)
+  assert.match(guidance, /memory_read before applying/u)
+  assert.doesNotMatch(guidance, /memory_save/u)
+})
+
 test('the memory budget is one of three tiers by model window', () => {
   assert.equal(memorySectionBudgetTokens(8_192), 240)
   assert.equal(memorySectionBudgetTokens(32_768), 240)
