@@ -84,7 +84,7 @@ let browser
 let failed = false
 try {
   try {
-    api = await startApi({ reuseExisting: false })
+    api = await startApi({ reuseExisting: false, readyTimeoutMs: 600_000 })
     admin = await startAdmin({ reuseExisting: false })
     browser = await launchBrowser()
   } catch (error) {
