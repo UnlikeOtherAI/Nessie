@@ -92,17 +92,10 @@ database is needed. Each label must return to its original text and width.
 capture, `SIDEBAR_RESIZE_BASELINE=1` records the stuck names and requires the
 regression to reproduce. This browser suite stays outside CI.
 
-## Page-load channel, unread and agent reads
+## Page loading
 
-`pnpm exec turbo run test:boot-queries --filter=@nessie/api --filter=@nessie/team-admin --concurrency=1`
-with `DATABASE_URL` exported (a database migrated through
-`20261104090000_runs_agent_created_at_index`). `boot-queries-db.test.ts`
-compares the bounded channel-list recency, unread direct-message inbox and agent
-list (latest visible message, run and tool call per agent) with the previous
-statements as oracles, over messages older than the read cursor, reply
-threads, a private room, another team's DM and another person's Personal
-Assistant DM. The team-admin leg keeps the agent entitlement and team-boundary
-suites beside it.
+Channel recency, unread DMs, agent activity and conversation lists, background
+suggestions, and alert reads use the [page-loading gates](page-loading.md).
 
 ## Optional product counts
 
@@ -369,14 +362,6 @@ through Turbo with `DATABASE_URL` exported. Run only the packages changed by the
 tranche. Rendering checks use local-only `test:ui:menu-loading`; browser journeys
 remain local and headless. The checklist and exact evidence are in
 [the menu-loading plan](../plans/2026-10-16-menu-loading.md).
-The agent page's reads — the Threads inbox (`/api/threads/activity`), an
-agent's Communications and Conversations lists, and its home suggestions —
-use `test:agent-page-queries` through Turbo on `@nessie/api`,
-`@nessie/team-admin` and `@nessie/worker` with a migrated `DATABASE_URL`
-exported. It covers unchanged visibility (other teams, withheld replies,
-foreign agents), keyset paging and unread totals, and that the suggestions
-read only enqueues `agent.home_suggestions` and never waits for the model.
-The headless `admin/e2e/agent-conversations/run.mjs` journey stays local.
 The Documents tranche's admin prewarm, Finder navigation/source contracts and displayed-space/deep-link regressions
 use `test:documents-menu-loading` and local-only
 `test:ui:documents-menu-loading`, filtered to `@nessie/admin`.
@@ -752,13 +737,6 @@ Exact agent-authored scheduled messages: `test:scheduled-messages` on
 Covers saved content, required recipient timezone/offset, DST, intrinsic tool
 availability, ownership and fire-time admission, transaction recovery and the
 message publishing outbox; no browser or native build is involved.
-
-The alerts bell and Alerts page: `test:alerts` on `@nessie/db` and
-`@nessie/api`, with `DATABASE_URL` exported (the Postgres cases skip without
-it). It covers every visibility arm's tenant bound (own team, the
-organisation's other team, another organisation), the list, opt-in total and
-one-query summary, mark-read, announcement backfill and the conformance
-isolation cases; see [user alerts](../standards/user-alerts.md#reading-the-bell).
 
 
 ## Enterprise sign-in assurance
