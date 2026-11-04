@@ -2,6 +2,9 @@ import type { CommsCustomerKey, CrmRecordKind } from '@nessie/schemas'
 
 export const commsCrmKeys = {
   all: ['comms-crm'] as const,
+  journal: (identity: string, kind: 'timeline' | 'context',
+    scope: { authorityId: string; authorityVersion: string; objectId: string }, recordId: string) =>
+    ['comms-crm', 'journal', kind, identity, scope.authorityId, scope.authorityVersion, scope.objectId, recordId] as const,
   authorities: ['comms-crm', 'authorities'] as const,
   customersRoot: ['comms-crm', 'customers'] as const,
   customers: (teamId: string, query: string) => ['comms-crm', 'customers', teamId, query] as const,

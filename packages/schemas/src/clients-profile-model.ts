@@ -37,6 +37,7 @@ export const CrmRelationIdentitySchema = z.object({
   id: z.string().min(1).max(200),
   key: z.string().min(1).max(200),
   label: z.string().min(1).max(200),
+  inverseLabel: z.string().optional(),
   fromObjectId: z.string().nullable(),
   toObjectId: z.string().nullable(),
   cardinality: z.enum(['one_to_one', 'one_to_many', 'many_to_one', 'many_to_many']),
