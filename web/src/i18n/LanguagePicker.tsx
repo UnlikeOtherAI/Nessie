@@ -7,16 +7,14 @@
 // page in that language; it is a different document, with its own `lang`,
 // so it is a full page load rather than a router transition.
 
-import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 
 import { fill, useCopy } from './catalog'
-import { rememberChosenLocale } from './choice'
+import { LANGUAGE_QUERY_KEY, rememberChosenLocale } from './choice'
 import { useCanonicalPath, useLocale } from './locale-context'
 import { LOCALES, type Locale } from './locales'
-import { localizePath } from './paths'
+import { samePageIn } from './paths'
 
 const fold = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
@@ -33,15 +31,11 @@ const nameIn = (readerTag: string) => {
 const collator = new Intl.Collator('en', { sensitivity: 'base' })
 const alphabetical = [...LOCALES].sort((a, b) => collator.compare(a.name, b.name))
 
-/** Where the same page lives in another language, keeping the section the reader is at. */
-export const samePageIn = (canonical: string | null, hash: string, locale: Locale) =>
-  `${localizePath(canonical ?? '/', locale.code)}${canonical ? hash : ''}`
-
 export const LanguagePicker = () => {
   const current = useLocale()
   const copy = useCopy('common').language
   const canonical = useCanonicalPath()
-  const { hash } = useLocation()
+  const { hash, search: queryString } = useLocation()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
@@ -74,9 +68,16 @@ export const LanguagePicker = () => {
 
   const choose = (locale: Locale) => {
     setOpen(false)
-    if (locale.code === current.code) return
-    rememberChosenLocale(locale.code)
-    window.location.assign(samePageIn(canonical, hash, locale))
+    const persisted = rememberChosenLocale(locale.code)
+    if (locale.code === current.code && persisted && !new URLSearchParams(queryString).has(LANGUAGE_QUERY_KEY)) return
+    let search = queryString
+    if (!persisted || new URLSearchParams(search).has(LANGUAGE_QUERY_KEY)) {
+      const params = new URLSearchParams(search)
+      params.delete(LANGUAGE_QUERY_KEY)
+      if (!persisted) params.set(LANGUAGE_QUERY_KEY, locale.code)
+      search = params.size ? `?${params}` : ''
+    }
+    window.location.assign(samePageIn(canonical, hash, locale.code, search))
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -108,8 +109,6 @@ export const LanguagePicker = () => {
         type="button"
       >
         <span aria-hidden="true" className="n-flag">{current.flag}</span>
-        <span className="n-lang-code">{current.code.toUpperCase()}</span>
-        <FontAwesomeIcon className={open ? 'n-nav-chevron n-nav-chevron-up' : 'n-nav-chevron'} icon={faChevronDown} />
       </button>
       {open ? (
         <div className="n-lang-panel">
@@ -128,7 +127,7 @@ export const LanguagePicker = () => {
             type="search"
             value={query}
           />
-          <ul aria-label={copy.list} className="n-lang-list" id={listId} ref={list} role="listbox">
+          <ul aria-label={copy.list} className="n-lang-list" dir="ltr" id={listId} ref={list} role="listbox">
             {matches.map((locale, index) => (
               <li
                 aria-selected={locale.code === current.code}
@@ -142,9 +141,9 @@ export const LanguagePicker = () => {
                 role="option"
               >
                 <span aria-hidden="true" className="n-flag">{locale.flag}</span>
-                <span className="n-lang-name">{locale.name}</span>
+                <span className="n-lang-name" dir={locale.dir}>{locale.name}</span>
                 {localName(locale) !== locale.name ? (
-                  <span className="n-lang-local" lang={current.tag}>{localName(locale)}</span>
+                  <span className="n-lang-local" dir={current.dir} lang={current.tag}>{localName(locale)}</span>
                 ) : null}
               </li>
             ))}
