@@ -6,7 +6,8 @@ import { BUILTIN_TOOL_DEFINITIONS, CLIENTS_AFFILIATION_CONFIRM_TOOL_ID,
   TOOL_CATALOG_NAME } from '@nessie/runtime'
 import { CLIENTS_CRM_SUGGESTIONS_TOOL_ID, CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID,
   CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID } from '@nessie/runtime'
-import { CLIENTS_REPLY_PURPOSE, CLIENTS_SERVICE_REQUEST_TOOL_ID, CLIENTS_SERVICES_TOOL_ID,
+import { CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_REPLY_PURPOSE, CLIENTS_TEMPLATE_LIST_TOOL_ID,
+  CLIENTS_SERVICE_REQUEST_TOOL_ID, CLIENTS_SERVICES_TOOL_ID,
   type ToolCategoryId } from '@nessie/schemas'
 import { agentHasClientChannel } from '@nessie/team-admin'
 
@@ -50,7 +51,9 @@ export const clientsReplyRunHolds = (toolName: string): boolean => {
     || toolName === CLIENTS_AFFILIATION_CONFIRM_TOOL_ID
     || toolName === CLIENTS_CRM_SUGGESTIONS_TOOL_ID
     || toolName === CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID
-    || toolName === CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID) return false
+    || toolName === CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID
+    // Messaging many other people is a person's ask, never a customer's.
+    || toolName === CLIENTS_BATCH_PROPOSE_TOOL_ID || toolName === CLIENTS_TEMPLATE_LIST_TOOL_ID) return false
   const tool = DEFINITIONS.get(toolName)
   if (!tool) return false
   const rule = CLIENTS_REPLY_RUN_TOOL_CATEGORIES[tool.category]

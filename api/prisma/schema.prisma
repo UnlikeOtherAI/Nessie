@@ -1714,6 +1714,9 @@ model Organization {
   newsletterSuppressions NewsletterSuppression[]
   newsletterTemplates NewsletterTemplate[]
   newsletterSettings NewsletterSettings[]
+  messageTemplates MessageTemplate[]
+  outreachBatches OutreachBatch[]
+  outreachSettings OutreachSettings[]
   newsletterAssets NewsletterAsset[]
   newsletterSignupForms NewsletterSignupForm[]
   newsletterSignups NewsletterSignup[]
@@ -3007,6 +3010,9 @@ model Team {
   newsletterSuppressions NewsletterSuppression[]
   newsletterTemplates NewsletterTemplate[]
   newsletterSettings NewsletterSettings?
+  messageTemplates MessageTemplate[]
+  outreachBatches OutreachBatch[]
+  outreachSettings OutreachSettings?
   newsletterAssets NewsletterAsset[]
   newsletterSignupForms NewsletterSignupForm[]
   newsletterSignups NewsletterSignup[]
@@ -4219,6 +4225,7 @@ model Agent {
   newsletterCampaigns NewsletterCampaign[] @relation("NewsletterCampaignAgent")
   newsletterDefaultFor NewsletterSettings[] @relation("NewsletterSettingsAgent")
   newsletterLists NewsletterListAgent[] @relation("NewsletterListAgent")
+  outreachBatchesProposed OutreachBatch[] @relation("OutreachBatchProposer")
 
   @@unique([organizationId, id])
   @@unique([organizationId, systemSlug])
@@ -13111,6 +13118,7 @@ model CommsEndpoint {
   userAlerts UserAlert[]
   websiteChat CommsWebsiteChatWidget?
   websiteChatVisitors CommsWebsiteChatVisitor[]
+  outreachBatches OutreachBatch[]
 
   @@unique([organizationId, provider, externalAccountId])
   // Target of the composite key that pins a service to its endpoint's team.
@@ -13726,10 +13734,13 @@ model CommsMessage {
   providerDeletedAt  DateTime?         @map("provider_deleted_at")
   noReplyNeededAt    DateTime?         @map("no_reply_needed_at")
   repliedAt          DateTime?         @map("replied_at")
+  /// The outreach batch recipient this message opened or carried (docs/standards/outreach.md).
+  outreachRecipientId String?          @unique @map("outreach_recipient_id") @db.Uuid
   createdAt          DateTime          @default(now()) @map("created_at")
 
   conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   stream CommsStream? @relation(fields: [streamId], references: [id], onDelete: Restrict)
+  outreachRecipient OutreachRecipient? @relation(fields: [outreachRecipientId], references: [id], onDelete: SetNull)
   translations CommsMessageTranslation[]
   crmSuggestions CommsCrmMessageSuggestion[]
   crmReview CommsCrmMessageReview?
@@ -15485,6 +15496,241 @@ model NewsletterSubscriberAlertDelivery {
   @@unique([preferenceId, windowEnd])
   @@index([state, dueAt])
   @@map("newsletter_subscriber_alert_deliveries")
+}
+
+/// A team's reusable short message: named merge fields and one variant per
+/// channel and language (docs/standards/outreach.md → "Templates").
+model MessageTemplate {
+  id              String    @id @default(uuid()) @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  teamId          String    @map("team_id") @db.Uuid
+  name            String
+  /// The name trimmed and lowercased: a team has one template per name, whatever its case.
+  nameKey         String    @map("name_key")
+  /// marketing | service; the CHECK constraint is the vocabulary.
+  purpose         String
+  /// `OutreachMergeFieldSchema[]`: the named fields a variant may use.
+  mergeFields     Json      @default("[]") @map("merge_fields") @db.JsonB
+  /// BCP 47; the variant a missing language is translated from.
+  defaultLanguage String    @map("default_language")
+  createdByUserId String?   @map("created_by_user_id") @db.Uuid
+  archivedAt      DateTime? @map("archived_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  organization Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team                     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  variants     MessageTemplateVariant[]
+  batches      OutreachBatch[]
+
+  @@unique([teamId, nameKey])
+  @@index([organizationId, teamId, createdAt])
+  @@map("message_templates")
+}
+
+/// One wording of a template for one channel and language. An edit after a
+/// WhatsApp submission is a new revision; the approved one keeps sending until
+/// its successor is approved.
+model MessageTemplateVariant {
+  id                 String    @id @default(uuid()) @db.Uuid
+  templateId         String    @map("template_id") @db.Uuid
+  /// sms | email | whatsapp; the CHECK constraint is the vocabulary.
+  channel            String
+  language           String
+  /// Email only.
+  subject            String?
+  /// "{{first_name}}, …"; an SMS body is at most 1,600 characters.
+  body               String
+  revision           Int       @default(1)
+  /// not_required | draft | submitted | approved | rejected | paused | disabled
+  approvalState      String    @default("not_required") @map("approval_state")
+  /// The provider's template name and id, once submitted.
+  providerTemplateId String?   @map("provider_template_id")
+  /// utility | marketing | authentication
+  providerCategory   String?   @map("provider_category")
+  /// Merge field keys in the positional {{n}} order the provider was given; fixed at submission.
+  parameterOrder     String[]  @default([]) @map("parameter_order")
+  submittedAt        DateTime? @map("submitted_at")
+  decidedAt          DateTime? @map("decided_at")
+  rejectionReason    String?   @map("rejection_reason")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  template MessageTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, channel, language, revision])
+  @@index([templateId, channel, language, approvalState])
+  @@map("message_template_variants")
+}
+
+/// One message to one audience on one Clients channel, approved once and
+/// delivered as one ordinary Clients conversation message per recipient
+/// (docs/standards/outreach.md).
+model OutreachBatch {
+  id                 String    @id @default(uuid()) @db.Uuid
+  organizationId     String    @map("organization_id") @db.Uuid
+  teamId             String    @map("team_id") @db.Uuid
+  name               String
+  /// The Clients channel it goes out from.
+  endpointId         String    @map("endpoint_id") @db.Uuid
+  /// sms | email | whatsapp: the endpoint's provider, denormalised; CHECK.
+  channel            String
+  /// marketing | service: the compliance switch; CHECK.
+  purpose            String
+  /// Null: the ad-hoc subject and body below.
+  templateId         String?   @map("template_id") @db.Uuid
+  sourceLanguage     String    @map("source_language")
+  subject            String?
+  /// What the agent or person wrote, with {{fields}} unmerged.
+  body               String    @default("")
+  /// Each recipient in their own language, translated once per language before approval.
+  translate          Boolean   @default(false)
+  /// Merge values every recipient shares.
+  fields             Json      @default("{}") @db.JsonB
+  /// `OutreachAudienceDefinitionSchema`: a list, CRM records or plain addresses.
+  audience           Json      @db.JsonB
+  /// none | resolving | ready: whether the recipients below are the whole audience.
+  audienceState      String    @default("none") @map("audience_state")
+  audienceProgress   Json?     @map("audience_progress") @db.JsonB
+  /// draft | proposed | approved | sending | paused | sent | cancelled | rejected; CHECK.
+  status             String    @default("draft")
+  /// Bumped by every edit to the wording or the audience; renderings name the revision they were made from.
+  revision           Int       @default(0)
+  scheduledFor       DateTime? @map("scheduled_for")
+  createdByUserId    String?   @map("created_by_user_id") @db.Uuid
+  proposedByAgentId  String?   @map("proposed_by_agent_id") @db.Uuid
+  proposedInRunId    String?   @map("proposed_in_run_id") @db.Uuid
+  /// The approval request whose Send admitted it; null for a person's own Send.
+  approvalId         String?   @map("approval_id") @db.Uuid
+  approvedByUserId   String?   @map("approved_by_user_id") @db.Uuid
+  currentAuthorityId String?   @map("current_authority_id") @db.Uuid
+  pausedUntil        DateTime? @map("paused_until")
+  /// providerLimit | senderUnavailable | credits | authorization; CHECK.
+  pauseReason        String?   @map("pause_reason")
+  cancelRequestedAt  DateTime? @map("cancel_requested_at")
+  /// `OutreachEstimateSchema`, written with the renderings.
+  estimate           Json?     @db.JsonB
+  recipientCount     Int       @default(0) @map("recipient_count")
+  sentCount          Int       @default(0) @map("sent_count")
+  failedCount        Int       @default(0) @map("failed_count")
+  unknownCount       Int       @default(0) @map("unknown_count")
+  skippedCount       Int       @default(0) @map("skipped_count")
+  repliedCount       Int       @default(0) @map("replied_count")
+  sentAt             DateTime? @map("sent_at")
+  completedAt        DateTime? @map("completed_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  organization     Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team             Team                         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  endpoint         CommsEndpoint                @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  template         MessageTemplate?             @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  proposedByAgent  Agent?                       @relation("OutreachBatchProposer", fields: [proposedByAgentId], references: [id], onDelete: SetNull)
+  currentAuthority OutreachSendAuthorityEpoch?  @relation("CurrentOutreachSendAuthority", fields: [currentAuthorityId], references: [id], onDelete: SetNull)
+  authorities      OutreachSendAuthorityEpoch[] @relation("OutreachSendAuthorityHistory")
+  renderings       OutreachRendering[]
+  recipients       OutreachRecipient[]
+
+  @@index([organizationId, teamId, status, createdAt])
+  @@index([status, scheduledFor])
+  @@index([endpointId])
+  @@map("outreach_batches")
+}
+
+/// One rendered message per (batch, language): the text the approver saw, merge fields unmerged.
+model OutreachRendering {
+  batchId                String   @map("batch_id") @db.Uuid
+  language               String
+  subject                String?
+  body                   String
+  /// The batch revision it was made from; an older one is not what a person approved.
+  translatedFromRevision Int      @map("translated_from_revision")
+  /// The template variant it was taken from, when it was not the batch's own body.
+  variantId              String?  @map("variant_id") @db.Uuid
+  createdAt              DateTime @default(now()) @map("created_at")
+
+  batch OutreachBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@id([batchId, language])
+  @@map("outreach_renderings")
+}
+
+/// One person one batch goes to: the delivery record, not a contact.
+model OutreachRecipient {
+  id               String    @id @default(uuid()) @db.Uuid
+  batchId          String    @map("batch_id") @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  teamId           String    @map("team_id") @db.Uuid
+  /// The CRM record by reference; null for a plain address.
+  authorityId      String?   @map("authority_id") @db.Uuid
+  providerRecordId String?   @map("provider_record_id")
+  contactId        String?   @map("contact_id") @db.Uuid
+  /// E.164 or lowercased email, as sent on the day.
+  address          String
+  name             String    @default("")
+  /// The rendering this recipient is sent.
+  language         String
+  /// The merge values, for the audit and the preview.
+  fields           Json      @default("{}") @db.JsonB
+  /// pending | sending | sent | unknown | failed | skipped; CHECK.
+  state            String    @default("pending")
+  skipReason       String?   @map("skip_reason")
+  claimedAt        DateTime? @map("claimed_at")
+  /// `CommsMessage.clientRequestId`, written under the claim before the send. Present: it may have left.
+  sendKey          String?   @unique @map("send_key") @db.Uuid
+  messageId        String?   @unique @map("message_id") @db.Uuid
+  conversationId   String?   @map("conversation_id") @db.Uuid
+  failure          String?
+  sentAt           DateTime? @map("sent_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  batch   OutreachBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  message CommsMessage?
+
+  @@unique([batchId, address])
+  @@index([batchId, state, id])
+  @@index([teamId, address, sentAt])
+  @@map("outreach_recipients")
+}
+
+/// Append-only original human references for one explicit Send or Resume.
+model OutreachSendAuthorityEpoch {
+  id              String   @id @default(uuid()) @db.Uuid
+  batchId         String   @map("batch_id") @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  actorContext    Json     @map("actor_context") @db.JsonB
+  previousEpochId String?  @map("previous_epoch_id") @db.Uuid
+  /// initial | resume
+  kind            String
+  contentRevision Int      @map("content_revision")
+  endpointId      String   @map("endpoint_id") @db.Uuid
+  senderBinding   String   @map("sender_binding") @db.VarChar(64)
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  batch          OutreachBatch   @relation("OutreachSendAuthorityHistory", fields: [batchId], references: [id], onDelete: Cascade)
+  currentBatches OutreachBatch[] @relation("CurrentOutreachSendAuthority")
+
+  @@unique([id, batchId])
+  @@index([batchId, createdAt])
+  @@map("outreach_send_authority_epochs")
+}
+
+/// What every outreach batch of a team shares.
+model OutreachSettings {
+  teamId                String   @id @map("team_id") @db.Uuid
+  organizationId        String   @map("organization_id") @db.Uuid
+  /// Language tag → the opt-out line a marketing text ends with.
+  smsOptOutLine         Json     @default("{}") @map("sms_opt_out_line") @db.JsonB
+  maxRecipientsPerBatch Int      @default(500) @map("max_recipients_per_batch")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@map("outreach_settings")
 }
 
 /// A proof-of-work challenge a public form's submit spent, by the challenge's

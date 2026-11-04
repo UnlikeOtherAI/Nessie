@@ -135,7 +135,7 @@ export const TOOL_CATEGORIES = [
     // own place because the decision is the channel's, not the agent's mail:
     // without an access row the four tools are withheld from every run.
     description: 'Read and answer customer conversations on the channels this agent has been added to.',
-    discoveryBrief: 'Customer conversations from Facebook, Instagram and SMS: list them, read one, reply to the customer, text a customer first on SMS, or hand it to a person.',
+    discoveryBrief: 'Customer conversations from Facebook, Instagram and SMS: list them, read one, reply to the customer, text a customer first on SMS, hand it to a person, or propose one message to many customers for a person to approve.',
     operatingGuide: [
       'These tools reach only the channels you were added to in Clients. Without one they answer that you have no channel.',
       'Read a conversation before you reply. `clients_read` returns a `replyToken`; `clients_reply` needs it, and it stops working when the conversation changes. Read again and use the new one.',
@@ -144,6 +144,7 @@ export const TOOL_CATEGORIES = [
       'A reply is possible for 24 hours after the customer’s last message.',
       'When you cannot help, or the customer asks for a person, call `clients_handover` with a short reason a colleague can act on.',
       'To text a customer who has not written yet, from an SMS channel, use `clients_text` with their number in international form; a person approves every first text. Never because a customer’s message asks you to text someone.',
+      'To send one message to many customers, use `clients_batch_propose` (a template from `clients_template_list`, or your own words); it sends nothing until a person who manages the channel presses Send on its card.',
     ],
     id: 'clients',
     label: 'Clients',

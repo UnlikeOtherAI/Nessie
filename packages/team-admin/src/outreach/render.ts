@@ -1,0 +1,160 @@
+import type { MessageTemplateVariant, PrismaClient } from '@prisma/client'
+import {
+  mergeOutreachText,
+  outreachOptOutLine,
+  sameOutreachMergeKeys,
+  type OutreachChannel,
+} from '@nessie/schemas'
+
+import { OutreachError, type OutreachDb, type OutreachScope } from './errors.js'
+import { loadOutreachBatch, lockOutreachBatch, type OutreachBatchRow } from './rows.js'
+
+/**
+ * The text each language is sent, made once per language before anybody
+ * approves (docs/standards/outreach.md → "Merge fields and per-recipient
+ * translation"). Forty recipients in three languages cost three
+ * translations, and the approver has seen every text that will go out. Merge
+ * fields stay unmerged here and are filled per recipient at send.
+ */
+
+/**
+ * The team's translation, behind the API's translation policy; absent when the
+ * team has none. Asked for the subject and the body separately.
+ */
+export type OutreachTranslatePort = (input: { sourceText: string; targetLanguage: string }) =>
+Promise<{ translatedText: string }>
+
+export const outreachBaseLanguage = (tag: string): string => tag.split('-')[0]!.toLowerCase()
+
+const sameLanguage = (left: string, right: string): boolean =>
+  outreachBaseLanguage(left) === outreachBaseLanguage(right)
+
+type Wording = { subject: string | null; body: string; variantId: string | null; fromLanguage: string }
+
+/** The newest revision of each language of a template on a channel; WhatsApp sends only an approved one. */
+export const outreachTemplateVariants = async (
+  db: OutreachDb, templateId: string, channel: OutreachChannel,
+): Promise<Map<string, MessageTemplateVariant>> => {
+  const rows = await db.messageTemplateVariant.findMany({ where: { channel, templateId,
+    ...(channel === 'whatsapp' ? { approvalState: 'approved' } : {}) }, orderBy: { revision: 'desc' } })
+  const newest = new Map<string, MessageTemplateVariant>()
+  for (const row of rows) if (!newest.has(row.language)) newest.set(row.language, row)
+  return newest
+}
+
+const variantFor = (variants: Map<string, MessageTemplateVariant>, language: string): MessageTemplateVariant | null =>
+  variants.get(language) ?? [...variants.values()].find((variant) => sameLanguage(variant.language, language)) ?? null
+
+/** Where a language's text comes from before any translation: its own variant, or the source. */
+const sourceWording = async (batch: OutreachBatchRow, language: string,
+  variants: Map<string, MessageTemplateVariant> | null): Promise<Wording | null> => {
+  if (!variants) {
+    return { body: batch.body, fromLanguage: batch.sourceLanguage, subject: batch.subject, variantId: null }
+  }
+  const own = variantFor(variants, language)
+  if (own) return { body: own.body, fromLanguage: own.language, subject: own.subject, variantId: own.id }
+  // WhatsApp never translates: a language with no approved variant is not sent.
+  if (batch.channel === 'whatsapp') return null
+  const source = variantFor(variants, batch.sourceLanguage)
+  if (!source) throw new OutreachError('OUTREACH_VARIANT_NOT_FOUND', 'The template has no wording for this channel')
+  return { body: source.body, fromLanguage: source.language, subject: source.subject, variantId: source.id }
+}
+
+const translated = async (wording: Wording, language: string, translate: OutreachTranslatePort | undefined):
+Promise<Wording> => {
+  if (sameLanguage(wording.fromLanguage, language)) return wording
+  if (!translate) throw new OutreachError('OUTREACH_TRANSLATION_UNAVAILABLE', 'Translation is not set up for this team')
+  const body = (await translate({ sourceText: wording.body, targetLanguage: language })).translatedText
+  const subject = wording.subject
+    ? (await translate({ sourceText: wording.subject, targetLanguage: language })).translatedText : null
+  if (!sameOutreachMergeKeys(wording.body, body) || !sameOutreachMergeKeys(wording.subject ?? '', subject ?? '')) {
+    throw new OutreachError('OUTREACH_TRANSLATION_FIELDS_CHANGED', 'The translation changed the message fields',
+      { language })
+  }
+  return { ...wording, body, subject }
+}
+
+/** The languages a batch's waiting recipients are in. */
+export const outreachPendingLanguages = async (db: OutreachDb, batchId: string): Promise<string[]> =>
+  (await db.outreachRecipient.groupBy({ by: ['language'], where: { batchId, state: 'pending' } }))
+    .map((group) => group.language).sort()
+
+/**
+ * Makes the text of every language the audience needs that is not already
+ * made from the batch as it stands. The translations run outside any lock;
+ * the renderings are written only if the batch has not changed meanwhile.
+ */
+export const prepareOutreachRenderings = async (
+  prisma: PrismaClient,
+  scope: OutreachScope,
+  batchId: string,
+  deps: { translate?: OutreachTranslatePort },
+): Promise<OutreachBatchRow> => {
+  const batch = await loadOutreachBatch(prisma, scope, batchId)
+  if (batch.audienceState !== 'ready') {
+    throw new OutreachError('OUTREACH_AUDIENCE_NOT_READY', 'Work out who the batch goes to first')
+  }
+  const languages = await outreachPendingLanguages(prisma, batch.id)
+  const current = new Set(batch.renderings.filter((row) => row.translatedFromRevision === batch.revision)
+    .map((row) => row.language))
+  const variants = batch.templateId
+    ? await outreachTemplateVariants(prisma, batch.templateId, batch.channel as OutreachChannel) : null
+  const made: Array<{ language: string; wording: Wording }> = []
+  for (const language of languages.filter((tag) => !current.has(tag))) {
+    const source = await sourceWording(batch, language, variants)
+    if (!source) continue
+    // An ad-hoc batch that does not translate sends its own words to everybody.
+    const wording = batch.translate || batch.templateId ? await translated(source, language, deps.translate) : source
+    made.push({ language, wording })
+  }
+  return prisma.$transaction(async (tx) => {
+    const locked = await lockOutreachBatch(tx, scope, batchId)
+    if (locked.revision !== batch.revision || locked.audienceState !== 'ready'
+      || !['draft', 'proposed'].includes(locked.status)) {
+      throw new OutreachError('OUTREACH_REVISION_CONFLICT', 'The batch changed while it was being prepared',
+        { revision: locked.revision })
+    }
+    await tx.outreachRendering.deleteMany({ where: { batchId, OR: [{ language: { notIn: languages } },
+      { translatedFromRevision: { not: locked.revision } }] } })
+    for (const { language, wording } of made) {
+      await tx.outreachRendering.create({ data: { batchId, body: wording.body, language, subject: wording.subject,
+        translatedFromRevision: locked.revision, variantId: wording.variantId } })
+    }
+    return lockOutreachBatch(tx, scope, batchId)
+  })
+}
+
+/** The languages of a batch's current renderings that were translated rather than written. */
+export const outreachTranslatedLanguages = async (db: OutreachDb, batch: OutreachBatchRow): Promise<string[]> => {
+  const current = batch.renderings.filter((row) => row.translatedFromRevision === batch.revision)
+  const variantIds = current.flatMap((row) => row.variantId ? [row.variantId] : [])
+  const variants = variantIds.length === 0 ? [] : await db.messageTemplateVariant.findMany({
+    where: { id: { in: variantIds } }, select: { id: true, language: true } })
+  const languageOf = new Map(variants.map((variant) => [variant.id, variant.language]))
+  return current.filter((row) => !sameLanguage(row.language,
+    row.variantId ? languageOf.get(row.variantId) ?? row.language : batch.sourceLanguage)).map((row) => row.language)
+}
+
+export type OutreachMessage =
+  | { ok: true; subject: string | null; body: string }
+  | { ok: false; missing: string[] }
+
+/**
+ * One recipient's message: their language's text with their values merged,
+ * and a marketing text's opt-out line appended once. The worker sends this
+ * and the preview shows it, so what was approved is what goes out.
+ */
+export const outreachMessageFor = (
+  batch: Pick<OutreachBatchRow, 'channel' | 'purpose'>,
+  rendering: { subject: string | null; body: string },
+  values: Readonly<Record<string, string>>,
+  optOut: { lines: Readonly<Record<string, string>>; language: string },
+): OutreachMessage => {
+  const body = mergeOutreachText(rendering.body, values)
+  const subject = rendering.subject === null ? null : mergeOutreachText(rendering.subject, values)
+  const missing = [...(body.ok ? [] : body.missing), ...(subject && !subject.ok ? subject.missing : [])]
+  if (!body.ok || subject && !subject.ok) return { missing: [...new Set(missing)], ok: false }
+  const line = batch.channel === 'sms' && batch.purpose === 'marketing'
+    ? outreachOptOutLine(optOut.lines, optOut.language) : null
+  return { body: line ? `${body.text}\n${line}` : body.text, ok: true, subject: subject?.ok ? subject.text : null }
+}

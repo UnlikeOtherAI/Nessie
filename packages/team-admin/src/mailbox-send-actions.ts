@@ -39,10 +39,13 @@ const mailboxSendFingerprint = (
   attachments: readonly OutboundAttachment[] = [],
   html?: string,
   inlineImages: readonly SignatureInlineImage[] = [],
+  listUnsubscribe?: { url: string },
 ): string => {
   const hash = createHash('sha256').update(canonicalDraftFingerprintInput(input))
   // Only a signed send has an HTML part, so an unsigned send keeps its old fingerprint.
   if (html !== undefined) hash.update(`\0html\0${html}`)
+  // Likewise only a marketing email has a one-click unsubscribe header.
+  if (listUnsubscribe) hash.update(`\0unsubscribe\0${listUnsubscribe.url}`)
   // The HTML names each picture by cid; the attachment behind it is immutable, so its bytes need no hash.
   if (inlineImages.length) hash.update(`\0inline\0${JSON.stringify(inlineImages)}`)
   for (const attachment of attachments) {
@@ -76,6 +79,7 @@ const preflightMailboxMime = (
   messageId: string,
   html?: string,
   inlineImages: OutboundInlineImage[] = [],
+  listUnsubscribe?: { url: string },
 ): void => {
   try {
     buildOutboundMime({
@@ -84,6 +88,7 @@ const preflightMailboxMime = (
       references: mail.inReplyTo ? [mail.inReplyTo] : undefined,
       subject: mail.subject, text: mail.body, to: mail.to, ...(html !== undefined ? { html } : {}),
       ...(inlineImages.length ? { inlineImages } : {}),
+      ...(listUnsubscribe ? { listUnsubscribe } : {}),
     })
   } catch {
     throw new ConnectedMailError('INVALID_RECIPIENT')
@@ -141,6 +146,8 @@ export type MailboxSendActionInput = {
   attachments?: readonly OutboundAttachment[]
   /** Set only by the server's original-thread automatic reply dispatcher. */
   automaticReply?: true
+  /** A marketing email's RFC 8058 one-click way out (docs/standards/outreach.md); part of the content it fixes. */
+  listUnsubscribe?: { url: string }
   /** Required when a shared mailbox has been enrolled as a Comms endpoint. */
   commsDispatch?: {
     conversationId: string
@@ -281,14 +288,15 @@ export const dispatchMailboxSendAction = async (
   if (!await isPrivateMailboxOwnershipCurrent(prisma, input.connection)) throw new ConnectedMailError('NOT_FOUND')
   await requireCommsDispatchClaim(prisma, input)
   const mail = prepareMailboxSend(input.mail)
-  const fingerprint = mailboxSendFingerprint(mail, input.attachments, input.html, input.inlineImages)
+  const fingerprint = mailboxSendFingerprint(mail, input.attachments, input.html, input.inlineImages,
+    input.listUnsubscribe)
   const id = randomUUID()
   const domain = input.connection.address.split('@')[1]?.toLowerCase() ?? 'localhost'
   const messageId = `nessie-${id}@${domain}`
   // Read before anything is claimed: a picture that cannot be read refuses the send while it is still `ready`.
   const inlineImages = await loadSignatureInlineImages(deps.files, { organizationId: input.organizationId,
     html: input.html, images: input.inlineImages })
-  preflightMailboxMime(input.connection, mail, messageId, input.html, inlineImages)
+  preflightMailboxMime(input.connection, mail, messageId, input.html, inlineImages, input.listUnsubscribe)
   const action = await prisma.mailboxSendAction.upsert({
     where: {
       connectionId_clientRequestId: {
@@ -363,6 +371,7 @@ export const dispatchMailboxSendAction = async (
       ...(input.automaticReply || input.commsDispatch?.author?.kind === 'agent'
         ? { autoSubmitted: 'auto-replied' as const } : {}),
       ...(input.attachments?.length ? { attachments: [...input.attachments] } : {}),
+      ...(input.listUnsubscribe ? { listUnsubscribe: input.listUnsubscribe } : {}),
       }, mailboxDialOptions())
     }
     if (deps.authorizeDispatch) await deps.authorizeDispatch(send)

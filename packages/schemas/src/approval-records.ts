@@ -37,6 +37,8 @@ export const APPROVAL_ACTIONS = {
    * Approve starts its service run as the approver's act.
    */
   clientsServiceRun: 'clients.service.run',
+  /** An outreach batch waits for a person's Send; the press admits it as them (docs/standards/outreach.md). */
+  clientsBatchSend: 'clients.batch.send',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
 
@@ -61,6 +63,7 @@ export const APPROVAL_EFFECT_ACTIONS: readonly ApprovalAction[] = [
   APPROVAL_ACTIONS.toolInvoke,
   APPROVAL_ACTIONS.deepCrmToolContinue,
   APPROVAL_ACTIONS.clientsServiceRun,
+  APPROVAL_ACTIONS.clientsBatchSend,
 ]
 
 /**
