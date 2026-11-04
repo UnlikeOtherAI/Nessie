@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
-import { hostname } from 'node:os'
 import { join } from 'node:path'
 
 import {
@@ -57,6 +56,11 @@ export type FolderSyncEngineOptions = {
   transport: FolderSyncTransport
   security?: StateSecurityDeps
   now?: () => number
+  /**
+   * Names this computer in conflicted copies and change comments. Nessie's
+   * own label for it, from the handshake, unless set (the simulator's
+   * computers share one fake server).
+   */
   computerLabel?: string
   utcOffsetMinutes?: () => number
   /**
@@ -247,7 +251,7 @@ export class FolderSyncEngine {
     const plan = reconcile({
       now,
       passId: randomUUID(),
-      computerLabel: this.options.computerLabel ?? hostname(),
+      computerLabel: this.options.computerLabel ?? this.handshake!.computerLabel,
       utcOffsetMinutes: this.options.utcOffsetMinutes?.() ?? -new Date(now).getTimezoneOffset(),
       maxUploadBytes: this.handshake!.limits.maxUploadBytes ?? FOLDER_SYNC_MAX_FILE_BYTES,
       entries: store.entries(),

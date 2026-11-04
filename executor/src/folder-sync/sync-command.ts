@@ -72,7 +72,7 @@ const configure = async (
   const root = resolve(command.root)
   await prepareDefaultRoot(root, context.home ?? homedir())
   const refusal = await syncRootRefusal(root, {
-    workspaceFolders: context.workspaceFolders, stateDir: context.stateDir,
+    workspaceFolders: context.workspaceFolders, stateDir: context.stateDir, executorId: context.executorId,
     ...(context.home ? { home: context.home } : {}),
   })
   if (refusal) return refused(refusal)

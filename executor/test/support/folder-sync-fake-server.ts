@@ -84,6 +84,8 @@ export class FolderSyncFakeServer {
   readonly apiBaseUrl = 'https://nessie.test'
   status: FolderSyncRecordStatus = 'live'
   teamLabel = 'UnlikeOtherAI'
+  /** The computer's label as Nessie shows it, which the handshake names. */
+  computerLabel = 'Laptop'
   maxUploadBytes = 5 * 1024 * 1024 * 1024
   snapshotPageSize = 500
   spaces: SyncSpace[] = []

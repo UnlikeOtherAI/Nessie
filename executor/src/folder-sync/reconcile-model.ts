@@ -159,10 +159,18 @@ const withinSegment = (stem: string, marker: string, ext: string): string => {
   return `${kept}${marker}${ext}`
 }
 
+/** A computer's label keeps at most this much of a copy name, so the file's own name survives. */
+const COPY_LABEL_BYTES = 64
+
 /** R2: `<name> (conflicted copy – <computer> – <yyyy-mm-dd HHmm>).<ext>`. */
 export const conflictedCopyName = (name: string, computerLabel: string, stamp: string): string => {
   const { stem, ext } = splitExtension(name)
-  return withinSegment(stem, ` (conflicted copy – ${cleanSegment(computerLabel)} – ${stamp})`, ext)
+  let label = ''
+  for (const codePoint of cleanSegment(computerLabel)) {
+    if (utf8Bytes(label + codePoint) > COPY_LABEL_BYTES) break
+    label += codePoint
+  }
+  return withinSegment(stem, ` (conflicted copy – ${label.trimEnd()} – ${stamp})`, ext)
 }
 
 /** R1: `<name> (your edit – not synced – <yyyy-mm-dd HHmm>).<ext>`; `ignore.ts` keeps it local. */

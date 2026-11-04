@@ -182,6 +182,7 @@ test('the idle sweep compacts a page that stopped short of the cadence, once per
     await seedHead(seed, saved, {
       headSeq: 19,
       batchesSinceSnapshot: 0,
+      snapshotVersionId: randomUUID(),
       lastOpAt: new Date(Date.now() - IDLE - 60_000),
     })
     const gone = await seed.page({ deletedAt: new Date() })
@@ -222,6 +223,35 @@ test('the idle sweep compacts a page that stopped short of the cadence, once per
       (await compactJobsFor(seed, idle)).map((row) => row.idempotencyKey).sort(),
       [spreadsheetIdleCompactJobKey(idle, 19n), spreadsheetIdleCompactJobKey(idle, 26n)].sort(),
     )
+  } finally {
+    await seed.teardown()
+  }
+})
+
+test('the idle sweep gives a never-edited page its first version at once', { skip: !dbAvailable }, async () => {
+  const seed = await seedOrg('sheet-sweep-first')
+  try {
+    // Created a second ago and never edited: no batch will ever land, so
+    // without the sweep it would have no xlsx of record and folder sync
+    // would show it as "no content yet" for good.
+    const fresh = await seed.page()
+    await seedHead(seed, fresh, { headSeq: 0, batchesSinceSnapshot: 0, lastOpAt: null })
+    // Edited and then saved: nothing new to capture.
+    const versioned = await seed.page()
+    await seedHead(seed, versioned, { headSeq: 0, batchesSinceSnapshot: 0, lastOpAt: null, snapshotVersionId: randomUUID() })
+    // Never versioned but being edited now: the ordinary quiet window applies.
+    const editing = await seed.page()
+    await seedHead(seed, editing, { headSeq: 3, batchesSinceSnapshot: 3, lastOpAt: new Date() })
+
+    await sweepIdleSpreadsheets(seed.prisma)
+    assert.deepEqual(
+      (await compactJobsFor(seed, fresh)).map((row) => row.idempotencyKey),
+      [spreadsheetIdleCompactJobKey(fresh, 0n)],
+    )
+    assert.deepEqual(await compactJobsFor(seed, versioned), [])
+    assert.deepEqual(await compactJobsFor(seed, editing), [])
+    await sweepIdleSpreadsheets(seed.prisma)
+    assert.equal((await compactJobsFor(seed, fresh)).length, 1)
   } finally {
     await seed.teardown()
   }

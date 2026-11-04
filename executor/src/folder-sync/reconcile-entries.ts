@@ -291,6 +291,20 @@ export class EntryPlanner {
       return
     }
 
+    // A move into another space's folder is not sent: Nessie refuses it (v1).
+    // The file goes back and the row says why; an edit made too uploads next pass.
+    if (ownLocal && !remoteRenamed && ownLocal.spaceId !== page.spaceId) {
+      const back = this.moveLocal(entry, cur, want, local)
+      this.plan.record('moved_to_other_space', { pageId: entry.pageId, relPath: back }, `${page.revision}:${cur}`)
+      // What is inside goes back with it, so it still resolves to this folder.
+      if (entry.kind === 'folder') {
+        this.ctx.registerFolder(local.item?.relPath ?? entry.relPath, {
+          spaceId: page.spaceId, parent: { type: 'existing', pageId: entry.pageId },
+        })
+      }
+      return
+    }
+
     // A4: while a conflict row is open, divergence goes to its copy page.
     const open = openConflictOf(this.ctx, entry)
     if (open && local.contentChanged && entry.kind !== 'folder') {

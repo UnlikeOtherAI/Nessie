@@ -325,6 +325,19 @@ export const keepCopyInTrash = async (
   return target
 }
 
+/** Keep a copy of a file in the folder that is about to be replaced (streamed; any size) in the trash. */
+export const keepFileCopyInTrash = async (
+  trashDir: string, root: string, relPath: string, now: number,
+): Promise<string> => {
+  let target = confinedPath(join(trashDir, dayStamp(now)), relPath)
+  for (let n = 2; await lstatOrNull(target) !== null; n += 1) {
+    target = confinedPath(join(trashDir, dayStamp(now)), `${relPath} (${n})`)
+  }
+  await mkdir(fsPath(dirname(target)), { recursive: true })
+  await copyFile(fsPath(confinedPath(root, relPath)), fsPath(target), constants.COPYFILE_EXCL)
+  return target
+}
+
 /** Move an item from outside the folder (the trash) to a free path inside it, across volumes if need be. */
 export const moveIntoFolder = async (root: string, source: string, target: string): Promise<void> => {
   await assertLinkFreeParents(root, target, true)
