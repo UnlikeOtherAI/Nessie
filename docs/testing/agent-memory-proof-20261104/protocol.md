@@ -79,3 +79,15 @@ The original minimum of two rescues and zero harms is necessary, not a claim
 of a broad population guarantee. A failed or inconclusive margin stays failed
 or inconclusive. Browser demonstrations supplement the sealed machine audit;
 they cannot replace it.
+
+## Selection amendment: native document world parity
+
+Before further native-dossier comparisons, initialize the same agent-owned
+Documents home, Dossiers/2026 folders and reference dossier in every arm.
+Previously B0/B5 lacked this persistent world state while replay arms had it,
+and replay used a project home. Those native comparisons are invalid evidence
+of learning. B0/B5 continue to deny history and memory tools, and their held-out
+conversation starts fresh. Audit world equality and absence of reference chat
+in their first model request. Public organization/agent names must not expose
+the treatment arm. This changes selection machinery before confirmation,
+not the held-out objective or success margins.

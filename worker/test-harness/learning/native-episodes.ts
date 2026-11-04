@@ -1,4 +1,4 @@
-import { ensureKnowledgeFolder, ensureProjectDocumentsSpace, type SpaceViewer } from '@nessie/knowledge'
+import { ensureKnowledgeFolder, ensureAgentDocsSpace, type SpaceViewer } from '@nessie/knowledge'
 
 import type { HarnessContext } from './context.js'
 import type { LearningEpisode } from './fixtures/index.js'
@@ -8,8 +8,9 @@ import type { ArmOrganization } from './seed.js'
 export const prepareNativeEpisode = async (context: HarnessContext, org: ArmOrganization,
   episode: LearningEpisode): Promise<LearningEpisode> => {
   const scope = org.scope
-  const { spaceId } = await ensureProjectDocumentsSpace(context.prisma, { organizationId: scope.organizationId,
-    projectId: scope.projectId, actorId: scope.userId })
+  const agent = await context.prisma.agent.findUniqueOrThrow({ where: { id: scope.agentId }, select: { name: true } })
+  const { spaceId } = await ensureAgentDocsSpace(context.prisma, { organizationId: scope.organizationId,
+    projectId: scope.projectId, agentId: scope.agentId, agentName: agent.name })
   const viewer: SpaceViewer = { team: { teamId: scope.teamId,
     projectIds: new Set([scope.projectId]), agentIds: new Set([scope.agentId]) }, baseEntitled: true,
     bypass: false, organizationRole: 'owner', uoaMembershipVerified: false, userId: scope.userId,

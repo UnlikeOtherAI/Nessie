@@ -69,7 +69,7 @@ export const seedArmOrganization = async (prisma: PrismaClient, input: {
   repeat: number
   agentModel?: AgentModel
 }): Promise<ArmOrganization> => {
-  const scope = await seedScope(prisma, `learning-${input.fixture.id}-${input.arm.id}-r${input.repeat}`)
+  const scope = await seedScope(prisma, 'learning-eval')
   // The arm's policy first: the connector grant below adds its own entries to it.
   // The agent is bound to its room, as an agent a team talks to is.
   await prisma.agent.update({ where: { id: scope.agentId }, data: {

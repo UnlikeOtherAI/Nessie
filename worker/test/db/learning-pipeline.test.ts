@@ -220,6 +220,66 @@ runDatabaseTest('an empty model completion records a terminal blocked run instea
   } finally { await s.harness.cleanup(prepared) }
 })
 
+runDatabaseTest('NF-09 starts every arm in the same agent documents home without giving baselines history', async () => {
+  const s = await use()
+  const { fileServiceFor } = await import('../../src/run/file-service.js')
+  const source = s.fixtures.fixtureById('NF-09')
+  const task = source.heldOut[0]!
+  const fixture = { ...source, readers: { [task.id]: {
+    informed: { steps: [], reply: 'I could not create the requested dossier.' },
+    naive: { steps: [], reply: 'I could not create the requested dossier.' },
+    historyQuery: 'dossier',
+  } } }
+  const snapshots: unknown[] = []
+  for (const id of ['B0', 'B3', 'B5', 'L3']) {
+    const arm = s.arms.armSpec(id)
+    const prepared = await s.harness.prepare(fixture, arm, 1)
+    const { organizationId, agentId } = prepared.org.scope
+    try {
+      const spaces = await s.harness.context.prisma.knowledgeSpace.findMany({
+        where: { organizationId, deletedAt: null }, select: { ownerAgentId: true } })
+      assert.deepEqual(spaces.map(space => space.ownerAgentId), [agentId], 'the reference is in the agent home')
+      const pages = await s.harness.context.prisma.knowledgePage.findMany({ where: { organizationId, deletedAt: null },
+        include: { versions: { orderBy: { versionNumber: 'desc' }, take: 1 } } })
+      const titles = new Map(pages.map(page => [page.id, page.title]))
+      const snapshot = []
+      for (const page of pages) {
+        const version = page.versions[0]
+        let body = version?.body ?? ''
+        if (version?.attachmentId) {
+          const stored = await fileServiceFor(s.harness.context.prisma).openStream(version.attachmentId, organizationId)
+          assert.ok(stored, 'the seeded reference document is readable')
+          const chunks = []
+          for await (const chunk of stored.stream) chunks.push(Buffer.from(chunk))
+          body = Buffer.concat(chunks).toString('utf8')
+        }
+        snapshot.push({ title: page.title, parent: page.parentPageId ? titles.get(page.parentPageId) : null, body })
+      }
+      snapshot.sort((a, b) => a.title.localeCompare(b.title))
+      assert.equal(snapshot.filter(page => page.title === 'Novak s.r.o. — dossier').length, 1)
+      assert.ok(snapshot.some(page => page.title === '2026' && page.parent === 'Dossiers'))
+      snapshots.push(snapshot)
+      if (id === 'B0' || id === 'B5') {
+        const agent = await s.harness.context.prisma.agent.findUniqueOrThrow({ where: { id: agentId } })
+        const policy = agent.toolPolicy as Record<string, boolean>
+        for (const tool of ['message_search', 'message_history', 'history_lookup', 'memory_search', 'memory_read']) {
+          assert.equal(policy[tool], false, `${id}: ${tool} stays denied`)
+        }
+        const [entry] = await s.harness.evaluate(fixture, arm, prepared, OPTIONS)
+        assert.ok(entry)
+        assert.equal(entry.record.executionStatus, 'Failed', 'the mock reader did not create a dossier')
+        const request = JSON.stringify(s.model.requests[0] ?? [])
+        for (const episode of source.episodes) {
+          assert.ok(!request.includes(episode.reply), 'the fresh request does not include the reference transcript')
+          assert.ok(!request.includes(episode.feedback), 'the fresh request does not include feedback')
+        }
+        assert.equal(await s.harness.context.prisma.thought.count({ where: { organizationId } }), 0)
+      }
+    } finally { await s.harness.cleanup(prepared) }
+  }
+  for (const snapshot of snapshots.slice(1)) assert.deepEqual(snapshot, snapshots[0])
+})
+
 runDatabaseTest('learning harness teardown', async () => {
   if (!started) return
   await started.harness.stop()
