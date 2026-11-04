@@ -187,7 +187,7 @@ test('a page named like a file the folder ignores is mirrored under a name it sy
   ]
   const paths = mapTree([space()], pages).paths
   assert.deepEqual([1, 2, 3, 4, 5].map((n) => paths.get(pageId(n))), [
-    'Space/x_tmp', 'Space/_~$deck.docx', 'Space/_Thumbs.db', 'Space/Drafts_part', 'Space/x',
+    'Space/x.tmp_', 'Space/_~$deck.docx', 'Space/_Thumbs.db', 'Space/Drafts.part_', 'Space/x',
   ])
   for (const path of paths.values()) assert.equal(isIgnoredPath(path), false, path)
 })
@@ -198,8 +198,8 @@ test('a local edit of a page named x.tmp reaches Nessie', async (t) => {
   const doc = h.server.actor.create({ spaceId: h.space.id, parentPageId: null, kind: 'file', title: 'x.tmp', content: 'base' })
   await h.enable()
   await h.settle()
-  assert.equal(await h.read('Projects/x_tmp'), 'base')
-  await h.write('Projects/x_tmp', 'edited here')
+  assert.equal(await h.read('Projects/x.tmp_'), 'base')
+  await h.write('Projects/x.tmp_', 'edited here')
   h.advance(10_000)
   await h.settle()
   assert.equal(h.server.text(h.server.pages.get(doc.id)), 'edited here')
