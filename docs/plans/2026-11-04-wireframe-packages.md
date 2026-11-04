@@ -87,6 +87,8 @@ live in `content/pages/`, and duplicate page, dataset or shared-definition ident
 are rejected instead of silently overriding another file. Live invalidation runs
 after canonical package saves and restores commit, including generic document edits.
 Reusable component definitions follow the upstream `{ root: node }` contract.
+Text and heading nodes use `props.text`; buttons use `props.label`. Opening a package
+selects its root sitemap route, then its first route when no root route exists.
 The private editor excludes connector/computer tools and file
 attachments; its durable composer preserves the original package/page intent on
 an uncertain resend. Packages participate in Latest, Get Info, and sharing through

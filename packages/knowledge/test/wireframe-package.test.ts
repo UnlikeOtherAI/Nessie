@@ -15,6 +15,8 @@ test('starter renders two linked pages and a shared component in both display mo
   for (const mode of ['card', 'line'] as const) {
     const project = render(content.files, mode)
     assert.deepEqual([...project.pages.keys()].sort(), ['about', 'home'])
+    assert.match(project.pages.get('home')!, /<h1>Home<\/h1>/)
+    assert.match(project.pages.get('about')!, /<h1>About<\/h1>/)
     for (const html of project.pages.values()) {
       assert.match(html, /Shared footer/)
       assert.match(html, new RegExp(`wf-mode-${mode}`))
