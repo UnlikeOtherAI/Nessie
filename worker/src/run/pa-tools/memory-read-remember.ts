@@ -46,6 +46,10 @@ export const readRememberBundle = async (deps: RecallDeps, run: RunContext,
     { actorContext }, '', undefined,
     { exactMemoryId: id, requestedBy: run.consumedSources.requester() })
     if (fresh.memories.length !== 1) throw new Error('A memory dependency is no longer readable here.')
+    const placed = fresh.memories[0]!.metadata as Record<string, unknown> | null | undefined
+    if (placed?.['remember_revision_id'] !== revision.revisionId) {
+      throw new Error('A memory dependency revision changed.')
+    }
     const graph = materialised.sourceGraph.find(entry => entry.revisionId === revision.revisionId)
     if (!graph?.sources.length) throw new Error('The memory bundle has incomplete source lineage.')
     const scopeKeys = new Set(fresh.lineages.flatMap(lineage => [

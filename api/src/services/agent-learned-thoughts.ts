@@ -51,7 +51,7 @@ const itemOf = (thought: Thought, canEdit: boolean): AgentMemoryItem => {
 export const loadLearnedThought = async (deps: AgentMemoriesDeps, actor: AuthorizedActionContext,
   agentId: string, revisionId: string) => {
   const id = revisionId.slice(PREFIX.length)
-  if (!isLearnedThoughtId(revisionId) || !/^[0-9a-f-]{36}$/i.test(id)) throw missing()
+  if (!isLearnedThoughtId(revisionId) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) throw missing()
   const scope = await scopeOf(deps, actor, agentId)
   const thought = await deps.prisma.thought.findUnique({ where: { id } })
   if (!thought || !await readable(deps, thought, scope)) throw missing()

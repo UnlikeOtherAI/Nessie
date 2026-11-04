@@ -1,10 +1,11 @@
+import { renderProcedureMarkdown } from '@remember-ninja/learning'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { Pool } from 'pg'
-import { computeFingerprint } from '@nessie/memory'
+import { computeFingerprint, markRecallApplied, recordRecallOutcome } from '@nessie/memory'
 import { isAgentAccessibleToActor } from '@nessie/runtime'
 import { registerAgentMemoryRoutes } from '../src/routes/agent-memories.js'
 import { cleanLocalMemory, seedLocalMemory, seedOtherAgentPreferences, type LocalMemoryFixture } from '../../packages/runtime/test/explicit-personal-thought-fixture.js'
@@ -12,7 +13,7 @@ import { prepareLocalFixtureActor } from '../../worker/test-harness/local-human-
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const fixture = async (body: (f: LocalMemoryFixture, deps: {
-  prisma: PrismaClient; call: (method: 'GET' | 'POST', suffix: string, payload?: unknown) =>
+  prisma: PrismaClient; pool: Pool; call: (method: 'GET' | 'POST' | 'PUT', suffix: string, payload?: unknown) =>
     Promise<Awaited<ReturnType<ReturnType<typeof Fastify>['inject']>>>;
   select: (teamId?: string, userId?: string) => void
 }) => Promise<void>) => {
@@ -25,7 +26,7 @@ const fixture = async (body: (f: LocalMemoryFixture, deps: {
     isAgentAccessibleToActor: (actor, agentId) => isAgentAccessibleToActor(prisma, actor, agentId),
     requireActorContext: () => actor } as Parameters<typeof registerAgentMemoryRoutes>[1])
   try {
-    await body(f, { prisma, select: (teamId, userId) => { actor = f.actor(teamId, userId) },
+    await body(f, { prisma, pool, select: (teamId, userId) => { actor = f.actor(teamId, userId) },
       call: async (method, suffix, payload) => {
         actor = await prepareLocalFixtureActor(prisma, actor)
         return app.inject({ method, url: `/api/agents/${f.agent.id}/memories${suffix}`,
@@ -163,3 +164,50 @@ dbTest('saved preferences use bounded independent pages and recheck private owne
     assert.equal((await d.call('GET', `?store=local&limit=10&cursor=${cursor}`)).statusCode, 404)
   }
 }))
+
+
+dbTest('learned procedures support reliable decisions, immutable correction, replay and complete Forget offline',
+  () => fixture(async (f, d) => {
+    const markdown = renderProcedureMarkdown({ applicability: 'Reviewing reports.', inputs: 'Current records.',
+      preconditions: 'The records are readable.', steps: 'Use `kb_read({id})` to check the current totals.',
+      'completion-checks': 'The totals agree.', recovery: 'Stop on a mismatch.',
+      'evidence-and-limitations': 'Observed once; unverified elsewhere.' })
+    const saved = await f.save(markdown)
+    await d.prisma.thought.update({ where: { id: saved.id }, data: { ownerId: f.agent.id, ownerType: 'agent',
+      audienceType: 'channel', audienceId: f.channel.id, memoryType: 'procedural', memoryCategory: 'fact',
+      metadata: { kind: 'procedure', memory_origin: 'post_run_consolidation', learning: { kind: 'procedure',
+        state: 'candidate', descriptor: 'Check report totals', applicability: 'Reviewing reports.', toolNames: ['kb_read'],
+        evidence: { runIds: [f.run.id], toolCallIds: [] }, supersedes: [], uncertainty: 0.5, provenance: 'observed' } } } })
+    const id = `learned.${saved.id}`
+    const listed = await d.call('GET', '?store=learned')
+    assert.equal(listed.statusCode, 200, listed.body)
+    assert.equal(listed.json().data.records[0]?.revisionId, id)
+    assert.equal((await d.call('GET', `/${id}`)).json().data.state, 'candidate')
+    assert.equal((await d.call('PUT', `/${id}/reliable`, { reliable: true })).statusCode, 200)
+    assert.equal((await d.call('GET', `/${id}`)).json().data.state, 'active')
+    await markRecallApplied({ organizationId: f.org.id, runId: f.run.id, thoughtId: saved.id }, d.pool)
+    await d.prisma.toolCall.create({ data: { runId: f.run.id, agentId: f.agent.id, toolName: 'kb_read',
+      inputSummary: '', success: true, startedAt: new Date() } })
+    await recordRecallOutcome({ organizationId: f.org.id, outcome: 'pass', source: 'verifier',
+      target: { runId: f.run.id } }, d.pool)
+    const detail = (await d.call('GET', `/${id}`)).json().data
+    assert.equal(detail.learning.passed, 1)
+    assert.match(detail.learning.lastSuccessfulRunHref, new RegExp(`/channels/${f.channel.id}/threads/${f.thread.id}/`))
+    const requestId = randomUUID()
+    const nextText = markdown.replace('current totals', 'current totals twice')
+    const edit = await d.call('POST', `/${id}/revisions`, { markdown: nextText, requestId })
+    assert.equal(edit.statusCode, 200, edit.body)
+    const nextId = edit.json().data.revisionId as string
+    assert.notEqual(nextId, id)
+    assert.equal((await d.call('GET', `/${nextId}`)).json().data.state, 'candidate')
+    const replay = await d.call('POST', `/${id}/revisions`, { markdown: nextText, requestId })
+    assert.equal(replay.statusCode, 200, replay.body)
+    assert.equal(replay.json().data.revisionId, nextId)
+    assert.equal((await d.call('GET', `/${id}`)).statusCode, 404)
+    assert.equal((await d.call('GET', `/learned.${'-'.repeat(36)}`)).statusCode, 404)
+    assert.equal((await d.call('POST', `/${nextId}/forget`)).statusCode, 200)
+    assert.equal((await d.call('GET', `/${nextId}`)).statusCode, 404)
+    assert.equal(await d.prisma.thoughtRecall.count({ where: { thoughtId: saved.id } }), 0)
+    const retired = await d.prisma.thought.findUniqueOrThrow({ where: { id: saved.id } })
+    assert.deepEqual([retired.appliedCount, retired.passedCount, retired.failedCount], [0, 0, 0])
+  }))
