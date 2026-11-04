@@ -293,6 +293,31 @@ with one collection failure. It is not counted as a passing check. The complete
 local reruns above are the successful unit and database evidence. Failed
 baseline reports remain available beside the corrected results.
 
+### Headless browser evaluation
+
+All nine existing billing journeys have passing local runs against Vite and
+synthetic API boundaries. The product UI is unchanged by this audit. Evidence
+is retained outside the worktrees under `Documents/Codex/2026-11-04/nessie-billing-audit`.
+
+| Journey | Passing Nessie revision | Scope |
+| --- | --- | --- |
+| Privacy, region, organisation creation, credit offers, attention | `68a6774ca5` | Existing rendered customer flows and refusal states |
+| Invoices | `672905c2d8` | Desktop/mobile, light/dark, payment/refund/credit-note display and mock PDF transport |
+| App Store purchase boundaries | `672905c2d8` | Purchases hidden where required; bridge fixtures, not an installed app |
+| Budgets | `9d287787e6` | Manager/member scope, held-run retry, saved exact credit limit, composer without a cap control |
+| Payment recovery and responsive layouts | `82c4119af2` | Failed/cancelled/authentication-required purchase recovery, preserved Designer conversation, Czech/German at 320/390/768/1280 pixels |
+
+The first runs retained failures from stale fixtures: iOS deliberately hides
+purchase controls, manual Designer configuration hides its conversation until
+the Create tab is selected, and required credit-limit labels include an
+asterisk. The budget standard deliberately removed composer credit caps.
+Corrected assertions follow these current flows. An invoice heading timed out
+on its first cold route load; its diagnostic rerun passed without a product
+change. That does not establish hosted performance. Representative payment
+recovery, held-run and partial-refund screenshots were visually inspected.
+These passes do not establish real hosted signup, invitation acceptance,
+Stripe card collection or legal PDF contents.
+
 The staging Nessie database was inspected inside a verified read-only
 transaction through root SSH. No existing financial dates or records were
 rewritten. Simulated time advances use owned Stripe clocks and isolated SQL

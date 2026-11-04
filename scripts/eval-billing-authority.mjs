@@ -24,7 +24,7 @@ const files = readdirSync(path.join(apiRoot, 'tests', kind))
   .sort().map((name) => `tests/${kind}/${name}`);
 assert.ok(files.length > 0, 'No billing evaluation files found');
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
-const dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], {
+const dirty = execFileSync('git', ['status', '--porcelain'], {
   cwd: root, encoding: 'utf8',
 }).trim().length > 0;
 // Do not overwrite failed-run evidence. Every invocation gets its own directory.
