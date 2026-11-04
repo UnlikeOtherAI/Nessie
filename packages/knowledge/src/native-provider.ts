@@ -1,4 +1,5 @@
 import { releasedPublishedPage } from './project-body-projection.js'
+import { notifyPackageChange } from './version-events.js'
 import { createHash } from 'node:crypto'
 import { createPageInTransaction } from './native-page-create.js'
 import { lockKnowledgeTreeMoves, nextKnowledgeSiblingPosition } from './native-tree-lock.js'
@@ -320,10 +321,11 @@ export const createNativeKnowledgeProvider = (
   },
   movePage: (input) => movePage(prisma, input),
   publishPage: (input) => publishPage(prisma, options, input),
-  restoreVersion: (input) => restoreVersion(prisma, options, input),
+  restoreVersion: (input) => restoreVersion(prisma, options, input).then(page => notifyPackageChange(page, options)),
   searchPages: (input) => searchNativePages(prisma, input),
   searchPagesHybrid: (input) => searchNativePagesHybrid(prisma, input),
-  updatePage: (pageId, input) => updatePage(prisma, options, pageId, input),
+  updatePage: (pageId, input) => updatePage(prisma, options, pageId, input)
+    .then(page => notifyPackageChange(page, options)),
   updateSpace: (organizationId, spaceId, input) => updateSpace(prisma, organizationId, spaceId, input),
 })
 
