@@ -1,13 +1,13 @@
 # Customer services and outreach evidence
 
-The [manifest](manifest.json) enumerates 116 visibly changed page/state/device
-pairs and the 130 PNG files they use. It records the image dimensions, SHA-256
+The [manifest](manifest.json) enumerates 120 visibly changed page/state/device
+pairs and the 134 PNG files they use. It records the image dimensions, SHA-256
 checksums and checksums of the final changed admin source. The PR embeds each
 pair directly, with Before on the left and After on the right.
 
 ## Source and capture method
 
-- Before is the actual `25cde616a70c15c9e0289694e6ac00457b1d0dba` source,
+- Before is the actual `7b625d4d134489e5dc5352bdcea353af9c6fd852` source,
   installed in a separate baseline worktree. Its product components were not edited.
 - Final is the implementation in the commit containing this manifest. The
   screenshots use the Nessie theme, English (UK), London timezone and headless Chrome.
@@ -29,6 +29,14 @@ Only changed UI is included. Separate captures of unchanged navigation and
 duplicate setup/history fixtures are omitted from the manifest.
 
 ## Acceptance and verification
+
+The separate [hands-on report](hands-on.md) records ordinary UI use against the
+real API, PostgreSQL, embedded worker and TLS mail server: two personalized
+messages and an Inbox reply were delivered and read back over IMAP. It names
+the exact revisions and controlled provider boundary. The final DeepCRM-backed
+journey remains open: the user's signed-in Full Send deployment still renders
+the older CRM screens and has no Outreach entry. These screenshots do not close
+that acceptance gap.
 
 | Capability | Home and in-context entry point | Verification |
 | --- | --- | --- |
