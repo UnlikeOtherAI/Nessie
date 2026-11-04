@@ -1,18 +1,7 @@
 # Focused verification gates
 
-Tool-result bounds and retained originals: `pnpm exec turbo run test:tool-results
---filter=@nessie/worker --concurrency=1` with `DATABASE_URL` and `TZ=UTC` exported.
-This unit gate covers literal truncation notices, complete preview bounds,
-smaller downstream caps, redacted original retention and the actual loop input.
-It opens no database and makes no provider calls. Uncoached model recovery is
-a separate opt-in [context recovery evaluation](context-recovery-evaluation.md).
-
-Research retrieval comparison: the opt-in Python runner in
-`scripts/research-crawl-eval/` measures Crawl4AI and Scrapling on the same
-controlled and public live pages, without provider calls or product builds.
-Run on Maxis with isolated Python/browser artifacts; see
-[research retrieval](research-crawler-evaluation.md). It is not a CI or native
-app gate and does not prove a production agent has an installed crawler.
+`test:web-gathering`: [public web gathering](web-gathering.md#verification-and-cost).
+`test:tool-results`: [tool-result bounds and retained originals](context-recovery-evaluation.md#deterministic-tool-result-gate).
 
 Request timing (`Server-Timing`, `Timing-Allow-Origin`, the slow-query log):
 `turbo run test:request-timing --filter=@nessie/api --filter=@nessie/runtime
@@ -975,3 +964,11 @@ Human reply-panel reactions use the existing local-only
 `test:e2e:reply-broadcast --reactions-only` journey. It checks successful toggle
 requests and visible add/remove results for the root and reply at 1280/390 px
 without realtime delivery; see [reply-panel reactions](reply-broadcast.md#human-reactions-in-the-reply-panel).
+
+## Automatic DeepCRM storage
+
+DeepCRM connection, CRM authority resolution, retired HubSpot imports/consent/contact-form writes and
+CRM settings use `pnpm exec turbo run test:crm-storage --concurrency=2` with an
+isolated `DATABASE_URL`. Rendered checks use the local-only
+`pnpm --filter @nessie/admin test:e2e:crm-storage`; see
+[the verification contract](hubspot-sync.md). No native app inputs change.

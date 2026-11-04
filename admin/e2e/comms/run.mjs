@@ -204,36 +204,12 @@ const run = async () => {
     assert(fixture.calls.some((call) => call.pathname.endsWith('/sync')),
       'The manual refresh doorway was not sent')
     await page.goto(`${adminUrl}/comms/crm-settings`, { waitUntil: 'domcontentloaded' })
-    await page.getByText('HubSpot').first().waitFor()
-    // The page saves as it changes: the one button left submits a HubSpot token whole.
-    await page.getByRole('button', { name: 'Connect HubSpot', exact: true }).waitFor()
-    assert(await page.getByRole('button', { name: 'Save', exact: true }).count() === 0,
-      'Customer records still asks for Save')
+    assert(await page.getByRole('radio', { name: 'HubSpot' }).count() === 0, 'HubSpot storage is still offered')
+    assert(await page.getByRole('button', { name: 'Connect HubSpot', exact: true }).count() === 0,
+      'Customer records still asks for a HubSpot token')
     await shot(page, 'crm-settings-desktop')
     const crmSaves = () => fixture.calls.filter((call) => call.method === 'PUT'
       && call.pathname === `/api/comms/crm-authorities/${fixture.ids.team}`)
-    const nessieRecords = page.getByRole('radio', { name: 'Nessie records' })
-    // Choosing Nessie records saves at once. Every refusal used to surface only
-    // as the generic "Something went wrong" toast; now the status line names it
-    // and the choice draws back to what the team has.
-    fixture.setCrmSaveRefusal({ status: 503, code: 'CRM_CONNECTOR_UNAVAILABLE', message: 'DeepCRM connector is not installed.' })
-    await nessieRecords.click()
-    await page.getByRole('alert').filter({ hasText: 'DeepCRM isn\'t set up on this Nessie instance yet' }).waitFor()
-    assert(await page.getByText('Something went wrong').count() === 0,
-      'A named CRM refusal was covered by the generic toast')
-    await page.waitForFunction(() => document.querySelector('input[type="radio"][value="hubspot"]')?.checked === true)
-    await shot(page, 'crm-settings-deepcrm-not-installed')
-    // The refusal was deliberate; it is not a browser error.
-    errors.splice(0, errors.length, ...errors.filter((line) => !line.includes('/api/comms/crm-authorities/')))
-    fixture.setCrmSaveRefusal(null)
-    await nessieRecords.click()
-    await page.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
-    assert(await page.getByRole('button', { name: /Connect my account/ }).count() === 0,
-      'DeepCRM still asks each person to connect an account')
-    const saved = JSON.parse(crmSaves().at(-1).body)
-    assert(saved.provider === 'deepcrm' && saved.objectType === 'person' && saved.displayNameAttribute === 'name'
-      && !('emailAttribute' in saved), `DeepCRM save posted ${JSON.stringify(saved)}`)
-    await shot(page, 'crm-settings-deepcrm-saved')
     // The field names wait under a fold nobody on the standard template opens,
     // and each saves when the person leaves it.
     await page.getByText('Record field names', { exact: true }).click()
@@ -268,10 +244,7 @@ const run = async () => {
     await page.waitForURL((url) => url.pathname.startsWith('/admin'))
     await shot(page, 'crm-settings-back-desktop')
     await page.goto(`${adminUrl}/comms/crm-settings`, { waitUntil: 'domcontentloaded' })
-    await page.getByText('HubSpot').first().waitFor()
-    await nessieRecords.click()
-    // Nessie records ride each person's UnlikeOtherAI sign-in: nothing to connect.
-    await page.getByText(/there is nothing to connect/).first().waitFor()
+    await page.getByText('Record field names', { exact: true }).waitFor()
     assert(await page.getByRole('button', { name: /Connect my account/ }).count() === 0,
       'DeepCRM still offers a per-person account connection')
     await shot(page, 'crm-settings-deepcrm-desktop')

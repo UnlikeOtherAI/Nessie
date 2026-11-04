@@ -28,6 +28,7 @@ import {
   LedgerIdentityConfigurationUnsetError,
   setDeepWaterTeamEnablement,
 } from '../../services/deepwater-activation.js'
+import { automaticallyConnectDeepCrm, type DeepCrmConnectCalls } from '../../services/deepcrm-auto-connect.js'
 import { withDeepCrmReadiness } from '../../services/deepcrm-readiness.js'
 import type { DeepCrmProbeFn } from '../../services/deepcrm-sync.js'
 import { resolveDeepWaterResearchReadiness } from '../../services/deepwater-research-readiness.js'
@@ -43,6 +44,7 @@ export const registerIntegrationProductRoutes = (
   deps: RouteDeps,
   // DeepCRM cannot be reached from a test; its sync's probe is the seam.
   deepCrmProbe?: DeepCrmProbeFn,
+  deepCrmConnectCalls: DeepCrmConnectCalls = {},
 ): void => {
   // DeepCRM's Refresh / Sync as me and the member-safe agent-tools read.
   registerDeepCrmRoutes(app, deps, deepCrmProbe)
@@ -90,6 +92,14 @@ export const registerIntegrationProductRoutes = (
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
+
+    try {
+      await automaticallyConnectDeepCrm(deps, actorContext, request.id, {
+        ...deepCrmConnectCalls, ...(deepCrmProbe ? { readTools: deepCrmProbe } : {}),
+      })
+    } catch (error) {
+      request.log.warn({ err: error }, 'Automatic DeepCRM connection will retry on the next read')
+    }
 
     const products = await listIntegratedProducts(prisma, {
       organizationId: actorContext.tenant.organizationId,

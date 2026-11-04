@@ -58,5 +58,7 @@ export const discoveryCatalog = (
   const operations = all.filter(operation => !withheld || operation.capabilityId !== withheld.capabilityId
     || !withheld.groupIds.includes(operation.groupId))
   return new ToolCatalog(operations, undefined,
-    guides.filter(guide => operations.some(operation => operation.capabilityId === guide.capabilityId)))
+    guides.filter(guide => operations.some(operation => operation.capabilityId === guide.capabilityId))
+      .map(guide => ({ ...guide, entries: guide.entries.filter(entry => !withheld
+        || guide.capabilityId !== withheld.capabilityId || !withheld.groupIds.includes(entry.groupId)) })))
 }

@@ -22,14 +22,13 @@ import {
  * to make — read DeepCRM's tools again (Refresh), or read them as themselves
  * and keep them current as themselves (Sync as me).
  *
- * There is no switch. The team's CRM choice in Clients › CRM settings is the
- * one act that turns DeepCRM on for its agents, so a team that has not chosen
- * it is sent there. Neither action removes anything an agent holds except
+ * There is no switch: DeepCRM connects automatically. Clients › CRM settings
+ * owns advanced mappings and connection repair. Neither repair action removes anything an agent holds except
  * what DeepCRM itself retired, so neither asks for confirmation.
  */
 export const DeepCrmTeamControls = ({ surface = 'app' }: {
   /**
-   * `crm_settings` is the line under a saved DeepCRM choice in Clients › CRM
+   * `crm_settings` is the line beside the DeepCRM mapping in Clients › CRM
    * settings: the same verdict and the same Sync as me, said from there.
    */
   surface?: 'app' | 'crm_settings'
@@ -95,7 +94,7 @@ export const DeepCrmTeamControls = ({ surface = 'app' }: {
             <button
               className={[
                 'admin-button w-full sm:w-auto',
-                // The Clients page's primary is Save CRM choice; this repair sits beside it.
+                // Connection repair stays secondary beside the Clients mapping.
                 control === 'sync_as_me' && surface === 'app' ? 'admin-button-primary' : 'admin-button-secondary',
               ].join(' ')}
               data-control={control}

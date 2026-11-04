@@ -1,11 +1,10 @@
 # One research reader, with a fast HTTP path and shared cleanup
 
-Recommend one agent-facing `web_read` operation for a page, several URLs or a
-bounded site crawl. The most useful candidate fast path in this experiment is
-**Scrapling HTTP fetching plus Crawl4AI's LXML cleaning/pruning**, with
-**Crawl4AI browser rendering** available for JavaScript content. Keep engine
-selection behind the operation. This is an evaluated proposal; no production
-tool, connector, prompt, permission or dependency was changed.
+The initial service proposal is superseded by the
+[shared Deep Agent implementation](../../web-gathering.md). These measurements
+compare crawler configurations; they do not justify operating a new service by
+themselves. The implemented default uses lightweight local HTML extraction,
+with existing Nessie search, transport and evidence controls.
 
 The larger immediate improvement is consistent cleanup. Deep Agent's existing
 client prefers raw Markdown over fit Markdown. Switching libraries alone does
@@ -62,28 +61,13 @@ The extra pruning work was about 0.1 ms at that median. CPU totals/means are
 retained too; short operations can fall below Windows CPU-accounting ticks,
 so a zero per-operation CPU sample does not establish zero processing cost.
 
-## What to build
+## Adoption decision
 
-1. Keep one operation in the existing Web capability. Accept explicit URLs,
-   `page`/`site` scope and page/depth/time/byte budgets. The model chooses
-   relevance; the service enforces structural limits. Search remains separate.
-2. Prototype the measured HTTP hybrid behind the crawler service's existing
-   boundary. Reuse the same cleaner after browser rendering. Agents should not
-   need separate Scrapling, Crawl4AI and basic-fetch operations.
-3. Make rendering explicit or escalate on structural failure to obtain page
-   content. A short valid article is not a reason to start a browser. A model
-   that needs missing content can request rendered retrieval through the same
-   operation. The automatic escalation policy itself is not evaluated here.
-4. Return clean Markdown, requested/final source URLs, timestamps, hashes,
-   status and partial/truncation information. Reuse existing original-output
-   retention/readback for long pages. In this corpus, the 4,000-character
-   preview retained only 87/102 live fact occurrences even after good pruning;
-   complete extraction is not equivalent to complete agent-visible evidence.
-5. Run the actual selected-team agent journey before rollout: discover the
-   operation, retrieve a page/list/site, continue a long result, and reject
-   revoked access. Review changed grants and measure descriptor/context token
-   cost before replacing existing tools. A catalog entry alone establishes
-   neither installation nor an agent's permission to call it.
+Reuse Deep Agent's default public reader and Nessie's existing capability
+worker instead of adding `web_read`, a second planner or another Python
+service. Search remains host-configured and metered. Browser crawling remains
+optional until a concrete adapter has a tested egress contract and useful
+matched results. The benchmark data remains an opt-in basis for that decision.
 
 ## Evidence and limits
 

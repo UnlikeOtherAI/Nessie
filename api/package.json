@@ -158,7 +158,8 @@
     "test:helper-drawer": "node --test --test-concurrency=1 --import tsx test/site-agent-host-identity-db.test.ts test/site-agent-operator-origin.test.ts test/site-agent-surface.test.ts test/site-agent-session-handoff.test.ts",
     "test:tool-groups": "node --test --test-concurrency=1 --import tsx test/tool-group-evaluation.test.ts test/tool-group-evaluation-routes.test.ts test/tool-group-evaluation-custody.test.ts test/tool-group-evaluation-postgres.test.ts test/inference-model-test.test.ts test/tool-group-evaluation-campaigns.test.ts test/runtime-source-revision.test.ts test/tool-group-usage-evidence.test.ts test/tool-group-usage-reconciliation.test.ts test/tool-group-usage-evidence-postgres.test.ts test/tool-group-evaluation-security.test.ts test/tool-group-evaluation-suites.test.ts test/tool-group-ledger-receipt-reader.test.ts test/tool-group-campaign-funding.test.ts",
     "test:tool-group-recovery": "node --test --test-concurrency=1 --import tsx test/tool-group-evaluation-recovery-postgres.test.ts test/tool-group-evaluation-recovery-evidence-postgres.test.ts test/tool-group-evaluation-retention-postgres.test.ts test/tool-group-campaign-funding-postgres.test.ts",
-    "test:team-rename": "node --test --test-concurrency=1 --import tsx test/workspace-rename-uoa.test.ts test/project-team-rename-uoa.test.ts"
+    "test:team-rename": "node --test --test-concurrency=1 --import tsx test/workspace-rename-uoa.test.ts test/project-team-rename-uoa.test.ts",
+    "test:crm-storage": "node --test --test-concurrency=1 --import tsx test/deepcrm-enablement-postgres.test.ts test/deepcrm-announce-postgres.test.ts test/comms-customer-entitlement-db.test.ts test/comms-customer-import-signin-db.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",
