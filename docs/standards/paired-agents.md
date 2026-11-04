@@ -28,7 +28,11 @@ connects each client is in [connecting MCP clients](../connecting-mcp-clients.md
   UnlikeOtherAI, UOA's live answer for that team's own identity, whose
   organisation and team roles replace anything stored; for a local team, the
   person's team and project membership. Leaving a team ends a connection's
-  reach into it on the next call.
+  reach into it on the next call. Both credential verification and per-tool team
+  admission use the API instance's `authorizeUoa` function, which resolves the
+  captured assurance reference through that instance's encrypted custody. A
+  successful connection or tool listing does not skip the per-tool check; missing
+  custody stays unavailable, and revoked proof stays denied.
 - **Publishing is a request, never a grant.** "Agents draft; only a human may
   publish" is enforced for in-house agents by refusing an `agent` actor
   outright (`api/src/routes/knowledge-base.ts`). A credential resolves as a
