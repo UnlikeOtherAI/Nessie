@@ -5,10 +5,12 @@ import { setTimeout } from 'node:timers/promises';
 
 // Opt-in provider verification, never a production billing implementation or CI task.
 const account = process.argv[2];
+const billingMode = process.argv[4] ?? 'classic';
 if (!/^acct_[A-Za-z0-9]+$/.test(account ?? '') || process.argv[3] !== '--create-test-data') {
-  console.error('Usage: node scripts/verify-stripe-seat-lifecycle.mjs acct_... --create-test-data');
+  console.error('Usage: node scripts/verify-stripe-seat-lifecycle.mjs acct_... --create-test-data [classic|flexible]');
   process.exit(2);
 }
+assert.ok(['classic', 'flexible'].includes(billingMode), 'Unknown billing mode');
 const cli = process.env.STRIPE_CLI_PATH || 'stripe';
 const env = { ...process.env };
 delete env.STRIPE_API_KEY;
@@ -76,7 +78,7 @@ async function verify() {
     frozen_time: timestamp('2026-01-31T12:00:00'), name: run,
   }, 'clock');
   created.clock = clock.id;
-  report('started', { account, mode: 'test', run, version, ...created });
+  report('started', { account, mode: 'test', billingMode, run, version, ...created });
   const product = api('post', '/v1/products', {
     name: 'Nessie verification only - provisional EUR 3 seat',
     'metadata[verification_run]': run,
@@ -98,6 +100,7 @@ async function verify() {
   created.customer = customer.id;
   const subscription = api('post', '/v1/subscriptions', {
     customer: customer.id, 'items[0][price]': price.id, 'items[0][quantity]': 1,
+    'billing_mode[type]': billingMode,
     payment_behavior: 'error_if_incomplete', 'metadata[verification_run]': run,
   }, 'subscription');
   created.subscription = subscription.id;
@@ -149,8 +152,36 @@ async function verify() {
   assert.equal(invoices.data.length, 4);
   assert.ok(invoices.data.every((value) => value.total >= 0 && value.status === 'paid'));
   assert.equal(api('get', `/v1/customers/${customer.id}`).balance, 0);
+
+  await advance('2026-03-16T00:00:00');
+  const declinedCard = api('post', '/v1/payment_methods', {
+    type: 'card', 'card[token]': 'tok_chargeDeclined',
+  }, 'declined-card');
+  api('post', `/v1/payment_methods/${declinedCard.id}/attach`, {
+    customer: customer.id,
+  }, 'attach-declined-card');
+  api('post', `/v1/customers/${customer.id}`, {
+    'invoice_settings[default_payment_method]': declinedCard.id,
+  }, 'use-declined-card');
+  const pending = api('post', `/v1/subscriptions/${subscription.id}`, addition, 'declined-acceptance');
+  assert.ok(pending.pending_update, 'Unpaid addition must remain pending');
+  assert.equal(pending.items.data[0].quantity, 1);
+  const unpaid = invoice(pending.latest_invoice);
+  assert.equal(unpaid.status, 'open');
+  assert.equal(unpaid.amount_due, 150);
+  assert.equal(unpaid.amount_paid, 0);
+  report('decline_held', { quantity: 1, invoice: unpaid });
+  api('post', `/v1/customers/${customer.id}`, {
+    'invoice_settings[default_payment_method]': card.id,
+  }, 'restore-card');
+  api('post', `/v1/invoices/${pending.latest_invoice}/pay`, {}, 'recover-payment');
+  const recovered = api('get', `/v1/subscriptions/${subscription.id}`);
+  assert.equal(recovered.pending_update, null);
+  assert.equal(recovered.items.data[0].quantity, 2);
+  assert.equal(invoice(pending.latest_invoice).amount_paid, 150);
+  report('decline_recovered', { quantity: 2, invoice: invoice(pending.latest_invoice) });
   report('passed', {
-    account, mode: 'test', run, ...created,
+    account, mode: 'test', billingMode, run, ...created,
     invoice_totals_minor: invoices.data.map((value) => value.total),
     customer_balance: 0, scope: 'Stripe primitives only; not Nessie or UOA integration',
   });
