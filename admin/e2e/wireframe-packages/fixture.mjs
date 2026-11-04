@@ -26,7 +26,7 @@ export const installWireframeFixture = async (context, state, { baseline = false
   // A real empty folder entry point: creation must return and open the saved package.
   documentFixture.listedPages.splice(0)
   const channel = {
-    id: ids.channel, defaultThreadId: ids.thread, label: 'Wireframe Designer',
+    id: ids.channel, defaultThreadId: '99000000-0000-4000-8000-000000000011', label: 'Wireframe Designer',
     createdAt: stamp, updatedAt: stamp, lastMessageAt: stamp, unreadCount: 0,
     organizationId: ids.organization, projectId: ids.project, projectName: 'Launch',
     teamId: ids.team, teamName: 'Delivery', scope: 'project', slug: 'wireframe-designer',
