@@ -16,6 +16,11 @@ Run `pnpm exec turbo run test:folder-sync --concurrency=2` (or narrow with
 `--filter`) with an exclusive migrated `DATABASE_URL` and `TZ=UTC` exported.
 Without the URL, Postgres suites skip and provide no database coverage.
 
+For move-order debugging, `pnpm exec turbo run test:folder-sync-moves
+--filter=@nessie/executor --concurrency=1` runs the parent-copy and rename-cycle
+regressions against the signed fake server. Their only compiled workspace
+dependency is the schemas package. They remain in the full gate too.
+
 - `@nessie/executor`: path mapping, ignore rules, reconciler and properties,
   merge, brake, index store, local filesystem, engine, daemon wiring, CLI,
   conflict matrix C1–C36, A1 and R1–R7, and the simulator in four shards.
