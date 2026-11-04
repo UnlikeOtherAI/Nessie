@@ -1,5 +1,14 @@
 # Memory, Reasoning, and Outcome Tracking Implementation Plan
 
+> **Status (2026-11-03):** outcome tracking now runs in the run pipeline, on
+> the recall ledger rather than on `thought_reasonings`: `thought_recalls`
+> carries the run, whether it applied the memory and the outcome, and
+> `thoughts` carries applied/passed/failed counters that recall ranking reads
+> in place of `thought_outcome_score` (see
+> [agent memories](../standards/agent-memories.md#learned-recall-and-admission) → "Use").
+> `thought_reasonings.outcome` and `PUT /api/thoughts/:id/outcome` are as this
+> plan built them and nothing in the run pipeline writes them.
+
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
 **Goal:** Add a complete memory system to Nessie with pgvector-powered semantic search, structured reasoning capture, thought linking/supersession, and outcome tracking that transforms stored facts into accumulated experience.

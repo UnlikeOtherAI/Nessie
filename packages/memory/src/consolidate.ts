@@ -153,6 +153,14 @@ export type ConsolidateRunMemoriesOutput = {
   skippedReason?: string
 }
 
+const boundedTailLimit = (requested: number | undefined): number => {
+  if (requested === undefined || !Number.isFinite(requested) || requested < 1) {
+    return DEFAULT_THREAD_TAIL_LIMIT
+  }
+  // The trigger and the reply each need a reserved place when both exist.
+  return Math.min(DEFAULT_THREAD_TAIL_LIMIT, Math.max(2, Math.floor(requested)))
+}
+
 export const selectConsolidationCandidates = (
   run: ConsolidationRunContext,
   messages: ConsolidationThreadMessage[],
