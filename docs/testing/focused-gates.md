@@ -1,5 +1,14 @@
 # Focused verification gates
 
+Stripe seat-provider verification: `node scripts/verify-stripe-seat-lifecycle.mjs
+acct_... --create-test-data` uses the authenticated Stripe CLI in the explicitly
+named sandbox, creates isolated tagged test-clock data, and checks immediate
+payment, anniversary renewal, prorated additions, replay and removal without
+credit. `STRIPE_CLI_PATH` can select the installed executable. It never runs in
+CI, never passes `--live`, and retains failed fixtures for inspection. This is
+provider verification only, not the Nessie/UOA signup or invitation journey;
+see [automatic seat billing](../plans/2026-11-04-automatic-seat-billing.md).
+
 `test:web-gathering`: [public web gathering](web-gathering.md#verification-and-cost).
 `test:tool-results`: [tool-result bounds and retained originals](context-recovery-evaluation.md#deterministic-tool-result-gate).
 
