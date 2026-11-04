@@ -33,6 +33,9 @@ const { values } = parseArgs({ args: cliArgs, options: {
   plan: { type: 'string' },
 } })
 
+// Product configuration also reads CLI flags; experiment flags belong only to this runner.
+process.argv = process.argv.slice(0, 2)
+
 const fail = (message: string): never => {
   console.error(`[eval:learning] ${message}`)
   process.exit(2)
