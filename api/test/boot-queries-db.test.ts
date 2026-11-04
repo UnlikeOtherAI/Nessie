@@ -139,7 +139,8 @@ const seed = async (prisma: PrismaClient) => {
   await prisma.run.create({ data: { agentId: pa.id, threadId: otherPaDm.generalId, status: 'running',
     createdAt: at(42) } })
 
-  return { admin, agent, dm, organization, other, pa, privateRoom, teamA, teamB, viewer, threads: [
+  return { admin, agent, dm, organization, other, pa, privateRoom, teamA, teamB, viewer,
+    viewerPaDm: viewerPaDm.id, threads: [
     publicRoom.generalId, privateRoom.generalId, dm.generalId, conversation.id, otherDm.generalId,
     teamBDm.generalId, viewerPaDm.generalId, otherPaDm.generalId,
   ] }
@@ -163,6 +164,7 @@ const legacyLastMessageAt = async (prisma: PrismaClient, threadIds: string[]) =>
 }
 
 const legacyLatestUnread = async (prisma: PrismaClient, threadIds: string[], userId: string) => {
+  if (threadIds.length === 0) return new Map<string, string>()
   const rows = await prisma.$queryRaw<Array<{ message_id: string; thread_id: string }>>(Prisma.sql`
     SELECT DISTINCT ON (m.thread_id) m.id AS message_id, m.thread_id
     FROM "messages" m
@@ -233,10 +235,14 @@ databaseTest('boot reads answer as before, inside the same visibility', async (t
   await t.test('the viewer sees the DM with its replies and conversation, and nothing of others', async () => {
     const items = await listUnreadDirectMessages(prisma, { organizationId: fixture.organization.id,
       teamId: fixture.teamA.teamId, userId: fixture.viewer.id })
-    // m4 (a reply the panel never opened), m10, m11 and the conversation's m15;
-    // never the viewer's own m12, the tombstone, or a read root.
-    assert.deepEqual(items.map((item) => [item.channelId, item.unreadCount]), [[fixture.dm.id, 4]])
-    assert.equal(items[0]?.latestMessage.createdAt, at(11).toISOString())
+    // The DM: m4 (a reply the panel never opened), m10, m11 and the
+    // conversation's m15; never the viewer's own m12, the tombstone, or a read
+    // root. Their own PA home: its one unread reply. Never another person's DM
+    // or PA home, or the DM of another team.
+    assert.deepEqual(items.map((item) => [item.channelId, item.unreadCount, item.latestMessage.createdAt]), [
+      [fixture.viewerPaDm, 1, at(40).toISOString()],
+      [fixture.dm.id, 4, at(11).toISOString()],
+    ])
   })
 
   for (const [name, userId, includeUnbound] of [['viewer', fixture.viewer.id, false],
