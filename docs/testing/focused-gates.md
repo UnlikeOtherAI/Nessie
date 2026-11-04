@@ -971,3 +971,13 @@ for the run. Run the browser journey headlessly outside CI: create through
 Documents, navigate pages, change the shared style, use the private chat, observe
 a shared component edit from a second viewer, reconnect, and export/import
 `.wf.zip`. The live FullSend real-provider run is separate evidence.
+
+The wireframe package gate also includes `@nessie/team-admin` (private per-person,
+per-package conversation uniqueness) and `@nessie/admin` (durable composer
+retries). Run `pnpm --filter @nessie/admin test:e2e:wireframe-packages` with
+`WIREFRAME_EVIDENCE_DIR` outside the checkout. It uses production UI with stubbed
+HTTP/live boundaries at desktop and phone widths; captures creation, Cards,
+Lines/presence, and private-chat states; checks linked navigation, another open
+viewer, a shared component change, a revision conflict, and reconnect catch-up.
+A separate authenticated FullSend run must verify the deployed API/worker and
+real DeepSeek edits; a browser fixture is not evidence of that provider path.

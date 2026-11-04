@@ -310,7 +310,7 @@
     "card": "Cards",
     "line": "Lines",
     "sharedStyle": "This style applies to everyone viewing the wireframe.",
-    "actionError": "The action failed. The latest saved version has been loaded; try again.",
+    "actionError": "The action failed. Try again.",
     "preview": "Clickable wireframe",
     "new": "New wireframe",
     "home": "Home",

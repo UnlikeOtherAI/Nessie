@@ -1,6 +1,6 @@
 import { admitWireframeAuthoring, wireframeAuthoringProvider } from './wireframe-authoring.js'
 import { z } from 'zod'
-import { canWriteSpace, editDocumentPackage } from '@nessie/knowledge'
+import { canWriteSpace, editDocumentPackage, viewerHoldsPageShare } from '@nessie/knowledge'
 import { PackageDeltaSchema, PackagePathSchema, parseDocumentPackage } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { openReadablePage, ACCESS_DENIED_MESSAGE, resolveKnowledgeAccessViewers } from './knowledge-page-gate.js'
@@ -41,7 +41,7 @@ export const runWireframePackageTool = async (
   const input = toolName === 'wireframe_package_read' ? ReadSchema.parse(args) : EditSchema.parse(args)
   const authoring = await admitWireframeAuthoring(context, input.pageId)
   const access = await resolveKnowledgeAccessViewers(context)
-  const opened = await openReadablePage(context, input.pageId, access)
+  const opened = await openReadablePage(context, input.pageId, access, { allowPersonPageShare: Boolean(authoring) })
   if ('refused' in opened) throw new Error(opened.refused)
   const { page, space, disclosureViewer } = opened
   if (page.kind !== 'package' || !page.latestVersion?.body) throw new Error('This document is not a wireframe package')
@@ -63,7 +63,10 @@ export const runWireframePackageTool = async (
         nextOffset: offset + maxChars < content.files[path].length ? offset + maxChars : null }
         : { files: Object.keys(content.files), guide: GUIDE }) })
   }
-  if (!canWriteSpace(space, access.viewer) || space.sensitivityTier === 'restricted') {
+  const sharedWrite = authoring && await viewerHoldsPageShare(context.prisma, {
+    organizationId: page.organizationId, actorType: 'user', page, viewer: access.viewer, minimum: 'edit',
+  })
+  if ((!canWriteSpace(space, access.viewer) && !sharedWrite) || space.sensitivityTier === 'restricted') {
     throw new Error('You do not have write access to this package')
   }
   const edit = EditSchema.parse(input)

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import { sharedWireframeOutputBasis } from './wireframe-authoring.js'
 
-const owner = { channelId: 'editor', userId: 'owner', allowed: [{ scopeType: 'project', scopeId: 'project' }] }
+const packageBasis = [{ scopeType: 'project', scopeId: 'project' }]
+const owner = { channelId: 'editor', userId: 'owner', allowed: packageBasis, preserve: packageBasis }
 const source = () => {
   const sink = createConsumedSourceSink()
   sink.add({ scopeType: 'channel', scopeId: 'editor' })
@@ -31,4 +32,13 @@ test('unrelated recalled source cannot silently narrow the shared package or be 
   const sink = source(); sink.add({ scopeType: 'agent', scopeId: 'private-agent' })
   assert.throws(() => sharedWireframeOutputBasis(sink, owner), /outside this package/)
   assert.equal(sink.list().some(scope => scope.scopeId === 'private-agent'), true)
+})
+
+test('editing a shared package preserves its source basis without adding its private storage home', () => {
+  const sink = source()
+  sink.add({ scopeType: 'user', scopeId: 'package-owner' })
+  assert.deepEqual(sharedWireframeOutputBasis(sink, { ...owner,
+    allowed: [...owner.allowed, { scopeType: 'user', scopeId: 'package-owner' }],
+  }), packageBasis)
+  assert.equal(sink.list().some(scope => scope.scopeId === 'package-owner'), true)
 })

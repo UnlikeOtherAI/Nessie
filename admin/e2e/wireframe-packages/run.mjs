@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { applyPackageDelta } from '@nessie/schemas'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { feed, dropLanes, people, frame } from '../collab-presence/fixture.mjs'
+import { createWireframeFixture, installWireframeFixture, publishPackage, documentId, spaceId } from './fixture.mjs'
+
+const output = process.env.WIREFRAME_EVIDENCE_DIR
+if (!output) throw new Error('Set WIREFRAME_EVIDENCE_DIR outside the checkout')
+const baseline = process.env.WIREFRAME_BASELINE === '1'
+await mkdir(output, { recursive: true })
+const server = await startAdmin({ reuseExisting: false })
+const browser = await launchBrowser()
+const results = []
+try {
+  assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
+  for (const width of [1440, 390]) {
+    const state = createWireframeFixture()
+    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 1024 })
+    const observerContext = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+    await installWireframeFixture(context, state, { baseline })
+    await installWireframeFixture(observerContext, state)
+    const page = await context.newPage()
+    const observer = await observerContext.newPage()
+    const errors = []
+    for (const tab of [page, observer]) {
+      tab.setDefaultTimeout(30_000); tab.setDefaultNavigationTimeout(120_000)
+      tab.on('pageerror', error => errors.push(String(error)))
+    }
+    const capture = async name => {
+      await page.screenshot({ path: resolve(output, `${baseline ? 'before' : 'after'}-${width}-${name}.png`),
+        fullPage: true, animations: 'disabled' })
+    }
+    const preview = tab => tab.frameLocator('[data-testid="wireframe-preview"]')
+    const expectText = (tab, text) => preview(tab).getByText(text, { exact: true }).first().waitFor()
+    try {
+      await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=columns`)
+      await page.getByRole('button', { name: /New document/ }).first().waitFor()
+      await capture('empty-folder')
+      if (baseline) { results.push({ width, baseline, errors }); continue }
+      await page.getByRole('button', { name: 'New wireframe', exact: true }).first().click()
+      const dialog = page.getByTestId('wireframe-create-dialog')
+      await dialog.getByRole('textbox').fill('Website')
+      await capture('create')
+      await dialog.getByRole('button', { name: 'Create', exact: true }).click()
+      await expectText(page, 'Home')
+      assert.equal(state.content.settings.mode, 'card')
+      await capture('cards')
+      await preview(page).locator('[data-wf-route-target="about"]').click()
+      await page.waitForFunction(() => document.querySelector('[data-testid="wireframe-page-select"]')?.value === 'about')
+      await expectText(page, 'About')
+      await observer.goto(`${ADMIN_URL}/documents/${spaceId}/${documentId}`)
+      await expectText(observer, 'Home')
+      state.pages.push(page, observer)
+      await page.getByRole('radio', { name: 'Lines', exact: true }).click()
+      await observer.getByRole('radio', { name: 'Lines', exact: true }).waitFor()
+      await observer.waitForFunction(() => document.querySelector('[role="radio"][aria-checked="true"]')
+        ?.textContent?.includes('Lines'))
+      state.content = applyPackageDelta(state.content, { revision: state.page.revision, operations: [{
+        type: 'edit_file', path: 'content/components.yaml', find: 'Shared footer', replace: 'Changed on another device',
+      }] })
+      state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
+      await publishPackage(state)
+      await Promise.all([expectText(page, 'Changed on another device'), expectText(observer, 'Changed on another device')])
+      const peer = frame({ clientId: crypto.randomUUID(), person: people[0], resourceId: documentId, mode: 'editing' })
+      peer.location.surface = 'wireframe'; peer.location.anchor = { kind: 'file', path: 'content/pages/home.yaml' }
+      await feed(page, [['collab.presence', peer]])
+      await capture('lines-presence')
+      state.conflictNext = true
+      await page.getByRole('radio', { name: 'Cards', exact: true }).click()
+      await page.getByRole('alert').getByText('The action failed. Try again.').waitFor()
+      await page.getByRole('radio', { name: 'Cards', exact: true }).click()
+      await page.waitForFunction(() => document.querySelector('[role="radio"][aria-checked="true"]')
+        ?.textContent?.includes('Cards'))
+      await dropLanes(page, { down: true })
+      state.content.files['content/components.yaml'] = state.content.files['content/components.yaml']
+        .replace('Changed on another device', 'Recovered after reconnect')
+      state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
+      await page.evaluate(() => { window.__collab.down = false })
+      await expectText(page, 'Recovered after reconnect')
+      await page.getByRole('button', { name: 'Edit with agent', exact: true }).click()
+      const drawer = page.locator('[data-testid="workspace-drawer"]:visible')
+      await drawer.getByText('Your chat is private.', { exact: false }).waitFor()
+      await drawer.getByRole('button', { name: 'Send message', exact: true }).waitFor()
+      await capture('private-chat')
+      assert.equal(await drawer.getByRole('button', { name: 'Attach files', exact: true }).count(), 0)
+      assert.deepEqual(errors, [])
+      results.push({ width, navigation: true, sharedStyle: true, sharedComponent: true,
+        conflictRecovery: true, reconnect: true, privateChat: true, errors })
+    } finally { await context.close(); await observerContext.close() }
+  }
+  await writeFile(resolve(output, 'results.json'), JSON.stringify(results, null, 2))
+  console.log(JSON.stringify(results))
+} finally { await browser.close(); await stopProcess(server) }
