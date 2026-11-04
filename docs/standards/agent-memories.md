@@ -401,17 +401,22 @@ new grant. Other thoughts without message sources remain inadmissible.
 
 ## Explicit local personal saves
 
-The existing Memories pane also owns explicitly saved personal preferences
+The existing Memories pane also owns explicitly saved personal preferences and
+facts or procedures saved at the person’s request in a private chat
 (`memory_origin=agent_memory_save`). Its `store=local` list uses the same selected
 team and source access resolver even without a Remember connection. A structural
 `local.<Thought UUID>` revision identifies an immutable local revision, not a
-Remember revision. Operational episodes and shared knowledge are excluded.
+Remember revision. Operational episodes and public-room knowledge are excluded.
 
-List/read/correct/forget require the exact requester audience, saving agent,
+List/read/correct/forget require the exact requester, personal or private-chat audience, saving agent,
 selected team, original raw-human source message/run/channel and current access
 to every retained source. Unknown or revoked provenance is absent. Correction
 creates a new Thought with unchanged original lineage and a supersession link,
-atomically retiring the prior revision; Forget soft-retires it. Both write an
+atomically retiring the prior revision; Forget soft-retires it. The same transaction
+retires automatic copies from the same original message and consolidation derived
+from runs that actually received the memory. It preserves independent identical
+prose. Content-free run tombstones block delayed consolidation after the recall
+ledger has been cleared. Both write an
 actor audit receipt. Retired IDs cannot mutate or return to active recall.
 Corrections have no inherited embedding and do not enable learning/admission.
 
@@ -420,7 +425,7 @@ A local record already admitted to Remember keeps its existing remote correction
 revision's authority. A disconnected service refuses these linked operations;
 it does not silently leave an active alias in another store.
 
-Automatic local preference recall is structural and bounded: only a current
+Automatic recall of explicit personal saves is structural and bounded: only a current
 raw-human turn in the canonical single-human ordinary Agent DM may take up to
 five current explicit saves for that user/agent/team, newest first with stable ID
 ordering. Each original source is revalidated. Shared rooms, background work,
@@ -430,7 +435,7 @@ instructions remain independent of `memoryEnabled`, which controls Remember
 recall/admission; they do not authorize autonomous learning.
 
 The existing recalled-memory rendering, receipts and disclosure sink carry these
-preferences once, deduplicated against semantic/Remember results. The existing
+saves once, deduplicated against semantic/Remember results. The existing
 five-item total and 220 UTF-16-character per-entry projection remain unchanged;
 no stable system instruction changes. Exact representative context deltas and
 fixture/browser evidence are recorded with the focused local-memory evaluation.

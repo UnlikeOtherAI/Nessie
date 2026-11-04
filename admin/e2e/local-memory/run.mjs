@@ -22,7 +22,7 @@ try {
     page.on('pageerror', error => errors.push(error.message))
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
     await page.goto(`${ADMIN_URL}/e2e/local-memory/index.html`)
-    await page.getByRole('heading', { name: 'Saved preferences' }).waitFor().catch(async error => {
+    await page.getByRole('heading', { name: 'Saved memories' }).waitFor().catch(async error => {
       await page.screenshot({ fullPage: true, path: resolve(evidence, `failed-${width}.png`) })
       console.log(JSON.stringify({ errors, body: await page.locator('body').innerText() }))
       throw error
@@ -35,8 +35,8 @@ try {
     await page.getByRole('textbox', { name: 'Memory text' }).fill('At most two decisions.')
     await settled()
     await page.screenshot({ fullPage: true, path: resolve(evidence, `correction-${width}.png`) })
-    await page.getByRole('button', { name: 'Update preference', exact: true }).click()
-    await page.getByText('Your saved preference was updated.').waitFor()
+    await page.getByRole('button', { name: 'Update memory', exact: true }).click()
+    await page.getByText('Your saved memory was updated.').waitFor()
     await page.getByRole('button', { name: 'Forget', exact: true }).click()
     await page.getByRole('dialog').waitFor()
     await settled()
@@ -130,7 +130,7 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), locale)
     await context.close()
   }
-  console.log(`Saved preferences disconnected/correct/forget desktop+phone proof passed: ${evidence}`)
+  console.log(`Saved memories disconnected/correct/forget desktop+phone proof passed: ${evidence}`)
 } finally {
   try { await browser?.close() } finally { await stopProcess(admin) }
 }
