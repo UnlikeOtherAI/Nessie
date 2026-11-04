@@ -315,8 +315,8 @@ test('recalled thoughts render capped at 220 characters and measure per section'
   ] })
   const lines = rendered.text?.split('\n') ?? []
   assert.equal(lines[0], 'Relevant long-term memories:')
-  assert.equal(lines[1], `1. ${'y'.repeat(MEMORY_ENTRY_CHARS - 3)}...`)
-  assert.equal(lines[2], '2. Short and whole.')
+  assert.equal(lines[1], `1. ${'y'.repeat(MEMORY_ENTRY_CHARS - ' [memory thought-1]'.length - 3)}... [memory thought-1]`)
+  assert.equal(lines[2], '2. Short and whole. [memory thought-2]')
   assert.deepEqual(Object.keys(rendered.sections), ['memory_thoughts'])
   assert.equal(buildMemoryContext({ memories: [] }).text, null)
 })

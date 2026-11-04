@@ -69,6 +69,8 @@ const createPoolStub = (
   ) => QueryResult | Promise<QueryResult>,
 ): Pool => {
   const query = async (sql: string, params?: unknown[]) => {
+    if (sql.includes('memory_source_forgotten') || sql.includes('FROM tool_calls')
+      || sql.includes('FROM thought_recalls r JOIN thoughts t')) return { rows: [] }
     if (sql === 'BEGIN' || sql === 'COMMIT' || sql === 'ROLLBACK') {
       return { rows: [] }
     }
