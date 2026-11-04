@@ -156,6 +156,10 @@ def main():
                                        "expected_status": case.status,
                                        "status_correct": event.get("status") == case.status})
             (output / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+            invalid = [row for row in report["rows"] if row.get("error", "") and
+                       row["error"].startswith(("AttributeError:", "TypeError:", "ImportError:", "ModuleNotFoundError:"))]
+            if invalid:
+                raise RuntimeError(f"Evaluator/API error, not crawler quality evidence: {invalid[0]['error']}")
     finally:
         server.shutdown()
     print(f"Saved {len(report['rows'])} trials to {output / 'report.json'}")
