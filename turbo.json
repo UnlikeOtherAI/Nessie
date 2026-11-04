@@ -8,6 +8,7 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:tool-results": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:spreadsheet-publication": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:collab-presence": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:client-tasks-chat": { "dependsOn": ["^build"], "cache": false, "inputs": ["$TURBO_DEFAULT$", "../../api/src/**"], "env": ["DATABASE_URL", "NESSIE_DB_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
