@@ -1,0 +1,155 @@
+documentType: page
+specVersion: "1.1"
+id: m_harbour_history
+page:
+  id: m_harbour_history
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_12253
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_12251
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_ready
+            - id: icon_12252
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_12250
+              component: heading
+              props:
+                text: Harbour Cafe · history
+                level: 1
+              size:
+                width: 180
+            - id: button_12249
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_12265
+          component: divider
+          props: {}
+        - id: paragraph_1987
+          component: paragraph
+          props:
+            text: 1 November · original received by email · HC-018
+        - id: paragraph_1988
+          component: paragraph
+          props:
+            text: 1 November · reviewed and linked to Company card transaction · £24.60
+        - id: button_1989
+          component: button
+          props:
+            label: View linked transaction
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_harbour_transaction
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_12266
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_12254
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_12255
+          component: paragraph
+          props:
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_12256
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_12257
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_12258
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_12259
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_12260
+          component: divider
+          props: {}
+        - id: heading_12261
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_12262
+          component: paragraph
+          props:
+            text: Harbour Cafe · history
+        - id: button_12248
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Harbour Cafe · history · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_12263
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

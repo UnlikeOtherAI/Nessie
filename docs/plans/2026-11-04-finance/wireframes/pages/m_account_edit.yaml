@@ -1,0 +1,162 @@
+documentType: page
+specVersion: "1.1"
+id: m_account_edit
+page:
+  id: m_account_edit
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_10105
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_10103
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account
+            - id: icon_10104
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_10102
+              component: heading
+              props:
+                text: Edit Main account
+                level: 1
+              size:
+                width: 180
+            - id: button_10101
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_10110
+          component: divider
+          props: {}
+        - id: input_800
+          component: input
+          props:
+            label: Name
+            value: Main account
+            inputType: text
+        - id: select_801
+          component: select
+          props:
+            label: Parent account
+            options:
+              - Business accounts
+              - None
+            placeholder: Business accounts
+        - id: paragraph_802
+          component: paragraph
+          props:
+            text: "Currency: GBP. Existing transactions keep this currency."
+        - id: row_806
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_803
+              component: button
+              props:
+                label: Save account
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account
+            - id: button_804
+              component: button
+              props:
+                label: Archive account
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account_archive
+            - id: button_805
+              component: button
+              props:
+                label: Adjust recorded balance
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_balance_adjust
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_10111
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_10106
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10107
+          component: paragraph
+          props:
+            text: Edit Main account
+        - id: button_10100
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Edit Main account · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10108
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

@@ -1,5 +1,11 @@
 # Focused verification gates
 
+Finance interface proposal (WF prototype only): run
+`node docs/plans/2026-11-04-finance/verify-prototype.cjs` against the local WF
+preview with the environment described in the [proposal](../plans/2026-11-04-finance/README.md#reproduce-the-preview).
+It clicks desktop/phone routes and records screenshots; it does not run in CI,
+build Nessie applications, use a database or verify production Finance behavior.
+
 `test:web-gathering`: [public web gathering](web-gathering.md#verification-and-cost).
 `test:tool-results`: [tool-result bounds and retained originals](context-recovery-evaluation.md#deterministic-tool-result-gate).
 

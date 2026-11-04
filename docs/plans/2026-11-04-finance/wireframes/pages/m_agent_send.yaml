@@ -1,0 +1,168 @@
+documentType: page
+specVersion: "1.1"
+id: m_agent_send
+page:
+  id: m_agent_send
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_11580
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_11578
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_issued
+            - id: icon_11579
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_11577
+              component: heading
+              props:
+                text: Send invoice to Oak & Co
+                level: 1
+              size:
+                width: 180
+        - id: divider_11583
+          component: divider
+          props: {}
+        - id: paragraph_1713
+          component: paragraph
+          props:
+            text: "CFO: I can send INV-015 as a PDF using your connected Studio mailbox."
+        - id: table_1714
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: section_11586
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_11584
+                  component: paragraph
+                  props:
+                    text: "Field: To"
+                - id: paragraph_11585
+                  component: paragraph
+                  props:
+                    text: "Value: accounts@oak.example"
+            - id: section_11589
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_11587
+                  component: paragraph
+                  props:
+                    text: "Field: Subject"
+                - id: paragraph_11588
+                  component: paragraph
+                  props:
+                    text: "Value: Invoice INV-015 from Northstar Studio"
+            - id: section_11592
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_11590
+                  component: paragraph
+                  props:
+                    text: "Field: Attachment"
+                - id: paragraph_11591
+                  component: paragraph
+                  props:
+                    text: "Value: INV-015.pdf · £600.00 GBP"
+        - id: input_1715
+          component: input
+          props:
+            label: Message
+            value: Please find invoice INV-015 attached, due 18 November.
+            inputType: text
+        - id: paragraph_1716
+          component: paragraph
+          props:
+            text: Use the existing Nessie message approval. Nothing has been sent yet.
+        - id: row_1720
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1717
+              component: button
+              props:
+                label: Send this message
+                variant: primary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_015_sent
+                  value: true
+                - type: navigation
+                  targetRoute: m_agent_sent
+            - id: button_1718
+              component: button
+              props:
+                label: Edit message
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_1719
+              component: button
+              props:
+                label: Do not send
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_issued
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_11593
+          component: text
+          props:
+            text: Northstar · Studio

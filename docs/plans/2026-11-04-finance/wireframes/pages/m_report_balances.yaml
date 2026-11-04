@@ -1,0 +1,218 @@
+documentType: page
+specVersion: "1.1"
+id: m_report_balances
+page:
+  id: m_report_balances
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_11011
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_11009
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reports
+            - id: icon_11010
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_11008
+              component: heading
+              props:
+                text: Account balances
+                level: 1
+              size:
+                width: 180
+            - id: button_11007
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_11016
+          component: divider
+          props: {}
+        - id: chart_1362
+          component: image
+          props:
+            src: balance.svg
+            alt: Balance trend
+            ratio: "62:33"
+        - id: table_1363
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: section_11020
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_11017
+                  component: paragraph
+                  props:
+                    text: "Account: Main account"
+                - id: paragraph_11018
+                  component: paragraph
+                  props:
+                    text: "Currency: GBP"
+                - id: paragraph_11019
+                  component: paragraph
+                  props:
+                    text: "Recorded balance: £12,345.67"
+            - id: section_11024
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_11021
+                  component: paragraph
+                  props:
+                    text: "Account: Company card"
+                - id: paragraph_11022
+                  component: paragraph
+                  props:
+                    text: "Currency: GBP"
+                - id: paragraph_11023
+                  component: paragraph
+                  props:
+                    text: "Recorded balance: −£685.20"
+            - id: section_11028
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_11025
+                  component: paragraph
+                  props:
+                    text: "Account: Euro account"
+                - id: paragraph_11026
+                  component: paragraph
+                  props:
+                    text: "Currency: EUR"
+                - id: paragraph_11027
+                  component: paragraph
+                  props:
+                    text: "Recorded balance: €2,300.00"
+            - id: section_11032
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_11029
+                  component: paragraph
+                  props:
+                    text: "Account: Reserve bank"
+                - id: paragraph_11030
+                  component: paragraph
+                  props:
+                    text: "Currency: GBP"
+                - id: paragraph_11031
+                  component: paragraph
+                  props:
+                    text: "Recorded balance: £0.00"
+        - id: paragraph_1364
+          component: paragraph
+          props:
+            text: Balances are grouped by currency. A converted total requires a rate for the selected date.
+        - id: button_1365
+          component: button
+          props:
+            label: Review rates
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_exchange_rates
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_11033
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_11012
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_11013
+          component: paragraph
+          props:
+            text: Account balances
+        - id: button_11006
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Account balances · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_11014
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

@@ -1,0 +1,226 @@
+documentType: page
+specVersion: "1.1"
+id: account_card_edit
+page:
+  id: account_card_edit
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8563
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8561
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: account_card
+            - id: icon_8562
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_8560
+              component: heading
+              props:
+                text: Edit Company card
+                level: 1
+            - id: button_8559
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: toggle
+                  scope: app
+                  stateKey: help_account_card_edit
+        - id: divider_8570
+          component: divider
+          props: {}
+        - id: split_8569
+          component: split
+          props:
+            gap: 20
+          children:
+            - id: stack_8568
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: input_2908
+                  component: input
+                  props:
+                    label: Name
+                    value: Company card
+                    inputType: text
+                - id: input_2909
+                  component: input
+                  props:
+                    label: Credit limit · GBP
+                    value: "5000.00"
+                    inputType: text
+                - id: paragraph_2910
+                  component: paragraph
+                  props:
+                    text: Credit card · GBP. Existing transactions keep their currency.
+                - id: button_2911
+                  component: button
+                  props:
+                    label: Save Company card
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: account_card
+            - id: section_8567
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_account_card_edit
+                  collapsedKey: help_account_card_edit
+              children:
+                - id: heading_8564
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_8565
+                  component: paragraph
+                  props:
+                    text: Edit Company card
+                - id: button_8558
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Edit Company card · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_8566
+                  component: button
+                  props:
+                    label: Close panel
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_account_card_edit
+                      value: true
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_8571
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_8572
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_8573
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: true
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false
