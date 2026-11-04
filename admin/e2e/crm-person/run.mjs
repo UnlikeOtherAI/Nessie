@@ -6,6 +6,8 @@ import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/page.mjs'
 import { createPersonFixture } from './fixtures.mjs'
 
+process.env.NESSIE_CRM_PERSON_E2E_FIXTURE = '1'
+
 const before = process.env.CRM_PERSON_BEFORE === '1'
 const shots = resolve(process.env.CRM_PERSON_SHOTS_DIR ?? '../tmp/crm-person/screenshots')
 const section = async (page, name) => {
@@ -95,7 +97,7 @@ try {
     await page.getByText('The timeline could not be loaded.', { exact: true }).waitFor()
     await take('read-retry')
     fixture.setUnavailable(false)
-    await page.getByRole('region', { name: 'Latest note or interaction' }).getByRole('button', { name: 'Retry' }).click()
+    await page.locator('section').filter({ has: page.getByRole('heading', { name: 'Latest note or interaction', exact: true }) }).getByRole('button', { name: 'Retry' }).click()
     await page.getByRole('heading', { name: 'Agreed the next meeting', exact: true }).waitFor()
     await page.goto(`${adminUrl}/comms/profile-model/deepcrm/${fixture.ids.team}`)
     await page.waitForURL('**/comms/customers')

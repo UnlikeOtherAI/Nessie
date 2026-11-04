@@ -26,7 +26,8 @@ export const createCrmJournalService = (deps: CrmProfileDeps) => {
     if (schemaVersion !== undefined && schema.schemaVersion !== schemaVersion)
       throw new CrmRecordError(409, 'CRM_SCHEMA_CHANGED')
     // Re-read under the current human identity, including on confirmation.
-    await record.get(scope.recordId)
+    const anchor = await record.get(scope.recordId)
+    if (anchor.id !== scope.recordId) throw new CrmRecordError(409, 'CRM_RECORD_CHANGED')
     return { provider, journal: provider.journal, schema }
   }
   const finish = (actor: AuthorizedActionContext, scope: Scope,

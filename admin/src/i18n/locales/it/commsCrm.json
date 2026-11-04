@@ -1179,6 +1179,8 @@
       "email": "Email",
       "message": "Messaggio",
       "custom": "Altra interazione"
-    }
+    },
+    "moreFollowUps": "Apri tutte le attività di ricontatto per vedere quelle rimanenti.",
+    "moreRelationships": "Nessuna relazione in questa pagina. Scegli Mostra altro per continuare."
   }
 }
