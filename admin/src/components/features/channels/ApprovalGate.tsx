@@ -18,6 +18,7 @@ import {
 } from '../../../facades/approvals/gate-hooks'
 import { useToasts } from '../../../providers/ToastProvider'
 import { DeepCrmApprovalCard } from '../deep-crm/DeepCrmApprovalCard'
+import { OutreachApprovalCard } from '../comms/outreach/OutreachApprovalCard'
 import { MailApprovalForm } from './MailApprovalForm'
 import { MailboxSendApprovalPreview } from './MailboxSendApprovalPreview'
 import { TicketPublicationApprovalPreview } from './TicketPublicationApprovalPreview'
@@ -135,6 +136,10 @@ export const ApprovalGate = ({
         onRetry={() => { void approval.refetch() }}
       />
     </>
+  }
+
+  if (gate.action === APPROVAL_ACTIONS.clientsBatchSend) {
+    return <>{messageContent}<OutreachApprovalCard active={Boolean(active)} approval={approval.data} /></>
   }
 
   const context = approval.data?.context ?? null

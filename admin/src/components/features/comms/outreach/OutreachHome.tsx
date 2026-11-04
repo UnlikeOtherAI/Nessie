@@ -15,7 +15,7 @@ import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { BatchesTable } from './BatchesTable'
 import { NewBatchDialog } from './NewBatchDialog'
 import { OutreachHelpRail } from './OutreachHelpRail'
-import { OutreachTemplatesSlot } from './OutreachTemplatesSlot'
+import { OutreachTemplatesTab } from '../outreach-templates/OutreachTemplatesTab'
 import { OUTREACH_HOME_TABS, sendableEndpoints, type OutreachHomeTab } from './outreach-model'
 
 /** A list's "Message this list…" arrives as `?new=1&list=<id>`, once. */
@@ -60,7 +60,7 @@ export const OutreachHome = ({ initialHelpOpen, onOpenBatch }: {
       rail={<OutreachHelpRail onClose={() => help.setOpen(false)} />} wide={help.wide}>
       <ScreenHeader actions={actions} title={tab === 'templates' ? t('home.templatesTitle') : t('home.title')} />
       <PageBody className="gap-5">
-        {tab === 'templates' ? <OutreachTemplatesSlot /> : !loaded && !batches.isError ? (
+        {tab === 'templates' ? <OutreachTemplatesTab /> : !loaded && !batches.isError ? (
           // Rows arriving, in the table's own frame: the page does not yet know whether there is anything to list.
           <BatchesTable batches={[]} loading onOpen={onOpenBatch} />
         ) : (

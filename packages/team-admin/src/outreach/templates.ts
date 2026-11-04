@@ -6,6 +6,7 @@ import {
 } from '@prisma/client'
 import {
   OUTREACH_BUILTIN_MERGE_KEYS,
+  currentTemplateVariants,
   OutreachMergeFieldSchema,
   OutreachProviderCategorySchema,
   outreachMalformedTokens,
@@ -64,33 +65,9 @@ const checkWordingFields = (fields: readonly OutreachMergeField[], texts: readon
 
 const slot = (row: Pick<MessageTemplateVariantRow, 'channel' | 'language'>): string => `${row.channel}:${row.language}`
 
-/**
- * The wordings a template shows: the newest revision of each channel ×
- * language, and beside it an older approved WhatsApp revision while it is the
- * one still sending.
- */
-export const currentTemplateVariants = (rows: readonly MessageTemplateVariantRow[]): MessageTemplateVariantRow[] => {
-  const newest = new Set<string>()
-  const approved = new Set<string>()
-  const shown: MessageTemplateVariantRow[] = []
-  for (const row of [...rows].sort((left, right) => right.revision - left.revision)) {
-    const key = slot(row)
-    if (!newest.has(key)) {
-      newest.add(key)
-      shown.push(row)
-      if (row.approvalState === 'approved') approved.add(key)
-    } else if (row.approvalState === 'approved' && !approved.has(key)) {
-      approved.add(key)
-      shown.push(row)
-    }
-  }
-  return shown.sort((left, right) => left.channel.localeCompare(right.channel)
-    || left.language.localeCompare(right.language) || right.revision - left.revision)
-}
-
 const iso = (value: Date | null): string | null => value?.toISOString() ?? null
 
-const variantView = (row: MessageTemplateVariantRow): MessageTemplateVariant => ({
+export const messageTemplateVariantView = (row: MessageTemplateVariantRow): MessageTemplateVariant => ({
   approvalState: row.approvalState as OutreachApprovalState,
   body: row.body,
   channel: row.channel as OutreachChannel,
@@ -117,7 +94,7 @@ export const messageTemplateView = (row: TemplateRow, channel?: OutreachChannel)
   purpose: row.purpose as OutreachPurpose,
   updatedAt: row.updatedAt.toISOString(),
   variants: currentTemplateVariants(row.variants)
-    .filter((variant) => !channel || variant.channel === channel).map(variantView),
+    .filter((variant) => !channel || variant.channel === channel).map(messageTemplateVariantView),
 })
 
 const templateWhere = (scope: OutreachTeamScope, id: string): Prisma.MessageTemplateWhereInput =>

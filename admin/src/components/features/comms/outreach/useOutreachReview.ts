@@ -11,7 +11,7 @@ import { useReviewOutreachBatch } from '../../../../facades/comms/outreach'
  */
 export type ReviewState =
   | { audience: OutreachAudience | null; phase: 'reading' }
-  | { audience: OutreachAudience; phase: 'ready'; preview: OutreachBatchPreview }
+  | { audience: OutreachAudience; phase: 'ready'; preview: OutreachBatchPreview; revision: number }
   | { error: unknown; phase: 'failed' }
 
 /**
@@ -48,7 +48,8 @@ export const useOutreachReview = (batchId: string | null): {
           step = await review.current({ id: batchId })
         }
         if (live && step.preview) {
-          setState({ audience: step.batch.audienceProgress, phase: 'ready', preview: step.preview })
+          setState({ audience: step.batch.audienceProgress, phase: 'ready', preview: step.preview,
+            revision: step.batch.revision })
         }
       } catch (error) {
         if (live) setState({ error, phase: 'failed' })
@@ -57,6 +58,6 @@ export const useOutreachReview = (batchId: string | null): {
     return () => { live = false }
   }, [attempt, batchId])
 
-  const retry = () => setAttempt((count) => count + 1)
+  const retry = () => { setState({ audience: null, phase: 'reading' }); setAttempt((count) => count + 1) }
   return { changed, reread: () => { setChanged(true); retry() }, retry, state }
 }

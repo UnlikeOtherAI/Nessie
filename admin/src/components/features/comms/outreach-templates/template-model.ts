@@ -1,5 +1,6 @@
 import {
   OUTREACH_CHANNELS,
+  currentTemplateVariants,
   type MessageTemplate,
   type MessageTemplateVariant,
   type OutreachApprovalState,
@@ -31,7 +32,7 @@ export type VariantCell = {
 /** The newest revision of each channel × language, with the approved revision that still sends beside it. */
 export const variantCells = (template: Pick<MessageTemplate, 'variants'>): VariantCell[] => {
   const cells = new Map<string, VariantCell>()
-  const ordered = [...template.variants].sort((left, right) => right.revision - left.revision)
+  const ordered = currentTemplateVariants(template.variants)
   for (const variant of ordered) {
     const key = `${variant.channel}:${variant.language}`
     const cell = cells.get(key)

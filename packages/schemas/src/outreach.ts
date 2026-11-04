@@ -392,6 +392,7 @@ export type OutreachSendJob = z.infer<typeof OutreachSendJobSchema>
 export const OutreachBatchApprovalContextSchema = z.object({
   batchId: z.string().uuid(),
   teamId: z.string().uuid(),
+  reviewedRevision: z.number().int().positive().optional(),
 })
 export type OutreachBatchApprovalContext = z.infer<typeof OutreachBatchApprovalContextSchema>
 

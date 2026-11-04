@@ -26,6 +26,8 @@ type ApprovalResolveErrorCode = Extract<
 >['error']
 
 const APPROVAL_RESOLVE_ERROR_MAP: Record<ApprovalResolveErrorCode, { code: number; message: string }> = {
+  OUTREACH_RENDERING_STALE: { code: 409, message: 'Review the batch before sending it.' },
+  OUTREACH_REVISION_CONFLICT: { code: 409, message: 'The batch changed; review it again.' },
   PUBLICATION_CHANGED: { code: 409, message: 'This ticket draft changed or its work access ended. Prepare a new draft.' },
   ALREADY_RESOLVED: { code: 409, message: 'Approval already resolved' },
   SELF_APPROVAL: { code: 403, message: 'Cannot approve your own request' },
@@ -128,6 +130,7 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
       body.note,
       deps.humanAuthority,
       effects,
+      body.outreachReview,
     )
 
     if (!result) {
