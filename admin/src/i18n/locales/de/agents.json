@@ -978,6 +978,11 @@
       "marked_unreliable": "Von einer Person als unzuverlässig markiert",
       "corrected": "Korrigiert; erneute Prüfung erforderlich",
       "forgotten": "Vergessen"
+    },
+    "reliableBlocked": {
+      "requires_trials": "Dieses Verfahren muss unabhängig geprüft werden, bevor es als zuverlässig markiert werden kann.",
+      "write_denied": "Sie benötigen die Berechtigung, diesen Agenten zu ändern.",
+      "retired": "Diese Version wurde außer Betrieb genommen."
     }
   }
 }

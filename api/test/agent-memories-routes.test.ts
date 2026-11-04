@@ -328,6 +328,10 @@ test('Reliable uses the source-authorized Remember lifecycle receipt, with no pr
   authority.canEdit = false
   assert.equal((await app.inject({ method: 'PUT', url, payload: { reliable: true } })).statusCode, 403)
   assert.equal(revision.state, 'candidate')
+  const deniedLearning = (await app.inject({ method: 'GET',
+    url: `/api/agents/${agentId}/memories/${revision.revisionId}` })).json().data.learning
+  assert.equal(deniedLearning.canSetReliable, false)
+  assert.equal(deniedLearning.reliableRefusal, 'write_denied')
   authority.canEdit = true
   const activated = await app.inject({ method: 'PUT', url, payload: { reliable: true } })
   assert.equal(activated.statusCode, 200, activated.body)
@@ -337,4 +341,22 @@ test('Reliable uses the source-authorized Remember lifecycle receipt, with no pr
   assert.equal(suspended.statusCode, 200, suspended.body)
   assert.equal(revision.state, 'suspended')
   assert.equal(revision.stateReason?.code, 'marked_unreliable')
+})
+
+
+test('consequential procedures require trials for activation while an active one may still be suspended', async t => {
+  const { app, stub } = await harness(t)
+  const revision = stub.add({ ...revisionOf({ cohort: shared(EXT_A), markdown: 'Dispatch after current proof.',
+    role: 'procedure', state: 'candidate', scopeKeys: [`channel:${chanA}`] }), risk: 'consequential_write' })
+  const url = `/api/agents/${agentId}/memories/${revision.revisionId}`
+  const learning = (await app.inject({ method: 'GET', url })).json().data.learning
+  assert.equal(learning.canSetReliable, false)
+  assert.equal(learning.reliableRefusal, 'requires_trials')
+  assert.equal((await app.inject({ method: 'PUT', url: `${url}/reliable`, payload: { reliable: true } })).statusCode, 409)
+  assert.equal(stub.requests.some(request => request.endpoint === 'activate'), false)
+  revision.state = 'active'
+  assert.equal((await app.inject({ method: 'GET', url })).json().data.learning.canSetReliable, true)
+  const suspended = await app.inject({ method: 'PUT', url: `${url}/reliable`, payload: { reliable: false } })
+  assert.equal(suspended.statusCode, 200, suspended.body)
+  assert.equal(revision.state, 'suspended')
 })

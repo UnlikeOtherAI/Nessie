@@ -72,6 +72,9 @@ export const AgentMemoryDetail = ({ agentId, memory, onChanged }: {
             }} />
             <span className="text-sm text-[color:var(--tx)]">{t('memories.reliable')}</span>
           </div>
+          {!memory.learning.canSetReliable ? <p className="text-xs text-[color:var(--tx3)]">
+            {t(`memories.reliableBlocked.${memory.learning.reliableRefusal ?? 'write_denied'}`)}
+          </p> : null}
         </section>
       ) : null}
       <div className="min-w-0 break-words text-sm leading-6 text-[color:var(--tx)]">
