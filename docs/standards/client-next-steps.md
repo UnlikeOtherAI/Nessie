@@ -129,3 +129,7 @@ intercepted CRM/task responses at desktop and phone sizes. It checks every
 supported Task control through the shared current-page SDK and changes the
 overdue filter through an observed `page_select` reference. Live model and
 signed-in production acceptance must be reported separately from those fixtures.
+
+Person Overview shows the first three open follow-ups, their owner, due date and
+reminder time. Add follow-up uses this same task editor; All follow-ups opens
+the record-scoped Next steps tab. Preview queries ignore list filters elsewhere.

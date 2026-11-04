@@ -458,7 +458,8 @@
     "descriptionHelp": "Mostrato sotto il campo durante la compilazione. Facoltativo.",
     "technical": "Dettagli tecnici",
     "optionKeys": "Salvato come: {{keys}}",
-    "targetObjectsHelp": "A quali tipi di record può puntare questo campo."
+    "targetObjectsHelp": "A quali tipi di record può puntare questo campo.",
+    "customData": "Dati personalizzati"
   },
   "import": {
     "documentSearch": "Trova un foglio di calcolo salvato",
@@ -1085,7 +1086,7 @@
     "linkFailed": "Aggiunta al tuo CRM, ma non è stato possibile collegare {{contact}}. Sceglila qui per finire."
   },
   "person": {
-    "notReached": "Non ha ancora scritto",
+    "notReached": "Nessuna conversazione collegata",
     "lastActive": "ultima attività {{time}}",
     "duplicate": "Anche {{name}} è collegato a questa persona e potrebbe essere lo stesso contatto.",
     "noIdentities": "Nessuna email o numero è ancora collegato a questa persona.",
@@ -1145,5 +1146,47 @@
     "timezone": "Orari nel fuso {{timezone}}",
     "reminderTime": "Ora del promemoria",
     "loading": "Caricamento attività…"
+  },
+  "personJournal": {
+    "overview": "Panoramica",
+    "timeline": "Cronologia",
+    "about": "Informazioni sulla persona",
+    "editDetails": "Modifica dettagli",
+    "followUps": "Attività di ricontatto",
+    "addFollowUp": "Aggiungi attività di ricontatto",
+    "noFollowUps": "Nessuna attività di ricontatto aperta.",
+    "allFollowUps": "Tutte le attività di ricontatto",
+    "latest": "Ultima nota o interazione",
+    "openTimeline": "Apri cronologia",
+    "relationships": "Relazioni",
+    "noRelationships": "Nessuna relazione collegata.",
+    "manageRelationships": "Gestisci relazioni",
+    "relationshipsFailed": "Impossibile caricare le relazioni.",
+    "addNote": "Aggiungi nota",
+    "logInteraction": "Registra interazione",
+    "kind": "Tipo",
+    "title": "Titolo",
+    "body": "Note",
+    "when": "Data e ora",
+    "empty": "Nessuna nota o interazione registrata.",
+    "loadFailed": "Impossibile caricare la cronologia.",
+    "restricted": "Voce con accesso limitato",
+    "someRestricted": "Alcuni dettagli sono nascosti in base ai tuoi permessi di accesso.",
+    "kinds": {
+      "note": "Nota",
+      "call": "Chiamata",
+      "meeting": "Riunione",
+      "email": "Email",
+      "message": "Messaggio",
+      "custom": "Altra interazione"
+    },
+    "moreFollowUps": "Apri tutte le attività di ricontatto per vedere quelle rimanenti.",
+    "moreRelationships": "Nessuna relazione in questa pagina. Scegli Mostra altro per continuare.",
+    "untitled": "Voce senza titolo",
+    "saveNote": "Salva nota",
+    "saveInteraction": "Salva interazione",
+    "saveFailed": "Il salvataggio non è stato confermato. La bozza è ancora qui. Premi {{action}} per riprovare.",
+    "atDueTime": "Alla scadenza",
+    "addRelationship": "Aggiungi relazione"
   }
 }

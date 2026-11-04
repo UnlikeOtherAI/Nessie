@@ -458,7 +458,8 @@
     "descriptionHelp": "Affiché sous le champ au moment de le remplir. Facultatif.",
     "technical": "Détails techniques",
     "optionKeys": "Enregistré sous : {{keys}}",
-    "targetObjectsHelp": "Les types d’enregistrements vers lesquels ce champ peut pointer."
+    "targetObjectsHelp": "Les types d’enregistrements vers lesquels ce champ peut pointer.",
+    "customData": "Données personnalisées"
   },
   "import": {
     "documentSearch": "Rechercher un tableau enregistré",
@@ -1085,7 +1086,7 @@
     "linkFailed": "Ajoutée à votre CRM, mais {{contact}} n’a pas pu y être lié. Choisissez-la ici pour terminer."
   },
   "person": {
-    "notReached": "Pas encore de message",
+    "notReached": "Aucune conversation liée pour le moment",
     "lastActive": "dernière activité {{time}}",
     "duplicate": "{{name}} est aussi associé à cette personne et pourrait être le même contact.",
     "noIdentities": "Aucun e-mail ni numéro n’est encore associé à cette personne.",
@@ -1145,5 +1146,47 @@
     "timezone": "Heures affichées dans le fuseau {{timezone}}",
     "reminderTime": "Heure du rappel",
     "loading": "Chargement des tâches…"
+  },
+  "personJournal": {
+    "overview": "Vue d’ensemble",
+    "timeline": "Chronologie",
+    "about": "À propos",
+    "editDetails": "Modifier les informations",
+    "followUps": "Suivis",
+    "addFollowUp": "Ajouter un suivi",
+    "noFollowUps": "Aucun suivi en cours.",
+    "allFollowUps": "Tous les suivis",
+    "latest": "Dernière note ou interaction",
+    "openTimeline": "Ouvrir la chronologie",
+    "relationships": "Relations",
+    "noRelationships": "Aucune relation liée pour le moment.",
+    "manageRelationships": "Gérer les relations",
+    "relationshipsFailed": "Impossible de charger les relations.",
+    "addNote": "Ajouter une note",
+    "logInteraction": "Consigner une interaction",
+    "kind": "Type",
+    "title": "Titre",
+    "body": "Notes",
+    "when": "Date et heure",
+    "empty": "Aucune note ni interaction consignée pour le moment.",
+    "loadFailed": "Impossible de charger la chronologie.",
+    "restricted": "Entrée à accès restreint",
+    "someRestricted": "Certaines informations sont masquées en raison de vos droits d’accès.",
+    "kinds": {
+      "note": "Note",
+      "call": "Appel",
+      "meeting": "Réunion",
+      "email": "E-mail",
+      "message": "Message",
+      "custom": "Autre interaction"
+    },
+    "moreFollowUps": "Ouvrez tous les suivis pour voir les tâches restantes.",
+    "moreRelationships": "Aucune relation sur cette page. Choisissez Afficher plus pour continuer.",
+    "untitled": "Entrée sans titre",
+    "saveNote": "Enregistrer la note",
+    "saveInteraction": "Enregistrer l’interaction",
+    "saveFailed": "L’enregistrement n’a pas été confirmé. Votre brouillon est toujours là. Appuyez sur {{action}} pour réessayer.",
+    "atDueTime": "À l’échéance",
+    "addRelationship": "Ajouter une relation"
   }
 }

@@ -335,6 +335,7 @@ export * from './document-limits.js'
 export * from './document-package.js'
 
 export * from './client-tasks.js'
+export * from './crm-journal.js'
 export * from './tool-group-evaluation.js'
 
 export * from './site-agent-host-conversation.js'
