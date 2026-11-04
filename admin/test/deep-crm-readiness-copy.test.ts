@@ -134,7 +134,7 @@ test('the Clients CRM settings line: agents and a link when ready, Sync as me wh
 test('a refused Refresh or Sync as me is said in words for each code', () => {
   const refusal = (code: string, status: number, details?: unknown) =>
     syncFailureCopy(new ApiClientError('refused', code, status, details))
-  assert.match(refusal('DEEP_CRM_NOT_TEAM_CRM', 409), /not this team's CRM any more/)
+  assert.match(refusal('DEEP_CRM_NOT_TEAM_CRM', 409), /not linked to this team\. Check its connection/)
   assert.match(refusal('DEEPCRM_SIGN_IN_REQUIRED', 403), /Sign in with UnlikeOtherAI/)
   assert.match(refusal('DEEP_CRM_SYNC_FORBIDDEN', 403), /Only a team owner or admin/)
   assert.equal(refusal('DEEP_CRM_UNAVAILABLE', 503, { reason: 'not_configured' }), 'DeepCRM is not set up on this Nessie.')
