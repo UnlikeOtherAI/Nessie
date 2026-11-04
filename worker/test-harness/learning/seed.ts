@@ -78,6 +78,13 @@ export const seedArmOrganization = async (prisma: PrismaClient, input: {
     systemPrompt: 'You are a team agent. Use the tools you have to do what the person asks.',
     ...(input.agentModel ? { provider: input.agentModel.provider, model: input.agentModel.model } : {}),
   } })
+  // B5 publishes platform-wide releases. Every other arm must be unable to discover them.
+  const actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: scope.userId, roles: ['owner'] },
+    tenant: { organizationId: scope.organizationId, teamId: scope.teamId, projectId: scope.projectId },
+    actionContext: { requestId: `learning-skill-isolation:${randomUUID()}` } } as AuthorizedActionContext
+  const policy = await resolveAgentSkillPolicy(prisma, scope.agentId)
+  await saveAgentSkillPolicy(prisma, actor, scope.agentId, { mode: 'selected_only', revision: policy.revision,
+    unavailableSelections: [], selections: [] })
   const connector = input.fixture.world ? await installWorldConnector(prisma, scope, input.fixture) : null
   const goldSkill = input.arm.goldSkill ? await publishGoldSkill(prisma, scope, input.fixture) : null
   return { fixtureId: input.fixture.id, armId: input.arm.id, repeat: input.repeat, scope, connector, goldSkill }

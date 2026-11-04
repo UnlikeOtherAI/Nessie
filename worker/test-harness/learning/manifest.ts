@@ -14,6 +14,7 @@ import { privateFixtureMaterial } from './verify.js'
 
 export const buildManifest = (input: {
   repoRoot: string
+  sourceRevision?: string
   experimentId: string
   mode: HarnessMode
   model: string
@@ -56,7 +57,7 @@ export const buildManifest = (input: {
         fixture.heldOut.map((task) => task.maxInjectedMemoryTokens))),
     },
     revisions: {
-      nessie: git(['rev-parse', 'HEAD']),
+      nessie: input.sourceRevision ?? git(['rev-parse', 'HEAD']),
       deepAgentPin: workerPackage.dependencies?.['@deep/agent'] ?? 'none',
       remember: 'offline (no Remember connection)',
     },

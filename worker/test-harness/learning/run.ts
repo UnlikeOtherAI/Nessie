@@ -12,7 +12,7 @@
 // `--phase evaluate` consolidates and runs the held-out tasks on the real
 // route. Live mode requires --local-only and loopback inference endpoints.
 // Paid inference is disabled. Never invoked by CI.
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -86,6 +86,7 @@ const runLive = (): void => {
 
 const main = async (): Promise<void> => {
   if (mode === 'live' && values.phase === 'all') return runLive()
+  const sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim()
   const scripted = mode === 'mock' || values.phase === 'prepare'
   const { startMockModel } = await import('./mock-model.js')
   const model = scripted ? await startMockModel() : null
@@ -145,7 +146,7 @@ const main = async (): Promise<void> => {
       }
       }
     }
-    await writeSummary(output, buildManifest({ repoRoot, experimentId, mode, model: values.model ?? '', fixtures,
+    await writeSummary(output, buildManifest({ repoRoot, sourceRevision, experimentId, mode, model: values.model ?? '', fixtures,
       arms, repeats, retrieval: values.retrieval as 'hybrid' | 'lexical' }), records)
     console.log(`[eval:learning] ${records.length} records in ${output}`)
   } finally {

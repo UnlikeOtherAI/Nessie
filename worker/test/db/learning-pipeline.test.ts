@@ -180,6 +180,30 @@ runDatabaseTest('NF-08 audit is not vacuous: before Forget the saved preference 
   }
 })
 
+runDatabaseTest('B5 gold skills are inaccessible to every baseline and learned arm, even while all arms coexist', async () => {
+  const s = await use()
+  const { seedArmOrganization } = await import('../../test-harness/learning/seed.js')
+  const { assertAgentSkillAllowed, resolveAgentSkillPolicy } = await import('@nessie/knowledge')
+  const fixture = s.fixtures.fixtureById('NF-01')
+  const gold = await s.harness.prepare(fixture, s.arms.armSpec('B5'), 1)
+  assert.ok(gold.org.goldSkill)
+  try {
+    await assertAgentSkillAllowed(s.harness.context.prisma, gold.org.scope.agentId, gold.org.goldSkill.skillId)
+    for (const id of ['B0', 'B3', 'L3', 'L3-rel', 'L3+irr']) {
+      const org = await seedArmOrganization(s.harness.context.prisma, { fixture, arm: s.arms.armSpec(id), repeat: 1 })
+      const prepared = { fixtureId: fixture.id, armId: org.armId, repeat: 1, taskId: fixture.heldOut[0]!.id,
+        org, episodeRuns: [] }
+      try {
+        const policy = await resolveAgentSkillPolicy(s.harness.context.prisma, org.scope.agentId)
+        assert.equal(policy.mode, 'selected_only')
+        assert.ok(!policy.effective.some(row => row.skillId === gold.org.goldSkill!.skillId), `${id}: no gold index`)
+        await assert.rejects(assertAgentSkillAllowed(s.harness.context.prisma, org.scope.agentId,
+          gold.org.goldSkill.skillId), /cannot use this skill/u, `${id}: no gold body`)
+      } finally { await s.harness.cleanup(prepared) }
+    }
+  } finally { await s.harness.cleanup(gold) }
+})
+
 runDatabaseTest('learning harness teardown', async () => {
   if (!started) return
   await started.harness.stop()
