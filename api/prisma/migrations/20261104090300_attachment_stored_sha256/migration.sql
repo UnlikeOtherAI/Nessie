@@ -1,0 +1,11 @@
+-- The digest of an attachment's stored bytes (docs/standards/folder-sync.md →
+-- "Kind mapping"). Folder sync describes a stored file by the SHA-256 of
+-- exactly the bytes its download serves; this keeps that digest beside the
+-- bytes, which never change, so a snapshot reads it instead of streaming the
+-- file again after every restart.
+--
+-- Nullable with no default: catalog-only, no rewrite of `attachments`, and
+-- unread by the previous release. Nothing is backfilled here: a folder-sync
+-- upload writes it as it stores the bytes, and any other file gets it the
+-- first time a sync describes it.
+ALTER TABLE "attachments" ADD COLUMN "stored_sha256" TEXT;

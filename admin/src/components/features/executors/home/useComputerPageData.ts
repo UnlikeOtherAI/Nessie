@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { formatAccountId } from '@nessie/schemas'
 import { useAccountAgentGrants } from '../../../../facades/accounts/hooks'
 import { useExecutorCodingSessions } from '../../../../facades/executors/coding-sessions'
+import { useFolderSyncStatus } from '../../../../facades/executors/folder-sync'
 import { useExecutorAccess, useExecutors, useMyExecutorWorkspaceReviews } from '../../../../facades/executors/hooks'
 import { useExecutorMachineLeases } from '../../../../facades/executors/leases'
 import { useExecutorHostSessions } from '../../../../facades/executors/session-sharing'
@@ -18,6 +19,10 @@ import { codingSessionsUnchecked, toComputerDetail } from './computer-page-data'
  * wait for the access read to say the reader is one, so nobody else asks.
  * The page is ready once the computer, the reader's standing and — for an
  * administrator — the two decisions made on it have arrived; the rest fill in.
+ * Document sync is asked about only for a private computer, and a reader it
+ * is not answered for (neither owner nor organisation administrator) simply
+ * has no Sync tab: `sync` is undefined while it loads and null where there is
+ * none.
  */
 export const useComputerPageData = (executorId: string, teamId: string | undefined, viewerUserId: string | null) => {
   const { i18n } = useTranslation()
@@ -37,6 +42,11 @@ export const useComputerPageData = (executorId: string, teamId: string | undefin
   const drafts = useMyExecutorWorkspaceReviews()
   const models = useLocalInferenceHosts()
   const nameOf = useActorNames()
+  const privateComputer = record?.scope.kind === 'private'
+  const folderSync = useFolderSyncStatus(executorId, privateComputer)
+  const sync = !privateComputer ? null
+    : folderSync.isPending ? undefined
+      : folderSync.data?.executorId === executorId ? folderSync.data : null
   const required = [executors, accessQuery, ...(canManage ? [grants, ...(teamId ? [sharing] : [])] : [])]
   const status = {
     isError: required.some((query) => query.isError),
@@ -61,7 +71,9 @@ export const useComputerPageData = (executorId: string, teamId: string | undefin
     viewerUserId,
   }) : null), [access, coding.data, drafts.data, executorId, grants.data, hostSessions.items, leases.data, locale,
     hostsHere, nameOf, record, sharing.data, status.isLoading, viewerUserId])
+  const withSync = useMemo(() => (computer ? { ...computer, sync } : null), [computer, sync])
   return {
-    access, accessError: accessQuery.error, codingSessions: coding.data, computer, hostSessions, record, status,
+    access, accessError: accessQuery.error, codingSessions: coding.data, computer: withSync, hostSessions, record,
+    status,
   }
 }

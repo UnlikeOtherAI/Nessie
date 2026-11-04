@@ -111,7 +111,8 @@
     "lastSeen": "visto {{when}}",
     "running_one": "{{count}} en curso",
     "running_other": "{{count}} en curso",
-    "open": "Abrir {{name}}"
+    "open": "Abrir {{name}}",
+    "syncing": "Guarda tus documentos en una carpeta"
   },
   "connectRow": {
     "body": "Abre <strong>Nessie Computer</strong> en ese equipo y elige <strong>Añadir equipo</strong>. Cuando pida la dirección web de Nessie, introduce <addr/>. Luego muestra un código de ocho dígitos: pulsa aquí Añadir un ordenador e introduce el código.",
