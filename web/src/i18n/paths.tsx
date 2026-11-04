@@ -46,6 +46,10 @@ export const localizePath = (path: string, locale: LocaleCode): string => {
   return `${clean}${hash}`
 }
 
+/** The same page in another language, preserving its query and section. */
+export const samePageIn = (canonical: string | null, hash: string, locale: LocaleCode, search = '') =>
+  `${localizePath(canonical ?? '/', locale)}${search}${canonical ? hash : ''}`
+
 const isExternal = (href: string) => /^(https?:|mailto:|tel:)/.test(href)
 
 /** An internal path in the reader's language; anything external is left alone. */

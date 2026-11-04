@@ -6,7 +6,7 @@ const LocaleContext = createContext<Locale>(localeFor(DEFAULT_LOCALE))
 
 /**
  * The page being read, as the English path every language shares — `/sales`,
- * not `/de/vertrieb`. The language picker and the language offer send a
+ * not `/de/vertrieb`. The language picker and the automatic language selection send a
  * reader to the same page in another language through it; `null` on a page
  * that does not exist in any.
  */
