@@ -1,5 +1,12 @@
 # Focused verification gates
 
+Tool-result bounds and retained originals: `pnpm exec turbo run test:tool-results
+--filter=@nessie/worker --concurrency=1` with `DATABASE_URL` and `TZ=UTC` exported.
+This unit gate covers literal truncation notices, complete preview bounds,
+smaller downstream caps, redacted original retention and the actual loop input.
+It opens no database and makes no provider calls. Uncoached model recovery is
+a separate opt-in [context recovery evaluation](context-recovery-evaluation.md).
+
 Research retrieval comparison: the opt-in Python runner in
 `scripts/research-crawl-eval/` measures Crawl4AI and Scrapling on the same
 controlled and public live pages, without provider calls or product builds.
@@ -98,6 +105,11 @@ database is needed. Each label must return to its original text and width.
 `SIDEBAR_MENUS_LABEL` selects the screenshot directory. For a base-revision
 capture, `SIDEBAR_RESIZE_BASELINE=1` records the stuck names and requires the
 regression to reproduce. This browser suite stays outside CI.
+
+## Page loading
+
+Channel recency, unread DMs, agent activity and conversation lists, background
+suggestions, and alert reads use the [page-loading gates](page-loading.md).
 
 ## Optional product counts
 
@@ -660,6 +672,12 @@ is retired while A renewal is held/unavailable, then only fresh A can activate.
 See [selected-team recovery](selected-team-admission.md).
 
 Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected-team-recovery` (never CI); see the recovery guide above.
+
+## Return-visit startup
+
+Startup snapshot bindings, restoration, renewal and local browser verification
+follow [the return-visit startup guide](startup-snapshot.md).
+
 ## Chat transcripts
 
 Saving a chat file to a selected Docs folder uses `test:chat-attachment-docs`

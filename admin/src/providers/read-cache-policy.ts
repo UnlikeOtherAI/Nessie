@@ -1,4 +1,4 @@
-import { Sha256 } from '@aws-crypto/sha256-js'
+import { sha256Hex } from '../lib/sha256-hex'
 import { hashKey, type QueryKey } from '@tanstack/react-query'
 import {
   AgentConversationSummarySchema, AgentDmNavigationRecordSchema, AgentMenuRecordSchema,
@@ -120,9 +120,7 @@ export const readCacheScope = (baseUrl: string, me: MeResponse): string => {
       ]).sort(),
     ]).sort(),
   ])
-  const digest = new Sha256()
-  digest.update(authority)
-  return Array.from(digest.digestSync(), (byte) => byte.toString(16).padStart(2, '0')).join('')
+  return sha256Hex(authority)
 }
 
 const SessionReadHintsSchema = z.object({

@@ -1,15 +1,41 @@
-import { AuthSessionApiError, type SessionMutationCoordinator } from '@nessie/client-core'
+import { AuthSessionApiError, type SessionMutationCoordinator, type SessionPayload } from '@nessie/client-core'
+import type { QueryClient } from '@tanstack/react-query'
 
+import { tenantHostKeys } from '../facades/team/keys'
+import { readRedeemedTenantTeam } from '../lib/browser-handoff'
 import {
   redeemLandingEntry, redeemTenantHandoff, renewTenantHandoff, type IncomingTenantSession,
 } from '../lib/tenant-session-handoff'
 import { applyExplicitSignIn, type AmbientRefreshGateHost } from './ambient-refresh-gate-host'
 
-type RestoreHost = {
+export type RestoreHost = {
   ambientRefreshGate: AmbientRefreshGateHost
   clearSession: () => Promise<void>
   onConsumed: (path: string) => void | Promise<void>
+  /** Receives the redeemed proof's team, so the gate's team read is already answered. */
+  queryClient: Pick<QueryClient, 'setQueryData'>
   sessionMutations: SessionMutationCoordinator
+}
+
+/**
+ * A proof the server verified for this address names its team. Writing it
+ * where `useTenantTeam` reads — before the session applies — lets the
+ * destination mount without asking `GET /api/hosts/team` the same question.
+ */
+const seedRedeemedTeam = (host: RestoreHost, payload: SessionPayload, cleanPath: string): SessionPayload => {
+  const team = readRedeemedTenantTeam(payload)
+  const prefix = payload.tenantTeamPath
+  // An origin-only proof cannot answer an organisation's path lookup. Bind
+  // the seed to the issuer's verified prefix, before router bootstrap exists.
+  if (team && (typeof prefix === 'string' || prefix === null)) {
+    const pathname = new URL(cleanPath, window.location.origin).pathname
+    const segment = pathname.split('/')[1] ?? ''
+    if (prefix !== null && prefix !== (segment ? `/${segment}` : '')) return payload
+    host.queryClient.setQueryData(
+      tenantHostKeys.team(window.location.hostname, prefix?.slice(1) || null), { team },
+    )
+  }
+  return payload
 }
 
 /** One explicit entry owns restoration until it applies or definitively fails. */
@@ -31,9 +57,9 @@ export const createIncomingSessionRestoration = (incoming: IncomingTenantSession
             return
           }
           await host.onConsumed(incoming.cleanPath)
-          await applyExplicitSignIn(host, () => incoming.kind === 'handoff'
-            ? redeemTenantHandoff(incoming.proof)
-            : redeemLandingEntry(incoming.selector, incoming.target))
+          await applyExplicitSignIn(host, async () => seedRedeemedTeam(host, incoming.kind === 'handoff'
+            ? await redeemTenantHandoff(incoming.proof)
+            : await redeemLandingEntry(incoming.selector, incoming.target), incoming.cleanPath))
           pending = false
         } catch (error) {
           if (error instanceof AuthSessionApiError && error.status === 429) throttled = true

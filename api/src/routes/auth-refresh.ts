@@ -219,9 +219,15 @@ export const registerAuthRefreshRoute = (
       return reply
     }
 
+    // The address's team, as the proof's issuer verified it, so the tenant
+    // need not ask `/api/hosts/team` again (team-hosts.md).
+    const tenantTeam = handoff?.team ?? (entry?.target.kind === 'uoa'
+      ? { externalOrgId: entry.target.organizationId, externalTeamId: entry.target.teamId } : undefined)
     return completeConsumedAuthSession(deps, reply, {
       consumed, frameSession: frame,
       ...(handoff || entry ? { accountSlot } : {}),
+      ...(tenantTeam ? { tenantTeam } : {}),
+        ...(handoff?.teamPath !== undefined ? { tenantTeamPath: handoff.teamPath } : {}),
       presentedRawToken: rawToken,
       userAgent: request.headers['user-agent'] ?? null,
     })
