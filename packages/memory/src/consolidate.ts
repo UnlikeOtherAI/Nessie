@@ -436,6 +436,17 @@ export const consolidateRunMemories = async (
       await supersedeMemory(config.pool, { supersededBy: thought.id, thoughtId: merge.thoughtId })
       supersededCount += 1
     }
+    if (!thought.isDuplicate) for (const id of write.candidate.learning?.supersedes ?? []) {
+      if (id === thought.id || (merge.action === 'supersede' && id === merge.thoughtId)) continue
+      const named = await decideMemoryMerge(config.pool, { about: write.candidate.about,
+        audienceId: audience.audienceId, audienceType: audience.audienceType, cardSlot: null,
+        embedding: null, embeddingModel: config.modelClient.embeddingModel, kind: write.candidate.kind,
+        organizationId: run.organization_id, teamId, supersedes: [id] })
+      if (named.action === 'supersede') {
+        await supersedeMemory(config.pool, { supersededBy: thought.id, thoughtId: named.thoughtId })
+        supersededCount += 1
+      }
+    }
     if (write.target.kind === 'team') teamShared += 1
 
     captured.push({

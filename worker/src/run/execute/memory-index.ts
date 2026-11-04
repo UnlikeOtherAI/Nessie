@@ -2,7 +2,8 @@ import { learningMetadataOf, type SearchResult } from '@nessie/memory'
 
 import type { MemoryEntry } from './memory-budget.js'
 
-export type RecalledThought = Pick<SearchResult, 'content' | 'id' | 'similarity'> & { metadata?: unknown }
+export type RecalledThought = Pick<SearchResult, 'content' | 'id' | 'similarity'> & {
+  metadata?: unknown; relevanceSimilarity?: number | null }
 
 export const memoryIndexEntry = (memory: RecalledThought): MemoryEntry => {
   const learning = learningMetadataOf(memory.metadata)
@@ -11,7 +12,8 @@ export const memoryIndexEntry = (memory: RecalledThought): MemoryEntry => {
     text: learning ? `${learning.descriptor} (applies: ${learning.applicability.slice(0, 120)})` : memory.content.trim(),
     reference: learning ? `[memory ${memory.id}, ${learning.state === 'active' ? 'active' : 'candidate'}]`
       : `[memory ${memory.id}]`,
-    ...(Number.isFinite(memory.similarity) ? { score: memory.similarity } : {}),
+    ...(learning ? (memory.relevanceSimilarity == null ? {} : { score: memory.relevanceSimilarity })
+      : Number.isFinite(memory.similarity) ? { score: memory.similarity } : {}),
   }
 }
 

@@ -6,6 +6,7 @@ import { roomShareOf } from '../../src/run/execute/agent-message.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { resolveDisclosureViewer } from '../../src/run/execute/disclosure-viewer.js'
 import { runMemorySaveTool, runMemorySearchTool } from '../../src/run/pa-tools/memory-tools.js'
+import { runMemoryReadTool } from '../../src/run/pa-tools/memory-read.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
 import { askerPayload, devRoom, embedQuestion, paHome, recallIn, roomRun, withSeed,
@@ -107,6 +108,29 @@ const toolRun = async (
 
 const memoryIdsIn = (output: string): string[] => [...output.matchAll(/memoryId=([0-9a-f-]{36})/g)]
   .map((match) => match[1] ?? '').sort()
+
+runDatabaseTest('memory_read rechecks guessed ids, agent privacy, suppression and each page without inference', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const { context, sink } = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.devId })
+    context.memoryCaptureConfig!.modelClient = { embeddingModel: 'unused',
+      embed: async () => { throw new Error('An exact memory read must not embed.') } } as never
+    for (const id of [s.thoughts.financeRoom, s.thoughts.otherTeam, randomUUID()]) {
+      await assert.rejects(runMemoryReadTool(context, { id }), /unavailable|not readable/)
+    }
+    const id = s.thoughts.devRoom
+    await prisma.thought.update({ where: { id }, data: { privateToAgentId: s.paAgentId } })
+    await assert.rejects(runMemoryReadTool(context, { id }), /unavailable|not readable/)
+    await prisma.thought.update({ where: { id }, data: { privateToAgentId: null, metadata: { suppressed: true } } })
+    await assert.rejects(runMemoryReadTool(context, { id }), /unavailable|not readable/)
+    await prisma.thought.update({ where: { id }, data: { metadata: {}, content: 'visible body '.repeat(400) } })
+    const first = JSON.parse(await runMemoryReadTool(context, { id })) as { nextOffset: number; content: string }
+    assert.equal(first.nextOffset, 4000)
+    assert.equal(first.content.length, 4000)
+    assert.ok(sink.list().some(scope => scope.scopeId === s.devRoomId), 'lineage is stamped before the body returns')
+    await prisma.thought.update({ where: { id }, data: { deletedAt: new Date() } })
+    await assert.rejects(runMemoryReadTool(context, { id, offset: first.nextOffset }), /unavailable|not readable/)
+  })
+})
 
 runDatabaseTest('rule 4: the CEO asks in the developers room and the answer is the room\'s own', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {

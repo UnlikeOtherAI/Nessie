@@ -51,6 +51,7 @@ const createPoolStub = (
     if (sql === 'BEGIN' || sql === 'COMMIT' || sql === 'ROLLBACK') {
       return { rows: [] }
     }
+    if (sql.includes('FROM tool_calls') || sql.includes('FROM thought_recalls r JOIN thoughts')) return { rows: [] }
     return handler(sql, params)
   }
   return {

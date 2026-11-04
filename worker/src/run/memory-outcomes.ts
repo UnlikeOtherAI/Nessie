@@ -3,17 +3,12 @@ import {
   recallLedgerDbOf,
   recordRecallOutcome,
   type RecallLedgerDb,
-  type RecallOutcomeSource,
-  type RecordedRecallOutcome,
 } from '@nessie/memory'
 import { LedgerAttributionError } from '@nessie/runtime'
 import { readPostedByRunId, type RunExecuteJobPayload } from '@nessie/schemas'
 
 import type { RunContext } from './execute/types.js'
 import {
-  agentMemoryEnabled,
-  reportLearnedUse,
-  runMemoryPerson,
   type LearnedMemoryService,
 } from './learned-memory.js'
 import { enqueueRunMemoryConsolidation } from './memory-consolidation.js'
@@ -33,39 +28,6 @@ type OutcomeDeps = {
 }
 
 /**
- * Tell the memory service how the learned memories among `decided` turned out,
- * as the person the evidence came from. Only rows read as a memory-service
- * revision carry one, and only a pass or a fail is reported. Never awaited.
- */
-const reportOutcomes = async (
-  deps: OutcomeDeps,
-  input: {
-    actorContext: RunExecuteJobPayload['actorContext']
-    agentId: string
-    channelId: string
-    decided: readonly RecordedRecallOutcome[]
-    outcome: 'fail' | 'pass'
-    runId: string
-    source: RecallOutcomeSource
-    teamId: string | null
-  },
-): Promise<void> => {
-  const service = deps.learnedMemory ?? null
-  const learned = input.decided.flatMap((row) => row.rememberRevisionId && row.rememberBundleHash
-    ? [{ bundleHash: row.rememberBundleHash, revisionId: row.rememberRevisionId }] : [])
-  if (!service || learned.length === 0 || !input.teamId) return
-  if (!(await agentMemoryEnabled(deps.prisma, input.agentId))) return
-  const person = await runMemoryPerson(deps.prisma, input.actorContext, {
-    agentId: input.agentId, channelId: input.channelId, runId: input.runId, teamId: input.teamId,
-  })
-  if (!person) return
-  reportLearnedUse(service, person, {
-    contextTokens: 0, cost: 0, descriptors: learned, kind: 'outcome',
-    outcome: input.outcome, reason: input.source, runId: input.runId,
-  })
-}
-
-/**
  * A run that failed or was cancelled after applying a memory: `fail` for the
  * memories it applied, and for nothing it was merely shown. Best effort: the
  * run's own outcome is already written, and a lost verdict costs ranking.
@@ -76,14 +38,11 @@ export const recordTerminalRunOutcome = async (
   run: { agentId: string; channelId: string; organizationId: string; runId: string; teamId: string | null },
 ): Promise<void> => {
   try {
-    const decided = await recordRecallOutcome({
+    await recordRecallOutcome({
       reportAs: payload.actorContext,
       organizationId: run.organizationId, outcome: 'fail', source: 'terminal', target: { runId: run.runId },
     }, deps.searchConfig.pool)
-    if (!payload.actorContext.actionContext.uoaIdentity) await reportOutcomes(deps, {
-      actorContext: payload.actorContext, agentId: run.agentId, channelId: run.channelId, decided,
-      outcome: 'fail', runId: run.runId, source: 'terminal', teamId: run.teamId,
-    })
+
   } catch (error) {
     console.warn(`[worker.memory] terminal outcome for run ${run.runId} was not recorded:`,
       error instanceof Error ? error.message : error)
@@ -172,18 +131,11 @@ export const recordNextTurnOutcome = async (
     })
     if (!runId) return
     const outcome = 'fail'
-    const decided = await recordRecallOutcome({
+    await recordRecallOutcome({
       reportAs: input.actorContext,
       organizationId: input.organizationId, outcome, source: 'next_turn', target: { runId },
     }, recallLedgerDbOf(deps.prisma))
-    if (decided.length === 0) return
-    const run = await deps.prisma.run.findUnique({ where: { id: runId }, select: { agentId: true } })
-    if (!run) return
-    if (!input.actorContext.actionContext.uoaIdentity) await reportOutcomes(deps, {
-      actorContext: input.actorContext, agentId: run.agentId, channelId: input.channelId, decided,
-      outcome, runId, source: 'next_turn',
-      teamId: input.actorContext.tenant.teamId ?? input.actorContext.actionContext.teamId ?? null,
-    })
+
   } catch (error) {
     console.warn(`[worker.memory] next-turn outcome for message ${input.trigger.id} was not recorded:`,
       error instanceof Error ? error.message : error)

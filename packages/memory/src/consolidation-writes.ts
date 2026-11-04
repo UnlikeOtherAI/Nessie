@@ -153,6 +153,7 @@ export const embedWrites = async (
   usage: RunMemoryConsolidateJobPayload['origin'],
   texts: readonly string[],
 ): Promise<(number[] | null)[]> => {
+  if (config.lexicalOnly) return texts.map(() => null)
   if (texts.length === 0) return []
   try {
     if (typeof config.modelClient.embedMany === 'function') {

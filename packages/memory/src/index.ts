@@ -117,3 +117,4 @@ export * from './remember/index.js'
 export { isLearnedRole, learningMetadataOf, learningManifest,
   type LearningMetadata, type LearningCaptureEvidence } from './learning-record.js'
 export { applyLocalLearningEvent } from './learning-lifecycle.js'
+export { mirrorRememberLearningState } from './learning-mirror.js'

@@ -32,9 +32,14 @@ export const learningMetadataOf = (metadata: unknown): LearningMetadata | null =
   const value = (metadata as Record<string, unknown>)['learning']
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
   const item = value as Partial<LearningMetadata>
+  const ids = (values: unknown): values is string[] => Array.isArray(values)
+    && values.length <= 100 && values.every(id => typeof id === 'string' && id.length > 0 && id.length <= 512)
   return isLearnedRole(item.kind) && typeof item.descriptor === 'string'
     && typeof item.applicability === 'string' && Array.isArray(item.toolNames)
     && item.toolNames.every(name => typeof name === 'string')
+    && !!item.evidence && ids(item.evidence.runIds) && ids(item.evidence.toolCallIds) && ids(item.supersedes)
+    && typeof item.uncertainty === 'number' && Number.isFinite(item.uncertainty)
+    && ['observed', 'explicitly-confirmed', 'inferred'].includes(item.provenance ?? '')
     && ['candidate', 'provisional', 'active', 'suspended', 'stale', 'rejected', 'superseded', 'tombstoned']
       .includes(item.state ?? '')
     ? item as LearningMetadata : null

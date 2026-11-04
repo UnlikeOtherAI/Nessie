@@ -86,6 +86,7 @@ export type CapturedThought = {
 }
 
 export type CaptureConfig = {
+  lexicalOnly?: boolean
   /** Request-owned UOA display projection; never a durable SSO profile fallback. */
   personNames?: PersonDisplayNameReader
   pool: Pool
@@ -404,7 +405,7 @@ export const captureThought = async (
   // then runs unless Jev was sure it has nothing to find.
   const embedded = input.embedding !== undefined
     ? Promise.resolve(input.embedding)
-    : getEmbedding(input.content, config.modelClient, usage).catch(() => null)
+    : config.lexicalOnly ? Promise.resolve(null) : getEmbedding(input.content, config.modelClient, usage).catch(() => null)
   const gate = config.decisionClient && !input.skipExtraction
     ? await gateExtraction(config.decisionClient, input.content, usage)
     : null

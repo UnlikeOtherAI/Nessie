@@ -55,6 +55,7 @@ type ReasoningRow = {
 }
 
 export type SearchResult = {
+  relevanceSimilarity?: number | null
   id: string
   content: string
   ownerType: string
@@ -83,11 +84,14 @@ export type SearchThoughtsOutput = {
 }
 
 export type SearchConfig = {
+  /** An explicitly selected lexical lane uses the same scoped SQL and lineage gate without an embedding. */
+  lexicalOnly?: boolean
   pool: Queryable
   modelClient: ModelClient
 }
 
 export type SearchExecutionConfig = {
+  lexicalOnly?: boolean
   pool: Pool
   modelClient: ModelClient
 }
@@ -129,6 +133,7 @@ const mapThoughtRows = (
     importance: thought.importance,
     metadata: thought.metadata,
     similarity: thought.similarity,
+      ...(thought.relevance_similarity === undefined ? {} : { relevanceSimilarity: thought.relevance_similarity }),
     createdAt: String(thought.created_at),
     rankPosition: index + 1,
     retrievalMode: mode,
@@ -340,8 +345,9 @@ const rankThoughtsInScopes = async (
     return { results: [], recalls: [] }
   }
 
-  let queryEmbedding: number[]
+  let queryEmbedding: number[] | null = null
   try {
+    if (!config.lexicalOnly) {
     queryEmbedding = await getEmbedding(input.query, config.modelClient, {
       organizationId: input.organizationId,
       userId: input.userId,
@@ -360,6 +366,7 @@ const rankThoughtsInScopes = async (
       correlationId: input.correlationId ?? null,
       ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
     })
+    }
   } catch (err) {
     throw new SearchEmbeddingError(
       `Failed to embed search query: ${err instanceof Error ? err.message : 'unknown error'}`,
@@ -382,7 +389,7 @@ const rankThoughtsInScopes = async (
     config.pool,
   )
 
-  const mappedResults = mapThoughtRows(thoughts, IN_SCOPES_MODE)
+  const mappedResults = mapThoughtRows(thoughts, config.lexicalOnly ? 'lexical' : IN_SCOPES_MODE)
   const recalls: RecallLogEntry[] = mappedResults.map((result) => ({
     thoughtId: result.id,
     requesterUserId: input.userId,
