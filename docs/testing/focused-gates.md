@@ -1,5 +1,12 @@
 # Focused verification gates
 
+Tool-result bounds and retained originals: `pnpm exec turbo run test:tool-results
+--filter=@nessie/worker --concurrency=1` with `DATABASE_URL` and `TZ=UTC` exported.
+This unit gate covers literal truncation notices, complete preview bounds,
+smaller downstream caps, redacted original retention and the actual loop input.
+It opens no database and makes no provider calls. Uncoached model recovery is
+a separate opt-in [context recovery evaluation](context-recovery-evaluation.md).
+
 Request timing (`Server-Timing`, `Timing-Allow-Origin`, the slow-query log):
 `turbo run test:request-timing --filter=@nessie/api --filter=@nessie/runtime
 --filter=@nessie/db --concurrency=1` with `DATABASE_URL` exported; only the db

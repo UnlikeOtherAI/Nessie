@@ -13,6 +13,17 @@ test('presentation cuts retain available complete text before context shortening
   assert.deepEqual(value.originalOutputs, [full])
 })
 
+test('a literal truncation notice cannot hide an original or an omitted exact identifier', async () => {
+  const identifier = 'QA:ŽLUŤOUČKÝ:0007'
+  const full = '\n\n[... truncated 123 chars ...]\n\n' + 'head,'.repeat(5000)
+    + identifier + 'tail,'.repeat(5000)
+  const value = await collectToolOriginalOutputs(() => Promise.resolve(result(truncateToolResult(full, 4000))))
+  assert.ok(value.output.length <= 4000)
+  assert.equal(value.output.includes(identifier), false)
+  assert.deepEqual(value.originalOutputs, [full])
+  assert.ok(value.originalOutputs[0]!.includes(identifier))
+})
+
 test('nested collectors cannot bypass the aggregate durable original allowance', async () => {
   await assert.rejects(collectToolOriginalOutputs(async () => {
     const child = await collectToolOriginalOutputs(() => Promise.resolve(result(truncate('row A data\n'.repeat(1_600_001), 10))))

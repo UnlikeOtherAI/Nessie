@@ -43,6 +43,14 @@ Decoded evidence has a concurrent, aggregate 32 MB run allowance. A result alrea
 shortened inside an upstream reader cannot be reconstructed by this boundary;
 reader-level evidence retention must be verified separately.
 
+Tool-result preview caps include their generated truncation notice. A literal
+notice inside source text grants no exemption: every oversized result is cut,
+including a previously shortened result passed through a smaller cap. The
+omitted-character count is calculated from the current cut, never parsed from
+source content. Complete redacted originals remain in the existing evidence
+collector before shortening. Reapplying the same or a larger cap is stable
+because the whole preview already fits.
+
 Before every main, utility or worker provider call, source authority is resolved
 again with live selected-team/UOA entitlement predicates. Exact immutable document
 versions, conversation snapshots and room-share grants are rechecked. A revoked

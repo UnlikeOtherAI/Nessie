@@ -35,13 +35,10 @@ export const truncate = (value: string, maxLength = MAX_PREVIEW_LENGTH): string 
   return value.length <= maxLength ? value : `${value.slice(0, maxLength - 1)}…`
 }
 
-// Marker embedded in any tool result that overflows a cap. The explicit
-// dropped-character count tells the model the result is partial (so it can
-// request the rest instead of assuming it saw everything), and the distinctive
-// bracketed form lets a second pass detect an already-truncated string and skip
-// re-truncating it — the loop re-applies this at the point results enter
-// context, on top of the per-tool caps in `tools.ts`.
-const TOOL_RESULT_TRUNCATION_MARKER = /\n\n\[\.\.\. truncated \d+ chars \.\.\.\]\n\n/
+// The notice describes this cut; text supplied by a tool never proves that a
+// previous cut happened. Including the notice in the cap makes repeated cuts
+// at the same or a larger cap idempotent without inspecting untrusted content.
+const truncationNotice = (removed: number): string => `\n\n[... truncated ${removed} chars ...]\n\n`
 
 // Middle-out: the head carries a result's shape (headers, schema, the first
 // records) and the tail carries how it ends (totals, the closing brace, the
@@ -59,13 +56,16 @@ export const truncateToolResult = (
   const redacted = redactDetectedSecrets(output)
   if (redacted.length <= maxChars) return redacted
   retainToolOriginalOutput(redacted)
-  if (TOOL_RESULT_TRUNCATION_MARKER.test(redacted)) return redacted
-  const removed = redacted.length - maxChars
-  const headChars = Math.floor(maxChars * TRUNCATION_HEAD_SHARE)
-  const tailChars = maxChars - headChars
+  // The full input length bounds the notice's digit count. Its actual omitted
+  // count can use fewer digits, leaving at most a few unused characters.
+  const contentChars = maxChars - truncationNotice(redacted.length).length
+  if (contentChars <= 0) return '…'.slice(0, Math.max(0, maxChars))
+  const removed = redacted.length - contentChars
+  const headChars = Math.floor(contentChars * TRUNCATION_HEAD_SHARE)
+  const tailChars = contentChars - headChars
   const head = redacted.slice(0, headChars)
   const tail = tailChars > 0 ? redacted.slice(redacted.length - tailChars) : ''
-  return `${head}\n\n[... truncated ${removed} chars ...]\n\n${tail}`
+  return `${head}${truncationNotice(removed)}${tail}`
 }
 
 /**
