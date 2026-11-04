@@ -88,7 +88,8 @@ export const applyResolution = async (ctx: ResolveContext, request: ResolutionRe
     || (report.copy?.contentHash !== undefined && copyHash !== null && copyHash !== report.copy.contentHash)
     || (request.resolution === 'keep_mine' && report.kind === 'conflicted_copy' && copyHash === null)
     // A choice can arrive before the scanner preserves a new canonical save.
-    || (report.kind === 'conflicted_copy' && (!entry || canonicalHash !== entry.local?.contentHash))
+    || (report.kind === 'conflicted_copy'
+      && (!entry || (canonicalHash !== entry.local?.contentHash && canonicalHash !== copyHash)))
   if (stale) {
     await ctx.book.reopen(report.clientConflictId, {
       ...report,
