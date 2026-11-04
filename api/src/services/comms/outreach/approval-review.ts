@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { OutreachBatchApprovalContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
-import { loadOutreachBatch, outreachBatchPreview, outreachSenderUsable, OutreachError } from '@nessie/team-admin'
+import { lockOutreachBatch, outreachBatchPreview, outreachSenderUsable, OutreachError } from '@nessie/team-admin'
 
 type Refusal = 'OUTREACH_NOT_AUTHORIZED' | 'OUTREACH_RENDERING_STALE' | 'OUTREACH_REVISION_CONFLICT'
 
@@ -18,18 +18,20 @@ export const prepareOutreachApprovalReview = async (
   }
   const scope = { organizationId: actor.tenant.organizationId, teamId: parsed.data.teamId, userId: actor.actor.actorId }
   try {
-    const batch = await loadOutreachBatch(prisma, scope, parsed.data.batchId)
-    if (batch.status !== 'proposed' || batch.revision !== review.expectedRevision) {
-      return { error: 'OUTREACH_REVISION_CONFLICT' }
-    }
-    await outreachSenderUsable(prisma, scope, batch.endpointId, { managersOnly: true })
-    const audience = batch.audienceProgress as { byUserId?: string } | null
-    if (batch.audienceState !== 'ready' || audience?.byUserId !== actor.actor.actorId) {
-      return { error: 'OUTREACH_RENDERING_STALE' }
-    }
-    const preview = await outreachBatchPreview(prisma, scope, batch.id)
-    return { context: { ...(context as Prisma.InputJsonObject), preview,
-      reviewedRevision: review.expectedRevision } }
+    return await prisma.$transaction(async (tx) => {
+      const batch = await lockOutreachBatch(tx, scope, parsed.data.batchId)
+      if (batch.status !== 'proposed' || batch.revision !== review.expectedRevision) {
+        return { error: 'OUTREACH_REVISION_CONFLICT' as const }
+      }
+      await outreachSenderUsable(tx, scope, batch.endpointId, { managersOnly: true })
+      const audience = batch.audienceProgress as { byUserId?: string } | null
+      if (batch.audienceState !== 'ready' || audience?.byUserId !== actor.actor.actorId) {
+        return { error: 'OUTREACH_RENDERING_STALE' as const }
+      }
+      const preview = await outreachBatchPreview(tx, scope, batch.id)
+      return { context: { ...(context as Prisma.InputJsonObject), preview,
+        reviewedRevision: review.expectedRevision } }
+    })
   } catch (error) {
     if (error instanceof OutreachError) return { error: error.code === 'OUTREACH_SENDER_UNAVAILABLE'
       ? 'OUTREACH_NOT_AUTHORIZED' : 'OUTREACH_REVISION_CONFLICT' }

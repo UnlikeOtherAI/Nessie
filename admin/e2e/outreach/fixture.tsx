@@ -9,6 +9,9 @@ import { NewsletterRecordBlock } from '../../src/components/features/comms/newsl
 import { BatchScreen } from '../../src/components/features/comms/outreach/BatchScreen'
 import { OutreachConversationChip } from '../../src/components/features/comms/outreach/OutreachConversationChip'
 import { OutreachHome } from '../../src/components/features/comms/outreach/OutreachHome'
+import { OutreachApprovalCard } from '../../src/components/features/comms/outreach/OutreachApprovalCard'
+import { useApprovalRequest } from '../../src/facades/approvals/hooks'
+import { CommsOutreachTemplatePage } from '../../src/pages/comms/CommsOutreachTemplatePage'
 import { OUTREACH_HOME_PATH, outreachBatchPath } from '../../src/components/features/comms/outreach/outreach-model'
 import { PageBody } from '../../src/components/shared/PageBody'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
@@ -19,7 +22,7 @@ import { useClientsMenuExpansion } from '../../src/layouts/admin-shell/clients-m
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { AuthSessionContext } from '../../src/providers/auth-session-context'
 import { installOutreachApi, SCENARIOS, type Scenario } from './mock-api'
-import { CONVERSATION_ID, NOW, RECORD_ID, TEAM } from './mock-data'
+import { CONVERSATION_ID, NOW, RECORD_ID, TEAM, id } from './mock-data'
 import '../../src/styles.css'
 
 /**
@@ -68,6 +71,14 @@ const Record = () => (
   </>
 )
 
+const Approval = () => {
+  const approval = useApprovalRequest(id('a', 1))
+  return <><ScreenHeader title="Winter menu" /><PageBody>
+    <OutreachApprovalCard active={approval.data?.status === 'pending'} approval={approval.data}
+      failed={approval.isError} onRetry={() => void approval.refetch()} />
+  </PageBody></>
+}
+
 /** The admin's Clients column beside the page, so the Outreach section is seen where it lives. */
 const Shell = ({ children }: { children: React.ReactNode }) => {
   const { pathname, search } = useLocation()
@@ -90,6 +101,8 @@ const Shell = ({ children }: { children: React.ReactNode }) => {
 
 const Fixture = () => (
   <Routes>
+    <Route element={<Shell><CommsOutreachTemplatePage /></Shell>} path="/comms/outreach/templates/:templateId" />
+    <Route element={<Shell><Approval /></Shell>} path="/fixture/approval" />
     <Route element={<Shell><Home /></Shell>} path="/comms/outreach" />
     <Route element={<Shell><Batch /></Shell>} path="/comms/outreach/batches/:batchId" />
     <Route element={<Shell><Conversation /></Shell>} path="/fixture/conversation" />
@@ -100,6 +113,7 @@ const Fixture = () => (
 
 const me = {
   auth: { providerType: 'local' },
+  user: { id: id('2', 1), displayName: 'Alex Example', roleIds: [] },
   context: { organizationId: 'org', teamId: TEAM.id },
   memberships: [{ organizationId: 'org', organizationName: 'Acme', projects: [{ projectId: 'project',
     projectName: 'Acme', teams: [{ teamId: TEAM.id, teamName: TEAM.name }] }] }],

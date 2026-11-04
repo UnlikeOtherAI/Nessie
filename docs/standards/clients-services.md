@@ -253,6 +253,9 @@ stays off.
 - 40 tool calls or 10 minutes (`CLIENTS_SERVICE_RUN_CAPS`) spent refuses every
   call; the run's terminal transition then ends the request `failed` /
   `budget` (or `no_result` when it never reported);
+- the run-scoped control signal also aborts inference and in-flight tools at
+  the ten-minute deadline, measured from the durable original start even on
+  resume; terminal cleanup hands the request to a person;
 - a tool outside the capability is refused by name;
 - browser: only `session: "team"`; navigation (`browser_open`, `navigate`,
   `tab.goto`, `tabs.new`) only to a named origin; a live page found on another

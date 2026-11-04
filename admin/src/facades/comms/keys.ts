@@ -40,6 +40,7 @@ export const customerCommsKeys = {
   outreachRecipients: (id: string, state: string, query: string) =>
     ['customer-comms', 'outreach', 'batch', id, 'recipients', state, query] as const,
   outreachTemplates: (channel: string) => ['customer-comms', 'outreach', 'templates', channel] as const,
+  outreachTemplate: (id: string) => ['customer-comms', 'outreach', 'template', id] as const,
 
   // Everything the Dashboard draws sits under one root, so Refresh refetches
   // exactly the cards on screen and nothing else.

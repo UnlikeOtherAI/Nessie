@@ -60,11 +60,11 @@ export const outreachFixture = async (t: TestContext) => {
       const progress = outreachAudienceProgress(batch)!
       const step = await nextOutreachAudienceStep(prisma, batch, progress, 50)
       if (step.kind === 'done') {
-        return commitOutreachAudienceStep(prisma, scope, batch.id, progress,
+        return commitOutreachAudienceStep(prisma, scope, batch.id, { ...progress, revision: batch.revision },
           { candidates: [], looked: 0, next: null, noAddress: 0, restricted: 0 })
       }
       if (step.kind !== 'direct') throw new Error('readyBatch reads plain addresses only')
-      batch = await commitOutreachAudienceStep(prisma, scope, batch.id, progress,
+      batch = await commitOutreachAudienceStep(prisma, scope, batch.id, { ...progress, revision: batch.revision },
         { candidates: step.candidates, looked: step.candidates.length, next: step.next, noAddress: 0, restricted: 0 })
     }
   }

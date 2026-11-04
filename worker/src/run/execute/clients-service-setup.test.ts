@@ -18,7 +18,8 @@ import { clientsReplyRunHolds } from './clients-reply-setup.js'
 import { clientsServiceRunRefusal } from './clients-service-confinement.js'
 import {
   CLIENTS_SERVICE_NOT_A_SERVICE_RUN, buildClientsServiceApprovalHook, clientsServiceCalendarRefusal,
-  clientsServiceRequestIdOf, clientsServiceRunHolds, clientsServiceWithheldToolIds, runClientsServiceForeignToolsets,
+  clientsServiceRequestIdOf, clientsServiceRunDeadline, clientsServiceRunHolds, clientsServiceWithheldToolIds,
+  runClientsServiceForeignToolsets,
   runMaySuspend,
 } from './clients-service-setup.js'
 import { resolveWithheldRunToolIds } from './run-tool-admission.js'
@@ -48,6 +49,16 @@ const runOf = (purpose: string | undefined): AuthorizedActionContext => ({
   actionContext: { requestId: 'req', ...(purpose ? { purpose } : {}),
     ...(purpose === CLIENTS_SERVICE_PURPOSE ? { clientsServiceRequestId: REQUEST } : {}) },
   tenant: { organizationId: '11111111-1111-4111-8111-111111111111' as never },
+})
+
+test('a service deadline follows the durable original start on resume, and never applies to another purpose', async () => {
+  const startedAt = new Date('2026-11-04T10:00:00Z')
+  const prisma = { run: { findUniqueOrThrow: async () => ({ startedAt,
+    createdAt: new Date('2026-11-04T09:00:00Z') }) } } as unknown as PrismaClient
+  const deadline = await clientsServiceRunDeadline(prisma, 'run', runOf(CLIENTS_SERVICE_PURPOSE))
+  assert.equal(deadline?.at.toISOString(), '2026-11-04T10:10:00.000Z')
+  assert.match(deadline!.reason.message, /10 minutes/)
+  assert.equal(await clientsServiceRunDeadline({} as PrismaClient, 'run', runOf(CLIENTS_REPLY_PURPOSE)), undefined)
 })
 
 const entry = (instanceId: string, originalToolName: string) => ({

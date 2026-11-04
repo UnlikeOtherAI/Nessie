@@ -562,6 +562,10 @@
       "dependsOn": ["^typecheck"],
       "outputs": []
     },
+    "@nessie/api#typecheck": {
+      "dependsOn": ["^typecheck", "^build"],
+      "outputs": []
+    },
     "test": {
       "dependsOn": ["^build"],
       "outputs": [],

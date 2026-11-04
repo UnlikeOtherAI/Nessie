@@ -100,7 +100,7 @@ Received file pills use the [shared attachment viewer](docs/testing/attachment-v
 - **Android is already installed on dictator.** SDK: `$HOME/Library/Android/sdk`; Java: `/Applications/Android Studio.app/Contents/jbr/Contents/Home`. Set `JAVA_HOME` before declaring Java missing; follow [toolchain discovery](docs/running-the-apps/mobile.md#existing-android-toolchain-on-dictator).
 - Rebuild the worker (`pnpm --filter @nessie/worker build`) after every turn where worker code changed: in local mode the API runs the worker embedded from its built `dist`, so source edits don't take effect until rebuilt. The dev API watches `worker/dist`, so a rebuild auto-restarts the embedded worker.
 - `pnpm --filter @nessie/admin build` is for production/CI bundles only, not the dev loop.
-- Heavy Prisma compilers and admin bundling use bounded 5 GiB heaps, and no package gets a larger one; see [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering). The API build reads every workspace dependency through its built declarations after Turbo’s normal `^build` prerequisite, and `getPrismaClient` constructs the client at its default type; the same guide explains both and what to do when a compiler nears its heap.
+- Heavy Prisma compilers and admin bundling use bounded 5 GiB heaps, and no package gets a larger one; see [build and release](docs/standards/build-and-release.md#lint-gates-and-generation-ordering). API builds and type checks read dependencies' built declarations through Turbo prerequisites; `getPrismaClient` keeps its default type.
 - **Member-management browser fixture builds:** manual fixture builds explicitly enable its preview entry; ordinary bundles omit it. Read [`docs/testing/member-management-e2e.md`](docs/testing/member-management-e2e.md) before changing that evaluation or its build cache inputs.
 - **Durable local state — the dev database, uploaded bytes — lives outside the checkout, never inside a worktree, and is shared by all of them:** read [docs/standards/local-state.md](docs/standards/local-state.md) before changing `infrastructure/compose/docker-compose.yml`, the storage paths in `packages/config` or `packages/runtime`, or anything else that writes state a person would mind losing.
 - **Desktop bundles, macOS signing (never ad-hoc unless Ondrej explicitly asks), keyless OIDC Windows signing, per-component Windows edge releases, the Developer ID signed and notarized executor menu bar DMG, lint-gated root builds, Prisma generation ordering, and migration immutability:** read [docs/standards/build-and-release.md](docs/standards/build-and-release.md) before building a desktop app or an installer, changing a build pipeline or Dockerfile, or touching `api/prisma/migrations/`.
@@ -676,15 +676,8 @@ when one changes, the same turn updates it, not this section.
   sign-in lasts one import, its token erased when the read ends.
   Read [`docs/standards/comms-contact-lists.md`](docs/standards/comms-contact-lists.md)
   before writing code here.
-- **A newsletter is one email sent once to one contact list, through the
-  team's own mailbox.** The people are read from the CRM as the person
-  sending, and a recipient row is the delivery record, never a contact; one
-  function renders the email the builder edits; a recipient is written to at
-  most once, and an unknown outcome is never sent again; the links a sent
-  email carries work without a session and do not expire; an agent prepares a
-  campaign and a person sends it.
-  Read [`docs/standards/newsletter.md`](docs/standards/newsletter.md)
-  before writing code here.
+- **A newsletter is one email sent once to one contact list, through the team's own mailbox.**
+  Read [the newsletter standard](docs/standards/newsletter.md) before changing its audience, rendering, sending, links or approval.
 - **An outreach batch is one message on one Clients channel, approved once and sent as one conversation message
   per recipient; an unknown outcome is never resent.** Read [`docs/standards/outreach.md`](docs/standards/outreach.md) first; its local headless journey is `test:e2e:outreach`.
 - **A contact form is a signup form's machinery with its own submissions, and its list requires consent.**

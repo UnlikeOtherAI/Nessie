@@ -91,11 +91,11 @@ export const outreachWorkerFixture = async (t: TestContext) => {
       const progress = outreachAudienceProgress(batch)!
       const step = await nextOutreachAudienceStep(prisma, batch, progress, 50)
       if (step.kind !== 'direct') {
-        batch = await commitOutreachAudienceStep(prisma, scope, batch.id, progress,
+        batch = await commitOutreachAudienceStep(prisma, scope, batch.id, { ...progress, revision: batch.revision },
           { candidates: [], looked: 0, next: null, noAddress: 0, restricted: 0 })
         break
       }
-      batch = await commitOutreachAudienceStep(prisma, scope, batch.id, progress,
+      batch = await commitOutreachAudienceStep(prisma, scope, batch.id, { ...progress, revision: batch.revision },
         { candidates: step.candidates, looked: step.candidates.length, next: step.next, noAddress: 0, restricted: 0 })
     }
     await prepareOutreachRenderings(prisma, scope, batch.id, {})

@@ -149,10 +149,11 @@ dbTest('Send admits only the audience its presser read, once, and Cancel stops w
 
   // The audience is the reading of whoever sends: a colleague must review it as themselves.
   f.as(f.seed.responder.id)
-  assert.deepEqual(await refusal(f, 'POST', send, { expectedRevision: 0 }), [409, 'OUTREACH_AUDIENCE_NOT_READY'])
+  assert.deepEqual(await refusal(f, 'POST', send, { expectedRevision: review.batch.revision }),
+    [409, 'OUTREACH_AUDIENCE_NOT_READY'])
   f.as(f.seed.manager.id)
   assert.deepEqual(await refusal(f, 'POST', send, { expectedRevision: 3 }), [409, 'OUTREACH_REVISION_CONFLICT'])
-  const sent = await f.send('POST', send, { expectedRevision: 0 })
+  const sent = await f.send('POST', send, { expectedRevision: review.batch.revision })
   assert.equal(sent.statusCode, 200)
   assert.equal(sent.json().data.status, 'sending')
   const stored = await f.prisma.outreachBatch.findUniqueOrThrow({ where: { id: batch.id },

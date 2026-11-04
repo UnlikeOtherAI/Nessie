@@ -172,16 +172,15 @@ live in `executor/windows-common`; run its tests as well as each native host.
   changes neither a package's public types nor runtime module resolution.
   Nothing imports the API, so its build emits JavaScript only: no
   declarations, declaration maps or build info.
-- **The API typecheck stays on sources, and is the largest compiler in the
-  repository.** `api/tsconfig.json` is also what an editor loads, and the Type
-  Check job builds only `schemas`, `config` and `runtime`. So it checks the API
-  with every dependency's source, including the whole embedded worker, which
-  arrives through the single `import('@nessie/worker')` in `api/src/index.ts`.
-  It holds about 4.0 GiB of its 5 GiB (Node 22, 1.9 M types). When it nears the
-  allowance, the next step is not a raise. Give Type Check the declarations:
-  build `--filter=@nessie/api^...` in that job and check the API against
-  `api/tsconfig.build.json`, as the build does. That costs building those
-  packages in Type Check as well.
+- **The API typecheck uses the same declaration boundary as its build.**
+  The source-based program exceeded its 5 GiB allowance after customer services
+  and outreach added Prisma models. `@nessie/api#typecheck` depends on both
+  `^typecheck` and `^build`, then checks `api/tsconfig.build.json` without
+  emitting. Each dependency is checked in its own program; its declarations
+  are ready before the API reads them. The root command permits Turbo to
+  schedule these prerequisites. `api/tsconfig.json` still loads sources for
+  editors. The CI shared-package preparation remains an early cache warm-up;
+  the task graph owns the complete declaration prerequisites.
 - **`getPrismaClient` constructs the client at its default type.** It used to
   pass an object literal to `new PrismaClient(…)`. The constructor inferred a
   narrower options type, and assigning that `PrismaClient<{ log: … }>` to the

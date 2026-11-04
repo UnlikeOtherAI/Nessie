@@ -7,7 +7,38 @@ import { admitOutreachBatch } from '../src/outreach/admission.js'
 import { createOutreachBatch, updateOutreachBatch } from '../src/outreach/batch.js'
 import { outreachBatchPreview } from '../src/outreach/preview.js'
 import { prepareOutreachRenderings, type OutreachTranslatePort } from '../src/outreach/render.js'
+import { beginOutreachAudience, commitOutreachAudienceStep } from '../src/outreach/audience.js'
+import { outreachAudienceProgress } from '../src/outreach/rows.js'
+import { updateOutreachSettings } from '../src/outreach/settings.js'
 import { outreachFixture } from './outreach-fixture.js'
+
+test('a restarted audience rejects an in-flight step from the same person at the old position', async (t) => {
+  const f = await outreachFixture(t)
+  const ready = await f.readyBatch({ audience: { kind: 'addresses', items: [{ to: '+420601000010', name: 'Eva' }] } })
+  const first = await beginOutreachAudience(f.prisma, f.scope, ready.id, null)
+  const second = await beginOutreachAudience(f.prisma, f.scope, ready.id, null)
+  assert.equal(second.revision, first.revision + 1)
+  const result = await commitOutreachAudienceStep(f.prisma, f.scope, ready.id,
+    { ...outreachAudienceProgress(first)!, revision: first.revision },
+    { candidates: [], looked: 1, next: null, noAddress: 1, restricted: 0 })
+  assert.equal(result.audienceState, 'resolving')
+  assert.equal(outreachAudienceProgress(result)?.looked, 0)
+})
+
+test('changing team opt-out wording cannot change an already reviewed SMS', async (t) => {
+  const f = await outreachFixture(t)
+  await updateOutreachSettings(f.prisma, f.scope, { smsOptOutLine: { cs: 'Odhlášení: STOP' } })
+  const batch = await f.readyBatch({ audience: { kind: 'addresses', items: [{ to: '+420601000010', name: 'Eva' }] },
+    sourceLanguage: 'cs', body: 'Ahoj {{first_name}}' })
+  // Seed the prepared, consent-checked marketing audience; this case exercises the frozen wording.
+  await f.prisma.outreachBatch.update({ where: { id: batch.id }, data: { purpose: 'marketing' } })
+  await prepareOutreachRenderings(f.prisma, f.scope, batch.id, {})
+  const before = await outreachBatchPreview(f.prisma, f.scope, batch.id)
+  await updateOutreachSettings(f.prisma, f.scope, { smsOptOutLine: { cs: 'Nové znění: STOP' } })
+  const after = await outreachBatchPreview(f.prisma, f.scope, batch.id)
+  assert.deepEqual(after, before)
+  assert.equal(after.languages[0]?.sample?.body, 'Ahoj Eva\nOdhlášení: STOP')
+})
 
 test('the audience pass normalises, de-duplicates and says why each person is left out', async (t) => {
   const f = await outreachFixture(t)

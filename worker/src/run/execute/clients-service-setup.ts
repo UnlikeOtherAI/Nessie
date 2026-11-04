@@ -98,6 +98,17 @@ export const CLIENTS_SERVICE_BUDGET_SPENT = `This service run has used its ${CLI
 export const CLIENTS_SERVICE_CHANGED = 'The service was changed or paused after the customer asked, so this request '
   + 'has been handed to a person. Stop now.'
 
+/** A resumed service keeps its original deadline; ordinary runs have no service deadline. */
+export const clientsServiceRunDeadline = async (
+  prisma: PrismaClient, runId: string, actorContext: ActorLike,
+): Promise<{ at: Date; reason: Error } | undefined> => {
+  if (!isClientsServiceRun(actorContext)) return undefined
+  const run = await prisma.run.findUniqueOrThrow({ where: { id: runId },
+    select: { startedAt: true, createdAt: true } })
+  return { at: new Date((run.startedAt ?? run.createdAt).getTime() + CLIENTS_SERVICE_RUN_CAPS.wallclockMs),
+    reason: new Error(CLIENTS_SERVICE_BUDGET_SPENT) }
+}
+
 /** A service run's capability, parsed from the row on every read. */
 export type ClientsServiceRunState = {
   request: { id: string; status: string; runId: string | null; serviceRevision: number; conversationId: string

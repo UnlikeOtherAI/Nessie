@@ -15,7 +15,6 @@ import {
   outreachRecipientValues,
   outreachSecondLook,
   pauseOutreachBatch,
-  readOutreachSettings,
   releaseOutreachClaims,
   reviveOutreachBatch,
   settleOutreachRecipient,
@@ -107,7 +106,6 @@ const deliverSlice = async (deps: OutreachSendDeps, slice: Slice, signal: AbortS
   const { authority, batch, epoch } = slice
   const renderings = new Map(batch.renderings.filter((row) => row.translatedFromRevision === batch.revision)
     .map((row) => [row.language, row]))
-  const { smsOptOutLine } = await readOutreachSettings(prisma, batch)
   const waiting = [...slice.claims]
   const startedAt = Date.now()
   let refusedInARow = 0
@@ -116,8 +114,7 @@ const deliverSlice = async (deps: OutreachSendDeps, slice: Slice, signal: AbortS
     while (waiting.length > 0 && !signal.aborted && Date.now() - startedAt < OUTREACH_SEND_WINDOW_MS) {
       const claim = waiting[0]!
       const rendering = renderings.get(claim.language)
-      const merged = rendering ? outreachMessageFor(batch, rendering, outreachRecipientValues(claim.fields),
-        { language: claim.language, lines: smsOptOutLine }) : null
+      const merged = rendering ? outreachMessageFor(rendering, outreachRecipientValues(claim.fields)) : null
       if (!merged?.ok) {
         waiting.shift()
         await settleOutreachRecipient(prisma, claim, { reason: merged ? 'missing_field' : 'no_approved_template',

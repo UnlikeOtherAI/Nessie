@@ -41,7 +41,7 @@ export const outreachProposalPreview = async (
     const step = await nextOutreachAudienceStep(prisma, batch, progress, ADDRESSES_A_STEP)
     if (step.kind === 'read') return null
     const done = step.kind === 'done'
-    batch = await commitOutreachAudienceStep(prisma, scope, batchId, progress, {
+    batch = await commitOutreachAudienceStep(prisma, scope, batchId, { ...progress, revision: batch.revision }, {
       candidates: done ? [] : step.candidates, looked: done ? 0 : step.candidates.length,
       next: done ? null : step.next, noAddress: 0, restricted: 0,
     })

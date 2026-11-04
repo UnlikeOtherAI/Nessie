@@ -133,7 +133,7 @@ export const resolveOutreachAudience = async (
     // When another call wrote this step first, nothing is written here and the batch comes
     // back where that call left it; the next turn reads on from there.
     batch = await commitOutreachAudienceStep(prisma, scope, batchId,
-      { after: progress.after, offset: progress.offset }, outcome)
+      { after: progress.after, offset: progress.offset, revision: batch.revision }, outcome)
     if (now() >= deadline) break
   }
   return batch

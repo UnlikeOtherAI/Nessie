@@ -8,6 +8,7 @@ import {
 
 import { OutreachError, type OutreachDb, type OutreachScope } from './errors.js'
 import { loadOutreachBatch, lockOutreachBatch, type OutreachBatchRow } from './rows.js'
+import { readOutreachSettings } from './settings.js'
 
 /**
  * The text each language is sent, made once per language before anybody
@@ -100,12 +101,16 @@ export const prepareOutreachRenderings = async (
   const variants = batch.templateId
     ? await outreachTemplateVariants(prisma, batch.templateId, batch.channel as OutreachChannel) : null
   const made: Array<{ language: string; wording: Wording }> = []
+  const { smsOptOutLine } = await readOutreachSettings(prisma, scope)
   for (const language of languages.filter((tag) => !current.has(tag))) {
     const source = await sourceWording(batch, language, variants)
     if (!source) continue
     // An ad-hoc batch that does not translate sends its own words to everybody.
     const wording = batch.translate || batch.templateId ? await translated(source, language, deps.translate) : source
-    made.push({ language, wording })
+    // The whole text is frozen before review, including the team's opt-out wording.
+    const line = batch.channel === 'sms' && batch.purpose === 'marketing'
+      ? outreachOptOutLine(smsOptOutLine, language) : null
+    made.push({ language, wording: line ? { ...wording, body: `${wording.body}\n${line}` } : wording })
   }
   return prisma.$transaction(async (tx) => {
     const locked = await lockOutreachBatch(tx, scope, batchId)
@@ -145,16 +150,12 @@ export type OutreachMessage =
  * and the preview shows it, so what was approved is what goes out.
  */
 export const outreachMessageFor = (
-  batch: Pick<OutreachBatchRow, 'channel' | 'purpose'>,
   rendering: { subject: string | null; body: string },
   values: Readonly<Record<string, string>>,
-  optOut: { lines: Readonly<Record<string, string>>; language: string },
 ): OutreachMessage => {
   const body = mergeOutreachText(rendering.body, values)
   const subject = rendering.subject === null ? null : mergeOutreachText(rendering.subject, values)
   const missing = [...(body.ok ? [] : body.missing), ...(subject && !subject.ok ? subject.missing : [])]
   if (!body.ok || subject && !subject.ok) return { missing: [...new Set(missing)], ok: false }
-  const line = batch.channel === 'sms' && batch.purpose === 'marketing'
-    ? outreachOptOutLine(optOut.lines, optOut.language) : null
-  return { body: line ? `${body.text}\n${line}` : body.text, ok: true, subject: subject?.ok ? subject.text : null }
+  return { body: body.text, ok: true, subject: subject?.ok ? subject.text : null }
 }
