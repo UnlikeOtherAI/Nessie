@@ -66,6 +66,8 @@ node scripts/verify-stripe-seat-lifecycle.mjs acct_EXPECTED --create-test-data c
 node scripts/verify-stripe-billing-matrix.mjs acct_EXPECTED --create-test-data NEW_OUTPUT_DIRECTORY
 node scripts/verify-stripe-calendar-renewal.mjs acct_EXPECTED --create-test-data
 node scripts/verify-stripe-authentication-recovery.mjs acct_EXPECTED --create-test-data
+node scripts/verify-stripe-checkout-browser.mjs acct_EXPECTED --create-test-data NEW_ABSOLUTE_DIRECTORY
+node scripts/verify-stripe-checkout-browser.mjs acct_EXPECTED --create-test-data NEW_ABSOLUTE_DIRECTORY --decline-first
 ```
 
 Set `NESSIE_BILLING_EVAL_OUTPUT` to a new ignored JSONL file. Every request checks
@@ -79,6 +81,20 @@ The authentication eval uses Stripe's documented always-authenticate payment
 method. It verifies unpaid initial/additional seats, recovery with a changed
 card, pending-update expiry and renewal of only the paid quantity. It does not
 claim that a person completed the browser authentication challenge.
+
+The Checkout browser eval uses headless Playwright on the machine with the
+authenticated Stripe CLI (`CHROMIUM_PATH` selects its installed browser).
+It makes a tagged EUR 5 provider-only purchase with Stripe's published test
+card, checks the future-payment notice, and verifies the paid PaymentIntent,
+exact customer, attached card and one successful charge. `--decline-first`
+first proves zero collection and an unpaid open Checkout, then changes the
+card in that same page. It creates no UOA credits or automatic-reload consent.
+The proposed card-retention parameter is not proof of a deployed Nessie flow.
+Append `--inspect` to stop before card entry. A failed open session can be
+continued with `--resume-test-data PRIOR_MANIFEST NEW_ABSOLUTE_DIRECTORY`;
+the script verifies the original customer and Checkout tags before using it.
+Artifacts omit payment client secrets and retain earlier failures. Do not
+bypass a browser security challenge or run this eval in CI.
 
 If the transport failed after `renewal_recovered`, keep that JSONL and resume the
 same tagged customer with `resume-stripe-cancellation-eval.mjs acct_EXPECTED

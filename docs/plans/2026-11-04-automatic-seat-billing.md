@@ -318,6 +318,31 @@ recovery, held-run and partial-refund screenshots were visually inspected.
 These passes do not establish real hosted signup, invitation acceptance,
 Stripe card collection or legal PDF contents.
 
+### Additional expiry and card-retention checks
+
+New database probes found that the final credit key and automatic-reload
+disable guards admitted a key expired ten minutes earlier in New York, while
+rejecting one still valid for ten minutes in Kathmandu. Cancellation expiry
+also shifted with the session timezone. UOA `f98739cb` adds a migration that
+scopes those four financial guards to UTC. All **60 focused database cases**
+pass across UTC, London, New York and Kathmandu, including the already-correct
+payment-action guard's expiry after lock contention. A full database rerun is
+in progress. No existing financial records were rewritten.
+
+Nessie `d1d9adde71` completed a real headless Stripe Checkout on the Mac in the
+named sandbox. Customer `cus_VZKvKg8CsRK2M3` paid EUR 5 once; PaymentIntent
+`pi_3UYCIfGer0cNi5R20USCM2cu` succeeded and card
+`pm_1UYCIeGer0cNi5R2cezjEMvb` remained attached to that same customer. The visible
+Checkout disclosed future payments. This is a provider fixture, with no UOA
+credit grant or automatic-reload consent. Its initial browser-loader failure
+and the subsequent same-session recovery are retained.
+
+UOA `7c13f4d5` applies that card-retention parameter to new Nessie credit
+Checkouts. The 25 focused Checkout/funding tests and API typecheck pass.
+Other products keep their existing policy; saved-card retention does not
+activate automatic reload. This change remains on the task branch and does
+not establish the separate signup subscription or hosted onboarding flow.
+
 The staging Nessie database was inspected inside a verified read-only
 transaction through root SSH. No existing financial dates or records were
 rewritten. Simulated time advances use owned Stripe clocks and isolated SQL
