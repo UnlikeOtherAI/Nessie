@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { NEWSLETTER_SEND_FAILURES, type NewsletterRecipient, type NewsletterRecipientOutcome } from '@nessie/schemas'
 
-import { Pill, type PillTone } from '../../../primitives/Pill'
-import { DataTable } from '../../../shared/DataTable'
+import type { PillTone } from '../../../primitives/Pill'
+import { RecipientsTable } from '../delivery/RecipientsTable'
 import { formatMoment } from './newsletter-format'
 
 export const OUTCOME_TONE: Record<NewsletterRecipientOutcome, PillTone> = {
@@ -11,17 +11,18 @@ export const OUTCOME_TONE: Record<NewsletterRecipientOutcome, PillTone> = {
 }
 
 /**
- * The people a campaign went to, one row each: who the email was addressed
- * to, what became of it, how often, and when they last did something.
- * Someone who left says from where and, when they said so, why; an email the
- * mail server refused says why in the server's own words. A row opens the
- * person's record in the CRM, where the rest of their history is.
+ * The people a campaign went to, through the shared recipients table: what
+ * became of each email, how often it was opened and clicked, and when they
+ * last did something. Someone who left says from where and, when they said
+ * so, why; an email the mail server refused says why in the server's own
+ * words. A row opens the person's record in the CRM, where the rest of their
+ * history is.
  */
 const FAILURE_WORDS = new Map<string, string>(
   Object.entries(NEWSLETTER_SEND_FAILURES).map(([key, code]) => [code, key]),
 )
 
-export const RecipientsTable = ({ loading = false, onOpen, rows }: {
+export const NewsletterRecipientsTable = ({ loading = false, onOpen, rows }: {
   loading?: boolean
   onOpen: (row: NewsletterRecipient) => void
   rows: NewsletterRecipient[]
@@ -42,37 +43,9 @@ export const RecipientsTable = ({ loading = false, onOpen, rows }: {
     }
     return ''
   }
-  const outcome = (row: NewsletterRecipient) => (
-    <Pill height="control" radius="chip" tone={OUTCOME_TONE[row.outcome]}>{t(`outcomes.${row.outcome}`)}</Pill>
-  )
   return (
-    <DataTable
+    <RecipientsTable
       columns={[
-        {
-          header: t('recipients.person'),
-          key: 'person',
-          render: (row) => (
-            <div className="min-w-0">
-              <div className="truncate font-medium">{row.name || row.email}</div>
-              {row.name ? <div className="truncate text-xs text-[color:var(--tx2)]">{row.email}</div> : null}
-              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[color:var(--tx3)] @3xl:hidden">
-                {outcome(row)}
-                {detail(row) ? <span>{detail(row)}</span> : null}
-              </div>
-            </div>
-          ),
-        },
-        {
-          header: t('recipients.did'),
-          hideWhenNarrow: true,
-          key: 'did',
-          render: (row) => (
-            <div className="flex flex-col items-start gap-1">
-              {outcome(row)}
-              {detail(row) ? <span className="text-xs text-[color:var(--tx3)]">{detail(row)}</span> : null}
-            </div>
-          ),
-        },
         { align: 'right', header: t('recipients.opens'), hideWhenNarrow: true, key: 'opens', render: (row) => row.opens || '—' },
         { align: 'right', header: t('recipients.clicks'), hideWhenNarrow: true, key: 'clicks', render: (row) => row.clicks || '—' },
         {
@@ -82,11 +55,13 @@ export const RecipientsTable = ({ loading = false, onOpen, rows }: {
           render: (row) => (row.lastActivityAt ? formatMoment(row.lastActivityAt, locale) : '—'),
         },
       ]}
-      expandable={false}
+      headers={{ outcome: t('recipients.did'), person: t('recipients.person') }}
       label={t('recipients.label')}
       loading={loading}
-      onRowClick={onOpen}
-      rowActionLabel={(row) => t('recipients.openContact', { name: row.name || row.email })}
+      onOpen={onOpen}
+      openLabel={(row) => t('recipients.openContact', { name: row.name || row.email })}
+      outcome={(row) => ({ detail: detail(row), label: t(`outcomes.${row.outcome}`), tone: OUTCOME_TONE[row.outcome] })}
+      person={(row) => ({ address: row.email, name: row.name })}
       rowKey={(row) => row.id}
       rows={rows}
     />

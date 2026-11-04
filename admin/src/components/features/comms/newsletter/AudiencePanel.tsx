@@ -1,24 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import type { NewsletterAudience, NewsletterSkipped } from '@nessie/schemas'
 
+import { ProgressLine } from '../delivery/DeliveryProgress'
 import { formatCount } from './newsletter-format'
 import { useNewsletterRefusal } from './newsletter-errors'
 import { rate, skippedReasons, skippedTotal } from './newsletter-model'
 import type { AudienceState } from './useAudience'
-
-/** How far something countable has got: a thin bar under the sentence that says the numbers. */
-export const ProgressLine = ({ label, share }: { label: string; share: number }) => (
-  <div
-    aria-label={label}
-    aria-valuemax={100}
-    aria-valuemin={0}
-    aria-valuenow={Math.round(share * 100)}
-    className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--overlay)]"
-    role="progressbar"
-  >
-    <div className="h-full rounded-full bg-[color:var(--accent)]" style={{ width: `${Math.round(share * 100)}%` }} />
-  </div>
-)
 
 /**
  * Who on the list is left out, and why, one line a reason. It is shown before

@@ -1,0 +1,356 @@
+{
+  "actions": {
+    "cancel": "Annuler",
+    "cancelBatch": "Annuler l’envoi groupé",
+    "more": "Plus",
+    "retry": "Réessayer"
+  },
+  "batch": {
+    "loadFailed": "L’envoi groupé n’a pas pu être chargé.",
+    "loading": "Chargement de l’envoi groupé…",
+    "notFound": "Cet envoi groupé n’existe plus, ou il appartient à une autre équipe."
+  },
+  "cancel": {
+    "body": "Rien n’a été envoyé. L’envoi groupé s’arrête ici et ne pourra pas être envoyé plus tard.",
+    "failed": "L’envoi groupé n’a pas pu être annulé.",
+    "goingBody": "Les {{count, number}} messages pas encore envoyés seront arrêtés. Les messages déjà envoyés ne peuvent pas être repris.",
+    "goingBody_one": "Le message pas encore envoyé sera arrêté. Les messages déjà envoyés ne peuvent pas être repris.",
+    "goingBody_other": "Les {{count, number}} messages pas encore envoyés seront arrêtés. Les messages déjà envoyés ne peuvent pas être repris.",
+    "keep": "Le garder",
+    "stop": "Arrêter l’envoi",
+    "title": "Annuler « {{name}} » ?"
+  },
+  "channels": {
+    "email": "E-mail",
+    "sms": "SMS",
+    "whatsapp": "WhatsApp"
+  },
+  "delivery": {
+    "ended": {
+      "cancelled": "Cet envoi groupé a été annulé avant d’être envoyé.",
+      "rejected": "Cet envoi groupé n’a pas été approuvé, rien n’a donc été envoyé."
+    },
+    "goingOut": "Les messages partent quelques-uns par minute. Vous pouvez quitter cette page.",
+    "openChannel": "Ouvrir le canal",
+    "paused": {
+      "authorization": "L’envoi s’est arrêté car la personne qui a appuyé sur Envoyer ne peut plus envoyer sur ce canal. Appuyez sur Reprendre pour continuer en votre nom.",
+      "credits": "L’envoi s’est arrêté : le crédit SMS est insuffisant. Rechargez, puis appuyez sur Reprendre.",
+      "providerLimit": "Le fournisseur a demandé de ralentir. L’envoi reprend à {{when}}.",
+      "senderUnavailable": "Le canal n’a pas pu envoyer. Nessie réessaie à {{when}}."
+    },
+    "resume": "Reprendre",
+    "resumeFailed": "L’envoi n’a pas pu reprendre.",
+    "stopping": "Arrêt en cours. Les messages déjà remis au fournisseur se terminent.",
+    "tally": {
+      "failed": "{{count, number}} en échec",
+      "failed_one": "1 en échec",
+      "failed_other": "{{count, number}} en échec",
+      "replied": "{{count, number}} réponses",
+      "replied_one": "1 réponse",
+      "replied_other": "{{count, number}} réponses",
+      "sent": "{{count, number}} envoyés",
+      "sent_one": "1 envoyé",
+      "sent_other": "{{count, number}} envoyés",
+      "skipped": "{{count, number}} non envoyés",
+      "skipped_one": "1 non envoyé",
+      "skipped_other": "{{count, number}} non envoyés",
+      "unknown": "{{count, number}} non confirmés",
+      "unknown_one": "1 non confirmé",
+      "unknown_other": "{{count, number}} non confirmés"
+    },
+    "topUp": "Recharger",
+    "unknownExplained": "Non confirmé signifie que le fournisseur a pris le message sans jamais dire s’il est arrivé. Ces messages ne sont pas renvoyés, pour que personne ne reçoive un message deux fois."
+  },
+  "doorways": {
+    "messageList": "Écrire à cette liste…",
+    "recentBatches": "Envois groupés reçus",
+    "sentIn": "Envoyé dans :"
+  },
+  "errors": {
+    "CRM_UNAUTHORIZED": "Le CRM n’a pas accepté votre connexion. Reconnectez-vous au CRM, puis réessayez.",
+    "CRM_UNAVAILABLE": "Le CRM n’a pas pu être lu pour l’instant. Réessayez dans une minute.",
+    "CRM_UPSTREAM_ERROR": "Le CRM a répondu par une erreur. Réessayez dans une minute.",
+    "OUTREACH_AUDIENCE_NOT_READY": "La liste a changé depuis sa lecture. Elle est relue.",
+    "OUTREACH_AUDIENCE_TOO_LARGE": "Cette liste compte plus de personnes qu’un envoi groupé ne peut en toucher. Prenez une liste plus petite.",
+    "OUTREACH_BATCH_NOT_FOUND": "Cet envoi groupé n’existe plus.",
+    "OUTREACH_BODY_TOO_LONG": "Le message est trop long pour ce canal.",
+    "OUTREACH_CHANNEL_UNSUPPORTED": "Les envois groupés ne passent que par des canaux SMS, e-mail ou WhatsApp.",
+    "OUTREACH_MERGE_FIELD_INVALID": "Quelque chose entre doubles accolades n’est pas un champ. Utilisez des minuscules, comme {{field}}.",
+    "OUTREACH_NOBODY_TO_SEND_TO": "Personne sur la liste ne peut recevoir ce message.",
+    "OUTREACH_NOT_AUTHORIZED": "Votre connexion ne permet pas d’envoyer sur ce canal. Demandez à un responsable du canal de vous ajouter.",
+    "OUTREACH_NOT_CANCELLABLE": "Cet envoi groupé est terminé, il n’y a rien à annuler.",
+    "OUTREACH_NOT_EDITABLE": "On a déjà appuyé sur Envoyer pour cet envoi groupé, il ne peut plus être modifié.",
+    "OUTREACH_NOT_RESUMABLE": "Cet envoi groupé n’attend pas que vous le repreniez.",
+    "OUTREACH_NOT_SENDABLE": "Cet envoi groupé ne peut pas être envoyé dans son état actuel.",
+    "OUTREACH_RENDERING_STALE": "Le message a changé depuis la vérification. Vérifiez-le à nouveau.",
+    "OUTREACH_REVISION_CONFLICT": "Quelqu’un d’autre a modifié cet envoi groupé. La page affiche maintenant sa version.",
+    "OUTREACH_SCHEDULE_IN_PAST": "Choisissez une heure dans le futur.",
+    "OUTREACH_SENDER_UNAVAILABLE": "Ce canal ne peut pas envoyer pour l’instant. Vérifiez-le dans Canaux.",
+    "OUTREACH_TEMPLATE_NAME_TAKEN": "L’équipe a déjà un modèle de ce nom.",
+    "OUTREACH_TEMPLATE_NOT_FOUND": "Ce modèle n’existe plus.",
+    "OUTREACH_TEMPLATE_REQUIRED": "Un envoi groupé WhatsApp doit utiliser un modèle approuvé.",
+    "OUTREACH_TRANSLATION_FIELDS_CHANGED": "Une traduction a perdu ou ajouté un champ, rien n’a donc été enregistré. Réessayez, ou envoyez sans traduire.",
+    "OUTREACH_TRANSLATION_UNAVAILABLE": "La traduction n’est pas configurée pour cette équipe. Configurez-la, ou désactivez la traduction.",
+    "OUTREACH_VARIANT_NOT_FOUND": "Cette version du modèle n’existe plus.",
+    "OUTREACH_VARIANT_NOT_SUBMITTABLE": "Cette version ne peut pas être soumise à approbation pour l’instant.",
+    "notSaved": "Non enregistré.",
+    "FORBIDDEN": "Vous voyez cet envoi groupé mais ne pouvez ni le modifier ni l’envoyer. Demandez à un responsable du canal."
+  },
+  "help": {
+    "replies": {
+      "body": "Chaque personne reçoit un message ordinaire du canal. Si elle répond, la réponse arrive dans la boîte de réception Clients comme toute autre, et la conversation indique quel envoi groupé l’a lancée.",
+      "title": "Où vont les réponses"
+    },
+    "terms": {
+      "batch": {
+        "meaning": "un message à de nombreuses personnes sur un canal, approuvé une fois.",
+        "term": "Envoi groupé"
+      },
+      "fields": {
+        "meaning": "des mots entre doubles accolades, comme {{field}}, remplis pour chaque personne. Une personne sans valeur est écartée plutôt que de recevoir un blanc.",
+        "term": "Champs"
+      },
+      "marketing": {
+        "meaning": "ne va qu’aux personnes dont le consentement marketing est confirmé dans le CRM. Les SMS finissent par une phrase indiquant comment les arrêter.",
+        "term": "Marketing"
+      },
+      "paused": {
+        "meaning": "arrêté pour l’instant. La page dit pourquoi et si vous devez faire quelque chose.",
+        "term": "En pause"
+      },
+      "proposed": {
+        "meaning": "un agent l’a écrit et attend qu’une personne l’approuve.",
+        "term": "Proposé"
+      },
+      "scheduled": {
+        "meaning": "approuvé, et attend l’heure prévue.",
+        "term": "Programmé"
+      },
+      "sending": {
+        "meaning": "part en ce moment, quelques messages par minute.",
+        "term": "Envoi en cours"
+      },
+      "sent": {
+        "meaning": "chaque message est parti ou a une réponse.",
+        "term": "Envoyé"
+      },
+      "service": {
+        "meaning": "une information utile, comme une fermeture ou un changement de réservation. Ignore le consentement mais ne touche jamais quelqu’un qui a répondu STOP.",
+        "term": "Service"
+      },
+      "skipped": {
+        "meaning": "pas envoyé à cette personne, la raison est indiquée à côté.",
+        "term": "Non envoyé"
+      },
+      "title": "Ce que les mots veulent dire",
+      "unknown": {
+        "meaning": "le fournisseur a pris le message sans jamais dire s’il est arrivé. Il n’est pas renvoyé.",
+        "term": "Non confirmé"
+      }
+    },
+    "what": {
+      "body": "Outreach envoie un court message à de nombreuses personnes sur un canal Clients — SMS, e-mail ou WhatsApp. Avant tout envoi, vous voyez exactement ce que dira chaque langue et ce que cela coûtera.",
+      "title": "De quoi il s’agit"
+    },
+    "who": {
+      "body": "Toute personne autorisée à envoyer sur un canal peut y lancer un envoi groupé. Un agent peut seulement en proposer un : un responsable du canal l’approuve depuis la carte de sa conversation ou ici.",
+      "title": "Qui décide"
+    }
+  },
+  "home": {
+    "firstTime": {
+      "body": "Écrivez un message, choisissez une liste de contacts et un canal, et vérifiez-le avant l’envoi. Chacun le reçoit comme un message ordinaire, ses réponses arrivent donc dans la boîte de réception.",
+      "title": "Envoyer un message à de nombreuses personnes"
+    },
+    "loadFailed": "Les envois groupés n’ont pas pu être chargés.",
+    "loading": "Chargement des envois groupés…",
+    "loadingMore": "Chargement…",
+    "more": "Afficher plus",
+    "newBatch": "Nouvel envoi groupé",
+    "title": "Outreach",
+    "templatesTitle": "Modèles"
+  },
+  "message": {
+    "body": "Message",
+    "bodyHelp": "{{used}} sur {{limit}} caractères. Écrivez {{field}} pour le prénom de chaque personne.",
+    "bodyPlaceholder": "Bonjour {{field}}, …",
+    "braces": "Ce ne sont pas des champs : {{tokens}}. Utilisez des minuscules, comme {{field}}.",
+    "chooseTemplate": "Choisir un modèle approuvé",
+    "ownWords": "Écrire mon propre message",
+    "subject": "Objet",
+    "template": "Modèle",
+    "templateHelp": "Utilisez un modèle de l’équipe, ou écrivez le message ici.",
+    "templateRequired": "Choisissez un modèle.",
+    "whatsappHelp": "WhatsApp n’autorise en premier message que les modèles approuvés par Meta."
+  },
+  "new": {
+    "channel": "Envoyer depuis",
+    "channelHelp": "Le numéro ou l’adresse d’où le message semble venir, et où arrivent les réponses.",
+    "channelOption": "{{channel}} · {{label}}",
+    "chooseList": "Choisir une liste",
+    "create": "Créer le brouillon",
+    "failed": "L’envoi groupé n’a pas pu être créé.",
+    "lead": "Il est enregistré comme brouillon. Rien n’est envoyé avant que vous le vérifiiez et appuyiez sur Envoyer.",
+    "list": "À",
+    "listHelp": "Une liste de contacts. Les personnes désinscrites ou qui ne peuvent pas recevoir de marketing sont écartées pour vous.",
+    "listOption": "{{name}} ({{people}})",
+    "name": "Nom",
+    "nameHelp": "Pour votre équipe uniquement. Les destinataires ne le voient jamais.",
+    "noChannel": "Aucun canal SMS, e-mail ou WhatsApp sur lequel vous pouvez envoyer pour l’instant.",
+    "noChannelLink": "En connecter un dans Canaux",
+    "title": "Nouvel envoi groupé"
+  },
+  "purpose": {
+    "help": {
+      "marketing": "Offres et nouvelles. Ne va qu’aux personnes dont le consentement est confirmé dans le CRM.",
+      "service": "Une information à connaître, comme une fermeture. Ignore le consentement, ne touche jamais quelqu’un qui a répondu STOP."
+    },
+    "label": "Objectif",
+    "marketing": "Marketing",
+    "service": "Service"
+  },
+  "recipientStates": {
+    "failed": "Échec",
+    "pending": "En attente",
+    "sending": "Envoi en cours",
+    "sent": "Envoyé",
+    "skipped": "Non envoyé",
+    "unknown": "Non confirmé"
+  },
+  "recipients": {
+    "count": "{{count, number}} personnes",
+    "count_one": "1 personne",
+    "count_other": "{{count, number}} personnes",
+    "empty": "Personne ici.",
+    "failedWith": "Le fournisseur l’a refusé ({{code}}).",
+    "filterLabel": "Afficher les destinataires",
+    "filters": {
+      "all": "Tous",
+      "failed": "Échec",
+      "pending": "En attente",
+      "sent": "Envoyés",
+      "skipped": "Non envoyés",
+      "unknown": "Non confirmés"
+    },
+    "label": "Destinataires",
+    "language": "Langue",
+    "loadFailed": "Les destinataires n’ont pas pu être chargés.",
+    "loading": "Chargement des destinataires…",
+    "loadingMore": "Chargement…",
+    "more": "Afficher plus",
+    "openContact": "Ouvrir {{name}}",
+    "openConversation": "Ouvrir la conversation avec {{name}}",
+    "outcome": "Ce qui s’est passé",
+    "person": "Personne",
+    "search": "Rechercher des destinataires",
+    "showing": "{{shown}} sur {{total}}",
+    "title": "Destinataires",
+    "unknownDetail": "Pas renvoyé."
+  },
+  "rename": {
+    "label": "Renommer l’envoi groupé"
+  },
+  "review": {
+    "changed": "La liste a changé depuis la première lecture, elle a donc été relue.",
+    "confirm": "Envoyer à {{count, number}} personnes",
+    "confirmScheduled": "Programmer pour {{count, number}} personnes",
+    "confirmScheduled_one": "Programmer pour 1 personne",
+    "confirmScheduled_other": "Programmer pour {{count, number}} personnes",
+    "confirm_one": "Envoyer à 1 personne",
+    "confirm_other": "Envoyer à {{count, number}} personnes",
+    "failed": "L’envoi groupé n’a pas pu être vérifié.",
+    "irreversible": "Une fois envoyés, les messages ne peuvent pas être repris.",
+    "nobody": "Personne sur la liste ne peut recevoir ce message.",
+    "reading": "Lecture de la liste : {{looked}} sur {{total}}",
+    "send": "Envoyer",
+    "sendFailed": "L’envoi groupé n’a pas pu être envoyé.",
+    "starting": "Lecture de la liste…",
+    "title": "Vérifier et envoyer"
+  },
+  "setup": {
+    "channel": "Envoie depuis",
+    "channelHelp": "Fixé à la création. Les réponses arrivent ici.",
+    "language": "Langue",
+    "languageHelp": "La langue dans laquelle le message est écrit.",
+    "listCount": "{{count, number}} personnes sur la liste",
+    "listCount_one": "1 personne sur la liste",
+    "listCount_other": "{{count, number}} personnes sur la liste",
+    "listHelp": "Choisissez la liste de contacts destinataire.",
+    "message": "Message",
+    "messageHelp": "Ce que tout le monde reçoit, avec ses propres informations.",
+    "namedAddresses": "{{count, number}} numéros ou adresses cités par l’agent",
+    "namedAddresses_one": "1 numéro ou adresse cité par l’agent",
+    "namedAddresses_other": "{{count, number}} numéros ou adresses cités par l’agent",
+    "namedRecords": "{{count, number}} personnes du CRM citées par l’agent",
+    "namedRecords_one": "1 personne du CRM citée par l’agent",
+    "namedRecords_other": "{{count, number}} personnes du CRM citées par l’agent",
+    "notReady": "Il manque encore : {{steps}}.",
+    "proposedNotice": "Un agent a proposé cet envoi groupé. Vérifiez-le, modifiez ce que vous voulez, puis vérifiez et envoyez — ou annulez-le.",
+    "ready": "Prêt à vérifier.",
+    "recipients": "À",
+    "review": "Vérifier…",
+    "saving": "Enregistrement…",
+    "scheduledNotice": "Programmé pour {{when}} à {{count, number}} personnes. Annulez-le pour modifier quoi que ce soit.",
+    "scheduledNotice_one": "Programmé pour {{when}} à 1 personne. Annulez-le pour modifier quoi que ce soit.",
+    "scheduledNotice_other": "Programmé pour {{when}} à {{count, number}} personnes. Annulez-le pour modifier quoi que ce soit.",
+    "sourceLanguage": "Écrit en",
+    "steps": {
+      "message": "un message",
+      "recipients": "une liste"
+    },
+    "title": "À vérifier avant l’envoi",
+    "translate": "Traduire pour chaque personne",
+    "translateHelp": "Chacun le reçoit dans la langue indiquée par son contact. Vous voyez chaque traduction avant l’envoi.",
+    "translateLink": "Paramètres de traduction",
+    "when": "Quand",
+    "whenAt": "Envoyer à",
+    "whenHelp": "Heures en {{zone}}.",
+    "whenLater": "À une heure que je choisis",
+    "whenNow": "Dès que j’appuie sur Envoyer"
+  },
+  "skipReasons": {
+    "cancelled": "L’envoi groupé a été annulé",
+    "declined": "A refusé le marketing",
+    "duplicate": "Déjà sur la liste",
+    "missing_field": "Il manque une valeur dont le message a besoin",
+    "no_address": "Pas de numéro ni d’adresse",
+    "no_approved_template": "Aucun modèle WhatsApp approuvé dans sa langue",
+    "not_confirmed": "Consentement marketing non confirmé",
+    "opted_out": "A répondu STOP",
+    "restricted": "Vous ne voyez pas cette personne dans le CRM",
+    "suppressed": "Désinscrit ou adresse en échec",
+    "too_recent": "A reçu un autre envoi groupé ces dernières 24 heures"
+  },
+  "status": {
+    "approved": "Programmé",
+    "cancelled": "Annulé",
+    "cancelledSentence": "Rien n’a été envoyé",
+    "draft": "Brouillon",
+    "editedOn": "Modifié {{when}}",
+    "paused": "En pause",
+    "pausedSentence": "Vous attend",
+    "pausedUntil": "Reprend à {{when}}",
+    "proposed": "Proposé",
+    "proposedSentence": "Un agent attend une approbation",
+    "rejected": "Non approuvé",
+    "rejectedSentence": "Rien n’a été envoyé",
+    "scheduledFor": "Part {{when}}",
+    "sending": "Envoi en cours",
+    "sent": "Envoyé",
+    "sentOn": "Envoyé {{when}}",
+    "sentSoFar": "Envoyé à {{sent}} sur {{total}}"
+  },
+  "table": {
+    "batch": "Envoi groupé",
+    "channelGone": "{{channel}} · canal supprimé",
+    "label": "Envois groupés",
+    "open": "Ouvrir {{name}}",
+    "people": "{{count, number}} personnes",
+    "people_one": "1 personne",
+    "people_other": "{{count, number}} personnes",
+    "replied": "Réponses",
+    "status": "Statut",
+    "to": "À",
+    "via": "{{channel}} · {{label}}"
+  }
+}

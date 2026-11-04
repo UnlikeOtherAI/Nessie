@@ -15,7 +15,7 @@ import { EmptyState } from '../../../shared/EmptyState'
 import { ListToolbar } from '../../../shared/ListToolbar'
 import { QueryState } from '../../../shared/QueryState'
 import { recipientFilterCounts } from './newsletter-model'
-import { RecipientsTable } from './RecipientsTable'
+import { NewsletterRecipientsTable } from './RecipientsTable'
 
 const SEARCH_DELAY_MS = 300
 
@@ -78,11 +78,11 @@ export const RecipientsTab = ({ campaignId, counts, onOpenRecord }: {
           value={show}
         />
       </ListToolbar>
-      {!loaded && !recipients.isError ? <RecipientsTable loading onOpen={() => undefined} rows={[]} /> : (
+      {!loaded && !recipients.isError ? <NewsletterRecipientsTable loading onOpen={() => undefined} rows={[]} /> : (
         <QueryState errorLabel={t('recipients.loadFailed')} loadingLabel={t('recipients.loading')} query={recipients}>
           {() => rows.length === 0 ? <EmptyState>{t('recipients.empty')}</EmptyState> : (
             <>
-              <RecipientsTable onOpen={(row) => onOpenRecord(row.record)} rows={rows} />
+              <NewsletterRecipientsTable onOpen={(row) => onOpenRecord(row.record)} rows={rows} />
               {recipients.hasNextPage ? (
                 <div className="flex justify-center">
                   <button className="admin-button admin-button-secondary" disabled={recipients.isFetchingNextPage}

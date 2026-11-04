@@ -24,7 +24,12 @@
     "lists": "Seznamy",
     "signupForms": "Přihlašovací formuláře",
     "contactForms": "Kontaktní formuláře",
-    "tasks": "Úkoly"
+    "tasks": "Úkoly",
+    "outreach": "Oslovení",
+    "outreachRows": {
+      "batches": "Rozesílky",
+      "templates": "Šablony"
+    }
   },
   "accounts": {
     "title": "Kanály",

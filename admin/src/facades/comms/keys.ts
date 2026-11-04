@@ -32,6 +32,15 @@ export const customerCommsKeys = {
   counts: (teamId: string) => ['customer-comms', 'counts', teamId] as const,
   stageCounts: (teamId: string) => ['customer-comms', 'counts', 'stages', teamId] as const,
 
+  // Clients › Outreach: a send, a cancel or a resume refreshes the list, the
+  // open batch, its recipients and every doorway that names a batch at once.
+  outreach: ['customer-comms', 'outreach'] as const,
+  outreachBatches: (filter: string) => ['customer-comms', 'outreach', 'batches', filter] as const,
+  outreachBatch: (id: string) => ['customer-comms', 'outreach', 'batch', id] as const,
+  outreachRecipients: (id: string, state: string, query: string) =>
+    ['customer-comms', 'outreach', 'batch', id, 'recipients', state, query] as const,
+  outreachTemplates: (channel: string) => ['customer-comms', 'outreach', 'templates', channel] as const,
+
   // Everything the Dashboard draws sits under one root, so Refresh refetches
   // exactly the cards on screen and nothing else.
   overview: ['customer-comms', 'overview'] as const,

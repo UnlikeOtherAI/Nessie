@@ -19,6 +19,7 @@ import { SuggestionsView } from '../../components/features/comms/contacts/Sugges
 import { LinkSuggestionNote, UnlinkedContactsSection } from '../../components/features/comms/contacts/UnlinkedContacts'
 import { LifecycleStageSelect } from '../../components/features/comms/crm-records/LifecycleStageSelect'
 import { FilterChipList, type FilterChip } from '../../components/features/comms/FilterChipList'
+import { outreachNewBatchForListPath } from '../../components/features/comms/outreach/outreach-model'
 import { QueryState } from '../../components/shared/QueryState'
 import { Select } from '../../components/shared/FormControls'
 import { ListToolbar } from '../../components/shared/ListToolbar'
@@ -64,6 +65,7 @@ export const CommsContactsPage = () => {
   const { t } = useTranslation('commsCrm')
   const { t: tComms } = useTranslation('comms')
   const { t: tNewsletter } = useTranslation('commsNewsletter')
+  const { t: tOutreach } = useTranslation('commsOutreach')
   const [params, setParams] = useSearchParams()
   const {
     canAddChannel,
@@ -339,6 +341,11 @@ export const CommsContactsPage = () => {
               {
                 href: `/comms/newsletter?new=1&list=${encodeURIComponent(openList.id)}`, id: 'newsletter-to-list',
                 kind: 'link' as const, label: tNewsletter('door.sendToList'), priority: 60,
+              },
+              // A list is who a batch goes to as well: one short message, on a text, email or WhatsApp channel.
+              {
+                href: outreachNewBatchForListPath(openList.id), id: 'outreach-to-list',
+                kind: 'link' as const, label: tOutreach('doorways.messageList'), priority: 58,
               },
               // A form is how a list fills itself: the door opens New signup form with this list chosen.
               {

@@ -384,6 +384,62 @@ answers exactly as a missing one does
 grant on the channel. Organisation owners and admins have no separate send
 path.
 
+## The admin: Clients › Outreach and its doorways
+
+Outreach is a section of the Clients menu after Newsletter
+(`COMMS_OUTREACH_ROWS` in `admin/src/layouts/admin-shell/comms-menu.ts`, which
+are the home's own tabs, `OUTREACH_HOME_TABS`). Every screen reads through one
+facade, `admin/src/facades/comms/outreach.ts`, under the
+`customerCommsKeys.outreach` key root, so a send, a cancel or a resume
+refreshes the list, the batch and every doorway together.
+
+- **Home** (`/comms/outreach`, `OutreachHome`): the batches newest first, a
+  first-time explanation with one button when the team has none, and **New
+  batch** — a name, the channel (an active SMS, email or WhatsApp endpoint the
+  reader may reply on), a contact list, the purpose and the message. It saves
+  a draft; nothing is sent from the dialog. Its second tab, Templates
+  (`?tab=templates`), holds the team's message templates.
+- **Batch** (`/comms/outreach/batches/:id`, `BatchScreen`): a draft or a
+  proposed batch is its setup rows, which save as they change through one
+  autosave queue at the revision the last answer gave (`useBatchDraft`), so
+  two quick edits never refuse each other. **Review…** waits until the page
+  holds what the server holds, then opens `BatchReviewDialog`, which asks
+  `POST …/review` until it answers a preview and draws
+  `outreachBatchCardBlocks(preview, ui language)` with `AgentCardBlocks` — the
+  approval card's own renderer — and the one Send. A Send refused
+  `OUTREACH_AUDIENCE_NOT_READY` reads the audience again instead of stopping.
+  A scheduled batch is read-only with a line that says so; Cancel is in More.
+  From Send on, the page is the delivery: `DeliveryProgress`, the pause notice
+  with Resume for `credits` and `authorization`, the batch's own counts, and
+  the recipients through `RecipientsTable`, each row opening the conversation
+  its message started, else the person's contact.
+- **Shared with the newsletter.** `components/features/comms/delivery/` holds
+  `DeliveryProgress` (with `ProgressLine`) and the generic `RecipientsTable`;
+  the newsletter's `SendingProgress` and `NewsletterRecipientsTable` render
+  through them.
+- **Doorways.** A contact list's page offers **Message this list…**
+  (`/comms/outreach?new=1&list=<id>`, consumed once); a conversation's header
+  shows "Sent in: <batch>" when a batch opened or carried a message in it
+  (`OutreachConversationChip`, `GET …/batches?conversationId=`); a person's
+  CRM record shows the batches that reached them in its *Marketing &
+  messages* section (`NewsletterRecordBlock`, `GET …/batches?recordId=`).
+  The list narrows to those through `outreachBatchDoorwayWhere`
+  (`packages/team-admin/src/outreach/doorways.ts`), joined to the team scope.
+- **Route shapes the admin calls** (`api/src/routes/comms/outreach.ts`):
+  `GET|POST /api/comms/outreach/batches`, `GET|PATCH …/batches/:id`,
+  `POST …/batches/:id/{review,send,cancel,resume}`,
+  `GET …/batches/:id/recipients`, `GET /api/comms/outreach/templates?channel=`.
+  A batch route answers the batch itself (`OutreachBatchSchema`); Review
+  answers `OutreachBatchReviewResultSchema`, the batch with its audience
+  progress and, once ready, the preview.
+
+The fixture suite `pnpm --filter @nessie/admin test:e2e:outreach-batches`
+(local and headless, never in CI) pictures every state at 1280 and 390 px
+over a mocked API and walks a new batch, a review and send, a send whose list
+moved, and a resume. The admin's `test:outreach` (unit, in CI) pins the menu
+section, the status sentences, the message checks over Czech, German, slang
+and misspelled bodies, the draft's save shapes and the recipient doorways.
+
 ## API
 
 The routes live under `/api/comms/outreach` (`api/src/routes/comms/outreach*.ts`)
