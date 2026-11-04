@@ -295,6 +295,8 @@ export const prepareRunExecution = async (
         researchTools: mcpToolset.managedResearchToolNames,
         hasCardPost: resolvedToolIds.has('card_post'),
         hasWebSearch: resolvedToolIds.has('web_search'),
+        hasWebFetch: resolvedToolIds.has('web_fetch'),
+        hasCapabilityUse: resolvedToolIds.has(CAPABILITY_USE_TOOL_ID),
         isHandoffTurn: input.isHandoffTurn,
       },
       mailbox: {
