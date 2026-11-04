@@ -13,8 +13,8 @@ const rows: Row[] = Array.from({ length: 200 }, (_, index) => ({
 }))
 const descending = (a: Row, b: Row) => b.createdAt.getTime() - a.createdAt.getTime() || b.id.localeCompare(a.id)
 
-type CandidateArgs = { where: { AND: { OR?: [{ createdAt: { lt: Date } }, { createdAt: Date; id: { lt: string } }] }[] };
-  take: number }
+type After = [{ createdAt: { lt: Date } }, { createdAt: Date; id: { lt: string } }]
+type CandidateArgs = { where: { AND: { OR?: After }[] }; take: number }
 
 /** The recipient's rows, as the window query reads them: after the cursor, newest first, `take` of them. */
 const fakePrisma = (windows: number[]) => ({ userAlert: { findMany: async ({ where, take }: CandidateArgs) => {

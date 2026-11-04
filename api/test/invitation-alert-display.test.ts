@@ -156,9 +156,12 @@ test('registered alerts GET preserves row/paging/action references, including mi
       expiresAt: metadata.expiresAt } }
   const source = body([])
   const wire = transport(source)
-  const scope = (where: { AND: Array<{ organizationId: string; userId: string }> }) => {
-    assert.equal(where.AND[0]?.organizationId, organizationId)
-    assert.equal(where.AND[0]?.userId, userId)
+  type Scoped = { AND: Array<{ organizationId?: string; userId?: string } & Partial<Scoped>> }
+  // Every read is pinned to the recipient: the page window directly, its visible rows through the predicate.
+  const scope = (where: Scoped) => {
+    const first = where.AND[0]?.AND ? where.AND[0].AND[0] : where.AND[0]
+    assert.equal(first?.organizationId, organizationId)
+    assert.equal(first?.userId, userId)
   }
   const prisma = { ...fake(), userAlert: {
     count: async ({ where }: { where: Parameters<typeof scope>[0] }) => { scope(where); return 1 },
