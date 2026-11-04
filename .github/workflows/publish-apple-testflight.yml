@@ -49,6 +49,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Validate release source
         run: |
@@ -105,6 +106,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Trigger build and App Store Connect submission
         working-directory: mobile
@@ -145,6 +147,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Install App Store signing assets
         run: |

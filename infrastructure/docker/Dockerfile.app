@@ -16,8 +16,8 @@ WORKDIR /app
 
 # openssl + ca-certificates: Prisma's query engine needs libssl to load, and the
 # slim base omits it (otherwise Prisma warns and falls back to the wrong engine).
-# git fetches the pinned private Deep.Agent package through a
-# BuildKit secret that never enters an image layer.
+# git fetches the pinned private Deep.Agent and remember.ninja packages through
+# BuildKit secrets that never enter an image layer.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends openssl ca-certificates git libarchive-tools \
   && rm -rf /var/lib/apt/lists/*
@@ -30,8 +30,10 @@ RUN corepack enable
 COPY . .
 
 RUN --mount=type=secret,id=deep_agent_read_token,required=true \
+  --mount=type=secret,id=remember_read_token,required=true \
   DEEP_AGENT_READ_TOKEN="$(cat /run/secrets/deep_agent_read_token)" \
-  scripts/with-deep-agent-token.sh pnpm install --frozen-lockfile \
+  REMEMBER_READ_TOKEN="$(cat /run/secrets/remember_read_token)" \
+  scripts/with-private-package-tokens.sh pnpm install --frozen-lockfile \
     --filter='!@nessie/mobile' --filter='!@nessie/desktop' --filter='!@nessie/gateway'
 
 # Generate the Prisma client into node_modules before building any package that
