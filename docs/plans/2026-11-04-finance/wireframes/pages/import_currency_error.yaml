@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5588
+        - id: row_6748
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5585
+            - id: button_6745
               component: button
               props:
                 label: Back
@@ -35,114 +35,144 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_mapping
-            - id: icon_5586
+            - id: icon_6746
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5587
+            - id: heading_6747
               component: heading
               props:
                 text: Check statement currency
                 level: 1
-        - id: divider_5592
-          component: divider
-          props: {}
-        - id: row_5591
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5589
+            - id: button_6744
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Check statement currency · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5590
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_2253
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_import_currency_error
+        - id: divider_6758
+          component: divider
+          props: {}
+        - id: split_6757
+          component: split
           props:
-            text: >-
-              Row 4 is in EUR, but Main account is in GBP. Its amount cannot be relabelled or silently
-              converted.
-            variant: warning
-        - id: row_2256
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_2254
-              component: button
+            - id: stack_6756
+              component: stack
               props:
-                label: Choose Euro account and restart preview
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: import_eur
-            - id: button_2255
-              component: button
-              props:
-                label: Exclude row from GBP preview
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: import_preview
+                gap: 20
+              children:
+                - id: alert_2253
+                  component: alert
+                  props:
+                    text: >-
+                      Row 4 is in EUR, but Main account is in GBP. Its amount cannot be relabelled or silently
+                      converted.
+                    variant: warning
+                - id: row_2256
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_2254
+                      component: button
+                      props:
+                        label: Choose Euro account and restart preview
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_eur
+                    - id: button_2255
+                      component: button
+                      props:
+                        label: Exclude row from GBP preview
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_preview
+            - id: section_6755
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_import_currency_error
+                  collapsedKey: help_import_currency_error
+              children:
+                - id: heading_6749
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6750
+                  component: paragraph
+                  props:
+                    text: >-
+                      Choose an account and source file, inspect interpreted dates and amounts, then confirm.
+                      Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
+                      after a lost response.
+                - id: divider_6751
+                  component: divider
+                  props: {}
+                - id: heading_6752
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6753
+                  component: paragraph
+                  props:
+                    text: Check statement currency
+                - id: button_6743
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Check statement currency · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6754
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_import_currency_error
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5593
+        - id: text_6759
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5594
-          component: heading
-          props:
-            text: Check statement currency
-            level: 2
-        - id: paragraph_5595
-          component: paragraph
-          props:
-            text: >-
-              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
-              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
-              response.
-        - id: button_5596
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

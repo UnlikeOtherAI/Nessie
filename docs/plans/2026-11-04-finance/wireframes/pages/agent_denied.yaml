@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4681
+        - id: row_5486
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4678
+            - id: button_5483
               component: button
               props:
                 label: Back
@@ -35,98 +35,118 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_4679
+            - id: icon_5484
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4680
+            - id: heading_5485
               component: heading
               props:
                 text: The agent cannot access this
                 level: 1
-        - id: divider_4685
-          component: divider
-          props: {}
-        - id: row_4684
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4683
+            - id: button_5482
               component: button
               props:
                 label: Help
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_1734
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_agent_denied
+        - id: divider_5493
+          component: divider
+          props: {}
+        - id: split_5492
+          component: split
           props:
-            text: This agent does not have access to the selected receipts. No records were read or changed.
-            variant: warning
-        - id: row_1737
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1735
-              component: button
+            - id: stack_5491
+              component: stack
               props:
-                label: Review existing tool grants
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_access
-            - id: button_1736
-              component: button
-              props:
-                label: Choose different records
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipts
+                gap: 20
+              children:
+                - id: alert_1734
+                  component: alert
+                  props:
+                    text: >-
+                      This agent does not have access to the selected receipts. No records were read or
+                      changed.
+                    variant: warning
+                - id: row_1737
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1735
+                      component: button
+                      props:
+                        label: Review existing tool grants
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_access
+                    - id: button_1736
+                      component: button
+                      props:
+                        label: Choose different records
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipts
+            - id: section_5490
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_agent_denied
+                  collapsedKey: help_agent_denied
+              children:
+                - id: heading_5487
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5488
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: button_5489
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_agent_denied
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4686
+        - id: text_5494
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4687
-          component: heading
-          props:
-            text: The agent cannot access this
-            level: 2
-        - id: paragraph_4688
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4689
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

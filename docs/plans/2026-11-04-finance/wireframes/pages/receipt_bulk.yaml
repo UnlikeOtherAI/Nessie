@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3147
+        - id: row_3351
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3144
+            - id: button_3348
               component: button
               props:
                 label: Back
@@ -35,136 +35,166 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_3145
+            - id: icon_3349
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3146
+            - id: heading_3350
               component: heading
               props:
                 text: Selected receipts
                 level: 1
-        - id: divider_3151
-          component: divider
-          props: {}
-        - id: row_3150
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3148
+            - id: button_3347
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Selected receipts · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3149
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_542
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_receipt_bulk
+        - id: divider_3361
+          component: divider
+          props: {}
+        - id: split_3360
+          component: split
           props:
-            text: 3 selected receipts from the current filter. Unselected pages are not included.
-        - id: checkbox_543
-          component: checkbox
-          props:
-            label: OfficeLab · £120.00 · Needs review
-            checked: true
-        - id: checkbox_544
-          component: checkbox
-          props:
-            label: Eurotrain · €49.00 · Needs review
-            checked: true
-        - id: checkbox_545
-          component: checkbox
-          props:
-            label: Harbour Cafe · £24.60 · Ready
-            checked: true
-        - id: row_549
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_546
-              component: button
+            - id: stack_3359
+              component: stack
               props:
-                label: Ask agent about these 3
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_review
-            - id: button_547
-              component: button
-              props:
-                label: Change category
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: bulk_category
-            - id: button_548
-              component: button
-              props:
-                label: Clear selection
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipts
+                gap: 20
+              children:
+                - id: paragraph_542
+                  component: paragraph
+                  props:
+                    text: 3 selected receipts from the current filter. Unselected pages are not included.
+                - id: checkbox_543
+                  component: checkbox
+                  props:
+                    label: OfficeLab · £120.00 · Needs review
+                    checked: true
+                - id: checkbox_544
+                  component: checkbox
+                  props:
+                    label: Eurotrain · €49.00 · Needs review
+                    checked: true
+                - id: checkbox_545
+                  component: checkbox
+                  props:
+                    label: Harbour Cafe · £24.60 · Ready
+                    checked: true
+                - id: row_549
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_546
+                      component: button
+                      props:
+                        label: Ask agent about these 3
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_review
+                    - id: button_547
+                      component: button
+                      props:
+                        label: Change category
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: bulk_category
+                    - id: button_548
+                      component: button
+                      props:
+                        label: Clear selection
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipts
+            - id: section_3358
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_receipt_bulk
+                  collapsedKey: help_receipt_bulk
+              children:
+                - id: heading_3352
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3353
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_3354
+                  component: divider
+                  props: {}
+                - id: heading_3355
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3356
+                  component: paragraph
+                  props:
+                    text: Selected receipts
+                - id: button_3346
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Selected receipts · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3357
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_receipt_bulk
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3152
+        - id: text_3362
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3153
-          component: heading
-          props:
-            text: Selected receipts
-            level: 2
-        - id: paragraph_3154
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_3155
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

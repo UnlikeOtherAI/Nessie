@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7058
+        - id: row_8634
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7055
+            - id: button_8631
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: icon_7056
+            - id: icon_8632
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7057
+            - id: heading_8633
               component: heading
               props:
                 text: Studio rent
                 level: 1
-        - id: divider_7062
-          component: divider
-          props: {}
-        - id: row_7061
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7059
+            - id: button_8630
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Studio rent · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7060
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8642
+          component: divider
+          props: {}
         - id: badge_1153
           component: badge
           props:
@@ -143,7 +123,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7063
+        - id: text_8643
           component: text
           props:
             text: Northstar · Studio
@@ -157,22 +137,48 @@ page:
         - escape
         - button
       content:
-        - id: heading_7064
+        - id: heading_8635
           component: heading
           props:
-            text: Studio rent
+            text: Help
             level: 2
-        - id: paragraph_7065
+        - id: paragraph_8636
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: button_7066
+        - id: divider_8637
+          component: divider
+          props: {}
+        - id: heading_8638
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8639
+          component: paragraph
+          props:
+            text: Studio rent
+        - id: button_8629
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Studio rent · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8640
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

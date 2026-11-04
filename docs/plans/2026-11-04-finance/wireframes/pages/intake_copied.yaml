@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4393
+        - id: row_5117
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4390
+            - id: button_5114
               component: button
               props:
                 label: Back
@@ -35,101 +35,131 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: intake
-            - id: icon_4391
+            - id: icon_5115
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4392
+            - id: heading_5116
               component: heading
               props:
                 text: Team receipt address
                 level: 1
-        - id: divider_4397
-          component: divider
-          props: {}
-        - id: row_4396
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4394
+            - id: button_5113
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Team receipt address · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4395
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_1547
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_intake_copied
+        - id: divider_5127
+          component: divider
+          props: {}
+        - id: split_5126
+          component: split
           props:
-            text: The sample address is selected for copying. This prototype does not send email.
-            variant: info
-        - id: input_1548
-          component: input
-          props:
-            label: Receipt address
-            value: studio.receipts@example.nessie.works
-            inputType: text
-        - id: button_1549
-          component: button
-          props:
-            label: Back to intake
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: intake
+            gap: 20
+          children:
+            - id: stack_5125
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: alert_1547
+                  component: alert
+                  props:
+                    text: The sample address is selected for copying. This prototype does not send email.
+                    variant: info
+                - id: input_1548
+                  component: input
+                  props:
+                    label: Receipt address
+                    value: studio.receipts@example.nessie.works
+                    inputType: text
+                - id: button_1549
+                  component: button
+                  props:
+                    label: Back to intake
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: intake
+            - id: section_5124
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_intake_copied
+                  collapsedKey: help_intake_copied
+              children:
+                - id: heading_5118
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5119
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_5120
+                  component: divider
+                  props: {}
+                - id: heading_5121
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5122
+                  component: paragraph
+                  props:
+                    text: Team receipt address
+                - id: button_5112
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Team receipt address · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5123
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_intake_copied
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4398
+        - id: text_5128
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4399
-          component: heading
-          props:
-            text: Team receipt address
-            level: 2
-        - id: paragraph_4400
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4401
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

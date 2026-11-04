@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7452
+        - id: row_9127
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7449
+            - id: button_9124
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_exchange_rates
-            - id: icon_7450
+            - id: icon_9125
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7451
+            - id: heading_9126
               component: heading
               props:
                 text: Dated exchange rate
                 level: 1
-        - id: divider_7456
-          component: divider
-          props: {}
-        - id: row_7455
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7453
+            - id: button_9123
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Dated exchange rate · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7454
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9135
+          component: divider
+          props: {}
         - id: grid_1466
           component: grid
           props:
@@ -151,7 +131,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7457
+        - id: text_9136
           component: text
           props:
             text: Northstar · Studio
@@ -165,21 +145,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_7458
+        - id: heading_9128
           component: heading
           props:
-            text: Dated exchange rate
+            text: Help
             level: 2
-        - id: paragraph_7459
+        - id: paragraph_9129
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7460
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_9130
+          component: divider
+          props: {}
+        - id: heading_9131
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9132
+          component: paragraph
+          props:
+            text: Dated exchange rate
+        - id: button_9122
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Dated exchange rate · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9133
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

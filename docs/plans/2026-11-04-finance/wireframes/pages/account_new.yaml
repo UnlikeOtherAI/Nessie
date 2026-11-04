@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3363
+        - id: row_3657
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3360
+            - id: button_3654
               component: button
               props:
                 label: Back
@@ -35,149 +35,179 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts
-            - id: icon_3361
+            - id: icon_3655
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3362
+            - id: heading_3656
               component: heading
               props:
                 text: New account
                 level: 1
-        - id: divider_3367
-          component: divider
-          props: {}
-        - id: row_3366
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3364
+            - id: button_3653
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: New account · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3365
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: input_727
-          component: input
+                - type: toggle
+                  scope: app
+                  stateKey: help_account_new
+        - id: divider_3667
+          component: divider
+          props: {}
+        - id: split_3666
+          component: split
           props:
-            label: Name
-            value: Main account
-            inputType: text
-        - id: select_728
-          component: select
-          props:
-            label: Type
-            options:
-              - Cash
-              - Bank
-              - Credit card
-              - Debt
-              - Receivable
-              - Investment
-              - Savings
-              - Asset
-              - Other
-        - id: select_729
-          component: select
-          props:
-            label: Parent account
-            options:
-              - None
-              - Business accounts
-        - id: select_730
-          component: select
-          props:
-            label: Currency
-            options:
-              - GBP
-              - EUR
-              - USD
-              - CZK
-              - KWD
-        - id: grid_733
-          component: grid
-          props:
-            columns: 2
             gap: 20
           children:
-            - id: input_731
-              component: input
+            - id: stack_3665
+              component: stack
               props:
-                label: Opening balance
-                value: "0.00"
-                inputType: text
-            - id: input_732
-              component: input
-              props:
-                label: Balance date
-                value: "2026-11-01"
-                inputType: date
-        - id: paragraph_734
-          component: paragraph
-          props:
-            text: Opening balance is not income. Currency cannot be relabelled after transactions exist.
-        - id: button_735
-          component: button
-          props:
-            label: Create account
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: account
+                gap: 20
+              children:
+                - id: input_727
+                  component: input
+                  props:
+                    label: Name
+                    value: Main account
+                    inputType: text
+                - id: select_728
+                  component: select
+                  props:
+                    label: Type
+                    options:
+                      - Cash
+                      - Bank
+                      - Credit card
+                      - Debt
+                      - Receivable
+                      - Investment
+                      - Savings
+                      - Asset
+                      - Other
+                - id: select_729
+                  component: select
+                  props:
+                    label: Parent account
+                    options:
+                      - None
+                      - Business accounts
+                - id: select_730
+                  component: select
+                  props:
+                    label: Currency
+                    options:
+                      - GBP
+                      - EUR
+                      - USD
+                      - CZK
+                      - KWD
+                - id: grid_733
+                  component: grid
+                  props:
+                    columns: 2
+                    gap: 20
+                  children:
+                    - id: input_731
+                      component: input
+                      props:
+                        label: Opening balance
+                        value: "0.00"
+                        inputType: text
+                    - id: input_732
+                      component: input
+                      props:
+                        label: Balance date
+                        value: "2026-11-01"
+                        inputType: date
+                - id: paragraph_734
+                  component: paragraph
+                  props:
+                    text: Opening balance is not income. Currency cannot be relabelled after transactions exist.
+                - id: button_735
+                  component: button
+                  props:
+                    label: Create account
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: account
+            - id: section_3664
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_account_new
+                  collapsedKey: help_account_new
+              children:
+                - id: heading_3658
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3659
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_3660
+                  component: divider
+                  props: {}
+                - id: heading_3661
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3662
+                  component: paragraph
+                  props:
+                    text: New account
+                - id: button_3652
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: New account · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3663
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_account_new
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3368
+        - id: text_3668
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3369
-          component: heading
-          props:
-            text: New account
-            level: 2
-        - id: paragraph_3370
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3371
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

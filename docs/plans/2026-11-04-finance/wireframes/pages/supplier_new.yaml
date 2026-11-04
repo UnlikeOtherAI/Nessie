@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3831
+        - id: row_4320
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3828
+            - id: button_4317
               component: button
               props:
                 label: Back
@@ -35,130 +35,160 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: suppliers
-            - id: icon_3829
+            - id: icon_4318
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3830
+            - id: heading_4319
               component: heading
               props:
                 text: Supplier details
                 level: 1
-        - id: divider_3835
-          component: divider
-          props: {}
-        - id: row_3834
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3832
+            - id: button_4316
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Supplier details · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3833
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: input_1106
-          component: input
+                - type: toggle
+                  scope: app
+                  stateKey: help_supplier_new
+        - id: divider_4330
+          component: divider
+          props: {}
+        - id: split_4329
+          component: split
           props:
-            label: Supplier name
-            value: OfficeLab
-            inputType: text
-        - id: input_1107
-          component: input
-          props:
-            label: Tax number
-            value: ""
-            inputType: text
-        - id: input_1108
-          component: input
-          props:
-            label: Billing email
-            value: billing@officelab.example
-            inputType: text
-        - id: input_1109
-          component: input
-          props:
-            label: Address
-            value: London
-            inputType: text
-        - id: row_1112
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1110
-              component: button
+            - id: stack_4328
+              component: stack
               props:
-                label: Save supplier
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: supplier
-            - id: button_1111
-              component: button
-              props:
-                label: Cancel
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: suppliers
+                gap: 20
+              children:
+                - id: input_1106
+                  component: input
+                  props:
+                    label: Supplier name
+                    value: OfficeLab
+                    inputType: text
+                - id: input_1107
+                  component: input
+                  props:
+                    label: Tax number
+                    value: ""
+                    inputType: text
+                - id: input_1108
+                  component: input
+                  props:
+                    label: Billing email
+                    value: billing@officelab.example
+                    inputType: text
+                - id: input_1109
+                  component: input
+                  props:
+                    label: Address
+                    value: London
+                    inputType: text
+                - id: row_1112
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1110
+                      component: button
+                      props:
+                        label: Save supplier
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: supplier
+                    - id: button_1111
+                      component: button
+                      props:
+                        label: Cancel
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: suppliers
+            - id: section_4327
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_supplier_new
+                  collapsedKey: help_supplier_new
+              children:
+                - id: heading_4321
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4322
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4323
+                  component: divider
+                  props: {}
+                - id: heading_4324
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4325
+                  component: paragraph
+                  props:
+                    text: Supplier details
+                - id: button_4315
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Supplier details · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4326
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_supplier_new
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3836
+        - id: text_4331
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3837
-          component: heading
-          props:
-            text: Supplier details
-            level: 2
-        - id: paragraph_3838
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3839
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

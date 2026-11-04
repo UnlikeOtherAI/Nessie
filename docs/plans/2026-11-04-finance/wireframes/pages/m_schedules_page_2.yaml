@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8923
+        - id: row_10907
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8920
+            - id: button_10904
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: icon_8921
+            - id: icon_10905
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8922
+            - id: heading_10906
               component: heading
               props:
                 text: Scheduled entries · next page
                 level: 1
-        - id: divider_8927
-          component: divider
-          props: {}
-        - id: row_8926
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8924
+            - id: button_10903
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Scheduled entries · next page · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8925
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_10915
+          component: divider
+          props: {}
         - id: paragraph_2299
           component: paragraph
           props:
@@ -96,7 +76,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8928
+        - id: text_10916
           component: text
           props:
             text: Northstar · Studio
@@ -110,21 +90,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_8929
+        - id: heading_10908
           component: heading
           props:
-            text: Scheduled entries · next page
+            text: Help
             level: 2
-        - id: paragraph_8930
+        - id: paragraph_10909
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_8931
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_10910
+          component: divider
+          props: {}
+        - id: heading_10911
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10912
+          component: paragraph
+          props:
+            text: Scheduled entries · next page
+        - id: button_10902
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Scheduled entries · next page · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10913
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

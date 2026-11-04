@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6446
+        - id: row_7869
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6443
+            - id: button_7866
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_6444
+            - id: icon_7867
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6445
+            - id: heading_7868
               component: heading
               props:
                 text: Transaction calendar
                 level: 1
-        - id: divider_6450
-          component: divider
-          props: {}
-        - id: row_6449
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6447
+            - id: button_7865
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Transaction calendar · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6448
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7877
+          component: divider
+          props: {}
         - id: tab_bar_673
           component: tab_bar
           props:
@@ -176,7 +156,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6451
+        - id: text_7878
           component: text
           props:
             text: Northstar · Studio
@@ -190,21 +170,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6452
+        - id: heading_7870
           component: heading
           props:
-            text: Transaction calendar
+            text: Help
             level: 2
-        - id: paragraph_6453
+        - id: paragraph_7871
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6454
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_7872
+          component: divider
+          props: {}
+        - id: heading_7873
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7874
+          component: paragraph
+          props:
+            text: Transaction calendar
+        - id: button_7864
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Transaction calendar · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7875
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3159
+        - id: row_3368
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3156
+            - id: button_3365
               component: button
               props:
                 label: Back
@@ -35,120 +35,150 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_bulk
-            - id: icon_3157
+            - id: icon_3366
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3158
+            - id: heading_3367
               component: heading
               props:
                 text: Change category
                 level: 1
-        - id: divider_3163
-          component: divider
-          props: {}
-        - id: row_3162
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3160
+            - id: button_3364
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Change category · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3161
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_550
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_bulk_category
+        - id: divider_3378
+          component: divider
+          props: {}
+        - id: split_3377
+          component: split
           props:
-            text: Apply to the 3 selected receipts only.
-        - id: select_551
-          component: select
-          props:
-            label: Category
-            options:
-              - Office supplies
-              - Travel
-              - Meals
-        - id: row_554
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_552
-              component: button
+            - id: stack_3376
+              component: stack
               props:
-                label: Apply category
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: bulk_result
-            - id: button_553
-              component: button
-              props:
-                label: Cancel
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_bulk
+                gap: 20
+              children:
+                - id: paragraph_550
+                  component: paragraph
+                  props:
+                    text: Apply to the 3 selected receipts only.
+                - id: select_551
+                  component: select
+                  props:
+                    label: Category
+                    options:
+                      - Office supplies
+                      - Travel
+                      - Meals
+                - id: row_554
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_552
+                      component: button
+                      props:
+                        label: Apply category
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: bulk_result
+                    - id: button_553
+                      component: button
+                      props:
+                        label: Cancel
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_bulk
+            - id: section_3375
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_bulk_category
+                  collapsedKey: help_bulk_category
+              children:
+                - id: heading_3369
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3370
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_3371
+                  component: divider
+                  props: {}
+                - id: heading_3372
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3373
+                  component: paragraph
+                  props:
+                    text: Change category
+                - id: button_3363
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Change category · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3374
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_bulk_category
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3164
+        - id: text_3379
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3165
-          component: heading
-          props:
-            text: Change category
-            level: 2
-        - id: paragraph_3166
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_3167
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

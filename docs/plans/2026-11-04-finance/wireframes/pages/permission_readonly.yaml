@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4742
+        - id: row_5561
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4739
+            - id: button_5558
               component: button
               props:
                 label: Back
@@ -35,121 +35,151 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_4740
+            - id: icon_5559
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4741
+            - id: heading_5560
               component: heading
               props:
                 text: Receipt · view only
                 level: 1
-        - id: divider_4746
-          component: divider
-          props: {}
-        - id: row_4745
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4743
+            - id: button_5557
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Receipt · view only · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4744
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: badge_1758
-          component: badge
+                - type: toggle
+                  scope: app
+                  stateKey: help_permission_readonly
+        - id: divider_5571
+          component: divider
+          props: {}
+        - id: split_5570
+          component: split
           props:
-            text: Ready
-            variant: outline
-        - id: paragraph_1759
-          component: paragraph
-          props:
-            text: OfficeLab · £120.00 GBP · 2 November 2026
-        - id: paragraph_1760
-          component: paragraph
-          props:
-            text: >-
-              You may read this receipt, but your role cannot change it. Agents acting for you have the same
-              restriction.
-        - id: row_1763
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1761
-              component: button
+            - id: stack_5569
+              component: stack
               props:
-                label: View original
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_source
-            - id: button_1762
-              component: button
-              props:
-                label: Ask agent to explain this receipt
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_request
+                gap: 20
+              children:
+                - id: badge_1758
+                  component: badge
+                  props:
+                    text: Ready
+                    variant: outline
+                - id: paragraph_1759
+                  component: paragraph
+                  props:
+                    text: OfficeLab · £120.00 GBP · 2 November 2026
+                - id: paragraph_1760
+                  component: paragraph
+                  props:
+                    text: >-
+                      You may read this receipt, but your role cannot change it. Agents acting for you have
+                      the same restriction.
+                - id: row_1763
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1761
+                      component: button
+                      props:
+                        label: View original
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_source
+                    - id: button_1762
+                      component: button
+                      props:
+                        label: Ask agent to explain this receipt
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_request
+            - id: section_5568
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_permission_readonly
+                  collapsedKey: help_permission_readonly
+              children:
+                - id: heading_5562
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5563
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_5564
+                  component: divider
+                  props: {}
+                - id: heading_5565
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5566
+                  component: paragraph
+                  props:
+                    text: Receipt · view only
+                - id: button_5556
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Receipt · view only · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5567
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_permission_readonly
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4747
+        - id: text_5572
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4748
-          component: heading
-          props:
-            text: Receipt · view only
-            level: 2
-        - id: paragraph_4749
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4750
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

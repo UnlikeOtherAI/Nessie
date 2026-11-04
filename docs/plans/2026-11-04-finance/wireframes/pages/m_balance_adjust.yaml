@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6626
+        - id: row_8094
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6623
+            - id: button_8091
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_edit
-            - id: icon_6624
+            - id: icon_8092
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6625
+            - id: heading_8093
               component: heading
               props:
                 text: Adjust recorded balance
                 level: 1
-        - id: divider_6630
-          component: divider
-          props: {}
-        - id: row_6629
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6627
+            - id: button_8090
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Adjust recorded balance · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6628
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8102
+          component: divider
+          props: {}
         - id: paragraph_822
           component: paragraph
           props:
@@ -126,7 +106,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6631
+        - id: text_8103
           component: text
           props:
             text: Northstar · Studio
@@ -140,21 +120,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6632
+        - id: heading_8095
           component: heading
           props:
-            text: Adjust recorded balance
+            text: Help
             level: 2
-        - id: paragraph_6633
+        - id: paragraph_8096
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6634
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_8097
+          component: divider
+          props: {}
+        - id: heading_8098
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8099
+          component: paragraph
+          props:
+            text: Adjust recorded balance
+        - id: button_8089
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Adjust recorded balance · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8100
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

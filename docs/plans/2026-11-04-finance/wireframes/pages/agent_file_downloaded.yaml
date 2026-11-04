@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4609
+        - id: row_5399
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4606
+            - id: button_5396
               component: button
               props:
                 label: Back
@@ -35,99 +35,117 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_file
-            - id: icon_4607
+            - id: icon_5397
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4608
+            - id: heading_5398
               component: heading
               props:
                 text: Sample file
                 level: 1
-        - id: divider_4613
-          component: divider
-          props: {}
-        - id: row_4612
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4611
+            - id: button_5395
               component: button
               props:
                 label: Help
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1699
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_agent_file_downloaded
+        - id: divider_5406
+          component: divider
+          props: {}
+        - id: split_5405
+          component: split
           props:
-            text: >-
-              The production attachment viewer will download the agent-generated file here. This wireframe
-              contains fictional sample rows only.
-        - id: row_1702
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1700
-              component: button
+            - id: stack_5404
+              component: stack
               props:
-                label: Return to preview
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_file
-            - id: button_1701
-              component: button
-              props:
-                label: Continue conversation
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_request
+                gap: 20
+              children:
+                - id: paragraph_1699
+                  component: paragraph
+                  props:
+                    text: >-
+                      The production attachment viewer will download the agent-generated file here. This
+                      wireframe contains fictional sample rows only.
+                - id: row_1702
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1700
+                      component: button
+                      props:
+                        label: Return to preview
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_file
+                    - id: button_1701
+                      component: button
+                      props:
+                        label: Continue conversation
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_request
+            - id: section_5403
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_agent_file_downloaded
+                  collapsedKey: help_agent_file_downloaded
+              children:
+                - id: heading_5400
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5401
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: button_5402
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_agent_file_downloaded
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4614
+        - id: text_5407
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4615
-          component: heading
-          props:
-            text: Sample file
-            level: 2
-        - id: paragraph_4616
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4617
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

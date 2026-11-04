@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8191
+        - id: row_9995
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8188
+            - id: button_9992
               component: button
               props:
                 label: Back
@@ -36,27 +36,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_retail_empty
-            - id: icon_8189
+            - id: icon_9993
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8190
+            - id: heading_9994
               component: heading
               props:
                 text: Set up Retail Finance
                 level: 1
-        - id: divider_8195
-          component: divider
-          props: {}
-        - id: row_8194
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8193
+            - id: button_9991
               component: button
               props:
                 label: Help
@@ -65,6 +55,9 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_10000
+          component: divider
+          props: {}
         - id: paragraph_1920
           component: paragraph
           props:
@@ -93,7 +86,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8196
+        - id: text_10001
           component: text
           props:
             text: Northstar · Retail
@@ -107,21 +100,22 @@ page:
         - escape
         - button
       content:
-        - id: heading_8197
+        - id: heading_9996
           component: heading
           props:
-            text: Set up Retail Finance
+            text: Help
             level: 2
-        - id: paragraph_8198
+        - id: paragraph_9997
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_8199
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: button_9998
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

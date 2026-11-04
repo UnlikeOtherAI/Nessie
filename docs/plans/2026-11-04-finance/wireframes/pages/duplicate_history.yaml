@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3087
+        - id: row_3266
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3084
+            - id: button_3263
               component: button
               props:
                 label: Back
@@ -35,166 +35,196 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: duplicates
-            - id: icon_3085
+            - id: icon_3264
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3086
+            - id: heading_3265
               component: heading
               props:
                 text: Duplicate decisions
                 level: 1
-        - id: divider_3091
-          component: divider
-          props: {}
-        - id: row_3090
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3088
+            - id: button_3262
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Duplicate decisions · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3089
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: section_507
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_duplicate_history
+        - id: divider_3276
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: stack
-            gap: 0
-            separators: between
+        - id: split_3275
+          component: split
+          props:
+            gap: 20
           children:
-            - id: section_500
+            - id: stack_3274
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: section_507
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 0
+                    separators: between
+                  children:
+                    - id: section_500
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_duplicate
+                      children:
+                        - id: stack_497
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_495
+                              component: text
+                              props:
+                                text: OfficeLab · kept first upload
+                            - id: text_496
+                              component: text
+                              props:
+                                text: You · today · email copy excluded
+                                variant: meta
+                        - id: text_498
+                          component: text
+                          props:
+                            text: View decision
+                        - id: icon_499
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_506
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: duplicate_compare
+                      children:
+                        - id: stack_503
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_501
+                              component: text
+                              props:
+                                text: Cafe purchases · kept separate
+                            - id: text_502
+                              component: text
+                              props:
+                                text: Alex · yesterday · two separate purchases
+                                variant: meta
+                        - id: text_504
+                          component: text
+                          props:
+                            text: View comparison
+                        - id: icon_505
+                          component: icon
+                          props:
+                            name: chevron-right
+            - id: section_3273
               component: section
               props: {}
               surface: false
               layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_duplicate
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_duplicate_history
+                  collapsedKey: help_duplicate_history
               children:
-                - id: stack_497
-                  component: stack
+                - id: heading_3267
+                  component: heading
                   props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_495
-                      component: text
-                      props:
-                        text: OfficeLab · kept first upload
-                    - id: text_496
-                      component: text
-                      props:
-                        text: You · today · email copy excluded
-                        variant: meta
-                - id: text_498
-                  component: text
+                    text: Help
+                    level: 2
+                - id: paragraph_3268
+                  component: paragraph
                   props:
-                    text: View decision
-                - id: icon_499
-                  component: icon
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_3269
+                  component: divider
+                  props: {}
+                - id: heading_3270
+                  component: heading
                   props:
-                    name: chevron-right
-            - id: section_506
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: duplicate_compare
-              children:
-                - id: stack_503
-                  component: stack
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3271
+                  component: paragraph
                   props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_501
-                      component: text
-                      props:
-                        text: Cafe purchases · kept separate
-                    - id: text_502
-                      component: text
-                      props:
-                        text: Alex · yesterday · two separate purchases
-                        variant: meta
-                - id: text_504
-                  component: text
+                    text: Duplicate decisions
+                - id: button_3261
+                  component: button
                   props:
-                    text: View comparison
-                - id: icon_505
-                  component: icon
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Duplicate decisions · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3272
+                  component: button
                   props:
-                    name: chevron-right
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_duplicate_history
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3092
+        - id: text_3277
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3093
-          component: heading
-          props:
-            text: Duplicate decisions
-            level: 2
-        - id: paragraph_3094
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_3095
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

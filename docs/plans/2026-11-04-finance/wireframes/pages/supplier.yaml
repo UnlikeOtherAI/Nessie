@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3819
+        - id: row_4303
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3816
+            - id: button_4300
               component: button
               props:
                 label: Back
@@ -35,203 +35,233 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: suppliers
-            - id: icon_3817
+            - id: icon_4301
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3818
+            - id: heading_4302
               component: heading
               props:
                 text: OfficeLab
                 level: 1
-        - id: divider_3823
-          component: divider
-          props: {}
-        - id: row_3822
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3820
+            - id: button_4299
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: OfficeLab · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3821
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: tab_bar_1088
-          component: tab_bar
-          props:
-            tabs:
-              - label: Receipts
-                route: supplier
-                active: true
-              - label: Defaults
-                route: supplier_defaults
-                active: false
-        - id: paragraph_1089
-          component: paragraph
-          props:
-            text: "Default category: Office supplies · currency: GBP"
-        - id: section_1102
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_supplier
+        - id: divider_4313
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: stack
-            gap: 0
-            separators: between
-          children:
-            - id: section_1095
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_review
-              children:
-                - id: stack_1092
-                  component: stack
-                  props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_1090
-                      component: text
-                      props:
-                        text: OL-1082
-                    - id: text_1091
-                      component: text
-                      props:
-                        text: 2 November · receipt
-                        variant: meta
-                - id: text_1093
-                  component: text
-                  props:
-                    text: £120.00
-                - id: icon_1094
-                  component: icon
-                  props:
-                    name: chevron-right
-            - id: section_1101
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: credit_note
-              children:
-                - id: stack_1098
-                  component: stack
-                  props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_1096
-                      component: text
-                      props:
-                        text: CN-1082
-                    - id: text_1097
-                      component: text
-                      props:
-                        text: 3 November · credit note
-                        variant: meta
-                - id: text_1099
-                  component: text
-                  props:
-                    text: £12.00 credit
-                - id: icon_1100
-                  component: icon
-                  props:
-                    name: chevron-right
-        - id: row_1105
-          component: row
+        - id: split_4312
+          component: split
           props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1103
-              component: button
+            - id: stack_4311
+              component: stack
               props:
-                label: Edit supplier
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: supplier_new
-            - id: button_1104
-              component: button
-              props:
-                label: Merge duplicate suppliers
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: supplier_merge
+                gap: 20
+              children:
+                - id: tab_bar_1088
+                  component: tab_bar
+                  props:
+                    tabs:
+                      - label: Receipts
+                        route: supplier
+                        active: true
+                      - label: Defaults
+                        route: supplier_defaults
+                        active: false
+                - id: paragraph_1089
+                  component: paragraph
+                  props:
+                    text: "Default category: Office supplies · currency: GBP"
+                - id: section_1102
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 0
+                    separators: between
+                  children:
+                    - id: section_1095
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_review
+                      children:
+                        - id: stack_1092
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_1090
+                              component: text
+                              props:
+                                text: OL-1082
+                            - id: text_1091
+                              component: text
+                              props:
+                                text: 2 November · receipt
+                                variant: meta
+                        - id: text_1093
+                          component: text
+                          props:
+                            text: £120.00
+                        - id: icon_1094
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_1101
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: credit_note
+                      children:
+                        - id: stack_1098
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_1096
+                              component: text
+                              props:
+                                text: CN-1082
+                            - id: text_1097
+                              component: text
+                              props:
+                                text: 3 November · credit note
+                                variant: meta
+                        - id: text_1099
+                          component: text
+                          props:
+                            text: £12.00 credit
+                        - id: icon_1100
+                          component: icon
+                          props:
+                            name: chevron-right
+                - id: row_1105
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1103
+                      component: button
+                      props:
+                        label: Edit supplier
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: supplier_new
+                    - id: button_1104
+                      component: button
+                      props:
+                        label: Merge duplicate suppliers
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: supplier_merge
+            - id: section_4310
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_supplier
+                  collapsedKey: help_supplier
+              children:
+                - id: heading_4304
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4305
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4306
+                  component: divider
+                  props: {}
+                - id: heading_4307
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4308
+                  component: paragraph
+                  props:
+                    text: OfficeLab
+                - id: button_4298
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: OfficeLab · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4309
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_supplier
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3824
+        - id: text_4314
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3825
-          component: heading
-          props:
-            text: OfficeLab
-            level: 2
-        - id: paragraph_3826
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3827
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

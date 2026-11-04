@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5600
+        - id: row_6765
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5597
+            - id: button_6762
               component: button
               props:
                 label: Back
@@ -35,95 +35,125 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_upload
-            - id: icon_5598
+            - id: icon_6763
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5599
+            - id: heading_6764
               component: heading
               props:
                 text: Review Euro account import
                 level: 1
-        - id: divider_5604
-          component: divider
-          props: {}
-        - id: row_5603
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5601
+            - id: button_6761
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Review Euro account import · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5602
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_2257
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_import_eur
+        - id: divider_6775
+          component: divider
+          props: {}
+        - id: split_6774
+          component: split
           props:
-            text: Euro account · EUR · 1 valid source row · €29.00 software expense
-        - id: button_2258
-          component: button
-          props:
-            label: Import EUR transaction
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: import_eur_done
+            gap: 20
+          children:
+            - id: stack_6773
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: paragraph_2257
+                  component: paragraph
+                  props:
+                    text: Euro account · EUR · 1 valid source row · €29.00 software expense
+                - id: button_2258
+                  component: button
+                  props:
+                    label: Import EUR transaction
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: import_eur_done
+            - id: section_6772
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_import_eur
+                  collapsedKey: help_import_eur
+              children:
+                - id: heading_6766
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6767
+                  component: paragraph
+                  props:
+                    text: >-
+                      Choose an account and source file, inspect interpreted dates and amounts, then confirm.
+                      Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
+                      after a lost response.
+                - id: divider_6768
+                  component: divider
+                  props: {}
+                - id: heading_6769
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6770
+                  component: paragraph
+                  props:
+                    text: Review Euro account import
+                - id: button_6760
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Review Euro account import · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6771
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_import_eur
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5605
+        - id: text_6776
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5606
-          component: heading
-          props:
-            text: Review Euro account import
-            level: 2
-        - id: paragraph_5607
-          component: paragraph
-          props:
-            text: >-
-              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
-              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
-              response.
-        - id: button_5608
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

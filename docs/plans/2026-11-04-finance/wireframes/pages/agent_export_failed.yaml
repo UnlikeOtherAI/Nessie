@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4621
+        - id: row_5413
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4618
+            - id: button_5410
               component: button
               props:
                 label: Back
@@ -35,104 +35,122 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_4619
+            - id: icon_5411
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4620
+            - id: heading_5412
               component: heading
               props:
                 text: File creation needs attention
                 level: 1
-        - id: divider_4625
-          component: divider
-          props: {}
-        - id: row_4624
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4623
+            - id: button_5409
               component: button
               props:
                 label: Help
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_1703
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_agent_export_failed
+        - id: divider_5420
+          component: divider
+          props: {}
+        - id: split_5419
+          component: split
           props:
-            text: The request stopped before a file was produced. The original selection is retained.
-            variant: warning
-        - id: paragraph_1704
-          component: paragraph
-          props:
-            text: >-
-              Retry continues the same request after checking current access; it does not send or duplicate an
-              external accounting operation.
-        - id: row_1707
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1705
-              component: button
+            - id: stack_5418
+              component: stack
               props:
-                label: Retry this request
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_export_running
-            - id: button_1706
-              component: button
-              props:
-                label: Review selected records
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: ready_queue
+                gap: 20
+              children:
+                - id: alert_1703
+                  component: alert
+                  props:
+                    text: The request stopped before a file was produced. The original selection is retained.
+                    variant: warning
+                - id: paragraph_1704
+                  component: paragraph
+                  props:
+                    text: >-
+                      Retry continues the same request after checking current access; it does not send or
+                      duplicate an external accounting operation.
+                - id: row_1707
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1705
+                      component: button
+                      props:
+                        label: Retry this request
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_export_running
+                    - id: button_1706
+                      component: button
+                      props:
+                        label: Review selected records
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: ready_queue
+            - id: section_5417
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_agent_export_failed
+                  collapsedKey: help_agent_export_failed
+              children:
+                - id: heading_5414
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5415
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: button_5416
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_agent_export_failed
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4626
+        - id: text_5421
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4627
-          component: heading
-          props:
-            text: File creation needs attention
-            level: 2
-        - id: paragraph_4628
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4629
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6974
+        - id: row_8529
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6971
+            - id: button_8526
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_suppliers
-            - id: icon_6972
+            - id: icon_8527
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6973
+            - id: heading_8528
               component: heading
               props:
                 text: OfficeLab
                 level: 1
-        - id: divider_6978
-          component: divider
-          props: {}
-        - id: row_6977
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6975
+            - id: button_8525
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: OfficeLab · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6976
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8537
+          component: divider
+          props: {}
         - id: tab_bar_1088
           component: tab_bar
           props:
@@ -203,7 +183,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6979
+        - id: text_8538
           component: text
           props:
             text: Northstar · Studio
@@ -217,21 +197,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6980
+        - id: heading_8530
           component: heading
           props:
-            text: OfficeLab
+            text: Help
             level: 2
-        - id: paragraph_6981
+        - id: paragraph_8531
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6982
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_8532
+          component: divider
+          props: {}
+        - id: heading_8533
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8534
+          component: paragraph
+          props:
+            text: OfficeLab
+        - id: button_8524
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: OfficeLab · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8535
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

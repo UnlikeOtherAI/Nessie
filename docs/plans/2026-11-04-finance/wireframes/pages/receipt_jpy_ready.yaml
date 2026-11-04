@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5252
+        - id: row_6272
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5249
+            - id: button_6269
               component: button
               props:
                 label: Back
@@ -35,101 +35,131 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_jpy
-            - id: icon_5250
+            - id: icon_6270
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5251
+            - id: heading_6271
               component: heading
               props:
                 text: Tokyo Stationery · ready
                 level: 1
-        - id: divider_5256
-          component: divider
-          props: {}
-        - id: row_5255
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5253
+            - id: button_6268
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Tokyo Stationery · ready · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5254
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: badge_2019
-          component: badge
+                - type: toggle
+                  scope: app
+                  stateKey: help_receipt_jpy_ready
+        - id: divider_6282
+          component: divider
+          props: {}
+        - id: split_6281
+          component: split
           props:
-            text: Ready
-            variant: outline
-        - id: paragraph_2020
-          component: paragraph
-          props:
-            text: 1200 JPY · reviewed original amount · no transaction linked
-        - id: button_2021
-          component: button
-          props:
-            label: Back to receipts
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: receipts
+            gap: 20
+          children:
+            - id: stack_6280
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: badge_2019
+                  component: badge
+                  props:
+                    text: Ready
+                    variant: outline
+                - id: paragraph_2020
+                  component: paragraph
+                  props:
+                    text: 1200 JPY · reviewed original amount · no transaction linked
+                - id: button_2021
+                  component: button
+                  props:
+                    label: Back to receipts
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipts
+            - id: section_6279
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_receipt_jpy_ready
+                  collapsedKey: help_receipt_jpy_ready
+              children:
+                - id: heading_6273
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6274
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_6275
+                  component: divider
+                  props: {}
+                - id: heading_6276
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6277
+                  component: paragraph
+                  props:
+                    text: Tokyo Stationery · ready
+                - id: button_6267
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Tokyo Stationery · ready · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6278
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_receipt_jpy_ready
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5257
+        - id: text_6283
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5258
-          component: heading
-          props:
-            text: Tokyo Stationery · ready
-            level: 2
-        - id: paragraph_5259
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_5260
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

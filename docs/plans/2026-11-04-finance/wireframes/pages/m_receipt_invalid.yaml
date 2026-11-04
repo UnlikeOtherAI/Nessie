@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8251
+        - id: row_10067
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8248
+            - id: button_10064
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: icon_8249
+            - id: icon_10065
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_8250
+            - id: heading_10066
               component: heading
               props:
                 text: Check receipt amounts
                 level: 1
-        - id: divider_8255
-          component: divider
-          props: {}
-        - id: row_8254
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8252
+            - id: button_10063
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Check receipt amounts · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8253
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_10075
+          component: divider
+          props: {}
         - id: alert_1929
           component: alert
           props:
@@ -111,7 +91,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8256
+        - id: text_10076
           component: text
           props:
             text: Northstar · Studio
@@ -125,12 +105,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_8257
+        - id: heading_10068
           component: heading
           props:
-            text: Check receipt amounts
+            text: Help
             level: 2
-        - id: paragraph_8258
+        - id: paragraph_10069
           component: paragraph
           props:
             text: >-
@@ -138,10 +118,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_8259
+        - id: divider_10070
+          component: divider
+          props: {}
+        - id: heading_10071
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10072
+          component: paragraph
+          props:
+            text: Check receipt amounts
+        - id: button_10062
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Check receipt amounts · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10073
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

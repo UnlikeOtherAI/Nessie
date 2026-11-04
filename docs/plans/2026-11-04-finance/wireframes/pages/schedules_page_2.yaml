@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5768
+        - id: row_7003
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5765
+            - id: button_7000
               component: button
               props:
                 label: Back
@@ -35,96 +35,126 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedules
-            - id: icon_5766
+            - id: icon_7001
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5767
+            - id: heading_7002
               component: heading
               props:
                 text: Scheduled entries · next page
                 level: 1
-        - id: divider_5772
-          component: divider
-          props: {}
-        - id: row_5771
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5769
+            - id: button_6999
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Scheduled entries · next page · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5770
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_2299
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_schedules_page_2
+        - id: divider_7013
+          component: divider
+          props: {}
+        - id: split_7012
+          component: split
           props:
-            text: >-
-              Page 2 of 2 · no more records in this demonstration set. Selection is limited to explicitly
-              selected records; changing pages does not select unseen rows.
-        - id: button_2300
-          component: button
-          props:
-            label: Previous page
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: schedules
+            gap: 20
+          children:
+            - id: stack_7011
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: paragraph_2299
+                  component: paragraph
+                  props:
+                    text: >-
+                      Page 2 of 2 · no more records in this demonstration set. Selection is limited to
+                      explicitly selected records; changing pages does not select unseen rows.
+                - id: button_2300
+                  component: button
+                  props:
+                    label: Previous page
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: schedules
+            - id: section_7010
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_schedules_page_2
+                  collapsedKey: help_schedules_page_2
+              children:
+                - id: heading_7004
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_7005
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_7006
+                  component: divider
+                  props: {}
+                - id: heading_7007
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_7008
+                  component: paragraph
+                  props:
+                    text: Scheduled entries · next page
+                - id: button_6998
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Scheduled entries · next page · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_7009
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_schedules_page_2
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5773
+        - id: text_7014
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5774
-          component: heading
-          props:
-            text: Scheduled entries · next page
-            level: 2
-        - id: paragraph_5775
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5776
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

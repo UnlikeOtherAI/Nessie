@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5264
+        - id: row_6289
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5261
+            - id: button_6286
               component: button
               props:
                 label: Back
@@ -35,115 +35,145 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_5262
+            - id: icon_6287
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5263
+            - id: heading_6288
               component: heading
               props:
                 text: Check currency precision
                 level: 1
-        - id: divider_5268
-          component: divider
-          props: {}
-        - id: row_5267
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5265
+            - id: button_6285
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Check currency precision · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5266
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_2022
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_receipt_precision_error
+        - id: divider_6299
+          component: divider
+          props: {}
+        - id: split_6298
+          component: split
           props:
-            text: >-
-              JPY 1200.50 has fractional units that this currency does not support. KWD supports three decimal
-              places. Nothing has been rounded silently.
-            variant: warning
-        - id: row_2025
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_2023
-              component: button
+            - id: stack_6297
+              component: stack
               props:
-                label: Review JPY amount
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_jpy
-            - id: button_2024
-              component: button
-              props:
-                label: Review KWD amount
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_kwd
+                gap: 20
+              children:
+                - id: alert_2022
+                  component: alert
+                  props:
+                    text: >-
+                      JPY 1200.50 has fractional units that this currency does not support. KWD supports three
+                      decimal places. Nothing has been rounded silently.
+                    variant: warning
+                - id: row_2025
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_2023
+                      component: button
+                      props:
+                        label: Review JPY amount
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_jpy
+                    - id: button_2024
+                      component: button
+                      props:
+                        label: Review KWD amount
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_kwd
+            - id: section_6296
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_receipt_precision_error
+                  collapsedKey: help_receipt_precision_error
+              children:
+                - id: heading_6290
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6291
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_6292
+                  component: divider
+                  props: {}
+                - id: heading_6293
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6294
+                  component: paragraph
+                  props:
+                    text: Check currency precision
+                - id: button_6284
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Check currency precision · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6295
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_receipt_precision_error
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5269
+        - id: text_6300
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5270
-          component: heading
-          props:
-            text: Check currency precision
-            level: 2
-        - id: paragraph_5271
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_5272
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

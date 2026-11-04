@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4417
+        - id: row_5151
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4414
+            - id: button_5148
               component: button
               props:
                 label: Back
@@ -35,113 +35,143 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: intake
-            - id: icon_4415
+            - id: icon_5149
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4416
+            - id: heading_5150
               component: heading
               props:
                 text: Forwarding rule saved
                 level: 1
-        - id: divider_4421
-          component: divider
-          props: {}
-        - id: row_4420
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4418
+            - id: button_5147
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Forwarding rule saved · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4419
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_1558
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_intake_rule_saved
+        - id: divider_5161
+          component: divider
+          props: {}
+        - id: split_5160
+          component: split
           props:
-            text: >-
-              New matching attachments will enter this team’s receipt inbox. Existing mail is not scanned
-              automatically.
-            variant: success
-        - id: row_1561
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1559
-              component: button
+            - id: stack_5159
+              component: stack
               props:
-                label: Back to intake
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: intake
-            - id: button_1560
-              component: button
-              props:
-                label: Ask agent to review older mail
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_request
+                gap: 20
+              children:
+                - id: alert_1558
+                  component: alert
+                  props:
+                    text: >-
+                      New matching attachments will enter this team’s receipt inbox. Existing mail is not
+                      scanned automatically.
+                    variant: success
+                - id: row_1561
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1559
+                      component: button
+                      props:
+                        label: Back to intake
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: intake
+                    - id: button_1560
+                      component: button
+                      props:
+                        label: Ask agent to review older mail
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_request
+            - id: section_5158
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_intake_rule_saved
+                  collapsedKey: help_intake_rule_saved
+              children:
+                - id: heading_5152
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5153
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_5154
+                  component: divider
+                  props: {}
+                - id: heading_5155
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5156
+                  component: paragraph
+                  props:
+                    text: Forwarding rule saved
+                - id: button_5146
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Forwarding rule saved · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5157
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_intake_rule_saved
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4422
+        - id: text_5162
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4423
-          component: heading
-          props:
-            text: Forwarding rule saved
-            level: 2
-        - id: paragraph_4424
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4425
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

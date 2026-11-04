@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8065
+        - id: row_9845
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8062
+            - id: button_9842
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_card
-            - id: icon_8063
+            - id: icon_9843
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8064
+            - id: heading_9844
               component: heading
               props:
                 text: Company card · November statement
                 level: 1
-        - id: divider_8069
-          component: divider
-          props: {}
-        - id: row_8068
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8066
+            - id: button_9841
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Company card · November statement · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8067
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9853
+          component: divider
+          props: {}
         - id: badge_1859
           component: badge
           props:
@@ -99,7 +79,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8070
+        - id: text_9854
           component: text
           props:
             text: Northstar · Studio
@@ -113,21 +93,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_8071
+        - id: heading_9846
           component: heading
           props:
-            text: Company card · November statement
+            text: Help
             level: 2
-        - id: paragraph_8072
+        - id: paragraph_9847
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_8073
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_9848
+          component: divider
+          props: {}
+        - id: heading_9849
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9850
+          component: paragraph
+          props:
+            text: Company card · November statement
+        - id: button_9840
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Company card · November statement · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9851
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

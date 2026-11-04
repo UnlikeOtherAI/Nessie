@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8137
+        - id: row_9935
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8134
+            - id: button_9932
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_payment_new
-            - id: icon_8135
+            - id: icon_9933
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8136
+            - id: heading_9934
               component: heading
               props:
                 text: Check payment amount
                 level: 1
-        - id: divider_8141
-          component: divider
-          props: {}
-        - id: row_8140
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8138
+            - id: button_9931
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Check payment amount · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8139
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9943
+          component: divider
+          props: {}
         - id: alert_1897
           component: alert
           props:
@@ -117,7 +97,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8142
+        - id: text_9944
           component: text
           props:
             text: Northstar · Studio
@@ -131,22 +111,48 @@ page:
         - escape
         - button
       content:
-        - id: heading_8143
+        - id: heading_9936
           component: heading
           props:
-            text: Check payment amount
+            text: Help
             level: 2
-        - id: paragraph_8144
+        - id: paragraph_9937
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: button_8145
+        - id: divider_9938
+          component: divider
+          props: {}
+        - id: heading_9939
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9940
+          component: paragraph
+          props:
+            text: Check payment amount
+        - id: button_9930
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Check payment amount · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9941
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4095
+        - id: row_4694
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4092
+            - id: button_4691
               component: button
               props:
                 label: Back
@@ -35,151 +35,181 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_result
-            - id: icon_4093
+            - id: icon_4692
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4094
+            - id: heading_4693
               component: heading
               props:
                 text: Undo statement import
                 level: 1
-        - id: divider_4099
-          component: divider
-          props: {}
-        - id: row_4098
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4096
+            - id: button_4690
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Undo statement import · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4097
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_1287
-          component: alert
-          props:
-            text: >-
-              4 imported entries are unchanged and can be removed. One entry has since been reconciled and
-              will remain.
-            variant: warning
-        - id: section_1293
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_import_undo
+        - id: divider_4704
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 12
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: locked_transaction
+        - id: split_4703
+          component: split
+          props:
+            gap: 20
           children:
-            - id: stack_1290
+            - id: stack_4702
               component: stack
               props:
-                gap: 4
-              size:
-                width: 100%
+                gap: 20
               children:
-                - id: text_1288
-                  component: text
+                - id: alert_1287
+                  component: alert
                   props:
-                    text: OfficeLab
-                - id: text_1289
-                  component: text
+                    text: >-
+                      4 imported entries are unchanged and can be removed. One entry has since been reconciled
+                      and will remain.
+                    variant: warning
+                - id: section_1293
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: locked_transaction
+                  children:
+                    - id: stack_1290
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_1288
+                          component: text
+                          props:
+                            text: OfficeLab
+                        - id: text_1289
+                          component: text
+                          props:
+                            text: Reconciled after import · cannot remove automatically
+                            variant: meta
+                    - id: text_1291
+                      component: text
+                      props:
+                        text: Review separately
+                    - id: icon_1292
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: row_1296
+                  component: row
                   props:
-                    text: Reconciled after import · cannot remove automatically
-                    variant: meta
-            - id: text_1291
-              component: text
-              props:
-                text: Review separately
-            - id: icon_1292
-              component: icon
-              props:
-                name: chevron-right
-        - id: row_1296
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_1294
-              component: button
-              props:
-                label: Remove 4 unchanged entries
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: import_undo_result
-            - id: button_1295
-              component: button
-              props:
-                label: Keep all entries
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: import_result
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1294
+                      component: button
+                      props:
+                        label: Remove 4 unchanged entries
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_undo_result
+                    - id: button_1295
+                      component: button
+                      props:
+                        label: Keep all entries
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_result
+            - id: section_4701
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_import_undo
+                  collapsedKey: help_import_undo
+              children:
+                - id: heading_4695
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4696
+                  component: paragraph
+                  props:
+                    text: >-
+                      Choose an account and source file, inspect interpreted dates and amounts, then confirm.
+                      Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
+                      after a lost response.
+                - id: divider_4697
+                  component: divider
+                  props: {}
+                - id: heading_4698
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4699
+                  component: paragraph
+                  props:
+                    text: Undo statement import
+                - id: button_4689
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Undo statement import · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4700
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_import_undo
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4100
+        - id: text_4705
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4101
-          component: heading
-          props:
-            text: Undo statement import
-            level: 2
-        - id: paragraph_4102
-          component: paragraph
-          props:
-            text: >-
-              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
-              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
-              response.
-        - id: button_4103
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

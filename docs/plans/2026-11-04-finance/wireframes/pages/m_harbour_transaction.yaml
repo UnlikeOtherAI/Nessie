@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7981
+        - id: row_9740
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7978
+            - id: button_9737
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_7979
+            - id: icon_9738
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7980
+            - id: heading_9739
               component: heading
               props:
                 text: Harbour Cafe · £24.60
                 level: 1
-        - id: divider_7985
-          component: divider
-          props: {}
-        - id: row_7984
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7982
+            - id: button_9736
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Harbour Cafe · £24.60 · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7983
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9748
+          component: divider
+          props: {}
         - id: badge_1800
           component: badge
           props:
@@ -152,7 +132,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7986
+        - id: text_9749
           component: text
           props:
             text: Northstar · Studio
@@ -166,21 +146,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_7987
+        - id: heading_9741
           component: heading
           props:
-            text: Harbour Cafe · £24.60
+            text: Help
             level: 2
-        - id: paragraph_7988
+        - id: paragraph_9742
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7989
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_9743
+          component: divider
+          props: {}
+        - id: heading_9744
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9745
+          component: paragraph
+          props:
+            text: Harbour Cafe · £24.60
+        - id: button_9735
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Harbour Cafe · £24.60 · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9746
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

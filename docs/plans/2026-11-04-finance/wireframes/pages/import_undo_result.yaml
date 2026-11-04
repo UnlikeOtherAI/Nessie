@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4107
+        - id: row_4711
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4104
+            - id: button_4708
               component: button
               props:
                 label: Back
@@ -35,113 +35,143 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_4105
+            - id: icon_4709
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4106
+            - id: heading_4710
               component: heading
               props:
                 text: Import partly undone
                 level: 1
-        - id: divider_4111
-          component: divider
-          props: {}
-        - id: row_4110
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4108
+            - id: button_4707
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Import partly undone · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4109
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1297
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_import_undo_result
+        - id: divider_4721
+          component: divider
+          props: {}
+        - id: split_4720
+          component: split
           props:
-            text: >-
-              4 unchanged entries were removed. The reconciled OfficeLab entry remains. No later edits were
-              discarded.
-        - id: row_1300
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1298
-              component: button
+            - id: stack_4719
+              component: stack
               props:
-                label: Review retained entry
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: locked_transaction
-            - id: button_1299
-              component: button
-              props:
-                label: Back to transactions
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transactions
+                gap: 20
+              children:
+                - id: paragraph_1297
+                  component: paragraph
+                  props:
+                    text: >-
+                      4 unchanged entries were removed. The reconciled OfficeLab entry remains. No later edits
+                      were discarded.
+                - id: row_1300
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1298
+                      component: button
+                      props:
+                        label: Review retained entry
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: locked_transaction
+                    - id: button_1299
+                      component: button
+                      props:
+                        label: Back to transactions
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transactions
+            - id: section_4718
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_import_undo_result
+                  collapsedKey: help_import_undo_result
+              children:
+                - id: heading_4712
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4713
+                  component: paragraph
+                  props:
+                    text: >-
+                      Choose an account and source file, inspect interpreted dates and amounts, then confirm.
+                      Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
+                      after a lost response.
+                - id: divider_4714
+                  component: divider
+                  props: {}
+                - id: heading_4715
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4716
+                  component: paragraph
+                  props:
+                    text: Import partly undone
+                - id: button_4706
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Import partly undone · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4717
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_import_undo_result
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4112
+        - id: text_4722
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4113
-          component: heading
-          props:
-            text: Import partly undone
-            level: 2
-        - id: paragraph_4114
-          component: paragraph
-          props:
-            text: >-
-              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
-              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
-              response.
-        - id: button_4115
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7885
+        - id: row_9623
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7882
+            - id: button_9620
               component: button
               props:
                 label: Back
@@ -36,27 +36,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: icon_7883
+            - id: icon_9621
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7884
+            - id: heading_9622
               component: heading
               props:
                 text: You are offline
                 level: 1
-        - id: divider_7889
-          component: divider
-          props: {}
-        - id: row_7888
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7887
+            - id: button_9619
               component: button
               props:
                 label: Help
@@ -65,6 +55,9 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9628
+          component: divider
+          props: {}
         - id: alert_1753
           component: alert
           props:
@@ -102,7 +95,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7890
+        - id: text_9629
           component: text
           props:
             text: Northstar · Studio
@@ -116,21 +109,22 @@ page:
         - escape
         - button
       content:
-        - id: heading_7891
+        - id: heading_9624
           component: heading
           props:
-            text: You are offline
+            text: Help
             level: 2
-        - id: paragraph_7892
+        - id: paragraph_9625
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7893
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: button_9626
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

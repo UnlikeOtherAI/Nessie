@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6046
+        - id: row_7361
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6043
+            - id: button_7358
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_ready_queue
-            - id: icon_6044
+            - id: icon_7359
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6045
+            - id: heading_7360
               component: heading
               props:
                 text: Harbour Cafe · HC-018
                 level: 1
-        - id: divider_6050
-          component: divider
-          props: {}
-        - id: row_6049
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6047
+            - id: button_7357
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Harbour Cafe · HC-018 · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6048
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7369
+          component: divider
+          props: {}
         - id: badge_360
           component: badge
           props:
@@ -165,7 +145,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6051
+        - id: text_7370
           component: text
           props:
             text: Northstar · Studio
@@ -179,12 +159,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_6052
+        - id: heading_7362
           component: heading
           props:
-            text: Harbour Cafe · HC-018
+            text: Help
             level: 2
-        - id: paragraph_6053
+        - id: paragraph_7363
           component: paragraph
           props:
             text: >-
@@ -192,10 +172,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_6054
+        - id: divider_7364
+          component: divider
+          props: {}
+        - id: heading_7365
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7366
+          component: paragraph
+          props:
+            text: Harbour Cafe · HC-018
+        - id: button_7356
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Harbour Cafe · HC-018 · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7367
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

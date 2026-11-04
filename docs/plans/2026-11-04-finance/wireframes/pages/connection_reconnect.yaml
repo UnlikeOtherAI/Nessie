@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4465
+        - id: row_5219
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4462
+            - id: button_5216
               component: button
               props:
                 label: Back
@@ -35,113 +35,143 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: connections
-            - id: icon_4463
+            - id: icon_5217
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4464
+            - id: heading_5218
               component: heading
               props:
                 text: Reconnect Studio mailbox
                 level: 1
-        - id: divider_4469
-          component: divider
-          props: {}
-        - id: row_4468
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4466
+            - id: button_5215
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Reconnect Studio mailbox · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4467
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_1586
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_connection_reconnect
+        - id: divider_5229
+          component: divider
+          props: {}
+        - id: split_5228
+          component: split
           props:
-            text: >-
-              The mailbox sign-in expired. Receipt intake from this connection is paused; existing receipts
-              are retained.
-            variant: warning
-        - id: row_1589
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1587
-              component: button
+            - id: stack_5227
+              component: stack
               props:
-                label: Reconnect account
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: connection_return
-            - id: button_1588
-              component: button
-              props:
-                label: Return to Finance
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: preferences
+                gap: 20
+              children:
+                - id: alert_1586
+                  component: alert
+                  props:
+                    text: >-
+                      The mailbox sign-in expired. Receipt intake from this connection is paused; existing
+                      receipts are retained.
+                    variant: warning
+                - id: row_1589
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1587
+                      component: button
+                      props:
+                        label: Reconnect account
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: connection_return
+                    - id: button_1588
+                      component: button
+                      props:
+                        label: Return to Finance
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: preferences
+            - id: section_5226
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_connection_reconnect
+                  collapsedKey: help_connection_reconnect
+              children:
+                - id: heading_5220
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5221
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_5222
+                  component: divider
+                  props: {}
+                - id: heading_5223
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5224
+                  component: paragraph
+                  props:
+                    text: Reconnect Studio mailbox
+                - id: button_5214
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Reconnect Studio mailbox · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5225
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_connection_reconnect
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4470
+        - id: text_5230
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4471
-          component: heading
-          props:
-            text: Reconnect Studio mailbox
-            level: 2
-        - id: paragraph_4472
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4473
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7345
+        - id: row_8993
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7342
+            - id: button_8990
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_analysis
-            - id: icon_7343
+            - id: icon_8991
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7344
+            - id: heading_8992
               component: heading
               props:
                 text: Monthly travel by account
                 level: 1
-        - id: divider_7349
-          component: divider
-          props: {}
-        - id: row_7348
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7346
+            - id: button_8989
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Monthly travel by account · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7347
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9001
+          component: divider
+          props: {}
         - id: paragraph_2120
           component: paragraph
           props:
@@ -166,7 +146,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7350
+        - id: text_9002
           component: text
           props:
             text: Northstar · Studio
@@ -180,21 +160,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_7351
+        - id: heading_8994
           component: heading
           props:
-            text: Monthly travel by account
+            text: Help
             level: 2
-        - id: paragraph_7352
+        - id: paragraph_8995
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7353
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_8996
+          component: divider
+          props: {}
+        - id: heading_8997
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8998
+          component: paragraph
+          props:
+            text: Monthly travel by account
+        - id: button_8988
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Monthly travel by account · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8999
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

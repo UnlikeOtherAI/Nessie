@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6070
+        - id: row_7391
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6067
+            - id: button_7388
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_edit_ready
-            - id: icon_6068
+            - id: icon_7389
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6069
+            - id: heading_7390
               component: heading
               props:
                 text: Delete this receipt?
                 level: 1
-        - id: divider_6074
-          component: divider
-          props: {}
-        - id: row_6073
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6071
+            - id: button_7387
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Delete this receipt? · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6072
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7399
+          component: divider
+          props: {}
         - id: paragraph_391
           component: paragraph
           props:
@@ -117,7 +97,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6075
+        - id: text_7400
           component: text
           props:
             text: Northstar · Studio
@@ -131,12 +111,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_6076
+        - id: heading_7392
           component: heading
           props:
-            text: Delete this receipt?
+            text: Help
             level: 2
-        - id: paragraph_6077
+        - id: paragraph_7393
           component: paragraph
           props:
             text: >-
@@ -144,10 +124,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_6078
+        - id: divider_7394
+          component: divider
+          props: {}
+        - id: heading_7395
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7396
+          component: paragraph
+          props:
+            text: Delete this receipt?
+        - id: button_7386
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Delete this receipt? · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7397
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

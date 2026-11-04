@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5624
+        - id: row_6799
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5621
+            - id: button_6796
               component: button
               props:
                 label: Back
@@ -35,94 +35,124 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview_empty
-            - id: icon_5622
+            - id: icon_6797
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5623
+            - id: heading_6798
               component: heading
               props:
                 text: Accounts
                 level: 1
-        - id: divider_5628
-          component: divider
-          props: {}
-        - id: row_5627
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5625
+            - id: button_6795
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Accounts · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5626
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_2261
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_accounts_empty
+        - id: divider_6809
+          component: divider
+          props: {}
+        - id: split_6808
+          component: split
           props:
-            text: No accounts in this team yet.
-        - id: button_2262
-          component: button
-          props:
-            label: Create an account
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: account_new
+            gap: 20
+          children:
+            - id: stack_6807
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: paragraph_2261
+                  component: paragraph
+                  props:
+                    text: No accounts in this team yet.
+                - id: button_2262
+                  component: button
+                  props:
+                    label: Create an account
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: account_new
+            - id: section_6806
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_accounts_empty
+                  collapsedKey: help_accounts_empty
+              children:
+                - id: heading_6800
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6801
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_6802
+                  component: divider
+                  props: {}
+                - id: heading_6803
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6804
+                  component: paragraph
+                  props:
+                    text: Accounts
+                - id: button_6794
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Accounts · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6805
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_accounts_empty
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5629
+        - id: text_6810
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5630
-          component: heading
-          props:
-            text: Accounts
-            level: 2
-        - id: paragraph_5631
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5632
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

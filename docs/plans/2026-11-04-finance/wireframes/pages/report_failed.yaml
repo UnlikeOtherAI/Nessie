@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4214
+        - id: row_4863
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4211
+            - id: button_4860
               component: button
               props:
                 label: Back
@@ -35,113 +35,143 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_4212
+            - id: icon_4861
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4213
+            - id: heading_4862
               component: heading
               props:
                 text: Report unavailable
                 level: 1
-        - id: divider_4218
-          component: divider
-          props: {}
-        - id: row_4217
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4215
+            - id: button_4859
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Report unavailable · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4216
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_1396
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_report_failed
+        - id: divider_4873
+          component: divider
+          props: {}
+        - id: split_4872
+          component: split
           props:
-            text: >-
-              The report could not load. Your period and filters are kept. No previous team’s figures are
-              shown.
-            variant: error
-        - id: row_1399
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1397
-              component: button
+            - id: stack_4871
+              component: stack
               props:
-                label: Retry report
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: report_income
-            - id: button_1398
-              component: button
-              props:
-                label: Back to reports
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: reports
+                gap: 20
+              children:
+                - id: alert_1396
+                  component: alert
+                  props:
+                    text: >-
+                      The report could not load. Your period and filters are kept. No previous team’s figures
+                      are shown.
+                    variant: error
+                - id: row_1399
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1397
+                      component: button
+                      props:
+                        label: Retry report
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: report_income
+                    - id: button_1398
+                      component: button
+                      props:
+                        label: Back to reports
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: reports
+            - id: section_4870
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_report_failed
+                  collapsedKey: help_report_failed
+              children:
+                - id: heading_4864
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4865
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4866
+                  component: divider
+                  props: {}
+                - id: heading_4867
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4868
+                  component: paragraph
+                  props:
+                    text: Report unavailable
+                - id: button_4858
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Report unavailable · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4869
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_report_failed
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4219
+        - id: text_4874
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4220
-          component: heading
-          props:
-            text: Report unavailable
-            level: 2
-        - id: paragraph_4221
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4222
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

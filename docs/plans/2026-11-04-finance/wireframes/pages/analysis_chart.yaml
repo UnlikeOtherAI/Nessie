@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4190
+        - id: row_4829
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4187
+            - id: button_4826
               component: button
               props:
                 label: Back
@@ -35,166 +35,196 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: analysis
-            - id: icon_4188
+            - id: icon_4827
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4189
+            - id: heading_4828
               component: heading
               props:
                 text: Monthly travel by account
                 level: 1
-        - id: divider_4194
-          component: divider
-          props: {}
-        - id: row_4193
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4191
+            - id: button_4825
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Monthly travel by account · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4192
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_2120
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_analysis_chart
+        - id: divider_4839
+          component: divider
+          props: {}
+        - id: split_4838
+          component: split
           props:
-            text: June–November 2026 · Travel · Main account and Company card · GBP · transaction dates
-        - id: chart_2121
-          component: chart
-          props:
-            title: Monthly travel · GBP
-            chartType: bar
-            height: 180
-            data:
-              - 32
-              - 48
-              - 36
-              - 61
-              - 43
-              - 55
-            axes: true
-        - id: paragraph_2122
-          component: paragraph
-          props:
-            text: "Series: Main account and Company card. Each series retains its account label."
-        - id: table_2123
-          component: table
-          props:
-            columns:
-              - key: c0
-                label: Month
-              - key: c1
-                label: Main account
-              - key: c2
-                label: Company card
-            rows:
-              - c0: June
-                c1: £32.00
-                c2: £12.00
-              - c0: July
-                c1: £48.00
-                c2: £18.00
-              - c0: August
-                c1: £36.00
-                c2: £20.00
-              - c0: September
-                c1: £61.00
-                c2: £22.00
-              - c0: October
-                c1: £43.00
-                c2: £14.00
-              - c0: November
-                c1: £55.00
-                c2: £24.00
-        - id: row_2127
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_2124
-              component: button
+            - id: stack_4837
+              component: stack
               props:
-                label: Save analysis
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: analysis
-            - id: button_2125
-              component: button
-              props:
-                label: Edit analysis
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: analysis_new
-            - id: button_2126
-              component: button
-              props:
-                label: Inspect November sources
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: analysis_sources
+                gap: 20
+              children:
+                - id: paragraph_2120
+                  component: paragraph
+                  props:
+                    text: June–November 2026 · Travel · Main account and Company card · GBP · transaction dates
+                - id: chart_2121
+                  component: chart
+                  props:
+                    title: Monthly travel · GBP
+                    chartType: bar
+                    height: 180
+                    data:
+                      - 32
+                      - 48
+                      - 36
+                      - 61
+                      - 43
+                      - 55
+                    axes: true
+                - id: paragraph_2122
+                  component: paragraph
+                  props:
+                    text: "Series: Main account and Company card. Each series retains its account label."
+                - id: table_2123
+                  component: table
+                  props:
+                    columns:
+                      - key: c0
+                        label: Month
+                      - key: c1
+                        label: Main account
+                      - key: c2
+                        label: Company card
+                    rows:
+                      - c0: June
+                        c1: £32.00
+                        c2: £12.00
+                      - c0: July
+                        c1: £48.00
+                        c2: £18.00
+                      - c0: August
+                        c1: £36.00
+                        c2: £20.00
+                      - c0: September
+                        c1: £61.00
+                        c2: £22.00
+                      - c0: October
+                        c1: £43.00
+                        c2: £14.00
+                      - c0: November
+                        c1: £55.00
+                        c2: £24.00
+                - id: row_2127
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_2124
+                      component: button
+                      props:
+                        label: Save analysis
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: analysis
+                    - id: button_2125
+                      component: button
+                      props:
+                        label: Edit analysis
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: analysis_new
+                    - id: button_2126
+                      component: button
+                      props:
+                        label: Inspect November sources
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: analysis_sources
+            - id: section_4836
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_analysis_chart
+                  collapsedKey: help_analysis_chart
+              children:
+                - id: heading_4830
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4831
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4832
+                  component: divider
+                  props: {}
+                - id: heading_4833
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4834
+                  component: paragraph
+                  props:
+                    text: Monthly travel by account
+                - id: button_4824
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Monthly travel by account · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4835
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_analysis_chart
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4195
+        - id: text_4840
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4196
-          component: heading
-          props:
-            text: Monthly travel by account
-            level: 2
-        - id: paragraph_4197
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4198
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

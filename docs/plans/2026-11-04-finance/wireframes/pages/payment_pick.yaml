@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4946
+        - id: row_5850
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4943
+            - id: button_5847
               component: button
               props:
                 label: Back
@@ -35,136 +35,166 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: payment_new
-            - id: icon_4944
+            - id: icon_5848
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4945
+            - id: heading_5849
               component: heading
               props:
                 text: Choose incoming transaction
                 level: 1
-        - id: divider_4950
-          component: divider
-          props: {}
-        - id: row_4949
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4947
+            - id: button_5846
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Choose incoming transaction · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4948
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1875
-          component: paragraph
-          props:
-            text: INV-014 · Main account · GBP
-        - id: section_1882
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_payment_pick
+        - id: divider_5860
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: stack
-            gap: 0
-            separators: between
+        - id: split_5859
+          component: split
+          props:
+            gap: 20
           children:
-            - id: section_1881
+            - id: stack_5858
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: paragraph_1875
+                  component: paragraph
+                  props:
+                    text: INV-014 · Main account · GBP
+                - id: section_1882
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 0
+                    separators: between
+                  children:
+                    - id: section_1881
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: payment_link_confirm
+                      children:
+                        - id: stack_1878
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_1876
+                              component: text
+                              props:
+                                text: Oak & Co · INV-014
+                            - id: text_1877
+                              component: text
+                              props:
+                                text: 4 Nov · bank reference OAK014 · unallocated
+                                variant: meta
+                        - id: text_1879
+                          component: text
+                          props:
+                            text: +£750.00
+                        - id: icon_1880
+                          component: icon
+                          props:
+                            name: chevron-right
+                - id: paragraph_1883
+                  component: paragraph
+                  props:
+                    text: Transactions already fully allocated to another invoice are excluded.
+            - id: section_5857
               component: section
               props: {}
               surface: false
               layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: payment_link_confirm
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_payment_pick
+                  collapsedKey: help_payment_pick
               children:
-                - id: stack_1878
-                  component: stack
+                - id: heading_5851
+                  component: heading
                   props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_1876
-                      component: text
-                      props:
-                        text: Oak & Co · INV-014
-                    - id: text_1877
-                      component: text
-                      props:
-                        text: 4 Nov · bank reference OAK014 · unallocated
-                        variant: meta
-                - id: text_1879
-                  component: text
+                    text: Help
+                    level: 2
+                - id: paragraph_5852
+                  component: paragraph
                   props:
-                    text: +£750.00
-                - id: icon_1880
-                  component: icon
+                    text: >-
+                      Drafts can be edited. Issuing records the amount due; sending and receiving payment are
+                      separate actions. Link an existing bank transaction before creating another one. A
+                      credit note preserves the original invoice and its history.
+                - id: divider_5853
+                  component: divider
+                  props: {}
+                - id: heading_5854
+                  component: heading
                   props:
-                    name: chevron-right
-        - id: paragraph_1883
-          component: paragraph
-          props:
-            text: Transactions already fully allocated to another invoice are excluded.
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5855
+                  component: paragraph
+                  props:
+                    text: Choose incoming transaction
+                - id: button_5845
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Choose incoming transaction · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5856
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_payment_pick
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4951
+        - id: text_5861
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4952
-          component: heading
-          props:
-            text: Choose incoming transaction
-            level: 2
-        - id: paragraph_4953
-          component: paragraph
-          props:
-            text: >-
-              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
-              actions. Link an existing bank transaction before creating another one. A credit note preserves
-              the original invoice and its history.
-        - id: button_4954
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

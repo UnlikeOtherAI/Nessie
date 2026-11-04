@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5822
+        - id: row_7080
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_5820
+            - id: icon_7078
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5821
+            - id: heading_7079
               component: heading
               props:
                 text: Finance menu
                 level: 1
-        - id: divider_5826
+        - id: divider_7085
           component: divider
           props: {}
         - id: section_2655
@@ -384,7 +384,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5827
+        - id: text_7086
           component: text
           props:
             text: Northstar · Studio

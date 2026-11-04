@@ -20,24 +20,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6927
+        - id: row_8470
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_6924
+            - id: icon_8467
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6925
+            - id: heading_8468
               component: heading
               props:
                 text: Finance
                 level: 1
-            - id: button_6926
+            - id: button_8469
               component: button
               props:
                 label: Add receipt
@@ -46,38 +46,18 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload
-        - id: divider_6931
-          component: divider
-          props: {}
-        - id: row_6930
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6928
+            - id: button_8466
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Finance · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6929
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8478
+          component: divider
+          props: {}
         - id: paragraph_1030
           component: paragraph
           props:
@@ -272,7 +252,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6932
+        - id: text_8479
           component: text
           props:
             text: Northstar · Studio
@@ -286,21 +266,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6933
+        - id: heading_8471
           component: heading
           props:
-            text: Finance
+            text: Help
             level: 2
-        - id: paragraph_6934
+        - id: paragraph_8472
           component: paragraph
           props:
             text: >-
               The overview shows the selected team only. Documents and invoices do not add cash movements
               until linked to transactions. Transfers are excluded from income and spending.
-        - id: button_6935
+        - id: divider_8473
+          component: divider
+          props: {}
+        - id: heading_8474
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8475
+          component: paragraph
+          props:
+            text: Finance
+        - id: button_8465
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Finance · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8476
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

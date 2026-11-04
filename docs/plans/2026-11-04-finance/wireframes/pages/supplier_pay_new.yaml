@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5324
+        - id: row_6374
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5321
+            - id: button_6371
               component: button
               props:
                 label: Back
@@ -35,116 +35,146 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier_pay
-            - id: icon_5322
+            - id: icon_6372
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5323
+            - id: heading_6373
               component: heading
               props:
                 text: Record supplier payment
                 level: 1
-        - id: divider_5328
-          component: divider
-          props: {}
-        - id: row_5327
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5325
+            - id: button_6370
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Record supplier payment · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5326
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: input_2060
-          component: input
+                - type: toggle
+                  scope: app
+                  stateKey: help_supplier_pay_new
+        - id: divider_6384
+          component: divider
+          props: {}
+        - id: split_6383
+          component: split
           props:
-            label: Amount paid · GBP
-            value: "140.00"
-            inputType: text
-        - id: input_2061
-          component: input
-          props:
-            label: Payment date
-            value: "2026-11-04"
-            inputType: date
-        - id: select_2062
-          component: select
-          props:
-            label: Account
-            options:
-              - Main account · GBP
-        - id: paragraph_2063
-          component: paragraph
-          props:
-            text: >-
-              A new £140.00 expense transaction will be recorded. Link an existing entry instead if it has
-              already been imported.
-        - id: button_2064
-          component: button
-          props:
-            label: Review payment
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: supplier_pay_confirm
+            gap: 20
+          children:
+            - id: stack_6382
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: input_2060
+                  component: input
+                  props:
+                    label: Amount paid · GBP
+                    value: "140.00"
+                    inputType: text
+                - id: input_2061
+                  component: input
+                  props:
+                    label: Payment date
+                    value: "2026-11-04"
+                    inputType: date
+                - id: select_2062
+                  component: select
+                  props:
+                    label: Account
+                    options:
+                      - Main account · GBP
+                - id: paragraph_2063
+                  component: paragraph
+                  props:
+                    text: >-
+                      A new £140.00 expense transaction will be recorded. Link an existing entry instead if it
+                      has already been imported.
+                - id: button_2064
+                  component: button
+                  props:
+                    label: Review payment
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: supplier_pay_confirm
+            - id: section_6381
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_supplier_pay_new
+                  collapsedKey: help_supplier_pay_new
+              children:
+                - id: heading_6375
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6376
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_6377
+                  component: divider
+                  props: {}
+                - id: heading_6378
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6379
+                  component: paragraph
+                  props:
+                    text: Record supplier payment
+                - id: button_6369
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Record supplier payment · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6380
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_supplier_pay_new
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5329
+        - id: text_6385
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5330
-          component: heading
-          props:
-            text: Record supplier payment
-            level: 2
-        - id: paragraph_5331
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_5332
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

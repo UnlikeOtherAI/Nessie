@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7560
+        - id: row_9262
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7557
+            - id: button_9259
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_intake
-            - id: icon_7558
+            - id: icon_9260
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7559
+            - id: heading_9261
               component: heading
               props:
                 text: Receipt forwarding rule
                 level: 1
-        - id: divider_7564
-          component: divider
-          props: {}
-        - id: row_7563
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7561
+            - id: button_9258
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Receipt forwarding rule · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7562
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9270
+          component: divider
+          props: {}
         - id: select_1550
           component: select
           props:
@@ -136,7 +116,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7565
+        - id: text_9271
           component: text
           props:
             text: Northstar · Studio
@@ -150,21 +130,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_7566
+        - id: heading_9263
           component: heading
           props:
-            text: Receipt forwarding rule
+            text: Help
             level: 2
-        - id: paragraph_7567
+        - id: paragraph_9264
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7568
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_9265
+          component: divider
+          props: {}
+        - id: heading_9266
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9267
+          component: paragraph
+          props:
+            text: Receipt forwarding rule
+        - id: button_9257
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Receipt forwarding rule · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9268
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7500
+        - id: row_9187
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7497
+            - id: button_9184
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_7498
+            - id: icon_9185
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7499
+            - id: heading_9186
               component: heading
               props:
                 text: Tags
                 level: 1
-        - id: divider_7504
-          component: divider
-          props: {}
-        - id: row_7503
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7501
+            - id: button_9183
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Tags · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7502
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9195
+          component: divider
+          props: {}
         - id: tab_bar_1507
           component: tab_bar
           props:
@@ -205,7 +185,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7505
+        - id: text_9196
           component: text
           props:
             text: Northstar · Studio
@@ -219,21 +199,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_7506
+        - id: heading_9188
           component: heading
           props:
-            text: Tags
+            text: Help
             level: 2
-        - id: paragraph_7507
+        - id: paragraph_9189
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7508
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_9190
+          component: divider
+          props: {}
+        - id: heading_9191
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9192
+          component: paragraph
+          props:
+            text: Tags
+        - id: button_9182
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Tags · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9193
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

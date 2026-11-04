@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5216
+        - id: row_6221
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5213
+            - id: button_6218
               component: button
               props:
                 label: Back
@@ -35,131 +35,161 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_5214
+            - id: icon_6219
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5215
+            - id: heading_6220
               component: heading
               props:
                 text: Kuwait Supplies · amount review
                 level: 1
-        - id: divider_5220
-          component: divider
-          props: {}
-        - id: row_5219
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5217
+            - id: button_6217
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Kuwait Supplies · amount review · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5218
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: badge_2002
-          component: badge
+                - type: toggle
+                  scope: app
+                  stateKey: help_receipt_kwd
+        - id: divider_6231
+          component: divider
+          props: {}
+        - id: split_6230
+          component: split
           props:
-            text: Needs review
-            variant: outline
-        - id: input_2003
-          component: input
-          props:
-            label: Supplier
-            value: Kuwait Supplies
-            inputType: text
-        - id: input_2004
-          component: input
-          props:
-            label: Total · KWD
-            value: "12.345"
-            inputType: text
-        - id: paragraph_2005
-          component: paragraph
-          props:
-            text: >-
-              KWD uses three decimal places. Locale controls display separators; stored amounts retain their
-              currency precision.
-        - id: row_2008
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_2006
-              component: button
+            - id: stack_6229
+              component: stack
               props:
-                label: Mark ready
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_kwd_ready
-            - id: button_2007
-              component: button
-              props:
-                label: Check amount rules
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_precision_error
+                gap: 20
+              children:
+                - id: badge_2002
+                  component: badge
+                  props:
+                    text: Needs review
+                    variant: outline
+                - id: input_2003
+                  component: input
+                  props:
+                    label: Supplier
+                    value: Kuwait Supplies
+                    inputType: text
+                - id: input_2004
+                  component: input
+                  props:
+                    label: Total · KWD
+                    value: "12.345"
+                    inputType: text
+                - id: paragraph_2005
+                  component: paragraph
+                  props:
+                    text: >-
+                      KWD uses three decimal places. Locale controls display separators; stored amounts retain
+                      their currency precision.
+                - id: row_2008
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_2006
+                      component: button
+                      props:
+                        label: Mark ready
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_kwd_ready
+                    - id: button_2007
+                      component: button
+                      props:
+                        label: Check amount rules
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_precision_error
+            - id: section_6228
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_receipt_kwd
+                  collapsedKey: help_receipt_kwd
+              children:
+                - id: heading_6222
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6223
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_6224
+                  component: divider
+                  props: {}
+                - id: heading_6225
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6226
+                  component: paragraph
+                  props:
+                    text: Kuwait Supplies · amount review
+                - id: button_6216
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Kuwait Supplies · amount review · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6227
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_receipt_kwd
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5221
+        - id: text_6232
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5222
-          component: heading
-          props:
-            text: Kuwait Supplies · amount review
-            level: 2
-        - id: paragraph_5223
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_5224
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

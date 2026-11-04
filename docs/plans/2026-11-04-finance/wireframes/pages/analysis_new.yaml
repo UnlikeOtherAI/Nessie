@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4178
+        - id: row_4812
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4175
+            - id: button_4809
               component: button
               props:
                 label: Back
@@ -35,180 +35,210 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: analysis
-            - id: icon_4176
+            - id: icon_4810
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4177
+            - id: heading_4811
               component: heading
               props:
                 text: Build an analysis
                 level: 1
-        - id: divider_4182
-          component: divider
-          props: {}
-        - id: row_4181
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4179
+            - id: button_4808
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Build an analysis · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4180
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: input_2106
-          component: input
+                - type: toggle
+                  scope: app
+                  stateKey: help_analysis_new
+        - id: divider_4822
+          component: divider
+          props: {}
+        - id: split_4821
+          component: split
           props:
-            label: Name
-            value: Monthly travel by account
-            inputType: text
-        - id: grid_2109
-          component: grid
-          props:
-            columns: 2
             gap: 20
           children:
-            - id: input_2107
-              component: input
+            - id: stack_4820
+              component: stack
               props:
-                label: From
-                value: "2026-06-01"
-                inputType: date
-            - id: input_2108
-              component: input
-              props:
-                label: To
-                value: "2026-11-30"
-                inputType: date
-        - id: select_2110
-          component: select
-          props:
-            label: Measure
-            options:
-              - Expense amount
-              - Income amount
-              - Transaction count
-        - id: grid_2113
-          component: grid
-          props:
-            columns: 2
-            gap: 20
-          children:
-            - id: select_2111
-              component: select
-              props:
-                label: Group by
-                options:
-                  - Month
-                  - Category
-                  - Supplier
-            - id: select_2112
-              component: select
-              props:
-                label: Series
-                options:
-                  - Account
-                  - Tag
-                  - None
-        - id: select_2114
-          component: select
-          props:
-            label: Accounts
-            options:
-              - Main account and Company card
-              - All accounts
-        - id: select_2115
-          component: select
-          props:
-            label: Category
-            options:
-              - Travel
-              - All categories
-        - id: input_2116
-          component: input
-          props:
-            label: Tag filter
-            value: ""
-            inputType: text
-            help: Optional
-        - id: select_2117
-          component: select
-          props:
-            label: Chart type
-            options:
-              - Bar
-              - Line
-              - Pie
-        - id: select_2118
-          component: select
-          props:
-            label: Currencies
-            options:
-              - Original currencies separately
-              - Convert using dated rates
-        - id: button_2119
-          component: button
-          props:
-            label: Preview chart
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: analysis_chart
+                gap: 20
+              children:
+                - id: input_2106
+                  component: input
+                  props:
+                    label: Name
+                    value: Monthly travel by account
+                    inputType: text
+                - id: grid_2109
+                  component: grid
+                  props:
+                    columns: 2
+                    gap: 20
+                  children:
+                    - id: input_2107
+                      component: input
+                      props:
+                        label: From
+                        value: "2026-06-01"
+                        inputType: date
+                    - id: input_2108
+                      component: input
+                      props:
+                        label: To
+                        value: "2026-11-30"
+                        inputType: date
+                - id: select_2110
+                  component: select
+                  props:
+                    label: Measure
+                    options:
+                      - Expense amount
+                      - Income amount
+                      - Transaction count
+                - id: grid_2113
+                  component: grid
+                  props:
+                    columns: 2
+                    gap: 20
+                  children:
+                    - id: select_2111
+                      component: select
+                      props:
+                        label: Group by
+                        options:
+                          - Month
+                          - Category
+                          - Supplier
+                    - id: select_2112
+                      component: select
+                      props:
+                        label: Series
+                        options:
+                          - Account
+                          - Tag
+                          - None
+                - id: select_2114
+                  component: select
+                  props:
+                    label: Accounts
+                    options:
+                      - Main account and Company card
+                      - All accounts
+                - id: select_2115
+                  component: select
+                  props:
+                    label: Category
+                    options:
+                      - Travel
+                      - All categories
+                - id: input_2116
+                  component: input
+                  props:
+                    label: Tag filter
+                    value: ""
+                    inputType: text
+                    help: Optional
+                - id: select_2117
+                  component: select
+                  props:
+                    label: Chart type
+                    options:
+                      - Bar
+                      - Line
+                      - Pie
+                - id: select_2118
+                  component: select
+                  props:
+                    label: Currencies
+                    options:
+                      - Original currencies separately
+                      - Convert using dated rates
+                - id: button_2119
+                  component: button
+                  props:
+                    label: Preview chart
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: analysis_chart
+            - id: section_4819
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_analysis_new
+                  collapsedKey: help_analysis_new
+              children:
+                - id: heading_4813
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4814
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4815
+                  component: divider
+                  props: {}
+                - id: heading_4816
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4817
+                  component: paragraph
+                  props:
+                    text: Build an analysis
+                - id: button_4807
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Build an analysis · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4818
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_analysis_new
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4183
+        - id: text_4823
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4184
-          component: heading
-          props:
-            text: Build an analysis
-            level: 2
-        - id: paragraph_4185
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4186
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

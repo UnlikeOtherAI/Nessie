@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3795
+        - id: row_4269
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3792
+            - id: button_4266
               component: button
               props:
                 label: Back
@@ -35,150 +35,180 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview
-            - id: icon_3793
+            - id: icon_4267
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3794
+            - id: heading_4268
               component: heading
               props:
                 text: Choose your overview
                 level: 1
-        - id: divider_3799
-          component: divider
-          props: {}
-        - id: row_3798
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3796
+            - id: button_4265
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Choose your overview · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3797
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1061
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_overview_customise
+        - id: divider_4279
+          component: divider
+          props: {}
+        - id: split_4278
+          component: split
           props:
-            text: Choose the information you use to decide what to do next.
-        - id: checkbox_1062
-          component: checkbox
-          props:
-            label: Receipts needing review
-            checked: true
-        - id: checkbox_1063
-          component: checkbox
-          props:
-            label: Unreconciled accounts
-            checked: true
-        - id: checkbox_1064
-          component: checkbox
-          props:
-            label: Invoices due
-            checked: true
-        - id: checkbox_1065
-          component: checkbox
-          props:
-            label: Income and spending
-            checked: true
-        - id: checkbox_1066
-          component: checkbox
-          props:
-            label: Spending by category
-            checked: true
-        - id: checkbox_1067
-          component: checkbox
-          props:
-            label: Account balances
-            checked: false
-        - id: checkbox_1068
-          component: checkbox
-          props:
-            label: Savings rate
-            checked: false
-        - id: checkbox_1069
-          component: checkbox
-          props:
-            label: Calendar and activity
-            checked: false
-        - id: row_1072
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1070
-              component: button
+            - id: stack_4277
+              component: stack
               props:
-                label: Save overview
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: overview
-            - id: button_1071
-              component: button
-              props:
-                label: Restore default
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: overview
+                gap: 20
+              children:
+                - id: paragraph_1061
+                  component: paragraph
+                  props:
+                    text: Choose the information you use to decide what to do next.
+                - id: checkbox_1062
+                  component: checkbox
+                  props:
+                    label: Receipts needing review
+                    checked: true
+                - id: checkbox_1063
+                  component: checkbox
+                  props:
+                    label: Unreconciled accounts
+                    checked: true
+                - id: checkbox_1064
+                  component: checkbox
+                  props:
+                    label: Invoices due
+                    checked: true
+                - id: checkbox_1065
+                  component: checkbox
+                  props:
+                    label: Income and spending
+                    checked: true
+                - id: checkbox_1066
+                  component: checkbox
+                  props:
+                    label: Spending by category
+                    checked: true
+                - id: checkbox_1067
+                  component: checkbox
+                  props:
+                    label: Account balances
+                    checked: false
+                - id: checkbox_1068
+                  component: checkbox
+                  props:
+                    label: Savings rate
+                    checked: false
+                - id: checkbox_1069
+                  component: checkbox
+                  props:
+                    label: Calendar and activity
+                    checked: false
+                - id: row_1072
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1070
+                      component: button
+                      props:
+                        label: Save overview
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: overview
+                    - id: button_1071
+                      component: button
+                      props:
+                        label: Restore default
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: overview
+            - id: section_4276
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_overview_customise
+                  collapsedKey: help_overview_customise
+              children:
+                - id: heading_4270
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4271
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4272
+                  component: divider
+                  props: {}
+                - id: heading_4273
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4274
+                  component: paragraph
+                  props:
+                    text: Choose your overview
+                - id: button_4264
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Choose your overview · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4275
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_overview_customise
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3800
+        - id: text_4280
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3801
-          component: heading
-          props:
-            text: Choose your overview
-            level: 2
-        - id: paragraph_3802
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3803
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

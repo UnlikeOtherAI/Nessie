@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4059
+        - id: row_4643
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4056
+            - id: button_4640
               component: button
               props:
                 label: Back
@@ -35,119 +35,149 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_preview
-            - id: icon_4057
+            - id: icon_4641
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4058
+            - id: heading_4642
               component: heading
               props:
                 text: Import 5 transactions?
                 level: 1
-        - id: divider_4063
-          component: divider
-          props: {}
-        - id: row_4062
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4060
+            - id: button_4639
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Import 5 transactions? · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4061
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1270
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_import_confirm
+        - id: divider_4653
+          component: divider
+          props: {}
+        - id: split_4652
+          component: split
           props:
-            text: Main account · GBP · 1–4 November 2026
-        - id: paragraph_1271
-          component: paragraph
-          props:
-            text: 5 ready rows will be recorded. 2 duplicate rows and 1 invalid row are excluded.
-        - id: paragraph_1272
-          component: paragraph
-          props:
-            text: Retrying this import will not create those entries twice.
-        - id: row_1275
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1273
-              component: button
+            - id: stack_4651
+              component: stack
               props:
-                label: Import 5 transactions
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: import_result
-            - id: button_1274
-              component: button
-              props:
-                label: Back to preview
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: import_preview
+                gap: 20
+              children:
+                - id: paragraph_1270
+                  component: paragraph
+                  props:
+                    text: Main account · GBP · 1–4 November 2026
+                - id: paragraph_1271
+                  component: paragraph
+                  props:
+                    text: 5 ready rows will be recorded. 2 duplicate rows and 1 invalid row are excluded.
+                - id: paragraph_1272
+                  component: paragraph
+                  props:
+                    text: Retrying this import will not create those entries twice.
+                - id: row_1275
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1273
+                      component: button
+                      props:
+                        label: Import 5 transactions
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_result
+                    - id: button_1274
+                      component: button
+                      props:
+                        label: Back to preview
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_preview
+            - id: section_4650
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_import_confirm
+                  collapsedKey: help_import_confirm
+              children:
+                - id: heading_4644
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4645
+                  component: paragraph
+                  props:
+                    text: >-
+                      Choose an account and source file, inspect interpreted dates and amounts, then confirm.
+                      Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
+                      after a lost response.
+                - id: divider_4646
+                  component: divider
+                  props: {}
+                - id: heading_4647
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4648
+                  component: paragraph
+                  props:
+                    text: Import 5 transactions?
+                - id: button_4638
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Import 5 transactions? · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4649
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_import_confirm
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4064
+        - id: text_4654
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4065
-          component: heading
-          props:
-            text: Import 5 transactions?
-            level: 2
-        - id: paragraph_4066
-          component: paragraph
-          props:
-            text: >-
-              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
-              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
-              response.
-        - id: button_4067
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3495
+        - id: row_3844
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3492
+            - id: button_3841
               component: button
               props:
                 label: Back
@@ -35,152 +35,182 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reconcile
-            - id: icon_3493
+            - id: icon_3842
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3494
+            - id: heading_3843
               component: heading
               props:
                 text: Match statement entries
                 level: 1
-        - id: divider_3499
-          component: divider
-          props: {}
-        - id: row_3498
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3496
+            - id: button_3840
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Match statement entries · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3497
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: row_840
-          component: row
+                - type: toggle
+                  scope: app
+                  stateKey: help_reconcile_match
+        - id: divider_3854
+          component: divider
+          props: {}
+        - id: split_3853
+          component: split
           props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: stat_837
-              component: stat
+            - id: stack_3852
+              component: stack
               props:
-                label: Statement balance
-                value: £12,345.67
-            - id: stat_838
-              component: stat
-              props:
-                label: Matched balance
-                value: £12,321.07
-            - id: stat_839
-              component: stat
-              props:
-                label: Difference
-                value: £24.60
-        - id: checkbox_841
-          component: checkbox
-          props:
-            label: OfficeLab · −£120.00 · 2 Nov
-            checked: true
-        - id: checkbox_842
-          component: checkbox
-          props:
-            label: Oak & Co · +£450.00 · 1 Nov
-            checked: true
-        - id: checkbox_843
-          component: checkbox
-          props:
-            label: Supplier refund · +£24.60 · 1 Nov
-            checked: false
-        - id: row_847
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_844
-              component: button
-              props:
-                label: Match remaining entry
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: reconcile_ready
-            - id: button_845
-              component: button
-              props:
-                label: Save and finish later
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: reconcile_paused
-            - id: button_846
-              component: button
-              props:
-                label: Investigate difference
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: reconcile_difference
+                gap: 20
+              children:
+                - id: row_840
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: stat_837
+                      component: stat
+                      props:
+                        label: Statement balance
+                        value: £12,345.67
+                    - id: stat_838
+                      component: stat
+                      props:
+                        label: Matched balance
+                        value: £12,321.07
+                    - id: stat_839
+                      component: stat
+                      props:
+                        label: Difference
+                        value: £24.60
+                - id: checkbox_841
+                  component: checkbox
+                  props:
+                    label: OfficeLab · −£120.00 · 2 Nov
+                    checked: true
+                - id: checkbox_842
+                  component: checkbox
+                  props:
+                    label: Oak & Co · +£450.00 · 1 Nov
+                    checked: true
+                - id: checkbox_843
+                  component: checkbox
+                  props:
+                    label: Supplier refund · +£24.60 · 1 Nov
+                    checked: false
+                - id: row_847
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_844
+                      component: button
+                      props:
+                        label: Match remaining entry
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: reconcile_ready
+                    - id: button_845
+                      component: button
+                      props:
+                        label: Save and finish later
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: reconcile_paused
+                    - id: button_846
+                      component: button
+                      props:
+                        label: Investigate difference
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: reconcile_difference
+            - id: section_3851
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_reconcile_match
+                  collapsedKey: help_reconcile_match
+              children:
+                - id: heading_3845
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3846
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_3847
+                  component: divider
+                  props: {}
+                - id: heading_3848
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3849
+                  component: paragraph
+                  props:
+                    text: Match statement entries
+                - id: button_3839
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Match statement entries · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3850
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_reconcile_match
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3500
+        - id: text_3855
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3501
-          component: heading
-          props:
-            text: Match statement entries
-            level: 2
-        - id: paragraph_3502
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3503
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

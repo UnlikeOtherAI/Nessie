@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5986
+        - id: row_7286
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5983
+            - id: button_7283
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload
-            - id: icon_5984
+            - id: icon_7284
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5985
+            - id: heading_7285
               component: heading
               props:
                 text: Enter receipt details
                 level: 1
-        - id: divider_5990
-          component: divider
-          props: {}
-        - id: row_5989
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5987
+            - id: button_7282
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Enter receipt details · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_5988
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7294
+          component: divider
+          props: {}
         - id: paragraph_305
           component: paragraph
           props:
@@ -208,7 +188,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5991
+        - id: text_7295
           component: text
           props:
             text: Northstar · Studio
@@ -222,12 +202,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_5992
+        - id: heading_7287
           component: heading
           props:
-            text: Enter receipt details
+            text: Help
             level: 2
-        - id: paragraph_5993
+        - id: paragraph_7288
           component: paragraph
           props:
             text: >-
@@ -235,10 +215,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_5994
+        - id: divider_7289
+          component: divider
+          props: {}
+        - id: heading_7290
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7291
+          component: paragraph
+          props:
+            text: Enter receipt details
+        - id: button_7281
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Enter receipt details · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7292
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

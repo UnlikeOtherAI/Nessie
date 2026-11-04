@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4922
+        - id: row_5816
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4919
+            - id: button_5813
               component: button
               props:
                 label: Back
@@ -35,125 +35,157 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_issued
-            - id: icon_4920
+            - id: icon_5814
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4921
+            - id: heading_5815
               component: heading
               props:
                 text: Cancel INV-015?
                 level: 1
-        - id: divider_4926
-          component: divider
-          props: {}
-        - id: row_4925
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4923
+            - id: button_5812
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Cancel INV-015? · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4924
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1862
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_invoice_015_cancel
+        - id: divider_5826
+          component: divider
+          props: {}
+        - id: split_5825
+          component: split
           props:
-            text: Oak & Co · £600.00 GBP · no payments recorded. The invoice remains in history as cancelled.
-        - id: input_1863
-          component: input
-          props:
-            label: Reason
-            value: Created in error
-            inputType: text
-        - id: row_1866
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1864
-              component: button
+            - id: stack_5824
+              component: stack
               props:
-                label: Cancel invoice
-                variant: danger
-                size: lg
-              interaction:
-                - type: set_state
+                gap: 20
+              children:
+                - id: paragraph_1862
+                  component: paragraph
+                  props:
+                    text: >-
+                      Oak & Co · £600.00 GBP · no payments recorded. The invoice remains in history as
+                      cancelled.
+                - id: input_1863
+                  component: input
+                  props:
+                    label: Reason
+                    value: Created in error
+                    inputType: text
+                - id: row_1866
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1864
+                      component: button
+                      props:
+                        label: Cancel invoice
+                        variant: danger
+                        size: lg
+                      interaction:
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_015_status
+                          value: cancelled
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_015_summary
+                          value: Cancelled · £0.00 due
+                        - type: navigation
+                          targetRoute: invoice_015_cancelled
+                    - id: button_1865
+                      component: button
+                      props:
+                        label: Keep invoice
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoice_issued
+            - id: section_5823
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
                   scope: app
-                  stateKey: invoice_015_status
-                  value: cancelled
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_summary
-                  value: Cancelled · £0.00 due
-                - type: navigation
-                  targetRoute: invoice_015_cancelled
-            - id: button_1865
-              component: button
-              props:
-                label: Keep invoice
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: invoice_issued
+                  sizeKey: help_size_invoice_015_cancel
+                  collapsedKey: help_invoice_015_cancel
+              children:
+                - id: heading_5817
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5818
+                  component: paragraph
+                  props:
+                    text: >-
+                      Drafts can be edited. Issuing records the amount due; sending and receiving payment are
+                      separate actions. Link an existing bank transaction before creating another one. A
+                      credit note preserves the original invoice and its history.
+                - id: divider_5819
+                  component: divider
+                  props: {}
+                - id: heading_5820
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5821
+                  component: paragraph
+                  props:
+                    text: Cancel INV-015?
+                - id: button_5811
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Cancel INV-015? · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5822
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_invoice_015_cancel
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4927
+        - id: text_5827
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4928
-          component: heading
-          props:
-            text: Cancel INV-015?
-            level: 2
-        - id: paragraph_4929
-          component: paragraph
-          props:
-            text: >-
-              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
-              actions. Link an existing bank transaction before creating another one. A credit note preserves
-              the original invoice and its history.
-        - id: button_4930
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

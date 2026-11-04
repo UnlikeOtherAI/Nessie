@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3987
+        - id: row_4541
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3984
+            - id: button_4538
               component: button
               props:
                 label: Back
@@ -35,132 +35,162 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_3985
+            - id: icon_4539
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3986
+            - id: heading_4540
               component: heading
               props:
                 text: Import transactions
                 level: 1
-        - id: divider_3991
-          component: divider
-          props: {}
-        - id: row_3990
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3988
+            - id: button_4537
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Import transactions · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3989
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: stepper_1203
-          component: stepper
+                - type: toggle
+                  scope: app
+                  stateKey: help_import_upload
+        - id: divider_4551
+          component: divider
+          props: {}
+        - id: split_4550
+          component: split
           props:
-            steps:
-              - File
-              - Map fields
-              - Review
-              - Import
-            current: 1
-        - id: select_1204
-          component: select
-          props:
-            label: Destination account
-            options:
-              - Main account · GBP
-              - Euro account · EUR
-        - id: select_1205
-          component: select
-          props:
-            label: File format
-            options:
-              - Detect from file
-              - CSV / TSV / Excel
-              - OFX / QFX / QIF
-              - CAMT.052 / CAMT.053 / MT940
-              - GnuCash / Firefly III / Beancount
-              - Other supported format
-        - id: upload_1206
-          component: upload
-          props:
-            label: Choose statement file
-            hint: A statement import creates transactions only after you review the preview.
-        - id: button_1207
-          component: button
-          props:
-            label: Preview file
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: import_mapping
-        - id: button_2233
-          component: button
-          props:
-            label: Choose an Excel worksheet
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: import_sheet
+            gap: 20
+          children:
+            - id: stack_4549
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: stepper_1203
+                  component: stepper
+                  props:
+                    steps:
+                      - File
+                      - Map fields
+                      - Review
+                      - Import
+                    current: 1
+                - id: select_1204
+                  component: select
+                  props:
+                    label: Destination account
+                    options:
+                      - Main account · GBP
+                      - Euro account · EUR
+                - id: select_1205
+                  component: select
+                  props:
+                    label: File format
+                    options:
+                      - Detect from file
+                      - CSV / TSV / Excel
+                      - OFX / QFX / QIF
+                      - CAMT.052 / CAMT.053 / MT940
+                      - GnuCash / Firefly III / Beancount
+                      - Other supported format
+                - id: upload_1206
+                  component: upload
+                  props:
+                    label: Choose statement file
+                    hint: A statement import creates transactions only after you review the preview.
+                - id: button_1207
+                  component: button
+                  props:
+                    label: Preview file
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: import_mapping
+                - id: button_2233
+                  component: button
+                  props:
+                    label: Choose an Excel worksheet
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: import_sheet
+            - id: section_4548
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_import_upload
+                  collapsedKey: help_import_upload
+              children:
+                - id: heading_4542
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4543
+                  component: paragraph
+                  props:
+                    text: >-
+                      Choose an account and source file, inspect interpreted dates and amounts, then confirm.
+                      Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
+                      after a lost response.
+                - id: divider_4544
+                  component: divider
+                  props: {}
+                - id: heading_4545
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4546
+                  component: paragraph
+                  props:
+                    text: Import transactions
+                - id: button_4536
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Import transactions · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4547
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_import_upload
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3992
+        - id: text_4552
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3993
-          component: heading
-          props:
-            text: Import transactions
-            level: 2
-        - id: paragraph_3994
-          component: paragraph
-          props:
-            text: >-
-              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
-              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
-              response.
-        - id: button_3995
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

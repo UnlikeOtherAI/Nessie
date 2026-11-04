@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3267
+        - id: row_3521
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3264
+            - id: button_3518
               component: button
               props:
                 label: Back
@@ -35,122 +35,152 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction
-            - id: icon_3265
+            - id: icon_3519
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3266
+            - id: heading_3520
               component: heading
               props:
                 text: Transaction location
                 level: 1
-        - id: divider_3271
-          component: divider
-          props: {}
-        - id: row_3270
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3268
+            - id: button_3517
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Transaction location · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3269
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: input_665
-          component: input
+                - type: toggle
+                  scope: app
+                  stateKey: help_transaction_location
+        - id: divider_3531
+          component: divider
+          props: {}
+        - id: split_3530
+          component: split
           props:
-            label: Place
-            value: OfficeLab, London
-            inputType: text
-        - id: image_666
-          component: image
-          props:
-            kind: map
-            alt: Map showing the selected OfficeLab location
-            ratio: "16:9"
-        - id: paragraph_667
-          component: paragraph
-          props:
-            text: Location is optional. This uses the location you choose, not continuous device tracking.
-        - id: row_670
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_668
-              component: button
+            - id: stack_3529
+              component: stack
               props:
-                label: Save location
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transaction
-            - id: button_669
-              component: button
-              props:
-                label: Remove location
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transaction
+                gap: 20
+              children:
+                - id: input_665
+                  component: input
+                  props:
+                    label: Place
+                    value: OfficeLab, London
+                    inputType: text
+                - id: image_666
+                  component: image
+                  props:
+                    kind: map
+                    alt: Map showing the selected OfficeLab location
+                    ratio: "16:9"
+                - id: paragraph_667
+                  component: paragraph
+                  props:
+                    text: Location is optional. This uses the location you choose, not continuous device tracking.
+                - id: row_670
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_668
+                      component: button
+                      props:
+                        label: Save location
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transaction
+                    - id: button_669
+                      component: button
+                      props:
+                        label: Remove location
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transaction
+            - id: section_3528
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_transaction_location
+                  collapsedKey: help_transaction_location
+              children:
+                - id: heading_3522
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3523
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_3524
+                  component: divider
+                  props: {}
+                - id: heading_3525
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3526
+                  component: paragraph
+                  props:
+                    text: Transaction location
+                - id: button_3516
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Transaction location · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3527
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_transaction_location
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3272
+        - id: text_3532
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3273
-          component: heading
-          props:
-            text: Transaction location
-            level: 2
-        - id: paragraph_3274
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3275
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

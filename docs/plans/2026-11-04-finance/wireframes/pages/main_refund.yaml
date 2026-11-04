@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4838
+        - id: row_5697
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4835
+            - id: button_5694
               component: button
               props:
                 label: Back
@@ -35,98 +35,130 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account
-            - id: icon_4836
+            - id: icon_5695
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4837
+            - id: heading_5696
               component: heading
               props:
                 text: Supplier refund · £24.60
                 level: 1
-        - id: divider_4842
-          component: divider
-          props: {}
-        - id: row_4841
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4839
+            - id: button_5693
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Supplier refund · £24.60 · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4840
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1830
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_main_refund
+        - id: divider_5707
+          component: divider
+          props: {}
+        - id: split_5706
+          component: split
           props:
-            text: Main account · GBP · incoming refund · 1 November 2026
-        - id: paragraph_1831
-          component: paragraph
-          props:
-            text: This is a Main account movement. It is separate from the Harbour Cafe purchase on Company card.
-        - id: button_1832
-          component: button
-          props:
-            label: Back to matching
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: reconcile_match
+            gap: 20
+          children:
+            - id: stack_5705
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: paragraph_1830
+                  component: paragraph
+                  props:
+                    text: Main account · GBP · incoming refund · 1 November 2026
+                - id: paragraph_1831
+                  component: paragraph
+                  props:
+                    text: >-
+                      This is a Main account movement. It is separate from the Harbour Cafe purchase on
+                      Company card.
+                - id: button_1832
+                  component: button
+                  props:
+                    label: Back to matching
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: reconcile_match
+            - id: section_5704
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_main_refund
+                  collapsedKey: help_main_refund
+              children:
+                - id: heading_5698
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5699
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_5700
+                  component: divider
+                  props: {}
+                - id: heading_5701
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5702
+                  component: paragraph
+                  props:
+                    text: Supplier refund · £24.60
+                - id: button_5692
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Supplier refund · £24.60 · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5703
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_main_refund
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4843
+        - id: text_5708
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4844
-          component: heading
-          props:
-            text: Supplier refund · £24.60
-            level: 2
-        - id: paragraph_4845
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4846
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

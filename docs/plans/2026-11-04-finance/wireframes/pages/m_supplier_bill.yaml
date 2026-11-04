@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8431
+        - id: row_10292
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8428
+            - id: button_10289
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_8429
+            - id: icon_10290
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_8430
+            - id: heading_10291
               component: heading
               props:
                 text: Studio Power · SP-224
                 level: 1
-        - id: divider_8435
-          component: divider
-          props: {}
-        - id: row_8434
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8432
+            - id: button_10288
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Studio Power · SP-224 · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8433
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_10300
+          component: divider
+          props: {}
         - id: badge_2027
           component: badge
           props:
@@ -172,7 +152,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8436
+        - id: text_10301
           component: text
           props:
             text: Northstar · Studio
@@ -186,12 +166,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_8437
+        - id: heading_10293
           component: heading
           props:
-            text: Studio Power · SP-224
+            text: Help
             level: 2
-        - id: paragraph_8438
+        - id: paragraph_10294
           component: paragraph
           props:
             text: >-
@@ -199,10 +179,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_8439
+        - id: divider_10295
+          component: divider
+          props: {}
+        - id: heading_10296
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10297
+          component: paragraph
+          props:
+            text: Studio Power · SP-224
+        - id: button_10287
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Studio Power · SP-224 · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10298
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

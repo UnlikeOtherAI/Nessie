@@ -19,125 +19,155 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3783
+        - id: row_4252
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_3781
+            - id: icon_4250
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3782
+            - id: heading_4251
               component: heading
               props:
                 text: Finance
                 level: 1
-        - id: divider_3787
-          component: divider
-          props: {}
-        - id: row_3786
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3784
+            - id: button_4249
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Finance · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3785
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: empty_state_1056
-          component: empty_state
+                - type: toggle
+                  scope: app
+                  stateKey: help_overview_empty
+        - id: divider_4262
+          component: divider
+          props: {}
+        - id: split_4261
+          component: split
           props:
-            title: Bring your finances into one place
-            text: Start with a receipt or an account. You can ask your agents to help at any step.
-        - id: row_1059
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1057
-              component: button
+            - id: stack_4260
+              component: stack
               props:
-                label: Add your first receipt
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: upload
-            - id: button_1058
-              component: button
-              props:
-                label: Create your first account
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: account_new
-        - id: button_1060
-          component: button
-          props:
-            label: Choose reporting preferences
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: preferences
+                gap: 20
+              children:
+                - id: empty_state_1056
+                  component: empty_state
+                  props:
+                    title: Bring your finances into one place
+                    text: Start with a receipt or an account. You can ask your agents to help at any step.
+                - id: row_1059
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1057
+                      component: button
+                      props:
+                        label: Add your first receipt
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: upload
+                    - id: button_1058
+                      component: button
+                      props:
+                        label: Create your first account
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: account_new
+                - id: button_1060
+                  component: button
+                  props:
+                    label: Choose reporting preferences
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: preferences
+            - id: section_4259
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_overview_empty
+                  collapsedKey: help_overview_empty
+              children:
+                - id: heading_4253
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4254
+                  component: paragraph
+                  props:
+                    text: You are viewing the Studio team. Changing teams shows a separate Finance workspace.
+                - id: divider_4255
+                  component: divider
+                  props: {}
+                - id: heading_4256
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4257
+                  component: paragraph
+                  props:
+                    text: Finance
+                - id: button_4248
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Finance · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4258
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_overview_empty
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3788
+        - id: text_4263
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3789
-          component: heading
-          props:
-            text: Finance
-            level: 2
-        - id: paragraph_3790
-          component: paragraph
-          props:
-            text: You are viewing the Studio team. Changing teams shows a separate Finance workspace.
-        - id: button_3791
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

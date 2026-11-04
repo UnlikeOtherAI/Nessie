@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2855
+        - id: row_2932
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2852
+            - id: button_2929
               component: button
               props:
                 label: Back
@@ -35,146 +35,176 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_lines
-            - id: icon_2853
+            - id: icon_2930
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2854
+            - id: heading_2931
               component: heading
               props:
                 text: Add receipt line
                 level: 1
-        - id: divider_2859
-          component: divider
-          props: {}
-        - id: row_2858
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_2856
+            - id: button_2928
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Add receipt line · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_2857
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: input_336
-          component: input
+                - type: toggle
+                  scope: app
+                  stateKey: help_receipt_line_new
+        - id: divider_2942
+          component: divider
+          props: {}
+        - id: split_2941
+          component: split
           props:
-            label: Description
-            value: ""
-            inputType: text
-        - id: grid_339
-          component: grid
-          props:
-            columns: 2
             gap: 20
           children:
-            - id: input_337
-              component: input
+            - id: stack_2940
+              component: stack
               props:
-                label: Quantity
-                value: "1"
-                inputType: text
-            - id: input_338
-              component: input
-              props:
-                label: Unit price
-                value: ""
-                inputType: text
-        - id: select_340
-          component: select
-          props:
-            label: Tax treatment
-            options:
-              - Standard VAT
-              - Zero rated
-              - Exempt
-              - Reverse charge
-              - Unknown
-        - id: paragraph_341
-          component: paragraph
-          props:
-            text: The document total must match its lines before it can be marked ready.
-        - id: row_344
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_342
-              component: button
-              props:
-                label: Save line
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_lines
-            - id: button_343
-              component: button
-              props:
-                label: Cancel
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_lines
+                gap: 20
+              children:
+                - id: input_336
+                  component: input
+                  props:
+                    label: Description
+                    value: ""
+                    inputType: text
+                - id: grid_339
+                  component: grid
+                  props:
+                    columns: 2
+                    gap: 20
+                  children:
+                    - id: input_337
+                      component: input
+                      props:
+                        label: Quantity
+                        value: "1"
+                        inputType: text
+                    - id: input_338
+                      component: input
+                      props:
+                        label: Unit price
+                        value: ""
+                        inputType: text
+                - id: select_340
+                  component: select
+                  props:
+                    label: Tax treatment
+                    options:
+                      - Standard VAT
+                      - Zero rated
+                      - Exempt
+                      - Reverse charge
+                      - Unknown
+                - id: paragraph_341
+                  component: paragraph
+                  props:
+                    text: The document total must match its lines before it can be marked ready.
+                - id: row_344
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_342
+                      component: button
+                      props:
+                        label: Save line
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_lines
+                    - id: button_343
+                      component: button
+                      props:
+                        label: Cancel
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_lines
+            - id: section_2939
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_receipt_line_new
+                  collapsedKey: help_receipt_line_new
+              children:
+                - id: heading_2933
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_2934
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_2935
+                  component: divider
+                  props: {}
+                - id: heading_2936
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_2937
+                  component: paragraph
+                  props:
+                    text: Add receipt line
+                - id: button_2927
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Add receipt line · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_2938
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_receipt_line_new
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2860
+        - id: text_2943
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_2861
-          component: heading
-          props:
-            text: Add receipt line
-            level: 2
-        - id: paragraph_2862
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_2863
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

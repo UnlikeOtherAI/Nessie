@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4285
+        - id: row_4964
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4282
+            - id: button_4961
               component: button
               props:
                 label: Back
@@ -35,141 +35,171 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_4283
+            - id: icon_4962
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4284
+            - id: heading_4963
               component: heading
               props:
                 text: Exchange rates
                 level: 1
-        - id: divider_4289
-          component: divider
-          props: {}
-        - id: row_4288
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4286
+            - id: button_4960
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Exchange rates · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4287
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1458
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_exchange_rates
+        - id: divider_4974
+          component: divider
+          props: {}
+        - id: split_4973
+          component: split
           props:
-            text: "Reporting currency: GBP"
-        - id: table_1459
-          component: table
-          props:
-            columns:
-              - key: c0
-                label: Pair
-              - key: c1
-                label: Date
-              - key: c2
-                label: Rate
-              - key: c3
-                label: Source
-            rows:
-              - c0: EUR → GBP
-                c1: 1 Nov 2026
-                c2: Unavailable
-                c3: Awaiting source
-              - c0: EUR → GBP
-                c1: 31 Oct 2026
-                c2: "0.869565"
-                c3: Imported bank statement
-              - c0: KWD → GBP
-                c1: 1 Nov 2026
-                c2: Unavailable
-                c3: No rate selected
-        - id: row_1462
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1460
-              component: button
+            - id: stack_4972
+              component: stack
               props:
-                label: Add or correct a dated rate
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: exchange_rate_edit
-            - id: button_1461
-              component: button
-              props:
-                label: Ask agent to find a rate
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_request
-        - id: paragraph_1463
-          component: paragraph
-          props:
-            text: >-
-              A rate records its date and source. Missing rates remain visible; values are never silently
-              relabelled.
+                gap: 20
+              children:
+                - id: paragraph_1458
+                  component: paragraph
+                  props:
+                    text: "Reporting currency: GBP"
+                - id: table_1459
+                  component: table
+                  props:
+                    columns:
+                      - key: c0
+                        label: Pair
+                      - key: c1
+                        label: Date
+                      - key: c2
+                        label: Rate
+                      - key: c3
+                        label: Source
+                    rows:
+                      - c0: EUR → GBP
+                        c1: 1 Nov 2026
+                        c2: Unavailable
+                        c3: Awaiting source
+                      - c0: EUR → GBP
+                        c1: 31 Oct 2026
+                        c2: "0.869565"
+                        c3: Imported bank statement
+                      - c0: KWD → GBP
+                        c1: 1 Nov 2026
+                        c2: Unavailable
+                        c3: No rate selected
+                - id: row_1462
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1460
+                      component: button
+                      props:
+                        label: Add or correct a dated rate
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: exchange_rate_edit
+                    - id: button_1461
+                      component: button
+                      props:
+                        label: Ask agent to find a rate
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_request
+                - id: paragraph_1463
+                  component: paragraph
+                  props:
+                    text: >-
+                      A rate records its date and source. Missing rates remain visible; values are never
+                      silently relabelled.
+            - id: section_4971
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_exchange_rates
+                  collapsedKey: help_exchange_rates
+              children:
+                - id: heading_4965
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4966
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4967
+                  component: divider
+                  props: {}
+                - id: heading_4968
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4969
+                  component: paragraph
+                  props:
+                    text: Exchange rates
+                - id: button_4959
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Exchange rates · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4970
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_exchange_rates
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4290
+        - id: text_4975
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4291
-          component: heading
-          props:
-            text: Exchange rates
-            level: 2
-        - id: paragraph_4292
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4293
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

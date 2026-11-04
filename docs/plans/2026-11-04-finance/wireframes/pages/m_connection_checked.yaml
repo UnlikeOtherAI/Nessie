@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7608
+        - id: row_9322
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7605
+            - id: button_9319
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connection_xero
-            - id: icon_7606
+            - id: icon_9320
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7607
+            - id: heading_9321
               component: heading
               props:
                 text: Xero access checked
                 level: 1
-        - id: divider_7612
-          component: divider
-          props: {}
-        - id: row_7611
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7609
+            - id: button_9318
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Xero access checked · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7610
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9330
+          component: divider
+          props: {}
         - id: alert_1583
           component: alert
           props:
@@ -99,7 +79,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7613
+        - id: text_9331
           component: text
           props:
             text: Northstar · Studio
@@ -113,21 +93,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_7614
+        - id: heading_9323
           component: heading
           props:
-            text: Xero access checked
+            text: Help
             level: 2
-        - id: paragraph_7615
+        - id: paragraph_9324
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7616
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_9325
+          component: divider
+          props: {}
+        - id: heading_9326
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9327
+          component: paragraph
+          props:
+            text: Xero access checked
+        - id: button_9317
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Xero access checked · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9328
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

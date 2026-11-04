@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5926
+        - id: row_7211
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5923
+            - id: button_7208
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload
-            - id: icon_5924
+            - id: icon_7209
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5925
+            - id: heading_7210
               component: heading
               props:
                 text: Scan receipt
                 level: 1
-        - id: divider_5930
-          component: divider
-          props: {}
-        - id: row_5929
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5927
+            - id: button_7207
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Scan receipt · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_5928
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7219
+          component: divider
+          props: {}
         - id: image_247
           component: image
           props:
@@ -115,7 +95,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5931
+        - id: text_7220
           component: text
           props:
             text: Northstar · Studio
@@ -129,12 +109,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_5932
+        - id: heading_7212
           component: heading
           props:
-            text: Scan receipt
+            text: Help
             level: 2
-        - id: paragraph_5933
+        - id: paragraph_7213
           component: paragraph
           props:
             text: >-
@@ -142,10 +122,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_5934
+        - id: divider_7214
+          component: divider
+          props: {}
+        - id: heading_7215
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7216
+          component: paragraph
+          props:
+            text: Scan receipt
+        - id: button_7206
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Scan receipt · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7217
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

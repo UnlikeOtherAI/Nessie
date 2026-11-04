@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4369
+        - id: row_5083
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4366
+            - id: button_5080
               component: button
               props:
                 label: Back
@@ -35,115 +35,145 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_4367
+            - id: icon_5081
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4368
+            - id: heading_5082
               component: heading
               props:
                 text: Receipt review defaults
                 level: 1
-        - id: divider_4373
-          component: divider
-          props: {}
-        - id: row_4372
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4370
+            - id: button_5079
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Receipt review defaults · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4371
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: checkbox_1527
-          component: checkbox
+                - type: toggle
+                  scope: app
+                  stateKey: help_review_defaults
+        - id: divider_5093
+          component: divider
+          props: {}
+        - id: split_5092
+          component: split
           props:
-            label: Require a category before marking ready
-            checked: true
-        - id: checkbox_1528
-          component: checkbox
-          props:
-            label: Flag totals that do not match line items
-            checked: true
-        - id: select_1529
-          component: select
-          props:
-            label: Default tax treatment
-            options:
-              - No default — review each receipt
-              - Standard VAT
-              - Zero rated
-              - Exempt
-        - id: paragraph_1530
-          component: paragraph
-          props:
-            text: >-
-              Supplier suggestions may fill a field, but unresolved problems remain visible. Unknown is
-              different from zero.
-        - id: button_1531
-          component: button
-          props:
-            label: Save defaults
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: preferences
+            gap: 20
+          children:
+            - id: stack_5091
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: checkbox_1527
+                  component: checkbox
+                  props:
+                    label: Require a category before marking ready
+                    checked: true
+                - id: checkbox_1528
+                  component: checkbox
+                  props:
+                    label: Flag totals that do not match line items
+                    checked: true
+                - id: select_1529
+                  component: select
+                  props:
+                    label: Default tax treatment
+                    options:
+                      - No default — review each receipt
+                      - Standard VAT
+                      - Zero rated
+                      - Exempt
+                - id: paragraph_1530
+                  component: paragraph
+                  props:
+                    text: >-
+                      Supplier suggestions may fill a field, but unresolved problems remain visible. Unknown
+                      is different from zero.
+                - id: button_1531
+                  component: button
+                  props:
+                    label: Save defaults
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: preferences
+            - id: section_5090
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_review_defaults
+                  collapsedKey: help_review_defaults
+              children:
+                - id: heading_5084
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5085
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_5086
+                  component: divider
+                  props: {}
+                - id: heading_5087
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5088
+                  component: paragraph
+                  props:
+                    text: Receipt review defaults
+                - id: button_5078
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Receipt review defaults · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5089
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_review_defaults
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4374
+        - id: text_5094
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4375
-          component: heading
-          props:
-            text: Receipt review defaults
-            level: 2
-        - id: paragraph_4376
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4377
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

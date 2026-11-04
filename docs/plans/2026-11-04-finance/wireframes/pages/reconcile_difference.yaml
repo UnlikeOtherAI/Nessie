@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3507
+        - id: row_3861
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3504
+            - id: button_3858
               component: button
               props:
                 label: Back
@@ -35,157 +35,187 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reconcile_match
-            - id: icon_3505
+            - id: icon_3859
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3506
+            - id: heading_3860
               component: heading
               props:
                 text: Resolve £24.60 difference
                 level: 1
-        - id: divider_3511
-          component: divider
-          props: {}
-        - id: row_3510
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3508
+            - id: button_3857
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Resolve £24.60 difference · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3509
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_1833
-          component: alert
-          props:
-            text: A £24.60 incoming refund has not been matched. No adjustment has been created.
-            variant: warning
-        - id: section_1839
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_reconcile_difference
+        - id: divider_3871
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 12
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: main_refund
+        - id: split_3870
+          component: split
+          props:
+            gap: 20
           children:
-            - id: stack_1836
+            - id: stack_3869
               component: stack
               props:
-                gap: 4
-              size:
-                width: 100%
+                gap: 20
               children:
-                - id: text_1834
-                  component: text
+                - id: alert_1833
+                  component: alert
                   props:
-                    text: Supplier refund · Main account
-                - id: text_1835
-                  component: text
+                    text: A £24.60 incoming refund has not been matched. No adjustment has been created.
+                    variant: warning
+                - id: section_1839
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: main_refund
+                  children:
+                    - id: stack_1836
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_1834
+                          component: text
+                          props:
+                            text: Supplier refund · Main account
+                        - id: text_1835
+                          component: text
+                          props:
+                            text: 1 Nov · incoming refund in this statement
+                            variant: meta
+                    - id: text_1837
+                      component: text
+                      props:
+                        text: +£24.60
+                    - id: icon_1838
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: row_1843
+                  component: row
                   props:
-                    text: 1 Nov · incoming refund in this statement
-                    variant: meta
-            - id: text_1837
-              component: text
-              props:
-                text: +£24.60
-            - id: icon_1838
-              component: icon
-              props:
-                name: chevron-right
-        - id: row_1843
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_1840
-              component: button
-              props:
-                label: Review matches
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: reconcile_match
-            - id: button_1841
-              component: button
-              props:
-                label: Correct statement balance
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: reconcile
-            - id: button_1842
-              component: button
-              props:
-                label: Add missing transaction
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transaction_new
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1840
+                      component: button
+                      props:
+                        label: Review matches
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: reconcile_match
+                    - id: button_1841
+                      component: button
+                      props:
+                        label: Correct statement balance
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: reconcile
+                    - id: button_1842
+                      component: button
+                      props:
+                        label: Add missing transaction
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transaction_new
+            - id: section_3868
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_reconcile_difference
+                  collapsedKey: help_reconcile_difference
+              children:
+                - id: heading_3862
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3863
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_3864
+                  component: divider
+                  props: {}
+                - id: heading_3865
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3866
+                  component: paragraph
+                  props:
+                    text: Resolve £24.60 difference
+                - id: button_3856
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Resolve £24.60 difference · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3867
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_reconcile_difference
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3512
+        - id: text_3872
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3513
-          component: heading
-          props:
-            text: Resolve £24.60 difference
-            level: 2
-        - id: paragraph_3514
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3515
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

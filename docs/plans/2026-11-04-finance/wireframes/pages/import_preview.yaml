@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4023
+        - id: row_4592
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4020
+            - id: button_4589
               component: button
               props:
                 label: Back
@@ -35,249 +35,279 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_mapping
-            - id: icon_4021
+            - id: icon_4590
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4022
+            - id: heading_4591
               component: heading
               props:
                 text: Review statement import
                 level: 1
-        - id: divider_4027
-          component: divider
-          props: {}
-        - id: row_4026
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4024
+            - id: button_4588
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Review statement import · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4025
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: stepper_1227
-          component: stepper
-          props:
-            steps:
-              - File
-              - Map fields
-              - Review
-              - Import
-            current: 3
-        - id: paragraph_1228
-          component: paragraph
-          props:
-            text: "Main account · GBP · 8 rows: 5 ready, 2 already imported, 1 invalid date."
-        - id: section_1247
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_import_preview
+        - id: divider_4602
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: stack
-            gap: 0
-            separators: between
-          children:
-            - id: section_1234
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: import_confirm
-              children:
-                - id: stack_1231
-                  component: stack
-                  props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_1229
-                      component: text
-                      props:
-                        text: OfficeLab
-                    - id: text_1230
-                      component: text
-                      props:
-                        text: 2 Nov · valid amount and account
-                        variant: meta
-                - id: text_1232
-                  component: text
-                  props:
-                    text: −£120.00 · Ready
-                - id: icon_1233
-                  component: icon
-                  props:
-                    name: chevron-right
-            - id: section_1240
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: import_duplicates
-              children:
-                - id: stack_1237
-                  component: stack
-                  props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_1235
-                      component: text
-                      props:
-                        text: OfficeLab
-                    - id: text_1236
-                      component: text
-                      props:
-                        text: Same bank reference already in Main account
-                        variant: meta
-                - id: text_1238
-                  component: text
-                  props:
-                    text: −£120.00 · Duplicate
-                - id: icon_1239
-                  component: icon
-                  props:
-                    name: chevron-right
-            - id: section_1246
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: row
-                gap: 12
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: import_errors
-              children:
-                - id: stack_1243
-                  component: stack
-                  props:
-                    gap: 4
-                  size:
-                    width: 100%
-                  children:
-                    - id: text_1241
-                      component: text
-                      props:
-                        text: Unknown payee
-                    - id: text_1242
-                      component: text
-                      props:
-                        text: Date 31/11/2026 is invalid
-                        variant: meta
-                - id: text_1244
-                  component: text
-                  props:
-                    text: Needs correction
-                - id: icon_1245
-                  component: icon
-                  props:
-                    name: chevron-right
-        - id: row_1251
-          component: row
+        - id: split_4601
+          component: split
           props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1248
-              component: button
+            - id: stack_4600
+              component: stack
               props:
-                label: Review 5 ready rows
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: import_confirm
-            - id: button_1249
-              component: button
-              props:
-                label: Fix invalid row
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: import_errors
-            - id: button_1250
-              component: button
-              props:
-                label: Review duplicates
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: import_duplicates
+                gap: 20
+              children:
+                - id: stepper_1227
+                  component: stepper
+                  props:
+                    steps:
+                      - File
+                      - Map fields
+                      - Review
+                      - Import
+                    current: 3
+                - id: paragraph_1228
+                  component: paragraph
+                  props:
+                    text: "Main account · GBP · 8 rows: 5 ready, 2 already imported, 1 invalid date."
+                - id: section_1247
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 0
+                    separators: between
+                  children:
+                    - id: section_1234
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_confirm
+                      children:
+                        - id: stack_1231
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_1229
+                              component: text
+                              props:
+                                text: OfficeLab
+                            - id: text_1230
+                              component: text
+                              props:
+                                text: 2 Nov · valid amount and account
+                                variant: meta
+                        - id: text_1232
+                          component: text
+                          props:
+                            text: −£120.00 · Ready
+                        - id: icon_1233
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_1240
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_duplicates
+                      children:
+                        - id: stack_1237
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_1235
+                              component: text
+                              props:
+                                text: OfficeLab
+                            - id: text_1236
+                              component: text
+                              props:
+                                text: Same bank reference already in Main account
+                                variant: meta
+                        - id: text_1238
+                          component: text
+                          props:
+                            text: −£120.00 · Duplicate
+                        - id: icon_1239
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_1246
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_errors
+                      children:
+                        - id: stack_1243
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_1241
+                              component: text
+                              props:
+                                text: Unknown payee
+                            - id: text_1242
+                              component: text
+                              props:
+                                text: Date 31/11/2026 is invalid
+                                variant: meta
+                        - id: text_1244
+                          component: text
+                          props:
+                            text: Needs correction
+                        - id: icon_1245
+                          component: icon
+                          props:
+                            name: chevron-right
+                - id: row_1251
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1248
+                      component: button
+                      props:
+                        label: Review 5 ready rows
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_confirm
+                    - id: button_1249
+                      component: button
+                      props:
+                        label: Fix invalid row
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_errors
+                    - id: button_1250
+                      component: button
+                      props:
+                        label: Review duplicates
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_duplicates
+            - id: section_4599
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_import_preview
+                  collapsedKey: help_import_preview
+              children:
+                - id: heading_4593
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4594
+                  component: paragraph
+                  props:
+                    text: >-
+                      Choose an account and source file, inspect interpreted dates and amounts, then confirm.
+                      Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
+                      after a lost response.
+                - id: divider_4595
+                  component: divider
+                  props: {}
+                - id: heading_4596
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4597
+                  component: paragraph
+                  props:
+                    text: Review statement import
+                - id: button_4587
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Review statement import · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4598
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_import_preview
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4028
+        - id: text_4603
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4029
-          component: heading
-          props:
-            text: Review statement import
-            level: 2
-        - id: paragraph_4030
-          component: paragraph
-          props:
-            text: >-
-              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
-              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
-              response.
-        - id: button_4031
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

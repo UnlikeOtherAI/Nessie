@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8227
+        - id: row_10037
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8224
+            - id: button_10034
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedule_failed
-            - id: icon_8225
+            - id: icon_10035
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8226
+            - id: heading_10036
               component: heading
               props:
                 text: Software subscription · missed entry
                 level: 1
-        - id: divider_8231
-          component: divider
-          props: {}
-        - id: row_8230
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8228
+            - id: button_10033
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Software subscription · missed entry · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8229
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_10045
+          component: divider
+          props: {}
         - id: select_617
           component: select
           props:
@@ -227,7 +207,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8232
+        - id: text_10046
           component: text
           props:
             text: Northstar · Studio
@@ -241,21 +221,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_8233
+        - id: heading_10038
           component: heading
           props:
-            text: Software subscription · missed entry
+            text: Help
             level: 2
-        - id: paragraph_8234
+        - id: paragraph_10039
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_8235
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_10040
+          component: divider
+          props: {}
+        - id: heading_10041
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10042
+          component: paragraph
+          props:
+            text: Software subscription · missed entry
+        - id: button_10032
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Software subscription · missed entry · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10043
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

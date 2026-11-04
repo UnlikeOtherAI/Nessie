@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4585
+        - id: row_5371
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4582
+            - id: button_5368
               component: button
               props:
                 label: Back
@@ -35,140 +35,158 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_4583
+            - id: icon_5369
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4584
+            - id: heading_5370
               component: heading
               props:
                 text: Your file is ready
                 level: 1
-        - id: divider_4589
-          component: divider
-          props: {}
-        - id: row_4588
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4587
+            - id: button_5367
               component: button
               props:
                 label: Help
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1683
-          component: paragraph
-          props:
-            text: >-
-              Finance assistant: I created ready-receipts-november.xlsx from 2 ready receipts. I excluded 2
-              needing review and 1 duplicate. Each row retains its original currency.
-        - id: section_1689
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_agent_export_done
+        - id: divider_5378
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 12
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: agent_file
+        - id: split_5377
+          component: split
+          props:
+            gap: 20
           children:
-            - id: stack_1686
+            - id: stack_5376
               component: stack
               props:
-                gap: 4
-              size:
-                width: 100%
+                gap: 20
               children:
-                - id: text_1684
-                  component: text
+                - id: paragraph_1683
+                  component: paragraph
                   props:
-                    text: ready-receipts-november.xlsx
-                - id: text_1685
-                  component: text
+                    text: >-
+                      Finance assistant: I created ready-receipts-november.xlsx from 2 ready receipts. I
+                      excluded 2 needing review and 1 duplicate. Each row retains its original currency.
+                - id: section_1689
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: agent_file
+                  children:
+                    - id: stack_1686
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_1684
+                          component: text
+                          props:
+                            text: ready-receipts-november.xlsx
+                        - id: text_1685
+                          component: text
+                          props:
+                            text: 2 rows · original currencies · prepared from the reviewed selection
+                            variant: meta
+                    - id: text_1687
+                      component: text
+                      props:
+                        text: Preview attachment
+                    - id: icon_1688
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: row_1692
+                  component: row
                   props:
-                    text: 2 rows · original currencies · prepared from the reviewed selection
-                    variant: meta
-            - id: text_1687
-              component: text
-              props:
-                text: Preview attachment
-            - id: icon_1688
-              component: icon
-              props:
-                name: chevron-right
-        - id: row_1692
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_1690
-              component: button
-              props:
-                label: Ask for another format
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_1691
-              component: button
-              props:
-                label: Review source receipts
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: ready_queue
-        - id: paragraph_1693
-          component: paragraph
-          props:
-            text: No external recipient received this file.
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1690
+                      component: button
+                      props:
+                        label: Ask for another format
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_request
+                    - id: button_1691
+                      component: button
+                      props:
+                        label: Review source receipts
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: ready_queue
+                - id: paragraph_1693
+                  component: paragraph
+                  props:
+                    text: No external recipient received this file.
+            - id: section_5375
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_agent_export_done
+                  collapsedKey: help_agent_export_done
+              children:
+                - id: heading_5372
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5373
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: button_5374
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_agent_export_done
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4590
+        - id: text_5379
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4591
-          component: heading
-          props:
-            text: Your file is ready
-            level: 2
-        - id: paragraph_4592
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4593
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

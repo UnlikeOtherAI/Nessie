@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4790
+        - id: row_5629
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4787
+            - id: button_5626
               component: button
               props:
                 label: Back
@@ -35,95 +35,125 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_4788
+            - id: icon_5627
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4789
+            - id: heading_5628
               component: heading
               props:
                 text: INV-014 · credited
                 level: 1
-        - id: divider_4794
-          component: divider
-          props: {}
-        - id: row_4793
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4791
+            - id: button_5625
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: INV-014 · credited · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4792
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1776
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_invoice_credited
+        - id: divider_5639
+          component: divider
+          props: {}
+        - id: split_5638
+          component: split
           props:
-            text: Invoice credit recorded. The original invoice, payment and credit note remain linked.
-        - id: button_1777
-          component: button
-          props:
-            label: Return to invoice history
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: invoice_history
+            gap: 20
+          children:
+            - id: stack_5637
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: paragraph_1776
+                  component: paragraph
+                  props:
+                    text: Invoice credit recorded. The original invoice, payment and credit note remain linked.
+                - id: button_1777
+                  component: button
+                  props:
+                    label: Return to invoice history
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: invoice_history
+            - id: section_5636
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_invoice_credited
+                  collapsedKey: help_invoice_credited
+              children:
+                - id: heading_5630
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5631
+                  component: paragraph
+                  props:
+                    text: >-
+                      Drafts can be edited. Issuing records the amount due; sending and receiving payment are
+                      separate actions. Link an existing bank transaction before creating another one. A
+                      credit note preserves the original invoice and its history.
+                - id: divider_5632
+                  component: divider
+                  props: {}
+                - id: heading_5633
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5634
+                  component: paragraph
+                  props:
+                    text: INV-014 · credited
+                - id: button_5624
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: INV-014 · credited · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5635
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_invoice_credited
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4795
+        - id: text_5640
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4796
-          component: heading
-          props:
-            text: INV-014 · credited
-            level: 2
-        - id: paragraph_4797
-          component: paragraph
-          props:
-            text: >-
-              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
-              actions. Link an existing bank transaction before creating another one. A credit note preserves
-              the original invoice and its history.
-        - id: button_4798
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

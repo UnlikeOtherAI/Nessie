@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4633
+        - id: row_5427
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4630
+            - id: button_5424
               component: button
               props:
                 label: Back
@@ -35,103 +35,122 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: analysis
-            - id: icon_4631
+            - id: icon_5425
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4632
+            - id: heading_5426
               component: heading
               props:
                 text: Build a chart with an agent
                 level: 1
-        - id: divider_4637
-          component: divider
-          props: {}
-        - id: row_4636
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4635
+            - id: button_5423
               component: button
               props:
                 label: Help
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1708
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_agent_chart
+        - id: divider_5434
+          component: divider
+          props: {}
+        - id: split_5433
+          component: split
           props:
-            text: "You: Show travel spending by month for each account."
-        - id: paragraph_1709
-          component: paragraph
-          props:
-            text: >-
-              Finance assistant: I will use recorded travel transactions from the last six months and separate
-              currencies. You can inspect the source records and change the chart before saving.
-        - id: row_1712
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1710
-              component: button
+            - id: stack_5432
+              component: stack
               props:
-                label: Preview chart
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: analysis_chart
-            - id: button_1711
-              component: button
-              props:
-                label: Change the request
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_request
+                gap: 20
+              children:
+                - id: paragraph_1708
+                  component: paragraph
+                  props:
+                    text: "You: Show travel spending by month for each account."
+                - id: paragraph_1709
+                  component: paragraph
+                  props:
+                    text: >-
+                      Finance assistant: I will use recorded travel transactions from the last six months and
+                      separate currencies. You can inspect the source records and change the chart before
+                      saving.
+                - id: row_1712
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1710
+                      component: button
+                      props:
+                        label: Preview chart
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: analysis_chart
+                    - id: button_1711
+                      component: button
+                      props:
+                        label: Change the request
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_request
+            - id: section_5431
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_agent_chart
+                  collapsedKey: help_agent_chart
+              children:
+                - id: heading_5428
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5429
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: button_5430
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_agent_chart
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4638
+        - id: text_5435
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4639
-          component: heading
-          props:
-            text: Build a chart with an agent
-            level: 2
-        - id: paragraph_4640
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4641
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

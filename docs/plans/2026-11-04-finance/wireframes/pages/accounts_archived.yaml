@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3447
+        - id: row_3776
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3444
+            - id: button_3773
               component: button
               props:
                 label: Back
@@ -35,118 +35,148 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts
-            - id: icon_3445
+            - id: icon_3774
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3446
+            - id: heading_3775
               component: heading
               props:
                 text: Archived accounts
                 level: 1
-        - id: divider_3451
-          component: divider
-          props: {}
-        - id: row_3450
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3448
+            - id: button_3772
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Archived accounts · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3449
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: section_817
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_accounts_archived
+        - id: divider_3786
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 12
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: account_restore
+        - id: split_3785
+          component: split
+          props:
+            gap: 20
           children:
-            - id: stack_814
+            - id: stack_3784
               component: stack
               props:
-                gap: 4
-              size:
-                width: 100%
+                gap: 20
               children:
-                - id: text_812
-                  component: text
+                - id: section_817
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: account_restore
+                  children:
+                    - id: stack_814
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_812
+                          component: text
+                          props:
+                            text: Old cash box
+                        - id: text_813
+                          component: text
+                          props:
+                            text: Archived 1 October · balance £0.00 · history retained
+                            variant: meta
+                    - id: text_815
+                      component: text
+                      props:
+                        text: Restore
+                    - id: icon_816
+                      component: icon
+                      props:
+                        name: chevron-right
+            - id: section_3783
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_accounts_archived
+                  collapsedKey: help_accounts_archived
+              children:
+                - id: heading_3777
+                  component: heading
                   props:
-                    text: Old cash box
-                - id: text_813
-                  component: text
+                    text: Help
+                    level: 2
+                - id: paragraph_3778
+                  component: paragraph
                   props:
-                    text: Archived 1 October · balance £0.00 · history retained
-                    variant: meta
-            - id: text_815
-              component: text
-              props:
-                text: Restore
-            - id: icon_816
-              component: icon
-              props:
-                name: chevron-right
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_3779
+                  component: divider
+                  props: {}
+                - id: heading_3780
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3781
+                  component: paragraph
+                  props:
+                    text: Archived accounts
+                - id: button_3771
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Archived accounts · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3782
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_accounts_archived
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3452
+        - id: text_3787
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3453
-          component: heading
-          props:
-            text: Archived accounts
-            level: 2
-        - id: paragraph_3454
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3455
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

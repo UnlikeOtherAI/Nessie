@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7969
+        - id: row_9725
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7966
+            - id: button_9722
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_7967
+            - id: icon_9723
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7968
+            - id: heading_9724
               component: heading
               props:
                 text: Split OfficeLab transaction
                 level: 1
-        - id: divider_7973
-          component: divider
-          props: {}
-        - id: row_7972
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7970
+            - id: button_9721
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Split OfficeLab transaction · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7971
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9733
+          component: divider
+          props: {}
         - id: paragraph_653
           component: paragraph
           props:
@@ -164,7 +144,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7974
+        - id: text_9734
           component: text
           props:
             text: Northstar · Studio
@@ -178,21 +158,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_7975
+        - id: heading_9726
           component: heading
           props:
-            text: Split OfficeLab transaction
+            text: Help
             level: 2
-        - id: paragraph_7976
+        - id: paragraph_9727
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7977
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_9728
+          component: divider
+          props: {}
+        - id: heading_9729
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9730
+          component: paragraph
+          props:
+            text: Split OfficeLab transaction
+        - id: button_9720
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Split OfficeLab transaction · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9731
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

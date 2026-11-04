@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7716
+        - id: row_9445
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7713
+            - id: button_9442
               component: button
               props:
                 label: Back
@@ -36,27 +36,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_7714
+            - id: icon_9443
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7715
+            - id: heading_9444
               component: heading
               props:
                 text: Ask for a file
                 level: 1
-        - id: divider_7720
-          component: divider
-          props: {}
-        - id: row_7719
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7718
+            - id: button_9441
               component: button
               props:
                 label: Help
@@ -65,6 +55,9 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9450
+          component: divider
+          props: {}
         - id: paragraph_1669
           component: paragraph
           props:
@@ -130,7 +123,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7721
+        - id: text_9451
           component: text
           props:
             text: Northstar · Studio
@@ -144,21 +137,22 @@ page:
         - escape
         - button
       content:
-        - id: heading_7722
+        - id: heading_9446
           component: heading
           props:
-            text: Ask for a file
+            text: Help
             level: 2
-        - id: paragraph_7723
+        - id: paragraph_9447
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7724
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: button_9448
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

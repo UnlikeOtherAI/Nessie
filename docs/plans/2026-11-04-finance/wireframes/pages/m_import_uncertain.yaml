@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7238
+        - id: row_8859
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7235
+            - id: button_8856
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_7236
+            - id: icon_8857
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7237
+            - id: heading_8858
               component: heading
               props:
                 text: Checking import result
                 level: 1
-        - id: divider_7242
-          component: divider
-          props: {}
-        - id: row_7241
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7239
+            - id: button_8855
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Checking import result · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7240
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8867
+          component: divider
+          props: {}
         - id: alert_1282
           component: alert
           props:
@@ -117,7 +97,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7243
+        - id: text_8868
           component: text
           props:
             text: Northstar · Studio
@@ -131,22 +111,48 @@ page:
         - escape
         - button
       content:
-        - id: heading_7244
+        - id: heading_8860
           component: heading
           props:
-            text: Checking import result
+            text: Help
             level: 2
-        - id: paragraph_7245
+        - id: paragraph_8861
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: button_7246
+        - id: divider_8862
+          component: divider
+          props: {}
+        - id: heading_8863
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8864
+          component: paragraph
+          props:
+            text: Checking import result
+        - id: button_8854
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Checking import result · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8865
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

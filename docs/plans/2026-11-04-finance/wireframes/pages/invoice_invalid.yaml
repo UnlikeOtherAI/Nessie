@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5108
+        - id: row_6068
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5105
+            - id: button_6065
               component: button
               props:
                 label: Back
@@ -35,96 +35,126 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_new
-            - id: icon_5106
+            - id: icon_6066
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5107
+            - id: heading_6067
               component: heading
               props:
                 text: Complete invoice details
                 level: 1
-        - id: divider_5112
-          component: divider
-          props: {}
-        - id: row_5111
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5109
+            - id: button_6064
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Complete invoice details · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5110
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_1933
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_invoice_invalid
+        - id: divider_6078
+          component: divider
+          props: {}
+        - id: split_6077
+          component: split
           props:
-            text: Choose a customer and a valid due date before issuing. Your draft is retained.
-            variant: warning
-        - id: button_1934
-          component: button
-          props:
-            label: Return to draft
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: invoice_new
+            gap: 20
+          children:
+            - id: stack_6076
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: alert_1933
+                  component: alert
+                  props:
+                    text: Choose a customer and a valid due date before issuing. Your draft is retained.
+                    variant: warning
+                - id: button_1934
+                  component: button
+                  props:
+                    label: Return to draft
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: invoice_new
+            - id: section_6075
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_invoice_invalid
+                  collapsedKey: help_invoice_invalid
+              children:
+                - id: heading_6069
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6070
+                  component: paragraph
+                  props:
+                    text: >-
+                      Drafts can be edited. Issuing records the amount due; sending and receiving payment are
+                      separate actions. Link an existing bank transaction before creating another one. A
+                      credit note preserves the original invoice and its history.
+                - id: divider_6071
+                  component: divider
+                  props: {}
+                - id: heading_6072
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6073
+                  component: paragraph
+                  props:
+                    text: Complete invoice details
+                - id: button_6063
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Complete invoice details · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6074
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_invoice_invalid
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5113
+        - id: text_6079
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5114
-          component: heading
-          props:
-            text: Complete invoice details
-            level: 2
-        - id: paragraph_5115
-          component: paragraph
-          props:
-            text: >-
-              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
-              actions. Link an existing bank transaction before creating another one. A credit note preserves
-              the original invoice and its history.
-        - id: button_5116
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

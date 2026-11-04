@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3459
+        - id: row_3793
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3456
+            - id: button_3790
               component: button
               props:
                 label: Back
@@ -35,110 +35,140 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts_archived
-            - id: icon_3457
+            - id: icon_3791
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3458
+            - id: heading_3792
               component: heading
               props:
                 text: Restore Old cash box?
                 level: 1
-        - id: divider_3463
-          component: divider
-          props: {}
-        - id: row_3462
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3460
+            - id: button_3789
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Restore Old cash box? · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3461
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_818
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_account_restore
+        - id: divider_3803
+          component: divider
+          props: {}
+        - id: split_3802
+          component: split
           props:
-            text: The account will accept new entries again. Historical entries remain unchanged.
-        - id: row_821
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_819
-              component: button
+            - id: stack_3801
+              component: stack
               props:
-                label: Restore account
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: accounts
-            - id: button_820
-              component: button
-              props:
-                label: Keep archived
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: accounts_archived
+                gap: 20
+              children:
+                - id: paragraph_818
+                  component: paragraph
+                  props:
+                    text: The account will accept new entries again. Historical entries remain unchanged.
+                - id: row_821
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_819
+                      component: button
+                      props:
+                        label: Restore account
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: accounts
+                    - id: button_820
+                      component: button
+                      props:
+                        label: Keep archived
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: accounts_archived
+            - id: section_3800
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_account_restore
+                  collapsedKey: help_account_restore
+              children:
+                - id: heading_3794
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3795
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_3796
+                  component: divider
+                  props: {}
+                - id: heading_3797
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3798
+                  component: paragraph
+                  props:
+                    text: Restore Old cash box?
+                - id: button_3788
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Restore Old cash box? · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3799
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_account_restore
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3464
+        - id: text_3804
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3465
-          component: heading
-          props:
-            text: Restore Old cash box?
-            level: 2
-        - id: paragraph_3466
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3467
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

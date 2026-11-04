@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4573
+        - id: row_5357
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4570
+            - id: button_5354
               component: button
               props:
                 label: Back
@@ -35,103 +35,121 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_4571
+            - id: icon_5355
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4572
+            - id: heading_5356
               component: heading
               props:
                 text: Creating your file
                 level: 1
-        - id: divider_4577
-          component: divider
-          props: {}
-        - id: row_4576
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4575
+            - id: button_5353
               component: button
               props:
                 label: Help
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: progress_1678
-          component: progress
+                - type: toggle
+                  scope: app
+                  stateKey: help_agent_export_running
+        - id: divider_5364
+          component: divider
+          props: {}
+        - id: split_5363
+          component: split
           props:
-            kind: bar
-            indeterminate: true
-            label: Reading the selected records and preparing the workbook
-        - id: paragraph_1679
-          component: paragraph
-          props:
-            text: You can leave this conversation and return. The same request keeps its progress.
-        - id: row_1682
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1680
-              component: button
+            - id: stack_5362
+              component: stack
               props:
-                label: Check result
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_export_done
-            - id: button_1681
-              component: button
-              props:
-                label: Return to Finance
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: overview
+                gap: 20
+              children:
+                - id: progress_1678
+                  component: progress
+                  props:
+                    kind: bar
+                    indeterminate: true
+                    label: Reading the selected records and preparing the workbook
+                - id: paragraph_1679
+                  component: paragraph
+                  props:
+                    text: You can leave this conversation and return. The same request keeps its progress.
+                - id: row_1682
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1680
+                      component: button
+                      props:
+                        label: Check result
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_export_done
+                    - id: button_1681
+                      component: button
+                      props:
+                        label: Return to Finance
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: overview
+            - id: section_5361
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_agent_export_running
+                  collapsedKey: help_agent_export_running
+              children:
+                - id: heading_5358
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5359
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: button_5360
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_agent_export_running
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4578
+        - id: text_5365
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4579
-          component: heading
-          props:
-            text: Creating your file
-            level: 2
-        - id: paragraph_4580
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4581
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

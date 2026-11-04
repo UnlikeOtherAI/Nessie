@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6674
+        - id: row_8154
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6671
+            - id: button_8151
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: icon_6672
+            - id: icon_8152
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6673
+            - id: heading_8153
               component: heading
               props:
                 text: Reconciliation saved
                 level: 1
-        - id: divider_6678
-          component: divider
-          props: {}
-        - id: row_6677
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6675
+            - id: button_8150
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Reconciliation saved · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6676
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8162
+          component: divider
+          props: {}
         - id: paragraph_860
           component: paragraph
           props:
@@ -110,7 +90,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6679
+        - id: text_8163
           component: text
           props:
             text: Northstar · Studio
@@ -124,21 +104,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6680
+        - id: heading_8155
           component: heading
           props:
-            text: Reconciliation saved
+            text: Help
             level: 2
-        - id: paragraph_6681
+        - id: paragraph_8156
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6682
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_8157
+          component: divider
+          props: {}
+        - id: heading_8158
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8159
+          component: paragraph
+          props:
+            text: Reconciliation saved
+        - id: button_8149
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Reconciliation saved · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8160
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

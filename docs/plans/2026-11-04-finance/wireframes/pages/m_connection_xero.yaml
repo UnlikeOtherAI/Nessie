@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7596
+        - id: row_9307
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7593
+            - id: button_9304
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connections
-            - id: icon_7594
+            - id: icon_9305
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7595
+            - id: heading_9306
               component: heading
               props:
                 text: Xero · Northstar Studio
                 level: 1
-        - id: divider_7600
-          component: divider
-          props: {}
-        - id: row_7599
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7597
+            - id: button_9303
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Xero · Northstar Studio · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7598
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9315
+          component: divider
+          props: {}
         - id: badge_1577
           component: badge
           props:
@@ -126,7 +106,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7601
+        - id: text_9316
           component: text
           props:
             text: Northstar · Studio
@@ -140,21 +120,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_7602
+        - id: heading_9308
           component: heading
           props:
-            text: Xero · Northstar Studio
+            text: Help
             level: 2
-        - id: paragraph_7603
+        - id: paragraph_9309
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7604
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_9310
+          component: divider
+          props: {}
+        - id: heading_9311
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9312
+          component: paragraph
+          props:
+            text: Xero · Northstar Studio
+        - id: button_9302
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Xero · Northstar Studio · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9313
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

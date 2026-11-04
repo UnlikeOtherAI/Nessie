@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4537
+        - id: row_5315
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4534
+            - id: button_5312
               component: button
               props:
                 label: Back
@@ -35,142 +35,160 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_bulk
-            - id: icon_4535
+            - id: icon_5313
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4536
+            - id: heading_5314
               component: heading
               props:
                 text: Review receipt suggestions
                 level: 1
-        - id: divider_4541
-          component: divider
-          props: {}
-        - id: row_4540
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4539
+            - id: button_5311
               component: button
               props:
                 label: Help
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1654
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_agent_review
+        - id: divider_5322
+          component: divider
+          props: {}
+        - id: split_5321
+          component: split
           props:
-            text: "You: Review the 3 selected receipts and suggest categories."
-        - id: section_1658
-          component: section
-          props:
-            title: Finance assistant
-          surface: false
-          layout:
-            type: stack
-            gap: 12
+            gap: 20
           children:
-            - id: paragraph_1655
-              component: paragraph
+            - id: stack_5320
+              component: stack
               props:
-                text: >-
-                  OfficeLab → Office supplies. Eurotrain → Travel. Harbour Cafe is already ready; I will leave
-                  it unchanged.
-            - id: table_1656
-              component: table
-              props:
-                columns:
-                  - key: c0
-                    label: Receipt
-                  - key: c1
-                    label: Current
-                  - key: c2
-                    label: Proposed
-                rows:
-                  - c0: OfficeLab
-                    c1: Uncategorised
-                    c2: Office supplies
-                  - c0: Eurotrain
-                    c1: Uncategorised
-                    c2: Travel
-            - id: paragraph_1657
-              component: paragraph
-              props:
-                text: No receipt has been marked ready. The missing exchange rate still needs attention.
-        - id: row_1662
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_1659
-              component: button
-              props:
-                label: Apply these 2 category changes
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_result
-            - id: button_1660
-              component: button
-              props:
-                label: Change the request
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_1661
-              component: button
-              props:
-                label: Keep current values
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipts
+                gap: 20
+              children:
+                - id: paragraph_1654
+                  component: paragraph
+                  props:
+                    text: "You: Review the 3 selected receipts and suggest categories."
+                - id: section_1658
+                  component: section
+                  props:
+                    title: Finance assistant
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: paragraph_1655
+                      component: paragraph
+                      props:
+                        text: >-
+                          OfficeLab → Office supplies. Eurotrain → Travel. Harbour Cafe is already ready; I
+                          will leave it unchanged.
+                    - id: table_1656
+                      component: table
+                      props:
+                        columns:
+                          - key: c0
+                            label: Receipt
+                          - key: c1
+                            label: Current
+                          - key: c2
+                            label: Proposed
+                        rows:
+                          - c0: OfficeLab
+                            c1: Uncategorised
+                            c2: Office supplies
+                          - c0: Eurotrain
+                            c1: Uncategorised
+                            c2: Travel
+                    - id: paragraph_1657
+                      component: paragraph
+                      props:
+                        text: No receipt has been marked ready. The missing exchange rate still needs attention.
+                - id: row_1662
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1659
+                      component: button
+                      props:
+                        label: Apply these 2 category changes
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_result
+                    - id: button_1660
+                      component: button
+                      props:
+                        label: Change the request
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: agent_request
+                    - id: button_1661
+                      component: button
+                      props:
+                        label: Keep current values
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipts
+            - id: section_5319
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_agent_review
+                  collapsedKey: help_agent_review
+              children:
+                - id: heading_5316
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5317
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: button_5318
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_agent_review
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4542
+        - id: text_5323
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4543
-          component: heading
-          props:
-            text: Review receipt suggestions
-            level: 2
-        - id: paragraph_4544
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4545
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

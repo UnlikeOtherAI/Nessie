@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3111
+        - id: row_3300
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3108
+            - id: button_3297
               component: button
               props:
                 label: Back
@@ -35,154 +35,184 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts_page_2
-            - id: icon_3109
+            - id: icon_3298
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3110
+            - id: heading_3299
               component: heading
               props:
                 text: OfficeLab · credit note
                 level: 1
-        - id: divider_3115
-          component: divider
-          props: {}
-        - id: row_3114
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3112
+            - id: button_3296
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: OfficeLab · credit note · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3113
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: badge_515
-          component: badge
-          props:
-            text: Credit note · Ready
-            variant: outline
-        - id: paragraph_516
-          component: paragraph
-          props:
-            text: £12.00 GBP credit against receipt OL-1082.
-        - id: section_522
-          component: section
+                - type: toggle
+                  scope: app
+                  stateKey: help_credit_note
+        - id: divider_3310
+          component: divider
           props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 12
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: receipt_ready_unlinked
+        - id: split_3309
+          component: split
+          props:
+            gap: 20
           children:
-            - id: stack_519
+            - id: stack_3308
               component: stack
               props:
-                gap: 4
-              size:
-                width: 100%
+                gap: 20
               children:
-                - id: text_517
-                  component: text
+                - id: badge_515
+                  component: badge
                   props:
-                    text: Original purchase · OfficeLab
-                - id: text_518
-                  component: text
+                    text: Credit note · Ready
+                    variant: outline
+                - id: paragraph_516
+                  component: paragraph
                   props:
-                    text: £120.00 · 2 Nov
-                    variant: meta
-            - id: text_520
-              component: text
-              props:
-                text: Open receipt
-            - id: icon_521
-              component: icon
-              props:
-                name: chevron-right
-        - id: row_525
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_523
-              component: button
-              props:
-                label: Link refund transaction
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: refund
-            - id: button_524
-              component: button
-              props:
-                label: View original
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_source
+                    text: £12.00 GBP credit against receipt OL-1082.
+                - id: section_522
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_ready_unlinked
+                  children:
+                    - id: stack_519
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_517
+                          component: text
+                          props:
+                            text: Original purchase · OfficeLab
+                        - id: text_518
+                          component: text
+                          props:
+                            text: £120.00 · 2 Nov
+                            variant: meta
+                    - id: text_520
+                      component: text
+                      props:
+                        text: Open receipt
+                    - id: icon_521
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: row_525
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_523
+                      component: button
+                      props:
+                        label: Link refund transaction
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: refund
+                    - id: button_524
+                      component: button
+                      props:
+                        label: View original
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_source
+            - id: section_3307
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_credit_note
+                  collapsedKey: help_credit_note
+              children:
+                - id: heading_3301
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3302
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_3303
+                  component: divider
+                  props: {}
+                - id: heading_3304
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3305
+                  component: paragraph
+                  props:
+                    text: OfficeLab · credit note
+                - id: button_3295
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: OfficeLab · credit note · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3306
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_credit_note
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3116
+        - id: text_3311
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3117
-          component: heading
-          props:
-            text: OfficeLab · credit note
-            level: 2
-        - id: paragraph_3118
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_3119
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

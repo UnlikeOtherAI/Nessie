@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4477
+        - id: row_5236
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4474
+            - id: button_5233
               component: button
               props:
                 label: Back
@@ -35,110 +35,140 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: connection_reconnect
-            - id: icon_4475
+            - id: icon_5234
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4476
+            - id: heading_5235
               component: heading
               props:
                 text: Check restored connection
                 level: 1
-        - id: divider_4481
-          component: divider
-          props: {}
-        - id: row_4480
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4478
+            - id: button_5232
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Check restored connection · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4479
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1590
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_connection_return
+        - id: divider_5246
+          component: divider
+          props: {}
+        - id: split_5245
+          component: split
           props:
-            text: After sign-in, Nessie checks the saved connection before resuming intake.
-        - id: row_1593
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1591
-              component: button
+            - id: stack_5244
+              component: stack
               props:
-                label: Check connection
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: connections
-            - id: button_1592
-              component: button
-              props:
-                label: Try sign-in again
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: connection_reconnect
+                gap: 20
+              children:
+                - id: paragraph_1590
+                  component: paragraph
+                  props:
+                    text: After sign-in, Nessie checks the saved connection before resuming intake.
+                - id: row_1593
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1591
+                      component: button
+                      props:
+                        label: Check connection
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: connections
+                    - id: button_1592
+                      component: button
+                      props:
+                        label: Try sign-in again
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: connection_reconnect
+            - id: section_5243
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_connection_return
+                  collapsedKey: help_connection_return
+              children:
+                - id: heading_5237
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5238
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_5239
+                  component: divider
+                  props: {}
+                - id: heading_5240
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5241
+                  component: paragraph
+                  props:
+                    text: Check restored connection
+                - id: button_5231
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Check restored connection · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5242
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_connection_return
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4482
+        - id: text_5247
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4483
-          component: heading
-          props:
-            text: Check restored connection
-            level: 2
-        - id: paragraph_4484
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4485
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

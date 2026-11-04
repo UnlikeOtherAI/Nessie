@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5480
+        - id: row_6595
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5477
+            - id: button_6592
               component: button
               props:
                 label: Back
@@ -35,116 +35,146 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedules
-            - id: icon_5478
+            - id: icon_6593
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5479
+            - id: heading_6594
               component: heading
               props:
                 text: Custom interval · active
                 level: 1
-        - id: divider_5484
-          component: divider
-          props: {}
-        - id: row_5483
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5481
+            - id: button_6591
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Custom interval · active · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5482
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: badge_2185
-          component: badge
+                - type: toggle
+                  scope: app
+                  stateKey: help_schedule_custom_saved
+        - id: divider_6605
+          component: divider
+          props: {}
+        - id: split_6604
+          component: split
           props:
-            text: Active
-            variant: outline
-        - id: paragraph_2186
-          component: paragraph
-          props:
-            text: "£50.00 GBP · Main account · next occurrences: 9 November, 23 November, 7 December 2026"
-        - id: row_2189
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_2187
-              component: button
+            - id: stack_6603
+              component: stack
               props:
-                label: Edit schedule
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: schedule_custom
-            - id: button_2188
-              component: button
-              props:
-                label: Back to schedules
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: schedules
+                gap: 20
+              children:
+                - id: badge_2185
+                  component: badge
+                  props:
+                    text: Active
+                    variant: outline
+                - id: paragraph_2186
+                  component: paragraph
+                  props:
+                    text: "£50.00 GBP · Main account · next occurrences: 9 November, 23 November, 7 December 2026"
+                - id: row_2189
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_2187
+                      component: button
+                      props:
+                        label: Edit schedule
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: schedule_custom
+                    - id: button_2188
+                      component: button
+                      props:
+                        label: Back to schedules
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: schedules
+            - id: section_6602
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_schedule_custom_saved
+                  collapsedKey: help_schedule_custom_saved
+              children:
+                - id: heading_6596
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6597
+                  component: paragraph
+                  props:
+                    text: >-
+                      Schedules create dated bookkeeping entries, not bank payments. Review the next
+                      occurrences, currency and account before saving. Pausing leaves existing entries intact;
+                      missed entries require an explicit decision.
+                - id: divider_6598
+                  component: divider
+                  props: {}
+                - id: heading_6599
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6600
+                  component: paragraph
+                  props:
+                    text: Custom interval · active
+                - id: button_6590
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Custom interval · active · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6601
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_schedule_custom_saved
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5485
+        - id: text_6606
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5486
-          component: heading
-          props:
-            text: Custom interval · active
-            level: 2
-        - id: paragraph_5487
-          component: paragraph
-          props:
-            text: >-
-              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
-              currency and account before saving. Pausing leaves existing entries intact; missed entries
-              require an explicit decision.
-        - id: button_5488
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7800
+        - id: row_9529
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7797
+            - id: button_9526
               component: button
               props:
                 label: Back
@@ -36,27 +36,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_issued
-            - id: icon_7798
+            - id: icon_9527
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7799
+            - id: heading_9528
               component: heading
               props:
                 text: Send invoice to Oak & Co
                 level: 1
-        - id: divider_7804
-          component: divider
-          props: {}
-        - id: row_7803
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7802
+            - id: button_9525
               component: button
               props:
                 label: Help
@@ -65,6 +55,9 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9534
+          component: divider
+          props: {}
         - id: paragraph_1713
           component: paragraph
           props:
@@ -135,7 +128,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7805
+        - id: text_9535
           component: text
           props:
             text: Northstar · Studio
@@ -149,21 +142,22 @@ page:
         - escape
         - button
       content:
-        - id: heading_7806
+        - id: heading_9530
           component: heading
           props:
-            text: Send invoice to Oak & Co
+            text: Help
             level: 2
-        - id: paragraph_7807
+        - id: paragraph_9531
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7808
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: button_9532
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

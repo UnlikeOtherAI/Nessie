@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7993
+        - id: row_9755
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7990
+            - id: button_9752
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: icon_7991
+            - id: icon_9753
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7992
+            - id: heading_9754
               component: heading
               props:
                 text: Supplier refund · £24.60
                 level: 1
-        - id: divider_7997
-          component: divider
-          props: {}
-        - id: row_7996
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7994
+            - id: button_9751
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Supplier refund · £24.60 · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7995
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9763
+          component: divider
+          props: {}
         - id: paragraph_1830
           component: paragraph
           props:
@@ -98,7 +78,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7998
+        - id: text_9764
           component: text
           props:
             text: Northstar · Studio
@@ -112,21 +92,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_7999
+        - id: heading_9756
           component: heading
           props:
-            text: Supplier refund · £24.60
+            text: Help
             level: 2
-        - id: paragraph_8000
+        - id: paragraph_9757
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_8001
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_9758
+          component: divider
+          props: {}
+        - id: heading_9759
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9760
+          component: paragraph
+          props:
+            text: Supplier refund · £24.60
+        - id: button_9750
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Supplier refund · £24.60 · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9761
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

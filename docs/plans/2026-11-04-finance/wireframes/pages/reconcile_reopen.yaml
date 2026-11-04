@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3580
+        - id: row_3964
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3577
+            - id: button_3961
               component: button
               props:
                 label: Back
@@ -35,118 +35,148 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: locked_transaction
-            - id: icon_3578
+            - id: icon_3962
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3579
+            - id: heading_3963
               component: heading
               props:
                 text: Reopen November statement?
                 level: 1
-        - id: divider_3584
-          component: divider
-          props: {}
-        - id: row_3583
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3581
+            - id: button_3960
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Reopen November statement? · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3582
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_901
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_reconcile_reopen
+        - id: divider_3974
+          component: divider
+          props: {}
+        - id: split_3973
+          component: split
           props:
-            text: >-
-              This marks the statement as needing reconciliation again. The previous closing balance and who
-              reopened it remain in history.
-        - id: input_902
-          component: input
-          props:
-            label: Reason
-            value: Correct the OfficeLab amount
-            inputType: text
-        - id: row_905
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_903
-              component: button
+            - id: stack_3972
+              component: stack
               props:
-                label: Reopen statement
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: reconcile_match
-            - id: button_904
-              component: button
-              props:
-                label: Keep reconciled
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: statement
+                gap: 20
+              children:
+                - id: paragraph_901
+                  component: paragraph
+                  props:
+                    text: >-
+                      This marks the statement as needing reconciliation again. The previous closing balance
+                      and who reopened it remain in history.
+                - id: input_902
+                  component: input
+                  props:
+                    label: Reason
+                    value: Correct the OfficeLab amount
+                    inputType: text
+                - id: row_905
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_903
+                      component: button
+                      props:
+                        label: Reopen statement
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: reconcile_match
+                    - id: button_904
+                      component: button
+                      props:
+                        label: Keep reconciled
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: statement
+            - id: section_3971
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_reconcile_reopen
+                  collapsedKey: help_reconcile_reopen
+              children:
+                - id: heading_3965
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3966
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_3967
+                  component: divider
+                  props: {}
+                - id: heading_3968
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3969
+                  component: paragraph
+                  props:
+                    text: Reopen November statement?
+                - id: button_3959
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Reopen November statement? · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3970
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_reconcile_reopen
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3585
+        - id: text_3975
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3586
-          component: heading
-          props:
-            text: Reopen November statement?
-            level: 2
-        - id: paragraph_3587
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3588
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

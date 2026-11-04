@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3075
+        - id: row_3249
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3072
+            - id: button_3246
               component: button
               props:
                 label: Back
@@ -35,126 +35,158 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: duplicates
-            - id: icon_3073
+            - id: icon_3247
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3074
+            - id: heading_3248
               component: heading
               props:
                 text: OfficeLab · email copy
                 level: 1
-        - id: divider_3079
-          component: divider
-          props: {}
-        - id: row_3078
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3076
+            - id: button_3245
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: OfficeLab · email copy · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3077
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: badge_489
-          component: badge
+                - type: toggle
+                  scope: app
+                  stateKey: help_receipt_duplicate
+        - id: divider_3259
+          component: divider
+          props: {}
+        - id: split_3258
+          component: split
           props:
-            text: Duplicate
-            variant: outline
-        - id: paragraph_490
-          component: paragraph
-          props:
-            text: You chose OfficeLab.pdf as the document to keep. This copy is excluded from spending totals.
-        - id: button_491
-          component: button
-          props:
-            label: Open kept receipt
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: receipt_ready_unlinked
-        - id: row_494
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_492
-              component: button
+            - id: stack_3257
+              component: stack
               props:
-                label: View comparison
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: duplicate_compare
-            - id: button_493
-              component: button
-              props:
-                label: Decision history
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: duplicate_history
+                gap: 20
+              children:
+                - id: badge_489
+                  component: badge
+                  props:
+                    text: Duplicate
+                    variant: outline
+                - id: paragraph_490
+                  component: paragraph
+                  props:
+                    text: >-
+                      You chose OfficeLab.pdf as the document to keep. This copy is excluded from spending
+                      totals.
+                - id: button_491
+                  component: button
+                  props:
+                    label: Open kept receipt
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_ready_unlinked
+                - id: row_494
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_492
+                      component: button
+                      props:
+                        label: View comparison
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: duplicate_compare
+                    - id: button_493
+                      component: button
+                      props:
+                        label: Decision history
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: duplicate_history
+            - id: section_3256
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_receipt_duplicate
+                  collapsedKey: help_receipt_duplicate
+              children:
+                - id: heading_3250
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3251
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_3252
+                  component: divider
+                  props: {}
+                - id: heading_3253
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3254
+                  component: paragraph
+                  props:
+                    text: OfficeLab · email copy
+                - id: button_3244
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: OfficeLab · email copy · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3255
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_receipt_duplicate
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3080
+        - id: text_3260
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3081
-          component: heading
-          props:
-            text: OfficeLab · email copy
-            level: 2
-        - id: paragraph_3082
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_3083
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

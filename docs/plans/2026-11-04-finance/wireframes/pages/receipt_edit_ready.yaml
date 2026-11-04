@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2903
+        - id: row_3000
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2900
+            - id: button_2997
               component: button
               props:
                 label: Back
@@ -35,214 +35,244 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_ready_unlinked
-            - id: icon_2901
+            - id: icon_2998
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2902
+            - id: heading_2999
               component: heading
               props:
                 text: Edit reviewed receipt
                 level: 1
-        - id: divider_2907
-          component: divider
-          props: {}
-        - id: row_2906
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_2904
+            - id: button_2996
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Edit reviewed receipt · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_2905
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_373
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_receipt_edit_ready
+        - id: divider_3010
+          component: divider
+          props: {}
+        - id: split_3009
+          component: split
           props:
-            text: >-
-              Changing the amount, date, currency or supplier sends this document back to Needs review. Its
-              linked transaction is not changed silently.
-            variant: warning
-        - id: grid_386
-          component: grid
-          props:
-            columns: 2
             gap: 20
           children:
-            - id: section_379
-              component: section
+            - id: stack_3008
+              component: stack
               props:
-                title: Document
+                gap: 20
+              children:
+                - id: alert_373
+                  component: alert
+                  props:
+                    text: >-
+                      Changing the amount, date, currency or supplier sends this document back to Needs
+                      review. Its linked transaction is not changed silently.
+                    variant: warning
+                - id: grid_386
+                  component: grid
+                  props:
+                    columns: 2
+                    gap: 20
+                  children:
+                    - id: section_379
+                      component: section
+                      props:
+                        title: Document
+                      surface: false
+                      layout:
+                        type: stack
+                        gap: 12
+                      children:
+                        - id: select_374
+                          component: select
+                          props:
+                            label: Type
+                            options:
+                              - Receipt
+                              - Supplier invoice
+                              - Credit note
+                        - id: input_375
+                          component: input
+                          props:
+                            label: Supplier
+                            value: OfficeLab
+                            inputType: text
+                        - id: input_376
+                          component: input
+                          props:
+                            label: Reference
+                            value: OL-1082
+                            inputType: text
+                        - id: input_377
+                          component: input
+                          props:
+                            label: Document date
+                            value: "2026-11-02"
+                            inputType: date
+                        - id: select_378
+                          component: select
+                          props:
+                            label: Currency
+                            options:
+                              - GBP — British pound
+                              - EUR — Euro
+                              - KWD — Kuwaiti dinar
+                    - id: section_385
+                      component: section
+                      props:
+                        title: Amounts
+                      surface: false
+                      layout:
+                        type: stack
+                        gap: 12
+                      children:
+                        - id: input_380
+                          component: input
+                          props:
+                            label: Net amount
+                            value: "100.00"
+                            inputType: text
+                        - id: input_381
+                          component: input
+                          props:
+                            label: Tax amount
+                            value: "20.00"
+                            inputType: text
+                        - id: input_382
+                          component: input
+                          props:
+                            label: Total amount
+                            value: "120.00"
+                            inputType: text
+                        - id: select_383
+                          component: select
+                          props:
+                            label: Category
+                            options:
+                              - Office supplies
+                              - Software
+                              - Travel
+                        - id: input_384
+                          component: input
+                          props:
+                            label: Tags
+                            value: Studio, November
+                            inputType: text
+                - id: row_390
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_387
+                      component: button
+                      props:
+                        label: Save for review
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_saved
+                    - id: button_388
+                      component: button
+                      props:
+                        label: Cancel
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_ready_unlinked
+                    - id: button_389
+                      component: button
+                      props:
+                        label: Delete receipt
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_delete
+            - id: section_3007
+              component: section
+              props: {}
               surface: false
               layout:
                 type: stack
-                gap: 12
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_receipt_edit_ready
+                  collapsedKey: help_receipt_edit_ready
               children:
-                - id: select_374
-                  component: select
+                - id: heading_3001
+                  component: heading
                   props:
-                    label: Type
-                    options:
-                      - Receipt
-                      - Supplier invoice
-                      - Credit note
-                - id: input_375
-                  component: input
+                    text: Help
+                    level: 2
+                - id: paragraph_3002
+                  component: paragraph
                   props:
-                    label: Supplier
-                    value: OfficeLab
-                    inputType: text
-                - id: input_376
-                  component: input
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_3003
+                  component: divider
+                  props: {}
+                - id: heading_3004
+                  component: heading
                   props:
-                    label: Reference
-                    value: OL-1082
-                    inputType: text
-                - id: input_377
-                  component: input
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3005
+                  component: paragraph
                   props:
-                    label: Document date
-                    value: "2026-11-02"
-                    inputType: date
-                - id: select_378
-                  component: select
+                    text: Edit reviewed receipt
+                - id: button_2995
+                  component: button
                   props:
-                    label: Currency
-                    options:
-                      - GBP — British pound
-                      - EUR — Euro
-                      - KWD — Kuwaiti dinar
-            - id: section_385
-              component: section
-              props:
-                title: Amounts
-              surface: false
-              layout:
-                type: stack
-                gap: 12
-              children:
-                - id: input_380
-                  component: input
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Edit reviewed receipt · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3006
+                  component: button
                   props:
-                    label: Net amount
-                    value: "100.00"
-                    inputType: text
-                - id: input_381
-                  component: input
-                  props:
-                    label: Tax amount
-                    value: "20.00"
-                    inputType: text
-                - id: input_382
-                  component: input
-                  props:
-                    label: Total amount
-                    value: "120.00"
-                    inputType: text
-                - id: select_383
-                  component: select
-                  props:
-                    label: Category
-                    options:
-                      - Office supplies
-                      - Software
-                      - Travel
-                - id: input_384
-                  component: input
-                  props:
-                    label: Tags
-                    value: Studio, November
-                    inputType: text
-        - id: row_390
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_387
-              component: button
-              props:
-                label: Save for review
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_saved
-            - id: button_388
-              component: button
-              props:
-                label: Cancel
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_ready_unlinked
-            - id: button_389
-              component: button
-              props:
-                label: Delete receipt
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_delete
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_receipt_edit_ready
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2908
+        - id: text_3011
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_2909
-          component: heading
-          props:
-            text: Edit reviewed receipt
-            level: 2
-        - id: paragraph_2910
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_2911
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

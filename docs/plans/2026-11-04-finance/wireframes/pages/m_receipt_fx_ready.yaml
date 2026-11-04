@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8359
+        - id: row_10202
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8356
+            - id: button_10199
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_8357
+            - id: icon_10200
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_8358
+            - id: heading_10201
               component: heading
               props:
                 text: Eurotrain · ET-432
                 level: 1
-        - id: divider_8363
-          component: divider
-          props: {}
-        - id: row_8362
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8360
+            - id: button_10198
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Eurotrain · ET-432 · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_8361
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_10210
+          component: divider
+          props: {}
         - id: badge_1998
           component: badge
           props:
@@ -103,7 +83,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8364
+        - id: text_10211
           component: text
           props:
             text: Northstar · Studio
@@ -117,12 +97,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_8365
+        - id: heading_10203
           component: heading
           props:
-            text: Eurotrain · ET-432
+            text: Help
             level: 2
-        - id: paragraph_8366
+        - id: paragraph_10204
           component: paragraph
           props:
             text: >-
@@ -130,10 +110,36 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: button_8367
+        - id: divider_10205
+          component: divider
+          props: {}
+        - id: heading_10206
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10207
+          component: paragraph
+          props:
+            text: Eurotrain · ET-432
+        - id: button_10197
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Eurotrain · ET-432 · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10208
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

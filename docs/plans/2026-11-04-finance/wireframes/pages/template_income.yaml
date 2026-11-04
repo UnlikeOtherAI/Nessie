@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5504
+        - id: row_6629
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5501
+            - id: button_6626
               component: button
               props:
                 label: Back
@@ -35,138 +35,168 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: templates
-            - id: icon_5502
+            - id: icon_6627
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5503
+            - id: heading_6628
               component: heading
               props:
                 text: Income template
                 level: 1
-        - id: divider_5508
-          component: divider
-          props: {}
-        - id: row_5507
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5505
+            - id: button_6625
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Income template · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5506
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: input_2196
-          component: input
+                - type: toggle
+                  scope: app
+                  stateKey: help_template_income
+        - id: divider_6639
+          component: divider
+          props: {}
+        - id: split_6638
+          component: split
           props:
-            label: Name
-            value: Consulting payment
-            inputType: text
-        - id: input_2197
-          component: input
-          props:
-            label: Payer
-            value: Oak & Co
-            inputType: text
-        - id: select_2198
-          component: select
-          props:
-            label: Account
-            options:
-              - Main account · GBP
-        - id: select_2199
-          component: select
-          props:
-            label: Category
-            options:
-              - Client income
-        - id: input_2200
-          component: input
-          props:
-            label: Default amount · GBP
-            value: ""
-            inputType: text
-            help: Enter the amount when using the template.
-        - id: row_2203
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_2201
-              component: button
+            - id: stack_6637
+              component: stack
               props:
-                label: Save template
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: templates
-            - id: button_2202
-              component: button
-              props:
-                label: Use income template
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: income_new
+                gap: 20
+              children:
+                - id: input_2196
+                  component: input
+                  props:
+                    label: Name
+                    value: Consulting payment
+                    inputType: text
+                - id: input_2197
+                  component: input
+                  props:
+                    label: Payer
+                    value: Oak & Co
+                    inputType: text
+                - id: select_2198
+                  component: select
+                  props:
+                    label: Account
+                    options:
+                      - Main account · GBP
+                - id: select_2199
+                  component: select
+                  props:
+                    label: Category
+                    options:
+                      - Client income
+                - id: input_2200
+                  component: input
+                  props:
+                    label: Default amount · GBP
+                    value: ""
+                    inputType: text
+                    help: Enter the amount when using the template.
+                - id: row_2203
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_2201
+                      component: button
+                      props:
+                        label: Save template
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: templates
+                    - id: button_2202
+                      component: button
+                      props:
+                        label: Use income template
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: income_new
+            - id: section_6636
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_template_income
+                  collapsedKey: help_template_income
+              children:
+                - id: heading_6630
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6631
+                  component: paragraph
+                  props:
+                    text: >-
+                      Schedules create dated bookkeeping entries, not bank payments. Review the next
+                      occurrences, currency and account before saving. Pausing leaves existing entries intact;
+                      missed entries require an explicit decision.
+                - id: divider_6632
+                  component: divider
+                  props: {}
+                - id: heading_6633
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6634
+                  component: paragraph
+                  props:
+                    text: Income template
+                - id: button_6624
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Income template · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6635
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_template_income
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5509
+        - id: text_6640
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5510
-          component: heading
-          props:
-            text: Income template
-            level: 2
-        - id: paragraph_5511
-          component: paragraph
-          props:
-            text: >-
-              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
-              currency and account before saving. Pausing leaves existing entries intact; missed entries
-              require an explicit decision.
-        - id: button_5512
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

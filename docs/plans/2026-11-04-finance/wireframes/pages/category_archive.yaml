@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4333
+        - id: row_5032
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4330
+            - id: button_5029
               component: button
               props:
                 label: Back
@@ -35,117 +35,147 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: category_edit
-            - id: icon_4331
+            - id: icon_5030
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4332
+            - id: heading_5031
               component: heading
               props:
                 text: Archive Office supplies?
                 level: 1
-        - id: divider_4337
-          component: divider
-          props: {}
-        - id: row_4336
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4334
+            - id: button_5028
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Archive Office supplies? · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4335
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1502
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_category_archive
+        - id: divider_5042
+          component: divider
+          props: {}
+        - id: split_5041
+          component: split
           props:
-            text: 3 historical entries keep this category. One supplier default still uses it.
-        - id: select_1503
-          component: select
-          props:
-            label: Replacement for new suggestions
-            options:
-              - Other expenses
-              - Choose a category
-        - id: row_1506
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1504
-              component: button
+            - id: stack_5040
+              component: stack
               props:
-                label: Archive category
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: categories
-            - id: button_1505
-              component: button
-              props:
-                label: Keep category
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: categories
+                gap: 20
+              children:
+                - id: paragraph_1502
+                  component: paragraph
+                  props:
+                    text: 3 historical entries keep this category. One supplier default still uses it.
+                - id: select_1503
+                  component: select
+                  props:
+                    label: Replacement for new suggestions
+                    options:
+                      - Other expenses
+                      - Choose a category
+                - id: row_1506
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1504
+                      component: button
+                      props:
+                        label: Archive category
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: categories
+                    - id: button_1505
+                      component: button
+                      props:
+                        label: Keep category
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: categories
+            - id: section_5039
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_category_archive
+                  collapsedKey: help_category_archive
+              children:
+                - id: heading_5033
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5034
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_5035
+                  component: divider
+                  props: {}
+                - id: heading_5036
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5037
+                  component: paragraph
+                  props:
+                    text: Archive Office supplies?
+                - id: button_5027
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Archive Office supplies? · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5038
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_category_archive
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4338
+        - id: text_5043
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4339
-          component: heading
-          props:
-            text: Archive Office supplies?
-            level: 2
-        - id: paragraph_4340
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4341
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

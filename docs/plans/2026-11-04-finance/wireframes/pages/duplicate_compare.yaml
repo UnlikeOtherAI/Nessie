@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3039
+        - id: row_3198
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3036
+            - id: button_3195
               component: button
               props:
                 label: Back
@@ -35,160 +35,190 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: duplicates
-            - id: icon_3037
+            - id: icon_3196
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3038
+            - id: heading_3197
               component: heading
               props:
                 text: Compare duplicate receipts
                 level: 1
-        - id: divider_3043
-          component: divider
-          props: {}
-        - id: row_3042
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3040
+            - id: button_3194
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Compare duplicate receipts · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3041
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: grid_476
-          component: grid
+                - type: toggle
+                  scope: app
+                  stateKey: help_duplicate_compare
+        - id: divider_3208
+          component: divider
+          props: {}
+        - id: split_3207
+          component: split
           props:
-            columns: 2
             gap: 20
           children:
-            - id: section_471
-              component: section
+            - id: stack_3206
+              component: stack
               props:
-                title: First upload
+                gap: 20
+              children:
+                - id: grid_476
+                  component: grid
+                  props:
+                    columns: 2
+                    gap: 20
+                  children:
+                    - id: section_471
+                      component: section
+                      props:
+                        title: First upload
+                      surface: false
+                      layout:
+                        type: stack
+                        gap: 12
+                      children:
+                        - id: image_468
+                          component: image
+                          props:
+                            alt: Original OfficeLab receipt
+                            ratio: "4:3"
+                        - id: paragraph_469
+                          component: paragraph
+                          props:
+                            text: OL-1082 · 2 Nov · £120.00 · uploaded by you
+                        - id: checkbox_470
+                          component: checkbox
+                          props:
+                            label: Keep this receipt
+                            checked: true
+                    - id: section_475
+                      component: section
+                      props:
+                        title: Email copy
+                      surface: false
+                      layout:
+                        type: stack
+                        gap: 12
+                      children:
+                        - id: image_472
+                          component: image
+                          props:
+                            alt: Email copy of OfficeLab receipt
+                            ratio: "4:3"
+                        - id: paragraph_473
+                          component: paragraph
+                          props:
+                            text: OL-1082 · 2 Nov · £120.00 · received by email
+                        - id: checkbox_474
+                          component: checkbox
+                          props:
+                            label: Keep this receipt
+                            checked: false
+                - id: row_479
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_477
+                      component: button
+                      props:
+                        label: Review duplicate decision
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: duplicate_confirm
+                    - id: button_478
+                      component: button
+                      props:
+                        label: Keep both as separate purchases
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: duplicate_separate
+            - id: section_3205
+              component: section
+              props: {}
               surface: false
               layout:
                 type: stack
-                gap: 12
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_duplicate_compare
+                  collapsedKey: help_duplicate_compare
               children:
-                - id: image_468
-                  component: image
+                - id: heading_3199
+                  component: heading
                   props:
-                    alt: Original OfficeLab receipt
-                    ratio: "4:3"
-                - id: paragraph_469
+                    text: Help
+                    level: 2
+                - id: paragraph_3200
                   component: paragraph
                   props:
-                    text: OL-1082 · 2 Nov · £120.00 · uploaded by you
-                - id: checkbox_470
-                  component: checkbox
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_3201
+                  component: divider
+                  props: {}
+                - id: heading_3202
+                  component: heading
                   props:
-                    label: Keep this receipt
-                    checked: true
-            - id: section_475
-              component: section
-              props:
-                title: Email copy
-              surface: false
-              layout:
-                type: stack
-                gap: 12
-              children:
-                - id: image_472
-                  component: image
-                  props:
-                    alt: Email copy of OfficeLab receipt
-                    ratio: "4:3"
-                - id: paragraph_473
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3203
                   component: paragraph
                   props:
-                    text: OL-1082 · 2 Nov · £120.00 · received by email
-                - id: checkbox_474
-                  component: checkbox
+                    text: Compare duplicate receipts
+                - id: button_3193
+                  component: button
                   props:
-                    label: Keep this receipt
-                    checked: false
-        - id: row_479
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_477
-              component: button
-              props:
-                label: Review duplicate decision
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: duplicate_confirm
-            - id: button_478
-              component: button
-              props:
-                label: Keep both as separate purchases
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: duplicate_separate
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Compare duplicate receipts · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3204
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_duplicate_compare
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3044
+        - id: text_3209
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3045
-          component: heading
-          props:
-            text: Compare duplicate receipts
-            level: 2
-        - id: paragraph_3046
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_3047
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

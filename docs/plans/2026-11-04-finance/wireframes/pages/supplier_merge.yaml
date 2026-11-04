@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3867
+        - id: row_4371
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3864
+            - id: button_4368
               component: button
               props:
                 label: Back
@@ -35,122 +35,152 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier
-            - id: icon_3865
+            - id: icon_4369
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3866
+            - id: heading_4370
               component: heading
               props:
                 text: Merge supplier records
                 level: 1
-        - id: divider_3871
-          component: divider
-          props: {}
-        - id: row_3870
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3868
+            - id: button_4367
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Merge supplier records · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3869
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_1129
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_supplier_merge
+        - id: divider_4381
+          component: divider
+          props: {}
+        - id: split_4380
+          component: split
           props:
-            text: Keep OfficeLab and move matching financial documents from Office Lab Ltd.
-        - id: select_1130
-          component: select
-          props:
-            label: Supplier to merge
-            options:
-              - Office Lab Ltd.
-        - id: paragraph_1131
-          component: paragraph
-          props:
-            text: >-
-              Review 2 linked documents before confirming. Original extracted supplier text remains in
-              history.
-        - id: row_1134
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1132
-              component: button
+            - id: stack_4379
+              component: stack
               props:
-                label: Review merge
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: supplier_merge_confirm
-            - id: button_1133
-              component: button
-              props:
-                label: Cancel
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: supplier
+                gap: 20
+              children:
+                - id: paragraph_1129
+                  component: paragraph
+                  props:
+                    text: Keep OfficeLab and move matching financial documents from Office Lab Ltd.
+                - id: select_1130
+                  component: select
+                  props:
+                    label: Supplier to merge
+                    options:
+                      - Office Lab Ltd.
+                - id: paragraph_1131
+                  component: paragraph
+                  props:
+                    text: >-
+                      Review 2 linked documents before confirming. Original extracted supplier text remains in
+                      history.
+                - id: row_1134
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1132
+                      component: button
+                      props:
+                        label: Review merge
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: supplier_merge_confirm
+                    - id: button_1133
+                      component: button
+                      props:
+                        label: Cancel
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: supplier
+            - id: section_4378
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_supplier_merge
+                  collapsedKey: help_supplier_merge
+              children:
+                - id: heading_4372
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4373
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_4374
+                  component: divider
+                  props: {}
+                - id: heading_4375
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4376
+                  component: paragraph
+                  props:
+                    text: Merge supplier records
+                - id: button_4366
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Merge supplier records · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4377
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_supplier_merge
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3872
+        - id: text_4382
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3873
-          component: heading
-          props:
-            text: Merge supplier records
-            level: 2
-        - id: paragraph_3874
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3875
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

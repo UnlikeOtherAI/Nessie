@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5144
+        - id: row_6119
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5141
+            - id: button_6116
               component: button
               props:
                 label: Back
@@ -35,111 +35,141 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_5142
+            - id: icon_6117
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5143
+            - id: heading_6118
               component: heading
               props:
                 text: 1 transaction updated
                 level: 1
-        - id: divider_5148
-          component: divider
-          props: {}
-        - id: row_5147
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5145
+            - id: button_6115
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: 1 transaction updated · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5146
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: alert_1946
-          component: alert
+                - type: toggle
+                  scope: app
+                  stateKey: help_transaction_bulk_done
+        - id: divider_6129
+          component: divider
+          props: {}
+        - id: split_6128
+          component: split
           props:
-            text: One entry changed since selection and was left unchanged. One category was updated.
-            variant: warning
-        - id: row_1949
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_1947
-              component: button
+            - id: stack_6127
+              component: stack
               props:
-                label: Review unchanged entry
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transaction
-            - id: button_1948
-              component: button
-              props:
-                label: Return to transactions
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transactions
+                gap: 20
+              children:
+                - id: alert_1946
+                  component: alert
+                  props:
+                    text: One entry changed since selection and was left unchanged. One category was updated.
+                    variant: warning
+                - id: row_1949
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1947
+                      component: button
+                      props:
+                        label: Review unchanged entry
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transaction
+                    - id: button_1948
+                      component: button
+                      props:
+                        label: Return to transactions
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transactions
+            - id: section_6126
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_transaction_bulk_done
+                  collapsedKey: help_transaction_bulk_done
+              children:
+                - id: heading_6120
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6121
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_6122
+                  component: divider
+                  props: {}
+                - id: heading_6123
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6124
+                  component: paragraph
+                  props:
+                    text: 1 transaction updated
+                - id: button_6114
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: 1 transaction updated · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6125
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_transaction_bulk_done
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5149
+        - id: text_6130
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5150
-          component: heading
-          props:
-            text: 1 transaction updated
-            level: 2
-        - id: paragraph_5151
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5152
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

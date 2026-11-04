@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5468
+        - id: row_6578
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5465
+            - id: button_6575
               component: button
               props:
                 label: Back
@@ -35,169 +35,199 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedule_new
-            - id: icon_5466
+            - id: icon_6576
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5467
+            - id: heading_6577
               component: heading
               props:
                 text: Custom interval
                 level: 1
-        - id: divider_5472
-          component: divider
-          props: {}
-        - id: row_5471
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5469
+            - id: button_6574
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Custom interval · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5470
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: input_2175
-          component: input
+                - type: toggle
+                  scope: app
+                  stateKey: help_schedule_custom
+        - id: divider_6588
+          component: divider
+          props: {}
+        - id: split_6587
+          component: split
           props:
-            label: Name
-            value: Custom interval
-            inputType: text
-        - id: input_2176
-          component: input
-          props:
-            label: Amount · GBP
-            value: "50.00"
-            inputType: text
-        - id: select_2177
-          component: select
-          props:
-            label: Account
-            options:
-              - Main account · GBP
-        - id: input_2142
-          component: input
-          props:
-            label: Every
-            value: "14"
-            inputType: text
-        - id: select_2143
-          component: select
-          props:
-            label: Unit
-            options:
-              - Days
-              - Weeks
-              - Months
-        - id: input_2144
-          component: input
-          props:
-            label: First occurrence
-            value: "2026-11-09"
-            inputType: date
-        - id: select_2178
-          component: select
-          props:
-            label: Ends
-            options:
-              - Never
-              - After a number of entries
-              - On a date
-        - id: input_2179
-          component: input
-          props:
-            label: Number of entries when limited
-            value: "12"
-            inputType: text
-        - id: input_2180
-          component: input
-          props:
-            label: End date when limited
-            value: "2027-12-31"
-            inputType: date
-        - id: paragraph_2181
-          component: paragraph
-          props:
-            text: "Next occurrences: 9 November, 23 November, 7 December 2026. Europe/London."
-        - id: row_2184
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_2182
-              component: button
+            - id: stack_6586
+              component: stack
               props:
-                label: Save schedule
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: schedule_custom_saved
-            - id: button_2183
-              component: button
-              props:
-                label: Check invalid interval
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: schedule_invalid
+                gap: 20
+              children:
+                - id: input_2175
+                  component: input
+                  props:
+                    label: Name
+                    value: Custom interval
+                    inputType: text
+                - id: input_2176
+                  component: input
+                  props:
+                    label: Amount · GBP
+                    value: "50.00"
+                    inputType: text
+                - id: select_2177
+                  component: select
+                  props:
+                    label: Account
+                    options:
+                      - Main account · GBP
+                - id: input_2142
+                  component: input
+                  props:
+                    label: Every
+                    value: "14"
+                    inputType: text
+                - id: select_2143
+                  component: select
+                  props:
+                    label: Unit
+                    options:
+                      - Days
+                      - Weeks
+                      - Months
+                - id: input_2144
+                  component: input
+                  props:
+                    label: First occurrence
+                    value: "2026-11-09"
+                    inputType: date
+                - id: select_2178
+                  component: select
+                  props:
+                    label: Ends
+                    options:
+                      - Never
+                      - After a number of entries
+                      - On a date
+                - id: input_2179
+                  component: input
+                  props:
+                    label: Number of entries when limited
+                    value: "12"
+                    inputType: text
+                - id: input_2180
+                  component: input
+                  props:
+                    label: End date when limited
+                    value: "2027-12-31"
+                    inputType: date
+                - id: paragraph_2181
+                  component: paragraph
+                  props:
+                    text: "Next occurrences: 9 November, 23 November, 7 December 2026. Europe/London."
+                - id: row_2184
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_2182
+                      component: button
+                      props:
+                        label: Save schedule
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: schedule_custom_saved
+                    - id: button_2183
+                      component: button
+                      props:
+                        label: Check invalid interval
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: schedule_invalid
+            - id: section_6585
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_schedule_custom
+                  collapsedKey: help_schedule_custom
+              children:
+                - id: heading_6579
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6580
+                  component: paragraph
+                  props:
+                    text: >-
+                      Schedules create dated bookkeeping entries, not bank payments. Review the next
+                      occurrences, currency and account before saving. Pausing leaves existing entries intact;
+                      missed entries require an explicit decision.
+                - id: divider_6581
+                  component: divider
+                  props: {}
+                - id: heading_6582
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6583
+                  component: paragraph
+                  props:
+                    text: Custom interval
+                - id: button_6573
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Custom interval · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6584
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_schedule_custom
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5473
+        - id: text_6589
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5474
-          component: heading
-          props:
-            text: Custom interval
-            level: 2
-        - id: paragraph_5475
-          component: paragraph
-          props:
-            text: >-
-              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
-              currency and account before saving. Pausing leaves existing entries intact; missed entries
-              require an explicit decision.
-        - id: button_5476
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

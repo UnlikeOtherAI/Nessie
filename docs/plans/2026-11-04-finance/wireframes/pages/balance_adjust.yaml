@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3471
+        - id: row_3810
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3468
+            - id: button_3807
               component: button
               props:
                 label: Back
@@ -35,126 +35,158 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_edit
-            - id: icon_3469
+            - id: icon_3808
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3470
+            - id: heading_3809
               component: heading
               props:
                 text: Adjust recorded balance
                 level: 1
-        - id: divider_3475
-          component: divider
-          props: {}
-        - id: row_3474
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3472
+            - id: button_3806
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Adjust recorded balance · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3473
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_822
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_balance_adjust
+        - id: divider_3820
+          component: divider
+          props: {}
+        - id: split_3819
+          component: split
           props:
-            text: "Current recorded balance: £12,345.67 GBP"
-        - id: input_823
-          component: input
-          props:
-            label: Correct balance
-            value: "12340.67"
-            inputType: text
-        - id: input_824
-          component: input
-          props:
-            label: Reason
-            value: Opening cash discrepancy
-            inputType: text
-        - id: paragraph_825
-          component: paragraph
-          props:
-            text: A dated −£5.00 adjustment will remain in history. It will not be labelled income or spending.
-        - id: row_828
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_826
-              component: button
+            - id: stack_3818
+              component: stack
               props:
-                label: Record adjustment
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: account_history
-            - id: button_827
-              component: button
-              props:
-                label: Cancel
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: account
+                gap: 20
+              children:
+                - id: paragraph_822
+                  component: paragraph
+                  props:
+                    text: "Current recorded balance: £12,345.67 GBP"
+                - id: input_823
+                  component: input
+                  props:
+                    label: Correct balance
+                    value: "12340.67"
+                    inputType: text
+                - id: input_824
+                  component: input
+                  props:
+                    label: Reason
+                    value: Opening cash discrepancy
+                    inputType: text
+                - id: paragraph_825
+                  component: paragraph
+                  props:
+                    text: >-
+                      A dated −£5.00 adjustment will remain in history. It will not be labelled income or
+                      spending.
+                - id: row_828
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_826
+                      component: button
+                      props:
+                        label: Record adjustment
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: account_history
+                    - id: button_827
+                      component: button
+                      props:
+                        label: Cancel
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: account
+            - id: section_3817
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_balance_adjust
+                  collapsedKey: help_balance_adjust
+              children:
+                - id: heading_3811
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3812
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_3813
+                  component: divider
+                  props: {}
+                - id: heading_3814
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3815
+                  component: paragraph
+                  props:
+                    text: Adjust recorded balance
+                - id: button_3805
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Adjust recorded balance · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3816
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_balance_adjust
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3476
+        - id: text_3821
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3477
-          component: heading
-          props:
-            text: Adjust recorded balance
-            level: 2
-        - id: paragraph_3478
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3479
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

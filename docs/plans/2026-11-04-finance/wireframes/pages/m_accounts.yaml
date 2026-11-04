@@ -20,24 +20,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6506
+        - id: row_7944
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_6503
+            - id: icon_7941
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6504
+            - id: heading_7942
               component: heading
               props:
                 text: Accounts
                 level: 1
-            - id: button_6505
+            - id: button_7943
               component: button
               props:
                 label: New account
@@ -46,38 +46,18 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_new
-        - id: divider_6510
-          component: divider
-          props: {}
-        - id: row_6509
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6507
+            - id: button_7940
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Accounts · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6508
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7952
+          component: divider
+          props: {}
         - id: section_723
           component: section
           props: {}
@@ -226,7 +206,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6511
+        - id: text_7953
           component: text
           props:
             text: Northstar · Studio
@@ -240,21 +220,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6512
+        - id: heading_7945
           component: heading
           props:
-            text: Accounts
+            text: Help
             level: 2
-        - id: paragraph_6513
+        - id: paragraph_7946
           component: paragraph
           props:
             text: >-
               Accounts hold one currency each. Cash, bank, credit, debt, receivable, investment and savings
               accounts share the same transaction controls.
-        - id: button_6514
+        - id: divider_7947
+          component: divider
+          props: {}
+        - id: heading_7948
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7949
+          component: paragraph
+          props:
+            text: Accounts
+        - id: button_7939
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Accounts · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7950
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

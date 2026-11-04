@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4910
+        - id: row_5799
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4907
+            - id: button_5796
               component: button
               props:
                 label: Back
@@ -35,99 +35,129 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_card
-            - id: icon_4908
+            - id: icon_5797
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4909
+            - id: heading_5798
               component: heading
               props:
                 text: Company card · November statement
                 level: 1
-        - id: divider_4914
-          component: divider
-          props: {}
-        - id: row_4913
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_4911
+            - id: button_5795
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Company card · November statement · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_4912
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: badge_1859
-          component: badge
+                - type: toggle
+                  scope: app
+                  stateKey: help_statement_card
+        - id: divider_5809
+          component: divider
+          props: {}
+        - id: split_5808
+          component: split
           props:
-            text: Reconciled
-            variant: outline
-        - id: paragraph_1860
-          component: paragraph
-          props:
-            text: Closing balance -685.20 GBP · 30 November 2026
-        - id: button_1861
-          component: button
-          props:
-            label: Back to account
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: account_card
+            gap: 20
+          children:
+            - id: stack_5807
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: badge_1859
+                  component: badge
+                  props:
+                    text: Reconciled
+                    variant: outline
+                - id: paragraph_1860
+                  component: paragraph
+                  props:
+                    text: Closing balance -685.20 GBP · 30 November 2026
+                - id: button_1861
+                  component: button
+                  props:
+                    label: Back to account
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: account_card
+            - id: section_5806
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_statement_card
+                  collapsedKey: help_statement_card
+              children:
+                - id: heading_5800
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5801
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_5802
+                  component: divider
+                  props: {}
+                - id: heading_5803
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5804
+                  component: paragraph
+                  props:
+                    text: Company card · November statement
+                - id: button_5794
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Company card · November statement · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5805
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_statement_card
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4915
+        - id: text_5810
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_4916
-          component: heading
-          props:
-            text: Company card · November statement
-            level: 2
-        - id: paragraph_4917
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4918
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

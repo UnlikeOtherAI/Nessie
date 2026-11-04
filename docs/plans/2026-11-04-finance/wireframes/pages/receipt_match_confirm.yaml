@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3135
+        - id: row_3334
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3132
+            - id: button_3331
               component: button
               props:
                 label: Back
@@ -35,125 +35,155 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_match
-            - id: icon_3133
+            - id: icon_3332
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3134
+            - id: heading_3333
               component: heading
               props:
                 text: Link this transaction?
                 level: 1
-        - id: divider_3139
-          component: divider
-          props: {}
-        - id: row_3138
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_3136
+            - id: button_3330
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Link this transaction? · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_3137
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: table_537
-          component: table
+                - type: toggle
+                  scope: app
+                  stateKey: help_receipt_match_confirm
+        - id: divider_3344
+          component: divider
+          props: {}
+        - id: split_3343
+          component: split
           props:
-            columns:
-              - key: c0
-                label: Receipt
-              - key: c1
-                label: Transaction
-            rows:
-              - c0: OfficeLab · OL-1082
-                c1: OfficeLab · Main account
-              - c0: £120.00 GBP · 2 Nov
-                c1: −£120.00 GBP · 2 Nov
-        - id: paragraph_538
-          component: paragraph
-          props:
-            text: This links the evidence. It does not add a second expense or change either amount.
-        - id: row_541
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 20
           children:
-            - id: button_539
-              component: button
+            - id: stack_3342
+              component: stack
               props:
-                label: Link receipt
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: transaction
-            - id: button_540
-              component: button
-              props:
-                label: Choose another
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_match
+                gap: 20
+              children:
+                - id: table_537
+                  component: table
+                  props:
+                    columns:
+                      - key: c0
+                        label: Receipt
+                      - key: c1
+                        label: Transaction
+                    rows:
+                      - c0: OfficeLab · OL-1082
+                        c1: OfficeLab · Main account
+                      - c0: £120.00 GBP · 2 Nov
+                        c1: −£120.00 GBP · 2 Nov
+                - id: paragraph_538
+                  component: paragraph
+                  props:
+                    text: This links the evidence. It does not add a second expense or change either amount.
+                - id: row_541
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_539
+                      component: button
+                      props:
+                        label: Link receipt
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: transaction
+                    - id: button_540
+                      component: button
+                      props:
+                        label: Choose another
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_match
+            - id: section_3341
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_receipt_match_confirm
+                  collapsedKey: help_receipt_match_confirm
+              children:
+                - id: heading_3335
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3336
+                  component: paragraph
+                  props:
+                    text: >-
+                      Processing: original saved, extraction running. Needs review: check flagged fields.
+                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
+                      alternate, not another purchase. Failed: original retained; retry or enter details.
+                      Compare amounts with the original before marking ready.
+                - id: divider_3337
+                  component: divider
+                  props: {}
+                - id: heading_3338
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3339
+                  component: paragraph
+                  props:
+                    text: Link this transaction?
+                - id: button_3329
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Link this transaction? · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3340
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_receipt_match_confirm
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3140
+        - id: text_3345
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_3141
-          component: heading
-          props:
-            text: Link this transaction?
-            level: 2
-        - id: paragraph_3142
-          component: paragraph
-          props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: button_3143
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

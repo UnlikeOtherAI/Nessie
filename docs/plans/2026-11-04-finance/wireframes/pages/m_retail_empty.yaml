@@ -20,34 +20,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8179
+        - id: row_9983
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_8177
+            - id: icon_9981
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8178
+            - id: heading_9982
               component: heading
               props:
                 text: Finance · Retail team
                 level: 1
-        - id: divider_8183
-          component: divider
-          props: {}
-        - id: row_8182
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_8181
+            - id: button_9980
               component: button
               props:
                 label: Help
@@ -56,6 +46,9 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9988
+          component: divider
+          props: {}
         - id: paragraph_1917
           component: paragraph
           props:
@@ -78,7 +71,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8184
+        - id: text_9989
           component: text
           props:
             text: Northstar · Retail
@@ -92,19 +85,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_8185
+        - id: heading_9984
           component: heading
           props:
-            text: Finance · Retail team
+            text: Help
             level: 2
-        - id: paragraph_8186
+        - id: paragraph_9985
           component: paragraph
           props:
             text: You are viewing the Studio team. Changing teams shows a separate Finance workspace.
-        - id: button_8187
+        - id: button_9986
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

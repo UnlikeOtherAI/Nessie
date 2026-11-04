@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6614
+        - id: row_8079
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6611
+            - id: button_8076
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts_archived
-            - id: icon_6612
+            - id: icon_8077
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6613
+            - id: heading_8078
               component: heading
               props:
                 text: Restore Old cash box?
                 level: 1
-        - id: divider_6618
-          component: divider
-          props: {}
-        - id: row_6617
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6615
+            - id: button_8075
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Restore Old cash box? · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6616
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8087
+          component: divider
+          props: {}
         - id: paragraph_818
           component: paragraph
           props:
@@ -110,7 +90,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6619
+        - id: text_8088
           component: text
           props:
             text: Northstar · Studio
@@ -124,21 +104,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6620
+        - id: heading_8080
           component: heading
           props:
-            text: Restore Old cash box?
+            text: Help
             level: 2
-        - id: paragraph_6621
+        - id: paragraph_8081
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6622
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_8082
+          component: divider
+          props: {}
+        - id: heading_8083
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8084
+          component: paragraph
+          props:
+            text: Restore Old cash box?
+        - id: button_8074
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Restore Old cash box? · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8085
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

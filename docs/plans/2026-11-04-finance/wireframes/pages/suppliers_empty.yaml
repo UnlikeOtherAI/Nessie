@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5660
+        - id: row_6850
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5657
+            - id: button_6847
               component: button
               props:
                 label: Back
@@ -35,94 +35,124 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview_empty
-            - id: icon_5658
+            - id: icon_6848
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5659
+            - id: heading_6849
               component: heading
               props:
                 text: Suppliers
                 level: 1
-        - id: divider_5664
-          component: divider
-          props: {}
-        - id: row_5663
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5661
+            - id: button_6846
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Suppliers · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5662
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_2268
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_suppliers_empty
+        - id: divider_6860
+          component: divider
+          props: {}
+        - id: split_6859
+          component: split
           props:
-            text: No suppliers in this team yet.
-        - id: button_2269
-          component: button
-          props:
-            label: Add a supplier
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: supplier_new
+            gap: 20
+          children:
+            - id: stack_6858
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: paragraph_2268
+                  component: paragraph
+                  props:
+                    text: No suppliers in this team yet.
+                - id: button_2269
+                  component: button
+                  props:
+                    label: Add a supplier
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: supplier_new
+            - id: section_6857
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_suppliers_empty
+                  collapsedKey: help_suppliers_empty
+              children:
+                - id: heading_6851
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6852
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_6853
+                  component: divider
+                  props: {}
+                - id: heading_6854
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6855
+                  component: paragraph
+                  props:
+                    text: Suppliers
+                - id: button_6845
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Suppliers · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6856
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_suppliers_empty
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5665
+        - id: text_6861
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5666
-          component: heading
-          props:
-            text: Suppliers
-            level: 2
-        - id: paragraph_5667
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5668
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

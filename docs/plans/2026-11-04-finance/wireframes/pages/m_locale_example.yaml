@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7428
+        - id: row_9097
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7425
+            - id: button_9094
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_locale
-            - id: icon_7426
+            - id: icon_9095
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7427
+            - id: heading_9096
               component: heading
               props:
                 text: Locale example · Czech
                 level: 1
-        - id: divider_7432
-          component: divider
-          props: {}
-        - id: row_7431
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7429
+            - id: button_9093
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Locale example · Czech · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7430
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_9105
+          component: divider
+          props: {}
         - id: paragraph_1454
           component: paragraph
           props:
@@ -113,7 +93,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7433
+        - id: text_9106
           component: text
           props:
             text: Northstar · Studio
@@ -127,21 +107,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_7434
+        - id: heading_9098
           component: heading
           props:
-            text: Locale example · Czech
+            text: Help
             level: 2
-        - id: paragraph_7435
+        - id: paragraph_9099
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_7436
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_9100
+          component: divider
+          props: {}
+        - id: heading_9101
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9102
+          component: paragraph
+          props:
+            text: Locale example · Czech
+        - id: button_9092
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Locale example · Czech · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9103
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

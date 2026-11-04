@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6470
+        - id: row_7899
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6467
+            - id: button_7896
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transfer_new
-            - id: icon_6468
+            - id: icon_7897
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6469
+            - id: heading_7898
               component: heading
               props:
                 text: Record this transfer?
                 level: 1
-        - id: divider_6474
-          component: divider
-          props: {}
-        - id: row_6473
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6471
+            - id: button_7895
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Record this transfer? · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6472
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_7907
+          component: divider
+          props: {}
         - id: table_688
           component: table
           props:
@@ -125,7 +105,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6475
+        - id: text_7908
           component: text
           props:
             text: Northstar · Studio
@@ -139,21 +119,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6476
+        - id: heading_7900
           component: heading
           props:
-            text: Record this transfer?
+            text: Help
             level: 2
-        - id: paragraph_6477
+        - id: paragraph_7901
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6478
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_7902
+          component: divider
+          props: {}
+        - id: heading_7903
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_7904
+          component: paragraph
+          props:
+            text: Record this transfer?
+        - id: button_7894
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Record this transfer? · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_7905
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

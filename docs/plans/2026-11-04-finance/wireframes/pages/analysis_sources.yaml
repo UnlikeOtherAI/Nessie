@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5408
+        - id: row_6493
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5405
+            - id: button_6490
               component: button
               props:
                 label: Back
@@ -35,111 +35,143 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: analysis_chart
-            - id: icon_5406
+            - id: icon_6491
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5407
+            - id: heading_6492
               component: heading
               props:
                 text: November travel · source entries
                 level: 1
-        - id: divider_5412
-          component: divider
-          props: {}
-        - id: row_5411
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_5409
+            - id: button_6489
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: November travel · source entries · Studio team
-                - type: navigation
-                  targetRoute: agent_request
-            - id: button_5410
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: paragraph_2128
-          component: paragraph
+                - type: toggle
+                  scope: app
+                  stateKey: help_analysis_sources
+        - id: divider_6503
+          component: divider
+          props: {}
+        - id: split_6502
+          component: split
           props:
-            text: Travel · Main account and Company card · 1–30 November · GBP
-        - id: table_2129
-          component: table
-          props:
-            columns:
-              - key: c0
-                label: Account
-              - key: c1
-                label: Travel expenses
-            rows:
-              - c0: Main account
-                c1: £55.00
-              - c0: Company card
-                c1: £24.00
-        - id: paragraph_2130
-          component: paragraph
-          props:
-            text: The selected month and account series remain attached when an agent inspects this analysis.
-        - id: button_2131
-          component: button
-          props:
-            label: Back to analysis
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: analysis_chart
+            gap: 20
+          children:
+            - id: stack_6501
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: paragraph_2128
+                  component: paragraph
+                  props:
+                    text: Travel · Main account and Company card · 1–30 November · GBP
+                - id: table_2129
+                  component: table
+                  props:
+                    columns:
+                      - key: c0
+                        label: Account
+                      - key: c1
+                        label: Travel expenses
+                    rows:
+                      - c0: Main account
+                        c1: £55.00
+                      - c0: Company card
+                        c1: £24.00
+                - id: paragraph_2130
+                  component: paragraph
+                  props:
+                    text: >-
+                      The selected month and account series remain attached when an agent inspects this
+                      analysis.
+                - id: button_2131
+                  component: button
+                  props:
+                    label: Back to analysis
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: analysis_chart
+            - id: section_6500
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_analysis_sources
+                  collapsedKey: help_analysis_sources
+              children:
+                - id: heading_6494
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_6495
+                  component: paragraph
+                  props:
+                    text: >-
+                      Work with this team’s records. Open a row for its details. Your agent can inspect the
+                      current page and help with the same actions you can perform.
+                - id: divider_6496
+                  component: divider
+                  props: {}
+                - id: heading_6497
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_6498
+                  component: paragraph
+                  props:
+                    text: November travel · source entries
+                - id: button_6488
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: November travel · source entries · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_6499
+                  component: button
+                  props:
+                    label: Close help
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_analysis_sources
+                      value: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5413
+        - id: text_6504
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 360
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_5414
-          component: heading
-          props:
-            text: November travel · source entries
-            level: 2
-        - id: paragraph_5415
-          component: paragraph
-          props:
-            text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5416
-          component: button
-          props:
-            label: Close help
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

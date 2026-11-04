@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6662
+        - id: row_8139
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6659
+            - id: button_8136
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile_match
-            - id: icon_6660
+            - id: icon_8137
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6661
+            - id: heading_8138
               component: heading
               props:
                 text: Resolve £24.60 difference
                 level: 1
-        - id: divider_6666
-          component: divider
-          props: {}
-        - id: row_6665
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_6663
+            - id: button_8135
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Resolve £24.60 difference · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_6664
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8147
+          component: divider
+          props: {}
         - id: alert_1833
           component: alert
           props:
@@ -157,7 +137,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6667
+        - id: text_8148
           component: text
           props:
             text: Northstar · Studio
@@ -171,21 +151,47 @@ page:
         - escape
         - button
       content:
-        - id: heading_6668
+        - id: heading_8140
           component: heading
           props:
-            text: Resolve £24.60 difference
+            text: Help
             level: 2
-        - id: paragraph_6669
+        - id: paragraph_8141
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6670
+              Work with this team’s records. Open a row for its details. Your agent can inspect the current
+              page and help with the same actions you can perform.
+        - id: divider_8142
+          component: divider
+          props: {}
+        - id: heading_8143
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8144
+          component: paragraph
+          props:
+            text: Resolve £24.60 difference
+        - id: button_8134
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Resolve £24.60 difference · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8145
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay

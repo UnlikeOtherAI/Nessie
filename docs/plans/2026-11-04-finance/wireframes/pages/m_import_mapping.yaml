@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7154
+        - id: row_8754
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7151
+            - id: button_8751
               component: button
               props:
                 label: Back
@@ -36,48 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_upload
-            - id: icon_7152
+            - id: icon_8752
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7153
+            - id: heading_8753
               component: heading
               props:
                 text: Map statement fields
                 level: 1
-        - id: divider_7158
-          component: divider
-          props: {}
-        - id: row_7157
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_7155
+            - id: button_8750
               component: button
               props:
-                label: Ask agent
-                variant: secondary
-                size: lg
-              interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Map statement fields · Studio team
-                - type: navigation
-                  targetRoute: m_agent_request
-            - id: button_7156
-              component: button
-              props:
-                label: Help
+                label: Help / chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: divider_8762
+          component: divider
+          props: {}
         - id: stepper_1208
           component: stepper
           props:
@@ -215,7 +195,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7159
+        - id: text_8763
           component: text
           props:
             text: Northstar · Studio
@@ -229,22 +209,48 @@ page:
         - escape
         - button
       content:
-        - id: heading_7160
+        - id: heading_8755
           component: heading
           props:
-            text: Map statement fields
+            text: Help
             level: 2
-        - id: paragraph_7161
+        - id: paragraph_8756
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: button_7162
+        - id: divider_8757
+          component: divider
+          props: {}
+        - id: heading_8758
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8759
+          component: paragraph
+          props:
+            text: Map statement fields
+        - id: button_8749
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Map statement fields · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8760
           component: button
           props:
             label: Close help
+            variant: ghost
             size: lg
           interaction:
             - type: close_overlay
