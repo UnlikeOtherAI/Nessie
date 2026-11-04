@@ -34,6 +34,9 @@ all writes are intercepted and no message is sent.
 
 - The customer services admin surface (channel Services section, website chat page, Inbox request lines) has the headless `@nessie/admin test:e2e:clients-services` journey at 1280 and 390 px over a mocked `/api`; it runs locally only, never in CI ([admin surface](../../standards/clients-services.md#admin-surface)).
 
+The service calendar transport fixture owns and restores its synthetic encryption
+ring, so the focused service gate does not require CI encryption settings.
+
 - Clients operator defaults, client language routing, exact-model team policy, cached message translation and reviewed translated replies follow [Clients translation](../../standards/clients-translation.md).
 
 Lifecycle stage dropdowns, the in-context stage editor and collapsed Records
