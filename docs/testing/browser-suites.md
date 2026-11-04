@@ -60,7 +60,6 @@ They run locally on request, never in GitHub Actions; the rules are in
   real Admin with an isolated HTTP mock, never a standalone product template.
   Activation, artifacts and documented Twilio boundaries are in the
   [provider contract](clients-sms-provider-contract.md#running-the-review).
-- **Website chat in Clients browser coverage:** run
 - **Customer services and outreach:** run `pnpm --filter @nessie/admin test:e2e:clients-services`
   and `pnpm --filter @nessie/admin test:e2e:outreach` on this worktree's fixed ports.
   Both use headless Playwright over mocked API responses, at desktop and phone widths.

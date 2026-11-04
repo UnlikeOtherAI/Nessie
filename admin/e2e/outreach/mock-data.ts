@@ -5,7 +5,6 @@ import {
   type MessageTemplate,
   type OutreachBatch,
   type OutreachRecipient,
-  type OutreachRecipientState,
 } from '@nessie/schemas'
 
 /**
@@ -113,7 +112,7 @@ const PEOPLE = [
 
 /** A batch's recipients match its counters, including each filtered report. */
 export const recipientsOf = (batch: OutreachBatch): OutreachRecipient[] => {
-  const ordered: OutreachRecipientState[] = ['sent', 'failed', 'unknown', 'skipped', 'pending']
+  const ordered = ['sent', 'failed', 'unknown', 'skipped', 'pending'] as const
   const states = ordered.flatMap((state) => Array.from({ length: batch.counts[state] }, () => state))
   const started = Date.parse(batch.sentAt ?? NOW_ISO)
   const elapsed = Date.parse(batch.completedAt ?? NOW_ISO) - started

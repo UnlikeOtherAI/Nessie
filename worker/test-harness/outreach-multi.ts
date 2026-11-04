@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict'
-import { fork } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/runtime'
-import { OUTREACH_SEND_TOPIC, type OutreachSendJob } from '@nessie/schemas'
+import { OUTREACH_SEND_TOPIC, type AuthorizedActionContext, type OutreachSendJob } from '@nessie/schemas'
 import { admitOutreachBatch, beginOutreachAudience, commitOutreachAudienceStep, createOutreachBatch,
   nextOutreachAudienceStep, outreachAudienceProgress, prepareOutreachRenderings,
   type OutreachAuthorityCapture } from '@nessie/team-admin'
 
 const sender = (job: OutreachSendJob, conversationId: string, hold: boolean) => {
-  const child = fork(fileURLToPath(new URL('./outreach-multi-worker.ts', import.meta.url)),
-    [JSON.stringify({ conversationId, hold, job })], { execArgv: ['--import', 'tsx'],
+  const child = spawn(process.execPath,
+    ['--import', 'tsx', fileURLToPath(new URL('./outreach-multi-worker.ts', import.meta.url)),
+      JSON.stringify({ conversationId, hold, job })], {
       stdio: ['ignore', 'ignore', 'inherit', 'ipc'], windowsHide: true })
   const offered: string[] = []
   child.on('message', (message: { offered?: string }) => { if (message.offered) offered.push(message.offered) })
@@ -42,7 +42,7 @@ export const runOutreachMultiSmoke = async (prisma: PrismaClient): Promise<void>
     const scope = { organizationId: organization.id, teamId: team.id, userId: user.id }
     const created = await createOutreachBatch(prisma, scope, { name: 'Concurrent send', endpointId: endpoint.id,
       purpose: 'service', body: 'Ahoj {{first_name}}', audience: { kind: 'addresses',
-        items: [1, 2, 3].map((index) => ({ to: `+44770090000${index}`, name: `Jana ${index}` })) } })
+        items: [1, 2, 3].map((index) => ({ to: `+44770090000${index}`, name: `Jana ${index}` })) } }, { status: 'draft' })
     let batch = await beginOutreachAudience(prisma, scope, created.id, null)
     for (;;) {
       const progress = outreachAudienceProgress(batch)!
@@ -55,8 +55,9 @@ export const runOutreachMultiSmoke = async (prisma: PrismaClient): Promise<void>
       if (step.kind !== 'direct') break
     }
     await prepareOutreachRenderings(prisma, scope, batch.id, {})
-    const capture: OutreachAuthorityCapture = async () => ({ decision: { status: 'allowed' },
-      origin: { fixture: 'multi-smoke' } }) as Awaited<ReturnType<OutreachAuthorityCapture>>
+    const capture: OutreachAuthorityCapture = async () => ({ decision: { status: 'allowed', recheckBy: null,
+      entitlements: { kind: 'local', organizationId: organization.id, userId: user.id } },
+    origin: { fixture: 'multi-smoke' } })
     const admitted = await admitOutreachBatch(prisma, scope, { batchId: batch.id,
       actorContext: { fixture: 'actor' } as unknown as AuthorizedActionContext }, new Date(), { capture })
     const conversation = await prisma.commsConversation.create({ data: { organizationId: organization.id,

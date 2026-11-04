@@ -54,6 +54,14 @@ observations, addresses, socials and custom schemas, preserving provider authori
 The [navigation review](plans/2026-09-28-comms/navigation-review.md) records the
 user-job audit, independent reviews and their concrete corrections.
 
+Customer services let a channel manager define a typed job that runs separately
+from the customer's conversation, using only its named app, browser origins or
+calendar. Outreach lets a manager review one frozen audience and message per
+language before sending a batch on a channel. WhatsApp template approval is
+prepared here; WhatsApp delivery remains a separate channel integration. The
+[services standard](standards/clients-services.md) and
+[outreach standard](standards/outreach.md) own these contracts and their gates.
+
 The customer-data scope includes reviewed HubSpot ↔ DeepCRM sync from
 Your settings, with a Clients CRM doorway, per-object directions and explicit
 field mappings. Existing names/companies are reviewed before pairing; HubSpot

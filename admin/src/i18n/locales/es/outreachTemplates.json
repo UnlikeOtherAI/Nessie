@@ -166,7 +166,7 @@
     "approvedAndWaiting": "{{approved}}, {{count, number}} esperando a Meta",
     "approvedAndWaiting_one": "{{approved}}, {{count, number}} esperando a Meta",
     "approvedAndWaiting_other": "{{approved}}, {{count, number}} esperando a Meta",
-    "open": "Plantillas"
+    "open": "Ver plantillas"
   },
   "errors": {
     "OUTREACH_TEMPLATE_NOT_FOUND": "Esta plantilla no es de tu equipo.",

@@ -170,7 +170,7 @@
     "approvedAndWaiting_one": "{{approved}}, na Metu čeká {{count, number}}",
     "approvedAndWaiting_few": "{{approved}}, na Metu čekají {{count, number}}",
     "approvedAndWaiting_other": "{{approved}}, na Metu čeká {{count, number}}",
-    "open": "Šablony"
+    "open": "Zobrazit šablony"
   },
   "errors": {
     "OUTREACH_TEMPLATE_NOT_FOUND": "Tato šablona ve vašem týmu není.",

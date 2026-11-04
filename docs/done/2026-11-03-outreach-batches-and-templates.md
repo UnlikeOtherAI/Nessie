@@ -418,5 +418,6 @@ Approved as written, with the proposed defaults:
    WhatsApp route, so template approval has one webhook shape.
 7. **Person-made batches:** the person's own Send is enough.
 
-Status: approved for build. Delivered as one integration branch,
-`claude/outreach`, and one pull request.
+Status: delivered. The implemented contract and verification gates are in
+[outreach](../standards/outreach.md). WhatsApp template approval is delivered;
+the future WhatsApp channel transport described in section 6 remains separate.
