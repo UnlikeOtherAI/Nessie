@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { summarize, type HarnessRecord } from '../test-harness/learning/report.js'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { openResultSink, pairedComparison, summarize, type HarnessRecord } from '../test-harness/learning/report.js'
 
 // Minimal summary inputs: this test concerns accounting, not schema admission.
 const entry = (scope: string, status: string, tokens: number, cost: number | null): HarnessRecord => ({
@@ -26,4 +29,27 @@ test('partial pricing remains unknown instead of under-reporting a lifecycle cos
   const [row] = summarize([entry('org-a', 'Passed', 20, 2), entry('org-b', 'Passed', 30, null)])
   assert.equal(row?.estimatedCost, null)
   assert.equal(row?.costPerSuccess, null)
+})
+
+test('a second study cannot overwrite or append to a retained result file', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'learning-report-'))
+  try {
+    await openResultSink(directory)
+    const file = join(directory, 'results.jsonl')
+    await writeFile(file, '{"retained":true}\n')
+    await assert.rejects(openResultSink(directory), { code: 'EEXIST' })
+    assert.equal(await readFile(file, 'utf8'), '{"retained":true}\n')
+  } finally { await rm(directory, { recursive: true }) }
+})
+
+test('paired comparisons cannot match different generated worlds just because fixture and rollout match', () => {
+  const learned = entry('learned', 'Passed', 10, null)
+  const baseline = entry('baseline', 'Failed', 10, null)
+  Object.assign(learned.record, { model: 'reader', task: 'task', repeat: 1, independentHistoryId: 'history-a' })
+  Object.assign(baseline.record, { model: 'reader', task: 'task', repeat: 1, independentHistoryId: 'history-b', arm: 'B0' })
+  assert.equal(pairedComparison([learned, baseline], 'L3', 'B0').pairs, 0)
+  baseline.record.independentHistoryId = 'history-a'
+  const paired = pairedComparison([learned, baseline], 'L3', 'B0')
+  assert.equal(paired.pairs, 1)
+  assert.equal(paired.rescues, 1)
 })
