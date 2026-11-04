@@ -216,8 +216,12 @@ export const installFile = async (
     restoreSource = false
     if (options.readOnly) await setReadOnly(target, true)
   } catch (error) {
-    if (restoreSource) await moveAcrossVolumes(staged, source, false).catch(() => undefined)
-    else await unlink(fsPath(staged)).catch(() => undefined)
+    // A moved source is always one the engine made (a download, a re-rendering,
+    // a merge) and can make again: one that cannot go back is dropped, never
+    // left beside the person's file under a hidden name.
+    const dropStaged = () => unlink(fsPath(staged)).catch(() => undefined)
+    if (restoreSource) await moveAcrossVolumes(staged, source, false).catch(dropStaged)
+    else await dropStaged()
     if (isBusyError(error)) throw new FolderSyncFileBusyError(`${basename(target)} is in use.`)
     throw error
   }
@@ -318,6 +322,19 @@ export const keepCopyInTrash = async (
   }
   await mkdir(fsPath(dirname(target)), { recursive: true })
   await writeNewFile(target, bytes)
+  return target
+}
+
+/** Keep a copy of a file in the folder that is about to be replaced (streamed; any size) in the trash. */
+export const keepFileCopyInTrash = async (
+  trashDir: string, root: string, relPath: string, now: number,
+): Promise<string> => {
+  let target = confinedPath(join(trashDir, dayStamp(now)), relPath)
+  for (let n = 2; await lstatOrNull(target) !== null; n += 1) {
+    target = confinedPath(join(trashDir, dayStamp(now)), `${relPath} (${n})`)
+  }
+  await mkdir(fsPath(dirname(target)), { recursive: true })
+  await copyFile(fsPath(confinedPath(root, relPath)), fsPath(target), constants.COPYFILE_EXCL)
   return target
 }
 

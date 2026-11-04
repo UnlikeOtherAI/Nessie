@@ -93,6 +93,11 @@ export type FolderSyncTransport = {
 export const syncErrorCode = (error: unknown): ExecutorFolderSyncErrorCode | string | null =>
   error instanceof ExecutorApiError ? error.code ?? null : null
 
+/** True for the 403 `EXECUTOR_FOLDER_SYNC_READ_ONLY` that refuses a move into another space. */
+export const refusedAsOtherSpace = (error: unknown): boolean =>
+  error instanceof ExecutorApiError && error.code === EXECUTOR_FOLDER_SYNC_ERROR_CODES.READ_ONLY
+  && (error.details as { reason?: unknown } | undefined)?.reason === 'other_space'
+
 /** A 409 `EXECUTOR_FOLDER_SYNC_CONFLICT`'s head and reason, or null. */
 export const conflictDetails = (error: unknown): FolderSyncConflictErrorDetails | null => {
   if (!(error instanceof ExecutorApiError) || error.code !== EXECUTOR_FOLDER_SYNC_ERROR_CODES.CONFLICT) return null

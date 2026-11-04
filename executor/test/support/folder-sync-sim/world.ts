@@ -15,7 +15,7 @@ import { SimServer } from './sim-server.js'
  * is left to do; the oracles then judge what is left.
  */
 
-export type WorldOptions = { replicas: number; seedPages: number; skew: boolean }
+export type WorldOptions = { replicas: number; seedPages: number; skew: boolean; serial?: boolean }
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const FAULT_OPERATIONS = [
@@ -63,7 +63,7 @@ export class SimWorld {
       const skewMs = n === skewed ? (this.rng.chance(0.5) ? DAY_MS : -DAY_MS) : 0
       const label = `PC${n + 1}`
       const replica = await SimReplica.create(label, this.server.view(label), () => this.clock, skewMs,
-        (who, operation, pageId) => this.duringTransfer(who, operation, pageId))
+        (who, operation, pageId) => this.duringTransfer(who, operation, pageId), options.serial === true)
       this.replicas.push(replica)
       if (skewMs !== 0) this.log(`${label} clock is ${skewMs > 0 ? '+' : '-'}1 day`)
     }
@@ -213,13 +213,12 @@ export class SimWorld {
       await runConsoleCommand(replica.context, { command: 'resolve', clientConflictId: row.clientConflictId, resolution })
       this.log(`${replica.label} person picks ${resolution} in the console for ${row.relPath}`)
     } else {
+      // The person picks on the row Nessie shows them; one drawn before the row
+      // changed carries an old `occurredAt`, which the resolve route refuses.
       const seen = replica.view.conflicts.get(row.clientConflictId)
       const expectedOccurredAt = rng.chance(0.8) && seen ? seen.occurredAt : '2020-01-01T00:00:00.000Z'
-      replica.view.instructions = {
-        heldDeletes: null,
-        resolveConflicts: [{ clientConflictId: row.clientConflictId, resolution, expectedOccurredAt }],
-      }
-      this.log(`${replica.label} person picks ${resolution} in Nessie for ${row.relPath}`)
+      const taken = replica.view.resolveInNessie(row.clientConflictId, resolution, expectedOccurredAt)
+      this.log(`${replica.label} person picks ${resolution} in Nessie for ${row.relPath}${taken ? '' : ' (refused: stale)'}`)
     }
     return true
   }

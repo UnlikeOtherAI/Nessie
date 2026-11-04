@@ -98,4 +98,8 @@ export class EngineStore {
   replaceManifest(manifest: RemoteManifest, cursors: FolderSyncCursors): Promise<void> {
     return this.serial(() => this.store.replaceManifest(manifest, cursors))
   }
+
+  setSpaceDirs(spaceDirs: Record<string, string>): Promise<void> {
+    return this.serial(() => this.store.setSpaceDirs(spaceDirs))
+  }
 }

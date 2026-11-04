@@ -114,7 +114,7 @@ export const readFolderSyncVersionBytes = async (
   if (envelope.pageId !== input.pageId || envelope.versionId !== input.versionId) {
     throw folderSyncError('ENVELOPE_INVALID', 'The envelope names another version.')
   }
-  const admission = await admitFolderSyncRequest(prisma, deps, { ...envelope, signature, payload: envelope }, 'read', now)
+  const admission = await admitFolderSyncRequest(prisma, deps, { ...envelope, signature, payload: envelope }, now)
   const organizationId = admission.executor.organizationId
   const includeSensitive = await effectiveIncludeSensitive(prisma, admission.sync)
   const mirrored = await listMirroredSpaces(prisma, {

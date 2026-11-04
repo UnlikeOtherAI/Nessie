@@ -7,7 +7,8 @@
 //
 // Per viewport: the request raises a banner on the computer's Overview and a
 // chip in Documents → Allow (after the disclosure) → live → a report brings a
-// conflict and the bell row, with no reload → Open document → Keep mine → a
+// conflict to decide and notes to read (a closed space, a refused move
+// between spaces) and the bell row, with no reload → Open document → Keep mine → a
 // stale choice is refused and the screen re-reads → held deletions → Put the
 // files back → Pause / Resume → Turn off. The Computers list marks a syncing
 // computer. Pictures land in .artifacts/folder-sync/ (never committed).
@@ -174,21 +175,35 @@ try {
       const firstConflict = randomUUID()
       const occurredAt = new Date(Date.now() - 5 * 60_000).toISOString()
       await pc.machine.report({
-        state: 'needs_attention', counts: { pendingUploads: 1, pendingDownloads: 2, openConflicts: 2, notSynced: 3 },
+        state: 'needs_attention', counts: { pendingUploads: 1, pendingDownloads: 2, openConflicts: 4, notSynced: 3 },
         conflicts: [
           { clientConflictId: firstConflict, kind: 'conflicted_copy', reason: 'edited_on_both_sides',
-            relPath: 'UnlikeOtherAI/My Documents/Quarterly plan for the board meeting.md', pageId: myDocs.page.id,
-            copy: { relPath: 'UnlikeOtherAI/My Documents/Quarterly plan (conflicted copy).md', pageId: null },
+            relPath: 'My Documents/Quarterly plan for the board meeting.md', pageId: myDocs.page.id,
+            copy: { relPath: 'My Documents/Quarterly plan (conflicted copy).md', pageId: null },
             occurredAt, headVersionId: null },
           { clientConflictId: randomUUID(), kind: 'quarantined', reason: 'read_only_spreadsheet',
-            relPath: 'UnlikeOtherAI/Specs/Budget.xlsx', pageId: null,
-            copy: { relPath: 'UnlikeOtherAI/Specs/Budget (your edit – not synced).xlsx', pageId: null },
+            relPath: 'Specs/Budget.xlsx', pageId: null,
+            copy: { relPath: 'Specs/Budget (your edit – not synced).xlsx', pageId: null },
             occurredAt, headVersionId: null },
+          // A whole space closed by a colleague: nothing to decide, and not "a document".
+          { clientConflictId: randomUUID(), kind: 'info', reason: 'access_removed',
+            relPath: 'Marketing & Sales', pageId: null, copy: null, occurredAt, headVersionId: null },
+          // A file moved into another space's folder was put back.
+          { clientConflictId: randomUUID(), kind: 'info', reason: 'moved_to_other_space',
+            relPath: 'Specs/Launch plan.md', pageId: null, copy: null, occurredAt, headVersionId: null },
         ],
       })
       await page.waitForFunction(() => document.querySelector('[data-testid="folder-sync-state"]')?.textContent === 'Needs you',
         undefined, { timeout: 30_000 })
-      assert.equal(await page.locator('[data-sync-conflict-path]').count(), 2)
+      assert.equal(await page.locator('[data-sync-conflict-path]').count(), 4)
+      // Only the edit made in both places is a decision; the rest are notes.
+      const notes = page.locator('[data-sync-notes]')
+      assert.equal(await notes.locator('[data-sync-conflict-path]').count(), 3)
+      assert.equal(await notes.getByText('Quarterly plan for the board meeting.md').count(), 0)
+      await notes.getByText('You no longer have access to this space in Nessie', { exact: false }).waitFor()
+      await notes.getByText('Files can’t move between spaces', { exact: false }).waitFor()
+      assert.equal(await page.getByText('this document', { exact: false }).count(), 0)
+      await page.getByText('3 items aren’t synced', { exact: false }).waitFor()
       await shot(page, '05-live-conflicts')
 
       // 5. The bell names neither the computer nor the file and opens the Sync tab.

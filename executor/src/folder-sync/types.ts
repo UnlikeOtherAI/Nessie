@@ -302,6 +302,13 @@ export type ReconcileAction =
     state: FolderSyncEntryState
     detail: SyncEntryDetail | null
   }
+  /**
+   * Keep mine (A4): the conflicted copy's bytes replace the canonical file at
+   * `relPath`, which must still hold `canonicalHash`. Never planned: the
+   * person's resolution journals it, so a crash inside the replace is put
+   * right (and the replace finished) by the replay.
+   */
+  | KeepMineAction
 
 /**
  * R2: the local version moves to its conflicted-copy name so the server head
@@ -315,4 +322,12 @@ export type ConflictCopyAction = {
   copyRelPath: string
   reason: Extract<FolderSyncConflictReason, 'edited_on_both_sides' | 'created_on_both_sides'>
   expect: ActionExpectation
+}
+
+export type KeepMineAction = {
+  type: 'keepMine'
+  pageId: string | null
+  relPath: string
+  copyRelPath: string
+  expect: { canonicalHash: string | null; copyHash: string }
 }

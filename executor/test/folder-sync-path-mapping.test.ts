@@ -53,6 +53,22 @@ test('documents get .md, spreadsheets .xlsx, files their attachment extension on
   assert.equal(tree.get(folder.id), 'Projects/Archive')
 })
 
+test('names a case-insensitive file system folds together are told apart', () => {
+  // NTFS and APFS compare by upper case: final and medial sigma, the long s and
+  // dotless i, the micro sign and Greek mu name one file there, though their
+  // plain lower cases differ. Each pair must take its own name, or two pages
+  // would be written to one file.
+  const pairs: Array<[string, string]> = [['Ας', 'Ασ'], ['ſtatus', 'status'], ['ıd', 'id'], ['µm', 'μm']]
+  for (const [first, second] of pairs) {
+    const a = page({ title: first })
+    const b = page({ title: second })
+    const tree = mapTree([SPACE], [a, b]).paths
+    const names = [tree.get(a.id), tree.get(b.id)]
+    assert.ok(names.every(Boolean), `${first} / ${second} both mapped`)
+    assert.notEqual(names[0]!.toUpperCase(), names[1]!.toUpperCase(), `${first} / ${second}`)
+  }
+})
+
 test('illegal characters, control characters and trailing dots and spaces are cleaned', () => {
   assert.equal(nameParts({ id: 'a', kind: 'folder', title: 'a<b>c:d"e/f\\g|h?i*j', head: null }).base, 'a_b_c_d_e_f_g_h_i_j')
   assert.equal(nameParts({ id: 'a', kind: 'folder', title: 'bell\u0007\u0000tab\u0009', head: null }).base, 'belltab')
@@ -73,6 +89,31 @@ test('a leading dot becomes _. so the file is not hidden', () => {
   const env = page({ title: '.env', kind: 'file', head: { extension: null } })
   assert.equal(pathOf([env], env), 'Projects/_.env')
   assert.equal(isIgnoredName('_.env'), false)
+})
+
+test('a page is never mapped to a name the scanner ignores', () => {
+  // A file written under an ignored name is never hashed again, so its edits
+  // would never reach Nessie and its page would wait forever.
+  const pages = [
+    page({ title: 'Q3 numbers.tmp', kind: 'file', head: { extension: 'tmp' } }),
+    page({ title: 'setup.part', kind: 'file', head: { extension: 'part' } }),
+    page({ title: 'Builds.temp', kind: 'folder', head: null }),
+    page({ title: '~$template', kind: 'document' }),
+    page({ title: '#scratch#', kind: 'folder', head: null }),
+    page({ title: 'Thumbs.db', kind: 'file', head: { extension: 'db' } }),
+    page({ title: 'desktop.ini', kind: 'file', head: { extension: 'ini' } }),
+    page({ title: 'Plain', kind: 'document' }),
+  ]
+  const spaces: MappingSpace[] = [{ id: '10000000-0000-4000-8000-0000000000aa', name: 'Logs.tmp', personal: false }]
+  const tree = mapTree([SPACE, ...spaces], pages)
+  for (const target of pages) {
+    const path = tree.paths.get(target.id)
+    assert.ok(path, target.title)
+    assert.equal(isIgnoredPath(path), false, path)
+  }
+  assert.equal(tree.paths.get(pages.at(-1)!.id), 'Projects/Plain.md', 'ordinary names are untouched')
+  assert.equal(isIgnoredName(tree.spaceDirs.get(spaces[0]!.id)!), false)
+  assert.equal(isIgnoredName(teamFolderName('Drafts.part', '30000000-0000-4000-8000-000000000001', [])), false)
 })
 
 test('NFD titles map to NFC names and collide with their NFC twin', () => {
@@ -206,6 +247,10 @@ test('copy names keep the extension, stay within a segment and are never ignored
   const long = conflictedCopyName(`${'x'.repeat(400)}.md`, 'PC', '2026-11-03 1405')
   assert.ok(utf8Bytes(long) <= FOLDER_SYNC_PATH_LIMITS.segmentBytes)
   assert.ok(long.endsWith('(conflicted copy – PC – 2026-11-03 1405).md'))
+  // Nessie's labels can be long: the label gives way, never the name or the extension.
+  const named = conflictedCopyName('Plan.md', `Žluťoučký ${'počítač '.repeat(40)}`, '2026-11-03 1405')
+  assert.ok(utf8Bytes(named) <= FOLDER_SYNC_PATH_LIMITS.segmentBytes)
+  assert.match(named, /^Plan \(conflicted copy – Žluťoučký počítač .* – 2026-11-03 1405\)\.md$/u)
 })
 
 test('ignore list (§2.3)', () => {

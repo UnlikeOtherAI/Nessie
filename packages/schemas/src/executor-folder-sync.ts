@@ -309,13 +309,14 @@ export type FolderSyncCounts = z.infer<typeof FolderSyncCountsSchema>
 
 /**
  * Whether counts allow `up_to_date`: nothing pending or waiting, no open
- * conflict and no deletion held for a person. The engine picks its state with
- * this, and the admin derives its Sync tab from the report's counts with it,
- * never from a 2xx.
+ * conflict, no entry resting in `error` (its change is in neither place yet)
+ * and no deletion held for a person. The engine picks its state with this,
+ * and the admin derives its Sync tab from the report's counts with it, never
+ * from a 2xx; the console, tray and menu bar refuse the same counts.
  */
 export const folderSyncCountsAreSettled = (counts: FolderSyncCounts): boolean =>
-  counts.pendingUploads + counts.pendingDownloads + counts.waiting === 0
-  && counts.openConflicts === 0 && counts.heldDeletes === 0
+  counts.pendingUploads + counts.pendingDownloads + counts.waiting === 0 && counts.openConflicts === 0
+  && counts.errors === 0 && counts.heldDeletes === 0
 
 /**
  * Deletions the mass-delete brake is holding. `batchId` names this held set;

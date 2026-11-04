@@ -45,7 +45,7 @@ export const createSyncHarness = async (options: {
   }
   const newEngine = () => new FolderSyncEngine({
     stateDir, executorId: server.executorId, transport, security: testSecurity,
-    now: () => clock, computerLabel: 'Laptop', utcOffsetMinutes: () => 0,
+    now: () => clock, utcOffsetMinutes: () => 0,
   })
   let engine = newEngine()
   const teamDir = () => join(root, 'UnlikeOtherAI')

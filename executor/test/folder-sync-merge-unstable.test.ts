@@ -21,7 +21,8 @@ for (const gapMs of [0, 500, 1_000, 1_500, 1_900, 2_100, 3_000]) {
     const server = h.server.text(h.server.pages.get(doc.id))
     const local = await h.read('Projects/Plan.md')
     const copies = [...h.server.pages.values()].filter((page) => page.title.includes('conflicted copy'))
-    const kept = (needle: string) => server.includes(needle) || copies.some((page) => h.server.text(page).includes(needle))
+    const kept = (needle: string) =>
+      server.includes(needle) || copies.some((page) => h.server.text(page).includes(needle))
     assert.ok(kept('one PC'), `the other computer's edit survives: ${JSON.stringify(server)}`)
     assert.ok(kept('five laptop'), `this computer's edit survives: ${JSON.stringify(server)}`)
     assert.equal(local, server)

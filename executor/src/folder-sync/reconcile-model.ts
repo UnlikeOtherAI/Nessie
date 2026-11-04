@@ -86,6 +86,8 @@ export type ReconcileInput = {
   mergeBases: ReadonlySet<string>
   /** The person's answer to the held deletes, relayed by the report. */
   heldDecision: HeldDeleteDecision | null
+  /** Space id → the directory that last held it here (renamed or removed even with no entries in it). */
+  spaceDirs?: Readonly<Record<string, string>>
 }
 
 export type ReconcilePlan = {
@@ -128,11 +130,14 @@ export const operationKeyFor = (
  * A new version names its operation key: a session's intent carries the base
  * revision, so a write replanned at a new revision must not resume the old
  * session, whose completion would answer the old revision's 409 forever.
+ * A new page names its page key for the same reason: its intent carries the
+ * parent and title it was planned with, and a create replanned under another
+ * parent is another upload (the server refuses a session key reused for it).
  */
 export const uploadSessionKey = (
-  target: { pageId: string } | { relPath: string }, contentHash: string, operationKey?: string,
+  target: { pageId: string } | { relPath: string }, contentHash: string, writeKey?: string,
 ): string => stableId('upload', 'pageId' in target ? target.pageId : nameKey(target.relPath), contentHash,
-  ...(operationKey ? [operationKey] : []))
+  ...(writeKey ? [writeKey] : []))
 
 // ── Conflict rows and copy names ────────────────────────────────────────────
 
@@ -154,10 +159,18 @@ const withinSegment = (stem: string, marker: string, ext: string): string => {
   return `${kept}${marker}${ext}`
 }
 
+/** A computer's label keeps at most this much of a copy name, so the file's own name survives. */
+const COPY_LABEL_BYTES = 64
+
 /** R2: `<name> (conflicted copy – <computer> – <yyyy-mm-dd HHmm>).<ext>`. */
 export const conflictedCopyName = (name: string, computerLabel: string, stamp: string): string => {
   const { stem, ext } = splitExtension(name)
-  return withinSegment(stem, ` (conflicted copy – ${cleanSegment(computerLabel)} – ${stamp})`, ext)
+  let label = ''
+  for (const codePoint of cleanSegment(computerLabel)) {
+    if (utf8Bytes(label + codePoint) > COPY_LABEL_BYTES) break
+    label += codePoint
+  }
+  return withinSegment(stem, ` (conflicted copy – ${label.trimEnd()} – ${stamp})`, ext)
 }
 
 /** R1: `<name> (your edit – not synced – <yyyy-mm-dd HHmm>).<ext>`; `ignore.ts` keeps it local. */

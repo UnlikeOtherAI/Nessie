@@ -279,9 +279,9 @@
       "sensitiveIncluded": "Inclusi",
       "sensitiveExcluded": "Esclusi"
     },
-    "notSynced": "{{count}} documenti restano solo in Nessie, per esempio quelli riservati.",
-    "notSynced_one": "Un documento resta solo in Nessie, per esempio uno riservato.",
-    "notSynced_other": "{{count}} documenti restano solo in Nessie, per esempio quelli riservati.",
+    "notSynced": "{{count}} elementi non vengono sincronizzati: spazi esclusi di proposito, come quelli riservati, documenti che non hanno ancora nulla da copiare e collegamenti.",
+    "notSynced_one": "Un elemento non viene sincronizzato: uno spazio escluso di proposito, un documento che non ha ancora nulla da copiare o un collegamento.",
+    "notSynced_other": "{{count}} elementi non vengono sincronizzati: spazi esclusi di proposito, come quelli riservati, documenti che non hanno ancora nulla da copiare e collegamenti.",
     "controls": {
       "pause": "Metti in pausa",
       "resume": "Riprendi",
@@ -322,6 +322,11 @@
       "open": "Apri documento",
       "applying": "La tua scelta viene applicata su {{name}}…"
     },
+    "notes": {
+      "title": "Note della sincronizzazione",
+      "description": "Ciò che la sincronizzazione ha sistemato da sola o non può ancora sincronizzare. Qui non c’è niente da decidere; ignora una nota dopo averla letta.",
+      "list": "Note della sincronizzazione"
+    },
     "reason": {
       "edited_on_both_sides": "Modificato in Nessie e su {{name}} nello stesso momento. Entrambe le versioni restano: la tua come copia in conflitto.",
       "created_on_both_sides": "Creato in entrambi i posti con lo stesso nome. Restano entrambi: il tuo come copia in conflitto.",
@@ -330,12 +335,13 @@
       "folder_deleted_here_child_restored": "La sua cartella è stata eliminata su {{name}}, ma questo file è cambiato in Nessie, quindi sono stati rimessi entrambi.",
       "folder_deleted_in_nessie_child_recreated": "La sua cartella è stata eliminata in Nessie mentre modificavi questo file. Sono stati ricreati entrambi.",
       "renamed_in_nessie": "Rinominato o spostato in Nessie mentre lo rinominavi. È stato tenuto il nome di Nessie.",
+      "moved_to_other_space": "Su {{name}} i file non si possono spostare tra spazi, quindi è stato rimesso al suo posto. Spostalo nell’altro spazio in Nessie.",
       "type_changed": "Un file e una cartella avevano lo stesso nome. Quello su {{name}} è stato rinominato.",
       "read_only_document_formatting": "Questo documento ha una formattazione che un file non può contenere, quindi su {{name}} è di sola lettura. La tua modifica è tenuta accanto.",
       "read_only_spreadsheet": "I fogli di calcolo su {{name}} sono di sola lettura; modificali in Nessie. La tua modifica è tenuta accanto.",
       "read_only_published": "Puoi leggere questo documento ma non modificarlo. La tua modifica è tenuta accanto.",
       "read_only_no_write_access": "Non puoi modificare questo documento. La tua modifica è tenuta accanto.",
-      "access_removed": "Non puoi più aprire questo documento, quindi è stato rimosso da {{name}}.",
+      "access_removed": "Non hai più accesso a questo spazio in Nessie, quindi la sua cartella è stata spostata in File eliminati su {{name}}.",
       "access_removed_edit_kept": "Hai perso l’accesso durante la modifica. La tua modifica non è stata caricata e resta su {{name}}.",
       "too_large": "Troppo grande per la sincronizzazione. Resta su {{name}}.",
       "storage_full": "Lo spazio della tua organizzazione è pieno. La sincronizzazione riproverà più tardi.",

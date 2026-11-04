@@ -292,7 +292,11 @@ housekeeping bounds is replay cost and index staleness, never history.
 - Automatic versions fire every `compactEveryBatches` (200) batches, after
   `compactAfterIdleMs` (5 min) of quiet with unsaved batches, before every
   destructive operation by anyone, at an agent run's first write to a page,
-  after an import and after a restore.
+  after an import and after a restore. Creating a page writes no version (no
+  xlsx write on the request path); the idle sweep gives a page that has none
+  and no unsaved batches — created and never edited — its first version on its
+  next tick, because no batch ever would. Until then the page has no xlsx of
+  record, and folder sync, which mirrors versions, has nothing to put on disk.
 - **Search is stale between versions**, bounded by those two triggers. The
   pane's find and `sheet_find` read the live model, so a person never sees the
   stale projection; retrieval can.

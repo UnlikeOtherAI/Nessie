@@ -258,6 +258,7 @@ export {
   createFolderSyncPage,
   moveFolderSyncPage,
   writeFolderSyncDocument,
+  type FolderSyncArchiveApplied,
 } from './folder-sync-writes.js'
 export {
   beginFolderSyncUpload,

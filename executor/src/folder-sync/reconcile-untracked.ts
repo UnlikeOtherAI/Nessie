@@ -39,6 +39,9 @@ export const planRemoteOnly = (ctx: ReconcileContext, tracked: ReadonlySet<strin
     }
     if (page.kind !== 'folder' && page.head === null) continue
     const want = ctx.wanted(mapped)
+    // A page lands only inside its own parent folder: writing it while the
+    // parent waits would make that directory on disk for whoever holds the path.
+    if (!ctx.parentPlaced(page, want)) continue
     const claimed = ctx.claim(page, want)
     if (claimed !== 'cleared') continue
     ctx.materialize(page, want, null)

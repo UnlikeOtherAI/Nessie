@@ -55,8 +55,10 @@ export const RATE_LIMIT_BUCKETS = {
   // The one daemon route that carries bytes, with a body limit raised to a
   // 4 MiB image's base64: the session floor would let one IP send gigabytes.
   executorAttachmentIp: 'executor.attachment.ip',
-  // Folder sync: the signed JSON routes, and the two byte routes apart.
+  // Folder sync: the signed JSON routes, the download route, and the upload
+  // part route, each apart.
   executorSyncIp: 'executor.sync.ip',
+  executorSyncDownloadIp: 'executor.sync_download.ip',
   executorSyncBytesIp: 'executor.sync_bytes.ip',
   publicRouteIp: 'api.public.ip',
   // Dictation is handler-applied, not global: the transcription route is
@@ -253,13 +255,13 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
 /**
  * Folder sync's routes (docs/standards/folder-sync.md → "Wire"). The byte
  * routes are a GET and a PUT, so they are matched here by method and path
- * rather than in the POST table.
+ * rather than in the POST table. A download has no body to parse before its
+ * signature and an initial sync makes one per file, so it has a wider bucket
+ * than an 8 MiB upload part.
  */
 const EXECUTOR_SYNC_PREFIX = '/api/executor-daemon/sync/'
-const EXECUTOR_SYNC_BYTE_ROUTES = new Set([
-  'GET /api/executor-daemon/sync/pages/:pageId/versions/:versionId/bytes',
-  'PUT /api/executor-daemon/sync/uploads/:uploadId/parts/:partNumber',
-])
+const EXECUTOR_SYNC_DOWNLOAD_ROUTE = 'GET /api/executor-daemon/sync/pages/:pageId/versions/:versionId/bytes'
+const EXECUTOR_SYNC_PART_ROUTE = 'PUT /api/executor-daemon/sync/uploads/:uploadId/parts/:partNumber'
 
 /**
  * Which bucket governs this request, or null when nothing does.
@@ -274,7 +276,9 @@ export const resolveGlobalRateLimitBucket = (input: {
   routePath: string
 }): RateLimitBucketName | null => {
   const method = input.method.toUpperCase()
-  if (EXECUTOR_SYNC_BYTE_ROUTES.has(`${method} ${input.routePath}`)) return 'executorSyncBytesIp'
+  const syncRoute = `${method} ${input.routePath}`
+  if (syncRoute === EXECUTOR_SYNC_DOWNLOAD_ROUTE) return 'executorSyncDownloadIp'
+  if (syncRoute === EXECUTOR_SYNC_PART_ROUTE) return 'executorSyncBytesIp'
   if (method === 'POST' && input.routePath.startsWith(EXECUTOR_SYNC_PREFIX)) return 'executorSyncIp'
   if (method === 'GET' && input.routePath === '/api/auth/me') return 'authMeIp'
   if (method === 'GET' && input.routePath === '/api/auth/landing-teams') return 'landingTeamsIp'

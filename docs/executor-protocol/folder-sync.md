@@ -68,7 +68,8 @@ the table below.
 `basename(root)`, never a path. The only route that creates the sync row (as
 `requested`); see the standard for re-asking and re-pairing. The answer:
 `status`, `teamLabel` (the team's display name, for the team folder),
-effective `includeSensitive` (false when the organisation or team locks it
+`computerLabel` (the computer's name as Nessie shows it, for conflicted copies
+and change comments), effective `includeSensitive` (false when the organisation or team locks it
 off), `manageUrl` (`<admin origin>/admin/computers/<executorId>?tab=sync`, the
 console's Open Nessie), `limits` (`maxUploadBytes`, the lower of 5 GiB and the
 server's upload ceiling; `partBytes`; `markdownMaxBytes`) and
@@ -125,10 +126,17 @@ The daemon verifies the SHA-256 against the `SyncPage` head before installing.
 - `POST …/pages/:pageId/archive`: `{ operationKey, pageId, baseRevision,
   descendantCount, heldDeleteBatchId }`. Archives the subtree without purging
   its bytes and answers `{ archivedPageIds }`. `heldDeleteBatchId` is set when
-  a person released this delete from a held batch.
+  a person released this delete from a held batch. `descendantCount` is
+  required: an archive that would take a live page the mirror does not show
+  (restricted, agent-private, excluded as sensitive, undisclosed) is refused
+  with `EXECUTOR_FOLDER_SYNC_READ_ONLY`, and the rest are counted against it
+  under the tree lock.
+- A move or an archive of a page that is read-only on the computer (a
+  spreadsheet, a lossy document, a published-only page) is refused with
+  `EXECUTOR_FOLDER_SYNC_READ_ONLY`, as its content write is.
 
-`operationKey` and `descendantCount` are optional in the schema only so
-earlier bodies parse; the server refuses a write without an operation key.
+`operationKey` is optional in the schema only so earlier bodies parse; the
+server refuses a write without one.
 
 ### Uploads
 
@@ -168,7 +176,7 @@ the engine's `FolderSyncReport`, up to 200 `ConflictReport` rows upserted by
 daemon carried out. Accepted in every status; a `disabled` row stores nothing.
 The answer is `{ status, instructions: { heldDeletes, resolveConflicts } }`:
 the row status (`paused`, `disabled` and `needs_reauthorization` tell the
-daemon to stop writing), the person's held-delete decision `{ batchId,
+daemon to stop), the person's held-delete decision `{ batchId,
 decision }` while the daemon still holds that batch, and each pending
 `{ clientConflictId, resolution, expectedOccurredAt }` choice made in Nessie.
 
@@ -187,14 +195,14 @@ It updates an existing sync row only.
 | `EXECUTOR_FOLDER_SYNC_NOT_REQUESTED` | 409 | handshake |
 | `EXECUTOR_FOLDER_SYNC_NOT_CONFIRMED` | 409 | wait; console shows `waiting_for_confirmation` |
 | `EXECUTOR_FOLDER_SYNC_PRIVATE_ONLY` | 403 | stop; console shows `not_private` |
-| `EXECUTOR_FOLDER_SYNC_PAUSED` | 409 | stop writing until resumed |
+| `EXECUTOR_FOLDER_SYNC_PAUSED` | 409 | stop until resumed; every route but the handshake and the report answers it while paused |
 | `EXECUTOR_FOLDER_SYNC_DISABLED` | 409 | stop; files stay in place |
 | `EXECUTOR_FOLDER_SYNC_REAUTHORIZE` | 409 | stop; console shows `needs_reauthorization` |
 | `EXECUTOR_FOLDER_SYNC_UNAVAILABLE` | 503 | retry with backoff |
 | `EXECUTOR_FOLDER_SYNC_CONFLICT` | 409 | replan with `details.page` as the head, by `details.reason` |
 | `EXECUTOR_FOLDER_SYNC_OPERATION_MISMATCH` | 409 | a client defect: drop the key and replan |
 | `EXECUTOR_FOLDER_SYNC_CURSOR_EXPIRED` | 410 | restart the snapshot |
-| `EXECUTOR_FOLDER_SYNC_READ_ONLY` | 403 | quarantine (R1); treat the page as read-only |
+| `EXECUTOR_FOLDER_SYNC_READ_ONLY` | 403 | quarantine (R1); treat the page as read-only — except `details.reason: other_space` (a move into another space), which leaves the page writable and puts the item back (`moved_to_other_space`) |
 | `EXECUTOR_FOLDER_SYNC_NOT_FOUND` | 404 | treat the page as gone |
 | `EXECUTOR_FOLDER_SYNC_TOO_LARGE` | 413 | error entry `too_large`, retried hourly |
 | `EXECUTOR_FOLDER_SYNC_QUOTA_EXCEEDED` | 507 | error entry `storage_full`, retried hourly |
@@ -218,8 +226,8 @@ operation key.
 | JSON body | 6 MiB |
 | Part body | 8 MiB + 1 KiB |
 | Envelope header | 2,048 bytes |
-| Per IP, before parsing | `executorSyncIp` 300 POSTs/min; `executorSyncBytesIp` 120 byte requests/min |
-| Per executor, after the signature | 600 calls/min (`executor.folder_sync.executor`); 60 parts/min (`executor.folder_sync.parts`) |
+| Per IP, before parsing | `executorSyncIp` 300 POSTs/min; `executorSyncDownloadIp` 1,200 downloads/min; `executorSyncBytesIp` 120 upload parts/min |
+| Per executor, after the signature | 600 calls/min (`executor.folder_sync.executor`); 600 downloads/min (`executor.folder_sync.downloads`, not counted as calls); 60 parts/min (`executor.folder_sync.parts`) |
 | Write transaction | 60 s |
 
 ## Person routes
