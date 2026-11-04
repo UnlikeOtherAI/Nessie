@@ -92,7 +92,8 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
     actor, requestId: randomUUID() })
   assert.equal(judged.match, false)
   const target = await prisma.agent.create({ data: { organizationId: org.id, teamId: team.id,
-    projectId: project.id, name: 'Account watcher', agentKind: 'shared', visibility: 'team' } })
+    projectId: project.id, ownerUserId: user.id, name: 'Account watcher',
+    agentKind: 'shared', visibility: 'team' } })
   await prisma.commsCrmRecordWatch.update({ where: { id: watch.id }, data: { cursor: '10',
     revision: { increment: 1 }, level: 'any', target: 'agent', agentId: target.id } })
   events = [{ ...event('11'), group_id: randomUUID() }]
