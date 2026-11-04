@@ -37,7 +37,7 @@ includes startup, Python and descendant browser processes for the whole run.
 | Scrapling HTTP default Markdown | 0.167 s | 66,597 | 90 MiB | 0 / 24 |
 | Crawl4AI HTTP + LXML pruning | 2.532 s | 41,092 | 144 MiB | 0 / 24 |
 | Crawl4AI browser + LXML pruning | 1.448 s | 40,354 | 554 MiB | 24 / 24 |
-| Crawl4AI browser raw Markdown | 0.491 s | 75,213 | 564 MiB | 24 / 24 |
+| Crawl4AI browser raw Markdown | 0.491 s | 75,213 | 563 MiB | 24 / 24 |
 | Scrapling browser default Markdown | 5.042 s | 67,694 | 1,349 MiB | 24 / 24 |
 
 The JavaScript column covers both delayed fixture content and the live
