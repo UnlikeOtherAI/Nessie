@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { recallLedgerDbOf, recordRecallOutcome, type RecallOutcome } from '@nessie/memory'
-import { readPostedByRunId } from '@nessie/schemas'
+import { readPostedByRunId, type AuthorizedActionContext } from '@nessie/schemas'
 
 type ToggleUserReactionResult = {
   kind: 'created' | 'deleted' | 'not_found'
@@ -37,6 +37,7 @@ export const toggleUserReaction = async (
     messageId: string
     /** The reacting person's organisation: an outcome is written only on its memories. */
     organizationId: string
+    actorContext?: AuthorizedActionContext
     threadId: string
     userId: string
   },
@@ -77,6 +78,7 @@ export const toggleUserReaction = async (
     const runId = message.role === 'assistant' ? readPostedByRunId(message.metadata) : null
     if (outcome && runId) {
       await recordRecallOutcome({
+        reportAs: input.actorContext,
         organizationId: input.organizationId, outcome, source: 'reaction', target: { runId },
       }, recallLedgerDbOf(tx))
     }

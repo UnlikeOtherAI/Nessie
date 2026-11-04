@@ -963,6 +963,19 @@
     "personalEditGuidance": "Ändern Sie, was sich der Agent für Sie merken soll. Die vorherige Version wird nicht mehr verwendet.",
     "corrected": "Ihre gespeicherte Vorliebe wurde aktualisiert.",
     "proposeCorrection": "Korrektur vorschlagen",
-    "updatePreference": "Präferenz aktualisieren"
+    "updatePreference": "Präferenz aktualisieren",
+    "procedures": "Gelernte Verfahren",
+    "reliable": "Zuverlässig",
+    "reliableHelp": "Markieren Sie ein Verfahren nach Prüfung seiner Schritte und Voraussetzungen als zuverlässig. Offline kann das nur eine Person tun.",
+    "evidence": "{{applied}}-mal angewendet · {{passed}} erfolgreiche Ergebnisse · {{failed}} fehlgeschlagene Ergebnisse",
+    "stateReasons": {
+      "passed_in_runs": "In späteren Ausführungen bestätigt",
+      "failed_in_run": "Bei einer Ausführung fehlgeschlagen",
+      "failed_trial": "Prüfung fehlgeschlagen",
+      "marked_reliable": "Von einer Person als zuverlässig markiert",
+      "marked_unreliable": "Von einer Person als unzuverlässig markiert",
+      "corrected": "Korrigiert; erneute Prüfung erforderlich",
+      "forgotten": "Vergessen"
+    }
   }
 }

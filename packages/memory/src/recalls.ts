@@ -2,6 +2,7 @@ import type {
   ThoughtAudienceType,
   ThoughtRecallUserSignal,
   ThoughtSearchMode,
+  AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
   markRecallLedgerInjected,
@@ -11,6 +12,7 @@ import {
   type RecallLedgerEntry,
 } from '@nessie/retrieval'
 import type { Pool } from 'pg'
+import { applyLocalLearningEvent } from './learning-lifecycle.js'
 
 type Queryable = Pick<Pool, 'query'>
 
@@ -212,13 +214,18 @@ export const markRecallsReferenced = async (
 /** What a recall-ledger write needs: a `pg` pool or client, or `recallLedgerDbOf(prisma)`. */
 export type RecallLedgerDb = {
   query: (text: string, values?: unknown[]) => Promise<{ rows: unknown[] }>
+  transaction?: <T>(run: (db: RecallLedgerDb) => Promise<T>) => Promise<T>
 }
 
 /** The ledger through Prisma, for a caller that holds no `pg` pool (the orchestrator, the API's reactions). */
 export const recallLedgerDbOf = (
-  prisma: { $queryRawUnsafe: <T = unknown>(query: string, ...values: unknown[]) => Promise<T> },
+  prisma: { $queryRawUnsafe: <T = unknown>(query: string, ...values: unknown[]) => Promise<T>
+    $transaction?: <T>(run: (tx: { $queryRawUnsafe: <R = unknown>(query: string, ...values: unknown[]) => Promise<R> })
+      => Promise<T>) => Promise<T> },
 ): RecallLedgerDb => ({
   query: async (text, values = []) => ({ rows: await prisma.$queryRawUnsafe<unknown[]>(text, ...values) }),
+  ...(prisma.$transaction ? { transaction: <T>(run: (db: RecallLedgerDb) => Promise<T>) =>
+    prisma.$transaction!(tx => run(recallLedgerDbOf(tx))) } : {}),
 })
 
 export const RECALL_OUTCOMES = ['pass', 'fail', 'unknown'] as const
@@ -305,6 +312,8 @@ export const markRecallApplied = async (
 }
 
 export type RecordRecallOutcomeInput = {
+  /** The live evidence author's delegated context; queued atomically with the ledger change. */
+  reportAs?: AuthorizedActionContext
   organizationId: string
   outcome: RecallOutcome
   source: RecallOutcomeSource
@@ -329,7 +338,7 @@ export type RecordedRecallOutcome = {
  * superseded pass, so concurrent or repeated evidence counts once. Returns
  * the rows whose verdict changed.
  */
-export const recordRecallOutcome = async (
+const recordOutcomeInTransaction = async (
   input: RecordRecallOutcomeInput,
   db: RecallLedgerDb,
 ): Promise<RecordedRecallOutcome[]> => {
@@ -341,6 +350,11 @@ export const recordRecallOutcome = async (
        JOIN thoughts t ON t.id = tr.thought_id AND t.organization_id = $3::uuid
        WHERE (($1::uuid IS NOT NULL AND tr.id = $1::uuid) OR ($2::uuid IS NOT NULL AND tr.run_id = $2::uuid))
          AND tr.applied_at IS NOT NULL AND t.deleted_at IS NULL
+         AND ($4::text <> 'pass' OR t.metadata->'learning' IS NULL OR EXISTS (
+           SELECT 1 FROM tool_calls tc WHERE tc.run_id = tr.run_id AND tc.started_at >= tr.applied_at
+             AND tc.success IS TRUE
+             AND tc.tool_name IN (SELECT jsonb_array_elements_text(t.metadata->'learning'->'toolNames'))
+         ))
          AND tr.outcome IS DISTINCT FROM $4::text
          AND (tr.outcome IS NULL OR tr.outcome = 'unknown' OR ($4::text = 'fail' AND tr.outcome = 'pass'))
        FOR UPDATE OF tr
@@ -373,5 +387,36 @@ export const recordRecallOutcome = async (
      FROM decided`,
     [recallId, runId, input.organizationId, input.outcome, input.source],
   )
-  return rows as RecordedRecallOutcome[]
+  const decided = rows as RecordedRecallOutcome[]
+  if (input.reportAs?.actionContext.uoaIdentity && input.outcome !== 'unknown') for (const row of decided) {
+    if (!row.rememberRevisionId || !row.rememberBundleHash || !row.runId) continue
+    const eventId = `memory-use:${row.recallId}:${input.outcome}`
+    await db.query(`INSERT INTO queue_jobs (topic, payload, idempotency_key, max_attempts)
+      VALUES ('memory.outcome.report', $1::jsonb, $2, 1000) ON CONFLICT (idempotency_key) DO NOTHING`,
+    [JSON.stringify({ actorContext: input.reportAs, eventId, ...row, outcome: input.outcome, source: input.source }), eventId])
+  }
+  if (input.outcome === 'fail') for (const row of decided) {
+    await applyLocalLearningEvent(db, { organizationId: input.organizationId, thoughtId: row.thoughtId,
+      event: { type: 'outcome', outcome: 'fail', runId: row.runId ?? row.recallId, mode: 'production' } })
+  }
+  return decided
+}
+
+/** Ledger, counters and local negative lifecycle evidence settle together. */
+export const recordRecallOutcome = async (
+  input: RecordRecallOutcomeInput, db: RecallLedgerDb,
+): Promise<RecordedRecallOutcome[]> => {
+  if (db.transaction) return db.transaction(tx => recordOutcomeInTransaction(input, tx))
+  const pool = db as RecallLedgerDb & Partial<Pick<Pool, 'connect'>>
+  if (!pool.connect) return recordOutcomeInTransaction(input, db)
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    const decided = await recordOutcomeInTransaction(input, client)
+    await client.query('COMMIT')
+    return decided
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => undefined)
+    throw error
+  } finally { client.release() }
 }

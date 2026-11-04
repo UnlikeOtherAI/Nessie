@@ -963,6 +963,19 @@
     "personalEditGuidance": "Actualiza lo que el agente debe recordar para ti. La versión anterior dejará de utilizarse.",
     "corrected": "Tu preferencia guardada se ha actualizado.",
     "proposeCorrection": "Proponer corrección",
-    "updatePreference": "Actualizar preferencia"
+    "updatePreference": "Actualizar preferencia",
+    "procedures": "Procedimientos aprendidos",
+    "reliable": "Fiable",
+    "reliableHelp": "Marque un procedimiento como fiable tras revisar sus pasos y condiciones. Sin conexión, solo una persona puede hacerlo.",
+    "evidence": "Aplicado {{applied}} veces · {{passed}} resultados correctos · {{failed}} resultados fallidos",
+    "stateReasons": {
+      "passed_in_runs": "Confirmado en ejecuciones posteriores",
+      "failed_in_run": "Falló en una ejecución",
+      "failed_trial": "No superó una prueba",
+      "marked_reliable": "Una persona lo marcó como fiable",
+      "marked_unreliable": "Una persona lo marcó como no fiable",
+      "corrected": "Corregido; requiere otra revisión",
+      "forgotten": "Olvidado"
+    }
   }
 }

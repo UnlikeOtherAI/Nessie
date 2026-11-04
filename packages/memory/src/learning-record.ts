@@ -20,6 +20,8 @@ export type LearningMetadata = {
   supersedes: string[]
   uncertainty: number
   provenance: 'observed' | 'explicitly-confirmed' | 'inferred'
+  stateReason?: { code: string; note?: string | null } | null
+  stateAt?: number
 }
 
 export const isLearnedRole = (kind: unknown): kind is LearnedDocumentRole =>
@@ -32,7 +34,9 @@ export const learningMetadataOf = (metadata: unknown): LearningMetadata | null =
   const item = value as Partial<LearningMetadata>
   return isLearnedRole(item.kind) && typeof item.descriptor === 'string'
     && typeof item.applicability === 'string' && Array.isArray(item.toolNames)
-    && item.toolNames.every(name => typeof name === 'string') && typeof item.state === 'string'
+    && item.toolNames.every(name => typeof name === 'string')
+    && ['candidate', 'provisional', 'active', 'suspended', 'stale', 'rejected', 'superseded', 'tombstoned']
+      .includes(item.state ?? '')
     ? item as LearningMetadata : null
 }
 

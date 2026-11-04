@@ -21,6 +21,8 @@ const client = {
       connection: { configured: false, identityReady: false, service: null } }
     if (path.includes('/memories?')) {
       const params = new URL(path, 'https://fixture.invalid').searchParams
+      if (params.get('store') === 'learned') return { card: null, nextOffset: null, scope: params.get('scope'),
+        retrieval: 'list', records: [] }
       if (params.get('store') !== 'local') throw new Error('Disconnected service must not be read')
       return { card: null, nextOffset: null, scope: params.get('scope'), retrieval: 'list',
         records: forgotten || params.get('scope') === 'shared' ? [] : [item()] }

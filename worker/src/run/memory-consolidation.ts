@@ -88,6 +88,7 @@ export const enqueueRunMemoryConsolidation = async (
 
 export const executeRunMemoryConsolidationJob = async (
   deps: {
+    personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
     /** The agent-document writer; the real one by default. */
     applyAgentPreference?: AgentPreferenceWrite
     candidateExtractor?: ConsolidationCandidateExtractor
@@ -146,6 +147,10 @@ export const executeRunMemoryConsolidationJob = async (
     : null
   const result = await consolidateRunMemories(parsed, {
     ...deps.captureConfig,
+    ...(deps.personDisplays ? { personNames: async (userIds: readonly string[]) => new Map(
+      (await deps.personDisplays!.resolve(deps.prisma, { userIds, organizationId: parsed.source.organizationId,
+        teamId: parsed.source.teamId, ...(parsed.uoaIdentity ? { identity: parsed.uoaIdentity } : {}) }))
+        .map(person => [person.userId, person.displayName])) } : {}),
     applyAgentPreference: deps.applyAgentPreference
       ?? createAgentPreferenceWriter({ origin: parsed.origin, prisma: deps.prisma }),
     extractCandidates,

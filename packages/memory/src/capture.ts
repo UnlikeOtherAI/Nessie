@@ -1,4 +1,4 @@
-import type { DecisionModelClient, LedgerAttribution, ModelClient } from '@nessie/runtime'
+import type { DecisionModelClient, LedgerAttribution, ModelClient, PersonDisplayNameReader } from '@nessie/runtime'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import type { ThoughtAudienceType, ThoughtVisibility } from '@nessie/schemas'
 import type { Pool } from 'pg'
@@ -86,6 +86,8 @@ export type CapturedThought = {
 }
 
 export type CaptureConfig = {
+  /** Request-owned UOA display projection; never a durable SSO profile fallback. */
+  personNames?: PersonDisplayNameReader
   pool: Pool
   modelClient: ModelClient
   /** Jev, asked whether each extraction is worth generating; absent off Ledger. */

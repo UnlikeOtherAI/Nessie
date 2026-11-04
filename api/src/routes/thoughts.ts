@@ -278,6 +278,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
 
     const { id } = request.params as { id: string }
     const decided = await ts.recordRecallOutcome({
+      reportAs: actorContext,
       organizationId: actorContext.tenant.organizationId,
       outcome: body.outcome,
       source: 'verifier',

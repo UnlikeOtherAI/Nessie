@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { LearningEndpoints } from '@remember-ninja/learning'
 
 import {
   attributionFromActorContext,
@@ -30,6 +31,8 @@ import { rememberRequestHash } from './hash.js'
  * Nothing else of Remember's contract is called from Nessie.
  */
 const ENDPOINTS = {
+  activate: { operation: 'memory.write', output: LearningEndpoints.activate.output },
+  suspend: { operation: 'memory.write', output: LearningEndpoints.suspend.output },
   admit: { operation: 'memory.write', output: RememberReceiptSchema },
   card: { operation: 'memory.read', output: RememberCardOutputSchema },
   discover: { operation: 'memory.read', output: RememberDiscoverOutputSchema },
@@ -38,7 +41,7 @@ const ENDPOINTS = {
   health: { operation: 'memory.read', output: RememberAckSchema },
   materialise: { operation: 'memory.read', output: RememberMaterialiseOutputSchema },
   /** What a run loaded and chose of a memory, for its ranking. */
-  use: { operation: 'memory.write', output: RememberAckSchema },
+  use: { operation: 'memory.write', output: LearningEndpoints.use.output },
   writeHealth: { operation: 'memory.write', output: RememberAckSchema },
 } as const
 
