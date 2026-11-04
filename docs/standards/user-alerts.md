@@ -81,6 +81,36 @@ team and live membership, so billing notices never follow a person into a
 different team. Their bell copy contains no amount, card detail, or UOA reason
 text; the shared Usage and billing screen owns the remedy.
 
+## Reading the bell
+
+The bell polls `GET /api/alerts?limit=8` and `GET /api/alerts/summary`, so
+each read is kept to one pass over the visibility predicate:
+
+- **One admission per request.** `admitAlertReader` consumes the request's
+  human-authority receipt once; the same decision gives `visibleUserAlertWhere`
+  its current authority and the announcement filter its team. Mark-read still
+  repeats consumption inside its own transaction.
+- **The total is opt-in.** `meta.total` counts every matching record, a second
+  full pass, so it is returned only for `includeTotal=true`. The Alerts page
+  asks for it ("26–50 of 134"); the bell does not.
+- **The page's limit never meets the predicate.** The predicate compiles to
+  about 115 joins; Postgres plans it in about a tenth of a second, but with a
+  `LIMIT` its planner searched for 8–9 s locally. `readVisibleAlertPage` takes
+  the limit on the recipient's own rows (one index range), applies the
+  predicate to that window by id, and widens the window until the page is full
+  or the rows run out, so the page is the one a single limited query returns.
+- **The summary is one query.** Every unread visible row is read once by id,
+  kind and project; its length is `unreadCount` and the Board/Docs sections
+  come from the same rows.
+- **Every predicate arm names a tenant.** Each arm filters its resource by the
+  resource's own `organizationId`, or — where the resource has none (triggers,
+  calls, automatic-membership rules, Agent Store versions) — by the reader's
+  own alert rows in this organisation (`readerAlertsWhere`), which the tested
+  row always satisfies, so who sees what is unchanged. Together with the
+  windowed page read, the list's visibility statement looks resources up by
+  key instead of scanning every organisation's triggers, calls, approvals and
+  workflow runs.
+
 ## Who a mention can address
 
 **Anyone active in the selected team can be @mentioned; only somebody who can
@@ -193,8 +223,10 @@ audience for a project channel, in `AnnouncementDelivery` rows. A
 confirmation-required post in a read-only channel uses the same audience even
 when the mandatory setting is off. The author is excluded. UOA recipients are
 keyed by subject, including those without a Nessie principal; their bell row
-materialises when they sign in. No channel join is required to receive the
-alert or read the public post.
+materialises on their first bell read after they sign in. That backfill asks
+only for deliveries with no `announcement:<message>` row for the reader, so a
+read with nothing missing writes nothing and needs no second authority check.
+No channel join is required to receive the alert or read the public post.
 
 `UserAlert.isAnnouncement` distinguishes the durable bell row from an ordinary
 mention while preserving the `mention` wire kind for older clients. The alert
