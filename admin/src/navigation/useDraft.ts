@@ -337,16 +337,20 @@ export const useDraft = <T,>(
     setSaveError(null)
   }, [])
 
-  // Unmount (the thread panel closing, a dialog dismissed) still persists: the
-  // buffer would otherwise be lost inside the debounce window.
-  useEffect(
-    () => () => {
+  // A document restart does not unmount React. Save its latest local buffer
+  // on page hide too, including edits still inside the debounce window.
+  useEffect(() => {
+    const persist = () => {
       cancelLocalTimer()
       cancelServerTimer()
       persistLocal(keyRef.current, draftRef.current)
-    },
-    [persistLocal],
-  )
+    }
+    window.addEventListener('pagehide', persist)
+    return () => {
+      window.removeEventListener('pagehide', persist)
+      persist()
+    }
+  }, [persistLocal])
 
   return { clear, draft, flush, isSaving, readDraft, restored, revision, saveError, setDraft }
 }

@@ -1,7 +1,7 @@
 # Customer services and outreach evidence
 
-The [manifest](manifest.json) enumerates 114 visibly changed page/state/device
-pairs and the 128 PNG files they use. It records the image dimensions, SHA-256
+The [manifest](manifest.json) enumerates 116 visibly changed page/state/device
+pairs and the 130 PNG files they use. It records the image dimensions, SHA-256
 checksums and checksums of the final changed admin source. The PR embeds each
 pair directly, with Before on the left and After on the right.
 
@@ -46,6 +46,12 @@ The combined services, outreach and alerts run after integration completed
 53 tasks, including the service-health tenant/team regression. Focused typecheck completed 39 tasks;
 root lint, all seven translation catalogs and the four local disclosure UI
 tests passed. Both browser journeys passed at desktop and phone widths.
+
+The composer journey also inserts three templates with 42 unresolved fields
+and immediately reloads. The complete draft returns and Send stays disabled;
+no reply is posted. A local draft-hook check covers page-hide persistence
+inside the debounce window without a server write. These checks caught and
+fixed the aggregate-field restore limit and the missing document-hide flush.
 
 An independent visual reviewer inspected every captured state and the final
 replacement images. The review led to phone field/table fixes, expanded review

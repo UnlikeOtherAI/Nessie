@@ -53,7 +53,7 @@
     "admin/src/components/features/comms/outreach/outreach-model.ts": "d8d0fc718bd7ff8e91050d2662e421d1155e08c10f05c1d52e8a6724a45c4605",
     "admin/src/components/features/comms/outreach/useBatchDraft.ts": "52c235648fd64cf186bcb9cc5140a7443c49504ffc9cc7540058de74256ad562",
     "admin/src/components/features/comms/outreach/useOutreachReview.ts": "eaa404123b716eafdf5b7c8a6ffeec72cbb1ef1e9b5c7639e6b9df2e320a0c5b",
-    "admin/src/components/features/comms/reply-draft-state.ts": "f80be8da568abc537458bfea9da1cb913786be5ba2ebe61df2da76d821e15ac8",
+    "admin/src/components/features/comms/reply-draft-state.ts": "4be0dbd8ff1d19aabb58efe99f3550836d71671d45a6d37bb3fa5dec88a16c89",
     "admin/src/components/features/comms/services/ChannelServicesSection.tsx": "8c254f32bd9c0b9f28595403755e679a3bb8e0b2511e64126ed862082ad775ee",
     "admin/src/components/features/comms/services/ServiceCapabilityEditor.tsx": "cff836514e30e03dd6031a2b04b0bab6ed0e07363f6b3a512da708d4868f9231",
     "admin/src/components/features/comms/services/ServiceDialog.tsx": "7c974fb0a8313509a09fbdea15eb7b5eb9efe7c82594fe3af43f0d3814cf0603",
@@ -132,6 +132,7 @@
     "admin/src/layouts/admin-shell/comms-menu.ts": "e333de4183869efbf111e21ebabcd9bc5eeb63da1d32d0a29f0fbe2180ba0631",
     "admin/src/navigation/clients-surfaces.ts": "72fec4dee59c1ba93645261cf9a8b6f33b00e37cba81b775ccd9010397045269",
     "admin/src/navigation/route-back-labels.ts": "14c7f63f78c93df7e78c99a3f69b3a2442b7aea761386359d623a6b922e39733",
+    "admin/src/navigation/useDraft.ts": "421508664a41182c7aea5609502643d98c1c597dd9555e965ea09670e41eca97",
     "admin/src/pages/comms/ChannelDetail.tsx": "2235a015c5d44ced3b0c4c7329438b1eaff63e5894b00519148f61b1fd306766",
     "admin/src/pages/comms/CommsContactsPage.tsx": "f21361a58314b9e69b5cd22a3bcbbfcfd03127439afbeb7b000e305e54dddd15",
     "admin/src/pages/comms/CommsOutreachBatchPage.tsx": "1d28fec7dd925179c3487dfba86a1e10640877b21bbdacd2bbb60549062fe09c",
@@ -239,7 +240,20 @@
       "beforeNote": "New service or template-insertion state; no prior equivalent.",
       "after": {
         "file": "after/services/desktop-inbox-insert-template.png",
-        "sha256": "9fda647f48fab3cf182fa7821bff193052c00212ca53e34fc38b03bf9b6772d6",
+        "sha256": "404074a003bd77b071d8fea0355e5c83bfe7f47df3a7064ea63ae76b70f860ca",
+        "width": 1280,
+        "height": 800
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "inbox-many-template-fields",
+      "device": "desktop",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/desktop-inbox-many-template-fields.png",
+        "sha256": "919680dfd330a4a315303c7501b746e2ec94ee1c39b74f32c28da14126d5582b",
         "width": 1280,
         "height": 800
       }
@@ -415,7 +429,20 @@
       "beforeNote": "New service or template-insertion state; no prior equivalent.",
       "after": {
         "file": "after/services/phone-inbox-insert-template.png",
-        "sha256": "d94f854bc0decea880976079d6c64b4aeebea056201e9385c332c93a221ac96c",
+        "sha256": "46058ed81ebc6f42d7ba09c3078c857c001272f64dae937d817d1d2bda9cc909",
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "category": "Customer services",
+      "state": "inbox-many-template-fields",
+      "device": "phone",
+      "before": null,
+      "beforeNote": "New service or template-insertion state; no prior equivalent.",
+      "after": {
+        "file": "after/services/phone-inbox-many-template-fields.png",
+        "sha256": "40d7337db21ffcb218805a8a81b2ea0b7a47c15a27e56af5fe53ef232c009204",
         "width": 390,
         "height": 844
       }

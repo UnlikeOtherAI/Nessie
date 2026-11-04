@@ -90,12 +90,20 @@ export const createServicesFixtures = () => {
       return json(route, { rows: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 } })
     }
     if (pathname === '/api/comms/outreach/templates' && method === 'GET') {
-      return json(route, { templates: [{ id: svcIds.book, name: 'Service update', purpose: 'service',
+      const template = { id: svcIds.book, name: 'Service update', purpose: 'service',
         defaultLanguage: 'en', mergeFields: [{ key: 'reference', label: 'Reference', source: 'custom' }],
         archivedAt: null, createdAt: NOW, updatedAt: NOW, variants: [{ id: svcIds.order, channel: 'email',
           language: 'en', subject: 'Your booking', body: 'Hi {{first_name}}, your reference is {{reference}}.',
           revision: 1, approvalState: 'not_required', providerTemplateId: null, providerCategory: null,
-          parameterOrder: [], submittedAt: null, decidedAt: null, rejectionReason: null, updatedAt: NOW }] }] })
+          parameterOrder: [], submittedAt: null, decidedAt: null, rejectionReason: null, updatedAt: NOW }] }
+      const details = ['a', 'b', 'c'].map((prefix, index) => {
+        const keys = Array.from({ length: 14 }, (_, field) => `bulk_${prefix}_${field}`)
+        return { ...template, id: `12121212-1212-4121-8121-1212121212${10 + index}`,
+          name: `Details ${prefix.toUpperCase()}`, mergeFields: keys.map((key) => ({ key, label: key, source: 'custom' })),
+          variants: [{ ...template.variants[0], id: `12121212-1212-4121-8121-1212121212${20 + index}`,
+            body: keys.map((key) => `{{${key}}}`).join(' ') }] }
+      })
+      return json(route, { templates: [template, ...details] })
     }
     if (pathname === '/api/comms/endpoints' && method === 'GET') {
       const answer = await capture(web, request)
