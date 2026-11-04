@@ -20,8 +20,8 @@ export const WhatsAppTemplatesLine = () => {
         : waiting === 0 ? t('channelLine.approved', { count: approved })
           : t('channelLine.approvedAndWaiting', { approved: t('channelLine.approved', { count: approved }),
             count: waiting })}
-      {' '}
-      <Link to={OUTREACH_TEMPLATES_PATH}>{t('channelLine.open')}</Link>
+      {' · '}
+      <Link className="text-[color:var(--lnk)] underline" to={OUTREACH_TEMPLATES_PATH}>{t('channelLine.open')}</Link>
     </p>
   )
 }

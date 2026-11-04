@@ -166,7 +166,7 @@
     "approvedAndWaiting": "{{approved}}, {{count, number}} in attesa di Meta",
     "approvedAndWaiting_one": "{{approved}}, {{count, number}} in attesa di Meta",
     "approvedAndWaiting_other": "{{approved}}, {{count, number}} in attesa di Meta",
-    "open": "Modelli"
+    "open": "Visualizza modelli"
   },
   "errors": {
     "OUTREACH_TEMPLATE_NOT_FOUND": "Questo modello non è del tuo team.",

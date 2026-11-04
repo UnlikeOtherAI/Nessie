@@ -166,7 +166,7 @@
     "approvedAndWaiting": "{{approved}}, {{count, number}} waiting for Meta",
     "approvedAndWaiting_one": "{{approved}}, {{count, number}} waiting for Meta",
     "approvedAndWaiting_other": "{{approved}}, {{count, number}} waiting for Meta",
-    "open": "Templates"
+    "open": "View templates"
   },
   "errors": {
     "OUTREACH_TEMPLATE_NOT_FOUND": "This template is not in your team.",

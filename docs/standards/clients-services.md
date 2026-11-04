@@ -5,7 +5,7 @@ A channel manager defines **services** on a Clients channel ("Book a table",
 request for one; a separate `clients.service` run carries it out with the one
 capability the service names, under the manager's saved authority, and never
 sees the conversation. The design, its threat model and the decisions are in
-[the plan](../plans/2026-11-03-customer-services.md); this file is the
+[the completed plan](../done/2026-11-03-customer-services.md); this file is the
 contract the code keeps.
 
 ## Invariants

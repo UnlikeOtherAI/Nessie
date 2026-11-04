@@ -370,5 +370,5 @@ Approved as written, with the proposed defaults:
 3. Website chat offers services in the first release, `identity: none`
    services only.
 
-Status: approved for build. Delivered as one integration branch,
-`claude/customer-services`, and one pull request.
+Status: delivered. The implemented contract and verification gates are in
+[customer services](../standards/clients-services.md).

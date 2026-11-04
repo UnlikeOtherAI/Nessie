@@ -6,7 +6,7 @@ recipient gets an ordinary Clients conversation message, so a reply lands in
 the inbox like every other reply. This file is the standard for the tables,
 the shared functions, the worker's delivery and the agent tools. The design and
 its decisions are in
-[the plan](../plans/2026-11-03-outreach-batches-and-templates.md). The contract
+[the completed plan](../done/2026-11-03-outreach-batches-and-templates.md). The contract
 types are `packages/schemas/src/outreach*.ts`; the shared functions are
 `packages/team-admin/src/outreach/`; the tables are `MessageTemplate`,
 `MessageTemplateVariant`, `OutreachBatch`, `OutreachRendering`,
