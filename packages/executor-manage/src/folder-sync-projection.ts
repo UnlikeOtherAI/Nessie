@@ -46,7 +46,7 @@ import type {
  *
  * Content hashes are of the exact bytes the download route serves: the
  * Markdown rendition of a document, the canonical xlsx of a spreadsheet
- * version, a file's stored bytes.
+ * version, a file's stored bytes (kept as `Attachment.storedSha256`).
  */
 
 export const FOLDER_SYNC_INCLUDE_SENSITIVE_SETTING = 'folderSync.includeSensitive'
@@ -56,28 +56,10 @@ export type FolderSyncSpreadsheetRenderer = (input: {
   organizationId: string; pageId: string; versionId: string; modifiedAt: Date
 }) => Promise<SyncRendition>
 
-/** A per-replica memo of stored files' digests; an attachment's bytes never change. */
-export type FolderSyncDigestCache = {
-  get(attachmentId: string): string | undefined
-  set(attachmentId: string, digest: string): void
-}
-
-export const createFolderSyncDigestCache = (maxEntries = 20_000): FolderSyncDigestCache => {
-  const entries = new Map<string, string>()
-  return {
-    get: (attachmentId) => entries.get(attachmentId),
-    set: (attachmentId, digest) => {
-      if (entries.size >= maxEntries) entries.delete(entries.keys().next().value as string)
-      entries.set(attachmentId, digest)
-    },
-  }
-}
-
 export type FolderSyncProjectionDeps = {
   fileService: Pick<FileService, 'openStream'>
   provider?: Pick<NativeKnowledgeProvider, 'releasedPublishedPage'>
   renderSpreadsheet?: FolderSyncSpreadsheetRenderer
-  digests?: FolderSyncDigestCache
 }
 
 export type MirroredSpaces = {
@@ -167,6 +149,31 @@ export type RenderedVersion = SyncPageHead & {
 }
 
 /**
+ * Hash a stored file that has no `storedSha256` yet, once: its bytes never
+ * change, so the digest is kept on the attachment and every later describe —
+ * on any replica, after any restart — reads it instead of the bytes. Outside a
+ * transaction only: inside one the row lock would be taken after the change
+ * journal's lock, which must be a writer's last, so a describe made inside a
+ * write hashes and leaves the keeping to the next snapshot.
+ */
+const hashStoredFile = async (
+  client: Client,
+  deps: FolderSyncProjectionDeps,
+  organizationId: string,
+  attachmentId: string,
+): Promise<string> => {
+  const opened = await deps.fileService.openStream(attachmentId, organizationId)
+  if (!opened) throw new Error('A file version\'s stored bytes are missing')
+  const digest = prefixed((await digestStream(opened.stream)).sha256)
+  if ('$transaction' in client) {
+    await client.attachment.updateMany({
+      where: { id: attachmentId, organizationId, storedSha256: null }, data: { storedSha256: digest },
+    })
+  }
+  return digest
+}
+
+/**
  * Render one version the way the download route serves it. Throws when a
  * spreadsheet cannot be rendered here, or a stored file's bytes are missing.
  */
@@ -199,17 +206,12 @@ export const renderVersion = async (
   if (!version.attachmentId) throw new Error('A file version names no stored bytes')
   const attachment = await client.attachment.findFirst({
     where: { id: version.attachmentId, organizationId: page.organizationId },
-    select: { filename: true, mime: true, sizeBytes: true },
+    select: { filename: true, mime: true, sizeBytes: true, storedSha256: true },
   })
   if (!attachment) throw new Error('A file version\'s stored bytes are missing')
   const meta = fileRenditionMetadata({ attachment, sourceContentHash: version.sourceContentHash })
-  let digest = meta.sha256 ? prefixed(meta.sha256) : deps.digests?.get(version.attachmentId)
-  if (!digest) {
-    const opened = await deps.fileService.openStream(version.attachmentId, page.organizationId)
-    if (!opened) throw new Error('A file version\'s stored bytes are missing')
-    digest = prefixed((await digestStream(opened.stream)).sha256)
-    deps.digests?.set(version.attachmentId, digest)
-  }
+  const digest = meta.sha256 ? prefixed(meta.sha256)
+    : attachment.storedSha256 ?? await hashStoredFile(client, deps, page.organizationId, version.attachmentId)
   return {
     versionId: version.id, contentHash: digest, byteLength: meta.byteLength, mime: meta.mime.slice(0, 255),
     extension: meta.extension && EXTENSION.test(meta.extension) ? meta.extension : null,
