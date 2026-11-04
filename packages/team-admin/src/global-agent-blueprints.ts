@@ -1,4 +1,5 @@
 import { CFO_PROMPT } from './cfo-prompt.js'
+import { WIREFRAME_DESIGNER_BLUEPRINT } from './wireframe-designer.js'
 import { AGENT_DESIGNER_PROMPT } from './agent-designer-prompt.js'
 import { DELIVERY_MANAGER_PROMPT } from './delivery-manager-prompt.js'
 import { PROJECT_MANAGER_PROMPT } from './project-manager-prompt.js'
@@ -396,6 +397,7 @@ export const CFO_BLUEPRINT: GlobalAgentBlueprint = {
 }
 
 const BLUEPRINTS: readonly GlobalAgentBlueprint[] = [
+  WIREFRAME_DESIGNER_BLUEPRINT,
   AGENT_DESIGNER_BLUEPRINT,
   DASHBOARD_DESIGNER_BLUEPRINT,
   DELIVERY_MANAGER_BLUEPRINT,
