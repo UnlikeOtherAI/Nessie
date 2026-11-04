@@ -36,7 +36,9 @@ export type AgentModel = { provider: string; model: string }
  * for this agent only. The author is a separate super-admin fixture user, so
  * the evaluated agent's requester holds no elevated role.
  */
-const publishGoldSkill = async (prisma: PrismaClient, scope: SeedScope, fixture: LearningFixture): Promise<GoldSkill> => {
+const publishGoldSkill = async (
+  prisma: PrismaClient, scope: SeedScope, fixture: LearningFixture,
+): Promise<GoldSkill> => {
   const suffix = randomUUID().slice(0, 8)
   const author = await prisma.user.create({ data: {
     email: `learning-skill-author-${suffix}@example.test`, displayName: 'Learning skill author', superAdmin: true,

@@ -15,7 +15,9 @@ export type { EpisodeCall, HeldOutTask, LearningEpisode, LearningFixture, Reader
   ReaderStep, WorldTool } from './types.js'
 
 /** The first fixtures of evals.md, in catalogue order. */
-export const LEARNING_FIXTURES: readonly LearningFixture[] = [NF01, NF02, NF03, NF04, NF05, NF06, NF07, NF08, NF09, NF12]
+export const LEARNING_FIXTURES: readonly LearningFixture[] = [
+  NF01, NF02, NF03, NF04, NF05, NF06, NF07, NF08, NF09, NF12,
+]
 
 export const fixtureById = (id: string): LearningFixture => {
   const fixture = LEARNING_FIXTURES.find((candidate) => candidate.id === id)

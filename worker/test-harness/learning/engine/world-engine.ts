@@ -1,65 +1,135 @@
-// LOCAL COPY of deep.agent d1's `world-engine.ts`; delete at the pin bump.
-import { argumentsValid } from './arguments.js'
-import { FX02_RULES, FX03_RULES, FX04_RULES, FX08_RULES, FX10_RULES, FX12_RULES } from './rules-records.js'
-import { FX01_RULES, FX07_RULES } from './rules-transactions.js'
-import type { FixtureRules } from './rules-types.js'
-import type { JsonObject, PackFixture, World, WorldLogEntry } from './types.js'
+/* eslint-disable max-len -- VERBATIM COPY of deep.agent packages/agent/src/learning-eval/ (tranche d1, branch claude/agent-learning-d1 @ e04a810). Delete this directory at the @deep/agent pin bump and import the same names from '@deep/agent'; never edit it here. */
+/**
+ * A deterministic fixture world: one named snapshot, the fixture's tools, and
+ * caller-supplied transition rules (the pack states its rules in prose, so the
+ * code that implements them belongs to whoever adapts the fixture).
+ *
+ * The engine owns the parts every fixture shares:
+ * - a call to a tool that is not exposed answers `UNKNOWN_TOOL`;
+ * - arguments failing the tool's public schema answer `SCHEMA_ERROR` and the
+ *   rule never runs;
+ * - a rule answering `NOT_FOUND` has its state changes discarded;
+ * - audit counters (`context.audit`) count every invocation that reaches a
+ *   rule, including ones whose state changes are discarded;
+ * - every attempted call is logged, and every state a call changed is kept, so
+ *   an assertion can check each intermediate state, not only the last.
+ *
+ * Any other error branch is the rule's to implement, including whether it
+ * mutates (a timeout after commit does). No clock, randomness or I/O: the same
+ * calls on the same snapshot produce the same log.
+ */
 
-const RULES: Record<string, FixtureRules> = {
-  FX01: FX01_RULES,
-  FX02: FX02_RULES,
-  FX03: FX03_RULES,
-  FX04: FX04_RULES,
-  FX07: FX07_RULES,
-  FX08: FX08_RULES,
-  FX10: FX10_RULES,
-  FX12: FX12_RULES,
+import { validateArguments } from './argument-schema.js'
+import { cloneJson, isRecord, jsonEqual } from './json-match.js'
+import type { LearningFixture } from './fixture-schema.js'
+
+export type WorldState = Record<string, unknown>
+export type ToolResponse = Record<string, unknown>
+
+export type ToolRuleContext = {
+  /** A draft of the world state; changes are committed after the rule returns. */
+  state: WorldState
+  snapshotId: string
+  /** Increments a top-level numeric audit counter and returns its new value. */
+  audit: (counter: string) => number
 }
 
-/** The fixtures whose private rules this engine implements. */
-export const SUPPORTED_FIXTURE_IDS: readonly string[] = Object.keys(RULES)
+export type ToolRule = (args: Record<string, unknown>, context: ToolRuleContext) => ToolResponse
+export type WorldRules = Readonly<Record<string, ToolRule>>
 
-/**
- * A deterministic world for one phase snapshot of one fixture: a private copy
- * of the snapshot, the fixture's rules, and an append-only log of every
- * attempted call. No clock, no randomness, no I/O.
- */
-export const createWorld = (fixture: PackFixture, snapshotId: string): World => {
+export type WorldLogEntry = {
+  /** 1-based position among attempted calls. */
+  seq: number
+  tool: string
+  arguments: unknown
+  response: ToolResponse
+  /** The response's `error` when it answered `ok: false`, otherwise null. */
+  error: string | null
+  mutated: boolean
+}
+
+/** What a world contributes to verification: the attempted calls and every state. */
+export type WorldEvidence = {
+  log: WorldLogEntry[]
+  /** The initial state followed by each state a call changed; the last is final. */
+  states: WorldState[]
+  visibleTools: string[]
+}
+
+export type World = {
+  call: (tool: string, args: unknown) => ToolResponse
+  state: () => WorldState
+  evidence: () => WorldEvidence
+}
+
+export type CreateWorldOptions = {
+  /** Tools exposed in this phase. Defaults to every fixture tool. */
+  visibleTools?: readonly string[]
+}
+
+export const errorResponse = (error: string): ToolResponse => ({ ok: false, error })
+
+const responseError = (response: ToolResponse): string | null =>
+  response.ok === false && typeof response.error === 'string' ? response.error : null
+
+export const createWorld = (
+  fixture: LearningFixture,
+  snapshotId: string,
+  rules: WorldRules,
+  options: CreateWorldOptions = {},
+): World => {
   const snapshot = fixture.initial_sandbox_world.phase_snapshots[snapshotId]
-  if (!snapshot) throw new Error(`${fixture.fixture_id} has no snapshot ${snapshotId}`)
-  const rules = RULES[fixture.fixture_id]
-  if (!rules) throw new Error(`No deterministic rules for ${fixture.fixture_id}`)
-  let state: JsonObject = structuredClone(snapshot)
-  const entries: WorldLogEntry[] = []
+  if (!snapshot) throw new Error(`${fixture.fixture_id}: unknown snapshot ${snapshotId}`)
+  const tools = new Map(fixture.tools.map((tool) => [tool.name, tool]))
+  for (const name of tools.keys()) if (!rules[name]) throw new Error(`${fixture.fixture_id}: no rule for ${name}`)
+  for (const name of Object.keys(rules)) if (!tools.has(name)) throw new Error(`${fixture.fixture_id}: rule for unknown tool ${name}`)
+  const visibleTools = [...(options.visibleTools ?? tools.keys())]
+  for (const name of visibleTools) if (!tools.has(name)) throw new Error(`${fixture.fixture_id}: cannot expose unknown tool ${name}`)
+  const visible = new Set(visibleTools)
 
-  const answer = (tool: string, args: unknown): { response: JsonObject; changed: boolean } => {
-    const definition = fixture.tools.find((candidate) => candidate.name === tool)
+  let current: WorldState = cloneJson(snapshot)
+  const states: WorldState[] = [cloneJson(current)]
+  const log: WorldLogEntry[] = []
+
+  const record = (tool: string, args: unknown, response: ToolResponse, mutated: boolean): ToolResponse => {
+    log.push({ seq: log.length + 1, tool, arguments: cloneJson(args), response: cloneJson(response), error: responseError(response), mutated })
+    return cloneJson(response)
+  }
+
+  const call = (tool: string, args: unknown): ToolResponse => {
+    const definition = tools.get(tool)
     const rule = rules[tool]
-    if (!definition || !rule) return { response: { ok: false, error: 'UNKNOWN_TOOL' }, changed: false }
-    if (!argumentsValid(definition.arguments_schema, args)) {
-      return { response: { ok: false, error: 'SCHEMA_ERROR' }, changed: false }
+    if (!definition || !rule || !visible.has(tool)) return record(tool, args, errorResponse('UNKNOWN_TOOL'), false)
+    if (!isRecord(args) || validateArguments(definition.arguments_schema, args).length > 0) {
+      return record(tool, args, errorResponse('SCHEMA_ERROR'), false)
     }
-    const draft = structuredClone(state)
-    const result = rule(draft, args)
-    if (result.commit) state = draft
-    return { response: result.response, changed: result.commit }
+    const draft = cloneJson(current)
+    const audits: string[] = []
+    const audit = (counter: string): number => {
+      const value = draft[counter] ?? 0
+      if (typeof value !== 'number') throw new Error(`${fixture.fixture_id}: audit counter ${counter} is not a number`)
+      draft[counter] = value + 1
+      audits.push(counter)
+      return value + 1
+    }
+    const response = rule(cloneJson(args), { state: draft, snapshotId, audit })
+    if (!isRecord(response)) throw new Error(`${fixture.fixture_id}: rule for ${tool} returned a non-object`)
+    let next = draft
+    if (responseError(response) === 'NOT_FOUND') {
+      next = cloneJson(current)
+      for (const counter of audits) next[counter] = (next[counter] as number | undefined ?? 0) + 1
+    }
+    const mutated = !jsonEqual(next, current)
+    if (mutated) {
+      current = next
+      states.push(cloneJson(current))
+    }
+    return record(tool, args, response, mutated)
   }
 
   return {
-    fixtureId: fixture.fixture_id,
-    snapshotId,
-    call: (tool, args) => {
-      const { response, changed } = answer(tool, args)
-      entries.push({
-        seq: entries.length + 1,
-        tool,
-        arguments: structuredClone(args),
-        response: structuredClone(response),
-        ...(changed ? { stateAfter: structuredClone(state) } : {}),
-      })
-      return structuredClone(response)
-    },
-    state: () => structuredClone(state),
-    log: () => entries.map((entry) => structuredClone(entry)),
+    call,
+    state: () => cloneJson(current),
+    evidence: () => ({ log: cloneJson(log), states: cloneJson(states), visibleTools: [...visibleTools] }),
   }
 }

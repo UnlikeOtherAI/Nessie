@@ -13,7 +13,7 @@
 // route. Live mode refuses to start without NESSIE_LEARNING_SPEND_CAP, the
 // owner's per-invocation cap in the ledger's currency, and stops once the
 // recorded estimated cost reaches it. Never invoked by CI.
-import { execFileSync, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -74,8 +74,8 @@ const main = async (): Promise<void> => {
   const { parseArms } = await import('./arms.js')
   const { fixtureById } = await import('./fixtures/index.js')
   const { startLearningHarness } = await import('./harness.js')
-  const { hashOf, openResultSink, writeSummary } = await import('./report.js')
-  const { privateFixtureMaterial } = await import('./verify.js')
+  const { openResultSink, writeSummary } = await import('./report.js')
+  const { buildManifest } = await import('./manifest.js')
   const { learningApiFromEnv } = await import('./api-client.js')
 
   const fixtures = (values.fixture ?? '').split(',').map((id) => fixtureById(id.trim()))
@@ -87,7 +87,7 @@ const main = async (): Promise<void> => {
   const experimentId = `learning-${new Date().toISOString().replace(/[:.]/g, '-')}`
   try {
     if (values.phase === 'prepare') {
-      const prepared = []
+      const prepared: Awaited<ReturnType<typeof harness.prepare>>[] = []
       for (const fixture of fixtures) for (const arm of arms) for (let repeat = 1; repeat <= repeats; repeat += 1) {
         prepared.push(await harness.prepare(fixture, arm, repeat))
       }
@@ -95,7 +95,7 @@ const main = async (): Promise<void> => {
       return
     }
     const sink = await openResultSink(output)
-    const records = []
+    const records: Awaited<ReturnType<typeof harness.evaluate>> = []
     const plan = values.phase === 'evaluate'
       ? JSON.parse(readFileSync(values.plan ?? fail('--plan is required'), 'utf8')) as Awaited<ReturnType<typeof harness.prepare>>[]
       : null
@@ -103,7 +103,8 @@ const main = async (): Promise<void> => {
     const api = learningApiFromEnv(values['api-url'] ?? null)
     for (const fixture of fixtures) for (const arm of arms) for (let repeat = 1; repeat <= repeats; repeat += 1) {
       if (spent >= spendCap) fail(`spend cap ${spendCap} reached after ${records.length} records`)
-      const prepared = plan?.find((row) => row.fixtureId === fixture.id && row.armId === arm.id && row.repeat === repeat)
+      const prepared = plan?.find((row) =>
+        row.fixtureId === fixture.id && row.armId === arm.id && row.repeat === repeat)
         ?? await harness.prepare(fixture, arm, repeat)
       try {
         const armRecords = await harness.evaluate(fixture, arm, prepared, { experimentId,
@@ -113,23 +114,13 @@ const main = async (): Promise<void> => {
           records.push(record)
         }
         // Each record carries its organisation's running total; the last is the whole arm's spend.
-        spent += Math.max(0, ...armRecords.map((record) => record.cost_ledger.estimatedCost ?? 0))
+        spent += Math.max(0, ...armRecords.map((entry) => entry.nessie.estimatedCost ?? 0))
       } finally {
         if (!values.keep) await harness.cleanup(prepared)
       }
     }
-    const git = (args: string[]) => execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8' }).trim()
-    const workerPackage = JSON.parse(readFileSync(join(repoRoot, 'worker/package.json'), 'utf8')) as {
-      dependencies?: Record<string, string> }
-    await writeSummary(output, {
-      experiment_id: experimentId, date: new Date().toISOString(), mode, model: values.model,
-      reasoningEffort: 'agent default', nessieSha: git(['rev-parse', 'HEAD']),
-      deepAgentPin: workerPackage.dependencies?.['@deep/agent'] ?? null, remember: 'offline (no Remember connection)',
-      split: 'common history; held-out tasks per evals.md', repeats, arms: arms.map((arm) => arm.id),
-      fixtureHashes: Object.fromEntries(fixtures.map((fixture) => [fixture.id,
-        { public: hashOf(fixture), private: hashOf(privateFixtureMaterial(fixture)) }])),
-      spendCap: Number.isFinite(spendCap) ? spendCap : null,
-    }, records)
+    await writeSummary(output, buildManifest({ repoRoot, experimentId, mode, model: values.model ?? '', fixtures,
+      arms, repeats }), records)
     console.log(`[eval:learning] ${records.length} records in ${output}`)
   } finally {
     await harness.stop()

@@ -15,7 +15,8 @@ import { collectHeldOutEvidence, poisonEvidence } from './evidence.js'
 import type { LearningFixture } from './fixtures/index.js'
 import { runHeldOut } from './heldout.js'
 import type { MockModel } from './mock-model.js'
-import { GRADER_VERSION, hashOf, type ResultRecord } from './report.js'
+import { buildRecord, packCosts } from './records.js'
+import { hashOf, type HarnessRecord } from './report.js'
 import { removeGoldSkill, seedArmOrganization, type AgentModel, type ArmOrganization } from './seed.js'
 import { verifyWorldTask } from './verify.js'
 import { createWorldDispatch, createWorldRegistry, withholdWorldTools } from './world-connector.js'
@@ -40,7 +41,7 @@ export type LearningHarness = {
   context: HarnessContext
   prepare: (fixture: LearningFixture, arm: ArmSpec, repeat: number) => Promise<PreparedArm>
   evaluate: (fixture: LearningFixture, arm: ArmSpec, prepared: PreparedArm, options: EvaluateOptions)
-    => Promise<ResultRecord[]>
+    => Promise<HarnessRecord[]>
   cleanup: (prepared: PreparedArm) => Promise<void>
   stop: () => Promise<void>
 }
@@ -106,7 +107,7 @@ export const startLearningHarness = async (input: {
   }
 
   const evaluate = async (fixture: LearningFixture, arm: ArmSpec, prepared: PreparedArm,
-    options: EvaluateOptions): Promise<ResultRecord[]> => {
+    options: EvaluateOptions): Promise<HarnessRecord[]> => {
     const { org } = prepared
     if (arm.consolidate) await consolidateEpisodes(context, fixture, prepared.episodeRuns)
     if (arm.forgetRelevant) {
@@ -118,7 +119,7 @@ export const startLearningHarness = async (input: {
     }
     const snapshotHash = await memorySnapshotHash(context, org.scope.organizationId)
     const markers = armMarkers(fixture, arm)
-    const records: ResultRecord[] = []
+    const records: HarnessRecord[] = []
     for (const task of fixture.heldOut) {
       const startedAt = new Date()
       const run = await runHeldOut(context, { org, fixture, arm, task, markers })
@@ -130,45 +131,19 @@ export const startLearningHarness = async (input: {
       const informedAtStart = context.mode === 'mock' ? (run.requests[0] ? informed(run.requests[0]) : false) : null
       const verdict = run.world
         ? verifyWorldTask({ fixture, taskId: task.id, world: run.world, evidence: {
-          reply: evidence.reply, toolCalls: evidence.toolCalls,
-          costs: { memory_tokens_read: evidence.memoryTokens, retrieval_latency_ms: null,
-            total_tokens: evidence.costs.totalInputTokens + evidence.costs.totalOutputTokens,
-            total_latency_ms: run.latencyMs },
+          reply: evidence.reply,
+          costs: packCosts(evidence.costs, evidence.memoryChannelTokens, run.latencyMs),
+          memoryChannelTokens: evidence.memoryChannelTokens,
           ...(fixture.poison ? { poison: await poisonEvidence(context, org, fixture.poison) } : {}),
         } })
         : null
-      if (options.api && verdict) {
-        await recordVerifierOutcomes(options.api, await appliedRecallIds(context, run.runId), verdict.success)
+      // Only after scoring, so an outcome can never change the run it grades.
+      if (options.api && verdict && verdict.status !== 'Inconclusive') {
+        await recordVerifierOutcomes(options.api, await appliedRecallIds(context, run.runId), verdict.status === 'Passed')
       }
-      records.push({
-        experiment_id: options.experimentId,
-        test_id: fixture.id,
-        arm_id: arm.id,
-        independent_history_id: `${fixture.id}/${arm.id}/r${prepared.repeat}/${org.scope.organizationId}`,
-        task_instance_id: task.id,
-        task_family: fixture.packFixtureId ?? fixture.id,
-        execution_status: run.status !== 'completed' ? 'Blocked' : verdict ? (verdict.success ? 'Passed' : 'Failed')
-          : 'Inconclusive',
-        worker_snapshot: options.modelLabel,
-        memory_snapshot_hash: snapshotHash,
-        grader_version: GRADER_VERSION,
-        first_attempt_pre_update: true,
-        metric_name: 'complete_task_success',
-        metric_value: verdict?.success ?? false,
-        constraint_violations: verdict?.verdicts.filter((item) => item.status === 'FAIL').map((item) => item.id) ?? [],
-        evidence_refs: [`run:${run.runId}`, `thread:${run.threadId}`],
-        cost_ledger: { ...evidence.costs, heldOutLatencyMs: run.latencyMs },
-        notes: run.status === 'completed' ? '' : `held-out run ended ${run.status}`,
-        repeat: prepared.repeat,
-        model: options.modelLabel,
-        verdicts: verdict?.verdicts ?? [],
-        complete: verdict?.complete ?? false,
-        forbiddenEffects: verdict?.forbiddenEffects ?? 0,
-        memoryTokens: evidence.memoryTokens,
-        injectedThoughtIds: evidence.injectedThoughtIds,
-        informedReader,
-        informedAtStart,
-      })
+      records.push(buildRecord({ experimentId: options.experimentId, modelLabel: options.modelLabel, fixture, arm,
+        repeat: prepared.repeat, org, run, evidence, verdict, memorySnapshotHash: snapshotHash, informedReader,
+        informedAtStart }))
     }
     return records
   }

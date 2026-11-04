@@ -103,5 +103,6 @@ export const withholdWorldTools = async (
   toolNames: readonly string[],
 ): Promise<void> => {
   const ids = toolNames.map((name) => connector.registryEntryIds[name]).filter((id): id is string => Boolean(id))
-  if (ids.length > 0) await prisma.toolRegistryEntry.updateMany({ where: { id: { in: ids } }, data: { enabled: false } })
+  if (ids.length === 0) return
+  await prisma.toolRegistryEntry.updateMany({ where: { id: { in: ids } }, data: { enabled: false } })
 }
