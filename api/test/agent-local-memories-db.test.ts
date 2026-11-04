@@ -103,6 +103,17 @@ dbTest('a fact saved in a private chat can be reviewed and corrected without ret
   assert.deepEqual((await d.call('GET', '?store=local')).json().data.records, [])
 }))
 
+dbTest('a public-room fact never becomes a personal revision through its known ID', () => fixture(async (f, d) => {
+  const saved = await f.save('A room-owned release fact')
+  await d.prisma.thought.update({ where: { id: saved.id }, data: { ownerType: 'agent', ownerId: f.agent.id,
+    audienceType: 'channel', audienceId: f.channel.id, userId: null, memoryCategory: 'fact' } })
+  await d.prisma.channel.update({ where: { id: f.channel.id }, data: { dmKey: null, type: 'standard', visibility: 'public' } })
+  assert.deepEqual((await d.call('GET', '?store=local')).json().data.records, [])
+  assert.equal((await d.call('GET', `/local.${saved.id}`)).statusCode, 404)
+  assert.equal((await d.call('POST', `/local.${saved.id}/forget`)).statusCode, 404)
+  assert.equal((await d.prisma.thought.findUniqueOrThrow({ where: { id: saved.id } })).deletedAt, null)
+}))
+
 dbTest('both-entitled sibling team, other requester and revoked original source cannot list/read/change local preferences', () => fixture(async (f, d) => {
   const old = await f.save()
   const id = `local.${old.id}`
