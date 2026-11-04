@@ -13,6 +13,8 @@ export type RunUtilityOptions = {
    * provider exactly as the main turn sent it.
    */
   continuesMainCall?: true
+  /** Output ceiling where the lane can set one; a personal subscription keeps its natural capacity. */
+  maxOutputTokens?: number
   responseFormat?: JsonObjectResponseFormat
   toolResults?: DelegateToolResultCapture[]
   signal?: AbortSignal

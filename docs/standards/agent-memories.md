@@ -243,10 +243,20 @@ exactly as before.
   room never takes it; a search the person asked for may, inside the places it
   sent. The team boundary is applied again to everything that comes back.
 - **Context.** What passed joins the recalled thoughts in the run's memory
-  context — "How the person asking wants to be treated:" for the slots, then
-  "Learned memories:" — without any memory a recalled thought already shows,
-  by its record or by the revision it was admitted as. The recall limit is the
-  only bound.
+  block — "How the person asking wants to be treated:" for the slots, then the
+  recalled thoughts and "Learned memories:" — without any memory a recalled
+  thought already shows, by its record or by the revision it was admitted as.
+  The block is bounded by one resolver, `memorySectionBudgetTokens`
+  (`worker/src/run/execute/memory-budget.ts`): 240 tokens for a model window
+  up to 32,768 tokens, 480 up to 98,304, 900 above. `packMemorySection` fills
+  it whole entry by whole entry — card slots, procedure index lines, then
+  thoughts and learned entries alternating by rank — each entry capped at 220
+  characters with its `[memory <id>]` reference kept whole, and the block may
+  be empty. Recall returns only what fit, so only that is marked injected;
+  what did not fit is logged at debug level with the run id. The budget caps
+  injection only, never storage, recall depth or what the agent reads on
+  request; `test:prompt-budget` keeps the block and every other prompt
+  section under reviewed ceilings.
 - **Use.** Each discovered memory loaded is reported with `use` — `retrieved`
   for automatic recall, `selected` for a search the person asked for — after
   the fact and never awaited. `memory_search` marks the thoughts it returns

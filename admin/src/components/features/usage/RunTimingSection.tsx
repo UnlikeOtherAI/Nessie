@@ -42,6 +42,14 @@ const RunTimingRecord = ({ runId }: { runId: string }) => {
                     {line.details.length > 0 ? (
                       <span className="text-xs text-[color:var(--tx2)]">{line.details.map(text).join(' · ')}</span>
                     ) : null}
+                    {line.group ? (
+                      <div className="grid gap-0.5 text-xs text-[color:var(--tx2)]" data-testid="run-timing-memory">
+                        <span>{text(line.group.label)}</span>
+                        <ul className="grid gap-0.5 ps-3">
+                          {line.group.rows.map((row) => <li key={row.key}>{text(row)}</li>)}
+                        </ul>
+                      </div>
+                    ) : null}
                   </div>
                   <span className="shrink-0 tabular-nums text-[color:var(--tx2)]">
                     {duration(line.durationMs)}

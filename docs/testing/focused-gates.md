@@ -306,6 +306,13 @@ Fenced takeover of abandoned root reservations and checkpoint recovery use
 `test:run-recovery` through Turbo with an exclusive migrated `DATABASE_URL`; see
 [run budgets](../standards/tech-and-run-budgets.md).
 
+The memory block budget, its packer and caps, the per-section prompt telemetry
+and the prompt-size gate run with `pnpm exec turbo run test:prompt-budget
+--filter=@nessie/worker` (no database). A failing ceiling names the adapter and
+its delta; raise it in `worker/test/fixtures/prompt-budget.json` only in the
+change that grows it. The Timing rows render in the admin's local
+`run-timing-section` UI test; see [run budgets](../standards/tech-and-run-budgets.md).
+
 Durable composer sends, transactional agent wakes and same-key retry follow
 [message recovery](message-recovery.md); run `test:context-integration`
 through Turbo with `DATABASE_URL` exported.

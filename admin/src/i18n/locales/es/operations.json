@@ -464,6 +464,17 @@
     "computerTook": "el ordenador la recogió tras {{wait}}",
     "firstOutput": "primera salida {{wait}} después",
     "modelTime": "el modelo trabajó durante {{time}}",
-    "promptTokens": "unos {{tokens}} tokens de prompt"
+    "promptTokens": "unos {{tokens}} tokens de prompt",
+    "memory": {
+      "total": "Memoria: unos {{tokens}} de {{budget}} tokens asignados",
+      "section": {
+        "memory_cards": "Cómo tratar a quien pregunta: {{tokens}}",
+        "memory_procedures": "Procedimientos: {{tokens}}",
+        "memory_thoughts": "Recuerdos recuperados: {{tokens}}",
+        "memory_learned": "Recuerdos aprendidos: {{tokens}}",
+        "todo_facts": "Datos de tareas: {{tokens}}",
+        "admitted_checkpoint": "Nota para continuar: {{tokens}}"
+      }
+    }
   }
 }
