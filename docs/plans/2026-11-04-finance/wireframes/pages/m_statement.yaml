@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8217
+        - id: row_9176
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8215
+            - id: button_9174
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_statements
-            - id: icon_8216
+            - id: icon_9175
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8214
+            - id: heading_9173
               component: heading
               props:
-                text: November statement
+                text: Statement to 3 November
                 level: 1
               size:
                 width: 180
-            - id: button_8213
+            - id: button_9172
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8225
+        - id: divider_9181
           component: divider
           props: {}
         - id: badge_872
@@ -68,7 +68,7 @@ page:
         - id: paragraph_873
           component: paragraph
           props:
-            text: Main account · 30 November 2026 · closing balance £12,345.67
+            text: Main account · 3 November 2026 · closing balance £12,345.67
         - id: section_880
           component: section
           props: {}
@@ -121,6 +121,92 @@ page:
                   size:
                     width: 16
                     minWidth: 16
+        - id: section_2392
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_invoice_payment
+          children:
+            - id: stack_2389
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2387
+                  component: text
+                  props:
+                    text: Oak & Co · INV-014 payment
+                - id: text_2388
+                  component: text
+                  props:
+                    text: Matched · Main account · 1 Nov
+                    variant: meta
+            - id: text_2390
+              component: text
+              props:
+                text: +£450.00
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_2391
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: section_2398
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_main_refund
+          children:
+            - id: stack_2395
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2393
+                  component: text
+                  props:
+                    text: Paper Depot refund
+                - id: text_2394
+                  component: text
+                  props:
+                    text: Matched · Main account · 1 Nov
+                    variant: meta
+            - id: text_2396
+              component: text
+              props:
+                text: +£24.60
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_2397
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
         - id: row_883
           component: row
           props:
@@ -149,7 +235,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8226
+        - id: text_9182
           component: text
           props:
             text: Northstar · Studio
@@ -163,30 +249,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_8218
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_8219
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_8220
-          component: divider
-          props: {}
-        - id: heading_8221
+        - id: heading_9177
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8222
+        - id: paragraph_9178
           component: paragraph
           props:
-            text: November statement
-        - id: button_8212
+            text: Statement to 3 November
+        - id: button_9171
           component: button
           props:
             label: Ask agent
@@ -196,13 +268,13 @@ page:
             - type: set_state
               scope: app
               stateKey: finance_context
-              value: November statement · Studio team
+              value: Statement to 3 November · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8223
+        - id: button_9179
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

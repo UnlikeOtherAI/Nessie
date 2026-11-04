@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3229
+        - id: row_3660
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3227
+            - id: button_3658
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: duplicate_compare
-            - id: icon_3228
+            - id: icon_3659
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3226
+            - id: heading_3657
               component: heading
               props:
                 text: Keep the first upload?
                 level: 1
-            - id: button_3225
+            - id: button_3656
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_duplicate_confirm
-        - id: divider_3239
+        - id: divider_3674
           component: divider
           props: {}
-        - id: split_3238
+        - id: split_3673
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3237
+            - id: stack_3672
               component: stack
               props:
                 gap: 20
@@ -72,8 +72,8 @@ page:
                   component: paragraph
                   props:
                     text: >-
-                      OfficeLab.pdf stays in your receipt list. The email copy becomes Duplicate and links
-                      back to it. Linked transactions are shown for review; no financial entry is deleted.
+                      First upload stays in your receipt list. The email copy becomes Duplicate and links back
+                      to it. Linked transactions are shown for review; no financial entry is deleted.
                 - id: row_483
                   component: row
                   props:
@@ -99,7 +99,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: duplicate_compare
-            - id: section_3236
+            - id: section_3671
               component: section
               props: {}
               surface: false
@@ -120,32 +120,44 @@ page:
                   sizeKey: help_size_duplicate_confirm
                   collapsedKey: help_duplicate_confirm
               children:
-                - id: heading_3230
+                - id: heading_3661
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3231
+                - id: paragraph_3662
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_3232
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_3663
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_3664
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_3665
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_3666
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_3667
                   component: divider
                   props: {}
-                - id: heading_3233
+                - id: heading_3668
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3234
+                - id: paragraph_3669
                   component: paragraph
                   props:
                     text: Keep the first upload?
-                - id: button_3224
+                - id: button_3655
                   component: button
                   props:
                     label: Ask agent
@@ -158,10 +170,10 @@ page:
                       value: Keep the first upload? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3235
+                - id: button_3670
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -172,7 +184,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3240
+        - id: text_3675
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_3676
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_3677
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

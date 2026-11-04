@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8727
+        - id: row_9670
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8725
+            - id: button_9668
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: icon_8726
+            - id: icon_9669
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8724
+            - id: heading_9667
               component: heading
               props:
                 text: Software subscription · needs attention
                 level: 1
               size:
                 width: 180
-            - id: button_8723
+            - id: button_9666
               component: button
               props:
                 label: Help / chat
@@ -57,13 +57,13 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8735
+        - id: divider_9678
           component: divider
           props: {}
         - id: alert_1183
           component: alert
           props:
-            text: The destination account is archived. No entry was recorded for 1 November.
+            text: Old Euro account is archived. No entry was recorded for 1 November.
             variant: warning
         - id: row_1187
           component: row
@@ -102,7 +102,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8736
+        - id: text_9679
           component: text
           props:
             text: Northstar · Studio
@@ -116,31 +116,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_8728
+        - id: heading_9671
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8729
+        - id: paragraph_9672
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: divider_8730
+        - id: divider_9673
           component: divider
           props: {}
-        - id: heading_8731
+        - id: heading_9674
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8732
+        - id: paragraph_9675
           component: paragraph
           props:
             text: Software subscription · needs attention
-        - id: button_8722
+        - id: button_9665
           component: button
           props:
             label: Ask agent
@@ -153,10 +153,10 @@ page:
               value: Software subscription · needs attention · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8733
+        - id: button_9676
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

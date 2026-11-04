@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9478
+        - id: row_10333
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9476
+            - id: button_10331
               component: button
               props:
                 label: Back
@@ -36,28 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_9477
+            - id: icon_10332
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9475
+            - id: heading_10330
               component: heading
               props:
                 text: Ask for a file
                 level: 1
               size:
                 width: 180
-            - id: button_9474
-              component: button
-              props:
-                label: Help
-                variant: ghost
-                size: lg
-              interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: divider_9483
+        - id: divider_10336
           component: divider
           props: {}
         - id: paragraph_1669
@@ -67,7 +58,7 @@ page:
         - id: section_1674
           component: section
           props:
-            title: Finance assistant
+            title: CFO
           surface: false
           layout:
             type: stack
@@ -126,37 +117,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9484
+        - id: text_10337
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 94%
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_9479
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9480
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: button_9481
-          component: button
-          props:
-            label: Close help
-            variant: ghost
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

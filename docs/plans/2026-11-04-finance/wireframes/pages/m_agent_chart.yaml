@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9550
+        - id: row_10398
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9548
+            - id: button_10396
               component: button
               props:
                 label: Back
@@ -36,28 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_analysis
-            - id: icon_9549
+            - id: icon_10397
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9547
+            - id: heading_10395
               component: heading
               props:
                 text: Build a chart with an agent
                 level: 1
               size:
                 width: 180
-            - id: button_9546
-              component: button
-              props:
-                label: Help
-                variant: ghost
-                size: lg
-              interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: divider_9555
+        - id: divider_10401
           component: divider
           props: {}
         - id: paragraph_1708
@@ -68,8 +59,8 @@ page:
           component: paragraph
           props:
             text: >-
-              Finance assistant: I will use recorded travel transactions from the last six months and separate
-              currencies. You can inspect the source records and change the chart before saving.
+              CFO: I will use recorded travel transactions from the last six months and separate currencies.
+              You can inspect the source records and change the chart before saving.
         - id: row_1712
           component: row
           props:
@@ -98,37 +89,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9556
+        - id: text_10402
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 94%
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_9551
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9552
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: button_9553
-          component: button
-          props:
-            label: Close help
-            variant: ghost
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

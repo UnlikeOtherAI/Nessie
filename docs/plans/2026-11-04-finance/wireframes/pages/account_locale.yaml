@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4944
+        - id: row_5499
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4942
+            - id: button_5497
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reporting_preferences
-            - id: icon_4943
+            - id: icon_5498
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4941
+            - id: heading_5496
               component: heading
               props:
                 text: Your settings · language
                 level: 1
-            - id: button_4940
+            - id: button_5495
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_account_locale
-        - id: divider_4954
+        - id: divider_5506
           component: divider
           props: {}
-        - id: split_4953
+        - id: split_5505
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4952
+            - id: stack_5504
               component: stack
               props:
                 gap: 20
@@ -81,12 +81,12 @@ page:
                       - Italiano
                       - Español
                     placeholder: English (UK)
-                - id: paragraph_1450
+                - id: paragraph_2436
                   component: paragraph
                   props:
                     text: >-
-                      This is the existing account-level language preference, shared with UOA. It changes
-                      labels and formatting, not amounts or currencies.
+                      This is your Nessie language. It changes labels and number formats, not amounts or
+                      currencies.
                 - id: row_1453
                   component: row
                   props:
@@ -103,16 +103,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: reporting_preferences
-                    - id: button_1452
-                      component: button
-                      props:
-                        label: Preview Czech number formatting
-                        variant: secondary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: locale_example
-            - id: section_4951
+            - id: section_5503
               component: section
               props: {}
               surface: false
@@ -133,30 +124,16 @@ page:
                   sizeKey: help_size_account_locale
                   collapsedKey: help_account_locale
               children:
-                - id: heading_4945
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_4946
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_4947
-                  component: divider
-                  props: {}
-                - id: heading_4948
+                - id: heading_5500
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4949
+                - id: paragraph_5501
                   component: paragraph
                   props:
                     text: Your settings · language
-                - id: button_4939
+                - id: button_5494
                   component: button
                   props:
                     label: Ask agent
@@ -169,10 +146,10 @@ page:
                       value: Your settings · language · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4950
+                - id: button_5502
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -180,10 +157,101 @@ page:
                       scope: app
                       stateKey: help_account_locale
                       value: true
+        - id: divider_5507
+          component: divider
+          props: {}
+        - id: section_5509
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_5508
+              component: button
+              props:
+                label: Czech formatting
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: locale_example
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4955
+        - id: text_5510
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_5511
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_5512
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: true
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6065
+        - id: row_6585
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6063
+            - id: button_6583
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_6064
+            - id: icon_6584
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6062
+            - id: heading_6582
               component: heading
               props:
-                text: Check receipt amounts
+                text: OfficeLab · check amounts
                 level: 1
-            - id: button_6061
+            - id: button_6581
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_invalid
-        - id: divider_6075
+        - id: divider_6599
           component: divider
           props: {}
-        - id: split_6074
+        - id: split_6598
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6073
+            - id: stack_6597
               component: stack
               props:
                 gap: 20
@@ -75,6 +75,25 @@ page:
                       The £120.00 total does not match £100.00 net plus £25.00 tax. The receipt remains Needs
                       review.
                     variant: warning
+                - id: input_2400
+                  component: input
+                  props:
+                    label: Net amount · GBP
+                    value: "100.00"
+                    inputType: text
+                - id: input_2401
+                  component: input
+                  props:
+                    label: Tax amount · GBP
+                    value: "25.00"
+                    inputType: text
+                    help: "Check against the original: £20.00."
+                - id: input_2402
+                  component: input
+                  props:
+                    label: Total amount · GBP
+                    value: "120.00"
+                    inputType: text
                 - id: row_1932
                   component: row
                   props:
@@ -100,7 +119,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_source
-            - id: section_6072
+            - id: section_6596
               component: section
               props: {}
               surface: false
@@ -121,32 +140,44 @@ page:
                   sizeKey: help_size_receipt_invalid
                   collapsedKey: help_receipt_invalid
               children:
-                - id: heading_6066
+                - id: heading_6586
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6067
+                - id: paragraph_6587
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_6068
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_6588
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_6589
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_6590
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_6591
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_6592
                   component: divider
                   props: {}
-                - id: heading_6069
+                - id: heading_6593
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6070
+                - id: paragraph_6594
                   component: paragraph
                   props:
-                    text: Check receipt amounts
-                - id: button_6060
+                    text: OfficeLab · OL-1082
+                - id: button_6580
                   component: button
                   props:
                     label: Ask agent
@@ -156,13 +187,13 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Check receipt amounts · Studio team
+                      value: OfficeLab · OL-1082 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6071
+                - id: button_6595
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -173,7 +204,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6076
+        - id: text_6600
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_6601
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_6602
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

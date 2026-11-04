@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5455
+        - id: row_5977
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5453
+            - id: button_5975
               component: button
               props:
                 label: Back
@@ -35,153 +35,160 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_issued
-            - id: icon_5454
+            - id: icon_5976
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5452
+            - id: heading_5974
               component: heading
               props:
                 text: Send invoice to Oak & Co
                 level: 1
-            - id: button_5451
-              component: button
-              props:
-                label: Help
-                variant: ghost
-                size: lg
-              interaction:
-                - type: toggle
-                  scope: app
-                  stateKey: help_agent_send
-        - id: divider_5462
+        - id: divider_5980
           component: divider
           props: {}
-        - id: split_5461
-          component: split
+        - id: paragraph_1713
+          component: paragraph
           props:
-            gap: 20
+            text: "CFO: I can send INV-015 as a PDF using your connected Studio mailbox."
+        - id: table_1714
+          component: table
+          props:
+            columns:
+              - key: c0
+                label: Field
+              - key: c1
+                label: Value
+            rows:
+              - c0: To
+                c1: accounts@oak.example
+              - c0: Subject
+                c1: Invoice INV-015 from Northstar Studio
+              - c0: Attachment
+                c1: INV-015.pdf · £600.00 GBP
+        - id: input_1715
+          component: input
+          props:
+            label: Message
+            value: Please find invoice INV-015 attached, due 18 November.
+            inputType: text
+        - id: paragraph_1716
+          component: paragraph
+          props:
+            text: Use the existing Nessie message approval. Nothing has been sent yet.
+        - id: row_1720
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
           children:
-            - id: stack_5460
-              component: stack
+            - id: button_1717
+              component: button
               props:
-                gap: 20
-              children:
-                - id: paragraph_1713
-                  component: paragraph
-                  props:
-                    text: "Finance assistant: I can send INV-015 as a PDF using your connected Studio mailbox."
-                - id: table_1714
-                  component: table
-                  props:
-                    columns:
-                      - key: c0
-                        label: Field
-                      - key: c1
-                        label: Value
-                    rows:
-                      - c0: To
-                        c1: accounts@oak.example
-                      - c0: Subject
-                        c1: Invoice INV-015 from Northstar Studio
-                      - c0: Attachment
-                        c1: INV-015.pdf · £600.00 GBP
-                - id: input_1715
-                  component: input
-                  props:
-                    label: Message
-                    value: Please find invoice INV-015 attached, due 18 November.
-                    inputType: text
-                - id: paragraph_1716
-                  component: paragraph
-                  props:
-                    text: Use the existing Nessie message approval. Nothing has been sent yet.
-                - id: row_1720
-                  component: row
-                  props:
-                    gap: 12
-                    wrap: true
-                    align: center
-                  children:
-                    - id: button_1717
-                      component: button
-                      props:
-                        label: Send this message
-                        variant: primary
-                        size: lg
-                      interaction:
-                        - type: set_state
-                          scope: app
-                          stateKey: invoice_015_sent
-                          value: true
-                        - type: navigation
-                          targetRoute: agent_sent
-                    - id: button_1718
-                      component: button
-                      props:
-                        label: Edit message
-                        variant: secondary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: agent_request
-                    - id: button_1719
-                      component: button
-                      props:
-                        label: Do not send
-                        variant: secondary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: invoice_issued
-            - id: section_5459
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: stack
-                gap: 16
-                padding: 12
-              pane:
-                side: right
-                defaultSize: 250
-                minSize: 250
-                maxSize: 250
-                collapsedSize: 0
-                resizable: false
-                collapsible: true
-                state:
+                label: Send this message
+                variant: primary
+                size: lg
+              interaction:
+                - type: set_state
                   scope: app
-                  sizeKey: help_size_agent_send
-                  collapsedKey: help_agent_send
-              children:
-                - id: heading_5456
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_5457
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: button_5458
-                  component: button
-                  props:
-                    label: Close help
-                    variant: ghost
-                    size: lg
-                  interaction:
-                    - type: set_state
-                      scope: app
-                      stateKey: help_agent_send
-                      value: true
+                  stateKey: invoice_015_sent
+                  value: true
+                - type: navigation
+                  targetRoute: agent_sent
+            - id: button_1718
+              component: button
+              props:
+                label: Edit message
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_1719
+              component: button
+              props:
+                label: Do not send
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoice_issued
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5463
+        - id: text_5981
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_5982
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_5983
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: true
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

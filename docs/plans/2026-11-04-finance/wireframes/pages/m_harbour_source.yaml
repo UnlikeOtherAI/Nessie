@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10205
+        - id: row_10987
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10203
+            - id: button_10985
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_ready
-            - id: icon_10204
+            - id: icon_10986
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10202
+            - id: heading_10984
               component: heading
               props:
                 text: Harbour Cafe · original
                 level: 1
               size:
                 width: 180
-            - id: button_10201
+            - id: button_10983
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10213
+        - id: divider_10999
           component: divider
           props: {}
         - id: section_1984
@@ -103,7 +103,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10214
+        - id: text_11000
           component: text
           props:
             text: Northstar · Studio
@@ -117,32 +117,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_10206
+        - id: heading_10988
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10207
+        - id: paragraph_10989
           component: paragraph
           props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: divider_10208
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_10990
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_10991
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_10992
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_10993
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_10994
           component: divider
           props: {}
-        - id: heading_10209
+        - id: heading_10995
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10210
+        - id: paragraph_10996
           component: paragraph
           props:
             text: Harbour Cafe · original
-        - id: button_10200
+        - id: button_10982
           component: button
           props:
             label: Ask agent
@@ -155,10 +167,10 @@ page:
               value: Harbour Cafe · original · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10211
+        - id: button_10997
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

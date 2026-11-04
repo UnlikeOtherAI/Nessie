@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8547
+        - id: row_9498
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_8545
+            - id: icon_9496
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8544
+            - id: heading_9495
               component: heading
               props:
                 text: Suppliers
                 level: 1
               size:
                 width: 240
-            - id: button_8546
+            - id: button_9497
               component: button
               props:
                 label: New supplier
@@ -48,16 +48,16 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_new
-            - id: button_8543
+            - id: button_9494
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8555
+        - id: divider_9503
           component: divider
           props: {}
         - id: input_1073
@@ -107,7 +107,7 @@ page:
                 - id: text_1077
                   component: text
                   props:
-                    text: £108.00 net documents
+                    text: £108.00 after credits
                   size:
                     width: 98
                     minWidth: 86
@@ -161,24 +161,79 @@ page:
                   size:
                     width: 16
                     minWidth: 16
-        - id: paragraph_1087
+        - id: section_2346
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_supplier_power
+          children:
+            - id: stack_2343
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2341
+                  component: text
+                  props:
+                    text: Studio Power
+                - id: text_2342
+                  component: text
+                  props:
+                    text: Utilities · 1 supplier invoice
+                    variant: meta
+            - id: text_2344
+              component: text
+              props:
+                text: £140.00 due
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_2345
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: paragraph_2435
           component: paragraph
           props:
-            text: >-
-              Reviewed document totals stay grouped by currency; these are not cash-spend totals. Supplier
-              details are financial counterparty data, not SSO profiles.
-        - id: row_2295
-          component: row
+            text: Totals show reviewed documents, not money paid.
+        - id: divider_9504
+          component: divider
+          props: {}
+        - id: section_9507
+          component: section
           props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
             gap: 12
-            wrap: true
-            align: center
           children:
-            - id: button_2293
+            - id: button_9505
               component: button
               props:
-                label: Next page
-                variant: secondary
+                label: No search matches
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_suppliers_no_matches
+            - id: button_9506
+              component: button
+              props:
+                label: Another list page
+                variant: link
                 size: lg
               interaction:
                 - type: navigation
@@ -186,7 +241,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8556
+        - id: text_9508
           component: text
           props:
             text: Northstar · Studio
@@ -200,30 +255,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_8548
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_8549
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_8550
-          component: divider
-          props: {}
-        - id: heading_8551
+        - id: heading_9499
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8552
+        - id: paragraph_9500
           component: paragraph
           props:
             text: Suppliers
-        - id: button_8542
+        - id: button_9493
           component: button
           props:
             label: Ask agent
@@ -236,10 +277,10 @@ page:
               value: Suppliers · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8553
+        - id: button_9501
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

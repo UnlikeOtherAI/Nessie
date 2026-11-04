@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9056
+        - id: row_9982
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9054
+            - id: button_9980
               component: button
               props:
                 label: Back
@@ -36,36 +36,34 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reports
-            - id: icon_9055
+            - id: icon_9981
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9053
+            - id: heading_9979
               component: heading
               props:
-                text: Report unavailable
+                text: Income and spending did not load
                 level: 1
               size:
                 width: 180
-            - id: button_9052
+            - id: button_9978
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9064
+        - id: divider_9987
           component: divider
           props: {}
-        - id: alert_1396
+        - id: alert_2439
           component: alert
           props:
-            text: >-
-              The report could not load. Your period and filters are kept. No previous team’s figures are
-              shown.
+            text: Your period and filters are kept.
             variant: error
         - id: row_1399
           component: row
@@ -95,7 +93,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9065
+        - id: text_9988
           component: text
           props:
             text: Northstar · Studio
@@ -109,30 +107,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9057
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9058
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_9059
-          component: divider
-          props: {}
-        - id: heading_9060
+        - id: heading_9983
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9061
+        - id: paragraph_9984
           component: paragraph
           props:
-            text: Report unavailable
-        - id: button_9051
+            text: Income and spending did not load
+        - id: button_9977
           component: button
           props:
             label: Ask agent
@@ -142,13 +126,13 @@ page:
             - type: set_state
               scope: app
               stateKey: finance_context
-              value: Report unavailable · Studio team
+              value: Income and spending did not load · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9062
+        - id: button_9985
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

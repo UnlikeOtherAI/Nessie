@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4894
+        - id: row_5449
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4892
+            - id: button_5447
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_4893
+            - id: icon_5448
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4891
+            - id: heading_5446
               component: heading
               props:
                 text: Loading report
                 level: 1
-            - id: button_4890
+            - id: button_5445
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_report_loading
-        - id: divider_4904
+        - id: divider_5456
           component: divider
           props: {}
-        - id: split_4903
+        - id: split_5455
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4902
+            - id: stack_5454
               component: stack
               props:
                 gap: 20
@@ -89,7 +89,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: report_income
-            - id: section_4901
+            - id: section_5453
               component: section
               props: {}
               surface: false
@@ -110,30 +110,16 @@ page:
                   sizeKey: help_size_report_loading
                   collapsedKey: help_report_loading
               children:
-                - id: heading_4895
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_4896
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_4897
-                  component: divider
-                  props: {}
-                - id: heading_4898
+                - id: heading_5450
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4899
+                - id: paragraph_5451
                   component: paragraph
                   props:
                     text: Loading report
-                - id: button_4889
+                - id: button_5444
                   component: button
                   props:
                     label: Ask agent
@@ -146,10 +132,10 @@ page:
                       value: Loading report · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4900
+                - id: button_5452
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -160,7 +146,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4905
+        - id: text_5457
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_5458
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_5459
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: true
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

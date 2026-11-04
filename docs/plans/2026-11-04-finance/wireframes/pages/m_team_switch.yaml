@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9633
+        - id: row_10466
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9631
+            - id: button_10464
               component: button
               props:
                 label: Back
@@ -36,28 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: icon_9632
+            - id: icon_10465
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9630
+            - id: heading_10463
               component: heading
               props:
                 text: Switch team
                 level: 1
               size:
                 width: 180
-            - id: button_9629
-              component: button
-              props:
-                label: Help
-                variant: ghost
-                size: lg
-              interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: divider_9638
+        - id: divider_10469
           component: divider
           props: {}
         - id: paragraph_1745
@@ -89,40 +80,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_team_other
+        - id: button_2412
+          component: button
+          props:
+            label: Save and switch to Retail
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_other
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9639
+        - id: text_10470
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 94%
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_9634
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9635
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: button_9636
-          component: button
-          props:
-            label: Close help
-            variant: ghost
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

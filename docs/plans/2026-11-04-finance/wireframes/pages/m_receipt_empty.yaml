@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7212
+        - id: row_8097
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7210
+            - id: button_8095
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview_empty
-            - id: icon_7211
+            - id: icon_8096
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7209
+            - id: heading_8094
               component: heading
               props:
                 text: Receipts
                 level: 1
               size:
                 width: 180
-            - id: button_7208
+            - id: button_8093
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7220
+        - id: divider_8109
           component: divider
           props: {}
         - id: tab_bar_222
@@ -79,6 +79,8 @@ page:
               - label: Problems
                 route: m_problems
                 active: false
+              - label: To pay
+                route: m_payables
         - id: empty_state_223
           component: empty_state
           props:
@@ -112,7 +114,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7221
+        - id: text_8110
           component: text
           props:
             text: Northstar · Studio
@@ -126,32 +128,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_7213
+        - id: heading_8098
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7214
+        - id: paragraph_8099
           component: paragraph
           props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: divider_7215
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_8100
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_8101
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_8102
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_8103
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_8104
           component: divider
           props: {}
-        - id: heading_7216
+        - id: heading_8105
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7217
+        - id: paragraph_8106
           component: paragraph
           props:
             text: Receipts
-        - id: button_7207
+        - id: button_8092
           component: button
           props:
             label: Ask agent
@@ -164,10 +178,10 @@ page:
               value: Receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7218
+        - id: button_8107
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4640
+        - id: row_5189
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4638
+            - id: button_5187
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_preview
-            - id: icon_4639
+            - id: icon_5188
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4637
+            - id: heading_5186
               component: heading
               props:
                 text: Already imported entries
                 level: 1
-            - id: button_4636
+            - id: button_5185
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_duplicates
-        - id: divider_4650
+        - id: divider_5199
           component: divider
           props: {}
-        - id: split_4649
+        - id: split_5198
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4648
+            - id: stack_5197
               component: stack
               props:
                 gap: 20
@@ -144,7 +144,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: import_preview
-            - id: section_4647
+            - id: section_5196
               component: section
               props: {}
               surface: false
@@ -165,31 +165,31 @@ page:
                   sizeKey: help_size_import_duplicates
                   collapsedKey: help_import_duplicates
               children:
-                - id: heading_4641
+                - id: heading_5190
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4642
+                - id: paragraph_5191
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_4643
+                - id: divider_5192
                   component: divider
                   props: {}
-                - id: heading_4644
+                - id: heading_5193
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4645
+                - id: paragraph_5194
                   component: paragraph
                   props:
                     text: Already imported entries
-                - id: button_4635
+                - id: button_5184
                   component: button
                   props:
                     label: Ask agent
@@ -202,10 +202,10 @@ page:
                       value: Already imported entries · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4646
+                - id: button_5195
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -216,7 +216,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4651
+        - id: text_5200
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_5201
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_5202
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: true
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9574
+        - id: row_10418
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9572
+            - id: button_10416
               component: button
               props:
                 label: Back
@@ -36,36 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_send
-            - id: icon_9573
+            - id: icon_10417
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9571
+            - id: heading_10415
               component: heading
               props:
                 text: Invoice message sent
                 level: 1
               size:
                 width: 180
-            - id: button_9570
-              component: button
-              props:
-                label: Help
-                variant: ghost
-                size: lg
-              interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: divider_9579
+        - id: divider_10421
           component: divider
           props: {}
         - id: paragraph_1721
           component: paragraph
           props:
             text: >-
-              Finance assistant: INV-015.pdf was sent to accounts@oak.example from the Studio mailbox. The
-              invoice is still unpaid.
+              CFO: INV-015.pdf was sent to accounts@oak.example from the Studio mailbox. The invoice is still
+              unpaid.
         - id: row_1724
           component: row
           props:
@@ -94,37 +85,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9580
+        - id: text_10422
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 94%
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_9575
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9576
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: button_9577
-          component: button
-          props:
-            label: Close help
-            variant: ghost
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

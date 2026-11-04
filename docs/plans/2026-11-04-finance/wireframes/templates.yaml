@@ -16,11 +16,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_2670
+          - id: text_2910
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_2671
+          - id: button_2911
             component: button
             props:
               label: Review map
@@ -38,13 +38,13 @@ templates:
           gap: 10
           align: center
         children:
-          - id: text_2672
+          - id: text_2912
             component: text
             props:
               text: Nessie
           - id: team_label
             injectable: true
-          - id: button_2673
+          - id: button_2913
             component: button
             props:
               label: Switch team
@@ -63,59 +63,13 @@ templates:
           gap: 12
           padding: 16
         children:
-          - id: nav_2674
-            component: nav
-            props:
-              items:
-                - label: Channels
-                  icon: comments
-                - label: Clients
-                  icon: address-book
-                  route: clients
-                - label: Finance
-                  icon: wallet
-                  route: overview
-                - label: Projects
-                  icon: folder
-                - label: Knowledge
-                  icon: book
-                - label: Admin
-                  icon: gear
-          - id: divider_2675
+          - id: global_navigation
+            injectable: true
+          - id: divider_2914
             component: divider
             props: {}
-          - id: nav_2676
-            component: nav
-            props:
-              items:
-                - group: Finance
-                - label: Overview
-                  route: overview
-                  icon: chart-line
-                - label: Receipts
-                  route: receipts
-                  icon: receipt
-                - label: Transactions
-                  route: transactions
-                  icon: list
-                - label: Accounts
-                  route: accounts
-                  icon: building-columns
-                - label: Invoices
-                  route: invoices
-                  icon: file-invoice
-                - label: Suppliers
-                  route: suppliers
-                  icon: store
-                - label: Scheduled entries
-                  route: schedules
-                  icon: calendar
-                - label: Reports
-                  route: reports
-                  icon: chart-pie
-                - label: Preferences
-                  route: preferences
-                  icon: sliders
+          - id: finance_navigation
+            injectable: true
       - id: main
         kind: slot
         role: main
@@ -136,11 +90,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_2670
+          - id: text_2910
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_2671
+          - id: button_2911
             component: button
             props:
               label: Review map
@@ -152,7 +106,7 @@ templates:
       - id: restricted_nav
         kind: persistent
         children:
-          - id: nav_2677
+          - id: nav_2915
             component: nav
             props:
               items:
@@ -187,11 +141,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_2670
+          - id: text_2910
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_2671
+          - id: button_2911
             component: button
             props:
               label: Review map
@@ -221,11 +175,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_2678
+          - id: text_2916
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_2679
+          - id: button_2917
             component: button
             props:
               label: Review map
@@ -243,13 +197,13 @@ templates:
           gap: 10
           align: center
         children:
-          - id: text_2680
+          - id: text_2918
             component: text
             props:
               text: Nessie
           - id: team_label
             injectable: true
-          - id: button_2681
+          - id: button_2919
             component: button
             props:
               label: Switch team
@@ -261,7 +215,7 @@ templates:
       - id: mobile_menu
         kind: persistent
         children:
-          - id: button_2685
+          - id: button_2921
             component: button
             props:
               label: Finance menu
@@ -290,11 +244,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_2678
+          - id: text_2916
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_2679
+          - id: button_2917
             component: button
             props:
               label: Review map
@@ -306,7 +260,7 @@ templates:
       - id: restricted_nav
         kind: persistent
         children:
-          - id: nav_2686
+          - id: nav_2922
             component: nav
             props:
               items:
@@ -341,11 +295,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_2678
+          - id: text_2916
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_2679
+          - id: button_2917
             component: button
             props:
               label: Review map

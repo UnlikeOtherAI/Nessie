@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9538
+        - id: row_10388
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9536
+            - id: button_10386
               component: button
               props:
                 label: Back
@@ -36,28 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_9537
+            - id: icon_10387
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9535
+            - id: heading_10385
               component: heading
               props:
                 text: File creation needs attention
                 level: 1
               size:
                 width: 180
-            - id: button_9534
-              component: button
-              props:
-                label: Help
-                variant: ghost
-                size: lg
-              interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: divider_9543
+        - id: divider_10391
           component: divider
           props: {}
         - id: alert_1703
@@ -99,37 +90,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9544
+        - id: text_10392
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 94%
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_9539
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9540
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: button_9541
-          component: button
-          props:
-            label: Close help
-            variant: ghost
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

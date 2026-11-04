@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10355
+        - id: row_11183
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10353
+            - id: button_11181
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_bill
-            - id: icon_10354
+            - id: icon_11182
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10352
+            - id: heading_11180
               component: heading
               props:
                 text: Studio Power · payment
                 level: 1
               size:
                 width: 180
-            - id: button_10351
+            - id: button_11179
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10363
+        - id: divider_11188
           component: divider
           props: {}
         - id: paragraph_2045
@@ -110,7 +110,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10364
+        - id: text_11189
           component: text
           props:
             text: Northstar · Studio
@@ -124,30 +124,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10356
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_10357
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_10358
-          component: divider
-          props: {}
-        - id: heading_10359
+        - id: heading_11184
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10360
+        - id: paragraph_11185
           component: paragraph
           props:
             text: Studio Power · payment
-        - id: button_10350
+        - id: button_11178
           component: button
           props:
             label: Ask agent
@@ -160,10 +146,10 @@ page:
               value: Studio Power · payment · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10361
+        - id: button_11186
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

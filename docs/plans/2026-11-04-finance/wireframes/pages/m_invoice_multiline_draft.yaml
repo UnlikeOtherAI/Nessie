@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10445
+        - id: row_11286
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10443
+            - id: button_11284
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_10444
+            - id: icon_11285
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10442
+            - id: heading_11283
               component: heading
               props:
                 text: INV-015 · two-line draft
                 level: 1
               size:
                 width: 180
-            - id: button_10441
+            - id: button_11282
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10453
+        - id: divider_11294
           component: divider
           props: {}
         - id: badge_2094
@@ -66,28 +66,44 @@ page:
             text: Draft
             variant: outline
         - id: table_2095
-          component: table
+          component: stack
           props:
-            columns:
-              - key: c0
-                label: Line
-              - key: c1
-                label: Net
-              - key: c2
-                label: Tax
-              - key: c3
-                label: Total
-            rows:
-              - c0: Design services
-                c1: £450.00
-                c2: £90.00
-                c3: £540.00
-              - c0: Printed handbook
-                c1: £60.00
-                c2: £0.00
-                c3: £60.00
-          size:
-            width: 100%
+            gap: 16
+          children:
+            - id: table_11295
+              component: table
+              props:
+                columns:
+                  - key: c0
+                    label: Field
+                  - key: c1
+                    label: Value
+                rows:
+                  - c0: Line
+                    c1: Design services
+                  - c0: Net
+                    c1: £450.00
+                  - c0: Tax
+                    c1: £90.00
+                  - c0: Total
+                    c1: £540.00
+            - id: table_11296
+              component: table
+              props:
+                columns:
+                  - key: c0
+                    label: Field
+                  - key: c1
+                    label: Value
+                rows:
+                  - c0: Line
+                    c1: Printed handbook
+                  - c0: Net
+                    c1: £60.00
+                  - c0: Tax
+                    c1: £0.00
+                  - c0: Total
+                    c1: £60.00
         - id: paragraph_2096
           component: paragraph
           props:
@@ -120,7 +136,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10454
+        - id: text_11297
           component: text
           props:
             text: Northstar · Studio
@@ -134,31 +150,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10446
+        - id: heading_11287
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10447
+        - id: paragraph_11288
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_10448
+        - id: divider_11289
           component: divider
           props: {}
-        - id: heading_10449
+        - id: heading_11290
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10450
+        - id: paragraph_11291
           component: paragraph
           props:
             text: INV-015 · two-line draft
-        - id: button_10440
+        - id: button_11281
           component: button
           props:
             label: Ask agent
@@ -171,10 +187,10 @@ page:
               value: INV-015 · two-line draft · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10451
+        - id: button_11292
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

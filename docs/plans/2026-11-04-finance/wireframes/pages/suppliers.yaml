@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4300
+        - id: row_4813
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_4298
+            - id: icon_4811
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4297
+            - id: heading_4810
               component: heading
               props:
                 text: Suppliers
                 level: 1
-            - id: button_4299
+            - id: button_4812
               component: button
               props:
                 label: New supplier
@@ -45,25 +45,25 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier_new
-            - id: button_4296
+            - id: button_4809
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_suppliers
-        - id: divider_4310
+        - id: divider_4820
           component: divider
           props: {}
-        - id: split_4309
+        - id: split_4819
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4308
+            - id: stack_4818
               component: stack
               props:
                 gap: 20
@@ -115,7 +115,7 @@ page:
                         - id: text_1077
                           component: text
                           props:
-                            text: £108.00 net documents
+                            text: £108.00 after credits
                         - id: icon_1078
                           component: icon
                           props:
@@ -157,29 +157,48 @@ page:
                           component: icon
                           props:
                             name: chevron-right
-                - id: paragraph_1087
+                - id: section_2346
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: supplier_power
+                  children:
+                    - id: stack_2343
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_2341
+                          component: text
+                          props:
+                            text: Studio Power
+                        - id: text_2342
+                          component: text
+                          props:
+                            text: Utilities · 1 supplier invoice
+                            variant: meta
+                    - id: text_2344
+                      component: text
+                      props:
+                        text: £140.00 due
+                    - id: icon_2345
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: paragraph_2435
                   component: paragraph
                   props:
-                    text: >-
-                      Reviewed document totals stay grouped by currency; these are not cash-spend totals.
-                      Supplier details are financial counterparty data, not SSO profiles.
-                - id: row_2295
-                  component: row
-                  props:
-                    gap: 12
-                    wrap: true
-                    align: center
-                  children:
-                    - id: button_2293
-                      component: button
-                      props:
-                        label: Next page
-                        variant: secondary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: suppliers_page_2
-            - id: section_4307
+                    text: Totals show reviewed documents, not money paid.
+            - id: section_4817
               component: section
               props: {}
               surface: false
@@ -200,30 +219,16 @@ page:
                   sizeKey: help_size_suppliers
                   collapsedKey: help_suppliers
               children:
-                - id: heading_4301
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_4302
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_4303
-                  component: divider
-                  props: {}
-                - id: heading_4304
+                - id: heading_4814
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4305
+                - id: paragraph_4815
                   component: paragraph
                   props:
                     text: Suppliers
-                - id: button_4295
+                - id: button_4808
                   component: button
                   props:
                     label: Ask agent
@@ -236,10 +241,10 @@ page:
                       value: Suppliers · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4306
+                - id: button_4816
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -247,10 +252,110 @@ page:
                       scope: app
                       stateKey: help_suppliers
                       value: true
+        - id: divider_4821
+          component: divider
+          props: {}
+        - id: section_4824
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_4822
+              component: button
+              props:
+                label: No search matches
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: suppliers_no_matches
+            - id: button_4823
+              component: button
+              props:
+                label: Another list page
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: suppliers_page_2
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4311
+        - id: text_4825
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_4826
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_4827
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: true
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

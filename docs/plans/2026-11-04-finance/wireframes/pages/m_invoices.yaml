@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8278
+        - id: row_9225
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_8276
+            - id: icon_9223
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8275
+            - id: heading_9222
               component: heading
               props:
                 text: Invoices
                 level: 1
               size:
                 width: 240
-            - id: button_8277
+            - id: button_9224
               component: button
               props:
                 label: New invoice
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_new
-            - id: button_8274
+            - id: button_9221
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8286
+        - id: divider_9233
           component: divider
           props: {}
         - id: row_908
@@ -191,18 +191,75 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_clients
-        - id: row_2287
-          component: row
-          props:
-            gap: 12
-            wrap: true
+        - id: section_2472
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
             align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_invoice_overdue
           children:
-            - id: button_2285
+            - id: stack_2469
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2467
+                  component: text
+                  props:
+                    text: INV-013 · Oak & Co
+                - id: text_2468
+                  component: text
+                  props:
+                    text: Due 30 Oct · overdue by 5 days
+                    variant: meta
+            - id: text_2470
+              component: text
+              props:
+                text: £300.00 remaining
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_2471
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: divider_9234
+          component: divider
+          props: {}
+        - id: section_9237
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_9235
               component: button
               props:
-                label: Next page
-                variant: secondary
+                label: No search matches
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoices_no_matches
+            - id: button_9236
+              component: button
+              props:
+                label: Another list page
+                variant: link
                 size: lg
               interaction:
                 - type: navigation
@@ -210,7 +267,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8287
+        - id: text_9238
           component: text
           props:
             text: Northstar · Studio
@@ -224,30 +281,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8279
+        - id: heading_9226
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8280
+        - id: paragraph_9227
           component: paragraph
           props:
             text: >-
               Invoices track what customers owe. Issuing is distinct from sending. Recorded payments link to
               account transactions.
-        - id: divider_8281
+        - id: divider_9228
           component: divider
           props: {}
-        - id: heading_8282
+        - id: heading_9229
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8283
+        - id: paragraph_9230
           component: paragraph
           props:
             text: Invoices
-        - id: button_8273
+        - id: button_9220
           component: button
           props:
             label: Ask agent
@@ -260,10 +317,10 @@ page:
               value: Invoices · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8284
+        - id: button_9231
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

@@ -61,3 +61,21 @@ No production Finance code or live flag mutation before user review. No embedded
 ## Review and verification
 
 WF CLI schema validation and static build must pass. Headless Playwright must visit every route, click each navigation/action edge and check relevant multi-step journeys at 1280px and 390px. Review findings and adopted/deferred decisions are recorded alongside the prototype. Screenshots are evidence of this mock interface only; they do not prove backend functionality.
+
+The prototype contains 282 named screens and states, each with desktop and phone routes. The review map links every state; ordinary navigation starts at Finance overview. Error examples and fixed asynchronous outcomes live in the review map or a labelled prototype strip, separate from proposed product controls.
+
+This is a scenario prototype. Forms accept edits, but most Continue/Save actions open a curated sample outcome rather than calculating or storing arbitrary input. Invoice send/payment examples retain their illustrated status during navigation. Chat demonstrates request, proposal, approval and file outcomes; it does not invoke a live agent. Sample file previews do not generate real exports. These limits must not be represented as completed production capabilities.
+
+### Reproduce the preview
+
+Use the parallel Wireframes repository at revision `47aaeeec9a75afc6ad57d1d93aef6c2f9f9882bf`. Install its CLI dependencies with `pnpm install --filter @wireframes/cli... --frozen-lockfile --ignore-scripts`. From this plan's `wireframes` directory, invoke that repository's `cli/bin/wf.js` explicitly:
+
+```text
+node <Wireframes checkout>/cli/bin/wf.js validate --json
+node <Wireframes checkout>/cli/bin/wf.js build --output <artifact directory>/build
+node <Wireframes checkout>/cli/bin/wf.js serve --platform all --port 6415
+```
+
+An explicit CLI path avoids Windows resolving `wf` to its Firewall console. This CLI revision also needs the explicit `--platform all` argument when serving. Desktop starts at `/web/overview.html`, phone at `/mobile/m_overview_mobile.html`; their review maps use `review_map` and `m_review_map_mobile` respectively.
+
+Run `verify-prototype.cjs` locally with `WF_CLI_ROOT` pointing to the CLI directory, `WF_PREVIEW_URL` set to the preview origin, `WF_EVIDENCE_DIR` outside the worktree, and `WF_SOURCE_REVISION` set to the checked-out commit. It uses headless Chrome at 1280×900 and 390×844. `--quick` checks eight representative screen pairs; `--screenshots-only` checks every page's layout and images and captures every state. The full command additionally clicks navigation, opens/closes help, and checks invoice and access-loss journeys. It is deliberately not connected to CI or any production package test command.

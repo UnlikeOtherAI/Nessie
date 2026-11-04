@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4233
+        - id: row_4741
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4231
+            - id: button_4739
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice
-            - id: icon_4232
+            - id: icon_4740
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4230
+            - id: heading_4738
               component: heading
               props:
                 text: INV-014 · history
                 level: 1
-            - id: button_4229
+            - id: button_4737
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_history
-        - id: divider_4243
+        - id: divider_4751
           component: divider
           props: {}
-        - id: split_4242
+        - id: split_4750
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4241
+            - id: stack_4749
               component: stack
               props:
                 gap: 20
@@ -89,7 +89,7 @@ page:
                         text: £1,200.00 GBP · due 15 November · issued by you
                       - title: Draft created
                         text: Design services · customer Oak & Co
-            - id: section_4240
+            - id: section_4748
               component: section
               props: {}
               surface: false
@@ -110,31 +110,31 @@ page:
                   sizeKey: help_size_invoice_history
                   collapsedKey: help_invoice_history
               children:
-                - id: heading_4234
+                - id: heading_4742
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4235
+                - id: paragraph_4743
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_4236
+                - id: divider_4744
                   component: divider
                   props: {}
-                - id: heading_4237
+                - id: heading_4745
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4238
+                - id: paragraph_4746
                   component: paragraph
                   props:
                     text: INV-014 · history
-                - id: button_4228
+                - id: button_4736
                   component: button
                   props:
                     label: Ask agent
@@ -147,10 +147,10 @@ page:
                       value: INV-014 · history · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4239
+                - id: button_4747
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -161,7 +161,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4244
+        - id: text_4752
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_4753
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_4754
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: true
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

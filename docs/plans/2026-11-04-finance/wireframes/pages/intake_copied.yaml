@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5131
+        - id: row_5678
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5129
+            - id: button_5676
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: intake
-            - id: icon_5130
+            - id: icon_5677
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5128
+            - id: heading_5675
               component: heading
               props:
                 text: Team receipt address
                 level: 1
-            - id: button_5127
+            - id: button_5674
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_intake_copied
-        - id: divider_5141
+        - id: divider_5685
           component: divider
           props: {}
-        - id: split_5140
+        - id: split_5684
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5139
+            - id: stack_5683
               component: stack
               props:
                 gap: 20
@@ -88,7 +88,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: intake
-            - id: section_5138
+            - id: section_5682
               component: section
               props: {}
               surface: false
@@ -109,30 +109,16 @@ page:
                   sizeKey: help_size_intake_copied
                   collapsedKey: help_intake_copied
               children:
-                - id: heading_5132
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_5133
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_5134
-                  component: divider
-                  props: {}
-                - id: heading_5135
+                - id: heading_5679
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5136
+                - id: paragraph_5680
                   component: paragraph
                   props:
                     text: Team receipt address
-                - id: button_5126
+                - id: button_5673
                   component: button
                   props:
                     label: Ask agent
@@ -145,10 +131,10 @@ page:
                       value: Team receipt address · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5137
+                - id: button_5681
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -159,7 +145,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5142
+        - id: text_5686
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_5687
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_5688
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: true

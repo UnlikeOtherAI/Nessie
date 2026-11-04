@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4250
+        - id: row_4760
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_4248
+            - id: icon_4758
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4247
+            - id: heading_4757
               component: heading
               props:
                 text: Finance
                 level: 1
-            - id: button_4249
+            - id: button_4759
               component: button
               props:
                 label: Add receipt
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: upload
-            - id: button_4246
+            - id: button_4756
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_overview
-        - id: divider_4260
+        - id: divider_4770
           component: divider
           props: {}
-        - id: split_4259
+        - id: split_4769
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4258
+            - id: stack_4768
               component: stack
               props:
                 gap: 20
@@ -83,7 +83,7 @@ page:
                       component: stat
                       props:
                         label: Needs review
-                        value: 2 receipts
+                        value: 4 receipts
                       interaction:
                         - type: navigation
                           targetRoute: review_queue
@@ -99,10 +99,18 @@ page:
                       component: stat
                       props:
                         label: Due from customers
-                        value: £750.00
+                        value: £1,050.00
                       interaction:
                         - type: navigation
                           targetRoute: invoices
+                    - id: stat_2340
+                      component: stat
+                      props:
+                        label: Due to suppliers
+                        value: £140.00
+                      interaction:
+                        - type: navigation
+                          targetRoute: payables
                 - id: grid_1037
                   component: grid
                   props:
@@ -245,7 +253,7 @@ page:
                               component: icon
                               props:
                                 name: chevron-right
-            - id: section_4257
+            - id: section_4767
               component: section
               props: {}
               surface: false
@@ -266,30 +274,30 @@ page:
                   sizeKey: help_size_overview
                   collapsedKey: help_overview
               children:
-                - id: heading_4251
+                - id: heading_4761
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4252
+                - id: paragraph_4762
                   component: paragraph
                   props:
                     text: >-
                       Reports count each transaction once. Receipts and invoices are evidence or amounts due;
                       linking them adds no money movement. Transfers are excluded from income and spending.
-                - id: divider_4253
+                - id: divider_4763
                   component: divider
                   props: {}
-                - id: heading_4254
+                - id: heading_4764
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4255
+                - id: paragraph_4765
                   component: paragraph
                   props:
                     text: Finance
-                - id: button_4245
+                - id: button_4755
                   component: button
                   props:
                     label: Ask agent
@@ -302,10 +310,10 @@ page:
                       value: Finance · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4256
+                - id: button_4766
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -316,7 +324,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4261
+        - id: text_4771
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_4772
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_4773
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: true
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

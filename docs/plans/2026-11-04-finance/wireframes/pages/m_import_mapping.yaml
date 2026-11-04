@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8787
+        - id: row_9734
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8785
+            - id: button_9732
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_upload
-            - id: icon_8786
+            - id: icon_9733
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8784
+            - id: heading_9731
               component: heading
               props:
                 text: Map statement fields
                 level: 1
               size:
                 width: 180
-            - id: button_8783
+            - id: button_9730
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8795
+        - id: divider_9742
           component: divider
           props: {}
         - id: stepper_1208
@@ -203,7 +203,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8796
+        - id: text_9743
           component: text
           props:
             text: Northstar · Studio
@@ -217,31 +217,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_8788
+        - id: heading_9735
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8789
+        - id: paragraph_9736
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_8790
+        - id: divider_9737
           component: divider
           props: {}
-        - id: heading_8791
+        - id: heading_9738
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8792
+        - id: paragraph_9739
           component: paragraph
           props:
             text: Map statement fields
-        - id: button_8782
+        - id: button_9729
           component: button
           props:
             label: Ask agent
@@ -254,10 +254,10 @@ page:
               value: Map statement fields · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8793
+        - id: button_9740
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

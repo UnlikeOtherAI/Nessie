@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6898
+        - id: row_7546
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6896
+            - id: button_7544
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_6897
+            - id: icon_7545
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6895
+            - id: heading_7543
               component: heading
               props:
                 text: No matching transactions
                 level: 1
-            - id: button_6894
+            - id: button_7542
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions_no_matches
-        - id: divider_6908
+        - id: divider_7553
           component: divider
           props: {}
-        - id: split_6907
+        - id: split_7552
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6906
+            - id: stack_7551
               component: stack
               props:
                 gap: 20
@@ -87,7 +87,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transactions
-            - id: section_6905
+            - id: section_7550
               component: section
               props: {}
               surface: false
@@ -108,30 +108,16 @@ page:
                   sizeKey: help_size_transactions_no_matches
                   collapsedKey: help_transactions_no_matches
               children:
-                - id: heading_6899
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_6900
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_6901
-                  component: divider
-                  props: {}
-                - id: heading_6902
+                - id: heading_7547
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6903
+                - id: paragraph_7548
                   component: paragraph
                   props:
                     text: No matching transactions
-                - id: button_6893
+                - id: button_7541
                   component: button
                   props:
                     label: Ask agent
@@ -144,10 +130,10 @@ page:
                       value: No matching transactions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6904
+                - id: button_7549
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -158,7 +144,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6909
+        - id: text_7554
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_7555
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_7556
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: true
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

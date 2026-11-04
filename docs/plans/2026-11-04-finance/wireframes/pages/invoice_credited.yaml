@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5643
+        - id: row_6153
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5641
+            - id: button_6151
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_5642
+            - id: icon_6152
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5640
+            - id: heading_6150
               component: heading
               props:
                 text: INV-014 · credited
                 level: 1
-            - id: button_5639
+            - id: button_6149
               component: button
               props:
                 label: Help / chat
@@ -55,33 +55,54 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_credited
-        - id: divider_5653
+        - id: divider_6163
           component: divider
           props: {}
-        - id: split_5652
+        - id: split_6162
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5651
+            - id: stack_6161
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_1776
+                - id: badge_2420
+                  component: badge
+                  props:
+                    text: Credited
+                    variant: outline
+                - id: paragraph_2421
                   component: paragraph
                   props:
-                    text: Invoice credit recorded. The original invoice, payment and credit note remain linked.
-                - id: button_1777
-                  component: button
+                    text: £1,200.00 credited. Oak & Co owes £0.00. The £450.00 already paid may need refunding.
+                - id: row_2424
+                  component: row
                   props:
-                    label: Return to invoice history
-                    variant: secondary
-                    size: lg
-                  interaction:
-                    - type: navigation
-                      targetRoute: invoice_history
-            - id: section_5650
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_2422
+                      component: button
+                      props:
+                        label: Record refund
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: customer_refund
+                    - id: button_2423
+                      component: button
+                      props:
+                        label: Return to invoice history
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoice_history
+            - id: section_6160
               component: section
               props: {}
               surface: false
@@ -102,31 +123,31 @@ page:
                   sizeKey: help_size_invoice_credited
                   collapsedKey: help_invoice_credited
               children:
-                - id: heading_5644
+                - id: heading_6154
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5645
+                - id: paragraph_6155
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_5646
+                - id: divider_6156
                   component: divider
                   props: {}
-                - id: heading_5647
+                - id: heading_6157
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5648
+                - id: paragraph_6158
                   component: paragraph
                   props:
                     text: INV-014 · credited
-                - id: button_5638
+                - id: button_6148
                   component: button
                   props:
                     label: Ask agent
@@ -139,10 +160,10 @@ page:
                       value: INV-014 · credited · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5649
+                - id: button_6159
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -153,7 +174,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5654
+        - id: text_6164
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_6165
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_6166
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: true
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

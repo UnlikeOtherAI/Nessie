@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3909
+        - id: row_4390
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3907
+            - id: button_4388
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reconcile_match
-            - id: icon_3908
+            - id: icon_4389
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3906
+            - id: heading_4387
               component: heading
               props:
-                text: Ready to reconcile
+                text: Main account · ready to reconcile
                 level: 1
-            - id: button_3905
+            - id: button_4386
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_ready
-        - id: divider_3919
+        - id: divider_4397
           component: divider
           props: {}
-        - id: split_3918
+        - id: split_4396
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3917
+            - id: stack_4395
               component: stack
               props:
                 gap: 20
@@ -93,7 +93,7 @@ page:
                 - id: paragraph_868
                   component: paragraph
                   props:
-                    text: 3 entries match the statement ending 30 November 2026.
+                    text: 3 entries match the statement ending 3 November 2026.
                 - id: row_871
                   component: row
                   props:
@@ -119,7 +119,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: reconcile_match
-            - id: section_3916
+            - id: section_4394
               component: section
               props: {}
               surface: false
@@ -140,30 +140,16 @@ page:
                   sizeKey: help_size_reconcile_ready
                   collapsedKey: help_reconcile_ready
               children:
-                - id: heading_3910
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_3911
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_3912
-                  component: divider
-                  props: {}
-                - id: heading_3913
+                - id: heading_4391
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3914
+                - id: paragraph_4392
                   component: paragraph
                   props:
-                    text: Ready to reconcile
-                - id: button_3904
+                    text: Main account · ready to reconcile
+                - id: button_4385
                   component: button
                   props:
                     label: Ask agent
@@ -173,13 +159,13 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Ready to reconcile · Studio team
+                      value: Main account · ready to reconcile · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3915
+                - id: button_4393
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -190,7 +176,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3920
+        - id: text_4398
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_4399
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_4400
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: true
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

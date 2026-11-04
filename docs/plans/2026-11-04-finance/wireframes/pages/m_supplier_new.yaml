@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8577
+        - id: row_9526
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8575
+            - id: button_9524
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_suppliers
-            - id: icon_8576
+            - id: icon_9525
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8574
+            - id: heading_9523
               component: heading
               props:
                 text: Supplier details
                 level: 1
               size:
                 width: 180
-            - id: button_8573
+            - id: button_9522
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8585
+        - id: divider_9531
           component: divider
           props: {}
         - id: input_1106
@@ -112,7 +112,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8586
+        - id: text_9532
           component: text
           props:
             text: Northstar · Studio
@@ -126,30 +126,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_8578
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_8579
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_8580
-          component: divider
-          props: {}
-        - id: heading_8581
+        - id: heading_9527
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8582
+        - id: paragraph_9528
           component: paragraph
           props:
             text: Supplier details
-        - id: button_8572
+        - id: button_9521
           component: button
           props:
             label: Ask agent
@@ -162,10 +148,10 @@ page:
               value: Supplier details · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8583
+        - id: button_9529
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

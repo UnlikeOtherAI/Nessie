@@ -20,7 +20,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Receipts | Enter receipt details | receipt_manual |
 | Receipts | OfficeLab · line items | receipt_lines |
 | Receipts | Add receipt line | receipt_line_new |
-| Receipts | Receipt saved | receipt_saved |
+| Receipts | OfficeLab · OL-1082 saved | receipt_saved |
 | Receipts | OfficeLab · OL-1082 | receipt_ready_unlinked |
 | Receipts | Harbour Cafe · HC-018 | receipt_ready |
 | Receipts | Edit reviewed receipt | receipt_edit_ready |
@@ -29,8 +29,8 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Receipts | OfficeLab.pdf | receipt_processing |
 | Receipts | Damaged_scan.pdf | receipt_failed |
 | Receipts | Receipt problems | problems |
-| Receipts | This receipt changed | receipt_conflict |
-| Receipts | Keep your changes? | unsaved_receipt |
+| Receipts | OfficeLab · OL-1082 changed | receipt_conflict |
+| Receipts | Keep your OfficeLab changes? | unsaved_receipt |
 | Receipts | Original receipt | receipt_source |
 | Receipts | Original receipt · page 2 | receipt_source_2 |
 | Receipts | Receipt history | receipt_history |
@@ -76,11 +76,11 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Reconciliation | Match statement entries | reconcile_match |
 | Reconciliation | Resolve £24.60 difference | reconcile_difference |
 | Reconciliation | Reconciliation saved | reconcile_paused |
-| Reconciliation | Ready to reconcile | reconcile_ready |
-| Reconciliation | November statement | statement |
+| Reconciliation | Main account · ready to reconcile | reconcile_ready |
+| Reconciliation | Statement to 3 November | statement |
 | Reconciliation | Main account · statements | statements |
 | Reconciliation | Correct reconciled transaction | locked_transaction |
-| Reconciliation | Reopen November statement? | reconcile_reopen |
+| Reconciliation | Reopen Statement to 3 November? | reconcile_reopen |
 | Invoices | Invoices | invoices |
 | Invoices | Filter invoices | invoice_filters |
 | Invoices | New invoice | invoice_new |
@@ -133,10 +133,10 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Reports | Build an analysis | analysis_new |
 | Reports | Monthly travel by account | analysis_chart |
 | Reports | No matching transactions | report_empty |
-| Reports | Report unavailable | report_failed |
+| Reports | Income and spending did not load | report_failed |
 | Reports | Loading report | report_loading |
 | Preferences | Finance preferences | preferences |
-| Preferences | Reporting and locale | reporting_preferences |
+| Preferences | Reporting | reporting_preferences |
 | Existing Nessie | Your settings · language | account_locale |
 | Preferences | Locale example · Czech | locale_example |
 | Preferences | Exchange rates | exchange_rates |
@@ -158,7 +158,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Existing Nessie | Check restored connection | connection_return |
 | Existing Nessie | Clients | clients |
 | Existing Nessie | Oak & Co | clients_customer |
-| Agents | Finance assistant | agent_request |
+| Agents | CFO · conversation | agent_request |
 | Agents | What the agent can do | agent_capabilities |
 | Agents | Review receipt suggestions | agent_review |
 | Agents | Category changes applied | agent_result |
@@ -171,14 +171,14 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Agents | Build a chart with an agent | agent_chart |
 | Agents | Send invoice to Oak & Co | agent_send |
 | Agents | Invoice message sent | agent_sent |
-| Existing Nessie | Finance assistant · tool access | agent_access |
+| Existing Nessie | CFO · tool access | agent_access |
 | Agents | The agent cannot access this | agent_denied |
 | Access | Finance is unavailable | finance_off |
 | Access | Your access changed | access_lost |
 | Access | Switch team | team_switch |
 | Access | Finance · Retail team | team_other |
-| Access | You are offline | offline |
-| Access | Receipt · view only | permission_readonly |
+| Access | OfficeLab · changes not saved | offline |
+| Access | OfficeLab · OL-1082 · view only | permission_readonly |
 | Invoices | Record payment · INV-015 | payment_new_015 |
 | Invoices | INV-015 · paid | invoice_015_paid |
 | Invoices | Credit note · INV-014 | invoice_credit_review |
@@ -186,13 +186,13 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Receipts | OfficeLab · OL-1082 | receipt_ready_linked |
 | Bookkeeping | Split OfficeLab transaction | office_split |
 | Bookkeeping | Harbour Cafe · £24.60 | harbour_transaction |
-| Bookkeeping | Supplier refund · £24.60 | main_refund |
+| Bookkeeping | Paper Depot refund · £24.60 | main_refund |
 | Reconciliation | Reconcile Euro account | reconcile_eur |
 | Reconciliation | Euro account · ready to reconcile | reconcile_eur_ready |
-| Reconciliation | Euro account · November statement | statement_eur |
+| Reconciliation | Euro account · Statement to 3 November | statement_eur |
 | Reconciliation | Reconcile Company card | reconcile_card |
 | Reconciliation | Company card · ready to reconcile | reconcile_card_ready |
-| Reconciliation | Company card · November statement | statement_card |
+| Reconciliation | Company card · Statement to 3 November | statement_card |
 | Invoices | Cancel INV-015? | invoice_015_cancel |
 | Invoices | INV-015 · cancelled | invoice_015_cancelled |
 | Invoices | Choose incoming transaction | payment_pick |
@@ -200,7 +200,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Invoices | Record incoming payment | payment_create |
 | Invoices | Check payment amount | payment_invalid |
 | Agents | Prepare credit note · INV-014 | agent_credit |
-| Agents | Finance assistant · request received | agent_received |
+| Agents | CFO · request received | agent_received |
 | Access | Choose an available team | permitted_teams |
 | Overview | Finance · Retail team | retail_empty |
 | Access | Set up Retail Finance | retail_setup |
@@ -208,7 +208,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Schedules | Software subscription · paused | software_schedule_paused |
 | Bookkeeping | Software subscription · missed entry | software_missed_entry |
 | Schedules | Software subscription · active | software_schedule_fixed |
-| Receipts | Check receipt amounts | receipt_invalid |
+| Receipts | OfficeLab · check amounts | receipt_invalid |
 | Invoices | Complete invoice details | invoice_invalid |
 | Bookkeeping | Update selected transactions | transaction_bulk |
 | Bookkeeping | Apply transaction changes? | transaction_bulk_confirm |
@@ -222,7 +222,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Receipts | Kuwait Supplies · ready | receipt_kwd_ready |
 | Receipts | Tokyo Stationery · amount review | receipt_jpy |
 | Receipts | Tokyo Stationery · ready | receipt_jpy_ready |
-| Receipts | Check currency precision | receipt_precision_error |
+| Receipts | Tokyo Stationery · check JPY amount | receipt_precision_error |
 | Receipts | Studio Power · SP-224 | supplier_bill |
 | Receipts | Studio Power · reviewed invoice | supplier_bill_source |
 | Bookkeeping | Studio Power · payment | supplier_payment |
@@ -269,5 +269,20 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Bookkeeping | Archive Main account? | account_archive_confirm |
 | Bookkeeping | Main account · archived | account_archived_done |
 | Bookkeeping | Euro cloud services · €29.00 | eur_cloud_transaction |
+| Receipts | Supplier invoices to pay | payables |
+| Suppliers | Studio Power | supplier_power |
+| Receipts | Studio internet · SI-028 | internet_review |
+| Receipts | Studio internet · SI-028 | internet_ready |
+| Invoices | Record refund · INV-014 | customer_refund |
+| Invoices | INV-014 · refund recorded | customer_refund_done |
+| Rollout review | Finance availability · proposal | rollout_review |
+| Invoices | INV-013 · overdue | invoice_overdue |
+| Agents | Review reminder · INV-013 | agent_reminder |
+| Agents | INV-013 · reminder sent | reminder_sent |
+| Preferences | Invoice details | invoice_settings |
+| Existing Nessie | Choose an agent | agent_picker |
+| Agents | Personal assistant · conversation | agent_personal |
+| Agents | Prepare OfficeLab draft bill | agent_xero |
+| Receipts | OfficeLab · Xero draft created | receipt_xero_sent |
 | Review | Finance · review map | review_map |
 | Review | Finance menu | finance_menu |

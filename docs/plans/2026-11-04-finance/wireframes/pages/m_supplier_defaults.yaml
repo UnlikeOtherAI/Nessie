@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8607
+        - id: row_9550
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8605
+            - id: button_9548
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier
-            - id: icon_8606
+            - id: icon_9549
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8604
+            - id: heading_9547
               component: heading
               props:
                 text: OfficeLab · defaults
                 level: 1
               size:
                 width: 180
-            - id: button_8603
+            - id: button_9546
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8615
+        - id: divider_9555
           component: divider
           props: {}
         - id: tab_bar_1121
@@ -130,7 +130,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8616
+        - id: text_9556
           component: text
           props:
             text: Northstar · Studio
@@ -144,30 +144,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_8608
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_8609
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_8610
-          component: divider
-          props: {}
-        - id: heading_8611
+        - id: heading_9551
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8612
+        - id: paragraph_9552
           component: paragraph
           props:
             text: OfficeLab · defaults
-        - id: button_8602
+        - id: button_9545
           component: button
           props:
             label: Ask agent
@@ -180,10 +166,10 @@ page:
               value: OfficeLab · defaults · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8613
+        - id: button_9553
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

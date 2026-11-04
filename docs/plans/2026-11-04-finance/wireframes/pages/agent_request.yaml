@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5301
+        - id: row_5838
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5299
+            - id: button_5836
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview
-            - id: icon_5300
+            - id: icon_5837
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5298
+            - id: heading_5835
               component: heading
               props:
-                text: Finance assistant
+                text: CFO · conversation
                 level: 1
-            - id: button_5297
+            - id: button_5834
               component: button
               props:
                 label: Help
@@ -55,19 +55,28 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_agent_request
-        - id: divider_5308
+        - id: divider_5845
           component: divider
           props: {}
-        - id: split_5307
+        - id: split_5844
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5306
+            - id: stack_5843
               component: stack
               props:
                 gap: 20
               children:
+                - id: button_2505
+                  component: button
+                  props:
+                    label: Change agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: agent_picker
                 - id: text_1612
                   component: text
                   props:
@@ -79,12 +88,10 @@ page:
                   props:
                     text: Northstar · Studio team
                     variant: outline
-                - id: paragraph_1614
+                - id: paragraph_2504
                   component: paragraph
                   props:
-                    text: >-
-                      Ask about these records, request a change, or describe the file you want. The agent uses
-                      your current access.
+                    text: Ask about Studio’s Finance, request a change, or describe the file you want.
                 - id: textarea_1615
                   component: textarea
                   props:
@@ -111,7 +118,7 @@ page:
                       component: button
                       props:
                         label: Review receipt suggestions
-                        variant: primary
+                        variant: secondary
                         size: lg
                       interaction:
                         - type: navigation
@@ -143,7 +150,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: agent_capabilities
-            - id: section_5305
+            - id: section_5842
               component: section
               props: {}
               surface: false
@@ -164,21 +171,21 @@ page:
                   sizeKey: help_size_agent_request
                   collapsedKey: help_agent_request
               children:
-                - id: heading_5302
+                - id: heading_5839
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5303
+                - id: paragraph_5840
                   component: paragraph
                   props:
                     text: >-
-                      This is the existing Nessie conversation surface, opened with the current page or
-                      selected records. It does not create a second Finance chat system.
-                - id: button_5304
+                      Your existing CFO conversation receives the current page or selected records. The agent
+                      uses your current team access and granted tools.
+                - id: button_5841
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -189,7 +196,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5309
+        - id: text_5846
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_5847
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_5848
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: true
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

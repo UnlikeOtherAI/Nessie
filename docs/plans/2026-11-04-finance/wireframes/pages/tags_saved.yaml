@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5080
+        - id: row_5630
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5078
+            - id: button_5628
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: tags
-            - id: icon_5079
+            - id: icon_5629
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5077
+            - id: heading_5627
               component: heading
               props:
                 text: Tag saved
                 level: 1
-            - id: button_5076
+            - id: button_5626
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_tags_saved
-        - id: divider_5090
+        - id: divider_5637
           component: divider
           props: {}
-        - id: split_5089
+        - id: split_5636
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5088
+            - id: stack_5635
               component: stack
               props:
                 gap: 20
@@ -82,7 +82,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: tags
-            - id: section_5087
+            - id: section_5634
               component: section
               props: {}
               surface: false
@@ -103,30 +103,16 @@ page:
                   sizeKey: help_size_tags_saved
                   collapsedKey: help_tags_saved
               children:
-                - id: heading_5081
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_5082
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_5083
-                  component: divider
-                  props: {}
-                - id: heading_5084
+                - id: heading_5631
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5085
+                - id: paragraph_5632
                   component: paragraph
                   props:
                     text: Tag saved
-                - id: button_5075
+                - id: button_5625
                   component: button
                   props:
                     label: Ask agent
@@ -139,10 +125,10 @@ page:
                       value: Tag saved · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5086
+                - id: button_5633
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -153,7 +139,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5091
+        - id: text_5638
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_5639
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_5640
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: true

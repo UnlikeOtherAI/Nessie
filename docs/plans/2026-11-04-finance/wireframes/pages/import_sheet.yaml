@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6745
+        - id: row_7387
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6743
+            - id: button_7385
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_upload
-            - id: icon_6744
+            - id: icon_7386
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6742
+            - id: heading_7384
               component: heading
               props:
                 text: Choose statement worksheet
                 level: 1
-            - id: button_6741
+            - id: button_7383
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_sheet
-        - id: divider_6755
+        - id: divider_7397
           component: divider
           props: {}
-        - id: split_6754
+        - id: split_7396
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6753
+            - id: stack_7395
               component: stack
               props:
                 gap: 20
@@ -99,7 +99,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: import_mapping
-            - id: section_6752
+            - id: section_7394
               component: section
               props: {}
               surface: false
@@ -120,31 +120,31 @@ page:
                   sizeKey: help_size_import_sheet
                   collapsedKey: help_import_sheet
               children:
-                - id: heading_6746
+                - id: heading_7388
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6747
+                - id: paragraph_7389
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_6748
+                - id: divider_7390
                   component: divider
                   props: {}
-                - id: heading_6749
+                - id: heading_7391
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6750
+                - id: paragraph_7392
                   component: paragraph
                   props:
                     text: Choose statement worksheet
-                - id: button_6740
+                - id: button_7382
                   component: button
                   props:
                     label: Ask agent
@@ -157,10 +157,10 @@ page:
                       value: Choose statement worksheet · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6751
+                - id: button_7393
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -171,7 +171,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6756
+        - id: text_7398
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_7399
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_7400
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: true
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

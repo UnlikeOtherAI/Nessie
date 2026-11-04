@@ -104,7 +104,7 @@ async function survey(browser, mobile) {
               await page.waitForFunction(expected => window.WF_RUNTIME_CONTEXT?.routeId === expected, edge.target);
               assert(await page.locator('h1').count(), `Destination ${edge.target} has no heading`);
             } else {
-              const close = page.getByRole('button', { name: 'Close help', exact: true });
+              const close = page.getByRole('button', { name: 'Close panel', exact: true });
               await close.waitFor({ state: 'visible' });
               await close.click();
               await close.waitFor({ state: 'hidden' });

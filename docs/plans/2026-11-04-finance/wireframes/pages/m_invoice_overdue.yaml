@@ -1,0 +1,155 @@
+documentType: page
+specVersion: "1.1"
+id: m_invoice_overdue
+page:
+  id: m_invoice_overdue
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_11890
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_11888
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoices
+            - id: icon_11889
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_11887
+              component: heading
+              props:
+                text: INV-013 · overdue
+                level: 1
+              size:
+                width: 180
+            - id: button_11886
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_11895
+          component: divider
+          props: {}
+        - id: badge_2452
+          component: badge
+          props:
+            text: Overdue · 5 days
+            variant: outline
+        - id: paragraph_2453
+          component: paragraph
+          props:
+            text: Oak & Co · due 30 October 2026 · £300.00 GBP remaining
+        - id: table_2454
+          component: table
+          props:
+            columns:
+              - key: c0
+                label: Line
+              - key: c1
+                label: Total
+            rows:
+              - c0: Consulting
+                c1: £300.00 GBP
+        - id: row_2457
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2455
+              component: button
+              props:
+                label: Ask agent for a reminder
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_reminder
+            - id: button_2456
+              component: button
+              props:
+                label: Open customer
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_clients_customer
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_11896
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_11891
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_11892
+          component: paragraph
+          props:
+            text: INV-013 · overdue
+        - id: button_11885
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: INV-013 · overdue · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_11893
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

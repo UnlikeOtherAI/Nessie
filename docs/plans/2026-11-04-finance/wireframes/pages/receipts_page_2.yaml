@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2709
+        - id: row_2951
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2707
+            - id: button_2949
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_2708
+            - id: icon_2950
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2706
+            - id: heading_2948
               component: heading
               props:
                 text: Receipts
                 level: 1
-            - id: button_2705
+            - id: button_2947
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipts_page_2
-        - id: divider_2719
+        - id: divider_2965
           component: divider
           props: {}
-        - id: split_2718
+        - id: split_2964
           component: split
           props:
             gap: 20
           children:
-            - id: stack_2717
+            - id: stack_2963
               component: stack
               props:
                 gap: 20
@@ -87,6 +87,8 @@ page:
                       - label: Problems
                         route: problems
                         active: false
+                      - label: To pay
+                        route: payables
                 - id: section_60
                   component: section
                   props: {}
@@ -123,7 +125,7 @@ page:
                             - id: text_43
                               component: text
                               props:
-                                text: 31 Oct · refund for returned paper
+                                text: 3 Nov · refund for returned paper
                                 variant: meta
                         - id: text_45
                           component: text
@@ -181,7 +183,7 @@ page:
                         align: center
                       interaction:
                         - type: navigation
-                          targetRoute: receipt_review
+                          targetRoute: internet_review
                       children:
                         - id: stack_56
                           component: stack
@@ -207,6 +209,43 @@ page:
                           component: icon
                           props:
                             name: chevron-right
+                    - id: section_2360
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: supplier_bill
+                      children:
+                        - id: stack_2357
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_2355
+                              component: text
+                              props:
+                                text: Studio Power · SP-224
+                            - id: text_2356
+                              component: text
+                              props:
+                                text: 1 Nov · supplier invoice · due 15 Nov
+                                variant: meta
+                        - id: text_2358
+                          component: text
+                          props:
+                            text: £240.00 · Ready
+                        - id: icon_2359
+                          component: icon
+                          props:
+                            name: chevron-right
                 - id: row_64
                   component: row
                   props:
@@ -226,17 +265,8 @@ page:
                     - id: text_62
                       component: text
                       props:
-                        text: 6–8 of 8 documents
-                    - id: button_63
-                      component: button
-                      props:
-                        label: Next
-                        variant: secondary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: receipts_page_2
-            - id: section_2716
+                        text: 6–9 of 9 documents
+            - id: section_2962
               component: section
               props: {}
               surface: false
@@ -257,32 +287,44 @@ page:
                   sizeKey: help_size_receipts_page_2
                   collapsedKey: help_receipts_page_2
               children:
-                - id: heading_2710
+                - id: heading_2952
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_2711
+                - id: paragraph_2953
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_2712
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_2954
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_2955
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_2956
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_2957
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_2958
                   component: divider
                   props: {}
-                - id: heading_2713
+                - id: heading_2959
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_2714
+                - id: paragraph_2960
                   component: paragraph
                   props:
                     text: Receipts
-                - id: button_2704
+                - id: button_2946
                   component: button
                   props:
                     label: Ask agent
@@ -295,10 +337,10 @@ page:
                       value: Receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_2715
+                - id: button_2961
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -309,7 +351,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2720
+        - id: text_2966
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_2967
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_2968
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

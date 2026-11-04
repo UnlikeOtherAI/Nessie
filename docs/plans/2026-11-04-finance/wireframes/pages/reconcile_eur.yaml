@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5728
+        - id: row_6243
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5726
+            - id: button_6241
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_eur
-            - id: icon_5727
+            - id: icon_6242
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5725
+            - id: heading_6240
               component: heading
               props:
                 text: Reconcile Euro account
                 level: 1
-            - id: button_5724
+            - id: button_6239
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_eur
-        - id: divider_5738
+        - id: divider_6250
           component: divider
           props: {}
-        - id: split_5737
+        - id: split_6249
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5736
+            - id: stack_6248
               component: stack
               props:
                 gap: 20
@@ -76,7 +76,7 @@ page:
                   component: input
                   props:
                     label: Statement date
-                    value: "2026-11-30"
+                    value: "2026-11-03"
                     inputType: date
                 - id: input_1846
                   component: input
@@ -93,7 +93,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: reconcile_eur_ready
-            - id: section_5735
+            - id: section_6247
               component: section
               props: {}
               surface: false
@@ -114,30 +114,16 @@ page:
                   sizeKey: help_size_reconcile_eur
                   collapsedKey: help_reconcile_eur
               children:
-                - id: heading_5729
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_5730
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_5731
-                  component: divider
-                  props: {}
-                - id: heading_5732
+                - id: heading_6244
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5733
+                - id: paragraph_6245
                   component: paragraph
                   props:
                     text: Reconcile Euro account
-                - id: button_5723
+                - id: button_6238
                   component: button
                   props:
                     label: Ask agent
@@ -150,10 +136,10 @@ page:
                       value: Reconcile Euro account · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5734
+                - id: button_6246
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -164,7 +150,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5739
+        - id: text_6251
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_6252
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_6253
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: true
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

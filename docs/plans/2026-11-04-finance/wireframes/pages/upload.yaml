@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2810
+        - id: row_3088
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2808
+            - id: button_3086
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_2809
+            - id: icon_3087
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2807
+            - id: heading_3085
               component: heading
               props:
                 text: Add receipts
                 level: 1
-            - id: button_2806
+            - id: button_3084
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_upload
-        - id: divider_2820
+        - id: divider_3102
           component: divider
           props: {}
-        - id: split_2819
+        - id: split_3101
           component: split
           props:
             gap: 20
           children:
-            - id: stack_2818
+            - id: stack_3100
               component: stack
               props:
                 gap: 20
@@ -194,7 +194,7 @@ page:
                             - id: text_241
                               component: text
                               props:
-                                text: Needs an unlocked copy
+                                text: Not selected · needs unlocked copy
                             - id: icon_242
                               component: icon
                               props:
@@ -202,13 +202,13 @@ page:
                 - id: button_246
                   component: button
                   props:
-                    label: Upload 2 files
+                    label: Upload 1 file
                     variant: primary
                     size: lg
                   interaction:
                     - type: navigation
                       targetRoute: upload_progress
-            - id: section_2817
+            - id: section_3099
               component: section
               props: {}
               surface: false
@@ -229,32 +229,44 @@ page:
                   sizeKey: help_size_upload
                   collapsedKey: help_upload
               children:
-                - id: heading_2811
+                - id: heading_3089
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_2812
+                - id: paragraph_3090
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_2813
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_3091
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_3092
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_3093
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_3094
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_3095
                   component: divider
                   props: {}
-                - id: heading_2814
+                - id: heading_3096
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_2815
+                - id: paragraph_3097
                   component: paragraph
                   props:
                     text: Add receipts
-                - id: button_2805
+                - id: button_3083
                   component: button
                   props:
                     label: Ask agent
@@ -267,10 +279,10 @@ page:
                       value: Add receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_2816
+                - id: button_3098
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -281,7 +293,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2821
+        - id: text_3103
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_3104
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_3105
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

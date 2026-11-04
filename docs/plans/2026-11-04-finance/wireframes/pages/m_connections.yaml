@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9325
+        - id: row_10207
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9323
+            - id: button_10205
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_9324
+            - id: icon_10206
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9322
+            - id: heading_10204
               component: heading
               props:
                 text: Apps and connections
                 level: 1
               size:
                 width: 180
-            - id: button_9321
+            - id: button_10203
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9333
+        - id: divider_10212
           component: divider
           props: {}
         - id: paragraph_1562
@@ -166,7 +166,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9334
+        - id: text_10213
           component: text
           props:
             text: Northstar · Studio
@@ -180,30 +180,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9326
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9327
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_9328
-          component: divider
-          props: {}
-        - id: heading_9329
+        - id: heading_10208
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9330
+        - id: paragraph_10209
           component: paragraph
           props:
             text: Apps and connections
-        - id: button_9320
+        - id: button_10202
           component: button
           props:
             label: Ask agent
@@ -216,10 +202,10 @@ page:
               value: Apps and connections · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9331
+        - id: button_10210
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

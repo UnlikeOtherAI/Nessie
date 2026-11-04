@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3416
+        - id: row_3913
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_3414
+            - id: icon_3911
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3413
+            - id: heading_3910
               component: heading
               props:
                 text: Transactions
                 level: 1
-            - id: button_3415
+            - id: button_3912
               component: button
               props:
                 label: New transaction
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_new
-            - id: button_3412
+            - id: button_3909
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions
-        - id: divider_3426
+        - id: divider_3923
           component: divider
           props: {}
-        - id: split_3425
+        - id: split_3922
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3424
+            - id: stack_3921
               component: stack
               props:
                 gap: 20
@@ -140,7 +140,7 @@ page:
                             - id: text_564
                               component: text
                               props:
-                                text: 2 Nov · Main account · Office supplies
+                                text: 2 Nov · Main account · Office supplies · Receipt linked · Not reconciled
                                 variant: meta
                         - id: text_566
                           component: text
@@ -295,23 +295,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transaction_bulk
-                - id: row_2279
-                  component: row
-                  props:
-                    gap: 12
-                    wrap: true
-                    align: center
-                  children:
-                    - id: button_2277
-                      component: button
-                      props:
-                        label: Next page
-                        variant: secondary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: transactions_page_2
-            - id: section_3423
+            - id: section_3920
               component: section
               props: {}
               surface: false
@@ -332,30 +316,30 @@ page:
                   sizeKey: help_size_transactions
                   collapsedKey: help_transactions
               children:
-                - id: heading_3417
+                - id: heading_3914
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3418
+                - id: paragraph_3915
                   component: paragraph
                   props:
                     text: >-
                       Transactions record money in and out. Transfers move money between your accounts and do
                       not count as income or spending.
-                - id: divider_3419
+                - id: divider_3916
                   component: divider
                   props: {}
-                - id: heading_3420
+                - id: heading_3917
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3421
+                - id: paragraph_3918
                   component: paragraph
                   props:
                     text: Transactions
-                - id: button_3411
+                - id: button_3908
                   component: button
                   props:
                     label: Ask agent
@@ -368,10 +352,10 @@ page:
                       value: Transactions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3422
+                - id: button_3919
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -379,10 +363,110 @@ page:
                       scope: app
                       stateKey: help_transactions
                       value: true
+        - id: divider_3924
+          component: divider
+          props: {}
+        - id: section_3927
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_3925
+              component: button
+              props:
+                label: No search matches
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: transactions_no_matches
+            - id: button_3926
+              component: button
+              props:
+                label: Another list page
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: transactions_page_2
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3427
+        - id: text_3928
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_3929
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_3930
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: true
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

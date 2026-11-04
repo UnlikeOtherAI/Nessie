@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6813
+        - id: row_7463
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6811
+            - id: button_7461
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview_empty
-            - id: icon_6812
+            - id: icon_7462
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6810
+            - id: heading_7460
               component: heading
               props:
                 text: Accounts
                 level: 1
-            - id: button_6809
+            - id: button_7459
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_accounts_empty
-        - id: divider_6823
+        - id: divider_7470
           component: divider
           props: {}
-        - id: split_6822
+        - id: split_7469
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6821
+            - id: stack_7468
               component: stack
               props:
                 gap: 20
@@ -81,7 +81,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account_new
-            - id: section_6820
+            - id: section_7467
               component: section
               props: {}
               surface: false
@@ -102,30 +102,16 @@ page:
                   sizeKey: help_size_accounts_empty
                   collapsedKey: help_accounts_empty
               children:
-                - id: heading_6814
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_6815
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_6816
-                  component: divider
-                  props: {}
-                - id: heading_6817
+                - id: heading_7464
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6818
+                - id: paragraph_7465
                   component: paragraph
                   props:
                     text: Accounts
-                - id: button_6808
+                - id: button_7458
                   component: button
                   props:
                     label: Ask agent
@@ -138,10 +124,10 @@ page:
                       value: Accounts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6819
+                - id: button_7466
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -152,7 +138,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6824
+        - id: text_7471
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_7472
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_7473
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: true
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

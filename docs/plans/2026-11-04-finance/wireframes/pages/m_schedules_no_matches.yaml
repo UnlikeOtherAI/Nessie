@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10925
+        - id: row_11729
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10923
+            - id: button_11727
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: icon_10924
+            - id: icon_11728
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10922
+            - id: heading_11726
               component: heading
               props:
                 text: No matching scheduled entries
                 level: 1
               size:
                 width: 180
-            - id: button_10921
+            - id: button_11725
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10933
+        - id: divider_11734
           component: divider
           props: {}
         - id: input_2296
@@ -82,7 +82,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10934
+        - id: text_11735
           component: text
           props:
             text: Northstar · Studio
@@ -96,30 +96,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10926
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_10927
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_10928
-          component: divider
-          props: {}
-        - id: heading_10929
+        - id: heading_11730
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10930
+        - id: paragraph_11731
           component: paragraph
           props:
             text: No matching scheduled entries
-        - id: button_10920
+        - id: button_11724
           component: button
           props:
             label: Ask agent
@@ -132,10 +118,10 @@ page:
               value: No matching scheduled entries · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10931
+        - id: button_11732
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

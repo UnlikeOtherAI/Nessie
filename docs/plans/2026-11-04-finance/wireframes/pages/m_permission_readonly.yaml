@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9668
+        - id: row_10495
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9666
+            - id: button_10493
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_9667
+            - id: icon_10494
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9665
+            - id: heading_10492
               component: heading
               props:
-                text: Receipt · view only
+                text: OfficeLab · OL-1082 · view only
                 level: 1
               size:
                 width: 180
-            - id: button_9664
+            - id: button_10491
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9676
+        - id: divider_10500
           component: divider
           props: {}
         - id: badge_1758
@@ -103,7 +103,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9677
+        - id: text_10501
           component: text
           props:
             text: Northstar · Studio
@@ -117,30 +117,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9669
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9670
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_9671
-          component: divider
-          props: {}
-        - id: heading_9672
+        - id: heading_10496
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9673
+        - id: paragraph_10497
           component: paragraph
           props:
-            text: Receipt · view only
-        - id: button_9663
+            text: OfficeLab · OL-1082
+        - id: button_10490
           component: button
           props:
             label: Ask agent
@@ -150,13 +136,13 @@ page:
             - type: set_state
               scope: app
               stateKey: finance_context
-              value: Receipt · view only · Studio team
+              value: OfficeLab · OL-1082 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9674
+        - id: button_10498
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

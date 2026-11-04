@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6252
+        - id: row_6805
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6250
+            - id: button_6803
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_kwd
-            - id: icon_6251
+            - id: icon_6804
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6249
+            - id: heading_6802
               component: heading
               props:
                 text: Kuwait Supplies · ready
                 level: 1
-            - id: button_6248
+            - id: button_6801
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_kwd_ready
-        - id: divider_6262
+        - id: divider_6819
           component: divider
           props: {}
-        - id: split_6261
+        - id: split_6818
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6260
+            - id: stack_6817
               component: stack
               props:
                 gap: 20
@@ -86,7 +86,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: receipts
-            - id: section_6259
+            - id: section_6816
               component: section
               props: {}
               surface: false
@@ -107,32 +107,44 @@ page:
                   sizeKey: help_size_receipt_kwd_ready
                   collapsedKey: help_receipt_kwd_ready
               children:
-                - id: heading_6253
+                - id: heading_6806
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6254
+                - id: paragraph_6807
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_6255
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_6808
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_6809
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_6810
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_6811
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_6812
                   component: divider
                   props: {}
-                - id: heading_6256
+                - id: heading_6813
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6257
+                - id: paragraph_6814
                   component: paragraph
                   props:
                     text: Kuwait Supplies · ready
-                - id: button_6247
+                - id: button_6800
                   component: button
                   props:
                     label: Ask agent
@@ -145,10 +157,10 @@ page:
                       value: Kuwait Supplies · ready · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6258
+                - id: button_6815
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -159,7 +171,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6263
+        - id: text_6820
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_6821
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_6822
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

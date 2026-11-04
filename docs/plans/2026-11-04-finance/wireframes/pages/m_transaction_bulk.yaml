@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10130
+        - id: row_10924
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10128
+            - id: button_10922
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_10129
+            - id: icon_10923
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10127
+            - id: heading_10921
               component: heading
               props:
                 text: Update selected transactions
                 level: 1
               size:
                 width: 180
-            - id: button_10126
+            - id: button_10920
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10138
+        - id: divider_10929
           component: divider
           props: {}
         - id: paragraph_1935
@@ -115,7 +115,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10139
+        - id: text_10930
           component: text
           props:
             text: Northstar · Studio
@@ -129,30 +129,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10131
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_10132
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_10133
-          component: divider
-          props: {}
-        - id: heading_10134
+        - id: heading_10925
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10135
+        - id: paragraph_10926
           component: paragraph
           props:
             text: Update selected transactions
-        - id: button_10125
+        - id: button_10919
           component: button
           props:
             label: Ask agent
@@ -165,10 +151,10 @@ page:
               value: Update selected transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10136
+        - id: button_10927
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

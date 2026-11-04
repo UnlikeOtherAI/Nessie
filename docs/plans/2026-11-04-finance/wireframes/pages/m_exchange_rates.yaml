@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9145
+        - id: row_10059
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9143
+            - id: button_10057
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_9144
+            - id: icon_10058
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9142
+            - id: heading_10056
               component: heading
               props:
                 text: Exchange rates
                 level: 1
               size:
                 width: 180
-            - id: button_9141
+            - id: button_10055
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9153
+        - id: divider_10064
           component: divider
           props: {}
         - id: paragraph_1458
@@ -65,32 +65,78 @@ page:
           props:
             text: "Reporting currency: GBP"
         - id: table_1459
-          component: table
+          component: stack
           props:
-            columns:
-              - key: c0
-                label: Pair
-              - key: c1
-                label: Date
-              - key: c2
-                label: Rate
-              - key: c3
-                label: Source
-            rows:
-              - c0: EUR → GBP
-                c1: 1 Nov 2026
-                c2: Unavailable
-                c3: Awaiting source
-              - c0: EUR → GBP
-                c1: 31 Oct 2026
-                c2: "0.869565"
-                c3: Imported bank statement
-              - c0: KWD → GBP
-                c1: 1 Nov 2026
-                c2: Unavailable
-                c3: No rate selected
-          size:
-            width: 100%
+            gap: 16
+          children:
+            - id: table_10065
+              component: table
+              props:
+                columns:
+                  - key: c0
+                    label: Field
+                  - key: c1
+                    label: Value
+                rows:
+                  - c0: Pair
+                    c1: EUR → GBP
+                  - c0: Date
+                    c1: 2 Nov 2026
+                  - c0: Rate
+                    c1: Unavailable
+                  - c0: Source
+                    c1: No rate yet
+            - id: table_10066
+              component: table
+              props:
+                columns:
+                  - key: c0
+                    label: Field
+                  - key: c1
+                    label: Value
+                rows:
+                  - c0: Pair
+                    c1: EUR → GBP
+                  - c0: Date
+                    c1: 1 Nov 2026
+                  - c0: Rate
+                    c1: Unavailable
+                  - c0: Source
+                    c1: No rate yet
+            - id: table_10067
+              component: table
+              props:
+                columns:
+                  - key: c0
+                    label: Field
+                  - key: c1
+                    label: Value
+                rows:
+                  - c0: Pair
+                    c1: EUR → GBP
+                  - c0: Date
+                    c1: 31 Oct 2026
+                  - c0: Rate
+                    c1: "0.869565"
+                  - c0: Source
+                    c1: Imported bank statement
+            - id: table_10068
+              component: table
+              props:
+                columns:
+                  - key: c0
+                    label: Field
+                  - key: c1
+                    label: Value
+                rows:
+                  - c0: Pair
+                    c1: KWD → GBP
+                  - c0: Date
+                    c1: 1 Nov 2026
+                  - c0: Rate
+                    c1: Unavailable
+                  - c0: Source
+                    c1: No rate selected
         - id: row_1462
           component: row
           props:
@@ -116,16 +162,14 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_request
-        - id: paragraph_1463
+        - id: paragraph_2443
           component: paragraph
           props:
-            text: >-
-              A rate records its date and source. Missing rates remain visible; values are never silently
-              relabelled.
+            text: Amounts without a rate stay out of GBP totals. Original amounts and currencies do not change.
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9154
+        - id: text_10069
           component: text
           props:
             text: Northstar · Studio
@@ -139,30 +183,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9146
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9147
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_9148
-          component: divider
-          props: {}
-        - id: heading_9149
+        - id: heading_10060
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9150
+        - id: paragraph_10061
           component: paragraph
           props:
             text: Exchange rates
-        - id: button_9140
+        - id: button_10054
           component: button
           props:
             label: Ask agent
@@ -175,10 +205,10 @@ page:
               value: Exchange rates · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9151
+        - id: button_10062
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7902
+        - id: row_8921
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7900
+            - id: button_8919
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_7901
+            - id: icon_8920
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7899
+            - id: heading_8918
               component: heading
               props:
                 text: Transaction calendar
                 level: 1
               size:
                 width: 180
-            - id: button_7898
+            - id: button_8917
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7910
+        - id: divider_8926
           component: divider
           props: {}
         - id: tab_bar_673
@@ -86,7 +86,7 @@ page:
             - id: button_1779
               component: button
               props:
-                label: 1 November
+                label: 1 Nov · Oak +£450 · refund +£24.60
                 variant: secondary
                 size: lg
               interaction:
@@ -146,19 +146,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-        - id: button_676
-          component: button
-          props:
-            label: Open 2 November
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_transactions
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7911
+        - id: text_8927
           component: text
           props:
             text: Northstar · Studio
@@ -172,30 +163,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_7903
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_7904
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_7905
-          component: divider
-          props: {}
-        - id: heading_7906
+        - id: heading_8922
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7907
+        - id: paragraph_8923
           component: paragraph
           props:
             text: Transaction calendar
-        - id: button_7897
+        - id: button_8916
           component: button
           props:
             label: Ask agent
@@ -208,10 +185,10 @@ page:
               value: Transaction calendar · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7908
+        - id: button_8924
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

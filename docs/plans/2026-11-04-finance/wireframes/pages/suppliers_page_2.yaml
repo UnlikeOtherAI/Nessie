@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6983
+        - id: row_7626
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6981
+            - id: button_7624
               component: button
               props:
                 label: Back
@@ -35,45 +35,80 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: suppliers
-            - id: icon_6982
+            - id: icon_7625
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6980
+            - id: heading_7623
               component: heading
               props:
                 text: Suppliers · next page
                 level: 1
-            - id: button_6979
+            - id: button_7622
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_suppliers_page_2
-        - id: divider_6993
+        - id: divider_7633
           component: divider
           props: {}
-        - id: split_6992
+        - id: split_7632
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6991
+            - id: stack_7631
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_2291
+                - id: paragraph_2540
                   component: paragraph
                   props:
-                    text: >-
-                      Page 2 of 2 · no more records in this demonstration set. Selection is limited to
-                      explicitly selected records; changing pages does not select unseen rows.
+                    text: Older matching records · selection includes only the rows you explicitly choose.
+                - id: section_2546
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: supplier_power
+                  children:
+                    - id: stack_2543
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_2541
+                          component: text
+                          props:
+                            text: Studio Power
+                        - id: text_2542
+                          component: text
+                          props:
+                            text: Utilities · 1 invoice
+                            variant: meta
+                    - id: text_2544
+                      component: text
+                      props:
+                        text: £140.00 due
+                    - id: icon_2545
+                      component: icon
+                      props:
+                        name: chevron-right
                 - id: button_2292
                   component: button
                   props:
@@ -83,7 +118,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: suppliers
-            - id: section_6990
+            - id: section_7630
               component: section
               props: {}
               surface: false
@@ -104,30 +139,16 @@ page:
                   sizeKey: help_size_suppliers_page_2
                   collapsedKey: help_suppliers_page_2
               children:
-                - id: heading_6984
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_6985
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_6986
-                  component: divider
-                  props: {}
-                - id: heading_6987
+                - id: heading_7627
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6988
+                - id: paragraph_7628
                   component: paragraph
                   props:
                     text: Suppliers · next page
-                - id: button_6978
+                - id: button_7621
                   component: button
                   props:
                     label: Ask agent
@@ -140,10 +161,10 @@ page:
                       value: Suppliers · next page · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6989
+                - id: button_7629
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -154,7 +175,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6994
+        - id: text_7634
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_7635
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_7636
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: true
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

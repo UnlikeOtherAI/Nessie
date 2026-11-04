@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7707
+        - id: row_8727
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7705
+            - id: button_8725
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_match
-            - id: icon_7706
+            - id: icon_8726
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7704
+            - id: heading_8724
               component: heading
               props:
                 text: Link this transaction?
                 level: 1
               size:
                 width: 180
-            - id: button_7703
+            - id: button_8723
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7715
+        - id: divider_8739
           component: divider
           props: {}
         - id: table_537
@@ -105,7 +105,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7716
+        - id: text_8740
           component: text
           props:
             text: Northstar · Studio
@@ -119,32 +119,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_7708
+        - id: heading_8728
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7709
+        - id: paragraph_8729
           component: paragraph
           props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: divider_7710
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_8730
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_8731
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_8732
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_8733
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_8734
           component: divider
           props: {}
-        - id: heading_7711
+        - id: heading_8735
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7712
+        - id: paragraph_8736
           component: paragraph
           props:
             text: Link this transaction?
-        - id: button_7702
+        - id: button_8722
           component: button
           props:
             label: Ask agent
@@ -157,10 +169,10 @@ page:
               value: Link this transaction? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7713
+        - id: button_8737
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

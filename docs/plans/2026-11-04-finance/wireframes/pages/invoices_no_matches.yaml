@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6932
+        - id: row_7578
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6930
+            - id: button_7576
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_6931
+            - id: icon_7577
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6929
+            - id: heading_7575
               component: heading
               props:
                 text: No matching invoices
                 level: 1
-            - id: button_6928
+            - id: button_7574
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_invoices_no_matches
-        - id: divider_6942
+        - id: divider_7585
           component: divider
           props: {}
-        - id: split_6941
+        - id: split_7584
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6940
+            - id: stack_7583
               component: stack
               props:
                 gap: 20
@@ -87,7 +87,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoices
-            - id: section_6939
+            - id: section_7582
               component: section
               props: {}
               surface: false
@@ -108,30 +108,16 @@ page:
                   sizeKey: help_size_invoices_no_matches
                   collapsedKey: help_invoices_no_matches
               children:
-                - id: heading_6933
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_6934
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_6935
-                  component: divider
-                  props: {}
-                - id: heading_6936
+                - id: heading_7579
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6937
+                - id: paragraph_7580
                   component: paragraph
                   props:
                     text: No matching invoices
-                - id: button_6927
+                - id: button_7573
                   component: button
                   props:
                     label: Ask agent
@@ -144,10 +130,10 @@ page:
                       value: No matching invoices · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6938
+                - id: button_7581
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -158,7 +144,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6943
+        - id: text_7586
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_7587
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_7588
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: true
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

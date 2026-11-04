@@ -20,35 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9644
+        - id: row_10475
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_9643
+            - id: icon_10474
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9642
+            - id: heading_10473
               component: heading
               props:
                 text: Finance · Retail team
                 level: 1
               size:
                 width: 240
-            - id: button_9641
-              component: button
-              props:
-                label: Help
-                variant: ghost
-                size: lg
-              interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: divider_9649
+        - id: divider_10478
           component: divider
           props: {}
         - id: empty_state_1749
@@ -84,37 +75,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9650
+        - id: text_10479
           component: text
           props:
             text: Northstar · Retail
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 94%
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_9645
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9646
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: button_9647
-          component: button
-          props:
-            label: Close help
-            variant: ghost
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

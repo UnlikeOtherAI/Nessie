@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8981
+        - id: row_9922
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8979
+            - id: button_9920
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reports
-            - id: icon_8980
+            - id: icon_9921
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8978
+            - id: heading_9919
               component: heading
               props:
                 text: Account balances
                 level: 1
               size:
                 width: 180
-            - id: button_8977
+            - id: button_9918
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8989
+        - id: divider_9927
           component: divider
           props: {}
         - id: chart_1362
@@ -102,7 +102,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8990
+        - id: text_9928
           component: text
           props:
             text: Northstar · Studio
@@ -116,30 +116,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_8982
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_8983
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_8984
-          component: divider
-          props: {}
-        - id: heading_8985
+        - id: heading_9923
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8986
+        - id: paragraph_9924
           component: paragraph
           props:
             text: Account balances
-        - id: button_8976
+        - id: button_9917
           component: button
           props:
             label: Ask agent
@@ -152,10 +138,10 @@ page:
               value: Account balances · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8987
+        - id: button_9925
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

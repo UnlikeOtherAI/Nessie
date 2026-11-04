@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9175
+        - id: row_10087
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9173
+            - id: button_10085
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_9174
+            - id: icon_10086
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9172
+            - id: heading_10084
               component: heading
               props:
                 text: Categories and tags
                 level: 1
               size:
                 width: 180
-            - id: button_9171
+            - id: button_10083
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9183
+        - id: divider_10092
           component: divider
           props: {}
         - id: tab_bar_1474
@@ -208,6 +208,12 @@ page:
                   size:
                     width: 16
                     minWidth: 16
+        - id: paragraph_2554
+          component: paragraph
+          props:
+            text: >-
+              Also available: Meals, Rent, Utilities and Software. Each keeps its historical transaction
+              classification.
         - id: button_1494
           component: button
           props:
@@ -220,7 +226,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9184
+        - id: text_10093
           component: text
           props:
             text: Northstar · Studio
@@ -234,30 +240,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9176
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9177
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_9178
-          component: divider
-          props: {}
-        - id: heading_9179
+        - id: heading_10088
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9180
+        - id: paragraph_10089
           component: paragraph
           props:
             text: Categories and tags
-        - id: button_9170
+        - id: button_10082
           component: button
           props:
             label: Ask agent
@@ -270,10 +262,10 @@ page:
               value: Categories and tags · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9181
+        - id: button_10090
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8233
+        - id: row_9189
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8230
+            - id: button_9186
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: icon_8231
+            - id: icon_9187
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8229
+            - id: heading_9185
               component: heading
               props:
                 text: Main account · statements
                 level: 1
               size:
                 width: 180
-            - id: button_8232
+            - id: button_9188
               component: button
               props:
                 label: Reconcile another statement
@@ -57,16 +57,16 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile
-            - id: button_8228
+            - id: button_9184
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8241
+        - id: divider_9194
           component: divider
           props: {}
         - id: section_889
@@ -96,7 +96,7 @@ page:
                 - id: text_885
                   component: text
                   props:
-                    text: 30 Nov · closing £12,345.67 · 3 entries
+                    text: 3 Nov · closing £12,345.67 · 3 entries
                     variant: meta
             - id: text_887
               component: text
@@ -158,7 +158,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8242
+        - id: text_9195
           component: text
           props:
             text: Northstar · Studio
@@ -172,30 +172,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_8234
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_8235
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_8236
-          component: divider
-          props: {}
-        - id: heading_8237
+        - id: heading_9190
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8238
+        - id: paragraph_9191
           component: paragraph
           props:
             text: Main account · statements
-        - id: button_8227
+        - id: button_9183
           component: button
           props:
             label: Ask agent
@@ -208,10 +194,10 @@ page:
               value: Main account · statements · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8239
+        - id: button_9192
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

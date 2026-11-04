@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5199
+        - id: row_5742
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5197
+            - id: button_5740
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: connections
-            - id: icon_5198
+            - id: icon_5741
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5196
+            - id: heading_5739
               component: heading
               props:
                 text: Xero · Northstar Studio
                 level: 1
-            - id: button_5195
+            - id: button_5738
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_connection_xero
-        - id: divider_5209
+        - id: divider_5749
           component: divider
           props: {}
-        - id: split_5208
+        - id: split_5748
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5207
+            - id: stack_5747
               component: stack
               props:
                 gap: 20
@@ -94,7 +94,7 @@ page:
                         size: lg
                       interaction:
                         - type: navigation
-                          targetRoute: agent_review
+                          targetRoute: agent_xero
                     - id: button_1580
                       component: button
                       props:
@@ -113,7 +113,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: connection_checked
-            - id: section_5206
+            - id: section_5746
               component: section
               props: {}
               surface: false
@@ -134,30 +134,16 @@ page:
                   sizeKey: help_size_connection_xero
                   collapsedKey: help_connection_xero
               children:
-                - id: heading_5200
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_5201
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_5202
-                  component: divider
-                  props: {}
-                - id: heading_5203
+                - id: heading_5743
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5204
+                - id: paragraph_5744
                   component: paragraph
                   props:
                     text: Xero · Northstar Studio
-                - id: button_5194
+                - id: button_5737
                   component: button
                   props:
                     label: Ask agent
@@ -170,10 +156,10 @@ page:
                       value: Xero · Northstar Studio · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5205
+                - id: button_5745
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -184,7 +170,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5210
+        - id: text_5750
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_5751
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_5752
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: true
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

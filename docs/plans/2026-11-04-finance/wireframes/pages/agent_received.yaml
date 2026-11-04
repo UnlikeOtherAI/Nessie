@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5946
+        - id: row_6465
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5944
+            - id: button_6463
               component: button
               props:
                 label: Back
@@ -35,115 +35,122 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_5945
+            - id: icon_6464
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5943
+            - id: heading_6462
               component: heading
               props:
-                text: Finance assistant · request received
+                text: CFO · request received
                 level: 1
-            - id: button_5942
-              component: button
-              props:
-                label: Help
-                variant: ghost
-                size: lg
-              interaction:
-                - type: toggle
-                  scope: app
-                  stateKey: help_agent_received
-        - id: divider_5953
+        - id: divider_6468
           component: divider
           props: {}
-        - id: split_5952
-          component: split
+        - id: text_1907
+          component: text
           props:
-            gap: 20
+            text: "{{appState.finance_context}}"
+          stateBindings:
+            text: "{{appState.finance_context}}"
+        - id: paragraph_1908
+          component: paragraph
+          props:
+            text: >-
+              Your message stays in this conversation with the current team and record selection. In
+              production the agent responds to your request; this prototype shows the representative review,
+              file and chart paths below.
+        - id: row_1913
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
           children:
-            - id: stack_5951
-              component: stack
+            - id: button_1912
+              component: button
               props:
-                gap: 20
-              children:
-                - id: text_1907
-                  component: text
-                  props:
-                    text: "{{appState.finance_context}}"
-                  stateBindings:
-                    text: "{{appState.finance_context}}"
-                - id: paragraph_1908
-                  component: paragraph
-                  props:
-                    text: >-
-                      Your message stays in this conversation with the current team and record selection. In
-                      production the agent responds to your request; this prototype shows the representative
-                      review, file and chart paths below.
-                - id: row_1913
-                  component: row
-                  props:
-                    gap: 12
-                    wrap: true
-                    align: center
-                  children:
-                    - id: button_1912
-                      component: button
-                      props:
-                        label: Back to message
-                        variant: secondary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: agent_request
-            - id: section_5950
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: stack
-                gap: 16
-                padding: 12
-              pane:
-                side: right
-                defaultSize: 250
-                minSize: 250
-                maxSize: 250
-                collapsedSize: 0
-                resizable: false
-                collapsible: true
-                state:
-                  scope: app
-                  sizeKey: help_size_agent_received
-                  collapsedKey: help_agent_received
-              children:
-                - id: heading_5947
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_5948
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: button_5949
-                  component: button
-                  props:
-                    label: Close help
-                    variant: ghost
-                    size: lg
-                  interaction:
-                    - type: set_state
-                      scope: app
-                      stateKey: help_agent_received
-                      value: true
+                label: Back to message
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_request
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5954
+        - id: text_6469
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_6470
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_6471
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: true
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

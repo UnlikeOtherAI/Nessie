@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5813
+        - id: row_6323
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5811
+            - id: button_6321
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_card
-            - id: icon_5812
+            - id: icon_6322
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5810
+            - id: heading_6320
               component: heading
               props:
-                text: Company card · November statement
+                text: Company card · Statement to 3 November
                 level: 1
-            - id: button_5809
+            - id: button_6319
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_statement_card
-        - id: divider_5823
+        - id: divider_6330
           component: divider
           props: {}
-        - id: split_5822
+        - id: split_6329
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5821
+            - id: stack_6328
               component: stack
               props:
                 gap: 20
@@ -76,7 +76,7 @@ page:
                 - id: paragraph_1860
                   component: paragraph
                   props:
-                    text: Closing balance -685.20 GBP · 30 November 2026
+                    text: Closing balance -685.20 GBP · 3 November 2026
                 - id: button_1861
                   component: button
                   props:
@@ -86,7 +86,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account_card
-            - id: section_5820
+            - id: section_6327
               component: section
               props: {}
               surface: false
@@ -107,30 +107,16 @@ page:
                   sizeKey: help_size_statement_card
                   collapsedKey: help_statement_card
               children:
-                - id: heading_5814
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_5815
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_5816
-                  component: divider
-                  props: {}
-                - id: heading_5817
+                - id: heading_6324
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5818
+                - id: paragraph_6325
                   component: paragraph
                   props:
-                    text: Company card · November statement
-                - id: button_5808
+                    text: Company card · Statement to 3 November
+                - id: button_6318
                   component: button
                   props:
                     label: Ask agent
@@ -140,13 +126,13 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Company card · November statement · Studio team
+                      value: Company card · Statement to 3 November · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5819
+                - id: button_6326
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -157,7 +143,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5824
+        - id: text_6331
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_6332
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_6333
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: true
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

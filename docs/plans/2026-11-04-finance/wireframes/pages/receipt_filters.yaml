@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2726
+        - id: row_2974
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2724
+            - id: button_2972
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_2725
+            - id: icon_2973
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2723
+            - id: heading_2971
               component: heading
               props:
                 text: Filter receipts
                 level: 1
-            - id: button_2722
+            - id: button_2970
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_filters
-        - id: divider_2736
+        - id: divider_2988
           component: divider
           props: {}
-        - id: split_2735
+        - id: split_2987
           component: split
           props:
             gap: 20
           children:
-            - id: stack_2734
+            - id: stack_2986
               component: stack
               props:
                 gap: 20
@@ -155,7 +155,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipts
-            - id: section_2733
+            - id: section_2985
               component: section
               props: {}
               surface: false
@@ -176,32 +176,44 @@ page:
                   sizeKey: help_size_receipt_filters
                   collapsedKey: help_receipt_filters
               children:
-                - id: heading_2727
+                - id: heading_2975
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_2728
+                - id: paragraph_2976
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_2729
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_2977
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_2978
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_2979
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_2980
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_2981
                   component: divider
                   props: {}
-                - id: heading_2730
+                - id: heading_2982
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_2731
+                - id: paragraph_2983
                   component: paragraph
                   props:
                     text: Filter receipts
-                - id: button_2721
+                - id: button_2969
                   component: button
                   props:
                     label: Ask agent
@@ -214,10 +226,10 @@ page:
                       value: Filter receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_2732
+                - id: button_2984
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -228,7 +240,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2737
+        - id: text_2989
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_2990
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_2991
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

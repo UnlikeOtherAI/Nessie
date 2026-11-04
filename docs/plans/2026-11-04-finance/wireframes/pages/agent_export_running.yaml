@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5371
+        - id: row_5902
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5369
+            - id: button_5900
               component: button
               props:
                 label: Back
@@ -35,121 +35,140 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_5370
+            - id: icon_5901
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5368
+            - id: heading_5899
               component: heading
               props:
                 text: Creating your file
                 level: 1
-            - id: button_5367
-              component: button
-              props:
-                label: Help
-                variant: ghost
-                size: lg
-              interaction:
-                - type: toggle
-                  scope: app
-                  stateKey: help_agent_export_running
-        - id: divider_5378
+        - id: divider_5905
           component: divider
           props: {}
-        - id: split_5377
-          component: split
+        - id: progress_1678
+          component: progress
           props:
-            gap: 20
+            kind: bar
+            indeterminate: true
+            label: Reading the selected records and preparing the workbook
+        - id: paragraph_1679
+          component: paragraph
+          props:
+            text: You can leave this conversation and return. The same request keeps its progress.
+        - id: row_1682
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
           children:
-            - id: stack_5376
-              component: stack
+            - id: button_1681
+              component: button
               props:
-                gap: 20
-              children:
-                - id: progress_1678
-                  component: progress
-                  props:
-                    kind: bar
-                    indeterminate: true
-                    label: Reading the selected records and preparing the workbook
-                - id: paragraph_1679
-                  component: paragraph
-                  props:
-                    text: You can leave this conversation and return. The same request keeps its progress.
-                - id: row_1682
-                  component: row
-                  props:
-                    gap: 12
-                    wrap: true
-                    align: center
-                  children:
-                    - id: button_1680
-                      component: button
-                      props:
-                        label: Check result
-                        variant: primary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: agent_export_done
-                    - id: button_1681
-                      component: button
-                      props:
-                        label: Return to Finance
-                        variant: secondary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: overview
-            - id: section_5375
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: stack
-                gap: 16
-                padding: 12
-              pane:
-                side: right
-                defaultSize: 250
-                minSize: 250
-                maxSize: 250
-                collapsedSize: 0
-                resizable: false
-                collapsible: true
-                state:
-                  scope: app
-                  sizeKey: help_size_agent_export_running
-                  collapsedKey: help_agent_export_running
-              children:
-                - id: heading_5372
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_5373
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: button_5374
-                  component: button
-                  props:
-                    label: Close help
-                    variant: ghost
-                    size: lg
-                  interaction:
-                    - type: set_state
-                      scope: app
-                      stateKey: help_agent_export_running
-                      value: true
+                label: Return to Finance
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: overview
+        - id: divider_5906
+          component: divider
+          props: {}
+        - id: section_5908
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_5907
+              component: button
+              props:
+                label: File ready
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_export_done
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5379
+        - id: text_5909
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_5910
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_5911
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: true
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8742
+        - id: row_9686
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8740
+            - id: button_9683
               component: button
               props:
                 label: Back
@@ -36,19 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_8741
+            - id: icon_9684
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8739
+            - id: heading_9682
               component: heading
               props:
                 text: Transaction templates
                 level: 1
               size:
                 width: 180
-            - id: button_8738
+            - id: button_9685
+              component: button
+              props:
+                label: New template
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_template_edit
+            - id: button_9681
               component: button
               props:
                 label: Help / chat
@@ -57,9 +66,22 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8750
+        - id: divider_9694
           component: divider
           props: {}
+        - id: tab_bar_2434
+          component: tab_bar
+          props:
+            tabs:
+              - label: List
+                route: m_transactions
+                active: false
+              - label: Calendar
+                route: m_transaction_calendar
+                active: false
+              - label: Templates
+                route: m_templates
+                active: true
         - id: section_1193
           component: section
           props: {}
@@ -103,15 +125,6 @@ page:
               size:
                 width: 16
                 minWidth: 16
-        - id: button_1194
-          component: button
-          props:
-            label: New template
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_template_edit
         - id: section_2223
           component: section
           props: {}
@@ -201,7 +214,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8751
+        - id: text_9695
           component: text
           props:
             text: Northstar · Studio
@@ -215,31 +228,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8743
+        - id: heading_9687
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8744
+        - id: paragraph_9688
           component: paragraph
           props:
             text: >-
-              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
-              currency and account before saving. Pausing leaves existing entries intact; missed entries
-              require an explicit decision.
-        - id: divider_8745
+              A template remembers common transaction details. Review the actual date, amount and currency
+              before saving a new entry. Templates do not create entries on a schedule.
+        - id: divider_9689
           component: divider
           props: {}
-        - id: heading_8746
+        - id: heading_9690
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8747
+        - id: paragraph_9691
           component: paragraph
           props:
             text: Transaction templates
-        - id: button_8737
+        - id: button_9680
           component: button
           props:
             label: Ask agent
@@ -252,10 +264,10 @@ page:
               value: Transaction templates · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8748
+        - id: button_9692
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

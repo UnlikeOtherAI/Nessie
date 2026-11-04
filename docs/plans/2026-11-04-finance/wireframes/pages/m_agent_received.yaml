@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9995
+        - id: row_10794
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9993
+            - id: button_10792
               component: button
               props:
                 label: Back
@@ -36,28 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_9994
+            - id: icon_10793
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9992
+            - id: heading_10791
               component: heading
               props:
-                text: Finance assistant · request received
+                text: CFO · request received
                 level: 1
               size:
                 width: 180
-            - id: button_9991
-              component: button
-              props:
-                label: Help
-                variant: ghost
-                size: lg
-              interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: divider_10000
+        - id: divider_10797
           component: divider
           props: {}
         - id: text_1907
@@ -92,37 +83,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10001
+        - id: text_10798
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 94%
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_9996
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9997
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: button_9998
-          component: button
-          props:
-            label: Close help
-            variant: ghost
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

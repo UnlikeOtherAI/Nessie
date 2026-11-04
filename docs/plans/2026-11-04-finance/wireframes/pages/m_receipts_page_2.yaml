@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7138
+        - id: row_8003
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7136
+            - id: button_8001
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_7137
+            - id: icon_8002
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7135
+            - id: heading_8000
               component: heading
               props:
                 text: Receipts
                 level: 1
               size:
                 width: 180
-            - id: button_7134
+            - id: button_7999
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7146
+        - id: divider_8015
           component: divider
           props: {}
         - id: tab_bar_41
@@ -79,6 +79,8 @@ page:
               - label: Problems
                 route: m_problems
                 active: false
+              - label: To pay
+                route: m_payables
         - id: section_60
           component: section
           props: {}
@@ -115,7 +117,7 @@ page:
                     - id: text_43
                       component: text
                       props:
-                        text: 31 Oct · refund for returned paper
+                        text: 3 Nov · refund for returned paper
                         variant: meta
                 - id: text_45
                   component: text
@@ -185,7 +187,7 @@ page:
                 align: center
               interaction:
                 - type: navigation
-                  targetRoute: m_receipt_review
+                  targetRoute: m_internet_review
               children:
                 - id: stack_56
                   component: stack
@@ -217,6 +219,49 @@ page:
                   size:
                     width: 16
                     minWidth: 16
+            - id: section_2360
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_bill
+              children:
+                - id: stack_2357
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_2355
+                      component: text
+                      props:
+                        text: Studio Power · SP-224
+                    - id: text_2356
+                      component: text
+                      props:
+                        text: 1 Nov · supplier invoice · due 15 Nov
+                        variant: meta
+                - id: text_2358
+                  component: text
+                  props:
+                    text: £240.00 · Ready
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_2359
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
         - id: row_64
           component: row
           props:
@@ -236,20 +281,11 @@ page:
             - id: text_62
               component: text
               props:
-                text: 6–8 of 8 documents
-            - id: button_63
-              component: button
-              props:
-                label: Next
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_receipts_page_2
+                text: 6–9 of 9 documents
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7147
+        - id: text_8016
           component: text
           props:
             text: Northstar · Studio
@@ -263,32 +299,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_7139
+        - id: heading_8004
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7140
+        - id: paragraph_8005
           component: paragraph
           props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: divider_7141
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_8006
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_8007
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_8008
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_8009
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_8010
           component: divider
           props: {}
-        - id: heading_7142
+        - id: heading_8011
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7143
+        - id: paragraph_8012
           component: paragraph
           props:
             text: Receipts
-        - id: button_7133
+        - id: button_7998
           component: button
           props:
             label: Ask agent
@@ -301,10 +349,10 @@ page:
               value: Receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7144
+        - id: button_8013
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10940
+        - id: row_11741
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10938
+            - id: button_11739
               component: button
               props:
                 label: Back
@@ -36,36 +36,77 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: icon_10939
+            - id: icon_11740
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10937
+            - id: heading_11738
               component: heading
               props:
                 text: Scheduled entries · next page
                 level: 1
               size:
                 width: 180
-            - id: button_10936
+            - id: button_11737
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10948
+        - id: divider_11746
           component: divider
           props: {}
-        - id: paragraph_2299
+        - id: paragraph_2547
           component: paragraph
           props:
-            text: >-
-              Page 2 of 2 · no more records in this demonstration set. Selection is limited to explicitly
-              selected records; changing pages does not select unseen rows.
+            text: Older matching records · selection includes only the rows you explicitly choose.
+        - id: section_2553
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_schedule_weekly_saved
+          children:
+            - id: stack_2550
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2548
+                  component: text
+                  props:
+                    text: Weekly entry
+                - id: text_2549
+                  component: text
+                  props:
+                    text: Main account · every Monday and Wednesday
+                    variant: meta
+            - id: text_2551
+              component: text
+              props:
+                text: £50.00
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_2552
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
         - id: button_2300
           component: button
           props:
@@ -78,7 +119,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10949
+        - id: text_11747
           component: text
           props:
             text: Northstar · Studio
@@ -92,30 +133,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10941
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_10942
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_10943
-          component: divider
-          props: {}
-        - id: heading_10944
+        - id: heading_11742
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10945
+        - id: paragraph_11743
           component: paragraph
           props:
             text: Scheduled entries · next page
-        - id: button_10935
+        - id: button_11736
           component: button
           props:
             label: Ask agent
@@ -128,10 +155,10 @@ page:
               value: Scheduled entries · next page · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10946
+        - id: button_11744
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

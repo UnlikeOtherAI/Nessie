@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8637
+        - id: row_9574
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8635
+            - id: button_9572
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_merge
-            - id: icon_8636
+            - id: icon_9573
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8634
+            - id: heading_9571
               component: heading
               props:
                 text: Confirm supplier merge
                 level: 1
               size:
                 width: 180
-            - id: button_8633
+            - id: button_9570
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8645
+        - id: divider_9579
           component: divider
           props: {}
         - id: paragraph_1135
@@ -92,7 +92,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8646
+        - id: text_9580
           component: text
           props:
             text: Northstar · Studio
@@ -106,30 +106,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_8638
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_8639
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_8640
-          component: divider
-          props: {}
-        - id: heading_8641
+        - id: heading_9575
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8642
+        - id: paragraph_9576
           component: paragraph
           props:
             text: Confirm supplier merge
-        - id: button_8632
+        - id: button_9569
           component: button
           props:
             label: Ask agent
@@ -142,10 +128,10 @@ page:
               value: Confirm supplier merge · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8643
+        - id: button_9577
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

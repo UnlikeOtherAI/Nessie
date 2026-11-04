@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8112
+        - id: row_9092
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8110
+            - id: button_9090
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts_archived
-            - id: icon_8111
+            - id: icon_9091
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8109
+            - id: heading_9089
               component: heading
               props:
                 text: Restore Old cash box?
                 level: 1
               size:
                 width: 180
-            - id: button_8108
+            - id: button_9088
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8120
+        - id: divider_9097
           component: divider
           props: {}
         - id: paragraph_818
@@ -92,7 +92,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8121
+        - id: text_9098
           component: text
           props:
             text: Northstar · Studio
@@ -106,30 +106,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_8113
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_8114
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_8115
-          component: divider
-          props: {}
-        - id: heading_8116
+        - id: heading_9093
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8117
+        - id: paragraph_9094
           component: paragraph
           props:
             text: Restore Old cash box?
-        - id: button_8107
+        - id: button_9087
           component: button
           props:
             label: Ask agent
@@ -142,10 +128,10 @@ page:
               value: Restore Old cash box? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8118
+        - id: button_9095
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

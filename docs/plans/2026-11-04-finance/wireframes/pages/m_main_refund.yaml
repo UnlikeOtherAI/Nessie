@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9788
+        - id: row_10610
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9786
+            - id: button_10608
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: icon_9787
+            - id: icon_10609
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9785
+            - id: heading_10607
               component: heading
               props:
-                text: Supplier refund · £24.60
+                text: Paper Depot refund · £24.60
                 level: 1
               size:
                 width: 180
-            - id: button_9784
+            - id: button_10606
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9796
+        - id: divider_10615
           component: divider
           props: {}
         - id: paragraph_1830
@@ -80,7 +80,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9797
+        - id: text_10616
           component: text
           props:
             text: Northstar · Studio
@@ -94,30 +94,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9789
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9790
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_9791
-          component: divider
-          props: {}
-        - id: heading_9792
+        - id: heading_10611
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9793
+        - id: paragraph_10612
           component: paragraph
           props:
-            text: Supplier refund · £24.60
-        - id: button_9783
+            text: Paper Depot refund · £24.60
+        - id: button_10605
           component: button
           props:
             label: Ask agent
@@ -127,13 +113,13 @@ page:
             - type: set_state
               scope: app
               stateKey: finance_context
-              value: Supplier refund · £24.60 · Studio team
+              value: Paper Depot refund · £24.60 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9794
+        - id: button_10613
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

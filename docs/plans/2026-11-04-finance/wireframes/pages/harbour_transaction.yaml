@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5694
+        - id: row_6211
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5692
+            - id: button_6209
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_5693
+            - id: icon_6210
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5691
+            - id: heading_6208
               component: heading
               props:
                 text: Harbour Cafe · £24.60
                 level: 1
-            - id: button_5690
+            - id: button_6207
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_harbour_transaction
-        - id: divider_5704
+        - id: divider_6218
           component: divider
           props: {}
-        - id: split_5703
+        - id: split_6217
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5702
+            - id: stack_6216
               component: stack
               props:
                 gap: 20
@@ -139,7 +139,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: account_card
-            - id: section_5701
+            - id: section_6215
               component: section
               props: {}
               surface: false
@@ -160,30 +160,16 @@ page:
                   sizeKey: help_size_harbour_transaction
                   collapsedKey: help_harbour_transaction
               children:
-                - id: heading_5695
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_5696
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_5697
-                  component: divider
-                  props: {}
-                - id: heading_5698
+                - id: heading_6212
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5699
+                - id: paragraph_6213
                   component: paragraph
                   props:
                     text: Harbour Cafe · £24.60
-                - id: button_5689
+                - id: button_6206
                   component: button
                   props:
                     label: Ask agent
@@ -196,10 +182,10 @@ page:
                       value: Harbour Cafe · £24.60 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5700
+                - id: button_6214
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -210,7 +196,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5705
+        - id: text_6219
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_6220
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_6221
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: true
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

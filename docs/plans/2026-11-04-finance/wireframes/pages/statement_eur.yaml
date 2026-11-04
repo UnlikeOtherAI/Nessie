@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5762
+        - id: row_6275
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5760
+            - id: button_6273
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_eur
-            - id: icon_5761
+            - id: icon_6274
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5759
+            - id: heading_6272
               component: heading
               props:
-                text: Euro account · November statement
+                text: Euro account · Statement to 3 November
                 level: 1
-            - id: button_5758
+            - id: button_6271
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_statement_eur
-        - id: divider_5772
+        - id: divider_6282
           component: divider
           props: {}
-        - id: split_5771
+        - id: split_6281
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5770
+            - id: stack_6280
               component: stack
               props:
                 gap: 20
@@ -76,7 +76,7 @@ page:
                 - id: paragraph_1851
                   component: paragraph
                   props:
-                    text: Closing balance 2300.00 EUR · 30 November 2026
+                    text: Closing balance 2300.00 EUR · 3 November 2026
                 - id: button_1852
                   component: button
                   props:
@@ -86,7 +86,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account_eur
-            - id: section_5769
+            - id: section_6279
               component: section
               props: {}
               surface: false
@@ -107,30 +107,16 @@ page:
                   sizeKey: help_size_statement_eur
                   collapsedKey: help_statement_eur
               children:
-                - id: heading_5763
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_5764
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_5765
-                  component: divider
-                  props: {}
-                - id: heading_5766
+                - id: heading_6276
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5767
+                - id: paragraph_6277
                   component: paragraph
                   props:
-                    text: Euro account · November statement
-                - id: button_5757
+                    text: Euro account · Statement to 3 November
+                - id: button_6270
                   component: button
                   props:
                     label: Ask agent
@@ -140,13 +126,13 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Euro account · November statement · Studio team
+                      value: Euro account · Statement to 3 November · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5768
+                - id: button_6278
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -157,7 +143,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5773
+        - id: text_6283
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_6284
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_6285
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: true
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

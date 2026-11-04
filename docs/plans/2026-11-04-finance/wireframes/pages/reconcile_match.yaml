@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3858
+        - id: row_4342
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3856
+            - id: button_4340
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reconcile
-            - id: icon_3857
+            - id: icon_4341
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3855
+            - id: heading_4339
               component: heading
               props:
                 text: Match statement entries
                 level: 1
-            - id: button_3854
+            - id: button_4338
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_match
-        - id: divider_3868
+        - id: divider_4349
           component: divider
           props: {}
-        - id: split_3867
+        - id: split_4348
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3866
+            - id: stack_4347
               component: stack
               props:
                 gap: 20
@@ -107,7 +107,7 @@ page:
                 - id: checkbox_843
                   component: checkbox
                   props:
-                    label: Supplier refund · +£24.60 · 1 Nov
+                    label: Paper Depot refund · +£24.60 · 1 Nov
                     checked: false
                 - id: row_847
                   component: row
@@ -143,7 +143,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: reconcile_difference
-            - id: section_3865
+            - id: section_4346
               component: section
               props: {}
               surface: false
@@ -164,30 +164,16 @@ page:
                   sizeKey: help_size_reconcile_match
                   collapsedKey: help_reconcile_match
               children:
-                - id: heading_3859
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_3860
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_3861
-                  component: divider
-                  props: {}
-                - id: heading_3862
+                - id: heading_4343
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3863
+                - id: paragraph_4344
                   component: paragraph
                   props:
                     text: Match statement entries
-                - id: button_3853
+                - id: button_4337
                   component: button
                   props:
                     label: Ask agent
@@ -200,10 +186,10 @@ page:
                       value: Match statement entries · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3864
+                - id: button_4345
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -214,7 +200,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3869
+        - id: text_4350
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_4351
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_4352
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: true
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

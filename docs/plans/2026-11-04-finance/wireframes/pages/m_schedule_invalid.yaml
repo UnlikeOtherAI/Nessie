@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10595
+        - id: row_11435
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10593
+            - id: button_11433
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedule_custom
-            - id: icon_10594
+            - id: icon_11434
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10592
+            - id: heading_11432
               component: heading
               props:
                 text: Check schedule interval
                 level: 1
               size:
                 width: 180
-            - id: button_10591
+            - id: button_11431
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10603
+        - id: divider_11443
           component: divider
           props: {}
         - id: alert_2190
@@ -67,6 +67,26 @@ page:
               The interval must be at least 1 and the end date must follow the first occurrence. No schedule
               was activated.
             variant: warning
+        - id: input_2403
+          component: input
+          props:
+            label: Every number of days
+            value: "0"
+            inputType: text
+            help: Use 1 or more.
+        - id: input_2404
+          component: input
+          props:
+            label: First occurrence
+            value: "2026-11-09"
+            inputType: date
+        - id: input_2405
+          component: input
+          props:
+            label: End date
+            value: "2026-11-01"
+            inputType: date
+            help: Must follow the first occurrence.
         - id: button_2191
           component: button
           props:
@@ -79,7 +99,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10604
+        - id: text_11444
           component: text
           props:
             text: Northstar · Studio
@@ -93,31 +113,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10596
+        - id: heading_11436
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10597
+        - id: paragraph_11437
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: divider_10598
+        - id: divider_11438
           component: divider
           props: {}
-        - id: heading_10599
+        - id: heading_11439
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10600
+        - id: paragraph_11440
           component: paragraph
           props:
             text: Check schedule interval
-        - id: button_10590
+        - id: button_11430
           component: button
           props:
             label: Ask agent
@@ -130,10 +150,10 @@ page:
               value: Check schedule interval · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10601
+        - id: button_11441
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8458
+        - id: row_9412
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8456
+            - id: button_9410
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice
-            - id: icon_8457
+            - id: icon_9411
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8455
+            - id: heading_9409
               component: heading
               props:
                 text: Credit or cancel invoice
                 level: 1
               size:
                 width: 180
-            - id: button_8454
+            - id: button_9408
               component: button
               props:
                 label: Help / chat
@@ -57,15 +57,15 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8466
+        - id: divider_9420
           component: divider
           props: {}
-        - id: alert_1019
+        - id: alert_2440
           component: alert
           props:
             text: >-
-              INV-014 already has a £450.00 payment. Cancelling must not erase the payment or its account
-              entry.
+              INV-014 already has a £450.00 payment, so it cannot be cancelled. A credit note reduces what Oak
+              & Co owes and keeps the payment on record.
             variant: warning
         - id: row_1022
           component: row
@@ -95,7 +95,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8467
+        - id: text_9421
           component: text
           props:
             text: Northstar · Studio
@@ -109,31 +109,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_8459
+        - id: heading_9413
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8460
+        - id: paragraph_9414
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_8461
+        - id: divider_9415
           component: divider
           props: {}
-        - id: heading_8462
+        - id: heading_9416
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8463
+        - id: paragraph_9417
           component: paragraph
           props:
             text: Credit or cancel invoice
-        - id: button_8453
+        - id: button_9407
           component: button
           props:
             label: Ask agent
@@ -146,10 +146,10 @@ page:
               value: Credit or cancel invoice · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8464
+        - id: button_9418
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10625
+        - id: row_11465
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10623
+            - id: button_11463
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_templates
-            - id: icon_10624
+            - id: icon_11464
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10622
+            - id: heading_11462
               component: heading
               props:
                 text: Record consulting income
                 level: 1
               size:
                 width: 180
-            - id: button_10621
+            - id: button_11461
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10633
+        - id: divider_11470
           component: divider
           props: {}
         - id: input_2204
@@ -94,7 +94,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10634
+        - id: text_11471
           component: text
           props:
             text: Northstar · Studio
@@ -108,30 +108,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10626
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_10627
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_10628
-          component: divider
-          props: {}
-        - id: heading_10629
+        - id: heading_11466
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10630
+        - id: paragraph_11467
           component: paragraph
           props:
             text: Record consulting income
-        - id: button_10620
+        - id: button_11460
           component: button
           props:
             label: Ask agent
@@ -144,10 +130,10 @@ page:
               value: Record consulting income · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10631
+        - id: button_11468
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

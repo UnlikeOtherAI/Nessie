@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4961
+        - id: row_5518
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4959
+            - id: button_5516
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_locale
-            - id: icon_4960
+            - id: icon_5517
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4958
+            - id: heading_5515
               component: heading
               props:
                 text: Locale example · Czech
                 level: 1
-            - id: button_4957
+            - id: button_5514
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_locale_example
-        - id: divider_4971
+        - id: divider_5525
           component: divider
           props: {}
-        - id: split_4970
+        - id: split_5524
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4969
+            - id: stack_5523
               component: stack
               props:
                 gap: 20
@@ -100,7 +100,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account_locale
-            - id: section_4968
+            - id: section_5522
               component: section
               props: {}
               surface: false
@@ -121,30 +121,16 @@ page:
                   sizeKey: help_size_locale_example
                   collapsedKey: help_locale_example
               children:
-                - id: heading_4962
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_4963
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_4964
-                  component: divider
-                  props: {}
-                - id: heading_4965
+                - id: heading_5519
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4966
+                - id: paragraph_5520
                   component: paragraph
                   props:
                     text: Locale example · Czech
-                - id: button_4956
+                - id: button_5513
                   component: button
                   props:
                     label: Ask agent
@@ -157,10 +143,10 @@ page:
                       value: Locale example · Czech · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4967
+                - id: button_5521
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -171,7 +157,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4972
+        - id: text_5526
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_5527
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_5528
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: true
