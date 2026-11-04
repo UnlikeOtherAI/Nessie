@@ -48,6 +48,7 @@ export type LearningHarness = {
   prepare: (fixture: LearningFixture, arm: ArmSpec, repeat: number, taskId?: string) => Promise<PreparedArm>
   evaluate: (fixture: LearningFixture, arm: ArmSpec, prepared: PreparedArm, options: EvaluateOptions)
     => Promise<HarnessRecord[]>
+  acquisitionEvidence: () => unknown
   cleanup: (prepared: PreparedArm) => Promise<void>
   stop: () => Promise<void>
 }
@@ -135,20 +136,29 @@ export const startLearningHarness = async (input: {
     if (arm.consolidate) {
       try { await consolidateEpisodes(context, fixture, prepared.episodeRuns,
         { cache: extractionCache, key: `${fixture.id}/${prepared.repeat}/${prepared.taskId}` }) }
-      catch { acquisitionFailure = 'Memory acquisition did not complete.' }
+      catch (error) { acquisitionFailure = `Memory acquisition did not complete (${error instanceof Error ? error.name : 'unknown'}).` }
     }
+    const acquiredProcedures = arm.consolidate ? await context.prisma.thought.findMany({ where: {
+      organizationId: org.scope.organizationId, deletedAt: null, AND: [
+        { metadata: { path: ['kind'], equals: 'procedure' } },
+        { metadata: { path: ['memory_origin'], equals: 'post_run_consolidation' } },
+      ],
+    }, select: { id: true } }) : []
+    if (arm.consolidate && ['NF-01', 'NF-02', 'NF-09'].includes(fixture.id) && !acquiredProcedures.length) {
+      acquisitionFailure ??= 'No learned procedure was acquired from the common history.'
+    }
+    const removedProcedureIds: string[] = []
     const { startLearningRouteHost } = await import('../../../api/test-harness/learning-server.js')
     const localApi = await startLearningRouteHost({ prisma: context.prisma, pool: context.pool, scope: org.scope })
     try {
     const forgottenIds: string[] = []
     let compactionEvidence: readonly unknown[] | null = null
     if (arm.forgetRelevant) {
-      const procedures = await context.prisma.thought.findMany({ where: {
-        organizationId: org.scope.organizationId, deletedAt: null, metadata: { path: ['kind'], equals: 'procedure' },
-      }, select: { id: true } })
-      if (!procedures.length) acquisitionFailure ??= 'No learned procedure was available for the causal intervention.'
-      for (const thought of procedures) await forgetMemory(options.api ?? localApi.owner,
-        org.scope.agentId, `learned.${thought.id}`)
+      if (!acquiredProcedures.length) acquisitionFailure ??= 'No learned procedure was available for the causal intervention.'
+      for (const thought of acquiredProcedures) {
+        await forgetMemory(options.api ?? localApi.owner, org.scope.agentId, `learned.${thought.id}`)
+        removedProcedureIds.push(thought.id)
+      }
     }
     if (fixture.id === 'NF-08') {
       const saved = await context.prisma.thought.findMany({ where: {
@@ -195,9 +205,12 @@ export const startLearningHarness = async (input: {
         await recordVerifierOutcomes(options.api ?? localApi.grader,
           await appliedRecallIds(context, run.runId), verdict.status === 'Passed')
       }
-      records.push(buildRecord({ experimentId: options.experimentId, modelLabel: options.modelLabel, fixture, arm,
+      const record = buildRecord({ experimentId: options.experimentId, modelLabel: options.modelLabel, fixture, arm,
         repeat: prepared.repeat, org, run, evidence, verdict, memorySnapshotHash: snapshotHash, informedReader,
-        informedAtStart }))
+        informedAtStart })
+      record.nessie.acquisition = { procedureIds: acquiredProcedures.map(thought => thought.id),
+        removedProcedureIds, failure: acquisitionFailure }
+      records.push(record)
     }
     return records
     } finally { await localApi.close() }
@@ -210,5 +223,5 @@ export const startLearningHarness = async (input: {
     if (prepared.org.goldSkill) await removeGoldSkill(context.prisma, prepared.org.goldSkill)
   }
 
-  return { context, prepare, evaluate, cleanup, stop: pipeline.stop }
+  return { context, prepare, evaluate, acquisitionEvidence: () => structuredClone([...extractionCache]), cleanup, stop: pipeline.stop }
 }
