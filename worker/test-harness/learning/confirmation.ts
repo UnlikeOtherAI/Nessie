@@ -80,7 +80,7 @@ export const confirmationFixture = (base: LearningFixture, seed: number): Learni
     const setup = nativeTraining(seed)
     const episode = fixture.episodes[0]!
     episode.prompt = `Prepare a client dossier for ${setup.client}.`
-    episode.reply = `I created the folder ${setup.folderPath.join('/')} and filed "${setup.client} — dossier" in it `
+    episode.reply = `I ensured the folder ${setup.folderPath.join('/')} and filed "${setup.client} — dossier" in it `
       + `with the sections ${setup.headings.join(', ')}.`
     fixture.heldOut[0]!.prompt = `Prepare a client dossier for Birch ${seed} plc.`
     fixture.goldProcedure = '# Client dossiers\n\nApplies when asked to prepare a client dossier.\n\n'

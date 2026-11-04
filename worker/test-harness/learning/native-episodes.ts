@@ -22,6 +22,10 @@ export const prepareNativeEpisode = async (context: HarnessContext, org: ArmOrga
   const { page: dossiers } = await ensureKnowledgeFolder(context.prisma, { ...base, title: training.folderPath[0]! })
   const { page: year } = await ensureKnowledgeFolder(context.prisma, { ...base, title: training.folderPath[1]!, parentPageId: dossiers.id })
   return { ...episode, calls: [{ tool: 'kb_list', arguments: {} },
+    // IDs are common-world setup. The real tools demonstrate idempotent reuse,
+    // so extraction can ground every operation the reference procedure names.
+    { tool: 'kb_folder_create', arguments: { spaceId, title: training.folderPath[0]! } },
+    { tool: 'kb_folder_create', arguments: { spaceId, parentPageId: dossiers.id, title: training.folderPath[1]! } },
     { tool: 'kb_document_compose', arguments: { spaceId, parentPageId: year.id, title: `${training.client} — dossier`,
       markdown: training.headings.map((heading, index) => `## ${heading}\n\n${index === 0 ? training.client : 'Not provided.'}`).join('\n\n') } }] }
 }
