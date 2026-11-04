@@ -949,7 +949,7 @@ without realtime delivery; see [reply-panel reactions](reply-broadcast.md#human-
 
 ## Automatic DeepCRM storage
 
-DeepCRM connection, CRM authority resolution, retired HubSpot imports/consent and
+DeepCRM connection, CRM authority resolution, retired HubSpot imports/consent/contact-form writes and
 CRM settings use `pnpm exec turbo run test:crm-storage --concurrency=2` with an
 isolated `DATABASE_URL`. Rendered checks use the local-only
 `pnpm --filter @nessie/admin test:e2e:crm-storage`; see
