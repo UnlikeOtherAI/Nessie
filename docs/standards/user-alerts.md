@@ -93,6 +93,8 @@ each read is kept to one pass over the visibility predicate:
 - **The total is opt-in.** `meta.total` counts every matching record, a second
   full pass, so it is returned only for `includeTotal=true`. The Alerts page
   asks for it ("26–50 of 134"); the bell does not.
+  Query booleans accept `true`/`false` and `1`/`0`; malformed booleans,
+  non-integer limits and unknown pagination directions return 400.
 - **The page's limit never meets the predicate.** The predicate compiles to
   about 115 joins; Postgres plans it in about a tenth of a second, but with a
   `LIMIT` its planner searched for 8–9 s locally. `readVisibleAlertPage` takes
