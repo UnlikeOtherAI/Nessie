@@ -20,17 +20,18 @@ const section = async (page, name) => {
 }
 const evidence = []
 let activePage = null
+const widths = (process.env.CRM_PERSON_WIDTHS ?? '1280,390').split(',').map(Number)
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 try {
   await warmAdmin(browser, '/comms/customers')
-  for (const width of [1280, 390]) {
+  for (const width of widths) {
     const fixture = createPersonFixture()
     const { page, context } = await createCommsPage(browser, fixture, width, 900)
     activePage = page
     const errors = []
-    page.on('pageerror', error => errors.push(String(error)))
+    page.on('pageerror', error => { errors.push(String(error)); console.error('PAGE ERROR', String(error)) })
     const person = `${adminUrl}/comms/customers/deepcrm/${fixture.ids.team}/record-1`
     const take = async name => {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false,
@@ -44,7 +45,6 @@ try {
     if (before) {
       await page.getByLabel('Job title', { exact: true }).waitFor()
       await take('person')
-      await captureDoorways({ page, fixture, adminUrl, before, take })
       await context.close()
       continue
     }
@@ -102,8 +102,21 @@ try {
     fixture.setUnavailable(false)
     await page.locator('section').filter({ has: page.getByRole('heading', { name: 'Latest note or interaction', exact: true }) }).getByRole('button', { name: 'Retry' }).click()
     await page.getByRole('heading', { name: 'Agreed the next meeting', exact: true }).waitFor()
-    await captureDoorways({ page, fixture, adminUrl, before, take })
     assert.deepEqual(errors, [])
+    await context.close()
+  }
+  for (const width of widths) {
+    const fixture = createPersonFixture()
+    const { page, context } = await createCommsPage(browser, fixture, width, 900)
+    activePage = page
+    page.setDefaultTimeout(60_000)
+    page.on('pageerror', error => console.error('PAGE ERROR', String(error)))
+    const take = async name => {
+      await page.screenshot({ path: resolve(shots, `${before ? 'before' : 'after'}-${width}-${name}.png`), fullPage: true })
+      evidence.push({ width, name, url: page.url() })
+      console.log(`Captured ${width} ${name}`)
+    }
+    await captureDoorways({ page, fixture, adminUrl, before, take })
     await context.close()
   }
   await writeFile(resolve(shots, 'evidence.json'), JSON.stringify({

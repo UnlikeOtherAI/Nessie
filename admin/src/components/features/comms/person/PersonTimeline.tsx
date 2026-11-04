@@ -58,14 +58,14 @@ const PersonJournalForm = ({ schema, recordId, initialKind, onClose }: {
       <FormField label={t('personJournal.body')}><Textarea required={kind === 'note'} maxLength={100000}
         rows={5} value={body} onChange={event => setBody(event.target.value)} /></FormField>
     </fieldset>
-    <CrmMutationFeedback action={action} showSaved={false} />
-    <div className="flex flex-wrap gap-2">
+    <CrmMutationFeedback action={action} onDismiss={onClose} showSaved={false} />
+    {action.result?.state !== 'confirmation' ? <div className="flex flex-wrap gap-2">
       <button className="admin-button admin-button-primary" disabled={action.pending
         || action.result?.state === 'confirmation' || !title.trim() || (kind === 'note' && !body.trim())}>
         {t('personJournal.save')}</button>
       <button className="admin-button admin-button-secondary" type="button" disabled={action.pending}
         onClick={onClose}>{t('fields.cancel')}</button>
-    </div>
+    </div> : null}
   </form>
 }
 
