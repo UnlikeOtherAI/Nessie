@@ -211,7 +211,7 @@ export const CrmRecordForm = ({ schema, record }: { schema: CrmObject; record: C
         <SaveStatus error={failure} onRetry={kept.length ? () => autosave.save(
           Object.fromEntries(kept.map((key) => [key, editsRef.current[key]]))) : undefined} state={state} />
         {state === 'failed' && action.error === 'CRM_UNAUTHORIZED' ? (
-          <Link className="text-xs text-[color:var(--lnk)] underline" to="/comms/crm-settings">{t('fields.reconnect')}</Link>
+          <Link className="text-xs text-[color:var(--lnk)] underline" to="/admin/apps/deep-crm">{t('fields.reconnect')}</Link>
         ) : null}
       </div>
     </div>

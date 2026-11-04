@@ -985,6 +985,11 @@ isolated `DATABASE_URL`. Rendered checks use the local-only
 `pnpm --filter @nessie/admin test:e2e:crm-storage`; see
 [the verification contract](hubspot-sync.md). No native app inputs change.
 
+### Person overview and journal
+
+[Person overview and journal verification](crm-person.md) covers the CRM gate,
+employment-link policy, local browser journey and manual follow-up checks.
+
 ## Wireframe packages
 
 [Wireframe package verification](wireframe-packages.md) covers the focused Turbo
