@@ -17,6 +17,7 @@ const section = async (page, name) => {
   await page.getByRole('option', { name, exact: true }).click()
 }
 const evidence = []
+let activePage = null
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
@@ -25,6 +26,7 @@ try {
   for (const width of [1280, 390]) {
     const fixture = createPersonFixture()
     const { page, context } = await createCommsPage(browser, fixture, width, 900)
+    activePage = page
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
     const person = `${adminUrl}/comms/customers/deepcrm/${fixture.ids.team}/record-1`
@@ -33,6 +35,7 @@ try {
         `${width} ${name}: no horizontal overflow`)
       await page.screenshot({ path: resolve(shots, `${before ? 'before' : 'after'}-${width}-${name}.png`), fullPage: true })
       evidence.push({ width, name, url: page.url() })
+      console.log(`Captured ${width} ${name}`)
     }
     await page.goto(person)
     await page.getByRole('heading', { name: 'Casey Morgan', exact: true }).waitFor()
@@ -109,6 +112,12 @@ try {
   await writeFile(resolve(shots, 'evidence.json'), JSON.stringify({
     revision: process.env.CRM_PERSON_SOURCE_REVISION ?? 'unrecorded', before, evidence,
   }, null, 2))
+} catch (error) {
+  if (activePage && !activePage.isClosed()) {
+    await activePage.screenshot({ path: resolve(shots, 'failure.png'), fullPage: true })
+    console.error(JSON.stringify({ url: activePage.url(), body: await activePage.locator('body').innerText() }))
+  }
+  throw error
 } finally {
   await browser.close()
   await admin.stop()

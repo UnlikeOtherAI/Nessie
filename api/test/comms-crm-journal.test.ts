@@ -47,7 +47,7 @@ test('logging an email stores an activity with a stable idempotency key and cann
 })
 test('relationships preserve direction and reject links that are not anchored to the requested record', async () => {
   const link = { id: 'link-1', relation_type: 'person_works_at', from_record_id: 'person-1',
-    to_record_id: 'company-1', active_until: null }
+    to_record_id: 'company-1', active_until: '2099-01-01T00:00:00Z' }
   const journal = createDeepCrmJournal(async () => ok({ links: [{
     link, related: { id: 'company-1', object_type: 'company', display_name: 'Harbour' },
   }], next_cursor: null }), async () => current)

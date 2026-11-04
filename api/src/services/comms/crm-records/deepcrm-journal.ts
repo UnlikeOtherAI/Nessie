@@ -60,7 +60,7 @@ export const createDeepCrmJournal = (call: DeepCrmHumanCall, catalog: () => Prom
       if (related.id !== relatedId) throw new CrmRecordError(502, 'CRM_INVALID_RESPONSE')
       const object = current.objects.find(row => row.key === related.object_type)
       const relation = current.relations.find(row => row.key === link.relation_type)
-      if (!object || !relation || link.active_until || ['activity', 'note', 'task'].includes(object.key)) return []
+      if (!object || !relation || ['activity', 'note', 'task'].includes(object.key)) return []
       return [{ linkId: link.id, recordId: related.id, objectId: object.id,
         displayName: related.display_name,
         relationship: link.from_record_id === recordId ? relation.label : relation.inverseLabel ?? relation.label }]
