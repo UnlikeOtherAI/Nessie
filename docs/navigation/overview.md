@@ -101,9 +101,8 @@ document navigation use the shared Back resolver, including linked references.
 Tool feedback opens from the Advanced home and uses one nested
 report route; the list's query, tool, indexing state, sort, pagination and
 similarity anchor are URL state, so reload and the navigation ledger's Back
-restore the selected view. HubSpot
-sync settings remain in Your settings and are limited to super-admins; the
-Client CRM doorway to them is shown only to those same viewers. The menu
+restore the selected view. Retired HubSpot settings addresses redirect to
+Apps; HubSpot has no dedicated sync or CRM-storage surface. The menu
 retains existing routes and entitlement gates, so reorganization does not
 grant access or change what a page displays.
 

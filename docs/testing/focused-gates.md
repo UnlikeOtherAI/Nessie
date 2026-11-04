@@ -953,3 +953,11 @@ Human reply-panel reactions use the existing local-only
 `test:e2e:reply-broadcast --reactions-only` journey. It checks successful toggle
 requests and visible add/remove results for the root and reply at 1280/390 px
 without realtime delivery; see [reply-panel reactions](reply-broadcast.md#human-reactions-in-the-reply-panel).
+
+## Automatic DeepCRM storage
+
+DeepCRM connection, CRM authority resolution, retired HubSpot imports/consent/contact-form writes and
+CRM settings use `pnpm exec turbo run test:crm-storage --concurrency=2` with an
+isolated `DATABASE_URL`. Rendered checks use the local-only
+`pnpm --filter @nessie/admin test:e2e:crm-storage`; see
+[the verification contract](hubspot-sync.md). No native app inputs change.
