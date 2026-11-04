@@ -383,6 +383,11 @@ system still discovers tools, creates registry entries, and requires approval.
 
 ### deep.agent Crawl Web Scanning Connector
 
+The proposed single agent-facing page/list/site reader and the opt-in
+Crawl4AI/Scrapling comparison are documented in the
+[research retrieval evaluation](testing/research-crawler-evaluation.md).
+The proposal does not install a crawler or replace the current fetch tool.
+
 deep.agent crawl is the preferred first catalog template for agent web scanning
 because it exposes browser-backed crawling, markdown extraction, screenshots,
 PDF capture, JavaScript execution, and multi-URL crawl as MCP tools. Nessie
