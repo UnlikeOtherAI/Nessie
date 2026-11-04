@@ -626,7 +626,8 @@
     },
     "test:learning": {
       "dependsOn": ["^build"],
-      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING",
+        "NESSIE_CONFIG_PATH", "NESSIE_MODE", "NESSIE_STORAGE_LOCAL_PATH", "NODE_COMPILE_CACHE", "TEMP", "TMP"],
       "cache": false,
       "outputs": []
     },
