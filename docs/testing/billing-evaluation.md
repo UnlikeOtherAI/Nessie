@@ -12,6 +12,15 @@ with `DATABASE_URL` exported. Start the cluster, confirm `pg_isready` on its
 explicit port, run the suite, then stop it within the same SSH session. A default
 PostgreSQL port is not evidence that the test database is reachable.
 
+With `DATABASE_URL` exported, run Nessie's funding checks through Turbo:
+`pnpm exec turbo run test:billing-funding --filter=@nessie/worker` and
+`pnpm exec turbo run test:provider-admission --filter=@nessie/runtime`.
+The worker journey sends a refused Ledger request through the real inference
+connector, then obtains a personal-subscription answer in the same process,
+and proves disconnecting that subscription cannot fall back to Ledger. Provider
+HTTP responses and the database are doubles in this journey. Separate admission
+cases cover local inference, credential changes and mid-run budget isolation.
+
 ```text
 node scripts/eval-billing-authority.mjs UOA_WORKTREE NEW_OUTPUT_DIRECTORY unit
 node scripts/eval-billing-authority.mjs UOA_WORKTREE NEW_OUTPUT_DIRECTORY integration
