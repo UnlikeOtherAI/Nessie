@@ -17,9 +17,22 @@ records and links requires a separate reviewed migration. Do not point existing
 HubSpot record IDs at DeepCRM. A read-only production inspection on 2026-11-04
 found three authorities, all DeepCRM, and one legacy HubSpot sync connection/run.
 That observation is deployment evidence, not a universal migration assumption.
-The same read-only inspection confirmed published public HubSpot entries in the
-ordinary MCP catalogue. Connector authentication and real data transfer were not
-exercised or changed.
+The same read-only inspection found public catalogue entries mentioning HubSpot.
+Manual inspection showed that some are API-reference or integration-directory
+tools, not CRM record connectors; a search match is not evidence of sync support.
+
+For HubSpot CRM access, use the ordinary Apps custom-connector path with
+HubSpot's official Streamable HTTP endpoint, `https://mcp.hubspot.com`.
+[HubSpot's connector guide](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server)
+requires a HubSpot MCP connector's OAuth client credentials, matching callback
+URL and PKCE. Available reads and writes depend on the permissions granted to
+that connection. Connector authentication and real data transfer were not
+exercised or changed; no third-party catalogue entry was authorized.
+In the internal browser, adding the official endpoint created the private
+`hubspot` catalogue entry and reached **Review connection to HubSpot**, with
+sign-in required and **Just you** selected. The review was cancelled before an
+account or grant was created. This verifies discovery and the connection doorway,
+not OAuth completion or a tool invocation.
 
 The [retired design](done/2026-11-04-hubspot-sync.md) and
 [retired checks](done/2026-11-04-hubspot-sync-testing.md) preserve the old
