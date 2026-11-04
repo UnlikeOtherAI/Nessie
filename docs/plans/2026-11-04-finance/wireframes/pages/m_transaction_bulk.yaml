@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10097
+        - id: row_10130
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10094
+            - id: button_10128
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_10095
+            - id: icon_10129
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10096
+            - id: heading_10127
               component: heading
               props:
                 text: Update selected transactions
                 level: 1
-            - id: button_10093
+              size:
+                width: 180
+            - id: button_10126
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10105
+        - id: divider_10138
           component: divider
           props: {}
         - id: paragraph_1935
@@ -70,6 +72,7 @@ page:
               - Category
               - Tags
               - Move to another GBP account
+            placeholder: Category
         - id: select_1937
           component: select
           props:
@@ -77,6 +80,7 @@ page:
             options:
               - Office supplies
               - Other expenses
+            placeholder: Office supplies
         - id: paragraph_1938
           component: paragraph
           props:
@@ -111,7 +115,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10106
+        - id: text_10139
           component: text
           props:
             text: Northstar · Studio
@@ -125,30 +129,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_10098
+        - id: heading_10131
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10099
+        - id: paragraph_10132
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_10100
+        - id: divider_10133
           component: divider
           props: {}
-        - id: heading_10101
+        - id: heading_10134
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10102
+        - id: paragraph_10135
           component: paragraph
           props:
             text: Update selected transactions
-        - id: button_10092
+        - id: button_10125
           component: button
           props:
             label: Ask agent
@@ -161,7 +165,7 @@ page:
               value: Update selected transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10103
+        - id: button_10136
           component: button
           props:
             label: Close help

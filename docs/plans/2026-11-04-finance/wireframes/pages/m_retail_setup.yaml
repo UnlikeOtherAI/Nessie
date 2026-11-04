@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9995
+        - id: row_10028
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9992
+            - id: button_10026
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_retail_empty
-            - id: icon_9993
+            - id: icon_10027
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9994
+            - id: heading_10025
               component: heading
               props:
                 text: Set up Retail Finance
                 level: 1
-            - id: button_9991
+              size:
+                width: 180
+            - id: button_10024
               component: button
               props:
                 label: Help
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10000
+        - id: divider_10033
           component: divider
           props: {}
         - id: paragraph_1920
@@ -70,6 +72,7 @@ page:
               - GBP
               - EUR
               - CZK
+            placeholder: GBP
         - id: paragraph_1922
           component: paragraph
           props:
@@ -86,7 +89,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10001
+        - id: text_10034
           component: text
           props:
             text: Northstar · Retail
@@ -100,18 +103,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_9996
+        - id: heading_10029
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9997
+        - id: paragraph_10030
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: button_9998
+        - id: button_10031
           component: button
           props:
             label: Close help

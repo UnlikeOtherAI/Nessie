@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10367
+        - id: row_10400
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10364
+            - id: button_10398
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_pay
-            - id: icon_10365
+            - id: icon_10399
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10366
+            - id: heading_10397
               component: heading
               props:
                 text: Apply £140.00 to SP-224?
                 level: 1
-            - id: button_10363
+              size:
+                width: 180
+            - id: button_10396
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10375
+        - id: divider_10408
           component: divider
           props: {}
         - id: paragraph_2065
@@ -90,7 +92,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10376
+        - id: text_10409
           component: text
           props:
             text: Northstar · Studio
@@ -104,12 +106,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_10368
+        - id: heading_10401
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10369
+        - id: paragraph_10402
           component: paragraph
           props:
             text: >-
@@ -117,19 +119,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_10370
+        - id: divider_10403
           component: divider
           props: {}
-        - id: heading_10371
+        - id: heading_10404
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10372
+        - id: paragraph_10405
           component: paragraph
           props:
             text: Apply £140.00 to SP-224?
-        - id: button_10362
+        - id: button_10395
           component: button
           props:
             label: Ask agent
@@ -142,7 +144,7 @@ page:
               value: Apply £140.00 to SP-224? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10373
+        - id: button_10406
           component: button
           props:
             label: Close help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5015
+        - id: row_5029
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5012
+            - id: button_5027
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: categories
-            - id: icon_5013
+            - id: icon_5028
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5014
+            - id: heading_5026
               component: heading
               props:
                 text: Category
                 level: 1
-            - id: button_5011
+            - id: button_5025
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_category_edit
-        - id: divider_5025
+        - id: divider_5039
           component: divider
           props: {}
-        - id: split_5024
+        - id: split_5038
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5023
+            - id: stack_5037
               component: stack
               props:
                 gap: 20
@@ -82,6 +82,7 @@ page:
                       - Expense
                       - Income
                       - Transfer fee
+                    placeholder: Expense
                 - id: select_1497
                   component: select
                   props:
@@ -89,6 +90,7 @@ page:
                     options:
                       - Expenses
                       - None
+                    placeholder: Expenses
                 - id: row_1500
                   component: row
                   props:
@@ -120,7 +122,7 @@ page:
                     text: >-
                       Archiving keeps historical classification. Existing transactions are not silently
                       recategorised.
-            - id: section_5022
+            - id: section_5036
               component: section
               props: {}
               surface: false
@@ -141,30 +143,30 @@ page:
                   sizeKey: help_size_category_edit
                   collapsedKey: help_category_edit
               children:
-                - id: heading_5016
+                - id: heading_5030
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5017
+                - id: paragraph_5031
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_5018
+                - id: divider_5032
                   component: divider
                   props: {}
-                - id: heading_5019
+                - id: heading_5033
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5020
+                - id: paragraph_5034
                   component: paragraph
                   props:
                     text: Category
-                - id: button_5010
+                - id: button_5024
                   component: button
                   props:
                     label: Ask agent
@@ -177,7 +179,7 @@ page:
                       value: Category · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5021
+                - id: button_5035
                   component: button
                   props:
                     label: Close help
@@ -191,7 +193,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5026
+        - id: text_5040
           component: text
           props:
             text: Northstar · Studio

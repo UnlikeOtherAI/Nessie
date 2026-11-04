@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10457
+        - id: row_10490
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10454
+            - id: button_10488
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_analysis_chart
-            - id: icon_10455
+            - id: icon_10489
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10456
+            - id: heading_10487
               component: heading
               props:
                 text: November travel · source entries
                 level: 1
-            - id: button_10453
+              size:
+                width: 180
+            - id: button_10486
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10465
+        - id: divider_10498
           component: divider
           props: {}
         - id: paragraph_2128
@@ -91,7 +93,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10466
+        - id: text_10499
           component: text
           props:
             text: Northstar · Studio
@@ -105,30 +107,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_10458
+        - id: heading_10491
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10459
+        - id: paragraph_10492
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_10460
+        - id: divider_10493
           component: divider
           props: {}
-        - id: heading_10461
+        - id: heading_10494
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10462
+        - id: paragraph_10495
           component: paragraph
           props:
             text: November travel · source entries
-        - id: button_10452
+        - id: button_10485
           component: button
           props:
             label: Ask agent
@@ -141,7 +143,7 @@ page:
               value: November travel · source entries · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10463
+        - id: button_10496
           component: button
           props:
             label: Close help

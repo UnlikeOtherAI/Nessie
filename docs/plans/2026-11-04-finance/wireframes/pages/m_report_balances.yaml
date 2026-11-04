@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8948
+        - id: row_8981
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8945
+            - id: button_8979
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reports
-            - id: icon_8946
+            - id: icon_8980
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8947
+            - id: heading_8978
               component: heading
               props:
                 text: Account balances
                 level: 1
-            - id: button_8944
+              size:
+                width: 180
+            - id: button_8977
               component: button
               props:
                 label: Help / chat
@@ -55,23 +57,15 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8956
+        - id: divider_8989
           component: divider
           props: {}
         - id: chart_1362
-          component: chart
+          component: image
           props:
-            title: Balance trend
-            chartType: line
-            height: 180
-            data:
-              - 32
-              - 48
-              - 36
-              - 61
-              - 43
-              - 55
-            axes: true
+            src: assets/balance.svg
+            alt: Balance trend
+            ratio: "62:33"
         - id: table_1363
           component: table
           props:
@@ -108,7 +102,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8957
+        - id: text_8990
           component: text
           props:
             text: Northstar · Studio
@@ -122,30 +116,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8949
+        - id: heading_8982
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8950
+        - id: paragraph_8983
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_8951
+        - id: divider_8984
           component: divider
           props: {}
-        - id: heading_8952
+        - id: heading_8985
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8953
+        - id: paragraph_8986
           component: paragraph
           props:
             text: Account balances
-        - id: button_8943
+        - id: button_8976
           component: button
           props:
             label: Ask agent
@@ -158,7 +152,7 @@ page:
               value: Account balances · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8954
+        - id: button_8987
           component: button
           props:
             label: Close help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7554
+        - id: row_7587
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7551
+            - id: button_7585
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicates
-            - id: icon_7552
+            - id: icon_7586
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7553
+            - id: heading_7584
               component: heading
               props:
                 text: Compare duplicate receipts
                 level: 1
-            - id: button_7550
+              size:
+                width: 180
+            - id: button_7583
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7562
+        - id: divider_7595
           component: divider
           props: {}
         - id: grid_476
@@ -77,7 +79,8 @@ page:
                   component: image
                   props:
                     alt: Original OfficeLab receipt
-                    ratio: "4:3"
+                    ratio: "6:7"
+                    src: assets/officelab.svg
                 - id: paragraph_469
                   component: paragraph
                   props:
@@ -87,6 +90,8 @@ page:
                   props:
                     label: Keep this receipt
                     checked: true
+                  stateBindings:
+                    checked: "{{appState.prototype_checked}}"
             - id: section_475
               component: section
               props:
@@ -100,7 +105,8 @@ page:
                   component: image
                   props:
                     alt: Email copy of OfficeLab receipt
-                    ratio: "4:3"
+                    ratio: "6:7"
+                    src: assets/officelab.svg
                 - id: paragraph_473
                   component: paragraph
                   props:
@@ -138,7 +144,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7563
+        - id: text_7596
           component: text
           props:
             text: Northstar · Studio
@@ -152,12 +158,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7555
+        - id: heading_7588
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7556
+        - id: paragraph_7589
           component: paragraph
           props:
             text: >-
@@ -165,19 +171,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7557
+        - id: divider_7590
           component: divider
           props: {}
-        - id: heading_7558
+        - id: heading_7591
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7559
+        - id: paragraph_7592
           component: paragraph
           props:
             text: Compare duplicate receipts
-        - id: button_7549
+        - id: button_7582
           component: button
           props:
             label: Ask agent
@@ -190,7 +196,7 @@ page:
               value: Compare duplicate receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7560
+        - id: button_7593
           component: button
           props:
             label: Close help

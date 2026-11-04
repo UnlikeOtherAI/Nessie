@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10187
+        - id: row_10220
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10184
+            - id: button_10218
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_ready
-            - id: icon_10185
+            - id: icon_10219
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10186
+            - id: heading_10217
               component: heading
               props:
                 text: Harbour Cafe · history
                 level: 1
-            - id: button_10183
+              size:
+                width: 180
+            - id: button_10216
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10195
+        - id: divider_10228
           component: divider
           props: {}
         - id: paragraph_1987
@@ -78,7 +80,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10196
+        - id: text_10229
           component: text
           props:
             text: Northstar · Studio
@@ -92,12 +94,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_10188
+        - id: heading_10221
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10189
+        - id: paragraph_10222
           component: paragraph
           props:
             text: >-
@@ -105,19 +107,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_10190
+        - id: divider_10223
           component: divider
           props: {}
-        - id: heading_10191
+        - id: heading_10224
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10192
+        - id: paragraph_10225
           component: paragraph
           props:
             text: Harbour Cafe · history
-        - id: button_10182
+        - id: button_10215
           component: button
           props:
             label: Ask agent
@@ -130,7 +132,7 @@ page:
               value: Harbour Cafe · history · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10193
+        - id: button_10226
           component: button
           props:
             label: Close help

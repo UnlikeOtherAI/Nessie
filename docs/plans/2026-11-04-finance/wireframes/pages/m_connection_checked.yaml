@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9322
+        - id: row_9355
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9319
+            - id: button_9353
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connection_xero
-            - id: icon_9320
+            - id: icon_9354
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9321
+            - id: heading_9352
               component: heading
               props:
                 text: Xero access checked
                 level: 1
-            - id: button_9318
+              size:
+                width: 180
+            - id: button_9351
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9330
+        - id: divider_9363
           component: divider
           props: {}
         - id: alert_1583
@@ -79,7 +81,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9331
+        - id: text_9364
           component: text
           props:
             text: Northstar · Studio
@@ -93,30 +95,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9323
+        - id: heading_9356
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9324
+        - id: paragraph_9357
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9325
+        - id: divider_9358
           component: divider
           props: {}
-        - id: heading_9326
+        - id: heading_9359
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9327
+        - id: paragraph_9360
           component: paragraph
           props:
             text: Xero access checked
-        - id: button_9317
+        - id: button_9350
           component: button
           props:
             label: Ask agent
@@ -129,7 +131,7 @@ page:
               value: Xero access checked · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9328
+        - id: button_9361
           component: button
           props:
             label: Close help

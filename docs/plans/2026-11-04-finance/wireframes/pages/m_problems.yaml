@@ -20,24 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7450
+        - id: row_7483
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_7448
+            - id: icon_7482
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7449
+            - id: heading_7481
               component: heading
               props:
                 text: Receipt problems
                 level: 1
-            - id: button_7447
+              size:
+                width: 240
+            - id: button_7480
               component: button
               props:
                 label: Help / chat
@@ -46,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7458
+        - id: divider_7491
           component: divider
           props: {}
         - id: tab_bar_415
@@ -82,8 +84,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -110,17 +112,23 @@ page:
                   component: text
                   props:
                     text: Retry available
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_420
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_427
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -147,17 +155,23 @@ page:
                   component: text
                   props:
                     text: €49.00
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_426
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_433
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -184,14 +198,20 @@ page:
                   component: text
                   props:
                     text: Compare changes
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_432
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7459
+        - id: text_7492
           component: text
           props:
             text: Northstar · Studio
@@ -205,12 +225,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7451
+        - id: heading_7484
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7452
+        - id: paragraph_7485
           component: paragraph
           props:
             text: >-
@@ -218,19 +238,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7453
+        - id: divider_7486
           component: divider
           props: {}
-        - id: heading_7454
+        - id: heading_7487
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7455
+        - id: paragraph_7488
           component: paragraph
           props:
             text: Receipt problems
-        - id: button_7446
+        - id: button_7479
           component: button
           props:
             label: Ask agent
@@ -243,7 +263,7 @@ page:
               value: Receipt problems · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7456
+        - id: button_7489
           component: button
           props:
             label: Close help

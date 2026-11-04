@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5032
+        - id: row_5046
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5029
+            - id: button_5044
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: category_edit
-            - id: icon_5030
+            - id: icon_5045
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5031
+            - id: heading_5043
               component: heading
               props:
                 text: Archive Office supplies?
                 level: 1
-            - id: button_5028
+            - id: button_5042
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_category_archive
-        - id: divider_5042
+        - id: divider_5056
           component: divider
           props: {}
-        - id: split_5041
+        - id: split_5055
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5040
+            - id: stack_5054
               component: stack
               props:
                 gap: 20
@@ -79,6 +79,7 @@ page:
                     options:
                       - Other expenses
                       - Choose a category
+                    placeholder: Other expenses
                 - id: row_1506
                   component: row
                   props:
@@ -104,7 +105,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: categories
-            - id: section_5039
+            - id: section_5053
               component: section
               props: {}
               surface: false
@@ -125,30 +126,30 @@ page:
                   sizeKey: help_size_category_archive
                   collapsedKey: help_category_archive
               children:
-                - id: heading_5033
+                - id: heading_5047
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5034
+                - id: paragraph_5048
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_5035
+                - id: divider_5049
                   component: divider
                   props: {}
-                - id: heading_5036
+                - id: heading_5050
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5037
+                - id: paragraph_5051
                   component: paragraph
                   props:
                     text: Archive Office supplies?
-                - id: button_5027
+                - id: button_5041
                   component: button
                   props:
                     label: Ask agent
@@ -161,7 +162,7 @@ page:
                       value: Archive Office supplies? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5038
+                - id: button_5052
                   component: button
                   props:
                     label: Close help
@@ -175,7 +176,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5043
+        - id: text_5057
           component: text
           props:
             text: Northstar · Studio

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8260
+        - id: row_8293
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8257
+            - id: button_8291
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_8258
+            - id: icon_8292
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8259
+            - id: heading_8290
               component: heading
               props:
                 text: Filter invoices
                 level: 1
-            - id: button_8256
+              size:
+                width: 180
+            - id: button_8289
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8268
+        - id: divider_8301
           component: divider
           props: {}
         - id: select_923
@@ -70,6 +72,7 @@ page:
               - Paid
               - Overdue
               - Cancelled
+            placeholder: All
         - id: select_924
           component: select
           props:
@@ -77,6 +80,7 @@ page:
             options:
               - All customers
               - Oak & Co
+            placeholder: All customers
         - id: select_925
           component: select
           props:
@@ -85,6 +89,7 @@ page:
               - All
               - GBP
               - EUR
+            placeholder: All
         - id: row_928
           component: row
           props:
@@ -113,7 +118,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8269
+        - id: text_8302
           component: text
           props:
             text: Northstar · Studio
@@ -127,31 +132,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_8261
+        - id: heading_8294
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8262
+        - id: paragraph_8295
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_8263
+        - id: divider_8296
           component: divider
           props: {}
-        - id: heading_8264
+        - id: heading_8297
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8265
+        - id: paragraph_8298
           component: paragraph
           props:
             text: Filter invoices
-        - id: button_8255
+        - id: button_8288
           component: button
           props:
             label: Ask agent
@@ -164,7 +169,7 @@ page:
               value: Filter invoices · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8266
+        - id: button_8299
           component: button
           props:
             label: Close help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3283
+        - id: row_3297
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3280
+            - id: button_3295
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_queue
-            - id: icon_3281
+            - id: icon_3296
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3282
+            - id: heading_3294
               component: heading
               props:
                 text: Eurotrain · ET-432
                 level: 1
-            - id: button_3279
+            - id: button_3293
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_fx
-        - id: divider_3293
+        - id: divider_3307
           component: divider
           props: {}
-        - id: split_3292
+        - id: split_3306
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3291
+            - id: stack_3305
               component: stack
               props:
                 gap: 20
@@ -89,6 +89,7 @@ page:
                     label: Category
                     options:
                       - Travel
+                    placeholder: Travel
                 - id: alert_1994
                   component: alert
                   props:
@@ -121,7 +122,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: exchange_rates
-            - id: section_3290
+            - id: section_3304
               component: section
               props: {}
               surface: false
@@ -142,12 +143,12 @@ page:
                   sizeKey: help_size_receipt_fx
                   collapsedKey: help_receipt_fx
               children:
-                - id: heading_3284
+                - id: heading_3298
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3285
+                - id: paragraph_3299
                   component: paragraph
                   props:
                     text: >-
@@ -155,19 +156,19 @@ page:
                       Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
                       alternate, not another purchase. Failed: original retained; retry or enter details.
                       Compare amounts with the original before marking ready.
-                - id: divider_3286
+                - id: divider_3300
                   component: divider
                   props: {}
-                - id: heading_3287
+                - id: heading_3301
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3288
+                - id: paragraph_3302
                   component: paragraph
                   props:
                     text: Eurotrain · ET-432
-                - id: button_3278
+                - id: button_3292
                   component: button
                   props:
                     label: Ask agent
@@ -180,7 +181,7 @@ page:
                       value: Eurotrain · ET-432 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3289
+                - id: button_3303
                   component: button
                   props:
                     label: Close help
@@ -194,7 +195,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3294
+        - id: text_3308
           component: text
           props:
             text: Northstar · Studio

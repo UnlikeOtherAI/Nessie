@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3101
+        - id: row_3115
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3098
+            - id: button_3113
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_3099
+            - id: icon_3114
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3100
+            - id: heading_3112
               component: heading
               props:
                 text: This receipt changed
                 level: 1
-            - id: button_3097
+            - id: button_3111
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_conflict
-        - id: divider_3111
+        - id: divider_3125
           component: divider
           props: {}
-        - id: split_3110
+        - id: split_3124
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3109
+            - id: stack_3123
               component: stack
               props:
                 gap: 20
@@ -98,6 +98,7 @@ page:
                       - Choose a value
                       - "My value: £120.00"
                       - "Latest value: £126.00"
+                    placeholder: Choose a value
                 - id: row_440
                   component: row
                   props:
@@ -123,7 +124,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_review
-            - id: section_3108
+            - id: section_3122
               component: section
               props: {}
               surface: false
@@ -144,12 +145,12 @@ page:
                   sizeKey: help_size_receipt_conflict
                   collapsedKey: help_receipt_conflict
               children:
-                - id: heading_3102
+                - id: heading_3116
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3103
+                - id: paragraph_3117
                   component: paragraph
                   props:
                     text: >-
@@ -157,19 +158,19 @@ page:
                       Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
                       alternate, not another purchase. Failed: original retained; retry or enter details.
                       Compare amounts with the original before marking ready.
-                - id: divider_3104
+                - id: divider_3118
                   component: divider
                   props: {}
-                - id: heading_3105
+                - id: heading_3119
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3106
+                - id: paragraph_3120
                   component: paragraph
                   props:
                     text: This receipt changed
-                - id: button_3096
+                - id: button_3110
                   component: button
                   props:
                     label: Ask agent
@@ -182,7 +183,7 @@ page:
                       value: This receipt changed · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3107
+                - id: button_3121
                   component: button
                   props:
                     label: Close help
@@ -196,7 +197,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3112
+        - id: text_3126
           component: text
           props:
             text: Northstar · Studio

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10907
+        - id: row_10940
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10904
+            - id: button_10938
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: icon_10905
+            - id: icon_10939
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10906
+            - id: heading_10937
               component: heading
               props:
                 text: Scheduled entries · next page
                 level: 1
-            - id: button_10903
+              size:
+                width: 180
+            - id: button_10936
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10915
+        - id: divider_10948
           component: divider
           props: {}
         - id: paragraph_2299
@@ -76,7 +78,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10916
+        - id: text_10949
           component: text
           props:
             text: Northstar · Studio
@@ -90,30 +92,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_10908
+        - id: heading_10941
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10909
+        - id: paragraph_10942
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_10910
+        - id: divider_10943
           component: divider
           props: {}
-        - id: heading_10911
+        - id: heading_10944
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10912
+        - id: paragraph_10945
           component: paragraph
           props:
             text: Scheduled entries · next page
-        - id: button_10902
+        - id: button_10935
           component: button
           props:
             label: Ask agent
@@ -126,7 +128,7 @@ page:
               value: Scheduled entries · next page · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10913
+        - id: button_10946
           component: button
           props:
             label: Close help

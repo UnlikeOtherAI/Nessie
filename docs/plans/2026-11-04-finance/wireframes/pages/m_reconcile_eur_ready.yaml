@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9785
+        - id: row_9818
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9782
+            - id: button_9816
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile_eur
-            - id: icon_9783
+            - id: icon_9817
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9784
+            - id: heading_9815
               component: heading
               props:
                 text: Euro account · ready to reconcile
                 level: 1
-            - id: button_9781
+              size:
+                width: 180
+            - id: button_9814
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9793
+        - id: divider_9826
           component: divider
           props: {}
         - id: paragraph_1848
@@ -74,7 +76,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9794
+        - id: text_9827
           component: text
           props:
             text: Northstar · Studio
@@ -88,30 +90,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9786
+        - id: heading_9819
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9787
+        - id: paragraph_9820
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9788
+        - id: divider_9821
           component: divider
           props: {}
-        - id: heading_9789
+        - id: heading_9822
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9790
+        - id: paragraph_9823
           component: paragraph
           props:
             text: Euro account · ready to reconcile
-        - id: button_9780
+        - id: button_9813
           component: button
           props:
             label: Ask agent
@@ -124,7 +126,7 @@ page:
               value: Euro account · ready to reconcile · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9791
+        - id: button_9824
           component: button
           props:
             label: Close help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9217
+        - id: row_9250
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9214
+            - id: button_9248
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_9215
+            - id: icon_9249
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9216
+            - id: heading_9247
               component: heading
               props:
                 text: Receipt review defaults
                 level: 1
-            - id: button_9213
+              size:
+                width: 180
+            - id: button_9246
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9225
+        - id: divider_9258
           component: divider
           props: {}
         - id: checkbox_1527
@@ -63,11 +65,15 @@ page:
           props:
             label: Require a category before marking ready
             checked: true
+          stateBindings:
+            checked: "{{appState.prototype_checked}}"
         - id: checkbox_1528
           component: checkbox
           props:
             label: Flag totals that do not match line items
             checked: true
+          stateBindings:
+            checked: "{{appState.prototype_checked}}"
         - id: select_1529
           component: select
           props:
@@ -77,6 +83,7 @@ page:
               - Standard VAT
               - Zero rated
               - Exempt
+            placeholder: No default — review each receipt
         - id: paragraph_1530
           component: paragraph
           props:
@@ -95,7 +102,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9226
+        - id: text_9259
           component: text
           props:
             text: Northstar · Studio
@@ -109,30 +116,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9218
+        - id: heading_9251
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9219
+        - id: paragraph_9252
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9220
+        - id: divider_9253
           component: divider
           props: {}
-        - id: heading_9221
+        - id: heading_9254
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9222
+        - id: paragraph_9255
           component: paragraph
           props:
             text: Receipt review defaults
-        - id: button_9212
+        - id: button_9245
           component: button
           props:
             label: Ask agent
@@ -145,7 +152,7 @@ page:
               value: Receipt review defaults · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9223
+        - id: button_9256
           component: button
           props:
             label: Close help

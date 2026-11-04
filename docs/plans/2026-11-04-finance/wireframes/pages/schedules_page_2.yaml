@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7003
+        - id: row_7017
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7000
+            - id: button_7015
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedules
-            - id: icon_7001
+            - id: icon_7016
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7002
+            - id: heading_7014
               component: heading
               props:
                 text: Scheduled entries · next page
                 level: 1
-            - id: button_6999
+            - id: button_7013
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_schedules_page_2
-        - id: divider_7013
+        - id: divider_7027
           component: divider
           props: {}
-        - id: split_7012
+        - id: split_7026
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7011
+            - id: stack_7025
               component: stack
               props:
                 gap: 20
@@ -83,7 +83,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: schedules
-            - id: section_7010
+            - id: section_7024
               component: section
               props: {}
               surface: false
@@ -104,30 +104,30 @@ page:
                   sizeKey: help_size_schedules_page_2
                   collapsedKey: help_schedules_page_2
               children:
-                - id: heading_7004
+                - id: heading_7018
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_7005
+                - id: paragraph_7019
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_7006
+                - id: divider_7020
                   component: divider
                   props: {}
-                - id: heading_7007
+                - id: heading_7021
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7008
+                - id: paragraph_7022
                   component: paragraph
                   props:
                     text: Scheduled entries · next page
-                - id: button_6998
+                - id: button_7012
                   component: button
                   props:
                     label: Ask agent
@@ -140,7 +140,7 @@ page:
                       value: Scheduled entries · next page · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7009
+                - id: button_7023
                   component: button
                   props:
                     label: Close help
@@ -154,7 +154,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7014
+        - id: text_7028
           component: text
           props:
             text: Northstar · Studio

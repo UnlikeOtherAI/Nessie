@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7704
+        - id: row_7737
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7701
+            - id: button_7735
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_bulk
-            - id: icon_7702
+            - id: icon_7736
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7703
+            - id: heading_7734
               component: heading
               props:
                 text: Change category
                 level: 1
-            - id: button_7700
+              size:
+                width: 180
+            - id: button_7733
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7712
+        - id: divider_7745
           component: divider
           props: {}
         - id: paragraph_550
@@ -70,6 +72,7 @@ page:
               - Office supplies
               - Travel
               - Meals
+            placeholder: Office supplies
         - id: row_554
           component: row
           props:
@@ -98,7 +101,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7713
+        - id: text_7746
           component: text
           props:
             text: Northstar · Studio
@@ -112,12 +115,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7705
+        - id: heading_7738
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7706
+        - id: paragraph_7739
           component: paragraph
           props:
             text: >-
@@ -125,19 +128,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7707
+        - id: divider_7740
           component: divider
           props: {}
-        - id: heading_7708
+        - id: heading_7741
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7709
+        - id: paragraph_7742
           component: paragraph
           props:
             text: Change category
-        - id: button_7699
+        - id: button_7732
           component: button
           props:
             label: Ask agent
@@ -150,7 +153,7 @@ page:
               value: Change category · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7710
+        - id: button_7743
           component: button
           props:
             label: Close help

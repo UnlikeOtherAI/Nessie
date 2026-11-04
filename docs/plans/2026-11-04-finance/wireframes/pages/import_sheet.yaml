@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6731
+        - id: row_6745
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6728
+            - id: button_6743
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_upload
-            - id: icon_6729
+            - id: icon_6744
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6730
+            - id: heading_6742
               component: heading
               props:
                 text: Choose statement worksheet
                 level: 1
-            - id: button_6727
+            - id: button_6741
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_sheet
-        - id: divider_6741
+        - id: divider_6755
           component: divider
           props: {}
-        - id: split_6740
+        - id: split_6754
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6739
+            - id: stack_6753
               component: stack
               props:
                 gap: 20
@@ -76,6 +76,7 @@ page:
                       - November GBP
                       - October GBP
                       - EUR account
+                    placeholder: November GBP
                 - id: select_2250
                   component: select
                   props:
@@ -84,6 +85,7 @@ page:
                       - "1"
                       - "2"
                       - "3"
+                    placeholder: "1"
                 - id: paragraph_2251
                   component: paragraph
                   props:
@@ -97,7 +99,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: import_mapping
-            - id: section_6738
+            - id: section_6752
               component: section
               props: {}
               surface: false
@@ -118,31 +120,31 @@ page:
                   sizeKey: help_size_import_sheet
                   collapsedKey: help_import_sheet
               children:
-                - id: heading_6732
+                - id: heading_6746
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6733
+                - id: paragraph_6747
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_6734
+                - id: divider_6748
                   component: divider
                   props: {}
-                - id: heading_6735
+                - id: heading_6749
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6736
+                - id: paragraph_6750
                   component: paragraph
                   props:
                     text: Choose statement worksheet
-                - id: button_6726
+                - id: button_6740
                   component: button
                   props:
                     label: Ask agent
@@ -155,7 +157,7 @@ page:
                       value: Choose statement worksheet · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6737
+                - id: button_6751
                   component: button
                   props:
                     label: Close help
@@ -169,7 +171,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6742
+        - id: text_6756
           component: text
           props:
             text: Northstar · Studio

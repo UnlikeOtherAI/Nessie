@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5918
+        - id: row_5932
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5915
+            - id: button_5930
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_credit
-            - id: icon_5916
+            - id: icon_5931
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5917
+            - id: heading_5929
               component: heading
               props:
                 text: Prepare credit note · INV-014
                 level: 1
-            - id: button_5914
+            - id: button_5928
               component: button
               props:
                 label: Help
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_agent_credit
-        - id: divider_5925
+        - id: divider_5939
           component: divider
           props: {}
-        - id: split_5924
+        - id: split_5938
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5923
+            - id: stack_5937
               component: stack
               props:
                 gap: 20
@@ -103,7 +103,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: agent_request
-            - id: section_5922
+            - id: section_5936
               component: section
               props: {}
               surface: false
@@ -124,18 +124,18 @@ page:
                   sizeKey: help_size_agent_credit
                   collapsedKey: help_agent_credit
               children:
-                - id: heading_5919
+                - id: heading_5933
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5920
+                - id: paragraph_5934
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: button_5921
+                - id: button_5935
                   component: button
                   props:
                     label: Close help
@@ -149,7 +149,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5926
+        - id: text_5940
           component: text
           props:
             text: Northstar · Studio

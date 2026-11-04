@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10877
+        - id: row_10910
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10874
+            - id: button_10908
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_suppliers
-            - id: icon_10875
+            - id: icon_10909
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10876
+            - id: heading_10907
               component: heading
               props:
                 text: Suppliers · next page
                 level: 1
-            - id: button_10873
+              size:
+                width: 180
+            - id: button_10906
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10885
+        - id: divider_10918
           component: divider
           props: {}
         - id: paragraph_2291
@@ -76,7 +78,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10886
+        - id: text_10919
           component: text
           props:
             text: Northstar · Studio
@@ -90,30 +92,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_10878
+        - id: heading_10911
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10879
+        - id: paragraph_10912
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_10880
+        - id: divider_10913
           component: divider
           props: {}
-        - id: heading_10881
+        - id: heading_10914
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10882
+        - id: paragraph_10915
           component: paragraph
           props:
             text: Suppliers · next page
-        - id: button_10872
+        - id: button_10905
           component: button
           props:
             label: Ask agent
@@ -126,7 +128,7 @@ page:
               value: Suppliers · next page · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10883
+        - id: button_10916
           component: button
           props:
             label: Close help

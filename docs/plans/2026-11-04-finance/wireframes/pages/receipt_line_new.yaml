@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2932
+        - id: row_2946
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2929
+            - id: button_2944
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_lines
-            - id: icon_2930
+            - id: icon_2945
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2931
+            - id: heading_2943
               component: heading
               props:
                 text: Add receipt line
                 level: 1
-            - id: button_2928
+            - id: button_2942
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_line_new
-        - id: divider_2942
+        - id: divider_2956
           component: divider
           props: {}
-        - id: split_2941
+        - id: split_2955
           component: split
           props:
             gap: 20
           children:
-            - id: stack_2940
+            - id: stack_2954
               component: stack
               props:
                 gap: 20
@@ -102,6 +102,7 @@ page:
                       - Exempt
                       - Reverse charge
                       - Unknown
+                    placeholder: Standard VAT
                 - id: paragraph_341
                   component: paragraph
                   props:
@@ -131,7 +132,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_lines
-            - id: section_2939
+            - id: section_2953
               component: section
               props: {}
               surface: false
@@ -152,12 +153,12 @@ page:
                   sizeKey: help_size_receipt_line_new
                   collapsedKey: help_receipt_line_new
               children:
-                - id: heading_2933
+                - id: heading_2947
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_2934
+                - id: paragraph_2948
                   component: paragraph
                   props:
                     text: >-
@@ -165,19 +166,19 @@ page:
                       Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
                       alternate, not another purchase. Failed: original retained; retry or enter details.
                       Compare amounts with the original before marking ready.
-                - id: divider_2935
+                - id: divider_2949
                   component: divider
                   props: {}
-                - id: heading_2936
+                - id: heading_2950
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_2937
+                - id: paragraph_2951
                   component: paragraph
                   props:
                     text: Add receipt line
-                - id: button_2927
+                - id: button_2941
                   component: button
                   props:
                     label: Ask agent
@@ -190,7 +191,7 @@ page:
                       value: Add receipt line · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_2938
+                - id: button_2952
                   component: button
                   props:
                     label: Close help
@@ -204,7 +205,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2943
+        - id: text_2957
           component: text
           props:
             text: Northstar · Studio

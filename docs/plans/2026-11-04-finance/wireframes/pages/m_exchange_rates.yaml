@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9112
+        - id: row_9145
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9109
+            - id: button_9143
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_9110
+            - id: icon_9144
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9111
+            - id: heading_9142
               component: heading
               props:
                 text: Exchange rates
                 level: 1
-            - id: button_9108
+              size:
+                width: 180
+            - id: button_9141
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9120
+        - id: divider_9153
           component: divider
           props: {}
         - id: paragraph_1458
@@ -123,7 +125,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9121
+        - id: text_9154
           component: text
           props:
             text: Northstar · Studio
@@ -137,30 +139,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9113
+        - id: heading_9146
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9114
+        - id: paragraph_9147
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9115
+        - id: divider_9148
           component: divider
           props: {}
-        - id: heading_9116
+        - id: heading_9149
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9117
+        - id: paragraph_9150
           component: paragraph
           props:
             text: Exchange rates
-        - id: button_9107
+        - id: button_9140
           component: button
           props:
             label: Ask agent
@@ -173,7 +175,7 @@ page:
               value: Exchange rates · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9118
+        - id: button_9151
           component: button
           props:
             label: Close help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10262
+        - id: row_10295
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10259
+            - id: button_10293
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_jpy
-            - id: icon_10260
+            - id: icon_10294
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10261
+            - id: heading_10292
               component: heading
               props:
                 text: Tokyo Stationery · ready
                 level: 1
-            - id: button_10258
+              size:
+                width: 180
+            - id: button_10291
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10270
+        - id: divider_10303
           component: divider
           props: {}
         - id: badge_2019
@@ -79,7 +81,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10271
+        - id: text_10304
           component: text
           props:
             text: Northstar · Studio
@@ -93,12 +95,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_10263
+        - id: heading_10296
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10264
+        - id: paragraph_10297
           component: paragraph
           props:
             text: >-
@@ -106,19 +108,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_10265
+        - id: divider_10298
           component: divider
           props: {}
-        - id: heading_10266
+        - id: heading_10299
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10267
+        - id: paragraph_10300
           component: paragraph
           props:
             text: Tokyo Stationery · ready
-        - id: button_10257
+        - id: button_10290
           component: button
           props:
             label: Ask agent
@@ -131,7 +133,7 @@ page:
               value: Tokyo Stationery · ready · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10268
+        - id: button_10301
           component: button
           props:
             label: Close help

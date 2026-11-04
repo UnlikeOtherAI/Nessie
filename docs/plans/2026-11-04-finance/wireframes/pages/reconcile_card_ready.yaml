@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5782
+        - id: row_5796
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5779
+            - id: button_5794
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reconcile_card
-            - id: icon_5780
+            - id: icon_5795
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5781
+            - id: heading_5793
               component: heading
               props:
                 text: Company card · ready to reconcile
                 level: 1
-            - id: button_5778
+            - id: button_5792
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_card_ready
-        - id: divider_5792
+        - id: divider_5806
           component: divider
           props: {}
-        - id: split_5791
+        - id: split_5805
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5790
+            - id: stack_5804
               component: stack
               props:
                 gap: 20
@@ -81,7 +81,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: statement_card
-            - id: section_5789
+            - id: section_5803
               component: section
               props: {}
               surface: false
@@ -102,30 +102,30 @@ page:
                   sizeKey: help_size_reconcile_card_ready
                   collapsedKey: help_reconcile_card_ready
               children:
-                - id: heading_5783
+                - id: heading_5797
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5784
+                - id: paragraph_5798
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_5785
+                - id: divider_5799
                   component: divider
                   props: {}
-                - id: heading_5786
+                - id: heading_5800
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5787
+                - id: paragraph_5801
                   component: paragraph
                   props:
                     text: Company card · ready to reconcile
-                - id: button_5777
+                - id: button_5791
                   component: button
                   props:
                     label: Ask agent
@@ -138,7 +138,7 @@ page:
                       value: Company card · ready to reconcile · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5788
+                - id: button_5802
                   component: button
                   props:
                     label: Close help
@@ -152,7 +152,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5793
+        - id: text_5807
           component: text
           props:
             text: Northstar · Studio

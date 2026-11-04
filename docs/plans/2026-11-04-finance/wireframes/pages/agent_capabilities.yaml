@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5301
+        - id: row_5315
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5298
+            - id: button_5313
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_5299
+            - id: icon_5314
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5300
+            - id: heading_5312
               component: heading
               props:
                 text: What the agent can do
                 level: 1
-            - id: button_5297
+            - id: button_5311
               component: button
               props:
                 label: Help
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_agent_capabilities
-        - id: divider_5308
+        - id: divider_5322
           component: divider
           props: {}
-        - id: split_5307
+        - id: split_5321
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5306
+            - id: stack_5320
               component: stack
               props:
                 gap: 20
@@ -280,7 +280,7 @@ page:
                     text: >-
                       Tools recheck team access before acting. A generated file is not sent to anyone unless
                       you ask.
-            - id: section_5305
+            - id: section_5319
               component: section
               props: {}
               surface: false
@@ -301,18 +301,18 @@ page:
                   sizeKey: help_size_agent_capabilities
                   collapsedKey: help_agent_capabilities
               children:
-                - id: heading_5302
+                - id: heading_5316
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5303
+                - id: paragraph_5317
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: button_5304
+                - id: button_5318
                   component: button
                   props:
                     label: Close help
@@ -326,7 +326,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5309
+        - id: text_5323
           component: text
           props:
             text: Northstar · Studio

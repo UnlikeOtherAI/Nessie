@@ -20,24 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7092
+        - id: row_7123
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_7089
+            - id: icon_7121
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7090
+            - id: heading_7120
               component: heading
               props:
                 text: Receipts
                 level: 1
-            - id: button_7091
+              size:
+                width: 240
+            - id: button_7122
               component: button
               props:
                 label: Add receipts
@@ -46,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload
-            - id: button_7088
+            - id: button_7119
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7100
+        - id: divider_7131
           component: divider
           props: {}
         - id: tab_bar_1
@@ -123,8 +125,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -151,17 +153,23 @@ page:
                   component: text
                   props:
                     text: £120.00 · Needs review
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_10
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_17
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -188,17 +196,23 @@ page:
                   component: text
                   props:
                     text: £24.60 · Ready
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_16
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_23
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -225,17 +239,23 @@ page:
                   component: text
                   props:
                     text: €49.00 · Needs review
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_22
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_29
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -262,17 +282,23 @@ page:
                   component: text
                   props:
                     text: Processing
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_28
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_35
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -299,10 +325,16 @@ page:
                   component: text
                   props:
                     text: £120.00 · Duplicate
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_34
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
         - id: row_40
           component: row
           props:
@@ -344,7 +376,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7101
+        - id: text_7132
           component: text
           props:
             text: Northstar · Studio
@@ -358,12 +390,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7093
+        - id: heading_7124
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7094
+        - id: paragraph_7125
           component: paragraph
           props:
             text: >-
@@ -371,19 +403,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7095
+        - id: divider_7126
           component: divider
           props: {}
-        - id: heading_7096
+        - id: heading_7127
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7097
+        - id: paragraph_7128
           component: paragraph
           props:
             text: Receipts
-        - id: button_7087
+        - id: button_7118
           component: button
           props:
             label: Ask agent
@@ -396,7 +428,7 @@ page:
               value: Receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7098
+        - id: button_7129
           component: button
           props:
             label: Close help

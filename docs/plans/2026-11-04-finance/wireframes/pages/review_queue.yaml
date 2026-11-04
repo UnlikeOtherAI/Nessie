@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2746
+        - id: row_2760
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_2743
+            - id: icon_2758
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2744
+            - id: heading_2757
               component: heading
               props:
                 text: Needs review
                 level: 1
-            - id: button_2745
+            - id: button_2759
               component: button
               props:
                 label: Review next receipt
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: button_2742
+            - id: button_2756
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_review_queue
-        - id: divider_2756
+        - id: divider_2770
           component: divider
           props: {}
-        - id: split_2755
+        - id: split_2769
           component: split
           props:
             gap: 20
           children:
-            - id: stack_2754
+            - id: stack_2768
               component: stack
               props:
                 gap: 20
@@ -183,7 +183,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: agent_review
-            - id: section_2753
+            - id: section_2767
               component: section
               props: {}
               surface: false
@@ -204,12 +204,12 @@ page:
                   sizeKey: help_size_review_queue
                   collapsedKey: help_review_queue
               children:
-                - id: heading_2747
+                - id: heading_2761
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_2748
+                - id: paragraph_2762
                   component: paragraph
                   props:
                     text: >-
@@ -217,19 +217,19 @@ page:
                       Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
                       alternate, not another purchase. Failed: original retained; retry or enter details.
                       Compare amounts with the original before marking ready.
-                - id: divider_2749
+                - id: divider_2763
                   component: divider
                   props: {}
-                - id: heading_2750
+                - id: heading_2764
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_2751
+                - id: paragraph_2765
                   component: paragraph
                   props:
                     text: Needs review
-                - id: button_2741
+                - id: button_2755
                   component: button
                   props:
                     label: Ask agent
@@ -242,7 +242,7 @@ page:
                       value: Needs review · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_2752
+                - id: button_2766
                   component: button
                   props:
                     label: Close help
@@ -256,7 +256,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2757
+        - id: text_2771
           component: text
           props:
             text: Northstar · Studio

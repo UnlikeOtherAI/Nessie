@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4778
+        - id: row_4792
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4775
+            - id: button_4790
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_4776
+            - id: icon_4791
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4777
+            - id: heading_4789
               component: heading
               props:
                 text: Account balances
                 level: 1
-            - id: button_4774
+            - id: button_4788
               component: button
               props:
                 label: Help / chat
@@ -55,33 +55,25 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_report_balances
-        - id: divider_4788
+        - id: divider_4802
           component: divider
           props: {}
-        - id: split_4787
+        - id: split_4801
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4786
+            - id: stack_4800
               component: stack
               props:
                 gap: 20
               children:
                 - id: chart_1362
-                  component: chart
+                  component: image
                   props:
-                    title: Balance trend
-                    chartType: line
-                    height: 180
-                    data:
-                      - 32
-                      - 48
-                      - 36
-                      - 61
-                      - 43
-                      - 55
-                    axes: true
+                    src: assets/balance.svg
+                    alt: Balance trend
+                    ratio: "62:33"
                 - id: table_1363
                   component: table
                   props:
@@ -117,7 +109,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: exchange_rates
-            - id: section_4785
+            - id: section_4799
               component: section
               props: {}
               surface: false
@@ -138,30 +130,30 @@ page:
                   sizeKey: help_size_report_balances
                   collapsedKey: help_report_balances
               children:
-                - id: heading_4779
+                - id: heading_4793
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4780
+                - id: paragraph_4794
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_4781
+                - id: divider_4795
                   component: divider
                   props: {}
-                - id: heading_4782
+                - id: heading_4796
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4783
+                - id: paragraph_4797
                   component: paragraph
                   props:
                     text: Account balances
-                - id: button_4773
+                - id: button_4787
                   component: button
                   props:
                     label: Ask agent
@@ -174,7 +166,7 @@ page:
                       value: Account balances · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4784
+                - id: button_4798
                   component: button
                   props:
                     label: Close help
@@ -188,7 +180,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4789
+        - id: text_4803
           component: text
           props:
             text: Northstar · Studio

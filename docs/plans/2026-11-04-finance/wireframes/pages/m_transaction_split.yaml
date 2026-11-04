@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7824
+        - id: row_7857
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7821
+            - id: button_7855
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_7822
+            - id: icon_7856
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7823
+            - id: heading_7854
               component: heading
               props:
                 text: Split transaction
                 level: 1
-            - id: button_7820
+              size:
+                width: 180
+            - id: button_7853
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7832
+        - id: divider_7865
           component: divider
           props: {}
         - id: paragraph_653
@@ -90,6 +92,7 @@ page:
                     options:
                       - Meals
                       - Travel
+                    placeholder: Meals
             - id: section_659
               component: section
               props:
@@ -112,6 +115,7 @@ page:
                     options:
                       - Meals
                       - Tips
+                    placeholder: Meals
         - id: paragraph_661
           component: paragraph
           props:
@@ -144,7 +148,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7833
+        - id: text_7866
           component: text
           props:
             text: Northstar · Studio
@@ -158,30 +162,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_7825
+        - id: heading_7858
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7826
+        - id: paragraph_7859
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_7827
+        - id: divider_7860
           component: divider
           props: {}
-        - id: heading_7828
+        - id: heading_7861
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7829
+        - id: paragraph_7862
           component: paragraph
           props:
             text: Split transaction
-        - id: button_7819
+        - id: button_7852
           component: button
           props:
             label: Ask agent
@@ -194,7 +198,7 @@ page:
               value: Split transaction · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7830
+        - id: button_7863
           component: button
           props:
             label: Close help

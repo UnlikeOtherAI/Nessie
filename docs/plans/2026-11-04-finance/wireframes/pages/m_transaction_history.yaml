@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7854
+        - id: row_7887
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7851
+            - id: button_7885
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction
-            - id: icon_7852
+            - id: icon_7886
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7853
+            - id: heading_7884
               component: heading
               props:
                 text: Transaction history
                 level: 1
-            - id: button_7850
+              size:
+                width: 180
+            - id: button_7883
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7862
+        - id: divider_7895
           component: divider
           props: {}
         - id: list_671
@@ -81,7 +83,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7863
+        - id: text_7896
           component: text
           props:
             text: Northstar · Studio
@@ -95,30 +97,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_7855
+        - id: heading_7888
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7856
+        - id: paragraph_7889
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_7857
+        - id: divider_7890
           component: divider
           props: {}
-        - id: heading_7858
+        - id: heading_7891
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7859
+        - id: paragraph_7892
           component: paragraph
           props:
             text: Transaction history
-        - id: button_7849
+        - id: button_7882
           component: button
           props:
             label: Ask agent
@@ -131,7 +133,7 @@ page:
               value: Transaction history · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7860
+        - id: button_7893
           component: button
           props:
             label: Close help

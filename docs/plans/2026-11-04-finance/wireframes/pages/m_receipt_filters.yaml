@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7122
+        - id: row_7153
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7119
+            - id: button_7151
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_7120
+            - id: icon_7152
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7121
+            - id: heading_7150
               component: heading
               props:
                 text: Filter receipts
                 level: 1
-            - id: button_7118
+              size:
+                width: 180
+            - id: button_7149
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7130
+        - id: divider_7161
           component: divider
           props: {}
         - id: input_65
@@ -91,6 +93,7 @@ page:
               - Receipt
               - Supplier invoice
               - Credit note
+            placeholder: All
         - id: select_70
           component: select
           props:
@@ -100,6 +103,7 @@ page:
               - Upload
               - Email
               - Scan
+            placeholder: All
         - id: select_71
           component: select
           props:
@@ -108,6 +112,7 @@ page:
               - All currencies
               - GBP
               - EUR
+            placeholder: All currencies
         - id: select_72
           component: select
           props:
@@ -116,6 +121,7 @@ page:
               - Any category
               - Uncategorised
               - Office supplies
+            placeholder: Any category
         - id: row_75
           component: row
           props:
@@ -144,7 +150,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7131
+        - id: text_7162
           component: text
           props:
             text: Northstar · Studio
@@ -158,12 +164,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7123
+        - id: heading_7154
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7124
+        - id: paragraph_7155
           component: paragraph
           props:
             text: >-
@@ -171,19 +177,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7125
+        - id: divider_7156
           component: divider
           props: {}
-        - id: heading_7126
+        - id: heading_7157
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7127
+        - id: paragraph_7158
           component: paragraph
           props:
             text: Filter receipts
-        - id: button_7117
+        - id: button_7148
           component: button
           props:
             label: Ask agent
@@ -196,7 +202,7 @@ page:
               value: Filter receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7128
+        - id: button_7159
           component: button
           props:
             label: Close help

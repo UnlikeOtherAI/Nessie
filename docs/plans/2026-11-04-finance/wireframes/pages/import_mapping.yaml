@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4558
+        - id: row_4572
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4555
+            - id: button_4570
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_upload
-            - id: icon_4556
+            - id: icon_4571
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4557
+            - id: heading_4569
               component: heading
               props:
                 text: Map statement fields
                 level: 1
-            - id: button_4554
+            - id: button_4568
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_mapping
-        - id: divider_4568
+        - id: divider_4582
           component: divider
           props: {}
-        - id: split_4567
+        - id: split_4581
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4566
+            - id: stack_4580
               component: stack
               props:
                 gap: 20
@@ -90,6 +90,7 @@ page:
                         options:
                           - Booking date
                           - Value date
+                        placeholder: Booking date
                     - id: select_1210
                       component: select
                       props:
@@ -98,6 +99,7 @@ page:
                           - DD/MM/YYYY
                           - MM/DD/YYYY
                           - YYYY-MM-DD
+                        placeholder: DD/MM/YYYY
                 - id: grid_1214
                   component: grid
                   props:
@@ -111,6 +113,7 @@ page:
                         options:
                           - Amount
                           - Debit / Credit
+                        placeholder: Amount
                     - id: select_1213
                       component: select
                       props:
@@ -118,6 +121,7 @@ page:
                         options:
                           - "Full stop: 120.50"
                           - "Comma: 120,50"
+                        placeholder: "Full stop: 120.50"
                 - id: grid_1217
                   component: grid
                   props:
@@ -131,6 +135,7 @@ page:
                         options:
                           - Description
                           - Payee
+                        placeholder: Description
                     - id: select_1216
                       component: select
                       props:
@@ -138,6 +143,7 @@ page:
                         options:
                           - Reference
                           - Transaction ID
+                        placeholder: Reference
                 - id: table_1218
                   component: table
                   props:
@@ -202,7 +208,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: import_debit_credit
-            - id: section_4565
+            - id: section_4579
               component: section
               props: {}
               surface: false
@@ -223,31 +229,31 @@ page:
                   sizeKey: help_size_import_mapping
                   collapsedKey: help_import_mapping
               children:
-                - id: heading_4559
+                - id: heading_4573
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4560
+                - id: paragraph_4574
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_4561
+                - id: divider_4575
                   component: divider
                   props: {}
-                - id: heading_4562
+                - id: heading_4576
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4563
+                - id: paragraph_4577
                   component: paragraph
                   props:
                     text: Map statement fields
-                - id: button_4553
+                - id: button_4567
                   component: button
                   props:
                     label: Ask agent
@@ -260,7 +266,7 @@ page:
                       value: Map statement fields · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4564
+                - id: button_4578
                   component: button
                   props:
                     label: Close help
@@ -274,7 +280,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4569
+        - id: text_4583
           component: text
           props:
             text: Northstar · Studio

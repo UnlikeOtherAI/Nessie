@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8649
+        - id: row_8682
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8646
+            - id: button_8680
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: icon_8647
+            - id: icon_8681
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8648
+            - id: heading_8679
               component: heading
               props:
                 text: Scheduled entry
                 level: 1
-            - id: button_8645
+              size:
+                width: 180
+            - id: button_8678
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8657
+        - id: divider_8690
           component: divider
           props: {}
         - id: input_1160
@@ -83,6 +85,7 @@ page:
                 options:
                   - Main account · GBP
                   - Euro account · EUR
+                placeholder: Main account · GBP
         - id: select_1164
           component: select
           props:
@@ -91,6 +94,7 @@ page:
               - Rent
               - Software
               - Other
+            placeholder: Rent
         - id: select_1165
           component: select
           props:
@@ -100,6 +104,7 @@ page:
               - Weekly
               - Yearly
               - Custom interval
+            placeholder: Monthly
         - id: grid_1168
           component: grid
           props:
@@ -125,6 +130,7 @@ page:
             options:
               - Use the last day of the month
               - Skip that month
+            placeholder: Use the last day of the month
         - id: select_1170
           component: select
           props:
@@ -133,6 +139,7 @@ page:
               - Europe/London
               - Europe/Prague
               - UTC
+            placeholder: Europe/London
         - id: paragraph_1171
           component: paragraph
           props:
@@ -185,7 +192,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8658
+        - id: text_8691
           component: text
           props:
             text: Northstar · Studio
@@ -199,31 +206,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_8650
+        - id: heading_8683
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8651
+        - id: paragraph_8684
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: divider_8652
+        - id: divider_8685
           component: divider
           props: {}
-        - id: heading_8653
+        - id: heading_8686
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8654
+        - id: paragraph_8687
           component: paragraph
           props:
             text: Scheduled entry
-        - id: button_8644
+        - id: button_8677
           component: button
           props:
             label: Ask agent
@@ -236,7 +243,7 @@ page:
               value: Scheduled entry · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8655
+        - id: button_8688
           component: button
           props:
             label: Close help

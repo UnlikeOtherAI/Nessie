@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7599
+        - id: row_7632
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7596
+            - id: button_7630
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicates
-            - id: icon_7597
+            - id: icon_7631
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7598
+            - id: heading_7629
               component: heading
               props:
                 text: OfficeLab · email copy
                 level: 1
-            - id: button_7595
+              size:
+                width: 180
+            - id: button_7628
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7607
+        - id: divider_7640
           component: divider
           props: {}
         - id: badge_489
@@ -104,7 +106,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7608
+        - id: text_7641
           component: text
           props:
             text: Northstar · Studio
@@ -118,12 +120,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7600
+        - id: heading_7633
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7601
+        - id: paragraph_7634
           component: paragraph
           props:
             text: >-
@@ -131,19 +133,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7602
+        - id: divider_7635
           component: divider
           props: {}
-        - id: heading_7603
+        - id: heading_7636
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7604
+        - id: paragraph_7637
           component: paragraph
           props:
             text: OfficeLab · email copy
-        - id: button_7594
+        - id: button_7627
           component: button
           props:
             label: Ask agent
@@ -156,7 +158,7 @@ page:
               value: OfficeLab · email copy · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7605
+        - id: button_7638
           component: button
           props:
             label: Close help

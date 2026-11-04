@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3861
+        - id: row_3875
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3858
+            - id: button_3873
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reconcile_match
-            - id: icon_3859
+            - id: icon_3874
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3860
+            - id: heading_3872
               component: heading
               props:
                 text: Resolve £24.60 difference
                 level: 1
-            - id: button_3857
+            - id: button_3871
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_difference
-        - id: divider_3871
+        - id: divider_3885
           component: divider
           props: {}
-        - id: split_3870
+        - id: split_3884
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3869
+            - id: stack_3883
               component: stack
               props:
                 gap: 20
@@ -144,7 +144,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transaction_new
-            - id: section_3868
+            - id: section_3882
               component: section
               props: {}
               surface: false
@@ -165,30 +165,30 @@ page:
                   sizeKey: help_size_reconcile_difference
                   collapsedKey: help_reconcile_difference
               children:
-                - id: heading_3862
+                - id: heading_3876
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3863
+                - id: paragraph_3877
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_3864
+                - id: divider_3878
                   component: divider
                   props: {}
-                - id: heading_3865
+                - id: heading_3879
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3866
+                - id: paragraph_3880
                   component: paragraph
                   props:
                     text: Resolve £24.60 difference
-                - id: button_3856
+                - id: button_3870
                   component: button
                   props:
                     label: Ask agent
@@ -201,7 +201,7 @@ page:
                       value: Resolve £24.60 difference · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3867
+                - id: button_3881
                   component: button
                   props:
                     label: Close help
@@ -215,7 +215,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3872
+        - id: text_3886
           component: text
           props:
             text: Northstar · Studio

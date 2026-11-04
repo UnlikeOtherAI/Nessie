@@ -20,24 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9983
+        - id: row_10016
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_9981
+            - id: icon_10015
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9982
+            - id: heading_10014
               component: heading
               props:
                 text: Finance · Retail team
                 level: 1
-            - id: button_9980
+              size:
+                width: 240
+            - id: button_10013
               component: button
               props:
                 label: Help
@@ -46,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9988
+        - id: divider_10021
           component: divider
           props: {}
         - id: paragraph_1917
@@ -71,7 +73,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9989
+        - id: text_10022
           component: text
           props:
             text: Northstar · Retail
@@ -85,16 +87,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9984
+        - id: heading_10017
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9985
+        - id: paragraph_10018
           component: paragraph
           props:
             text: You are viewing the Studio team. Changing teams shows a separate Finance workspace.
-        - id: button_9986
+        - id: button_10019
           component: button
           props:
             label: Close help

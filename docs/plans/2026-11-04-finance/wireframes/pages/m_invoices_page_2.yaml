@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10847
+        - id: row_10880
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10844
+            - id: button_10878
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_10845
+            - id: icon_10879
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10846
+            - id: heading_10877
               component: heading
               props:
                 text: Invoices · next page
                 level: 1
-            - id: button_10843
+              size:
+                width: 180
+            - id: button_10876
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10855
+        - id: divider_10888
           component: divider
           props: {}
         - id: paragraph_2283
@@ -76,7 +78,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10856
+        - id: text_10889
           component: text
           props:
             text: Northstar · Studio
@@ -90,30 +92,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_10848
+        - id: heading_10881
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10849
+        - id: paragraph_10882
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_10850
+        - id: divider_10883
           component: divider
           props: {}
-        - id: heading_10851
+        - id: heading_10884
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10852
+        - id: paragraph_10885
           component: paragraph
           props:
             text: Invoices · next page
-        - id: button_10842
+        - id: button_10875
           component: button
           props:
             label: Ask agent
@@ -126,7 +128,7 @@ page:
               value: Invoices · next page · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10853
+        - id: button_10886
           component: button
           props:
             label: Close help

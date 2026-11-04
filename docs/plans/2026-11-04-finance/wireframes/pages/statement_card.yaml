@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5799
+        - id: row_5813
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5796
+            - id: button_5811
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_card
-            - id: icon_5797
+            - id: icon_5812
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5798
+            - id: heading_5810
               component: heading
               props:
                 text: Company card · November statement
                 level: 1
-            - id: button_5795
+            - id: button_5809
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_statement_card
-        - id: divider_5809
+        - id: divider_5823
           component: divider
           props: {}
-        - id: split_5808
+        - id: split_5822
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5807
+            - id: stack_5821
               component: stack
               props:
                 gap: 20
@@ -86,7 +86,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account_card
-            - id: section_5806
+            - id: section_5820
               component: section
               props: {}
               surface: false
@@ -107,30 +107,30 @@ page:
                   sizeKey: help_size_statement_card
                   collapsedKey: help_statement_card
               children:
-                - id: heading_5800
+                - id: heading_5814
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5801
+                - id: paragraph_5815
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_5802
+                - id: divider_5816
                   component: divider
                   props: {}
-                - id: heading_5803
+                - id: heading_5817
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5804
+                - id: paragraph_5818
                   component: paragraph
                   props:
                     text: Company card · November statement
-                - id: button_5794
+                - id: button_5808
                   component: button
                   props:
                     label: Ask agent
@@ -143,7 +143,7 @@ page:
                       value: Company card · November statement · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5805
+                - id: button_5819
                   component: button
                   props:
                     label: Close help
@@ -157,7 +157,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5810
+        - id: text_5824
           component: text
           props:
             text: Northstar · Studio

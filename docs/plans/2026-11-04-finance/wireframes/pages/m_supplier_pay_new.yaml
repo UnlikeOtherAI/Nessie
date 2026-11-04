@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10352
+        - id: row_10385
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10349
+            - id: button_10383
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_pay
-            - id: icon_10350
+            - id: icon_10384
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10351
+            - id: heading_10382
               component: heading
               props:
                 text: Record supplier payment
                 level: 1
-            - id: button_10348
+              size:
+                width: 180
+            - id: button_10381
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10360
+        - id: divider_10393
           component: divider
           props: {}
         - id: input_2060
@@ -76,6 +78,7 @@ page:
             label: Account
             options:
               - Main account · GBP
+            placeholder: Main account · GBP
         - id: paragraph_2063
           component: paragraph
           props:
@@ -94,7 +97,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10361
+        - id: text_10394
           component: text
           props:
             text: Northstar · Studio
@@ -108,12 +111,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_10353
+        - id: heading_10386
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10354
+        - id: paragraph_10387
           component: paragraph
           props:
             text: >-
@@ -121,19 +124,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_10355
+        - id: divider_10388
           component: divider
           props: {}
-        - id: heading_10356
+        - id: heading_10389
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10357
+        - id: paragraph_10390
           component: paragraph
           props:
             text: Record supplier payment
-        - id: button_10347
+        - id: button_10380
           component: button
           props:
             label: Ask agent
@@ -146,7 +149,7 @@ page:
               value: Record supplier payment · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10358
+        - id: button_10391
           component: button
           props:
             label: Close help

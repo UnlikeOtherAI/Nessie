@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5427
+        - id: row_5441
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5424
+            - id: button_5439
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: analysis
-            - id: icon_5425
+            - id: icon_5440
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5426
+            - id: heading_5438
               component: heading
               props:
                 text: Build a chart with an agent
                 level: 1
-            - id: button_5423
+            - id: button_5437
               component: button
               props:
                 label: Help
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_agent_chart
-        - id: divider_5434
+        - id: divider_5448
           component: divider
           props: {}
-        - id: split_5433
+        - id: split_5447
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5432
+            - id: stack_5446
               component: stack
               props:
                 gap: 20
@@ -104,7 +104,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: agent_request
-            - id: section_5431
+            - id: section_5445
               component: section
               props: {}
               surface: false
@@ -125,18 +125,18 @@ page:
                   sizeKey: help_size_agent_chart
                   collapsedKey: help_agent_chart
               children:
-                - id: heading_5428
+                - id: heading_5442
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5429
+                - id: paragraph_5443
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: button_5430
+                - id: button_5444
                   component: button
                   props:
                     label: Close help
@@ -150,7 +150,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5435
+        - id: text_5449
           component: text
           props:
             text: Northstar · Studio

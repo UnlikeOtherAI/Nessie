@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3368
+        - id: row_3382
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3365
+            - id: button_3380
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_bulk
-            - id: icon_3366
+            - id: icon_3381
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3367
+            - id: heading_3379
               component: heading
               props:
                 text: Change category
                 level: 1
-            - id: button_3364
+            - id: button_3378
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_bulk_category
-        - id: divider_3378
+        - id: divider_3392
           component: divider
           props: {}
-        - id: split_3377
+        - id: split_3391
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3376
+            - id: stack_3390
               component: stack
               props:
                 gap: 20
@@ -80,6 +80,7 @@ page:
                       - Office supplies
                       - Travel
                       - Meals
+                    placeholder: Office supplies
                 - id: row_554
                   component: row
                   props:
@@ -105,7 +106,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_bulk
-            - id: section_3375
+            - id: section_3389
               component: section
               props: {}
               surface: false
@@ -126,12 +127,12 @@ page:
                   sizeKey: help_size_bulk_category
                   collapsedKey: help_bulk_category
               children:
-                - id: heading_3369
+                - id: heading_3383
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3370
+                - id: paragraph_3384
                   component: paragraph
                   props:
                     text: >-
@@ -139,19 +140,19 @@ page:
                       Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
                       alternate, not another purchase. Failed: original retained; retry or enter details.
                       Compare amounts with the original before marking ready.
-                - id: divider_3371
+                - id: divider_3385
                   component: divider
                   props: {}
-                - id: heading_3372
+                - id: heading_3386
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3373
+                - id: paragraph_3387
                   component: paragraph
                   props:
                     text: Change category
-                - id: button_3363
+                - id: button_3377
                   component: button
                   props:
                     label: Ask agent
@@ -164,7 +165,7 @@ page:
                       value: Change category · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3374
+                - id: button_3388
                   component: button
                   props:
                     label: Close help
@@ -178,7 +179,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3379
+        - id: text_3393
           component: text
           props:
             text: Northstar · Studio

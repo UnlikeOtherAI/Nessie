@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7286
+        - id: row_7319
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7283
+            - id: button_7317
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload
-            - id: icon_7284
+            - id: icon_7318
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7285
+            - id: heading_7316
               component: heading
               props:
                 text: Enter receipt details
                 level: 1
-            - id: button_7282
+              size:
+                width: 180
+            - id: button_7315
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7294
+        - id: divider_7327
           component: divider
           props: {}
         - id: paragraph_305
@@ -87,6 +89,7 @@ page:
                       - Receipt
                       - Supplier invoice
                       - Credit note
+                    placeholder: Receipt
                 - id: input_307
                   component: input
                   props:
@@ -113,6 +116,7 @@ page:
                       - GBP — British pound
                       - EUR — Euro
                       - KWD — Kuwaiti dinar
+                    placeholder: GBP — British pound
             - id: section_317
               component: section
               props:
@@ -148,6 +152,7 @@ page:
                       - Office supplies
                       - Software
                       - Travel
+                    placeholder: Office supplies
                 - id: input_316
                   component: input
                   props:
@@ -188,7 +193,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7295
+        - id: text_7328
           component: text
           props:
             text: Northstar · Studio
@@ -202,12 +207,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7287
+        - id: heading_7320
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7288
+        - id: paragraph_7321
           component: paragraph
           props:
             text: >-
@@ -215,19 +220,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7289
+        - id: divider_7322
           component: divider
           props: {}
-        - id: heading_7290
+        - id: heading_7323
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7291
+        - id: paragraph_7324
           component: paragraph
           props:
             text: Enter receipt details
-        - id: button_7281
+        - id: button_7314
           component: button
           props:
             label: Ask agent
@@ -240,7 +245,7 @@ page:
               value: Enter receipt details · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7292
+        - id: button_7325
           component: button
           props:
             label: Close help

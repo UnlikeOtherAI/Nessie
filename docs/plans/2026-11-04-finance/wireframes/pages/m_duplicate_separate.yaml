@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7584
+        - id: row_7617
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7581
+            - id: button_7615
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicate_compare
-            - id: icon_7582
+            - id: icon_7616
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7583
+            - id: heading_7614
               component: heading
               props:
                 text: Keep both receipts
                 level: 1
-            - id: button_7580
+              size:
+                width: 180
+            - id: button_7613
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7592
+        - id: divider_7625
           component: divider
           props: {}
         - id: input_484
@@ -96,7 +98,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7593
+        - id: text_7626
           component: text
           props:
             text: Northstar · Studio
@@ -110,12 +112,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7585
+        - id: heading_7618
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7586
+        - id: paragraph_7619
           component: paragraph
           props:
             text: >-
@@ -123,19 +125,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7587
+        - id: divider_7620
           component: divider
           props: {}
-        - id: heading_7588
+        - id: heading_7621
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7589
+        - id: paragraph_7622
           component: paragraph
           props:
             text: Keep both receipts
-        - id: button_7579
+        - id: button_7612
           component: button
           props:
             label: Ask agent
@@ -148,7 +150,7 @@ page:
               value: Keep both receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7590
+        - id: button_7623
           component: button
           props:
             label: Close help

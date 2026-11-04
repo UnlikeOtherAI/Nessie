@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3402
+        - id: row_3416
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_3399
+            - id: icon_3414
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3400
+            - id: heading_3413
               component: heading
               props:
                 text: Transactions
                 level: 1
-            - id: button_3401
+            - id: button_3415
               component: button
               props:
                 label: New transaction
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_new
-            - id: button_3398
+            - id: button_3412
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions
-        - id: divider_3412
+        - id: divider_3426
           component: divider
           props: {}
-        - id: split_3411
+        - id: split_3425
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3410
+            - id: stack_3424
               component: stack
               props:
                 gap: 20
@@ -311,16 +311,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transactions_page_2
-                    - id: button_2278
-                      component: button
-                      props:
-                        label: Search no-match example
-                        variant: secondary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: transactions_no_matches
-            - id: section_3409
+            - id: section_3423
               component: section
               props: {}
               surface: false
@@ -341,30 +332,30 @@ page:
                   sizeKey: help_size_transactions
                   collapsedKey: help_transactions
               children:
-                - id: heading_3403
+                - id: heading_3417
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3404
+                - id: paragraph_3418
                   component: paragraph
                   props:
                     text: >-
                       Transactions record money in and out. Transfers move money between your accounts and do
                       not count as income or spending.
-                - id: divider_3405
+                - id: divider_3419
                   component: divider
                   props: {}
-                - id: heading_3406
+                - id: heading_3420
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3407
+                - id: paragraph_3421
                   component: paragraph
                   props:
                     text: Transactions
-                - id: button_3397
+                - id: button_3411
                   component: button
                   props:
                     label: Ask agent
@@ -377,7 +368,7 @@ page:
                       value: Transactions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3408
+                - id: button_3422
                   component: button
                   props:
                     label: Close help
@@ -391,7 +382,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3413
+        - id: text_3427
           component: text
           props:
             text: Northstar · Studio

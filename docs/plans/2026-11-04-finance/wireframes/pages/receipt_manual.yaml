@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2898
+        - id: row_2912
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2895
+            - id: button_2910
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: upload
-            - id: icon_2896
+            - id: icon_2911
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2897
+            - id: heading_2909
               component: heading
               props:
                 text: Enter receipt details
                 level: 1
-            - id: button_2894
+            - id: button_2908
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_manual
-        - id: divider_2908
+        - id: divider_2922
           component: divider
           props: {}
-        - id: split_2907
+        - id: split_2921
           component: split
           props:
             gap: 20
           children:
-            - id: stack_2906
+            - id: stack_2920
               component: stack
               props:
                 gap: 20
@@ -97,6 +97,7 @@ page:
                               - Receipt
                               - Supplier invoice
                               - Credit note
+                            placeholder: Receipt
                         - id: input_307
                           component: input
                           props:
@@ -123,6 +124,7 @@ page:
                               - GBP — British pound
                               - EUR — Euro
                               - KWD — Kuwaiti dinar
+                            placeholder: GBP — British pound
                     - id: section_317
                       component: section
                       props:
@@ -158,6 +160,7 @@ page:
                               - Office supplies
                               - Software
                               - Travel
+                            placeholder: Office supplies
                         - id: input_316
                           component: input
                           props:
@@ -195,7 +198,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: upload
-            - id: section_2905
+            - id: section_2919
               component: section
               props: {}
               surface: false
@@ -216,12 +219,12 @@ page:
                   sizeKey: help_size_receipt_manual
                   collapsedKey: help_receipt_manual
               children:
-                - id: heading_2899
+                - id: heading_2913
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_2900
+                - id: paragraph_2914
                   component: paragraph
                   props:
                     text: >-
@@ -229,19 +232,19 @@ page:
                       Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
                       alternate, not another purchase. Failed: original retained; retry or enter details.
                       Compare amounts with the original before marking ready.
-                - id: divider_2901
+                - id: divider_2915
                   component: divider
                   props: {}
-                - id: heading_2902
+                - id: heading_2916
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_2903
+                - id: paragraph_2917
                   component: paragraph
                   props:
                     text: Enter receipt details
-                - id: button_2893
+                - id: button_2907
                   component: button
                   props:
                     label: Ask agent
@@ -254,7 +257,7 @@ page:
                       value: Enter receipt details · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_2904
+                - id: button_2918
                   component: button
                   props:
                     label: Close help
@@ -268,7 +271,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2909
+        - id: text_2923
           component: text
           props:
             text: Northstar · Studio

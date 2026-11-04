@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2983
+        - id: row_2997
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2980
+            - id: button_2995
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: ready_queue
-            - id: icon_2981
+            - id: icon_2996
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2982
+            - id: heading_2994
               component: heading
               props:
                 text: Harbour Cafe · HC-018
                 level: 1
-            - id: button_2979
+            - id: button_2993
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_ready
-        - id: divider_2993
+        - id: divider_3007
           component: divider
           props: {}
-        - id: split_2992
+        - id: split_3006
           component: split
           props:
             gap: 20
           children:
-            - id: stack_2991
+            - id: stack_3005
               component: stack
               props:
                 gap: 20
@@ -152,7 +152,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: harbour_history
-            - id: section_2990
+            - id: section_3004
               component: section
               props: {}
               surface: false
@@ -173,12 +173,12 @@ page:
                   sizeKey: help_size_receipt_ready
                   collapsedKey: help_receipt_ready
               children:
-                - id: heading_2984
+                - id: heading_2998
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_2985
+                - id: paragraph_2999
                   component: paragraph
                   props:
                     text: >-
@@ -186,19 +186,19 @@ page:
                       Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
                       alternate, not another purchase. Failed: original retained; retry or enter details.
                       Compare amounts with the original before marking ready.
-                - id: divider_2986
+                - id: divider_3000
                   component: divider
                   props: {}
-                - id: heading_2987
+                - id: heading_3001
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_2988
+                - id: paragraph_3002
                   component: paragraph
                   props:
                     text: Harbour Cafe · HC-018
-                - id: button_2978
+                - id: button_2992
                   component: button
                   props:
                     label: Ask agent
@@ -211,7 +211,7 @@ page:
                       value: Harbour Cafe · HC-018 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_2989
+                - id: button_3003
                   component: button
                   props:
                     label: Close help
@@ -225,7 +225,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2994
+        - id: text_3008
           component: text
           props:
             text: Northstar · Studio

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4846
+        - id: row_4860
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4843
+            - id: button_4858
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_4844
+            - id: icon_4859
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4845
+            - id: heading_4857
               component: heading
               props:
                 text: No matching transactions
                 level: 1
-            - id: button_4842
+            - id: button_4856
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_report_empty
-        - id: divider_4856
+        - id: divider_4870
           component: divider
           props: {}
-        - id: split_4855
+        - id: split_4869
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4854
+            - id: stack_4868
               component: stack
               props:
                 gap: 20
@@ -98,7 +98,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: import_upload
-            - id: section_4853
+            - id: section_4867
               component: section
               props: {}
               surface: false
@@ -119,30 +119,30 @@ page:
                   sizeKey: help_size_report_empty
                   collapsedKey: help_report_empty
               children:
-                - id: heading_4847
+                - id: heading_4861
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4848
+                - id: paragraph_4862
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_4849
+                - id: divider_4863
                   component: divider
                   props: {}
-                - id: heading_4850
+                - id: heading_4864
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4851
+                - id: paragraph_4865
                   component: paragraph
                   props:
                     text: No matching transactions
-                - id: button_4841
+                - id: button_4855
                   component: button
                   props:
                     label: Ask agent
@@ -155,7 +155,7 @@ page:
                       value: No matching transactions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4852
+                - id: button_4866
                   component: button
                   props:
                     label: Close help
@@ -169,7 +169,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4857
+        - id: text_4871
           component: text
           props:
             text: Northstar · Studio

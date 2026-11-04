@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9800
+        - id: row_9833
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9797
+            - id: button_9831
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_eur
-            - id: icon_9798
+            - id: icon_9832
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9799
+            - id: heading_9830
               component: heading
               props:
                 text: Euro account · November statement
                 level: 1
-            - id: button_9796
+              size:
+                width: 180
+            - id: button_9829
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9808
+        - id: divider_9841
           component: divider
           props: {}
         - id: badge_1850
@@ -79,7 +81,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9809
+        - id: text_9842
           component: text
           props:
             text: Northstar · Studio
@@ -93,30 +95,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9801
+        - id: heading_9834
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9802
+        - id: paragraph_9835
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9803
+        - id: divider_9836
           component: divider
           props: {}
-        - id: heading_9804
+        - id: heading_9837
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9805
+        - id: paragraph_9838
           component: paragraph
           props:
             text: Euro account · November statement
-        - id: button_9795
+        - id: button_9828
           component: button
           props:
             label: Ask agent
@@ -129,7 +131,7 @@ page:
               value: Euro account · November statement · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9806
+        - id: button_9839
           component: button
           props:
             label: Close help

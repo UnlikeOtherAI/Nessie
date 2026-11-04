@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8019
+        - id: row_8052
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8016
+            - id: button_8050
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: icon_8017
+            - id: icon_8051
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8018
+            - id: heading_8049
               component: heading
               props:
                 text: Main account · balance history
                 level: 1
-            - id: button_8015
+              size:
+                width: 180
+            - id: button_8048
               component: button
               props:
                 label: Help / chat
@@ -55,23 +57,15 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8027
+        - id: divider_8060
           component: divider
           props: {}
         - id: chart_797
-          component: chart
+          component: image
           props:
-            title: Recorded GBP balance
-            chartType: line
-            height: 180
-            data:
-              - 32
-              - 48
-              - 36
-              - 61
-              - 43
-              - 55
-            axes: true
+            src: assets/balance.svg
+            alt: Recorded GBP balance
+            ratio: "62:33"
         - id: table_798
           component: table
           props:
@@ -99,7 +93,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8028
+        - id: text_8061
           component: text
           props:
             text: Northstar · Studio
@@ -113,30 +107,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8020
+        - id: heading_8053
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8021
+        - id: paragraph_8054
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_8022
+        - id: divider_8055
           component: divider
           props: {}
-        - id: heading_8023
+        - id: heading_8056
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8024
+        - id: paragraph_8057
           component: paragraph
           props:
             text: Main account · balance history
-        - id: button_8014
+        - id: button_8047
           component: button
           props:
             label: Ask agent
@@ -149,7 +143,7 @@ page:
               value: Main account · balance history · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8025
+        - id: button_8058
           component: button
           props:
             label: Close help

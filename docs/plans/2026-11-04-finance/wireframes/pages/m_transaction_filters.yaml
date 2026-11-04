@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7749
+        - id: row_7782
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7746
+            - id: button_7780
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_7747
+            - id: icon_7781
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7748
+            - id: heading_7779
               component: heading
               props:
                 text: Filter transactions
                 level: 1
-            - id: button_7745
+              size:
+                width: 180
+            - id: button_7778
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7757
+        - id: divider_7790
           component: divider
           props: {}
         - id: select_591
@@ -67,6 +69,7 @@ page:
               - Main account
               - Company card
               - Euro account
+            placeholder: All accounts
         - id: select_592
           component: select
           props:
@@ -77,6 +80,7 @@ page:
               - Expense
               - Transfer
               - Balance adjustment
+            placeholder: All types
         - id: select_593
           component: select
           props:
@@ -86,6 +90,7 @@ page:
               - Office supplies
               - Meals
               - Travel
+            placeholder: All
         - id: input_594
           component: input
           props:
@@ -148,7 +153,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7758
+        - id: text_7791
           component: text
           props:
             text: Northstar · Studio
@@ -162,30 +167,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_7750
+        - id: heading_7783
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7751
+        - id: paragraph_7784
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_7752
+        - id: divider_7785
           component: divider
           props: {}
-        - id: heading_7753
+        - id: heading_7786
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7754
+        - id: paragraph_7787
           component: paragraph
           props:
             text: Filter transactions
-        - id: button_7744
+        - id: button_7777
           component: button
           props:
             label: Ask agent
@@ -198,7 +203,7 @@ page:
               value: Filter transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7755
+        - id: button_7788
           component: button
           props:
             label: Close help

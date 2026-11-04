@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10172
+        - id: row_10205
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10169
+            - id: button_10203
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_ready
-            - id: icon_10170
+            - id: icon_10204
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10171
+            - id: heading_10202
               component: heading
               props:
                 text: Harbour Cafe · original
                 level: 1
-            - id: button_10168
+              size:
+                width: 180
+            - id: button_10201
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10180
+        - id: divider_10213
           component: divider
           props: {}
         - id: section_1984
@@ -71,8 +73,9 @@ page:
               component: image
               props:
                 kind: image
-                ratio: "4:3"
+                ratio: "6:7"
                 alt: Harbour Cafe receipt · Meals £20.50 + tax £4.10 = £24.60 GBP
+                src: assets/harbour.svg
         - id: table_1985
           component: table
           props:
@@ -100,7 +103,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10181
+        - id: text_10214
           component: text
           props:
             text: Northstar · Studio
@@ -114,12 +117,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_10173
+        - id: heading_10206
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10174
+        - id: paragraph_10207
           component: paragraph
           props:
             text: >-
@@ -127,19 +130,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_10175
+        - id: divider_10208
           component: divider
           props: {}
-        - id: heading_10176
+        - id: heading_10209
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10177
+        - id: paragraph_10210
           component: paragraph
           props:
             text: Harbour Cafe · original
-        - id: button_10167
+        - id: button_10200
           component: button
           props:
             label: Ask agent
@@ -152,7 +155,7 @@ page:
               value: Harbour Cafe · original · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10178
+        - id: button_10211
           component: button
           props:
             label: Close help

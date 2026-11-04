@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10502
+        - id: row_10535
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10499
+            - id: button_10533
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedule_new
-            - id: icon_10500
+            - id: icon_10534
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10501
+            - id: heading_10532
               component: heading
               props:
                 text: Yearly entry
                 level: 1
-            - id: button_10498
+              size:
+                width: 180
+            - id: button_10531
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10510
+        - id: divider_10543
           component: divider
           props: {}
         - id: input_2160
@@ -76,6 +78,7 @@ page:
             label: Account
             options:
               - Main account · GBP
+            placeholder: Main account · GBP
         - id: input_2139
           component: input
           props:
@@ -95,6 +98,7 @@ page:
             options:
               - Use last day of February
               - Skip non-leap years
+            placeholder: Use last day of February
         - id: select_2163
           component: select
           props:
@@ -103,6 +107,7 @@ page:
               - Never
               - After a number of entries
               - On a date
+            placeholder: Never
         - id: input_2164
           component: input
           props:
@@ -147,7 +152,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10511
+        - id: text_10544
           component: text
           props:
             text: Northstar · Studio
@@ -161,31 +166,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10503
+        - id: heading_10536
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10504
+        - id: paragraph_10537
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: divider_10505
+        - id: divider_10538
           component: divider
           props: {}
-        - id: heading_10506
+        - id: heading_10539
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10507
+        - id: paragraph_10540
           component: paragraph
           props:
             text: Yearly entry
-        - id: button_10497
+        - id: button_10530
           component: button
           props:
             label: Ask agent
@@ -198,7 +203,7 @@ page:
               value: Yearly entry · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10508
+        - id: button_10541
           component: button
           props:
             label: Close help

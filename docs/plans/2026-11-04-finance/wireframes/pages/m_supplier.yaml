@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8529
+        - id: row_8562
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8526
+            - id: button_8560
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_suppliers
-            - id: icon_8527
+            - id: icon_8561
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8528
+            - id: heading_8559
               component: heading
               props:
                 text: OfficeLab
                 level: 1
-            - id: button_8525
+              size:
+                width: 180
+            - id: button_8558
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8537
+        - id: divider_8570
           component: divider
           props: {}
         - id: tab_bar_1088
@@ -86,8 +88,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -114,17 +116,23 @@ page:
                   component: text
                   props:
                     text: £120.00
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1094
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1101
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -151,10 +159,16 @@ page:
                   component: text
                   props:
                     text: £12.00 credit
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1100
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
         - id: row_1105
           component: row
           props:
@@ -183,7 +197,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8538
+        - id: text_8571
           component: text
           props:
             text: Northstar · Studio
@@ -197,30 +211,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8530
+        - id: heading_8563
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8531
+        - id: paragraph_8564
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_8532
+        - id: divider_8565
           component: divider
           props: {}
-        - id: heading_8533
+        - id: heading_8566
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8534
+        - id: paragraph_8567
           component: paragraph
           props:
             text: OfficeLab
-        - id: button_8524
+        - id: button_8557
           component: button
           props:
             label: Ask agent
@@ -233,7 +247,7 @@ page:
               value: OfficeLab · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8535
+        - id: button_8568
           component: button
           props:
             label: Close help

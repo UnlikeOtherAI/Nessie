@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5547
+        - id: row_5561
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5544
+            - id: button_5559
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_5545
+            - id: icon_5560
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5546
+            - id: heading_5558
               component: heading
               props:
                 text: You are offline
                 level: 1
-            - id: button_5543
+            - id: button_5557
               component: button
               props:
                 label: Help
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_offline
-        - id: divider_5554
+        - id: divider_5568
           component: divider
           props: {}
-        - id: split_5553
+        - id: split_5567
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5552
+            - id: stack_5566
               component: stack
               props:
                 gap: 20
@@ -102,7 +102,7 @@ page:
                   component: paragraph
                   props:
                     text: No success message is shown until the server confirms the saved revision.
-            - id: section_5551
+            - id: section_5565
               component: section
               props: {}
               surface: false
@@ -123,18 +123,18 @@ page:
                   sizeKey: help_size_offline
                   collapsedKey: help_offline
               children:
-                - id: heading_5548
+                - id: heading_5562
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5549
+                - id: paragraph_5563
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: button_5550
+                - id: button_5564
                   component: button
                   props:
                     label: Close help
@@ -148,7 +148,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5555
+        - id: text_5569
           component: text
           props:
             text: Northstar · Studio

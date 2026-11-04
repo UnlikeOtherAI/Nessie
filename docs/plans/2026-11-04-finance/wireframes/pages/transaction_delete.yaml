@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3487
+        - id: row_3501
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3484
+            - id: button_3499
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction
-            - id: icon_3485
+            - id: icon_3500
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3486
+            - id: heading_3498
               component: heading
               props:
                 text: Remove transaction?
                 level: 1
-            - id: button_3483
+            - id: button_3497
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_delete
-        - id: divider_3497
+        - id: divider_3511
           component: divider
           props: {}
-        - id: split_3496
+        - id: split_3510
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3495
+            - id: stack_3509
               component: stack
               props:
                 gap: 20
@@ -99,7 +99,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transaction
-            - id: section_3494
+            - id: section_3508
               component: section
               props: {}
               surface: false
@@ -120,30 +120,30 @@ page:
                   sizeKey: help_size_transaction_delete
                   collapsedKey: help_transaction_delete
               children:
-                - id: heading_3488
+                - id: heading_3502
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3489
+                - id: paragraph_3503
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_3490
+                - id: divider_3504
                   component: divider
                   props: {}
-                - id: heading_3491
+                - id: heading_3505
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3492
+                - id: paragraph_3506
                   component: paragraph
                   props:
                     text: Remove transaction?
-                - id: button_3482
+                - id: button_3496
                   component: button
                   props:
                     label: Ask agent
@@ -156,7 +156,7 @@ page:
                       value: Remove transaction? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3493
+                - id: button_3507
                   component: button
                   props:
                     label: Close help
@@ -170,7 +170,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3498
+        - id: text_3512
           component: text
           props:
             text: Northstar · Studio

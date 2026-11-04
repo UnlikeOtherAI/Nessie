@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9962
+        - id: row_9995
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9959
+            - id: button_9993
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_9960
+            - id: icon_9994
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9961
+            - id: heading_9992
               component: heading
               props:
                 text: Finance assistant · request received
                 level: 1
-            - id: button_9958
+              size:
+                width: 180
+            - id: button_9991
               component: button
               props:
                 label: Help
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9967
+        - id: divider_10000
           component: divider
           props: {}
         - id: text_1907
@@ -78,33 +80,6 @@ page:
             wrap: true
             align: center
           children:
-            - id: button_1909
-              component: button
-              props:
-                label: Receipt review example
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_agent_review
-            - id: button_1910
-              component: button
-              props:
-                label: File creation example
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_agent_export
-            - id: button_1911
-              component: button
-              props:
-                label: Chart example
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_agent_chart
             - id: button_1912
               component: button
               props:
@@ -117,7 +92,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9968
+        - id: text_10001
           component: text
           props:
             text: Northstar · Studio
@@ -131,18 +106,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_9963
+        - id: heading_9996
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9964
+        - id: paragraph_9997
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: button_9965
+        - id: button_9998
           component: button
           props:
             label: Close help

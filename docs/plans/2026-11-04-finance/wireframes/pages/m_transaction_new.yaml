@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7779
+        - id: row_7812
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7776
+            - id: button_7810
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_7777
+            - id: icon_7811
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7778
+            - id: heading_7809
               component: heading
               props:
                 text: New transaction
                 level: 1
-            - id: button_7775
+              size:
+                width: 180
+            - id: button_7808
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7787
+        - id: divider_7820
           component: divider
           props: {}
         - id: select_617
@@ -67,6 +69,7 @@ page:
               - Income
               - Transfer
               - Balance adjustment
+            placeholder: Expense
         - id: grid_620
           component: grid
           props:
@@ -87,6 +90,7 @@ page:
                   - Main account · GBP
                   - Company card · GBP
                   - Euro account · EUR
+                placeholder: Main account · GBP
         - id: grid_623
           component: grid
           props:
@@ -115,6 +119,7 @@ page:
               - Meals
               - Travel
               - Client income
+            placeholder: Office supplies
         - id: input_625
           component: input
           props:
@@ -138,8 +143,8 @@ page:
           props: {}
           surface: false
           layout:
-            type: stack
-            gap: 12
+            type: row
+            gap: 8
             padding: 14
             align: center
           interaction:
@@ -166,10 +171,16 @@ page:
               component: text
               props:
                 text: Review
+              size:
+                width: 98
+                minWidth: 86
             - id: icon_632
               component: icon
               props:
                 name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
         - id: row_637
           component: row
           props:
@@ -207,7 +218,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7788
+        - id: text_7821
           component: text
           props:
             text: Northstar · Studio
@@ -221,30 +232,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_7780
+        - id: heading_7813
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7781
+        - id: paragraph_7814
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_7782
+        - id: divider_7815
           component: divider
           props: {}
-        - id: heading_7783
+        - id: heading_7816
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7784
+        - id: paragraph_7817
           component: paragraph
           props:
             text: New transaction
-        - id: button_7774
+        - id: button_7807
           component: button
           props:
             label: Ask agent
@@ -257,7 +268,7 @@ page:
               value: New transaction · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7785
+        - id: button_7818
           component: button
           props:
             label: Close help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3419
+        - id: row_3433
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3416
+            - id: button_3431
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_3417
+            - id: icon_3432
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3418
+            - id: heading_3430
               component: heading
               props:
                 text: Filter transactions
                 level: 1
-            - id: button_3415
+            - id: button_3429
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_filters
-        - id: divider_3429
+        - id: divider_3443
           component: divider
           props: {}
-        - id: split_3428
+        - id: split_3442
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3427
+            - id: stack_3441
               component: stack
               props:
                 gap: 20
@@ -77,6 +77,7 @@ page:
                       - Main account
                       - Company card
                       - Euro account
+                    placeholder: All accounts
                 - id: select_592
                   component: select
                   props:
@@ -87,6 +88,7 @@ page:
                       - Expense
                       - Transfer
                       - Balance adjustment
+                    placeholder: All types
                 - id: select_593
                   component: select
                   props:
@@ -96,6 +98,7 @@ page:
                       - Office supplies
                       - Meals
                       - Travel
+                    placeholder: All
                 - id: input_594
                   component: input
                   props:
@@ -155,7 +158,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transactions
-            - id: section_3426
+            - id: section_3440
               component: section
               props: {}
               surface: false
@@ -176,30 +179,30 @@ page:
                   sizeKey: help_size_transaction_filters
                   collapsedKey: help_transaction_filters
               children:
-                - id: heading_3420
+                - id: heading_3434
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3421
+                - id: paragraph_3435
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_3422
+                - id: divider_3436
                   component: divider
                   props: {}
-                - id: heading_3423
+                - id: heading_3437
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3424
+                - id: paragraph_3438
                   component: paragraph
                   props:
                     text: Filter transactions
-                - id: button_3414
+                - id: button_3428
                   component: button
                   props:
                     label: Ask agent
@@ -212,7 +215,7 @@ page:
                       value: Filter transactions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3425
+                - id: button_3439
                   component: button
                   props:
                     label: Close help
@@ -226,7 +229,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3430
+        - id: text_3444
           component: text
           props:
             text: Northstar · Studio

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3725
+        - id: row_3739
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3722
+            - id: button_3737
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account
-            - id: icon_3723
+            - id: icon_3738
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3724
+            - id: heading_3736
               component: heading
               props:
                 text: Main account · balance history
                 level: 1
-            - id: button_3721
+            - id: button_3735
               component: button
               props:
                 label: Help / chat
@@ -55,33 +55,25 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account_history
-        - id: divider_3735
+        - id: divider_3749
           component: divider
           props: {}
-        - id: split_3734
+        - id: split_3748
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3733
+            - id: stack_3747
               component: stack
               props:
                 gap: 20
               children:
                 - id: chart_797
-                  component: chart
+                  component: image
                   props:
-                    title: Recorded GBP balance
-                    chartType: line
-                    height: 180
-                    data:
-                      - 32
-                      - 48
-                      - 36
-                      - 61
-                      - 43
-                      - 55
-                    axes: true
+                    src: assets/balance.svg
+                    alt: Recorded GBP balance
+                    ratio: "62:33"
                 - id: table_798
                   component: table
                   props:
@@ -106,7 +98,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account
-            - id: section_3732
+            - id: section_3746
               component: section
               props: {}
               surface: false
@@ -127,30 +119,30 @@ page:
                   sizeKey: help_size_account_history
                   collapsedKey: help_account_history
               children:
-                - id: heading_3726
+                - id: heading_3740
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3727
+                - id: paragraph_3741
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_3728
+                - id: divider_3742
                   component: divider
                   props: {}
-                - id: heading_3729
+                - id: heading_3743
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3730
+                - id: paragraph_3744
                   component: paragraph
                   props:
                     text: Main account · balance history
-                - id: button_3720
+                - id: button_3734
                   component: button
                   props:
                     label: Ask agent
@@ -163,7 +155,7 @@ page:
                       value: Main account · balance history · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3731
+                - id: button_3745
                   component: button
                   props:
                     label: Close help
@@ -177,7 +169,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3736
+        - id: text_3750
           component: text
           props:
             text: Northstar · Studio

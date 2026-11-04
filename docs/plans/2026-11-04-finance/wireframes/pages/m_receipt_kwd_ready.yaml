@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10232
+        - id: row_10265
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10229
+            - id: button_10263
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_kwd
-            - id: icon_10230
+            - id: icon_10264
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10231
+            - id: heading_10262
               component: heading
               props:
                 text: Kuwait Supplies · ready
                 level: 1
-            - id: button_10228
+              size:
+                width: 180
+            - id: button_10261
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10240
+        - id: divider_10273
           component: divider
           props: {}
         - id: badge_2009
@@ -79,7 +81,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10241
+        - id: text_10274
           component: text
           props:
             text: Northstar · Studio
@@ -93,12 +95,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_10233
+        - id: heading_10266
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10234
+        - id: paragraph_10267
           component: paragraph
           props:
             text: >-
@@ -106,19 +108,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_10235
+        - id: divider_10268
           component: divider
           props: {}
-        - id: heading_10236
+        - id: heading_10269
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10237
+        - id: paragraph_10270
           component: paragraph
           props:
             text: Kuwait Supplies · ready
-        - id: button_10227
+        - id: button_10260
           component: button
           props:
             label: Ask agent
@@ -131,7 +133,7 @@ page:
               value: Kuwait Supplies · ready · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10238
+        - id: button_10271
           component: button
           props:
             label: Close help

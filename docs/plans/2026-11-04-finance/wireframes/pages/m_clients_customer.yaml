@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9382
+        - id: row_9415
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9379
+            - id: button_9413
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_clients
-            - id: icon_9380
+            - id: icon_9414
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9381
+            - id: heading_9412
               component: heading
               props:
                 text: Oak & Co
                 level: 1
-            - id: button_9378
+              size:
+                width: 180
+            - id: button_9411
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9390
+        - id: divider_9423
           component: divider
           props: {}
         - id: paragraph_1604
@@ -67,8 +69,8 @@ page:
           props: {}
           surface: false
           layout:
-            type: stack
-            gap: 12
+            type: row
+            gap: 8
             padding: 14
             align: center
           interaction:
@@ -95,10 +97,16 @@ page:
               component: text
               props:
                 text: Open invoice
+              size:
+                width: 98
+                minWidth: 86
             - id: icon_1609
               component: icon
               props:
                 name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
         - id: button_1611
           component: button
           props:
@@ -111,7 +119,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9391
+        - id: text_9424
           component: text
           props:
             text: Northstar · Studio
@@ -125,30 +133,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9383
+        - id: heading_9416
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9384
+        - id: paragraph_9417
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9385
+        - id: divider_9418
           component: divider
           props: {}
-        - id: heading_9386
+        - id: heading_9419
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9387
+        - id: paragraph_9420
           component: paragraph
           props:
             text: Oak & Co
-        - id: button_9377
+        - id: button_9410
           component: button
           props:
             label: Ask agent
@@ -161,7 +169,7 @@ page:
               value: Oak & Co · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9388
+        - id: button_9421
           component: button
           props:
             label: Close help

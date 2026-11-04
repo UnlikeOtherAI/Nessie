@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4422
+        - id: row_4436
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4419
+            - id: button_4434
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedules
-            - id: icon_4420
+            - id: icon_4435
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4421
+            - id: heading_4433
               component: heading
               props:
                 text: Studio rent
                 level: 1
-            - id: button_4418
+            - id: button_4432
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_schedule
-        - id: divider_4432
+        - id: divider_4446
           component: divider
           props: {}
-        - id: split_4431
+        - id: split_4445
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4430
+            - id: stack_4444
               component: stack
               props:
                 gap: 20
@@ -130,7 +130,7 @@ page:
                   component: paragraph
                   props:
                     text: The next generated entry is checked for duplicates before it is recorded.
-            - id: section_4429
+            - id: section_4443
               component: section
               props: {}
               surface: false
@@ -151,31 +151,31 @@ page:
                   sizeKey: help_size_schedule
                   collapsedKey: help_schedule
               children:
-                - id: heading_4423
+                - id: heading_4437
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4424
+                - id: paragraph_4438
                   component: paragraph
                   props:
                     text: >-
                       Schedules create dated bookkeeping entries, not bank payments. Review the next
                       occurrences, currency and account before saving. Pausing leaves existing entries intact;
                       missed entries require an explicit decision.
-                - id: divider_4425
+                - id: divider_4439
                   component: divider
                   props: {}
-                - id: heading_4426
+                - id: heading_4440
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4427
+                - id: paragraph_4441
                   component: paragraph
                   props:
                     text: Studio rent
-                - id: button_4417
+                - id: button_4431
                   component: button
                   props:
                     label: Ask agent
@@ -188,7 +188,7 @@ page:
                       value: Studio rent · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4428
+                - id: button_4442
                   component: button
                   props:
                     label: Close help
@@ -202,7 +202,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4433
+        - id: text_4447
           component: text
           props:
             text: Northstar · Studio

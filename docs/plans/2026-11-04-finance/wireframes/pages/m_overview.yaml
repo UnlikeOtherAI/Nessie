@@ -20,24 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8470
+        - id: row_8503
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_8467
+            - id: icon_8501
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8468
+            - id: heading_8500
               component: heading
               props:
                 text: Finance
                 level: 1
-            - id: button_8469
+              size:
+                width: 240
+            - id: button_8502
               component: button
               props:
                 label: Add receipt
@@ -46,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload
-            - id: button_8466
+            - id: button_8499
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8478
+        - id: divider_8511
           component: divider
           props: {}
         - id: paragraph_1030
@@ -100,37 +102,23 @@ page:
             gap: 20
           children:
             - id: chart_1035
-              component: chart
+              component: image
               props:
-                title: Income and spending · recorded transactions
-                chartType: bar
-                height: 180
-                data:
-                  - 32
-                  - 48
-                  - 36
-                  - 61
-                  - 43
-                  - 55
-                axes: true
+                src: assets/income.svg
+                alt: Income and spending · recorded transactions
+                ratio: "62:33"
             - id: chart_1036
-              component: chart
+              component: image
               props:
-                title: Spending by category
-                chartType: donut
-                height: 180
-                data:
-                  - 32
-                  - 48
-                  - 36
-                  - 61
-                  - 43
-                  - 55
-                axes: true
+                src: assets/categories.svg
+                alt: Spending by category
+                ratio: "62:33"
         - id: alert_1038
           component: alert
           props:
-            text: One EUR receipt has no dated exchange rate and is excluded from GBP totals.
+            text: >-
+              Euro cloud services · €29.00 on 2 November is excluded from GBP totals because its dated
+              exchange rate is missing.
             variant: warning
         - id: row_1041
           component: row
@@ -180,8 +168,8 @@ page:
                   props: {}
                   surface: false
                   layout:
-                    type: stack
-                    gap: 12
+                    type: row
+                    gap: 8
                     padding: 14
                     align: center
                   interaction:
@@ -208,17 +196,23 @@ page:
                       component: text
                       props:
                         text: £120.00
+                      size:
+                        width: 98
+                        minWidth: 86
                     - id: icon_1046
                       component: icon
                       props:
                         name: chevron-right
+                      size:
+                        width: 16
+                        minWidth: 16
                 - id: section_1053
                   component: section
                   props: {}
                   surface: false
                   layout:
-                    type: stack
-                    gap: 12
+                    type: row
+                    gap: 8
                     padding: 14
                     align: center
                   interaction:
@@ -245,14 +239,20 @@ page:
                       component: text
                       props:
                         text: Resume
+                      size:
+                        width: 98
+                        minWidth: 86
                     - id: icon_1052
                       component: icon
                       props:
                         name: chevron-right
+                      size:
+                        width: 16
+                        minWidth: 16
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8479
+        - id: text_8512
           component: text
           props:
             text: Northstar · Studio
@@ -266,30 +266,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8471
+        - id: heading_8504
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8472
+        - id: paragraph_8505
           component: paragraph
           props:
             text: >-
-              The overview shows the selected team only. Documents and invoices do not add cash movements
-              until linked to transactions. Transfers are excluded from income and spending.
-        - id: divider_8473
+              Reports count each transaction once. Receipts and invoices are evidence or amounts due; linking
+              them adds no money movement. Transfers are excluded from income and spending.
+        - id: divider_8506
           component: divider
           props: {}
-        - id: heading_8474
+        - id: heading_8507
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8475
+        - id: paragraph_8508
           component: paragraph
           props:
             text: Finance
-        - id: button_8465
+        - id: button_8498
           component: button
           props:
             label: Ask agent
@@ -302,7 +302,7 @@ page:
               value: Finance · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8476
+        - id: button_8509
           component: button
           props:
             label: Close help

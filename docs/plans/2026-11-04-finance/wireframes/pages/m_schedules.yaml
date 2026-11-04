@@ -20,24 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8619
+        - id: row_8652
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_8616
+            - id: icon_8650
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8617
+            - id: heading_8649
               component: heading
               props:
                 text: Scheduled entries
                 level: 1
-            - id: button_8618
+              size:
+                width: 240
+            - id: button_8651
               component: button
               props:
                 label: New schedule
@@ -46,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedule_new
-            - id: button_8615
+            - id: button_8648
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8627
+        - id: divider_8660
           component: divider
           props: {}
         - id: paragraph_1139
@@ -76,8 +78,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -104,17 +106,23 @@ page:
                   component: text
                   props:
                     text: "Next: 1 December"
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1144
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1151
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -141,10 +149,16 @@ page:
                   component: text
                   props:
                     text: Needs attention
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1150
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
         - id: row_2303
           component: row
           props:
@@ -161,19 +175,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules_page_2
-            - id: button_2302
-              component: button
-              props:
-                label: Search no-match example
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_schedules_no_matches
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8628
+        - id: text_8661
           component: text
           props:
             text: Northstar · Studio
@@ -187,31 +192,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_8620
+        - id: heading_8653
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8621
+        - id: paragraph_8654
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: divider_8622
+        - id: divider_8655
           component: divider
           props: {}
-        - id: heading_8623
+        - id: heading_8656
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8624
+        - id: paragraph_8657
           component: paragraph
           props:
             text: Scheduled entries
-        - id: button_8614
+        - id: button_8647
           component: button
           props:
             label: Ask agent
@@ -224,7 +229,7 @@ page:
               value: Scheduled entries · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8625
+        - id: button_8658
           component: button
           props:
             label: Close help

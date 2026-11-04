@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6765
+        - id: row_6779
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6762
+            - id: button_6777
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_upload
-            - id: icon_6763
+            - id: icon_6778
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6764
+            - id: heading_6776
               component: heading
               props:
                 text: Review Euro account import
                 level: 1
-            - id: button_6761
+            - id: button_6775
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_eur
-        - id: divider_6775
+        - id: divider_6789
           component: divider
           props: {}
-        - id: split_6774
+        - id: split_6788
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6773
+            - id: stack_6787
               component: stack
               props:
                 gap: 20
@@ -81,7 +81,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: import_eur_done
-            - id: section_6772
+            - id: section_6786
               component: section
               props: {}
               surface: false
@@ -102,31 +102,31 @@ page:
                   sizeKey: help_size_import_eur
                   collapsedKey: help_import_eur
               children:
-                - id: heading_6766
+                - id: heading_6780
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6767
+                - id: paragraph_6781
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_6768
+                - id: divider_6782
                   component: divider
                   props: {}
-                - id: heading_6769
+                - id: heading_6783
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6770
+                - id: paragraph_6784
                   component: paragraph
                   props:
                     text: Review Euro account import
-                - id: button_6760
+                - id: button_6774
                   component: button
                   props:
                     label: Ask agent
@@ -139,7 +139,7 @@ page:
                       value: Review Euro account import · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6771
+                - id: button_6785
                   component: button
                   props:
                     label: Close help
@@ -153,7 +153,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6776
+        - id: text_6790
           component: text
           props:
             text: Northstar · Studio

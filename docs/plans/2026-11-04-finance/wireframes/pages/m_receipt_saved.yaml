@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7331
+        - id: row_7364
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7328
+            - id: button_7362
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: icon_7329
+            - id: icon_7363
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7330
+            - id: heading_7361
               component: heading
               props:
                 text: Receipt saved
                 level: 1
-            - id: button_7327
+              size:
+                width: 180
+            - id: button_7360
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7339
+        - id: divider_7372
           component: divider
           props: {}
         - id: alert_345
@@ -91,7 +93,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7340
+        - id: text_7373
           component: text
           props:
             text: Northstar · Studio
@@ -105,12 +107,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7332
+        - id: heading_7365
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7333
+        - id: paragraph_7366
           component: paragraph
           props:
             text: >-
@@ -118,19 +120,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7334
+        - id: divider_7367
           component: divider
           props: {}
-        - id: heading_7335
+        - id: heading_7368
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7336
+        - id: paragraph_7369
           component: paragraph
           props:
             text: Receipt saved
-        - id: button_7326
+        - id: button_7359
           component: button
           props:
             label: Ask agent
@@ -143,7 +145,7 @@ page:
               value: Receipt saved · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7337
+        - id: button_7370
           component: button
           props:
             label: Close help

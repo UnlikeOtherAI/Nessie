@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7974
+        - id: row_8007
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7971
+            - id: button_8005
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts
-            - id: icon_7972
+            - id: icon_8006
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7973
+            - id: heading_8004
               component: heading
               props:
                 text: Main account
                 level: 1
-            - id: button_7970
+              size:
+                width: 180
+            - id: button_8003
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7982
+        - id: divider_8015
           component: divider
           props: {}
         - id: badge_736
@@ -110,8 +112,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -138,17 +140,23 @@ page:
                   component: text
                   props:
                     text: −£120.00
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1815
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1822
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -175,17 +183,23 @@ page:
                   component: text
                   props:
                     text: +£450.00
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1821
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1828
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -212,10 +226,16 @@ page:
                   component: text
                   props:
                     text: +£24.60
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1827
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
         - id: row_769
           component: row
           props:
@@ -253,7 +273,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7983
+        - id: text_8016
           component: text
           props:
             text: Northstar · Studio
@@ -267,30 +287,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_7975
+        - id: heading_8008
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7976
+        - id: paragraph_8009
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_7977
+        - id: divider_8010
           component: divider
           props: {}
-        - id: heading_7978
+        - id: heading_8011
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7979
+        - id: paragraph_8012
           component: paragraph
           props:
             text: Main account
-        - id: button_7969
+        - id: button_8002
           component: button
           props:
             label: Ask agent
@@ -303,7 +323,7 @@ page:
               value: Main account · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7980
+        - id: button_8013
           component: button
           props:
             label: Close help

@@ -20,24 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7944
+        - id: row_7977
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_7941
+            - id: icon_7975
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7942
+            - id: heading_7974
               component: heading
               props:
                 text: Accounts
                 level: 1
-            - id: button_7943
+              size:
+                width: 240
+            - id: button_7976
               component: button
               props:
                 label: New account
@@ -46,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_new
-            - id: button_7940
+            - id: button_7973
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7952
+        - id: divider_7985
           component: divider
           props: {}
         - id: section_723
@@ -72,8 +74,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -100,17 +102,23 @@ page:
                   component: text
                   props:
                     text: 3 not reconciled
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_709
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_716
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -137,17 +145,23 @@ page:
                   component: text
                   props:
                     text: Statement due 15 Nov
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_715
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_722
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -174,10 +188,16 @@ page:
                   component: text
                   props:
                     text: View balance
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_721
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
         - id: row_726
           component: row
           props:
@@ -206,7 +226,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7953
+        - id: text_7986
           component: text
           props:
             text: Northstar · Studio
@@ -220,30 +240,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_7945
+        - id: heading_7978
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7946
+        - id: paragraph_7979
           component: paragraph
           props:
             text: >-
               Accounts hold one currency each. Cash, bank, credit, debt, receivable, investment and savings
               accounts share the same transaction controls.
-        - id: divider_7947
+        - id: divider_7980
           component: divider
           props: {}
-        - id: heading_7948
+        - id: heading_7981
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7949
+        - id: paragraph_7982
           component: paragraph
           props:
             text: Accounts
-        - id: button_7939
+        - id: button_7972
           component: button
           props:
             label: Ask agent
@@ -256,7 +276,7 @@ page:
               value: Accounts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7950
+        - id: button_7983
           component: button
           props:
             label: Close help

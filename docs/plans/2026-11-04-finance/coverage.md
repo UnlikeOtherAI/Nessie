@@ -268,5 +268,6 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Bookkeeping | Replace schedule account | account_archive_replace |
 | Bookkeeping | Archive Main account? | account_archive_confirm |
 | Bookkeeping | Main account · archived | account_archived_done |
+| Bookkeeping | Euro cloud services · €29.00 | eur_cloud_transaction |
 | Review | Finance · review map | review_map |
 | Review | Finance menu | finance_menu |

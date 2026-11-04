@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6102
+        - id: row_6116
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6099
+            - id: button_6114
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_bulk
-            - id: icon_6100
+            - id: icon_6115
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6101
+            - id: heading_6113
               component: heading
               props:
                 text: Apply transaction changes?
                 level: 1
-            - id: button_6098
+            - id: button_6112
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_bulk_confirm
-        - id: divider_6112
+        - id: divider_6126
           component: divider
           props: {}
-        - id: split_6111
+        - id: split_6125
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6110
+            - id: stack_6124
               component: stack
               props:
                 gap: 20
@@ -97,7 +97,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transactions
-            - id: section_6109
+            - id: section_6123
               component: section
               props: {}
               surface: false
@@ -118,30 +118,30 @@ page:
                   sizeKey: help_size_transaction_bulk_confirm
                   collapsedKey: help_transaction_bulk_confirm
               children:
-                - id: heading_6103
+                - id: heading_6117
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6104
+                - id: paragraph_6118
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_6105
+                - id: divider_6119
                   component: divider
                   props: {}
-                - id: heading_6106
+                - id: heading_6120
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6107
+                - id: paragraph_6121
                   component: paragraph
                   props:
                     text: Apply transaction changes?
-                - id: button_6097
+                - id: button_6111
                   component: button
                   props:
                     label: Ask agent
@@ -154,7 +154,7 @@ page:
                       value: Apply transaction changes? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6108
+                - id: button_6122
                   component: button
                   props:
                     label: Close help
@@ -168,7 +168,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6113
+        - id: text_6127
           component: text
           props:
             text: Northstar · Studio

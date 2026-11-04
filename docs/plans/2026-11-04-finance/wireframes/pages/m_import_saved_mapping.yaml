@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10637
+        - id: row_10670
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10634
+            - id: button_10668
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_mapping
-            - id: icon_10635
+            - id: icon_10669
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10636
+            - id: heading_10667
               component: heading
               props:
                 text: Use a saved mapping
                 level: 1
-            - id: button_10633
+              size:
+                width: 180
+            - id: button_10666
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10645
+        - id: divider_10678
           component: divider
           props: {}
         - id: section_2239
@@ -63,8 +65,8 @@ page:
           props: {}
           surface: false
           layout:
-            type: stack
-            gap: 12
+            type: row
+            gap: 8
             padding: 14
             align: center
           interaction:
@@ -91,10 +93,16 @@ page:
               component: text
               props:
                 text: Apply
+              size:
+                width: 98
+                minWidth: 86
             - id: icon_2238
               component: icon
               props:
                 name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
         - id: paragraph_2240
           component: paragraph
           props:
@@ -102,7 +110,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10646
+        - id: text_10679
           component: text
           props:
             text: Northstar · Studio
@@ -116,31 +124,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10638
+        - id: heading_10671
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10639
+        - id: paragraph_10672
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_10640
+        - id: divider_10673
           component: divider
           props: {}
-        - id: heading_10641
+        - id: heading_10674
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10642
+        - id: paragraph_10675
           component: paragraph
           props:
             text: Use a saved mapping
-        - id: button_10632
+        - id: button_10665
           component: button
           props:
             label: Ask agent
@@ -153,7 +161,7 @@ page:
               value: Use a saved mapping · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10643
+        - id: button_10676
           component: button
           props:
             label: Close help

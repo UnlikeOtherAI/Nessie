@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3470
+        - id: row_3484
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3467
+            - id: button_3482
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction
-            - id: icon_3468
+            - id: icon_3483
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3469
+            - id: heading_3481
               component: heading
               props:
                 text: Edit OfficeLab transaction
                 level: 1
-            - id: button_3466
+            - id: button_3480
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_edit
-        - id: divider_3480
+        - id: divider_3494
           component: divider
           props: {}
-        - id: split_3479
+        - id: split_3493
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3478
+            - id: stack_3492
               component: stack
               props:
                 gap: 20
@@ -94,6 +94,7 @@ page:
                       - Office supplies
                       - Software
                       - Travel
+                    placeholder: Office supplies
                 - id: select_642
                   component: select
                   props:
@@ -101,6 +102,7 @@ page:
                     options:
                       - Main account · GBP
                       - Company card · GBP
+                    placeholder: Main account · GBP
                 - id: input_643
                   component: input
                   props:
@@ -147,7 +149,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transaction_delete
-            - id: section_3477
+            - id: section_3491
               component: section
               props: {}
               surface: false
@@ -168,30 +170,30 @@ page:
                   sizeKey: help_size_transaction_edit
                   collapsedKey: help_transaction_edit
               children:
-                - id: heading_3471
+                - id: heading_3485
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3472
+                - id: paragraph_3486
                   component: paragraph
                   props:
                     text: >-
                       Work with this team’s records. Open a row for its details. Your agent can inspect the
                       current page and help with the same actions you can perform.
-                - id: divider_3473
+                - id: divider_3487
                   component: divider
                   props: {}
-                - id: heading_3474
+                - id: heading_3488
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3475
+                - id: paragraph_3489
                   component: paragraph
                   props:
                     text: Edit OfficeLab transaction
-                - id: button_3465
+                - id: button_3479
                   component: button
                   props:
                     label: Ask agent
@@ -204,7 +206,7 @@ page:
                       value: Edit OfficeLab transaction · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3476
+                - id: button_3490
                   component: button
                   props:
                     label: Close help
@@ -218,7 +220,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3481
+        - id: text_3495
           component: text
           props:
             text: Northstar · Studio

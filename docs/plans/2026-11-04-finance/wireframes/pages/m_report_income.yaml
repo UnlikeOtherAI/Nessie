@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8918
+        - id: row_8951
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8915
+            - id: button_8949
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reports
-            - id: icon_8916
+            - id: icon_8950
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8917
+            - id: heading_8948
               component: heading
               props:
                 text: Income and spending
                 level: 1
-            - id: button_8914
+              size:
+                width: 180
+            - id: button_8947
               component: button
               props:
                 label: Help / chat
@@ -55,13 +57,13 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8926
+        - id: divider_8959
           component: divider
           props: {}
         - id: paragraph_1332
           component: paragraph
           props:
-            text: 1 October–30 November 2026 · GBP · transaction date · Europe/London
+            text: 1–30 November 2026 · GBP · transaction date · Europe/London
         - id: row_1336
           component: row
           props:
@@ -85,19 +87,11 @@ page:
                 label: Difference
                 value: £1,150.00
         - id: chart_1337
-          component: chart
+          component: image
           props:
-            title: Recorded income and spending
-            chartType: bar
-            height: 180
-            data:
-              - 32
-              - 48
-              - 36
-              - 61
-              - 43
-              - 55
-            axes: true
+            src: assets/income.svg
+            alt: Recorded income and spending
+            ratio: "62:33"
         - id: paragraph_1338
           component: paragraph
           props:
@@ -106,7 +100,7 @@ page:
           component: alert
           props:
             text: >-
-              The €29.00 software transaction dated 1 October lacks an EUR → GBP rate and is excluded from
+              Euro cloud services · €29.00 dated 2 November lacks an EUR → GBP rate and is excluded from
               conversion. Unlinked receipts and unpaid invoices are not cash movements.
             variant: warning
         - id: row_1343
@@ -146,7 +140,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8927
+        - id: text_8960
           component: text
           props:
             text: Northstar · Studio
@@ -160,30 +154,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8919
+        - id: heading_8952
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8920
+        - id: paragraph_8953
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_8921
+        - id: divider_8954
           component: divider
           props: {}
-        - id: heading_8922
+        - id: heading_8955
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8923
+        - id: paragraph_8956
           component: paragraph
           props:
             text: Income and spending
-        - id: button_8913
+        - id: button_8946
           component: button
           props:
             label: Ask agent
@@ -196,7 +190,7 @@ page:
               value: Income and spending · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8924
+        - id: button_8957
           component: button
           props:
             label: Close help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6680
+        - id: row_6694
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6677
+            - id: button_6692
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: templates
-            - id: icon_6678
+            - id: icon_6693
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6679
+            - id: heading_6691
               component: heading
               props:
                 text: Transfer template
                 level: 1
-            - id: button_6676
+            - id: button_6690
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_template_transfer
-        - id: divider_6690
+        - id: divider_6704
           component: divider
           props: {}
-        - id: split_6689
+        - id: split_6703
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6688
+            - id: stack_6702
               component: stack
               props:
                 gap: 20
@@ -80,12 +80,14 @@ page:
                     label: From
                     options:
                       - Main account · GBP
+                    placeholder: Main account · GBP
                 - id: select_2213
                   component: select
                   props:
                     label: To
                     options:
                       - Euro account · EUR
+                    placeholder: Euro account · EUR
                 - id: paragraph_2214
                   component: paragraph
                   props:
@@ -117,7 +119,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transfer_new
-            - id: section_6687
+            - id: section_6701
               component: section
               props: {}
               surface: false
@@ -138,31 +140,31 @@ page:
                   sizeKey: help_size_template_transfer
                   collapsedKey: help_template_transfer
               children:
-                - id: heading_6681
+                - id: heading_6695
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6682
+                - id: paragraph_6696
                   component: paragraph
                   props:
                     text: >-
                       Schedules create dated bookkeeping entries, not bank payments. Review the next
                       occurrences, currency and account before saving. Pausing leaves existing entries intact;
                       missed entries require an explicit decision.
-                - id: divider_6683
+                - id: divider_6697
                   component: divider
                   props: {}
-                - id: heading_6684
+                - id: heading_6698
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6685
+                - id: paragraph_6699
                   component: paragraph
                   props:
                     text: Transfer template
-                - id: button_6675
+                - id: button_6689
                   component: button
                   props:
                     label: Ask agent
@@ -175,7 +177,7 @@ page:
                       value: Transfer template · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6686
+                - id: button_6700
                   component: button
                   props:
                     label: Close help
@@ -189,7 +191,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6691
+        - id: text_6705
           component: text
           props:
             text: Northstar · Studio

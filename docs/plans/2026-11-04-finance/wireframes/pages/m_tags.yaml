@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9187
+        - id: row_9220
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9184
+            - id: button_9218
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_9185
+            - id: icon_9219
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9186
+            - id: heading_9217
               component: heading
               props:
                 text: Tags
                 level: 1
-            - id: button_9183
+              size:
+                width: 180
+            - id: button_9216
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9195
+        - id: divider_9228
           component: divider
           props: {}
         - id: tab_bar_1507
@@ -113,8 +115,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -141,17 +143,23 @@ page:
                   component: text
                   props:
                     text: Filter entries
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1516
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_1523
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -178,14 +186,20 @@ page:
                   component: text
                   props:
                     text: Filter entries
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_1522
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9196
+        - id: text_9229
           component: text
           props:
             text: Northstar · Studio
@@ -199,30 +213,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9188
+        - id: heading_9221
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9189
+        - id: paragraph_9222
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9190
+        - id: divider_9223
           component: divider
           props: {}
-        - id: heading_9191
+        - id: heading_9224
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9192
+        - id: paragraph_9225
           component: paragraph
           props:
             text: Tags
-        - id: button_9182
+        - id: button_9215
           component: button
           props:
             label: Ask agent
@@ -235,7 +249,7 @@ page:
               value: Tags · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9193
+        - id: button_9226
           component: button
           props:
             label: Close help

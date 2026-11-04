@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7137
+        - id: row_7168
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7134
+            - id: button_7166
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_7135
+            - id: icon_7167
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7136
+            - id: heading_7165
               component: heading
               props:
                 text: OfficeLab receipts
                 level: 1
-            - id: button_7133
+              size:
+                width: 180
+            - id: button_7164
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7145
+        - id: divider_7176
           component: divider
           props: {}
         - id: paragraph_76
@@ -101,8 +103,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -129,17 +131,23 @@ page:
                   component: text
                   props:
                     text: £120.00 · Needs review
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_84
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_139
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -166,10 +174,16 @@ page:
                   component: text
                   props:
                     text: £120.00 · Duplicate
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_138
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
         - id: paragraph_141
           component: paragraph
           props:
@@ -177,7 +191,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7146
+        - id: text_7177
           component: text
           props:
             text: Northstar · Studio
@@ -191,12 +205,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7138
+        - id: heading_7169
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7139
+        - id: paragraph_7170
           component: paragraph
           props:
             text: >-
@@ -204,19 +218,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7140
+        - id: divider_7171
           component: divider
           props: {}
-        - id: heading_7141
+        - id: heading_7172
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7142
+        - id: paragraph_7173
           component: paragraph
           props:
             text: OfficeLab receipts
-        - id: button_7132
+        - id: button_7163
           component: button
           props:
             label: Ask agent
@@ -229,7 +243,7 @@ page:
               value: OfficeLab receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7143
+        - id: button_7174
           component: button
           props:
             label: Close help

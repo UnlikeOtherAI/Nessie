@@ -20,24 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7152
+        - id: row_7183
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_7149
+            - id: icon_7181
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7150
+            - id: heading_7180
               component: heading
               props:
                 text: Needs review
                 level: 1
-            - id: button_7151
+              size:
+                width: 240
+            - id: button_7182
               component: button
               props:
                 label: Review next receipt
@@ -46,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: button_7148
+            - id: button_7179
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7160
+        - id: divider_7191
           component: divider
           props: {}
         - id: tab_bar_142
@@ -95,8 +97,8 @@ page:
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -123,17 +125,23 @@ page:
                   component: text
                   props:
                     text: £120.00 · Needs review
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_148
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
             - id: section_191
               component: section
               props: {}
               surface: false
               layout:
-                type: stack
-                gap: 12
+                type: row
+                gap: 8
                 padding: 14
                 align: center
               interaction:
@@ -160,10 +168,16 @@ page:
                   component: text
                   props:
                     text: €49.00 · Needs review
+                  size:
+                    width: 98
+                    minWidth: 86
                 - id: icon_190
                   component: icon
                   props:
                     name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
         - id: button_205
           component: button
           props:
@@ -176,7 +190,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7161
+        - id: text_7192
           component: text
           props:
             text: Northstar · Studio
@@ -190,12 +204,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7153
+        - id: heading_7184
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7154
+        - id: paragraph_7185
           component: paragraph
           props:
             text: >-
@@ -203,19 +217,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7155
+        - id: divider_7186
           component: divider
           props: {}
-        - id: heading_7156
+        - id: heading_7187
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7157
+        - id: paragraph_7188
           component: paragraph
           props:
             text: Needs review
-        - id: button_7147
+        - id: button_7178
           component: button
           props:
             label: Ask agent
@@ -228,7 +242,7 @@ page:
               value: Needs review · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7158
+        - id: button_7189
           component: button
           props:
             label: Close help

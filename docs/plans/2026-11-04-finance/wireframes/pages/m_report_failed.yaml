@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9023
+        - id: row_9056
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9020
+            - id: button_9054
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reports
-            - id: icon_9021
+            - id: icon_9055
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9022
+            - id: heading_9053
               component: heading
               props:
                 text: Report unavailable
                 level: 1
-            - id: button_9019
+              size:
+                width: 180
+            - id: button_9052
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9031
+        - id: divider_9064
           component: divider
           props: {}
         - id: alert_1396
@@ -93,7 +95,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9032
+        - id: text_9065
           component: text
           props:
             text: Northstar · Studio
@@ -107,30 +109,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9024
+        - id: heading_9057
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9025
+        - id: paragraph_9058
           component: paragraph
           props:
             text: >-
               Work with this team’s records. Open a row for its details. Your agent can inspect the current
               page and help with the same actions you can perform.
-        - id: divider_9026
+        - id: divider_9059
           component: divider
           props: {}
-        - id: heading_9027
+        - id: heading_9060
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9028
+        - id: paragraph_9061
           component: paragraph
           props:
             text: Report unavailable
-        - id: button_9018
+        - id: button_9051
           component: button
           props:
             label: Ask agent
@@ -143,7 +145,7 @@ page:
               value: Report unavailable · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9029
+        - id: button_9062
           component: button
           props:
             label: Close help

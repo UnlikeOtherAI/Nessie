@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3198
+        - id: row_3212
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3195
+            - id: button_3210
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: duplicates
-            - id: icon_3196
+            - id: icon_3211
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3197
+            - id: heading_3209
               component: heading
               props:
                 text: Compare duplicate receipts
                 level: 1
-            - id: button_3194
+            - id: button_3208
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_duplicate_compare
-        - id: divider_3208
+        - id: divider_3222
           component: divider
           props: {}
-        - id: split_3207
+        - id: split_3221
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3206
+            - id: stack_3220
               component: stack
               props:
                 gap: 20
@@ -87,7 +87,8 @@ page:
                           component: image
                           props:
                             alt: Original OfficeLab receipt
-                            ratio: "4:3"
+                            ratio: "6:7"
+                            src: assets/officelab.svg
                         - id: paragraph_469
                           component: paragraph
                           props:
@@ -97,6 +98,8 @@ page:
                           props:
                             label: Keep this receipt
                             checked: true
+                          stateBindings:
+                            checked: "{{appState.prototype_checked}}"
                     - id: section_475
                       component: section
                       props:
@@ -110,7 +113,8 @@ page:
                           component: image
                           props:
                             alt: Email copy of OfficeLab receipt
-                            ratio: "4:3"
+                            ratio: "6:7"
+                            src: assets/officelab.svg
                         - id: paragraph_473
                           component: paragraph
                           props:
@@ -145,7 +149,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: duplicate_separate
-            - id: section_3205
+            - id: section_3219
               component: section
               props: {}
               surface: false
@@ -166,12 +170,12 @@ page:
                   sizeKey: help_size_duplicate_compare
                   collapsedKey: help_duplicate_compare
               children:
-                - id: heading_3199
+                - id: heading_3213
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3200
+                - id: paragraph_3214
                   component: paragraph
                   props:
                     text: >-
@@ -179,19 +183,19 @@ page:
                       Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
                       alternate, not another purchase. Failed: original retained; retry or enter details.
                       Compare amounts with the original before marking ready.
-                - id: divider_3201
+                - id: divider_3215
                   component: divider
                   props: {}
-                - id: heading_3202
+                - id: heading_3216
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3203
+                - id: paragraph_3217
                   component: paragraph
                   props:
                     text: Compare duplicate receipts
-                - id: button_3193
+                - id: button_3207
                   component: button
                   props:
                     label: Ask agent
@@ -204,7 +208,7 @@ page:
                       value: Compare duplicate receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3204
+                - id: button_3218
                   component: button
                   props:
                     label: Close help
@@ -218,7 +222,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3209
+        - id: text_3223
           component: text
           props:
             text: Northstar · Studio

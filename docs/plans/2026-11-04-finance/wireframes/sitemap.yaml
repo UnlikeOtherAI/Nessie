@@ -2,7 +2,8 @@ documentType: sitemap
 specVersion: "1.1"
 id: sitemap
 appState:
-  finance_context: Finance overview · Studio team
+  finance_context: No records selected · Studio team
+  prototype_checked: true
   invoice_014_paid: false
   invoice_014_summary: Partially paid · £750.00 remaining
   invoice_015_status: draft
@@ -536,6 +537,8 @@ appState:
   help_size_account_archive_confirm: 250
   help_account_archived_done: false
   help_size_account_archived_done: 250
+  help_eur_cloud_transaction: false
+  help_size_eur_cloud_transaction: 250
   help_review_map: false
   help_size_review_map: 250
   help_finance_menu: false
@@ -1602,6 +1605,10 @@ routes:
     path: /account-archived-done
     page: account_archived_done
     template: finance_desktop
+  - id: eur_cloud_transaction
+    path: /eur-cloud-transaction
+    page: eur_cloud_transaction
+    template: finance_desktop
   - id: review_map
     path: /review-map
     page: review_map
@@ -2665,6 +2672,10 @@ routes:
   - id: m_account_archived_done
     path: /phone/account-archived-done
     page: m_account_archived_done
+    template: finance_mobile
+  - id: m_eur_cloud_transaction
+    path: /phone/eur-cloud-transaction
+    page: m_eur_cloud_transaction
     template: finance_mobile
   - id: m_review_map
     path: /phone/review-map

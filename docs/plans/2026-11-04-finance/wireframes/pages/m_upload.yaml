@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7196
+        - id: row_7227
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7193
+            - id: button_7225
               component: button
               props:
                 label: Back
@@ -36,17 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_7194
+            - id: icon_7226
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7195
+            - id: heading_7224
               component: heading
               props:
                 text: Add receipts
                 level: 1
-            - id: button_7192
+              size:
+                width: 180
+            - id: button_7223
               component: button
               props:
                 label: Help / chat
@@ -55,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7204
+        - id: divider_7235
           component: divider
           props: {}
         - id: upload_227
@@ -120,8 +122,8 @@ page:
                   props: {}
                   surface: false
                   layout:
-                    type: stack
-                    gap: 12
+                    type: row
+                    gap: 8
                     padding: 14
                     align: center
                   interaction:
@@ -148,17 +150,23 @@ page:
                       component: text
                       props:
                         text: Ready to upload
+                      size:
+                        width: 98
+                        minWidth: 86
                     - id: icon_236
                       component: icon
                       props:
                         name: chevron-right
+                      size:
+                        width: 16
+                        minWidth: 16
                 - id: section_243
                   component: section
                   props: {}
                   surface: false
                   layout:
-                    type: stack
-                    gap: 12
+                    type: row
+                    gap: 8
                     padding: 14
                     align: center
                   interaction:
@@ -185,10 +193,16 @@ page:
                       component: text
                       props:
                         text: Needs an unlocked copy
+                      size:
+                        width: 98
+                        minWidth: 86
                     - id: icon_242
                       component: icon
                       props:
                         name: chevron-right
+                      size:
+                        width: 16
+                        minWidth: 16
         - id: button_246
           component: button
           props:
@@ -201,7 +215,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7205
+        - id: text_7236
           component: text
           props:
             text: Northstar · Studio
@@ -215,12 +229,12 @@ page:
         - escape
         - button
       content:
-        - id: heading_7197
+        - id: heading_7228
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7198
+        - id: paragraph_7229
           component: paragraph
           props:
             text: >-
@@ -228,19 +242,19 @@ page:
               reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
               purchase. Failed: original retained; retry or enter details. Compare amounts with the original
               before marking ready.
-        - id: divider_7199
+        - id: divider_7230
           component: divider
           props: {}
-        - id: heading_7200
+        - id: heading_7231
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7201
+        - id: paragraph_7232
           component: paragraph
           props:
             text: Add receipts
-        - id: button_7191
+        - id: button_7222
           component: button
           props:
             label: Ask agent
@@ -253,7 +267,7 @@ page:
               value: Add receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7202
+        - id: button_7233
           component: button
           props:
             label: Close help
