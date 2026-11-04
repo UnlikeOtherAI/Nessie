@@ -14,6 +14,11 @@ assert.ok(['--create-test-data', '--resume-test-data'].includes(mode),
 const output = mode === '--create-test-data' ? target : resumeOutput;
 const options = mode === '--create-test-data' ? [resumeOutput, ...flags] : flags;
 const inspect = options.includes('--inspect');
+const currency = options.find((flag) => flag?.startsWith('--currency='))?.slice(11) ?? 'eur';
+const amount = Number(options.find((flag) => flag?.startsWith('--amount='))?.slice(9) ?? 5) * 100;
+assert.ok(['eur', 'gbp', 'usd'].includes(currency), 'Use a configured purchase currency');
+assert.ok([500, 1000, 2000, 10000, 50000].includes(amount), 'Use a requested top-up denomination');
+assert.ok(!options.includes('--authenticate') || !options.includes('--decline-first'), 'Select one card scenario');
 assert.ok(output && isAbsolute(output), 'A new absolute evidence directory is required');
 await mkdir(dirname(output), { recursive: true });
 await mkdir(output);
@@ -40,15 +45,16 @@ try {
     created.checkout = api('post', '/v1/checkout/sessions', {
       mode: 'payment', customer: created.customer, 'payment_method_types[0]': 'card',
       billing_address_collection: 'required',
-      'line_items[0][price_data][currency]': 'eur', 'line_items[0][price_data][unit_amount]': 500,
+      'line_items[0][price_data][currency]': currency, 'line_items[0][price_data][unit_amount]': amount,
       'line_items[0][price_data][product_data][name]': 'Nessie credit purchase evaluation only',
       'line_items[0][quantity]': 1, 'payment_intent_data[setup_future_usage]': 'off_session',
       'payment_intent_data[metadata][verification_run]': run, 'metadata[verification_run]': run,
       success_url: 'https://example.com/?nessie_billing_eval=success',
       cancel_url: 'https://example.com/?nessie_billing_eval=cancelled',
     }, 'checkout').id;
-    manifest = { account, fixtureRun: run, created, currency: 'eur', amount: 500,
-      scenario: options.includes('--decline-first') ? 'decline-recovery' : 'successful-payment' };
+    manifest = { account, fixtureRun: run, created, currency, amount,
+      scenario: options.includes('--decline-first') ? 'decline-recovery'
+        : options.includes('--authenticate') ? 'authentication' : 'successful-payment' };
   }
   await writeFile(join(output, 'manifest.json'), JSON.stringify(manifest, null, 2));
   const customer = api('get', `/v1/customers/${created.customer}`);
@@ -83,11 +89,13 @@ try {
   } else {
     stage = 'contact-entry';
     const declineFirst = manifest.scenario === 'decline-recovery';
+    const authenticate = manifest.scenario === 'authentication';
     const email = 'nessie-billing-eval@example.com';
     if (await page.locator('#email').count()) await page.locator('#email').fill(email);
     else await page.getByText(email, { exact: true }).waitFor();
     stage = 'card-entry';
-    await page.locator('#cardNumber').fill(declineFirst ? '4000000000000002' : '4242424242424242');
+    await page.locator('#cardNumber').fill(declineFirst ? '4000000000000002'
+      : authenticate ? '4000002500003155' : '4242424242424242');
     await page.locator('#cardExpiry').fill('1235');
     await page.locator('#cardCvc').fill('123');
     await page.locator('#billingName').fill('Nessie Billing Evaluation');
@@ -123,6 +131,28 @@ try {
     }
     stage = 'payment-submit';
     await page.locator('button[type="submit"]').click();
+    if (authenticate) {
+      stage = 'authentication';
+      let challenge;
+      const deadline = Date.now() + 30_000;
+      do {
+        for (const frame of page.frames()) {
+          if (await frame.getByRole('button', { name: 'Complete', exact: true }).count()) challenge = frame;
+        }
+        if (!challenge) await setTimeout(250);
+      } while (!challenge && Date.now() < deadline);
+      await writeFile(join(output, 'authentication-controls.json'), JSON.stringify(await Promise.all(
+        page.frames().map(async (frame) => ({ origin: new URL(frame.url() || 'about:blank').origin,
+          buttons: await frame.getByRole('button').allTextContents() }))), null, 2));
+      await page.screenshot({ path: join(output, 'authentication.png'), fullPage: true });
+      assert.ok(challenge, 'The Stripe test authentication challenge must be visible');
+      const attempts = api('get', '/v1/payment_intents', { customer: created.customer, limit: 100 });
+      assert.equal(attempts.data.length, 1);
+      assert.equal(attempts.data[0].status, 'requires_action');
+      assert.equal(attempts.data[0].amount_received, 0);
+      report('authentication_required', { paymentIntent: attempts.data[0].id, amountPaid: 0 });
+      await challenge.getByRole('button', { name: 'Complete', exact: true }).click();
+    }
     await page.waitForURL('https://example.com/?nessie_billing_eval=success', { timeout: 60_000 });
     report('browser_returned', { destination: 'example.com', outcome: 'success' });
     stage = 'payment-proof';
@@ -145,7 +175,7 @@ try {
     const method = api('get', `/v1/payment_methods/${intent.payment_method}`);
     assert.equal(method.customer, created.customer, 'The paid card must remain attached for future payments');
     assert.equal(method.type, 'card');
-    assert.equal(method.card.last4, '4242');
+    assert.equal(method.card.last4, authenticate ? '3155' : '4242');
     const charges = api('get', '/v1/charges', { customer: created.customer, limit: 100 });
     assert.equal(charges.has_more, false);
     const collected = charges.data.filter((charge) => charge.paid);
@@ -153,6 +183,9 @@ try {
     assert.equal(collected.length, 1);
     assert.equal(collected[0].amount, manifest.amount);
     assert.equal(collected[0].amount_refunded, 0);
+    if (authenticate) {
+      assert.equal(collected[0].payment_method_details.card.three_d_secure.result, 'authenticated');
+    }
     assert.equal(refused.length > 0, declineFirst);
     report('completed', { customer: created.customer, checkout: created.checkout,
       paymentIntent: intent.id, paymentMethod: method.id, charge: collected[0].id, refusedAttempts: refused.length,
