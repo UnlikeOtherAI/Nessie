@@ -44,7 +44,8 @@ const PersonJournalForm = ({ schema, recordId, initialKind, onClose }: {
       event.preventDefault()
       void action.run({ method: 'post', path: '', body: { authorityVersion: schema.authorityVersion,
         schemaVersion: schema.schemaVersion,
-        entry: { kind, title, body, occurredAt: new Date(occurredAt).toISOString(), idempotencyKey } } })
+        entry: { kind, title, body, occurredAt: kind === 'note' ? new Date().toISOString()
+          : new Date(occurredAt).toISOString(), idempotencyKey } } })
     }}>
     <fieldset disabled={action.pending || action.result?.state === 'confirmation'}
       className="grid gap-4 [&_:disabled]:opacity-100 [&_:disabled]:text-[color:var(--tx)]">

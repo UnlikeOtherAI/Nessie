@@ -124,14 +124,14 @@ Locations panels offer creation of those records; unrelated creation actions
 belong to Relationships. Every related row and typed
 reference opens the same owning detail. The Locations directory and
 `/comms/objects/:provider/:teamId/:objectId` are additional doorways; generic
-details use `/comms/records/:provider/:teamId/:objectId/:recordId`. Fields are available from directories and detail. Record types
-are reachable from the Fields screen and record detail. Native custom objects use the same directory,
+details use `/comms/records/:provider/:teamId/:objectId/:recordId`. Fields are available from directories and non-person details. Record types
+are reachable from the Fields screen and non-person record details. Native custom objects use the same directory,
 form, authorization and field editor.
 
 Profile roles map person, business, location, affiliation, address, financial
 observation and social profile to actual upstream object IDs. Mapping stores
 only references and presentation choices, never copied definitions or customer
-values. The selected CRM remains the sole schema/record authority. CRM people
+values. DeepCRM remains the sole schema/record authority. CRM people
 are customer records, separate from UOA's sign-in identities and memberships.
 Query keys, drafts and mutation results are fenced by signed-in identity, team,
 authority/revision, object and record. A newly selected identity cannot reuse an
@@ -148,9 +148,9 @@ who they are in Clients ([People list](../plans/2026-10-16-clients-people-list.m
 [surfaces](../plans/2026-09-28-comms/contact-identities/surfaces.md) §3a).
 Its title row carries the linked contact's tile (the record key's when none
 is linked); under the rule, "Reached through {n} channels · last active
-{time}" or "Not reached yet"; its tabs are Details · Conversations ·
-Affiliations · Relationships · History, Conversations and History only once a
-contact is linked. Details is the record form, then **Emails and numbers**
+{time}" or "No conversations linked yet". Overview opens first, followed by
+Timeline, Details, Follow-ups and Relationships. Conversations and History appear
+once a contact is linked; Affiliations appears when that native object is mapped. Details is the record form, then **Emails and numbers**
 (the addresses `GET /api/comms/contact-assignments` names, with Change and
 Unlink), then **Languages**, then the newsletter block. Creating a person —
 Add contacts, the Contacts plus, or Create a person on a contact not in the
