@@ -70,6 +70,28 @@ try {
         await settled(page)
         await page.screenshot({ path: resolve(output, `${width}-${fileScope}-sent-after.png`) })
       }
+      for (const manageBilling of [true, false]) {
+        const query = 'scope=organization&uoaActive=1&fail=seats' + (manageBilling ? '' : '&billingReadOnly=1')
+        await page.goto(`${ADMIN_URL}/e2e/member-management/index.html?${query}`)
+        await page.getByRole('button', { name: 'Invite people', exact: true }).click()
+        const dialog = page.getByRole('dialog')
+        const email = 'seat-limit@example.test'
+        await dialog.locator('#invite-email').fill(email)
+        await dialog.getByRole('button', { name: 'Send invitation', exact: true }).click()
+        const alert = dialog.getByRole('alert').filter({ hasText: 'All seats are in use' })
+        await alert.waitFor()
+        assert.equal(await dialog.locator('#invite-email').inputValue(), email)
+        const review = alert.getByRole('button', { name: 'Review billing' })
+        if (manageBilling) {
+          await review.waitFor()
+          await settled(page)
+          await page.screenshot({ path: resolve(output, `${width}-seat-limit-after.png`) })
+          await review.click()
+          await page.waitForURL('**/admin/billing')
+        } else {
+          assert.equal(await review.count(), 0)
+        }
+      }
       assert.deepEqual(errors, [])
     } finally {
       await context.close()
