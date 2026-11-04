@@ -29,6 +29,7 @@ export const createPersonFixture = () => {
     setRefuseWrite: value => { refuseWrite = value }, setConfirmation: value => { confirmation = value },
     async respond(route, request) {
       const url = new URL(request.url())
+      if (url.pathname.endsWith('/setup')) return json(route, null)
       if (!url.pathname.includes('/journal')) return base.respond(route, request)
       if (unavailable || (request.method() === 'POST' && refuseWrite)) return route.fulfill({
         status: 503, contentType: 'application/json',

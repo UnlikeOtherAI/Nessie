@@ -5,8 +5,10 @@ import { chromium } from 'playwright-core'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/page.mjs'
 import { createPersonFixture } from './fixtures.mjs'
+import { captureDoorways } from './screens.mjs'
 
 process.env.NESSIE_CRM_PERSON_E2E_FIXTURE = '1'
+process.env.NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE = '1'
 
 const before = process.env.CRM_PERSON_BEFORE === '1'
 const shots = resolve(process.env.CRM_PERSON_SHOTS_DIR ?? '../tmp/crm-person/screenshots')
@@ -42,9 +44,7 @@ try {
     if (before) {
       await page.getByLabel('Job title', { exact: true }).waitFor()
       await take('person')
-      await page.goto(`${adminUrl}/comms/crm-settings`)
-      await page.getByRole('heading', { name: 'Customer records', exact: true }).waitFor()
-      await take('storage-settings')
+      await captureDoorways({ page, fixture, adminUrl, before, take })
       await context.close()
       continue
     }
@@ -97,15 +97,12 @@ try {
     assert.equal(await page.getByRole('link', { name: /Send Casey the agenda/ }).count(), 0)
     fixture.setUnavailable(true)
     await page.reload()
-    await page.getByText('The timeline could not be loaded.', { exact: true }).waitFor()
+    await page.getByText('The timeline could not be loaded. Retry', { exact: true }).waitFor()
     await take('read-retry')
     fixture.setUnavailable(false)
     await page.locator('section').filter({ has: page.getByRole('heading', { name: 'Latest note or interaction', exact: true }) }).getByRole('button', { name: 'Retry' }).click()
     await page.getByRole('heading', { name: 'Agreed the next meeting', exact: true }).waitFor()
-    await page.goto(`${adminUrl}/comms/profile-model/deepcrm/${fixture.ids.team}`)
-    await page.waitForURL('**/comms/customers')
-    await page.goto(`${adminUrl}/comms/crm-settings`)
-    await page.waitForURL('**/admin/apps/deep-crm')
+    await captureDoorways({ page, fixture, adminUrl, before, take })
     assert.deepEqual(errors, [])
     await context.close()
   }
