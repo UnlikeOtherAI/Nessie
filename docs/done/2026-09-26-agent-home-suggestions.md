@@ -24,8 +24,10 @@ the cache and never waits for the model: when history changed and the hourly
 window is free, it claims the window and enqueues one `agent.home_suggestions`
 worker job in the same transaction (`@nessie/team-admin`
 `agent-home-suggestions.ts`). The worker saves only while that claim is still
-the latest attempt, so a redelivered or superseded job changes nothing; a job
-that finds a run answering or unchanged history hands the window back. Nothing
+the latest attempt. A completed job's redelivery and a superseded job do not
+generate again; an interrupted model call can be retried under its original
+claim. A job that finds a run answering or unchanged history hands the window
+back. Nothing
 is generated for an unattended homepage; conversation activity makes the next
 read eligible after the cooldown. The open home checks once per minute, and
 checks on returning to it. For two minutes after a claim whose questions have
