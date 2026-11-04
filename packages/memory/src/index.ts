@@ -114,3 +114,5 @@ export {
 } from './lifecycle.js'
 export { withTransaction } from './transaction.js'
 export * from './remember/index.js'
+export { isLearnedRole, learningMetadataOf, learningManifest,
+  type LearningMetadata, type LearningCaptureEvidence } from './learning-record.js'

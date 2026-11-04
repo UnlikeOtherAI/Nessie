@@ -1,6 +1,7 @@
 import { emailAddressPattern, httpUrlPattern, type MemoryCardSlot, type MemoryKind } from '@nessie/schemas'
 
 import type { ThoughtMemoryCategory, ThoughtMemoryType } from './capture.js'
+import { validateProcedureMarkdown } from '@remember-ninja/learning'
 
 type Queryable = { query: (sql: string, values?: readonly unknown[]) => Promise<{ rows: unknown[] }> }
 
@@ -67,8 +68,10 @@ export type ClassifiedCandidate = {
  */
 export const teamShareableText = (candidate: ClassifiedCandidate): string | null => {
   if (!isWidenableKind(candidate.kind)) return null
-  if (candidate.usableInFrontOfOthers === true && candidate.namesPrivate === false) return candidate.content
-  return candidate.generalised?.trim() ? candidate.generalised.trim() : null
+  const text = candidate.usableInFrontOfOthers === true && candidate.namesPrivate === false
+    ? candidate.content : candidate.generalised?.trim() || null
+  return text && validateProcedureMarkdown(text, candidate.kind as 'procedure' | 'template' | 'example').length === 0
+    ? text : null
 }
 
 const EMAIL = emailAddressPattern()
@@ -187,8 +190,18 @@ export const decideMemoryMerge = async (
     kind: MemoryKind
     organizationId: string
     teamId: string
+    supersedes?: readonly string[]
   },
 ): Promise<MemoryMerge> => {
+  if (input.supersedes?.length) {
+    const named = await db.query(`SELECT id FROM thoughts
+      WHERE id = ANY($1::uuid[]) AND organization_id = $2::uuid AND team_id = $3::uuid
+        AND audience_type = $4::"ThoughtAudienceType" AND audience_id = $5::uuid AND deleted_at IS NULL
+      ORDER BY id LIMIT 1`,
+    [input.supersedes, input.organizationId, input.teamId, input.audienceType, input.audienceId])
+    const held = named.rows[0] as { id: string } | undefined
+    if (held) return { action: 'supersede', thoughtId: held.id }
+  }
   if (input.cardSlot) {
     const slot = await db.query(
       `SELECT id FROM thoughts

@@ -7,6 +7,8 @@ import {
   RememberRequestError,
   thoughtRecordId,
   type RememberPerson,
+  learningMetadataOf,
+  learningManifest,
 } from '@nessie/memory'
 import type { RememberCohort, RememberRole, UoaSessionIdentity } from '@nessie/schemas'
 import type { Pool } from 'pg'
@@ -121,6 +123,7 @@ export const admissionFor = (
   }
   const cardSlot = typeof thought.metadata['card_slot'] === 'string' ? thought.metadata['card_slot'] : null
   const about = typeof thought.metadata['about'] === 'string' ? thought.metadata['about'] : null
+  const learning = learningMetadataOf(thought.metadata)
   return {
     body: {
       cohort,
@@ -128,12 +131,12 @@ export const admissionFor = (
       // The same memory admitted again is the same admission.
       idempotencyKey: thoughtRecordId(thought.id),
       proposal: {
-        applicability: about ? `About ${about}.` : 'When it is relevant.',
+        applicability: learning?.applicability ?? (about ? `About ${about}.` : 'When it is relevant.'),
         ...(cardSlot ? { cardSlot } : {}),
-        descriptor: thought.content.slice(0, 2000),
+        descriptor: learning?.descriptor ?? thought.content.slice(0, 2000),
         evidence,
         expectedRevisionId: null,
-        manifest: null,
+        manifest: learning ? learningManifest(learning) : null,
         markdown: thought.content,
         recordId: thoughtRecordId(thought.id),
         revalidateAfter: null,

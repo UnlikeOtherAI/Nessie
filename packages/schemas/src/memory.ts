@@ -193,7 +193,13 @@ export const MEMORY_CARD_SLOTS = ['form_of_address', 'language', 'tone', 'answer
 export type MemoryCardSlot = (typeof MEMORY_CARD_SLOTS)[number]
 
 export const MemoryConsolidationCandidateSchema = z.object({
-  content: z.string().trim().min(1).max(320),
+  content: z.string().trim().min(1).max(1600),
+  descriptor: z.string().trim().min(1).max(200).optional(),
+  applicability: z.string().trim().min(1).max(400).optional(),
+  uncertainty: z.number().min(0).max(1).optional(),
+  provenance: z.enum(['observed', 'explicitly-confirmed', 'inferred']).optional(),
+  supersedes: z.array(ThoughtIdSchema).max(4).optional(),
+  procedure: z.object({ toolNames: z.array(z.string().min(1).max(200)).max(20) }).strict().optional(),
   importance: z.number().min(0).max(1),
   /** The older vocabulary; derived from `kind` when the answer gives only that. */
   memoryCategory: z.enum(['intent', 'reason', 'constraint', 'preference', 'fact']).optional(),
@@ -216,11 +222,13 @@ export const MemoryConsolidationCandidateSchema = z.object({
   /** Whether it names anything private to its source. */
   namesPrivate: z.boolean().optional(),
   /** Useful to the team but specific: the same steps with names, numbers and anything misusable removed. */
-  generalised: z.string().trim().min(1).max(320).nullable().optional(),
+  generalised: z.string().trim().min(1).max(1600).nullable().optional(),
 }).strict().refine(
   (candidate) => candidate.memoryCategory !== undefined || candidate.kind !== undefined,
   'Memory candidate needs a kind',
-)
+).refine(candidate => ['procedure', 'template', 'example'].includes(candidate.kind ?? '')
+  || (candidate.content.length <= 320 && (candidate.generalised?.length ?? 0) <= 320),
+'Non-procedural memories are limited to 320 characters')
 
 export const MemoryConsolidationExtractionSchema = z.object({
   candidates: z.array(MemoryConsolidationCandidateSchema).max(4),
