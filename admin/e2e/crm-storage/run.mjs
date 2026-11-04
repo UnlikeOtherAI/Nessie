@@ -25,7 +25,8 @@ const fixture = (empty = false, mode = 'ready') => {
       catalogEntryId: base.ids.endpoint, deepCrmAvailable: true,
       teams: [{ id: base.ids.team, name: 'Support', externalOrgId: 'uoa-org',
         externalTeamId: mode === 'unbound' ? null : 'uoa-team', canConfigure: mode !== 'member' }],
-      authorities: [{ teamId: base.ids.team, externalOrgId: 'uoa-org', externalTeamId: 'uoa-team', provider: 'deepcrm',
+      authorities: mode === 'unbound' ? [] : [{
+        teamId: base.ids.team, externalOrgId: 'uoa-org', externalTeamId: 'uoa-team', provider: 'deepcrm',
         providerAccountId: null, objectType: 'person', displayNameAttribute: 'name', emailAttribute: 'emails', phoneAttribute: 'phones' }],
     })
     if (path === '/api/integrations/products') return json(route, [{ slug: 'deep-crm', name: 'DeepCRM', surfaces: [],
@@ -77,9 +78,9 @@ try {
       }
       assert.equal(await page.getByRole('textbox', { name: 'Email attribute (optional)', exact: true }).inputValue(), 'emails')
       await shot('crm-mapping')
-      await page.goto(`${adminUrl}/settings`)
+      await page.goto(`${adminUrl}/settings/accounts`)
       await page.getByRole('navigation').first().waitFor()
-      if (device === 'desktop') await page.getByRole('button', { name: 'Sign out', exact: true }).waitFor()
+      await page.getByRole('heading', { name: 'Your connections', exact: true }).waitFor()
       if (!before) assert.equal(await page.locator('a[href="/settings/hubspot"]').count(), 0)
       await shot('your-settings')
       await page.goto(`${adminUrl}/admin/apps`)
@@ -97,7 +98,7 @@ try {
       try {
         await variant.page.goto(`${adminUrl}/comms/crm-settings`)
         await variant.page.getByText('Record field names', { exact: true }).waitFor()
-        await variant.page.getByTestId('deep-crm-team-controls').waitFor()
+        if (mode !== 'unbound') await variant.page.getByTestId('deep-crm-team-controls').waitFor()
         await shot(`crm-settings-${mode}`, variant.page)
       } finally { await variant.context.close() }
     }

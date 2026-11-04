@@ -103,7 +103,9 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
 DeepCRM is the sole CRM store. Nessie binds the selected team's stable UOA
 organisation/team IDs automatically, using the standard `person` / `name` /
 `emails` / `phones` mapping. It never copies UOA profiles or creates another CRM
-store. An existing mapping is retained. Historical HubSpot authority IDs are
+store. An existing mapping is retained. Team names are read from UOA for the response
+through the shared selected-team reader, never copied into local team rows.
+Historical HubSpot authority IDs are
 never reinterpreted as DeepCRM IDs; their record links require a reviewed migration.
 
 `GET /api/comms/crm-authorities` and the integrated products read prepare a
