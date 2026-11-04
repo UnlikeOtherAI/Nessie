@@ -58,7 +58,7 @@ const toolsChangedAlerts = (s: DeepCrmSeed) => s.prisma.userAlert.findMany({
   select: { userId: true, eventKey: true },
 })
 
-withDeepCrmSeed('choosing DeepCRM, and leaving it, redraws open pages and rings nobody', async (s) => {
+withDeepCrmSeed('saving DeepCRM redraws open pages; a refused HubSpot choice publishes nothing', async (s) => {
   const owner = (await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }))
   const { app, deps, published } = routeApp(s, owner)
   registerCommsCustomerAuthorityRoutes(app, deps, {
@@ -76,8 +76,8 @@ withDeepCrmSeed('choosing DeepCRM, and leaving it, redraws open pages and rings 
     method: 'PUT', url: `/api/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN },
     payload: { provider: 'hubspot', accessToken: 'a-hubspot-token-long-enough', dedicatedScopeConfirmed: true },
   })
-  assert.equal(hubspot.statusCode, 200, hubspot.body)
-  assert.deepEqual(productFrames(published), [expectedFrame(s), expectedFrame(s)], 'turning it off redraws too')
+  assert.equal(hubspot.statusCode, 400, hubspot.body)
+  assert.deepEqual(productFrames(published), [expectedFrame(s)], 'a refused provider change publishes nothing')
 })
 
 withDeepCrmSeed('a new build with a tool waiting for a grant rings owners and admins once, named by team', async (s) => {

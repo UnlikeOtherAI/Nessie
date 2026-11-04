@@ -8,13 +8,14 @@ import { createCommsPage } from '../comms/page.mjs'
 import { clientImportFixture } from '../comms/client-import-fixture.mjs'
 import { openAdd, words } from '../comms/client-import-steps.mjs'
 import { createSyncFixture } from '../hubspot-sync/fixtures.mjs'
+import { settled } from '../deepcrm-tools/helpers.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
 const sourceRevision = process.env.CRM_STORAGE_SOURCE_REVISION ?? 'not-recorded'
 const before = process.env.CRM_STORAGE_REVISION === 'before'
 const output = resolve(process.env.CRM_STORAGE_SHOTS_DIR ?? '../artifacts/crm-storage')
 const json = (route, data) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data }) })
-const fixture = (empty = false) => {
+const fixture = (empty = false, mode = 'ready') => {
   const base = createCommsFixtures()
   const writes = []
   return { ...base, writes, respond: async (route, request) => {
@@ -22,10 +23,16 @@ const fixture = (empty = false) => {
     if (request.method() !== 'GET') writes.push({ path, method: request.method() })
     if (path === '/api/comms/crm-authorities') return json(route, {
       catalogEntryId: base.ids.endpoint, deepCrmAvailable: true,
-      teams: [{ id: base.ids.team, name: 'Support', externalOrgId: 'uoa-org', externalTeamId: 'uoa-team', canConfigure: true }],
+      teams: [{ id: base.ids.team, name: 'Support', externalOrgId: 'uoa-org',
+        externalTeamId: mode === 'unbound' ? null : 'uoa-team', canConfigure: mode !== 'member' }],
       authorities: [{ teamId: base.ids.team, externalOrgId: 'uoa-org', externalTeamId: 'uoa-team', provider: 'deepcrm',
         providerAccountId: null, objectType: 'person', displayNameAttribute: 'name', emailAttribute: 'emails', phoneAttribute: 'phones' }],
     })
+    if (path === '/api/integrations/products') return json(route, [{ slug: 'deep-crm', name: 'DeepCRM', surfaces: [],
+      crm: { state: 'ready', crmSettingsPath: '/comms/crm-settings', toolCount: 75, explicitCount: 28, groupCount: 8,
+        health: { at: '2026-11-04T10:00:00Z', reason: null, state: 'ok' }, lastSyncedAt: '2026-11-04T10:00:00Z',
+        viewer: { canConfigure: mode !== 'member', role: mode === 'member' ? 'member' : 'owner', signedIn: true } },
+    }])
     if (empty && path === '/api/comms/endpoints') return json(route, { endpoints: [], availableMailboxes: [] })
     if (path === '/api/auth/me') return base.respond({ fulfill: (response) => {
       const body = JSON.parse(response.body)
@@ -49,6 +56,7 @@ try {
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
     const shot = async (name, target = page) => {
+      await settled(target)
       await target.screenshot({ path: resolve(output, `${name}-${device}.png`), fullPage: true })
       evidence.push({ name, device, width, height, sourceRevision, revision: before ? 'before' : 'after' })
       console.log(`Captured ${name} ${device}`)
@@ -56,6 +64,7 @@ try {
     try {
       await page.goto(`${adminUrl}/comms/crm-settings`)
       await page.getByText('Record field names', { exact: true }).waitFor()
+      await page.getByTestId('deep-crm-team-controls').waitFor()
       if (!before) {
         assert.equal(await page.getByRole('radio', { name: 'HubSpot', exact: true }).count(), 0)
         assert.equal(await page.getByRole('button', { name: 'Connect HubSpot', exact: true }).count(), 0)
@@ -70,12 +79,12 @@ try {
       await shot('crm-mapping')
       await page.goto(`${adminUrl}/settings`)
       await page.getByRole('navigation').first().waitFor()
+      if (device === 'desktop') await page.getByRole('button', { name: 'Sign out', exact: true }).waitFor()
       if (!before) assert.equal(await page.locator('a[href="/settings/hubspot"]').count(), 0)
       await shot('your-settings')
       await page.goto(`${adminUrl}/admin/apps`)
       await page.getByRole('heading', { name: 'Apps', exact: true }).waitFor()
       if (!before) assert.equal(await page.locator('a[href="/admin/personal/hubspot"]').count(), 0)
-      await shot('apps-navigation')
       assert.deepEqual(errors, [])
     } catch (error) {
       await shot('failure')
@@ -83,10 +92,21 @@ try {
       throw error
     } finally { await context.close() }
 
+    for (const mode of ['member', 'unbound']) {
+      const variant = await createCommsPage(browser, fixture(false, mode), width, height)
+      try {
+        await variant.page.goto(`${adminUrl}/comms/crm-settings`)
+        await variant.page.getByText('Record field names', { exact: true }).waitFor()
+        await variant.page.getByTestId('deep-crm-team-controls').waitFor()
+        await shot(`crm-settings-${mode}`, variant.page)
+      } finally { await variant.context.close() }
+    }
+
     const setup = await createCommsPage(browser, fixture(true), width, height)
     try {
       await setup.page.goto(`${adminUrl}/comms/dashboard`)
       await setup.page.getByTestId('clients-intro').waitFor()
+      await setup.page.getByTestId('clients-setup-guide').waitFor({ state: 'attached' })
       await shot('clients-intro', setup.page)
       await setup.page.getByTestId('clients-intro-start').click()
       await setup.page.getByTestId('clients-setup-guide').waitFor()

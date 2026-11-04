@@ -44,7 +44,7 @@ const assertAbout = async (page, state) => {
   const about = page.getByTestId('app-capabilities')
   await about.waitFor()
   if (state === 'not_selected' || state === 'not_synced') {
-    await about.getByText('DeepCRM\'s tools are listed here once it is this team\'s CRM and its tools have been read.',
+    await about.getByText('DeepCRM\'s tools appear here once it is linked to this team and its tools have been read.',
       { exact: true }).waitFor()
     return
   }

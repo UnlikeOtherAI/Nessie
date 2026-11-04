@@ -102,7 +102,7 @@
     "groupExplicit_other": "{{count}} need a grant",
     "groupExplicit": "{{count}} need a grant",
     "explicitNote": "A tool that needs a grant stays off for every agent until an organization owner or admin grants it on the Agents with access tab.",
-    "none": "DeepCRM's tools are listed here once it is this team's CRM and its tools have been read.",
+    "none": "DeepCRM's tools appear here once it is linked to this team and its tools have been read.",
     "unread": "DeepCRM's tools could not be read."
   }
 }

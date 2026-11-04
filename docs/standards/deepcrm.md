@@ -114,6 +114,8 @@ the scoped binding but cannot borrow an administrator's authority for schema
 provisioning. UOA and DeepCRM continue to enforce the caller's live access.
 A failed preparation leaves no partial tool projection and retries on the next
 read. Existing projections retain their normal sweep and repair flow.
+An invalid saved mapping remains readable in CRM settings so its owner can
+correct the fields; a mapping error never turns the settings read into a dead end.
 
 Clients → CRM settings is the home for advanced field mappings and connection
 repair. It contains no provider picker, service token or CRM onboarding.

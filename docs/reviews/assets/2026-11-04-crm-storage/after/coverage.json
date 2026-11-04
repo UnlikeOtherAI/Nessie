@@ -24,14 +24,6 @@
     "revision": "after"
   },
   {
-    "name": "apps-navigation",
-    "device": "desktop",
-    "width": 1280,
-    "height": 1000,
-    "sourceRevision": "5b3c7bf6fda28ad3ef63de2091514f9089ac4f02",
-    "revision": "after"
-  },
-  {
     "name": "clients-intro",
     "device": "desktop",
     "width": 1280,
@@ -121,14 +113,6 @@
   },
   {
     "name": "your-settings",
-    "device": "phone",
-    "width": 390,
-    "height": 844,
-    "sourceRevision": "5b3c7bf6fda28ad3ef63de2091514f9089ac4f02",
-    "revision": "after"
-  },
-  {
-    "name": "apps-navigation",
     "device": "phone",
     "width": 390,
     "height": 844,

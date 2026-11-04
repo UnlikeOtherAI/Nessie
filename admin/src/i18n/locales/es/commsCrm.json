@@ -44,10 +44,10 @@
   "settings": {
     "back": "Atrás",
     "title": "Fichas de clientes",
-    "subtitle": "DeepCRM guarda los registros de clientes de este equipo y se conecta automáticamente con tu sesión de UnlikeOtherAI.",
+    "subtitle": "DeepCRM guarda los registros de clientes de este equipo y se vincula automáticamente a través de UnlikeOtherAI.",
     "team": "Equipo",
-    "adminRequired": "Dónde se guardan las fichas lo elige el propietario o un administrador del equipo.",
-    "uoaRequired": "Termina de vincular esta organización y este equipo antes de elegir las fichas de Nessie.",
+    "adminRequired": "Solo un propietario o administrador del equipo puede cambiar los nombres de estos campos.",
+    "uoaRequired": "Este equipo debe estar vinculado a UnlikeOtherAI para que DeepCRM pueda conectarse. Pide a un propietario o administrador de la organización que complete la vinculación del equipo.",
     "deepCrm": "Fichas de Nessie",
     "hubSpot": "HubSpot",
     "deepCrmDescription": "Guardadas en Nessie y listas ya; no hay nada que conectar. Todo el equipo accede a ellas con su propio inicio de sesión.",
