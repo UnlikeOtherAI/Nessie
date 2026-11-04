@@ -39,7 +39,7 @@ Clients is the planned home for shared customer conversations,
 channel accounts and numbers, staff/agent ownership, grounded automatic replies,
 knowledge learning and broadcasts, with a permanent doorway to the existing
 live Mailboxes surface. Customer records use the existing DeepCRM headless
-service or a selected external CRM such as HubSpot, through one customer UI;
+service, linked automatically to the selected UOA team through one customer UI;
 Nessie does not create a competing CRM store. Existing Tasks, agents, documents,
 dashboards and navigation remain the owning systems. The
 [Clients plan](plans/2026-09-28-comms/overview.md) records the inspected Respond.io
@@ -62,13 +62,11 @@ prepared here; WhatsApp delivery remains a separate channel integration. The
 [services standard](standards/clients-services.md) and
 [outreach standard](standards/outreach.md) own these contracts and their gates.
 
-The customer-data scope includes reviewed HubSpot ↔ DeepCRM sync from
-Your settings, with a Clients CRM doorway, per-object directions and explicit
-field mappings. Existing names/companies are reviewed before pairing; HubSpot
-email history belongs only in DeepCRM activities. Runs act through the
-current person's open page and retain resumable progress, rather than an
-automatic schedule. [HubSpot sync](hubspot-sync.md) owns the contract and
-provider limits.
+DeepCRM is the only CRM storage provider. There is no CRM onboarding or provider
+choice. HubSpot remains an agent connector: agents may orchestrate authorized
+transfers between it and DeepCRM. The dedicated HubSpot sync page, runtime routes
+and direct import/consent paths are retired; historical data is retained.
+[HubSpot](hubspot-sync.md) records this boundary.
 
 ## Knowledge-work cooperation direction (2026-09-28)
 

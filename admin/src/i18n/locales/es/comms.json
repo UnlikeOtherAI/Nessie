@@ -545,7 +545,6 @@
     "noteLabel": "Nota · {{author}} · {{time}}"
   },
   "composer": {
-    "templateFields": "Completa {{fields}} antes de enviar.",
     "fromTo": "De {{from}} → {{to}}",
     "chooseStream": "Responder desde: {{current}}",
     "savedReplies": "Respuestas guardadas",
@@ -559,7 +558,8 @@
     "drafting": "Redactando…",
     "emailDraft": "Borrador de correo",
     "aiEmailError": "No se pudo redactar el correo. Inténtalo de nuevo.",
-    "sentIn": "Las respuestas se envían en {{language}}"
+    "sentIn": "Las respuestas se envían en {{language}}",
+    "templateFields": "Completa {{fields}} antes de enviar."
   },
   "connect": {
     "title": "Conectar Facebook e Instagram",
@@ -729,14 +729,14 @@
       },
       "records": {
         "title": "Con quién hablas",
-        "body": "Contactos, empresas y en qué fase está cada uno, guardados en Nessie o en tu HubSpot."
+        "body": "Contactos, empresas y etapas del proceso comercial, guardados en DeepCRM y vinculados automáticamente a tu equipo."
       },
       "trial": "Probar Clientes gratis durante un mes",
       "back": "Volver",
       "trialNote": "El primer mes es gratis. No se cobra nada hasta que elijas un plan."
     },
     "guide": {
-      "lead": "Tres pasos y Clientes está en marcha.",
+      "lead": "Conecta un canal y decide quién responde.",
       "channel": {
         "title": "Conecta un canal",
         "body": "Un canal es una dirección a la que escriben los clientes: un buzón compartido, tu página de Facebook y tu cuenta de Instagram, un número de SMS o un número de WhatsApp. Sus mensajes llegan a la Bandeja.",
@@ -755,21 +755,6 @@
         "replies": "Respuestas guardadas",
         "perChannel": "Esto lo eliges en cada canal una vez conectado.",
         "services": "Configure servicios en el canal para que el agente consulte un pedido o haga una reserva. Cada servicio solo puede usar la aplicación, el navegador del equipo o el calendario que elija."
-      },
-      "records": {
-        "title": "Guarda las fichas de clientes",
-        "body": "Nessie guarda por ti contactos, empresas y fases del ciclo de vida. ¿Ya usas HubSpot? Conéctalo en su lugar.",
-        "useNessie": "Usar las fichas de Nessie",
-        "useHubSpot": "Conectar HubSpot",
-        "saving": "Configurando…",
-        "ready": "Fichas: {{provider}}",
-        "providers": {
-          "nessie": "Nessie",
-          "hubspot": "HubSpot"
-        },
-        "open": "Fichas de clientes",
-        "failed": "No se pudieron configurar las fichas.",
-        "askAdmin": "Dónde se guardan las fichas lo elige el propietario o un administrador del equipo."
       }
     },
     "help": {
@@ -779,7 +764,7 @@
       },
       "who": {
         "title": "Quién hace qué",
-        "body": "Los administradores conectan canales y eligen dónde se guardan las fichas. Cualquiera del equipo responde, asigna y resuelve conversaciones. Un agente actúa dentro del rol fijado en cada canal."
+        "body": "Los administradores conectan canales. DeepCRM guarda los registros de clientes del equipo. Los miembros responden, asignan y resuelven conversaciones; los agentes usan los permisos de cada canal."
       },
       "terms": {
         "title": "Qué significan las palabras",

@@ -149,9 +149,9 @@ Creating or renaming a contact list uses the same precise row reader in the
 saving view. A delayed mutation response cannot restore an older name/count
 after another viewer has changed it. Contact-list polling is removed.
 
-Changes made directly in HubSpot or DeepCRM require a notification from that
-provider. Nessie-owned stage edits advance the authority revision and emit the
-hint; this checkout contains no authenticated inbound HubSpot/DeepCRM schema
+Changes made directly in DeepCRM require a notification from that provider.
+Nessie-owned stage edits advance the authority revision and emit the
+hint; this checkout contains no authenticated inbound DeepCRM schema
 change producer. The precise remaining dependency is a provider callback that
 validates the bound authority and advances that authority's metadata revision.
 The existing id-only `crm-stages` consumer then reads fresh definitions for each
@@ -165,9 +165,9 @@ protocol; `worker/src/deliver/targets/webhook.ts` owns delivery. Nessie still
 needs an authenticated subscription/callback binding for that provider contract.
 The callback must validate the configured authority's exact organisation/team,
 deduplicate provider revisions and advance only that authority's revision.
-HubSpot schema changes require the equivalent provider-specific authenticated
-notification. Neither integration may send provider profile/schema contents on
-the directory WebSocket or read CRM records as a refresh mechanism.
+The integration may not send provider profile/schema contents on the directory
+WebSocket or read CRM records as a refresh mechanism. HubSpot is an agent
+connector and does not supply the Clients directory's CRM schema.
 
 A changed mailbox's exact directory presenter also returns the current
 administrator's optional Add channel choice. The Clients endpoint cache patches

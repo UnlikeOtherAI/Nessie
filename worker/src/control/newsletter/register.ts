@@ -82,7 +82,7 @@ export const registerNewsletterSignupConfirmationSubscription = (
 /**
  * Marketing consent written into the team's CRM on the person's own act, one
  * job per act. DeepCRM is reached with a subject-attested call made for the
- * team (`deepCrmSubjectCall`); HubSpot with the team's own connection.
+ * team (`deepCrmSubjectCall`). Historical HubSpot authorities refuse the write.
  */
 export const registerNewsletterConsentWriteSubscription = (
   deps: Pick<WorkerIntegrationSubscriptionDeps, 'abortSignal' | 'encryptionKeyRing' | 'prisma' | 'subscribe'> & {

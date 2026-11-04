@@ -23,12 +23,12 @@ test('a way or a source is offered only where it can work', () => {
   }
   assert.deepEqual(offeredWays(sources({ text: { available: true } })), ['hand', 'import', 'paste'])
   assert.deepEqual(offeredSources(sources({ mailchimp: { available: true } }), false), ['file', 'linkedin', 'mailchimp'])
-  // HubSpot is drawn where it has something to say; unconnected, only to who can reach the page that connects it.
-  for (const state of ['ready', 'is_crm', 'forbidden'] as const) {
-    assert.ok(offeredSources(sources({ hubspot: { account: null, state } }), false).includes('hubspot'))
+  // Stored legacy connection state never offers HubSpot outside the agent connector.
+  for (const state of ['ready', 'is_crm', 'forbidden', 'not_connected'] as const) {
+    for (const canConnect of [false, true]) {
+      assert.ok(!offeredSources(sources({ hubspot: { account: null, state } }), canConnect).includes('hubspot'))
+    }
   }
-  assert.ok(!offeredSources(sources(), false).includes('hubspot'))
-  assert.ok(offeredSources(sources(), true).includes('hubspot'))
 })
 
 const person = (ordinal: number, name: string, details: string[], issue = false): FoundPerson => ({
