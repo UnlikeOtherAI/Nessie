@@ -1,9 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
-import type { EncryptionKeyRingInput, FileService } from '@nessie/runtime'
-import { CLIENTS_AGENT_REPLY_CAPS } from '@nessie/schemas'
+import type { EncryptionKeyRingInput, FileService, UoaAssuranceResolver } from '@nessie/runtime'
+import { CLIENTS_AGENT_REPLY_CAPS, type AuthorizedActionContext } from '@nessie/schemas'
 import {
   CommsMailboxReplyError,
   SmsDomainError,
+  outreachEmailCompliance,
   resolveCommsSmsRuntime,
   sendCommsSmsReply,
   smsAgentPrepaidAuthority,
@@ -15,6 +16,7 @@ import {
   type ConnectedMailDeps,
   type SmsPrepaidAuthority,
 } from '@nessie/team-admin'
+import { personSmsPrepaidAuthority } from '@nessie/team-admin/uoa-billing'
 
 import type { OutreachEpoch } from './authority.js'
 
@@ -29,8 +31,11 @@ import type { OutreachEpoch } from './authority.js'
 
 export type OutreachChannelMessage = {
   batch: { channel: string; endpointId: string; id: string; organizationId: string; proposedByAgentId: string | null
-    teamId: string }
+    purpose: string; teamId: string }
   epoch: OutreachEpoch
+  /** The presser's re-admitted authority: what a person's own text is paid with. */
+  actorContext?: AuthorizedActionContext
+  recipient: { id: string; language: string }
   to: string
   sendKey: string
   subject: string | null
@@ -48,9 +53,16 @@ export type OutreachChannelAnswer =
 
 export type OutreachChannelSend = (message: OutreachChannelMessage) => Promise<OutreachChannelAnswer>
 
-/** A person's SMS is paid from their own prepaid standing; the API holds the billing session that can reserve it. */
-export type OutreachPersonSmsPrepaid = (input: { epoch: OutreachEpoch; runtime: CommsSmsRuntime }) =>
-Promise<SmsPrepaidAuthority>
+/**
+ * A person's text is paid from the team's prepaid credits on their own UOA
+ * standing, re-checked online for the epoch their Send captured. Null when
+ * the deployment has no SMS runtime key.
+ */
+export type OutreachPersonSmsPrepaid = (input: { actor: AuthorizedActionContext; runtime: CommsSmsRuntime
+  teamId: string }) => Promise<SmsPrepaidAuthority | null>
+
+/** The public addresses an email's way out is built on, and the secret its token is signed with. */
+export type OutreachPublicLinks = () => { origins: { admin: string; api: string }; secret: string }
 
 export type OutreachChannelSendDeps = {
   prisma: PrismaClient
@@ -59,8 +71,11 @@ export type OutreachChannelSendDeps = {
   threadTokenSecret: string | null
   files?: Pick<FileService, 'openStream'>
   sendMailbox?: ConnectedMailDeps['sendMailbox']
-  /** Absent in a deployment whose worker cannot reserve a person's SMS credit: their texts wait for a sender. */
+  assuranceResolver?: UoaAssuranceResolver
+  /** Replaced in tests; by default the one UOA billing boundary the API's own texts use. */
   personSmsPrepaid?: OutreachPersonSmsPrepaid
+  /** Absent, a marketing email is not sent: it would go without its way out. */
+  publicLinks?: OutreachPublicLinks
   smsRuntime?: CommsSmsRuntime | null
 }
 
@@ -87,11 +102,17 @@ Promise<OutreachChannelAnswer> => {
     : resolveCommsSmsRuntime({ prisma: deps.prisma, env: process.env, warn: () => undefined })
   if (!runtime) return { code: 'REPLY_UNAVAILABLE', kind: 'refused' }
   const author = smsAuthor(message)
+  if (author.kind === 'person' && !message.actorContext) {
+    return { code: 'PREPAID_AUTHORIZATION_REQUIRED', kind: 'refused' }
+  }
+  const personPrepaid = deps.personSmsPrepaid ?? ((input) => personSmsPrepaidAuthority(deps.prisma, {
+    actor: input.actor, assuranceResolver: deps.assuranceResolver, provider: input.runtime.provider,
+    teamId: input.teamId }))
   const prepaid = author.kind === 'agent'
     ? await smsAgentPrepaidAuthority(deps.prisma, { agentId: author.agentId, endpointId: message.batch.endpointId,
       organizationId: message.batch.organizationId, provider: runtime.provider })
-    : deps.personSmsPrepaid ? await deps.personSmsPrepaid({ epoch: message.epoch, runtime }) : null
-  if (!prepaid) return { code: 'PREPAID_AUTHORIZATION_REQUIRED', kind: 'refused' }
+    : await personPrepaid({ actor: message.actorContext!, runtime, teamId: message.batch.teamId })
+  if (!prepaid) return { code: 'PREPAID_UNAVAILABLE', kind: 'refused' }
   const send = {
     author, authorize: message.authorize, body: message.body, idempotencyKey: message.sendKey,
     limits: { perDay: CLIENTS_AGENT_REPLY_CAPS.perConversationPerDay,
@@ -116,9 +137,18 @@ Promise<OutreachChannelAnswer> => {
 const sendEmail = async (deps: OutreachChannelSendDeps, message: OutreachChannelMessage):
 Promise<OutreachChannelAnswer> => {
   if (!deps.threadTokenSecret) return { code: 'REPLY_UNAVAILABLE', kind: 'refused' }
+  // A marketing email ends with the newsletter's footer and carries its one-click unsubscribe; a service one neither.
+  const marketing = message.batch.purpose === 'marketing'
+  if (marketing && !deps.publicLinks) return { code: 'REPLY_UNAVAILABLE', kind: 'refused' }
+  const compliance = marketing && deps.publicLinks
+    ? await outreachEmailCompliance(deps.prisma, { ...deps.publicLinks(), batch: message.batch,
+      recipient: message.recipient })
+    : null
   await startCommsEmailConversation(deps.prisma, {
-    author: { kind: 'person', userId: message.epoch.userId }, authorize: message.authorize, body: message.body,
+    author: { kind: 'person', userId: message.epoch.userId }, authorize: message.authorize,
+    body: compliance ? `${message.body}\n\n${compliance.footer}` : message.body,
     endpointId: message.batch.endpointId, idempotencyKey: message.sendKey,
+    ...(compliance ? { listUnsubscribe: compliance.listUnsubscribe } : {}),
     organizationId: message.batch.organizationId, subject: message.subject ?? '', teamId: message.batch.teamId,
     to: message.to,
   }, { encryptionSecret: deps.encryptionSecret, files: deps.files, sendMailbox: deps.sendMailbox,

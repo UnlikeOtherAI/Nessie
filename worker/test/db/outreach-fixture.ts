@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
+import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/comms-connect'
 import type { PreparedSavedActorAuthority } from '@nessie/runtime'
 import { OUTREACH_SEND_TOPIC, type AuthorizedActionContext, type OutreachSendJob } from '@nessie/schemas'
 import {
@@ -18,7 +19,11 @@ import {
 } from '@nessie/team-admin'
 
 import type { PrepareOutreachAuthority } from '../../src/control/outreach/authority.js'
-import type { OutreachChannelAnswer, OutreachChannelMessage } from '../../src/control/outreach/channel-send.js'
+import type {
+  OutreachChannelAnswer,
+  OutreachChannelMessage,
+  OutreachChannelSend,
+} from '../../src/control/outreach/channel-send.js'
 import { sendOutreachBatch } from '../../src/control/outreach/send-batch.js'
 
 /**
@@ -122,6 +127,27 @@ export const outreachWorkerFixture = async (t: TestContext) => {
   const send = (job: OutreachSendJob, provider: Provider = ACCEPT, signal = new AbortController().signal) =>
     sendOutreachBatch({ prepareAuthority, prisma, send: fakeSend(provider) }, job, { signal })
 
+  /** The worker's own channel sender, down to the mailbox's SMTP hand-over, which is the one seam replaced. */
+  const sendThrough = (job: OutreachSendJob, channelSend: OutreachChannelSend) =>
+    sendOutreachBatch({ prepareAuthority, prisma, send: channelSend }, job, { signal: new AbortController().signal })
+
+  /** The team's mailbox as an email channel, with the person managing it and its sign-in stored. */
+  const emailChannel = async (encryptionSecret: string) => {
+    const mailbox = await prisma.mailboxConnection.create({ data: { address: `desk-${randomUUID()}@example.test`,
+      imapHost: 'imap.example.test', imapPort: 993, label: 'Desk', organizationId: organization.id,
+      smtpHost: 'smtp.example.test', smtpPort: 587, status: 'active', teamId: team.id,
+      username: 'desk@example.test' } })
+    await prisma.mailboxConnectionCredential.create({ data: { connectionId: mailbox.id, secretCiphertext:
+      sealSecret(encryptionSecret, 'fixture-only-password', AT_REST_SECRET_PURPOSE.mailboxCredential) } })
+    const endpoint = await prisma.commsEndpoint.create({ data: { address: mailbox.address,
+      createdAt: new Date(Date.now() - 86_400_000), externalAccountId: mailbox.id, label: 'Desk',
+      mailboxConnectionId: mailbox.id, monitorUserId: user.id, organizationId: organization.id, provider: 'email',
+      status: 'active', teamId: team.id } })
+    await prisma.commsEndpointGrant.create({ data: { endpointId: endpoint.id, grantedByUserId: user.id,
+      role: 'manager', userId: user.id } })
+    return endpoint
+  }
+
   const states = async (batchId: string): Promise<Record<string, string>> => Object.fromEntries(
     (await prisma.outreachRecipient.findMany({ where: { batchId }, orderBy: { id: 'asc' } }))
       .map((row) => [row.address, row.skipReason ? `${row.state}:${row.skipReason}` : row.state]))
@@ -143,6 +169,6 @@ export const outreachWorkerFixture = async (t: TestContext) => {
     return `+44770090${String(1000 + issued)}`
   })
 
-  return { batchOf, numbers, offered, organization, prepareAuthority, prisma, queued, resume, scope, send,
-    sendingBatch, sms, standing, states, team, user }
+  return { batchOf, emailChannel, numbers, offered, organization, prepareAuthority, prisma, queued, resume, scope,
+    send, sendThrough, sendingBatch, sms, standing, states, team, user }
 }

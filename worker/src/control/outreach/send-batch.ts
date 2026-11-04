@@ -131,8 +131,10 @@ const deliverSlice = async (deps: OutreachSendDeps, slice: Slice, signal: AbortS
       if (stamp === 'denied') { await pauseBatch(prisma, batch, epoch.id, 'authorization', null); break }
       if (!stamp) break
       waiting.shift()
-      const answer = await deps.send({ authorize: () => presserMaySend(prisma, authority, epoch), batch,
-        body: merged.body, epoch, sendKey: stamp, subject: merged.subject, to: claim.address })
+      const answer = await deps.send({ actorContext: authority.actorContext,
+        authorize: () => presserMaySend(prisma, authority, epoch), batch, body: merged.body, epoch,
+        recipient: { id: claim.id, language: claim.language }, sendKey: stamp, subject: merged.subject,
+        to: claim.address })
       const message = await keyMessage(prisma, stamp)
       const settlement = outreachSettlementForAnswer(answer, message)
       await settleOutreachRecipient(prisma, claim, settlement, settlement.to === 'pending' || !message ? undefined
