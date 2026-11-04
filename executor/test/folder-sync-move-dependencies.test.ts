@@ -125,3 +125,31 @@ for (const renamedSortsFirst of [false, true]) {
     assert.deepEqual((await readdir(h.teamDir())).filter((name) => !name.startsWith('.')), ['Shared', 'Shared (2)'])
   })
 }
+
+
+test('a two-folder name swap carries a conflicted child and a new local file to their owning folder', async (t) => {
+  const h = await createSyncHarness()
+  t.after(h.cleanup)
+  const folders = ['A', 'B'].map((title) => h.server.actor.create({
+    spaceId: h.space.id, parentPageId: null, kind: 'folder', title,
+  }))
+  const notes = folders.map((folder) => h.server.actor.create({
+    spaceId: h.space.id, parentPageId: folder.id, kind: 'document', title: 'Notes', content: folder.title,
+  }))
+  await h.enable()
+  await h.settle()
+  await h.write('Projects/A/Notes.md', 'mine')
+  await h.write('Projects/A/new.bin', 'new local file')
+  h.server.actor.edit(notes[0]!.id, 'theirs')
+  h.server.actor.rename(folders[0]!.id, 'B')
+  h.server.actor.rename(folders[1]!.id, 'A')
+  await h.settle()
+  assert.equal(await h.read('Projects/B/Notes.md'), 'theirs')
+  assert.equal(await h.read('Projects/A/Notes.md'), 'B')
+  assert.equal(await h.read('Projects/B/new.bin'), 'new local file')
+  const [row] = [...h.server.conflicts.values()]
+  assert.ok(row?.copy)
+  assert.equal(await h.read(row.copy.relPath), 'mine')
+  assert.equal(h.server.pages.get(row.copy.pageId!)?.parentPageId, folders[0]!.id)
+  assert.equal(h.server.pages.size, 6)
+})

@@ -35,7 +35,8 @@ dependency is the schemas package. They remain in the full gate too.
 - `@nessie/runtime`: `FileService` multipart storage, assembly and digests
   against Postgres.
 - `@nessie/api`: daemon/person routes, owner/admin permissions, transitions,
-  stale refusals and bell alerts against Postgres.
+  stale refusals and bell alerts against Postgres, plus existing executor-route
+  registration, space provisioning and human-publication CAS compatibility.
 
 Simulator switches pass through Turbo: `SEED=<n>` replays one seed (use one
 shard file); `SIM_STEPS` and `SIM_RUNS` default to 12 and 8 per shard;
@@ -51,7 +52,9 @@ SEED=1234 SIM_STEPS=12 node --test --import tsx test/folder-sync-sim.test.ts
 ```
 
 Check the console locally and headless with
-`node executor/tray-windows/test/renderer-harness.mjs --sync-only`. Run the
+`node executor/tray-windows/test/renderer-harness.mjs --sync-only`: all seven
+locales at 390/1280 px, with actions and dialogs at 390×844 and 1280×800 on
+both native hosts. Run the
 admin journey with an exclusive migrated `DATABASE_URL` and
 `pnpm --filter @nessie/admin test:e2e:folder-sync`, headless and outside CI.
 It starts its own API/admin on the worktree's dev ports (5454/5455 unless

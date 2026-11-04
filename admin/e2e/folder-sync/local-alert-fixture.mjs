@@ -1,7 +1,8 @@
 // Local mode has no live UOA alert-reader authority. Use a schema-checked
 // projection of this run's real persisted alert for browser-only rendering.
 // Owner/team visibility and alert lifecycle remain in the Postgres API gate.
-import { UserAlertRecordSchema } from '@nessie/schemas'
+import { UserAlertRecordSchema, createApiResponseSchema } from '@nessie/schemas'
+import { z } from 'zod'
 
 export const installLocalAlertFixture = async (page, prisma, executorId) => {
   const stored = await prisma.userAlert.findFirstOrThrow({
@@ -19,6 +20,9 @@ export const installLocalAlertFixture = async (page, prisma, executorId) => {
     const data = path.endsWith('/summary')
       ? { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 1 }
       : path.endsWith('/read') ? { read: 1, unreadCount: 0 } : [alert]
-    await route.fulfill({ json: { data, meta: { nextCursor: null, hasMore: false, total: 1 } } })
+    const response = createApiResponseSchema(z.unknown()).parse({
+      data, meta: { nextCursor: null, prevCursor: null, hasMore: false, total: 1 },
+    })
+    await route.fulfill({ json: response })
   })
 }
