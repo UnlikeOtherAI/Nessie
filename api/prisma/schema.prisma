@@ -5087,6 +5087,8 @@ model Run {
   /// `runs_cancel_deadline_at_idx` (cancel_deadline_at) over active runs with a
   /// deadline, and `runs_wait_expires_at_idx` (wait_expires_at) over suspended runs
   /// with one. Prisma may report them as drift; they are not missing.
+  /// `runs_trigger_message_idx` (trigger_message_id) over runs a message started,
+  /// read by an agent's Communications list (20261104090100), is managed the same way.
   @@map("runs")
 }
 
