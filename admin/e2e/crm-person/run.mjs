@@ -6,6 +6,7 @@ import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/page.mjs'
 import { createPersonFixture } from './fixtures.mjs'
 import { captureDoorways } from './screens.mjs'
+import { settled } from '../deepcrm-tools/helpers.mjs'
 
 process.env.NESSIE_CRM_PERSON_E2E_FIXTURE = '1'
 process.env.NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE = '1'
@@ -34,6 +35,7 @@ try {
     page.on('pageerror', error => { errors.push(String(error)); console.error('PAGE ERROR', String(error)) })
     const person = `${adminUrl}/comms/customers/deepcrm/${fixture.ids.team}/record-1`
     const take = async name => {
+      await settled(page)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false,
         `${width} ${name}: no horizontal overflow`)
       await page.screenshot({ path: resolve(shots, `${before ? 'before' : 'after'}-${width}-${name}.png`), fullPage: true })
@@ -53,6 +55,10 @@ try {
     await page.getByRole('link', { name: 'Harbour Workshop works at', exact: true }).waitFor()
     assert.equal(await page.getByRole('link', { name: 'Client profile setup', exact: true }).count(), 0)
     await take('person')
+    if (width === 390) {
+      await page.getByRole('button', { name: 'Manage relationships', exact: true }).scrollIntoViewIfNeeded()
+      await take('person-relationships')
+    }
     await page.getByRole('link', { name: 'Harbour Workshop works at', exact: true }).click()
     await page.getByRole('heading', { name: 'Harbour Workshop', exact: true }).waitFor()
     await page.goto(person)
@@ -60,6 +66,8 @@ try {
     await page.getByRole('button', { name: 'Add note', exact: true }).click()
     await page.getByLabel('Summary', { exact: true }).fill('Send the agenda first')
     await page.getByLabel('Notes', { exact: true }).fill('Casey asked for the agenda before our next meeting.')
+    await page.waitForFunction(() => [...document.querySelectorAll('button')].some(
+      button => button.textContent?.trim() === 'Save entry' && !button.disabled))
     await take('note-form')
     fixture.setRefuseWrite(true)
     await page.getByRole('button', { name: 'Save entry', exact: true }).click()
@@ -112,6 +120,7 @@ try {
     page.setDefaultTimeout(60_000)
     page.on('pageerror', error => console.error('PAGE ERROR', String(error)))
     const take = async name => {
+      await settled(page)
       await page.screenshot({ path: resolve(shots, `${before ? 'before' : 'after'}-${width}-${name}.png`), fullPage: true })
       evidence.push({ width, name, url: page.url() })
       console.log(`Captured ${width} ${name}`)
