@@ -160,7 +160,8 @@ databaseTest('the list orders exchanges by their latest linked reply and reads e
     tenant: { organizationId: fixture.organizationId, teamId: fixture.teamId },
     actionContext: { requestId: suffix },
   }
-  const at = (minute: number) => new Date(Date.UTC(2026, 10, 4, 8, minute))
+  // Well before now: the list reads up to its own snapshot instant.
+  const at = (minute: number) => new Date(Date.UTC(2026, 0, 4, 8, minute))
   const peer = await prisma.agent.create({ data: {
     organizationId: fixture.organizationId, projectId: fixture.projectId, teamId: fixture.teamId, name: 'Peer',
   } })
