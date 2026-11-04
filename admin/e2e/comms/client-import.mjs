@@ -28,7 +28,7 @@ const walkFile = async ({ adminUrl, browser, createCommsFixtures, createPage, sh
     assert(bounds.x > 1000 && bounds.y < 140, 'Add contacts is not in the top-right header')
     await shot(page, shots, 'by-hand')
     await dialog.getByRole('tab', { name: add.ways.import, exact: true }).click()
-    for (const source of ['file', 'linkedin', 'mailchimp', 'hubspot']) {
+    for (const source of ['file', 'linkedin', 'mailchimp']) {
       await dialog.getByRole('radio', { name: add.sources[source], exact: true }).waitFor()
     }
     assert(await dialog.getByRole('button', { name: add.continue, exact: true }).isDisabled(), 'Continue was offered with nothing to read')
@@ -312,38 +312,14 @@ const walkSources = async ({ adminUrl, browser, createCommsFixtures, createPage,
 
     // Back discards what was read, and the other sources say what they need.
     await dialog.getByRole('button', { name: add.review.back, exact: true }).click()
-    await dialog.getByRole('radio', { name: 'HubSpot', exact: true }).click()
-    assert(!new URL(page.url()).searchParams.has('importId'), 'Back kept the discarded import in the address')
-    await dialog.getByText(fill(add.hubspot.connectedAs, { account: '4455' }), { exact: true }).waitFor()
-    const which = field(dialog, add.hubspot.which)
-    await which.getByRole('option', { name: fill(add.countedChoice, { name: 'Webinar sign-ups', count: '212' }) }).waitFor({ state: 'attached' })
-    assert(await which.getByRole('option').allTextContents().then((all) => all.includes('Partners')), 'A list with no size was dropped')
-    assert(await proceed.isEnabled(), 'All contacts needs no further choice')
-    await shot(page, shots, 'hubspot')
+    assert(await dialog.getByRole('radio', { name: 'HubSpot', exact: true }).count() === 0,
+      'HubSpot is an agent connector, not a built-in import source')
     await dialog.getByRole('radio', { name: 'LinkedIn', exact: true }).click()
     await dialog.getByRole('button', { name: fill(add.signIn.connect, { service: 'LinkedIn' }), exact: true }).waitFor()
     assert((await dialog.locator('input[type=file]').getAttribute('accept')).includes('.zip'), 'LinkedIn’s own archive cannot be chosen')
     await shot(page, shots, 'linkedin')
   } finally { await context.close() }
 
-  // A source is drawn only where it has something to say.
-  const states = [
-    [{ hubspot: { state: 'is_crm', account: '4455' } }, add.hubspot.sameCrm, add.hubspot.openPeople],
-    [{ hubspot: { state: 'forbidden', account: null } }, add.hubspot.forbidden, null],
-    [{ hubspot: { state: 'not_connected', account: null }, superAdmin: true }, add.hubspot.notConnected, add.hubspot.connect],
-  ]
-  for (const [options, text, link] of states) {
-    const state = clientImportFixture(createCommsFixtures, options)
-    const screen = await createPage(browser, state, 1280, 900)
-    try {
-      const dialog = await openAdd(screen.page, adminUrl)
-      await dialog.getByRole('tab', { name: add.ways.import, exact: true }).click()
-      await dialog.getByRole('radio', { name: 'HubSpot', exact: true }).click()
-      await dialog.getByText(text, { exact: true }).waitFor()
-      if (link) await dialog.getByRole('link', { name: link, exact: true }).waitFor()
-      assert(await dialog.getByRole('button', { name: add.continue, exact: true }).isDisabled(), 'HubSpot offered a read it cannot make')
-    } finally { await screen.context.close() }
-  }
   const bare = clientImportFixture(createCommsFixtures, {
     hubspot: { state: 'not_connected', account: null }, mailchimp: false, text: false })
   const plain = await createPage(browser, bare, 1280, 900)

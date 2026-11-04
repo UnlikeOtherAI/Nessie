@@ -71,8 +71,7 @@ dbTest('CRM authorities and linked customer rows follow current team entitlement
     config: { mode: 'local', integrations: { deepCrmMcpUrl: 'https://deepcrm.example.test/mcp' } },
     mcpSecretStore: createPgSecretStore(prisma, 'isolated-test-encryption-key', { refPrefix: 'secret_mcp_' }),
   } as unknown as RouteDeps
-  registerCommsCustomerAuthorityRoutes(app, deps, async ({ accessToken }) =>
-    accessToken.startsWith('same-portal') ? '123456' : '987654')
+  registerCommsCustomerAuthorityRoutes(app, deps)
   registerCommsContactRoutes(app, deps)
   t.after(async () => {
     await app.close()
@@ -130,11 +129,10 @@ dbTest('CRM authorities and linked customer rows follow current team entitlement
     headers: { origin: 'https://app.example.test' },
     payload: { provider: 'hubspot', accessToken: samePortalToken, dedicatedScopeConfirmed: true },
   })
-  assert.equal(rotated.statusCode, 200)
+  assert.equal(rotated.statusCode, 400)
   const afterRotation = await prisma.commsCrmAuthority.findUnique({ where: { id: visibleAuthority.id } })
   assert.equal(afterRotation?.providerAccountId, '123456')
-  assert.equal(await createMcpSecretResolver(prisma, 'isolated-test-encryption-key')
-    .resolve(afterRotation?.connectionRef ?? ''), samePortalToken)
+  assert.equal(afterRotation?.connectionRef, visibleAuthority.connectionRef)
   const otherPortal = await app.inject({
     method: 'PUT', url: `/api/comms/crm-authorities/${visibleTeam.id}`,
     headers: { origin: 'https://app.example.test' },
@@ -142,7 +140,7 @@ dbTest('CRM authorities and linked customer rows follow current team entitlement
       provider: 'hubspot', accessToken: `other-portal-token-${suffix}`, dedicatedScopeConfirmed: true,
     },
   })
-  assert.equal(otherPortal.statusCode, 409)
+  assert.equal(otherPortal.statusCode, 400)
   assert.equal((await prisma.commsCrmAuthority.findUnique({ where: { id: visibleAuthority.id } }))?.connectionRef,
     afterRotation?.connectionRef)
   const switching = await app.inject({

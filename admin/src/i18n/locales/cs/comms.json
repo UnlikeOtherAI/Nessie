@@ -736,14 +736,14 @@
       },
       "records": {
         "title": "S kým mluvíte",
-        "body": "Kontakty, firmy a to, kde v obchodním cyklu každý je, uložené v Nessie nebo ve vašem HubSpotu."
+        "body": "Kontakty, firmy a fáze obchodního procesu uložené v DeepCRM a automaticky propojené s vaším týmem."
       },
       "trial": "Vyzkoušet Klienty měsíc zdarma",
       "back": "Zpět",
       "trialNote": "První měsíc je zdarma. Nic se neúčtuje, dokud si nevyberete plán."
     },
     "guide": {
-      "lead": "Tři kroky a Klienti fungují.",
+      "lead": "Připojte kanál a určete, kdo odpovídá.",
       "channel": {
         "title": "Připojte kanál",
         "body": "Kanál je adresa, na kterou zákazníci píší: sdílená schránka, vaše facebooková stránka a instagramový účet, SMS číslo nebo WhatsApp číslo. Jeho zprávy přistávají ve Schránce.",
@@ -761,21 +761,6 @@
         "docs": "Napsat, co mají agenti vědět",
         "replies": "Uložené odpovědi",
         "perChannel": "Tohle zvolíte u každého kanálu, jakmile je připojený."
-      },
-      "records": {
-        "title": "Veďte záznamy o zákaznících",
-        "body": "Nessie za vás vede kontakty, firmy a fáze obchodního cyklu. Už používáte HubSpot? Připojte místo toho ten.",
-        "useNessie": "Použít záznamy Nessie",
-        "useHubSpot": "Připojit HubSpot",
-        "saving": "Nastavuje se…",
-        "ready": "Záznamy: {{provider}}",
-        "providers": {
-          "nessie": "Nessie",
-          "hubspot": "HubSpot"
-        },
-        "open": "Záznamy o zákaznících",
-        "failed": "Záznamy se nepodařilo nastavit.",
-        "askAdmin": "Kde se záznamy vedou, volí vlastník nebo správce týmu."
       }
     },
     "help": {
@@ -785,7 +770,7 @@
       },
       "who": {
         "title": "Kdo co dělá",
-        "body": "Administrátoři připojují kanály a volí, kde se vedou záznamy. Kdokoli z týmu odpovídá, přiřazuje a uzavírá konverzace. Agent jedná v rámci role nastavené u každého kanálu."
+        "body": "Správci připojují kanály. DeepCRM uchovává zákaznické záznamy týmu. Členové týmu odpovídají, přiřazují a řeší konverzace; agenti používají oprávnění nastavená pro jednotlivé kanály."
       },
       "terms": {
         "title": "Co znamenají slova",

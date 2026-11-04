@@ -44,7 +44,7 @@
   "settings": {
     "back": "Zurück",
     "title": "Kundendaten",
-    "subtitle": "Wo dieses Team seine Kontakte und Unternehmen führt.",
+    "subtitle": "DeepCRM speichert die Kundendaten dieses Teams und verbindet sich automatisch über Ihre UnlikeOtherAI-Anmeldung.",
     "team": "Team",
     "adminRequired": "Wo die Daten geführt werden, wählt die Teaminhaberin, der Teaminhaber oder ein Admin.",
     "uoaRequired": "Schließen Sie die Verknüpfung dieser Organisation und dieses Teams ab, bevor Sie Nessie-Daten wählen.",
@@ -69,7 +69,7 @@
       "mappingField": "Verwenden Sie den DeepCRM-Schlüssel: Kleinbuchstaben, Ziffern und Unterstriche, beginnend mit einem Buchstaben.",
       "mappingNotFound": "Das DeepCRM dieses Teams hat kein solches Objekt oder Attribut. Prüfen Sie den Schlüssel oder verwenden Sie person und name aus der Standardvorlage.",
       "deepCrmNotInstalled": "DeepCRM ist auf dieser Nessie-Instanz noch nicht eingerichtet. Bitten Sie Ihren Instanzbetreiber, den DeepCRM-App-Schlüssel hinzuzufügen, und versuchen Sie es erneut.",
-      "deepCrmRefused": "DeepCRM hat Ihre UnlikeOtherAI-Anmeldung für dieses Team abgelehnt. Melden Sie sich erneut an oder bitten Sie eine Team-Inhaberin bzw. einen Team-Admin, die CRM-Auswahl zu speichern.",
+      "deepCrmRefused": "DeepCRM hat Ihre UnlikeOtherAI-Anmeldung für dieses Team abgelehnt. Melden Sie sich erneut an oder bitten Sie einen Teaminhaber oder Administrator, die Verbindung zu prüfen.",
       "deepCrmUnreachable": "DeepCRM war nicht erreichbar. Versuchen Sie es in ein paar Minuten erneut.",
       "teamUnavailable": "Dieses Team ist für Sie nicht mehr verfügbar. Laden Sie die Seite neu und wählen Sie ein anderes Team.",
       "authorityPopulated": "Mit dem aktuellen CRM dieses Teams sind bereits Kunden verknüpft, daher kann es hier nicht gewechselt werden.",
@@ -86,7 +86,8 @@
     "advanced": "Feldnamen der Datensätze",
     "advancedHelp": "Nur für ein DeepCRM mit eigenen Datensatztypen. Die Standardeinrichtung braucht hier keine Änderung.",
     "serviceTokenHelp": "In HubSpot: Einstellungen › Integrationen › Private Apps. Die App braucht die Bereiche Kontakte und Unternehmen.",
-    "connectHubSpot": "HubSpot verbinden"
+    "connectHubSpot": "HubSpot verbinden",
+    "automatic": "DeepCRM speichert die Kundendaten dieses Teams und verbindet sich automatisch über Ihre UnlikeOtherAI-Anmeldung."
   },
   "detail": {
     "title": "Kunde",
@@ -318,8 +319,8 @@
     "failed": "Dieser Kontakt konnte nicht hinzugefügt werden. Prüfen Sie die Daten, bevor Sie es erneut versuchen.",
     "loadFailed": "Ihre CRM-Teams konnten nicht geladen werden.",
     "noCrm": "Für dieses Team sind noch keine Kundendaten eingerichtet.",
-    "configure": "Daten einrichten",
-    "askAdmin": "Bitten Sie die Teaminhaberin, den Teaminhaber oder einen Admin, die Kundendaten einzurichten.",
+    "configure": "CRM-Verbindung prüfen",
+    "askAdmin": "Bitten Sie einen Teaminhaber oder Administrator, die DeepCRM-Verbindung zu prüfen.",
     "lead": {
       "contacts": "Jemand, mit dem Sie sprechen. Wer an einen Kanal schreibt, wird automatisch angelegt; hier fügen Sie jemanden von Hand hinzu.",
       "businesses": "Ein Unternehmen, an das Sie verkaufen: Interessent oder Kunde. Seine Personen und Standorte hängen daran.",

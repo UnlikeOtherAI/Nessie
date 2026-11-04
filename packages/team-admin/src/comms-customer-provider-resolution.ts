@@ -3,7 +3,6 @@ import type { McpToolResult } from '@nessie/mcp-client'
 import { CustomerProviderError, type CustomerProvider } from './comms-customer-provider.js'
 import { createDeepCrmCustomerProvider } from './comms-deepcrm-customer.js'
 import type { DeepCrmObject } from './comms-deepcrm-data.js'
-import { createHubSpotCustomerProvider } from './comms-hubspot-customer.js'
 
 /** A team's CRM choice, as `CommsCrmAuthority` stores it. */
 export type CustomerAuthority = {
@@ -46,12 +45,8 @@ export const customerProviderForAuthority = async (input: {
     orgId: authority.externalOrgId ?? authority.organizationId,
     teamId: authority.externalTeamId ?? authority.teamId,
   }
-  if (authority.provider === 'hubspot') {
-    const accessToken = await input.secretResolver.resolve(authority.connectionRef)
-    if (!accessToken) {
-      throw new CustomerProviderError('UNAVAILABLE', 'HubSpot needs a working connection.')
-    }
-    return createHubSpotCustomerProvider({ ...scope, accessToken })
+  if (authority.provider !== 'deepcrm') {
+    throw new CustomerProviderError('UNAVAILABLE', 'HubSpot is an agent connector, not CRM storage.')
   }
   if (!authority.objectType || !authority.displayNameAttribute) {
     throw new CustomerProviderError('UNAVAILABLE', 'DeepCRM needs its customer schema mapping.')

@@ -44,7 +44,7 @@
   "settings": {
     "back": "Atrás",
     "title": "Fichas de clientes",
-    "subtitle": "Dónde guarda este equipo sus contactos y empresas.",
+    "subtitle": "DeepCRM guarda los registros de clientes de este equipo y se conecta automáticamente con tu sesión de UnlikeOtherAI.",
     "team": "Equipo",
     "adminRequired": "Dónde se guardan las fichas lo elige el propietario o un administrador del equipo.",
     "uoaRequired": "Termina de vincular esta organización y este equipo antes de elegir las fichas de Nessie.",
@@ -69,7 +69,7 @@
       "mappingField": "Usa la clave de DeepCRM: minúsculas, números y guiones bajos, empezando por una letra.",
       "mappingNotFound": "El DeepCRM de este equipo no tiene ese objeto ni ese atributo. Revisa la clave o usa person y name de la plantilla estándar.",
       "deepCrmNotInstalled": "DeepCRM aún no está configurado en esta instancia de Nessie. Pide al operador de la instancia que añada su clave de aplicación de DeepCRM y vuelve a intentarlo.",
-      "deepCrmRefused": "DeepCRM rechazó tu inicio de sesión de UnlikeOtherAI para este equipo. Vuelve a iniciar sesión o pide a un propietario o administrador del equipo que guarde la elección de CRM.",
+      "deepCrmRefused": "DeepCRM rechazó tu sesión de UnlikeOtherAI para este equipo. Vuelve a iniciar sesión o pide a un propietario o administrador que compruebe la conexión.",
       "deepCrmUnreachable": "No se pudo contactar con DeepCRM. Inténtalo de nuevo en unos minutos.",
       "teamUnavailable": "Este equipo ya no está disponible para ti. Recarga la página y elige otro equipo.",
       "authorityPopulated": "Ya hay clientes vinculados al CRM actual de este equipo, así que no se puede cambiar aquí.",
@@ -86,7 +86,8 @@
     "advanced": "Nombres de campo de las fichas",
     "advancedHelp": "Solo para un DeepCRM con tipos de ficha propios. La configuración estándar no necesita cambios aquí.",
     "serviceTokenHelp": "En HubSpot: Configuración › Integraciones › Aplicaciones privadas. La aplicación necesita los permisos de contactos y empresas.",
-    "connectHubSpot": "Conectar HubSpot"
+    "connectHubSpot": "Conectar HubSpot",
+    "automatic": "DeepCRM guarda los registros de clientes de este equipo y se conecta automáticamente con tu sesión de UnlikeOtherAI."
   },
   "detail": {
     "title": "Cliente",
@@ -318,8 +319,8 @@
     "failed": "No se pudo añadir este contacto. Revisa las fichas antes de volver a intentarlo.",
     "loadFailed": "No se pudieron cargar tus equipos CRM.",
     "noCrm": "Las fichas de clientes todavía no están configuradas para este equipo.",
-    "configure": "Configurar fichas",
-    "askAdmin": "Pide al propietario o a un administrador del equipo que configure las fichas de clientes.",
+    "configure": "Comprobar conexión del CRM",
+    "askAdmin": "Pide a un propietario o administrador del equipo que compruebe la conexión de DeepCRM.",
     "lead": {
       "contacts": "Alguien con quien hablas. Quien escribe a un canal se añade solo; aquí añades a alguien a mano.",
       "businesses": "Una empresa a la que vendes: un prospecto o un cliente. Sus personas y lugares se vinculan a ella.",

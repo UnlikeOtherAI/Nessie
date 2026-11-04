@@ -44,7 +44,7 @@
   "settings": {
     "back": "Retour",
     "title": "Fiches clients",
-    "subtitle": "Où cette équipe tient ses contacts et ses entreprises.",
+    "subtitle": "DeepCRM conserve les fiches clients de cette équipe et se connecte automatiquement via votre connexion UnlikeOtherAI.",
     "team": "Équipe",
     "adminRequired": "Le propriétaire ou un administrateur de l’équipe choisit où les fiches sont tenues.",
     "uoaRequired": "Terminez la liaison de cette organisation et de cette équipe avant de choisir les fiches Nessie.",
@@ -69,7 +69,7 @@
       "mappingField": "Utilisez la clé DeepCRM : lettres minuscules, chiffres et tirets bas, en commençant par une lettre.",
       "mappingNotFound": "Le DeepCRM de cette équipe n'a pas cet objet ni cet attribut. Vérifiez la clé ou utilisez person et name du modèle standard.",
       "deepCrmNotInstalled": "DeepCRM n'est pas encore configuré sur cette instance Nessie. Demandez à l'opérateur de l'instance d'ajouter sa clé d'application DeepCRM, puis réessayez.",
-      "deepCrmRefused": "DeepCRM a refusé votre connexion UnlikeOtherAI pour cette équipe. Reconnectez-vous ou demandez à un propriétaire ou administrateur de l'équipe d'enregistrer le choix du CRM.",
+      "deepCrmRefused": "DeepCRM a refusé votre connexion UnlikeOtherAI pour cette équipe. Reconnectez-vous ou demandez à un propriétaire ou administrateur de vérifier la connexion.",
       "deepCrmUnreachable": "DeepCRM est injoignable. Réessayez dans quelques minutes.",
       "teamUnavailable": "Cette équipe ne vous est plus accessible. Rechargez la page et choisissez une autre équipe.",
       "authorityPopulated": "Des clients sont déjà liés au CRM actuel de cette équipe ; il ne peut donc pas être changé ici.",
@@ -86,7 +86,8 @@
     "advanced": "Noms des champs des fiches",
     "advancedHelp": "Seulement pour un DeepCRM doté de ses propres types de fiches. La configuration standard n’a rien à changer ici.",
     "serviceTokenHelp": "Dans HubSpot : Paramètres › Intégrations › Applications privées. L’application a besoin des portées contacts et entreprises.",
-    "connectHubSpot": "Connecter HubSpot"
+    "connectHubSpot": "Connecter HubSpot",
+    "automatic": "DeepCRM conserve les fiches clients de cette équipe et se connecte automatiquement via votre connexion UnlikeOtherAI."
   },
   "detail": {
     "title": "Client",
@@ -318,8 +319,8 @@
     "failed": "Ce contact n’a pas pu être ajouté. Vérifiez les fiches avant de réessayer.",
     "loadFailed": "Impossible de charger vos équipes CRM.",
     "noCrm": "Les fiches clients ne sont pas encore configurées pour cette équipe.",
-    "configure": "Configurer les fiches",
-    "askAdmin": "Demandez au propriétaire ou à un administrateur de l’équipe de configurer les fiches clients.",
+    "configure": "Vérifier la connexion au CRM",
+    "askAdmin": "Demandez à un propriétaire ou administrateur de l’équipe de vérifier la connexion à DeepCRM.",
     "lead": {
       "contacts": "Quelqu’un à qui vous parlez. Les personnes qui écrivent sur un canal sont ajoutées pour vous ; ici vous en ajoutez une à la main.",
       "businesses": "Une entreprise à qui vous vendez : un prospect ou un client. Ses personnes et ses lieux lui sont rattachés.",

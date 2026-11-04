@@ -44,7 +44,7 @@
   "settings": {
     "back": "Zpět",
     "title": "Záznamy o zákaznících",
-    "subtitle": "Kde tento tým vede své kontakty a firmy.",
+    "subtitle": "DeepCRM ukládá zákaznické záznamy tohoto týmu a připojuje se automaticky přes vaše přihlášení UnlikeOtherAI.",
     "team": "Tým",
     "adminRequired": "Kde se záznamy vedou, volí vlastník nebo správce týmu.",
     "uoaRequired": "Před volbou záznamů Nessie dokončete propojení této organizace a týmu.",
@@ -69,7 +69,7 @@
       "mappingField": "Použijte klíč z DeepCRM: malá písmena, číslice a podtržítka, na začátku písmeno.",
       "mappingNotFound": "DeepCRM tohoto týmu takový objekt ani atribut nemá. Zkontrolujte klíč, nebo použijte person a name ze standardní šablony.",
       "deepCrmNotInstalled": "DeepCRM zatím na této instanci Nessie není nastavené. Požádejte správce instance, aby doplnil aplikační klíč DeepCRM, a zkuste to znovu.",
-      "deepCrmRefused": "DeepCRM odmítlo vaše přihlášení UnlikeOtherAI pro tento tým. Přihlaste se znovu, nebo požádejte vlastníka či správce týmu, aby volbu CRM uložil.",
+      "deepCrmRefused": "DeepCRM odmítlo vaše přihlášení UnlikeOtherAI pro tento tým. Přihlaste se znovu nebo požádejte vlastníka či správce týmu o kontrolu připojení.",
       "deepCrmUnreachable": "DeepCRM se nepodařilo zastihnout. Zkuste to za pár minut.",
       "teamUnavailable": "Tento tým už pro vás není dostupný. Obnovte stránku a vyberte jiný tým.",
       "authorityPopulated": "K současnému CRM tohoto týmu už jsou připojení zákazníci, takže ho tady nelze změnit.",
@@ -86,7 +86,8 @@
     "advanced": "Názvy polí záznamů",
     "advancedHelp": "Jen pro DeepCRM s vlastními typy záznamů. Standardní nastavení tu nic měnit nemusí.",
     "serviceTokenHelp": "V HubSpotu: Nastavení › Integrace › Soukromé aplikace. Aplikace potřebuje oprávnění ke kontaktům a firmám.",
-    "connectHubSpot": "Připojit HubSpot"
+    "connectHubSpot": "Připojit HubSpot",
+    "automatic": "DeepCRM ukládá zákaznické záznamy tohoto týmu a připojuje se automaticky přes vaše přihlášení UnlikeOtherAI."
   },
   "detail": {
     "title": "Zákazník",
@@ -322,8 +323,8 @@
     "failed": "Tento kontakt se nepodařilo přidat. Než to zkusíte znovu, zkontrolujte záznamy.",
     "loadFailed": "Týmy CRM se nepodařilo načíst.",
     "noCrm": "Záznamy o zákaznících zatím nejsou pro tento tým nastavené.",
-    "configure": "Nastavit záznamy",
-    "askAdmin": "Požádejte vlastníka nebo správce týmu, aby záznamy o zákaznících nastavil.",
+    "configure": "Zkontrolovat připojení CRM",
+    "askAdmin": "Požádejte vlastníka nebo správce týmu o kontrolu připojení DeepCRM.",
     "lead": {
       "contacts": "Někdo, s kým mluvíte. Lidé, kteří napíší na kanál, se přidávají sami; tady přidáte někoho ručně.",
       "businesses": "Firma, které prodáváte: zájemce nebo klient. Její lidé a místa se k ní propojí.",
