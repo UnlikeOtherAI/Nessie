@@ -122,6 +122,16 @@ export type RecordThoughtRecallSignalBody = z.infer<
 >
 
 /**
+ * A verifier's verdict on one applied memory (`PUT /api/thoughts/recalls/:id/outcome`),
+ * written with source `verifier`. Supersedes the `user_signal` route, which
+ * nothing calls.
+ */
+export const RecordThoughtRecallOutcomeBodySchema = z.object({
+  outcome: z.enum(['pass', 'fail', 'unknown']),
+}).strict()
+export type RecordThoughtRecallOutcomeBody = z.infer<typeof RecordThoughtRecallOutcomeBodySchema>
+
+/**
  * Immutable identity captured when a completed user-triggered run schedules
  * post-run memory consolidation. The queue consumer must never reconstruct
  * billable identity from a channel, mutable membership, or message history.

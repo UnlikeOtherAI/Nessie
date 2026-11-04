@@ -2,7 +2,8 @@ import type { ChannelDecisionChoice } from '@nessie/schemas'
 
 import type { DecisionAnswer, DecisionModelClient, DecisionQuestion } from './decision-model.js'
 import {
-  choice, confidentChoice, DECISION_REACTIONS, evaluatedChoices, excerpt, reactionFor, reactionQuestion,
+  choice, confidentChoice, correctsPreviousReply, DECISION_REACTIONS, evaluatedChoices, excerpt, followsAgentReply,
+  PREVIOUS_REPLY_QUESTION_ID, previousReplyQuestion, reactionFor, reactionQuestion,
 } from './decision-questions.js'
 import type { LedgerAttribution } from './ledger.js'
 
@@ -147,6 +148,12 @@ export const judgeOneOnOneTurn = async (
   },
 ): Promise<{
   choices: ChannelDecisionChoice[]
+  /**
+   * Whether the latest message corrects the agent's reply right before it:
+   * outcome evidence for the memories that reply's run applied. Undefined
+   * when no agent reply comes right before it, or Jev is not sure.
+   */
+  correctsPreviousReply?: boolean
   judgement: OneOnOneJudgement
   /** The button the latest message took, exactly as offered, when Jev is sure of both. */
   offerAnswer?: string
@@ -154,6 +161,7 @@ export const judgeOneOnOneTurn = async (
   const questions = {
     ...questionsFor(input.earlierMessages),
     ...(input.offer?.options.length ? offerQuestions(input.offer) : {}),
+    ...(followsAgentReply(input.recentMessages) ? { [PREVIOUS_REPLY_QUESTION_ID]: previousReplyQuestion() } : {}),
   }
   const answers = await client.evaluate({
     state: {
@@ -178,22 +186,25 @@ export const judgeOneOnOneTurn = async (
     && confidentChoice(answers, 'offer_exact', OFFER_ANSWER_MINIMUM_PROBABILITY) === 'exact'
     ? { offerAnswer: offered.key }
     : {}
+  const corrects = correctsPreviousReply(answers, ONE_ON_ONE_MINIMUM_PROBABILITY)
+  const verdict = corrects === undefined ? {} : { correctsPreviousReply: corrects }
 
   const response = confident(answers, 'response')
   if (response === 'acknowledge') {
     const emoji = reactionFor(confident(answers, 'reaction'))
-    return { choices, ...offerAnswer, judgement: { shape: 'acknowledge', emoji } }
+    return { choices, ...offerAnswer, ...verdict, judgement: { shape: 'acknowledge', emoji } }
   }
 
   const shape = response === 'act' ? 'act' : 'reply'
   const target = input.earlierMessages.find(
     (_message, index) => earlierKey(index) === confident(answers, 'earlier'),
   )
-  if (!target) return { choices, ...offerAnswer, judgement: { shape } }
+  if (!target) return { choices, ...offerAnswer, ...verdict, judgement: { shape } }
   const reference = confident(answers, 'reference')
   return {
     choices,
     ...offerAnswer,
+    ...verdict,
     judgement: {
       shape,
       earlier: { messageId: target.id, reference: isReference(reference) ? reference : 'mention' },

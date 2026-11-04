@@ -219,7 +219,7 @@ subscribe(
   'orchestrate.decide',
   async (job) => {
     const payload = OrchestrateDecideJobPayloadSchema.parse(job.payload)
-    await executeOrchestrateDecideJob({ modelClient, decisionClient, prisma, realtimeTransport }, payload)
+    await executeOrchestrateDecideJob({ modelClient, decisionClient, learnedMemory, prisma, realtimeTransport }, payload)
   },
   { concurrency: runConcurrency, signal: abortSignal },
 )
