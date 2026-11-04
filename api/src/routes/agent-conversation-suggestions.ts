@@ -21,7 +21,7 @@ export const registerAgentConversationSuggestionRoutes = (app: FastifyInstance, 
     }, {
       ...params, ...query,
       organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
-      projectId: actor.tenant.projectId ?? null, userId: actor.actor.actorId,
+      userId: actor.actor.actorId,
       ...(actor.actionContext.uoaIdentity ? { uoaIdentity: actor.actionContext.uoaIdentity } : {}),
     })
     if (!result) {

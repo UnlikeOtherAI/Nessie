@@ -49,6 +49,11 @@ Every read rechecks the DM audience and every retained source's deletion, edits,
 conversation membership and disclosure scope. Invalidated sources hide the result
 immediately even during cooldown. Generation repeats those checks before returning.
 Inference uses the configured shared model and attributes usage to the requester.
+The job captures the DM's project for attribution, never the session's ambient
+project. Before reading history and before saving, the worker re-admits the
+original person and selected team through its human-authority factory. Refusal
+withholds generation; an unavailable authority check leaves the job retryable.
+A home moved to another project while queued cannot charge the original project.
 
 
 ## Verification commands
