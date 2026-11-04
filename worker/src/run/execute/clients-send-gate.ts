@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import { CLIENTS_REPLY_TOOL_ID } from '@nessie/runtime'
 import { CLIENTS_AGENT_REPLY_CAPS, CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { prepareCommsAgentEndpointAuthority, findAgentChannelRole, prepareCommsQuestionReplyAuthority,
-  type CommsSourceAuthorityDeps } from '@nessie/team-admin'
+  prepareCommsServiceReplyAuthority, type CommsSourceAuthorityDeps } from '@nessie/team-admin'
 
 import { decodeClientsReplyToken } from '@nessie/team-admin'
 import { liveApproverOrNull } from './approver.js'
@@ -24,7 +24,11 @@ export type ClientsSendGateContext = Pick<RunContext, 'consumedSources' | 'comms
  * because the policy evaluator defaults to allow and seeds no rule for it.
  *
  * Ordinary email requires human Send, including legacy `auto` grants. Only
- * the fresh exact Share-answer wake may use its human-released reply authority.
+ * the fresh exact Share-answer wake may use its human-released reply authority,
+ * and, on every channel, the fresh wake a settled customer service result
+ * queued (`prepareCommsServiceReplyAuthority`): the service's standing grant or
+ * a manager's Approve is the human release for that exact result, in place of
+ * rule 1 (docs/standards/clients-services.md, Decision 1).
  * For other providers, approval is not required only when all four
  * hold, checked in this order:
  *
@@ -170,9 +174,14 @@ const assess = async (
     ? await prepareCommsAgentEndpointAuthority(prisma, { endpointId: target.endpoint.id,
       organizationId: target.endpoint.organizationId, teamId: target.endpoint.teamId,
       agentId: context.agent.id, sending: true, expectedBinding: binding }, deps) : null
-  const authorized = target.endpoint.provider === 'email'
+  // A settled service result's fresh wake carries its own human release on every channel.
+  const serviceReply = context.run?.id ? await prepareCommsServiceReplyAuthority(prisma, {
+    organizationId: context.channel.organizationId, agentId: context.agent.id, runId: context.run.id,
+    purpose: input.purpose, conversationId: context.commsConversationId ?? undefined, receipt: token,
+  }, deps) : null
+  const authorized = (serviceReply !== null && await serviceReply(prisma)) || (target.endpoint.provider === 'email'
     ? questionReply !== null && await questionReply(prisma)
-    : target.access.mode === 'auto' && standing !== null && await standing(prisma)
+    : target.access.mode === 'auto' && standing !== null && await standing(prisma))
   if (!authorized) return ask('role_needs_approval')
   if (token.e || input.purpose !== CLIENTS_REPLY_PURPOSE || context.commsConversationId !== token.c) {
     return ask('not_this_conversations_wake')

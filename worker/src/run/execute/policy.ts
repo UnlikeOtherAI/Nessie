@@ -80,6 +80,9 @@ type ToolDeniedOutputReason =
   // An untrusted internal event's wake reaching for a tool its event's
   // categories do not name (`internal-event-run-setup.ts`).
   | 'internal_event_confined'
+  // A customer service's run reaching past its one capability, its origins or
+  // its bound (`clients-service-setup.ts`).
+  | 'clients_service_confined'
   // The agent's Browser grant was switched off after its run started.
   | 'browser_grant_revoked'
 

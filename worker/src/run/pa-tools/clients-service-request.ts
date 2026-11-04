@@ -9,7 +9,6 @@ import {
   ClientsServiceStartJobSchema,
   CommsServiceFieldsSchema,
   CommsServiceLimitsSchema,
-  CommsServiceRequestActivityDetailSchema,
   validateServiceInput,
   type CommsServiceInput,
   type CommsServiceInputIssue,
@@ -18,16 +17,16 @@ import {
 import {
   APPROVAL_EXPIRY_SUSPENDED_RUN_MS,
   TooManyPendingApprovalsError,
+  appendCommsServiceActivity,
   commsReplyWindow,
   decodeClientsReplyToken,
-  ensureCommsEndpointRoom,
+  ensureCommsServiceRequestThread,
   lockCommsConversation,
   prepareCommsServiceGrantAuthority,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { loadOfferedServices, type OfferedService } from '../../control/clients-service-offer.js'
-import { createClientsServiceRequestThread } from '../../control/clients-service-request-thread.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { openServiceApproval, type ServiceApprovalRequest } from './clients-service-approval.js'
 import { agentClientChannels, agentConversation, channelName, runConversationId, stampClientsRead } from './clients-conversations.js'
@@ -134,6 +133,8 @@ type WriteInput = {
   customerLabel: string
   input: CommsServiceInput
   status: 'proposed' | 'awaiting_approval'
+  /** An `ask` request's approval, created in the same transaction. */
+  approvalRequestId?: string
   actor: { requestId: string }
   /** `prepareCommsServiceGrantAuthority` at the pinned revision, checked under the locks. */
   standing: (tx: Prisma.TransactionClient) => Promise<boolean>
@@ -179,24 +180,20 @@ const writeRequest = async (tx: Prisma.TransactionClient, input: WriteInput): Pr
   if (customerDay >= perCustomerPerDay) throw new RequestNotWritten({ refusal: CLIENTS_SERVICE_CUSTOMER_LIMIT })
   if (channelHour >= perEndpointPerHour) throw new RequestNotWritten({ refusal: CLIENTS_SERVICE_CHANNEL_LIMIT })
 
-  const room = await ensureCommsEndpointRoom(tx, endpoint)
-  const thread = await createClientsServiceRequestThread(tx, { roomChannelId: room.id, agentId: input.agentId,
-    requestId: input.requestId, serviceName: service.name, customerLabel: input.customerLabel })
+  // The request's one thread, which the approval card and the service run share.
+  const { threadId } = await ensureCommsServiceRequestThread(tx, { requestId: input.requestId, endpoint,
+    agentId: input.agentId, title: `${service.name} · ${input.customerLabel}` })
   await tx.commsServiceRequest.create({ data: {
     id: input.requestId, organizationId: endpoint.organizationId, teamId: endpoint.teamId, endpointId: endpoint.id,
     serviceId: service.id, serviceRevision: service.revision, conversationId: token.c, inboundMessageId: token.m,
     streamId: token.s, agentId: input.agentId, customerAddress: input.customerAddress, input: input.input,
-    status: input.status,
+    status: input.status, approvalRequestId: input.approvalRequestId ?? null,
   } })
   // The token the customer run read is spent, as a colleague question spends it.
   await tx.commsConversation.update({ where: { id: token.c },
     data: { revision: { increment: 1 }, sendFenceRevision: { increment: 1 } } })
-  await tx.commsActivity.create({ data: {
-    organizationId: endpoint.organizationId, endpointId: endpoint.id, conversationId: token.c,
-    actorAgentId: input.agentId, kind: 'service_request',
-    detail: CommsServiceRequestActivityDetailSchema.parse({ requestId: input.requestId, serviceId: service.id,
-      status: input.status, threadId: thread.id }),
-  } })
+  await appendCommsServiceActivity(tx, { id: input.requestId, organizationId: endpoint.organizationId,
+    endpointId: endpoint.id, conversationId: token.c, serviceId: service.id, agentId: input.agentId }, input.status)
   if (input.status === 'proposed') {
     await enqueueQueueJob(tx, {
       topic: CLIENTS_SERVICE_START_JOB,
@@ -204,7 +201,7 @@ const writeRequest = async (tx: Prisma.TransactionClient, input: WriteInput): Pr
       idempotencyKey: `clients-service-start:${input.requestId}`,
     })
   }
-  return { threadId: thread.id }
+  return { threadId }
 }
 
 /**
@@ -308,7 +305,7 @@ export const runClientsServiceRequestTool = async (
     const opened = await openServiceApproval(context, {
       request, grantedByUserId: service.grantedByUserId,
       expiresInMs: approvalExpiryMs(endpoint.provider, inbound.occurredAt),
-      write: (tx) => writeRequest(tx, write),
+      write: (tx, approvalRequestId) => writeRequest(tx, { ...write, approvalRequestId }),
     })
     if (!opened.created) return existingResult(context, token, service.id)
     await auditRequested(context, write, roomChannelId)

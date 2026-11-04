@@ -25,6 +25,7 @@ import { buildEmailSendApprovalHook } from './email-send-gate.js'
 import { buildMailboxSendApprovalHook } from './mailbox-send-gate.js'
 import { buildClientsReplyApprovalHook } from './clients-send-gate.js'
 import { buildClientsTextApprovalHook } from './clients-text-gate.js'
+import { buildClientsServiceApprovalHook, runMaySuspend } from './clients-service-setup.js'
 import { authorizeToolExecution, type ToolAuthorizationDecision } from './tool-authorization.js'
 import { buildApprovalSuspensionResult, createBuiltinToolExecutor } from './builtin-runtime-context.js'
 import { createCatalogDispatch } from './catalog-dispatch.js'
@@ -171,6 +172,7 @@ export const runExecutionAgentLoop = async (
         // does not own, so adding a family costs one comparison rather than a
         // second gate the next family could forget to consult.
         structuralGate: composeStructuralGates([
+          buildClientsServiceApprovalHook(payload.actorContext), // first: nobody to ask; confinement refused already
           buildSocialCommentApprovalHook(deps.prisma, context, {
             actorContext: payload.actorContext,
             requesterUserId: effectiveUserIdOfActor(payload.actorContext),
@@ -192,7 +194,8 @@ export const runExecutionAgentLoop = async (
             teamId: resolveRunTeamId({ channel: context.channel, actorContext: payload.actorContext }),
           }),
         ]),
-        maySuspendForApproval: options.maySuspendForApproval ?? !input.isHandoffTurn,
+        maySuspendForApproval: options.maySuspendForApproval
+          ?? runMaySuspend(payload.actorContext, input.isHandoffTurn),
         // The send-boundary judge. Inference the run paid for, so its
         // invocations count in the run's totals like compaction's do.
         runUtility: async (prompt: string) => {

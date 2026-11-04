@@ -317,6 +317,31 @@ export const ClientsServiceStartJobSchema = z.object({
 })
 export type ClientsServiceStartJob = z.infer<typeof ClientsServiceStartJobSchema>
 
+/** A service run's fixed bound: past either, every call is refused and the request settles `failed`. */
+export const CLIENTS_SERVICE_RUN_CAPS = { toolCalls: 40, wallclockMs: 10 * 60 * 1000 } as const
+
+/**
+ * `CommsServiceRequest.failureReason`: why a request ended without a result
+ * the run reported. Structural codes only, never customer or page text.
+ */
+export const CommsServiceFailureReasonSchema = z.enum([
+  /** Nobody approved it in time. */
+  'expired',
+  /** A manager pressed Cancel. */
+  'cancelled',
+  /** The browser left the service's origins. */
+  'off_origin',
+  /** The run spent its 40 calls or 10 minutes. */
+  'budget',
+  /** Whoever the run would act for no longer may. */
+  'authority',
+  /** The service was edited or paused after the request was made. */
+  'revision',
+  /** The run ended without reporting a result. */
+  'no_result',
+])
+export type CommsServiceFailureReason = z.infer<typeof CommsServiceFailureReasonSchema>
+
 // --- HTTP: /api/comms/endpoints/:id/services ------------------------------------
 
 /**
@@ -399,7 +424,5 @@ export const CommsServiceRequestActivityDetailSchema = z.object({
   requestId: z.string().uuid(),
   serviceId: z.string().uuid(),
   status: CommsServiceRequestStatusSchema,
-  /** The request's thread in the channel's activity room, written when the request is created. */
-  threadId: z.string().uuid().optional(),
 }).strict()
 export type CommsServiceRequestActivityDetail = z.infer<typeof CommsServiceRequestActivityDetailSchema>

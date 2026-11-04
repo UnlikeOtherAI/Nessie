@@ -167,21 +167,21 @@ The `clients.reply` run proposes; it never carries a request out.
   service's requests in the last hour against `perEndpointPerHour`; then the
   request's thread, the `CommsServiceRequest`, the revision and send-fence
   advance (the read token is spent, as `clients_ask` spends it) and one
-  `service_request` activity are written. The `clients.service.requested`
+  `service_request` activity (`appendCommsServiceActivity`) are written. The `clients.service.requested`
   audit entry (ids and status, never values) follows the commit, as an
   approval's does, so the chain's lock never nests inside the conversation's.
-- **The request's thread** (`clients-service-request-thread.ts`) is created
-  with every request in the channel's activity room: a conversation with the
-  channel's agent, opened by nobody, titled by service and customer, with
-  metadata `{ clientsServiceRequest: { requestId } }`. The activity detail
-  carries its `threadId` (the Inbox row's link); the service run is started in
-  it and finds it with `findClientsServiceRequestThread`.
+- **The request's thread** is made with every request by
+  `ensureCommsServiceRequestThread` (`@nessie/team-admin`), titled by service
+  and customer and found by `metadata.clientsServiceRequestId`; the approval
+  card goes there and the service run starts there, so there is never a
+  second one.
 - **`automatic`** writes the request `proposed` and enqueues
   `CLIENTS_SERVICE_START_JOB` (`startedBy: 'grant'`, idempotency key
   `clients-service-start:<requestId>`) in the same transaction. The tool tells
   the agent to end quietly and wait.
-- **`ask`** writes it `awaiting_approval` inside the transaction of its
-  `clients.service.run` approval (`createApprovalRequestOnce` with the writer as
+- **`ask`** writes it `awaiting_approval`, its `approvalRequestId` already
+  set, inside the transaction of its `clients.service.run` approval
+  (`createApprovalRequestOnce` with a pre-named `id` and the writer as
   `prepare`, locked per customer message and service, 30 minutes or the Meta
   reply window left, whichever is shorter). The approval context carries the
   request id, service, revision, channel, conversation, customer address,
@@ -199,7 +199,88 @@ The `clients.reply` run proposes; it never carries a request out.
 
 ## The service run
 
-To be written with `clients-service-setup.ts` and `clients_service_result`.
+**Start.** `CLIENTS_SERVICE_START_JOB` is handled by
+`startClientsServiceRequest` (`worker/src/control/clients-service-start.ts`).
+Under the conversation's locks the request must still be waiting (`proposed`
+for a `grant` start, `awaiting_approval` for an `approval` start), its service
+at the pinned revision and not paused, the agent still on the channel, and the
+person it acts for still standing behind it:
+
+- `grant`: only an `automatic` service; its grant must still stand
+  (`prepareCommsServiceGrantAuthority`, the writer's predicate, pinned to the
+  request's revision): the saver still the channel's `manager`, the channel
+  connected. Losing it pauses the service (`healthReason: grantor_lost_channel`) and
+  ends the request `failed` / `authority`.
+- `approval`: the request's approval row must be `approved`, by the job's
+  `approverUserId`, who is still an active member.
+- `calendar`: the person it acts for must own the named connected account.
+
+Then the request's own thread in the endpoint's activity room, found by
+`Thread.metadata.clientsServiceRequestId` (`ensureCommsServiceRequestThread`
+in `@nessie/team-admin`; the request writer posts an `ask` card into the same
+thread), a `system` kickoff (`clients-service-prompt.ts`: the procedure, the
+validated values as JSON between markers, the observed sender address for an
+`identity: sender` service, what the capability reaches, the result
+contract — never the customer's message), and one run as the agent with
+`effectiveUserId` the grantor or approver, purpose `clients.service` and
+`actionContext.clientsServiceRequestId`. The request becomes `running` with a
+`service_request` activity. A start that finds the request moved on does
+nothing.
+
+**What it holds** (`clients-service-setup.ts`, `clientsServiceRunHolds`):
+`tool_catalog`, `system_tool_feedback`, `clients_service_result`, and the
+capability's tools — `team_browser`: `browser_open`, `browser_control`,
+`browser_observe`, `browser_act`, `browser_tabs`, `browser_close` (never
+login, secret, download or Kelpie); `connector`: the named tools of the named
+instance, the rest of the run's MCP toolset dropped and refused at dispatch;
+`calendar`: `calendar_freebusy`, plus `calendar_event_create` for `create`. No
+machine toolset, no recall, no auto-continuation, and never a parked
+approval. The service never widens the agent: a tool its own policy does not
+grant (the Browser switch, a calendar grant, an explicit-grant connector tool)
+stays off.
+
+**Per call** (`runToolConfinement` → `clientsServiceRunRefusal`, reason
+`clients_service_confined`), every refusal structural:
+
+- the request must be `running` and bound to this run; an edited or paused
+  service ends it `failed` / `revision` and hands over;
+- 40 tool calls or 10 minutes (`CLIENTS_SERVICE_RUN_CAPS`) spent refuses every
+  call; the run's terminal transition then ends the request `failed` /
+  `budget` (or `no_result` when it never reported);
+- a tool outside the capability is refused by name;
+- browser: only `session: "team"`; navigation (`browser_open`, `navigate`,
+  `tab.goto`, `tabs.new`) only to a named origin; a live page found on another
+  origin ends the request `failed` / `off_origin`; the cross-origin write gate
+  and an unreadable gate are refusals, never approvals
+  (`clientsServiceBrowserRefusal` in `act-approval-gate.ts`);
+- calendar: the named calendar only, no attendees, no conference link, and
+  only for the account's owner.
+
+**Result, reply.** `clients_service_result` (`conversation` category, so a
+customer's wake never holds it; every other run withholds it) settles the
+request once by a conditional update. `done` / `not_possible`: an internal
+note authored by the agent and one `comms.agent.wake` with `serviceRequestId`
+(key `clients-service-result:<id>`). `needs_person`: a hand-over instead. The
+wake targets the conversation's newest customer message even if the agent
+already told the customer to wait, stamps `replyKickoffMessageId` once, and
+its kickoff names the service and outcome. That run's reply needs no second
+Send on any channel (Decision 1): `prepareCommsServiceReplyAuthority` releases
+only the first run of that kickoff, while the request is settled with its
+note, the service at its revision and not paused, the grantor still managing
+the channel (or the approval still standing) and the conversation neither
+assigned nor paused. Limits and disclosure checks still apply.
+
+**Approval effect.** Approve on a `clients.service.run` card enqueues the start
+job with `startedBy: 'approval'` (`api/src/services/approval-effects.ts`);
+Cancel (`approval-effect-delivery.ts`) and expiry (`approvals.ts`) end the
+request `expired` with `failureReason` `cancelled` / `expired` and hand the
+conversation over (`settleCommsServiceApprovalDeclined`).
+
+Every end without a customer reply hands over through
+`handOverCommsConversationInTransaction`, the writer `clients_handover` uses,
+with a structural note (`commsServiceHandoverReason`). Each settlement writes
+one `service_request` activity and one `clients.service.settled` audit entry
+with ids, status and reason, never field values.
 
 ## Admin surface
 

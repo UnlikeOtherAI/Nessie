@@ -11,7 +11,6 @@ import {
   type CommsServiceFields,
 } from '@nessie/schemas'
 
-import { CLIENTS_SERVICE_REQUEST_THREAD_KEY } from '../../src/control/clients-service-request-thread.js'
 import { loadClientsKickoffFacts } from '../../src/control/clients-reply-kickoff.js'
 import { runClientsReadTool } from '../../src/run/pa-tools/clients-tools.js'
 import {
@@ -147,13 +146,15 @@ databaseTest('an automatic service writes one request, its thread and activity, 
 
     const activity = await prisma.commsActivity.findFirstOrThrow({ where: { conversationId, kind: 'service_request' },
       select: { detail: true, actorAgentId: true } })
-    const detail = CommsServiceRequestActivityDetailSchema.parse(activity.detail)
-    assert.deepEqual({ ...detail, threadId: undefined },
-      { requestId: result.requestId, serviceId: service.id, status: 'proposed', threadId: undefined })
+    assert.deepEqual(CommsServiceRequestActivityDetailSchema.parse(activity.detail),
+      { requestId: result.requestId, serviceId: service.id, status: 'proposed' })
+    assert.equal(activity.actorAgentId, fixture.agentId)
     assert.ok(!JSON.stringify(activity.detail).includes('Terasa'), 'ids and status, never values')
-    const thread = await prisma.thread.findUniqueOrThrow({ where: { id: detail.threadId! },
+    const threads = await prisma.thread.findMany({
+      where: { metadata: { path: ['clientsServiceRequestId'], equals: result.requestId } },
       select: { metadata: true, agentId: true, channel: { select: { systemChannelType: true } } } })
-    assert.deepEqual(thread.metadata, { [CLIENTS_SERVICE_REQUEST_THREAD_KEY]: { requestId: result.requestId } })
+    assert.equal(threads.length, 1, 'one thread per request')
+    const thread = threads[0]!
     assert.equal(thread.channel.systemChannelType, 'client_channel')
     assert.equal(thread.agentId, fixture.agentId)
     assert.equal(await prisma.approvalRequest.count({ where: { organizationId: fixture.organizationId } }), 0)

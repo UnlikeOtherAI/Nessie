@@ -2,8 +2,11 @@ import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
+import { enqueueQueueJob } from '@nessie/db'
 import {
   APPROVAL_ACTIONS,
+  CLIENTS_SERVICE_START_JOB,
+  ClientsServiceStartJobSchema,
   EFFECT_FREE_APPROVAL_ACTIONS,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
@@ -134,6 +137,26 @@ const runAgentTodoTemplatePublishEffect = async (
   return { note: 'published' }
 }
 
+// Approve on an `ask` customer service's card starts its service run as the
+// approver's act (docs/standards/clients-services.md → "Approval"): the start
+// job re-checks the request, its revision and the approver under the
+// conversation's locks, so a redelivered effect enqueues the same keyed job.
+const runClientsServiceRunEffect = async (
+  prisma: PrismaClient,
+  approval: ApprovalForEffect,
+  actorContext: AuthorizedActionContext,
+): Promise<ApprovalEffectResult> => {
+  const request = await prisma.commsServiceRequest.findFirst({ where: { approvalRequestId: approval.id,
+    organizationId: actorContext.tenant.organizationId }, select: { id: true, status: true } })
+  if (!request) return { note: 'customer request no longer exists' }
+  if (request.status !== 'awaiting_approval') return { note: `customer request already ${request.status}` }
+  await enqueueQueueJob(prisma, { topic: CLIENTS_SERVICE_START_JOB,
+    payload: ClientsServiceStartJobSchema.parse({ requestId: request.id, startedBy: 'approval',
+      approverUserId: actorContext.actor.actorId }),
+    idempotencyKey: `clients-service-start:approval:${approval.id}` })
+  return { note: 'service run queued' }
+}
+
 /** What resuming a parked run did, as the approval's resolution note records it. */
 export const approvalResumeNote = (result: ResumeApprovalResult): string => {
   switch (result.kind) {
@@ -195,6 +218,8 @@ export const runApprovalEffect = async (
       return runKnowledgePagePublishEffect(prisma, approval, actorContext)
     case APPROVAL_ACTIONS.agentTodoTemplatePublish:
       return runAgentTodoTemplatePublishEffect(prisma, approval, actorContext)
+    case APPROVAL_ACTIONS.clientsServiceRun:
+      return runClientsServiceRunEffect(prisma, approval, actorContext)
     default: {
       if ((EFFECT_FREE_APPROVAL_ACTIONS as readonly string[]).includes(approval.action)) {
         return {}

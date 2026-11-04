@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+
 import type { ChannelSystemType, Prisma, PrismaClient } from '@prisma/client'
 import { notificationPreview } from '@nessie/runtime'
 import {
@@ -125,13 +127,17 @@ export const openServiceApproval = async (
     request: ServiceApprovalRequest
     grantedByUserId: string
     expiresInMs: number
-    write: (tx: Prisma.TransactionClient) => Promise<{ threadId: string }>
+    /** Writes the request, already naming the approval's id, and answers its thread. */
+    write: (tx: Prisma.TransactionClient, approvalRequestId: string) => Promise<{ threadId: string }>
   },
 ): Promise<{ approvalId: string; created: boolean }> => {
   const { request } = input
   const approverUserIds = await serviceApprovers(context.prisma, request.endpointId, input.grantedByUserId)
   const written: { threadId?: string } = {}
+  // Named up front so the request carries it in the same transaction the approval is created in.
+  const approvalRequestId = randomUUID()
   const opened = await createApprovalRequestOnce(context.prisma, {
+    id: approvalRequestId,
     action: APPROVAL_ACTIONS.clientsServiceRun,
     actorContext: context.actorContext,
     requester: { agentId: context.agentId },
@@ -145,14 +151,11 @@ export const openServiceApproval = async (
     lockKey: `clients-service:${request.conversationId}:${request.inboundMessageId}:${request.serviceId}`,
     matches: sameRequest(request),
     prepare: async (tx) => {
-      written.threadId = (await input.write(tx)).threadId
+      written.threadId = (await input.write(tx, approvalRequestId)).threadId
       return { context: approvalContext(request, written.threadId) }
     },
   })
   if (!opened.created || !written.threadId) return { approvalId: opened.approval.id, created: false }
-  await context.prisma.commsServiceRequest.updateMany({
-    where: { id: request.id, approvalRequestId: null }, data: { approvalRequestId: opened.approval.id },
-  })
   const copies = await resolveApprovalCardTargets(context.prisma, {
     approverUserIds, organizationId: request.organizationId, teamId: request.teamId,
     // No origin here: the request's thread is the origin, and every manager also gets a copy of their own.
