@@ -752,7 +752,8 @@
         "open": "Choose who answers {{channel}}",
         "docs": "Write what agents should know",
         "replies": "Saved replies",
-        "perChannel": "You choose this on each channel once it is connected."
+        "perChannel": "You choose this on each channel once it is connected.",
+        "services": "Define services on the channel when the agent should check an order or make a booking. Each service uses only the app, team browser, or calendar you choose."
       },
       "records": {
         "title": "Keep customer records",

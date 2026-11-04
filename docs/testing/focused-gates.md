@@ -452,7 +452,11 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 `test:contact-forms` through Turbo on `@nessie/api` and `@nessie/worker` with
 `DATABASE_URL` exported; the shared signup machinery stays under `test:newsletter`.
 Outreach batches and message templates follow [outreach](../standards/outreach.md#verification):
-`test:outreach` through Turbo on `@nessie/schemas`, `@nessie/team-admin` and `@nessie/api` with `DATABASE_URL` exported.
+`test:outreach` through Turbo on `@nessie/schemas`, `@nessie/team-admin`, `@nessie/api`,
+`@nessie/worker` and `@nessie/admin` with `DATABASE_URL` exported. The API gate covers
+review-before-Send, loss of the manager grant, and a revision changing before a delayed approval effect.
+The local headless admin journey is `test:e2e:outreach`; customer services uses
+`test:e2e:clients-services`. Browser checks never run in CI.
 
 ## Documents and knowledge
 

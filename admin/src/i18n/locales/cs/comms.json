@@ -765,7 +765,8 @@
         "open": "Zvolit, kdo odpovídá na {{channel}}",
         "docs": "Napsat, co mají agenti vědět",
         "replies": "Uložené odpovědi",
-        "perChannel": "Tohle zvolíte u každého kanálu, jakmile je připojený."
+        "perChannel": "Tohle zvolíte u každého kanálu, jakmile je připojený.",
+        "services": "Pokud má agent zkontrolovat objednávku nebo vytvořit rezervaci, nastavte na kanálu službu. Každá služba smí používat jen aplikaci, týmový prohlížeč nebo kalendář, který vyberete."
       },
       "records": {
         "title": "Veďte záznamy o zákaznících",

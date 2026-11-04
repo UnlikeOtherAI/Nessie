@@ -752,7 +752,8 @@
         "open": "Choisir qui répond sur {{channel}}",
         "docs": "Écrire ce que les agents doivent savoir",
         "replies": "Réponses enregistrées",
-        "perChannel": "Vous le choisissez sur chaque canal une fois connecté."
+        "perChannel": "Vous le choisissez sur chaque canal une fois connecté.",
+        "services": "Définissez des services sur le canal pour que l’agent vérifie une commande ou effectue une réservation. Chaque service utilise uniquement l’application, le navigateur d’équipe ou le calendrier que vous choisissez."
       },
       "records": {
         "title": "Tenir les fiches clients",
