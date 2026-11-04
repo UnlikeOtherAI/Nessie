@@ -148,6 +148,7 @@ export const PagePreview = ({
 
   return (
     <KnowledgePane
+        shareDocument={page ?? undefined}
       bottomActionLabel={t('moreDocumentActions')}
       bottomActions={detailActions}
       hideNavigation={hideNavigation}
