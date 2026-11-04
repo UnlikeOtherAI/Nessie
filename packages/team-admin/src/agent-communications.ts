@@ -93,7 +93,10 @@ export const listAgentCommunications = async (
   // A mailbox exchange is active until its last linked reply: the run that
   // answered it (`run-reply:<run>`), or the completion follow-up its dispatched
   // run delivered as a message. Each link is a unique-key or indexed probe per
-  // exchange — the same links `loadMailboxReplies` follows for the detail.
+  // exchange — the same links `loadMailboxReplies` follows for the detail. The
+  // answering run is found from the exchange's own `mailbox:<id>` message in
+  // its thread: the run it triggered (`runs_trigger_message_idx`) or the batch
+  // run it names, never by walking every run in that thread.
   const rows = await prisma.$queryRaw<Array<{ id: string; activity: Date }>>(Prisma.sql`
     WITH exchanges AS (
       ${delegationArm('coordinator_agent_id')}
@@ -105,16 +108,15 @@ export const listAgentCommunications = async (
       FROM agent_mailbox_messages m
       LEFT JOIN LATERAL (
         SELECT MAX(reply.created_at) AS at
-        FROM runs r
-        JOIN messages trigger ON trigger.id = r.trigger_message_id
+        FROM messages source
+        JOIN runs r ON r.agent_id = m.to_agent_id AND r.thread_id = m.thread_id
+          AND (r.trigger_message_id = source.id OR r.id = CASE
+            WHEN source.metadata ->> 'mailboxReplyRunId' ~ ${UUID_PATTERN}
+            THEN (source.metadata ->> 'mailboxReplyRunId')::uuid END)
         JOIN messages reply ON reply.thread_id = m.thread_id
           AND reply.client_message_id = 'run-reply:' || r.id::text
           AND reply.deleted_at IS NULL
-        WHERE r.agent_id = m.to_agent_id AND r.thread_id = m.thread_id
-          AND (trigger.client_message_id = 'mailbox:' || m.id::text
-            OR EXISTS (SELECT 1 FROM messages source
-              WHERE source.thread_id = m.thread_id AND source.client_message_id = 'mailbox:' || m.id::text
-                AND source.metadata ->> 'mailboxReplyRunId' = r.id::text))
+        WHERE source.thread_id = m.thread_id AND source.client_message_id = 'mailbox:' || m.id::text
       ) run_reply ON true
       LEFT JOIN LATERAL (
         SELECT MAX(reply.created_at) AS at
