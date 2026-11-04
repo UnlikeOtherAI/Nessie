@@ -4,6 +4,7 @@ import test from 'node:test'
 import { TOOL_CATEGORIES } from '@nessie/schemas'
 import type { InferenceResult } from '@nessie/runtime'
 import { HTTP_HELDOUT_CASE } from './fixtures/web-http-discovery.js'
+import { RUN_UPDATE_HELDOUT_CASE } from './fixtures/web-run-update-discovery.js'
 import { CASES } from '../src/evaluation/tool-groups/cases.js'
 import { discoveryInventory, discoveryMembers } from '../src/evaluation/tool-groups/catalog.js'
 import { getToolGroupFixtureSetup } from '../src/evaluation/tool-groups/fixture-setup.js'
@@ -34,12 +35,14 @@ test('frozen held-out pairing stays exact while supplemental coverage includes n
       covered.add(JSON.stringify([member.capabilityId, member.groupId ?? null]))
     }
   }
-  assert.ok(!HELDOUT_CASES.some(scenario => scenario.id === HTTP_HELDOUT_CASE.id))
-  for (const id of HTTP_HELDOUT_CASE.operationIds) {
-    const member = members.find(operation => operation.descriptor.toolName === id)
-    assert.ok(member)
-    assert.equal(member.capabilityId, HTTP_HELDOUT_CASE.capabilityId)
-    covered.add(JSON.stringify([member.capabilityId, member.groupId ?? null]))
+  for (const supplemental of [HTTP_HELDOUT_CASE, RUN_UPDATE_HELDOUT_CASE]) {
+    assert.ok(!HELDOUT_CASES.some(scenario => scenario.id === supplemental.id))
+    for (const id of supplemental.operationIds) {
+      const member = members.find(operation => operation.descriptor.toolName === id)
+      assert.ok(member)
+      assert.equal(member.capabilityId, supplemental.capabilityId)
+      covered.add(JSON.stringify([member.capabilityId, member.groupId ?? null]))
+    }
   }
   for (const group of discoveryInventory().groups) {
     assert.ok(covered.has(JSON.stringify([group.capabilityId, group.groupId ?? null])),
