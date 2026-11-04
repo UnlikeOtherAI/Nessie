@@ -8,6 +8,23 @@ import { builtinCatalogOperations, createRunToolCatalog, launchedExecutorOperati
 import { estimateToolSchemaTokens } from './context-management.js'
 import { hasDocumentComposeTool } from './execute/run-inference.js'
 
+test('an injected memory reference loads only an already authorized reader', () => {
+  const input = { builtins: BUILTIN_TOOL_DEFINITIONS, executorDescriptors: [],
+    mcpToolset: { entries: [] } as never }
+  assert.equal(createRunToolCatalog(input).isActive('memory_read'), false)
+  const loaded = createRunToolCatalog({ ...input, hasIndexedMemory: true })
+  assert.equal(loaded.isActive('memory_read'), true)
+  assert.equal(loaded.isActive('memory_save'), false)
+  assert.equal(loaded.isActive('memory_search'), false)
+  const withheld = createRunToolCatalog({ ...input, hasIndexedMemory: true,
+    builtins: input.builtins.filter(tool => tool.id !== 'memory_read') })
+  assert.equal(withheld.hasOperation('memory_read'), false)
+  assert.equal(withheld.isActive('memory_read'), false)
+  const selected = createRunToolCatalog({ ...input, hasIndexedMemory: true,
+    selectedOperationIds: new Set(['memory_search']) })
+  assert.equal(selected.hasOperation('memory_read'), false)
+})
+
 test('every builtin has one complete capability membership and guide', () => {
   const operations = builtinCatalogOperations(BUILTIN_TOOL_DEFINITIONS)
   assert.equal(operations.length, BUILTIN_TOOL_DEFINITIONS.length - 3)
