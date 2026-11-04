@@ -28,7 +28,7 @@ export const BatchScreen = ({ batchId, now, onBack, onOpen }: {
   if (!batch.data) {
     const gone = batch.error instanceof ApiClientError && batch.error.status === 404
     return (
-      <>
+      <div className="flex h-full min-h-0 flex-col">
         <ScreenHeader onBack={onBack} title={t('home.title')} />
         <PageBody>
           {gone ? <EmptyState>{t('batch.notFound')}</EmptyState> : (
@@ -37,12 +37,16 @@ export const BatchScreen = ({ batchId, now, onBack, onOpen }: {
             </QueryState>
           )}
         </PageBody>
-      </>
+      </div>
     )
   }
   const ended = batch.data.status === 'cancelled' || batch.data.status === 'rejected'
-  return hasGone(batch.data.status) || ended
-    ? <BatchDelivery batch={batch.data} onBack={onBack} onOpen={onOpen} />
-    // A draft opened after another holds its own fields: nothing typed into one may land in the next.
-    : <BatchSetup batch={batch.data} key={batch.data.id} now={now} onBack={onBack} />
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      {hasGone(batch.data.status) || ended
+        ? <BatchDelivery batch={batch.data} onBack={onBack} onOpen={onOpen} />
+        // A draft opened after another holds its own fields: nothing typed into one may land in the next.
+        : <BatchSetup batch={batch.data} key={batch.data.id} now={now} onBack={onBack} />}
+    </div>
+  )
 }
