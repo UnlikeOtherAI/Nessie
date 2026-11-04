@@ -97,6 +97,8 @@ try {
     await page.goto(`${ADMIN_URL}/e2e/local-memory/index.html?variant=timing`)
     await page.getByTestId('run-timing-memory').waitFor()
     await page.getByText('Memory: about 245 of 480 budgeted tokens', { exact: true }).waitFor()
+    await page.evaluate(() => { window.scrollTo(0, 0); document.querySelector('main')?.scrollIntoView({ block: 'start' }) })
+    await page.waitForFunction(() => document.getAnimations().every(animation => animation.playState !== 'running'))
     await page.screenshot({ fullPage: true, path: resolve(evidence, `timing-${width}.png`) })
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
     await context.close()
