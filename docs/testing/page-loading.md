@@ -33,6 +33,11 @@ keyset cursors, unread totals, other teams, foreign agents and withheld
 replies. Real-row interleavings revoke room membership, remove an attributed
 update, or delete the requested or foreign agent between candidate selection
 and final hydration. Earlier candidate keys cannot preserve access.
+Threads tests also insert private replies and change disclosure scopes between
+preflight, SQL paging and hydration. Unapproved private replies affect neither
+previews nor counts, including a restricted reply outside the preview page.
+A changed selected reply is checked again; repeated changes return a conflict
+instead of publishing the stale page.
 
 Suggestion reads enqueue `agent.home_suggestions` without waiting for
 the model; tests cover concurrent claims, cooldown, redelivery, superseded
