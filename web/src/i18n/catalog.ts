@@ -32,7 +32,6 @@ import type installation from './locales/en-gb/installation.json'
 import type mcp from './locales/en-gb/mcp.json'
 import type newsletter from './locales/en-gb/newsletter.json'
 import type privacy from './locales/en-gb/privacy.json'
-import type prompt from './locales/en-gb/prompt.json'
 import type sales from './locales/en-gb/sales.json'
 import type scenes from './locales/en-gb/scenes.json'
 import type signedInTeams from './locales/en-gb/signedInTeams.json'
@@ -61,7 +60,6 @@ export type Catalogs = {
   mcp: typeof mcp
   newsletter: typeof newsletter
   privacy: typeof privacy
-  prompt: typeof prompt
   sales: typeof sales
   scenes: typeof scenes
   signedInTeams: typeof signedInTeams

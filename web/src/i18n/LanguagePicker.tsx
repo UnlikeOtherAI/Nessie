@@ -7,8 +7,6 @@
 // page in that language; it is a different document, with its own `lang`,
 // so it is a full page load rather than a router transition.
 
-import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 
@@ -16,7 +14,7 @@ import { fill, useCopy } from './catalog'
 import { rememberChosenLocale } from './choice'
 import { useCanonicalPath, useLocale } from './locale-context'
 import { LOCALES, type Locale } from './locales'
-import { localizePath } from './paths'
+import { samePageIn } from './paths'
 
 const fold = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
@@ -33,15 +31,11 @@ const nameIn = (readerTag: string) => {
 const collator = new Intl.Collator('en', { sensitivity: 'base' })
 const alphabetical = [...LOCALES].sort((a, b) => collator.compare(a.name, b.name))
 
-/** Where the same page lives in another language, keeping the section the reader is at. */
-export const samePageIn = (canonical: string | null, hash: string, locale: Locale) =>
-  `${localizePath(canonical ?? '/', locale.code)}${canonical ? hash : ''}`
-
 export const LanguagePicker = () => {
   const current = useLocale()
   const copy = useCopy('common').language
   const canonical = useCanonicalPath()
-  const { hash } = useLocation()
+  const { hash, search: queryString } = useLocation()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
@@ -74,9 +68,9 @@ export const LanguagePicker = () => {
 
   const choose = (locale: Locale) => {
     setOpen(false)
-    if (locale.code === current.code) return
     rememberChosenLocale(locale.code)
-    window.location.assign(samePageIn(canonical, hash, locale))
+    if (locale.code === current.code) return
+    window.location.assign(samePageIn(canonical, hash, locale.code, queryString))
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -108,8 +102,6 @@ export const LanguagePicker = () => {
         type="button"
       >
         <span aria-hidden="true" className="n-flag">{current.flag}</span>
-        <span className="n-lang-code">{current.code.toUpperCase()}</span>
-        <FontAwesomeIcon className={open ? 'n-nav-chevron n-nav-chevron-up' : 'n-nav-chevron'} icon={faChevronDown} />
       </button>
       {open ? (
         <div className="n-lang-panel">
