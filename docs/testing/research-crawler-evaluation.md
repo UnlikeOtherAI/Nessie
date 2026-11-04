@@ -101,7 +101,7 @@ delta against the current installed tool set.
 
 `scripts/research-crawl-eval/` is an opt-in maintainer experiment, never a CI,
 production, browser UI or native-app dependency. It runs four modes: Crawl4AI
-raw Markdown, Crawl4AI pruned Markdown, Scrapling HTTP Markdown and Scrapling
+raw Markdown, Crawl4AI LXML-pruned Markdown, Scrapling HTTP Markdown and Scrapling
 headless browser Markdown. It uses no model, proxy service or paid extraction.
 The exact direct versions are pinned in `requirements.txt`; reports also record
 resolved browser-package versions, source revision, host and Python version.

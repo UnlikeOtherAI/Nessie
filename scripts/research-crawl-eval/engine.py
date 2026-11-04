@@ -24,7 +24,7 @@ async def run(payload):
     started = time.perf_counter()
     if name.startswith("crawl4ai"):
         from crawl4ai import AsyncWebCrawler, BrowserConfig, CacheMode, CrawlerRunConfig
-        from crawl4ai.content_filter_strategy import PruningContentFilter
+        from crawl4ai.content_filter_strategy_lxml import PruningContentFilterLXML
         from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
 
         crawler = AsyncWebCrawler(config=BrowserConfig(headless=True, verbose=False, text_mode=True))
@@ -57,7 +57,7 @@ async def run(payload):
                         cache_mode=CacheMode.BYPASS, page_timeout=20000,
                         wait_for=f"css:{trial['ready']}" if trial.get("ready") else None,
                         markdown_generator=DefaultMarkdownGenerator(
-                            content_filter=PruningContentFilter()
+                            content_filter=PruningContentFilterLXML()
                         ) if name == "crawl4ai-pruned" else None,
                         verbose=False,
                     )

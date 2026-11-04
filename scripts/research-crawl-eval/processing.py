@@ -17,14 +17,16 @@ def main():
     args = parser.parse_args()
     import tiktoken
     from crawl4ai.content_scraping_strategy import LXMLWebScrapingStrategy
-    from crawl4ai.content_filter_strategy import PruningContentFilter
+    from crawl4ai.content_filter_strategy_lxml import PruningContentFilterLXML
     from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
     from scrapling.engines.toolbelt.custom import Response
+    from scrapling.core.utils import log
 
+    log.setLevel("ERROR")
     encoding = tiktoken.get_encoding("cl100k_base")
     scraper = LXMLWebScrapingStrategy()
     generators = {"crawl4ai-raw": DefaultMarkdownGenerator(),
-                  "crawl4ai-pruned": DefaultMarkdownGenerator(content_filter=PruningContentFilter())}
+                  "crawl4ai-pruned": DefaultMarkdownGenerator(content_filter=PruningContentFilterLXML())}
     rows = []
     for case in FIXTURES:
         if case.ready or case.status != 200:
