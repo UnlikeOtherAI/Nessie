@@ -32,7 +32,10 @@ test('refuses unsupported assets, invalid UTF-8, links and missing manifest', ()
     assert.throws(() => importDocumentPackage(archive.toBuffer()))
   }
   const links = new AdmZip(exportDocumentPackage(content))
-  links.addFile('content/link.yaml', Buffer.from('/etc/passwd'), '', 0xa1ff << 16)
+  links.addFile('content/link.yaml', Buffer.from('/etc/passwd'))
+  // addFile's attr argument accepts permissions only and always creates a
+  // regular file. Set the central-directory type to model an actual symlink.
+  links.getEntry('content/link.yaml')!.attr = (0xa1ff << 16) >>> 0
   assert.throws(() => importDocumentPackage(links.toBuffer()))
   const missing = new AdmZip(exportDocumentPackage(content)); missing.deleteFile('package.json')
   assert.throws(() => importDocumentPackage(missing.toBuffer()), /package.json/)
