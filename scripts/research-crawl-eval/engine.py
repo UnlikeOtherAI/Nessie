@@ -1,6 +1,7 @@
 """One serial, long-lived engine per child; no LLM extraction or paid services."""
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from importlib.metadata import version
 import json
 from pathlib import Path
@@ -32,11 +33,16 @@ async def run(payload):
     else:
         from scrapling.fetchers import FetcherSession, StealthySession
 
+        executor = ThreadPoolExecutor(max_workers=1)
+        loop = asyncio.get_running_loop()
+        async def in_thread(function):
+            return await loop.run_in_executor(executor, function)
+
         if name == "scrapling-http":
             session = FetcherSession()
         else:
             session = StealthySession(headless=True, timeout=20000, disable_resources=True)
-        session.__enter__()
+        await in_thread(session.__enter__)
         library_version = version("scrapling")
     emit({"kind": "startup", "engine": name, "seconds": time.perf_counter() - started,
           "version": library_version})
@@ -63,11 +69,11 @@ async def run(payload):
                     error = page.error_message if not page.success else None
                 else:
                     if name == "scrapling-http":
-                        page = session.get(trial["url"], timeout=20, retries=0)
+                        page = await in_thread(lambda: session.get(trial["url"], timeout=20, retries=0))
                     else:
                         options = {"wait_selector": trial["ready"]} if trial.get("ready") else {}
-                        page = session.fetch(trial["url"], **options)
-                    text = scrapling_extract(page)
+                        page = await in_thread(lambda: session.fetch(trial["url"], **options))
+                    text = await in_thread(lambda: scrapling_extract(page))
                     status, final_url, html = page.status, page.url, page.html_content
                     error = None
                 row.update(status=status, final_url=final_url, text=text, html=html,
@@ -84,7 +90,8 @@ async def run(payload):
         if name.startswith("crawl4ai"):
             await crawler.close()
         else:
-            session.__exit__(None, None, None)
+            await in_thread(lambda: session.__exit__(None, None, None))
+            executor.shutdown()
 
 
 if __name__ == "__main__":
