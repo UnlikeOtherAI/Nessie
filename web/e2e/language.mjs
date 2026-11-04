@@ -49,6 +49,12 @@ try {
     }, { stored, blockedStorage, languages })
     await context.route('**/*', async (route) => {
       const url = new URL(route.request().url())
+      // Vite's bare template lacks the locale attributes emitted by prerender.
+      if (url.origin === origin && url.pathname === '/ar' && route.request().resourceType() === 'document') {
+        const response = await route.fetch()
+        return route.fulfill({ response,
+          body: (await response.text()).replace(/<html\b[^>]*>/, '<html lang="ar" dir="rtl">') })
+      }
       if (url.origin === origin) return route.continue()
       if (route.request().resourceType() === 'script') {
         return route.fulfill({ contentType: 'application/javascript', body: '' })
@@ -118,6 +124,20 @@ try {
     }
     await capture(arrival.page, `${width}-arrival`)
     await arrival.context.close()
+    const arabic = await contextFor({ width, country: 'SA', languages: ['ar'] })
+    await arabic.page.goto(`${origin}/ar`)
+    await arabic.page.locator('.n-lang-trigger').click()
+    await arabic.page.getByRole('combobox').waitFor()
+    if (!before) {
+      const row = arabic.page.getByRole('option').first()
+      const flag = await row.locator('.n-flag').boundingBox()
+      const label = await row.locator('.n-lang-name').boundingBox()
+      assert.ok(flag.x < label.x, 'Flags stay to the left of language names on RTL pages')
+      const panel = await arabic.page.locator('.n-lang-panel').boundingBox()
+      assert.ok(panel.x >= 0 && panel.x + panel.width <= width)
+    }
+    await capture(arabic.page, `${width}-ar-menu`)
+    await arabic.context.close()
     console.log(`${width}px: header, menu, manual choice and French arrival passed`)
   }
   if (!before) {

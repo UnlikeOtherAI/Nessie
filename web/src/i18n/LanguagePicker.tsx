@@ -120,7 +120,7 @@ export const LanguagePicker = () => {
             type="search"
             value={query}
           />
-          <ul aria-label={copy.list} className="n-lang-list" id={listId} ref={list} role="listbox">
+          <ul aria-label={copy.list} className="n-lang-list" dir="ltr" id={listId} ref={list} role="listbox">
             {matches.map((locale, index) => (
               <li
                 aria-selected={locale.code === current.code}
@@ -134,9 +134,9 @@ export const LanguagePicker = () => {
                 role="option"
               >
                 <span aria-hidden="true" className="n-flag">{locale.flag}</span>
-                <span className="n-lang-name">{locale.name}</span>
+                <span className="n-lang-name" dir={locale.dir}>{locale.name}</span>
                 {localName(locale) !== locale.name ? (
-                  <span className="n-lang-local" lang={current.tag}>{localName(locale)}</span>
+                  <span className="n-lang-local" dir={current.dir} lang={current.tag}>{localName(locale)}</span>
                 ) : null}
               </li>
             ))}
