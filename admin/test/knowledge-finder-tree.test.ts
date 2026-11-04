@@ -61,7 +61,8 @@ test('Tree runs its menu column the full height, with the header and strip over 
   // each folder column, under its header: the column is the screen there and
   // the Finder's root is the underlay beneath it.
   assert.match(documents, /\{treeView \|\| single \? null : statusBar\}/)
-  assert.match(documents, /banner=\{single \? statusBar : undefined\}/)
+  assert.match(readSource('../src/components/features/knowledge/finder/FinderFolderBrowserColumns.tsx'),
+    /banner=\{single \? statusBar : undefined\}/)
   // Beside the tree, in order: the header, the reading pane, the strip.
   assert.match(
     pane,

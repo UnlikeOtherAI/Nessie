@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client'
 import type { KnowledgeInferenceOrigin } from '@nessie/schemas'
 
 import type { MarkdownAttachmentReader } from './markdown-projection.js'
+import type { KnowledgePageRecord } from './types.js'
 
 /**
  * What the native knowledge provider tells the application about, inside the
@@ -53,6 +54,8 @@ export type KnowledgeVersionCreatedEvent = {
 }
 
 export type NativeKnowledgeProviderOptions = {
+  /** Advisory live invalidation after a package mutation commits, including generic saves and restores. */
+  onPackageChanged?: (event: { organizationId: string; pageId: string; revision: number }) => Promise<void>
   // FileService is the sole byte authority. The native provider uses this
   // reader to derive Markdown projections and never accepts caller text next
   // to an attachment id as proof of what was stored.
@@ -80,6 +83,18 @@ export type NativeKnowledgeProviderOptions = {
     tx: Prisma.TransactionClient,
     event: KnowledgeVersionCreatedEvent,
   ) => Promise<void>
+}
+
+export const notifyPackageChange = async <T extends KnowledgePageRecord | null>(
+  page: T, options: NativeKnowledgeProviderOptions,
+): Promise<T> => {
+  if (page?.kind === 'package') {
+    // A notification outage cannot roll back a committed save; reconnect refetches current content.
+    await options.onPackageChanged?.({
+      organizationId: page.organizationId, pageId: page.id, revision: page.revision,
+    }).catch(() => undefined)
+  }
+  return page
 }
 
 /** A migration's version is not an edit, whichever writer carried it. */

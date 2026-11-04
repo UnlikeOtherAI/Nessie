@@ -16,7 +16,7 @@ type KnowledgeVisibility = KnowledgeRootSpace['visibility']
  * function here returns anything a person can press.
  */
 
-export type ShareSubjectKind = 'folder' | 'document' | 'file' | 'spreadsheet'
+export type ShareSubjectKind = 'folder' | 'document' | 'file' | 'spreadsheet' | 'package'
 
 /** A headline the dialog sets in the emphatic weight, and the sentence under it. */
 export type AccessReadout = { headline: string; body: string }

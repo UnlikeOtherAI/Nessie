@@ -133,6 +133,7 @@ export const mirroredPageWhere = (
   spaceId: { in: [...spaceIds] },
   deletedAt: null,
   status: { not: 'archived' },
+  kind: { not: 'package' },
   privateToAgentId: null,
   sensitivityTier: includeSensitive ? { not: 'restricted' } : 'normal',
 })
@@ -255,6 +256,8 @@ export const readMirroredPages = async (
   const pages: ReadablePage[] = []
   for (const row of rows) {
     const record = mapPage(row)
+    // Packages have a browser download contract, not a native folder-sync rendition.
+    if (record.kind === 'package') continue
     let readable = readableKnowledgePageFromVersions(record, byPage.get(row.id) ?? [], disclosure)
     if (!readable && disclosure && deps.provider?.releasedPublishedPage) {
       readable = await deps.provider.releasedPublishedPage(record, disclosure)
@@ -284,6 +287,7 @@ export const describePage = async (
   space: { writable: boolean },
 ): Promise<SyncPage> => {
   const { record } = page
+  if (record.kind === 'package') throw new Error('Wireframe packages are not mirrored by folder sync')
   const base = {
     id: record.id,
     spaceId: record.spaceId,

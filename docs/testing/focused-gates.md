@@ -376,6 +376,9 @@ customer services, outreach batches, templates, newsletters and their local brow
 
 ## Documents and knowledge
 
+- [Wireframe package verification](wireframe-packages.md) covers the focused Turbo
+  gate, folder-sync boundary, desktop/phone browser journey and real FullSend edits.
+
 - Spreadsheet live publication and legacy draft repair use
   `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:spreadsheet-publication --filter=@nessie/knowledge --concurrency=2`.
   Use an isolated migrated test database; see [spreadsheets](../standards/spreadsheets.md#publication-is-the-live-workbook).
@@ -710,7 +713,7 @@ its evidence directory must live outside the worktree. No native build is needed
 
 `test:live-directory` on API and admin includes knowledge metadata rollback,
 PostgreSQL listener and exact entitlement reads, plus cache-row and retired-team
-regressions. The same gate on `@nessie/knowledge`, `@nessie/runtime` and
+regressions. Project emoji/image projection uses knowledge `test:menu-loading` and API `test:live-directory`; the local headless admin `test:e2e:docs-project-avatars` covers both views at 1280/390 px. Set `DOCS_AVATARS_EVIDENCE_DIR` outside the checkout. The same gate on `@nessie/knowledge`, `@nessie/runtime` and
 `@nessie/worker` covers injected spreadsheet human labels and selected-team
 mention candidates. Run it through Turbo with a dedicated migrated `DATABASE_URL`.
 The API leg also covers private-room invite previews against the current team
@@ -946,14 +949,5 @@ isolated `DATABASE_URL`. Rendered checks use the local-only
 
 ### Person overview and journal
 
-The person summary, DeepCRM journal and relationship context use the CRM schema,
-API and admin packages. Run `pnpm exec turbo run test:crm-journal --filter=@nessie/api` with
-the native employment-link policy check included (no mapping, protected direct
-field, hidden/derived references, required unlink and existing-employer refusal),
-`DATABASE_URL` exported, `pnpm lint:translations`, and
-`pnpm --filter @nessie/admin test:e2e:crm-person` headless. The journey enables
-`NESSIE_CRM_PERSON_E2E_FIXTURE=1` to read workspace sources in Vite and uses
-HTTP fixtures; the flag does not add a production route or an auth override. Manually create a note and interaction, reload, link a related record,
-create and reschedule a follow-up, observe its in-app reminder and reopen it,
-and switch teams to check isolation. Capture the changed desktop and phone
-states against the base revision; CI does not run this browser journey.
+[Person overview and journal verification](crm-person.md) covers the CRM gate,
+employment-link policy, local browser journey and manual follow-up checks.

@@ -384,5 +384,8 @@
   "syncedTo": "Synced to {{count}} computers",
   "syncedTo_one": "Synced to {{count}} computer",
   "syncedTo_other": "Synced to {{count}} computers",
-  "syncPaused": "Sync paused on {{name}}"
+  "syncPaused": "Sync paused on {{name}}",
+  "newWireframe": "New wireframe",
+  "wireframe": "Wireframe",
+  "familyWireframe": "Wireframe"
 }

@@ -1,5 +1,6 @@
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { admitCreationSpace } from './native-create-space.js'
+import { assertPackageContent } from './document-package.js'
 import { KnowledgeConflictError } from './errors.js'
 import { assertFolderHasNoContent } from './document-primitives.js'
 import { replaceLabels } from './native-labels.js'
@@ -39,6 +40,7 @@ export const createPageInTransaction = async (
   // than dropping it keeps the caller honest — a folder that silently swallowed
   // a body would lose it with no way to notice.
   const isFolder = input.kind === 'folder'
+  assertPackageContent(input.kind ?? 'document', input, true)
   try { assertFolderHasNoContent(input.kind ?? 'document', input) } catch (error) {
     throw new KnowledgeConflictError((error as Error).message)
   }
@@ -76,7 +78,7 @@ export const createPageInTransaction = async (
       kind: input.kind ?? 'document',
       // Folders have no publish step; spreadsheets are live workbooks whose
       // snapshots are recovery versions, not drafts awaiting publication.
-      ...(isFolder || input.kind === 'spreadsheet' ? { status: 'published' as const } : {}),
+      ...(isFolder || input.kind === 'spreadsheet' || input.kind === 'package' ? { status: 'published' as const } : {}),
       spaceId: input.spaceId,
       parentPageId: input.parentPageId ?? null,
       position,
