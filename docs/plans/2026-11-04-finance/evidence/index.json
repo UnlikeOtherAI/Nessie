@@ -1,5 +1,5 @@
 {
-  "sourceRevision": "1231d39dcbd958cf3ea7b849c6b584f3bd705692",
+  "sourceRevision": "482627f66acc8bca45a3aba3024e85509e8f4859",
   "sheets": [
     {
       "file": "desktop-01.jpg",
@@ -545,113 +545,114 @@
       "file": "desktop-46.jpg",
       "states": [
         "software_missed_entry",
+        "software_missed_saved",
         "software_schedule_edit",
         "software_schedule_fixed",
         "software_schedule_paused",
-        "statement",
-        "statement_card"
+        "statement"
       ],
       "mobile": false
     },
     {
       "file": "desktop-47.jpg",
       "states": [
+        "statement_card",
         "statement_eur",
         "statement_october",
         "statements",
         "supplier",
-        "supplier_bill",
-        "supplier_bill_paid"
+        "supplier_bill"
       ],
       "mobile": false
     },
     {
       "file": "desktop-48.jpg",
       "states": [
+        "supplier_bill_paid",
         "supplier_bill_source",
         "supplier_cafe",
         "supplier_defaults",
         "supplier_merge",
-        "supplier_merge_confirm",
-        "supplier_new"
+        "supplier_merge_confirm"
       ],
       "mobile": false
     },
     {
       "file": "desktop-49.jpg",
       "states": [
+        "supplier_new",
         "supplier_pay",
         "supplier_pay_confirm",
         "supplier_pay_new",
         "supplier_payment",
-        "supplier_picker",
-        "supplier_power"
+        "supplier_picker"
       ],
       "mobile": false
     },
     {
       "file": "desktop-50.jpg",
       "states": [
+        "supplier_power",
         "suppliers",
         "suppliers_empty",
         "suppliers_no_matches",
         "suppliers_page_2",
-        "tags",
-        "tags_saved"
+        "tags"
       ],
       "mobile": false
     },
     {
       "file": "desktop-51.jpg",
       "states": [
+        "tags_saved",
         "team_other",
         "team_switch",
         "template_edit",
         "template_income",
-        "template_transfer",
-        "templates"
+        "template_transfer"
       ],
       "mobile": false
     },
     {
       "file": "desktop-52.jpg",
       "states": [
+        "templates",
         "transaction",
         "transaction_bulk",
         "transaction_bulk_confirm",
         "transaction_bulk_done",
-        "transaction_calendar",
-        "transaction_delete"
+        "transaction_calendar"
       ],
       "mobile": false
     },
     {
       "file": "desktop-53.jpg",
       "states": [
+        "transaction_delete",
         "transaction_edit",
         "transaction_filters",
         "transaction_history",
         "transaction_location",
-        "transaction_new",
-        "transaction_split"
+        "transaction_new"
       ],
       "mobile": false
     },
     {
       "file": "desktop-54.jpg",
       "states": [
+        "transaction_split",
         "transactions",
         "transactions_empty",
         "transactions_no_matches",
         "transactions_page_2",
-        "transfer",
-        "transfer_confirm"
+        "transfer"
       ],
       "mobile": false
     },
     {
       "file": "desktop-55.jpg",
       "states": [
+        "transfer_confirm",
         "transfer_new",
         "unsaved_receipt",
         "upload",
@@ -1204,113 +1205,114 @@
       "file": "phone-46.jpg",
       "states": [
         "m_software_missed_entry",
+        "m_software_missed_saved",
         "m_software_schedule_edit",
         "m_software_schedule_fixed",
         "m_software_schedule_paused",
-        "m_statement",
-        "m_statement_card"
+        "m_statement"
       ],
       "mobile": true
     },
     {
       "file": "phone-47.jpg",
       "states": [
+        "m_statement_card",
         "m_statement_eur",
         "m_statement_october",
         "m_statements",
         "m_supplier",
-        "m_supplier_bill",
-        "m_supplier_bill_paid"
+        "m_supplier_bill"
       ],
       "mobile": true
     },
     {
       "file": "phone-48.jpg",
       "states": [
+        "m_supplier_bill_paid",
         "m_supplier_bill_source",
         "m_supplier_cafe",
         "m_supplier_defaults",
         "m_supplier_merge",
-        "m_supplier_merge_confirm",
-        "m_supplier_new"
+        "m_supplier_merge_confirm"
       ],
       "mobile": true
     },
     {
       "file": "phone-49.jpg",
       "states": [
+        "m_supplier_new",
         "m_supplier_pay",
         "m_supplier_pay_confirm",
         "m_supplier_pay_new",
         "m_supplier_payment",
-        "m_supplier_picker",
-        "m_supplier_power"
+        "m_supplier_picker"
       ],
       "mobile": true
     },
     {
       "file": "phone-50.jpg",
       "states": [
+        "m_supplier_power",
         "m_suppliers",
         "m_suppliers_empty",
         "m_suppliers_no_matches",
         "m_suppliers_page_2",
-        "m_tags",
-        "m_tags_saved"
+        "m_tags"
       ],
       "mobile": true
     },
     {
       "file": "phone-51.jpg",
       "states": [
+        "m_tags_saved",
         "m_team_other",
         "m_team_switch",
         "m_template_edit",
         "m_template_income",
-        "m_template_transfer",
-        "m_templates"
+        "m_template_transfer"
       ],
       "mobile": true
     },
     {
       "file": "phone-52.jpg",
       "states": [
+        "m_templates",
         "m_transaction",
         "m_transaction_bulk",
         "m_transaction_bulk_confirm",
         "m_transaction_bulk_done",
-        "m_transaction_calendar",
-        "m_transaction_delete"
+        "m_transaction_calendar"
       ],
       "mobile": true
     },
     {
       "file": "phone-53.jpg",
       "states": [
+        "m_transaction_delete",
         "m_transaction_edit",
         "m_transaction_filters",
         "m_transaction_history",
         "m_transaction_location",
-        "m_transaction_new",
-        "m_transaction_split"
+        "m_transaction_new"
       ],
       "mobile": true
     },
     {
       "file": "phone-54.jpg",
       "states": [
+        "m_transaction_split",
         "m_transactions",
         "m_transactions_empty",
         "m_transactions_no_matches",
         "m_transactions_page_2",
-        "m_transfer",
-        "m_transfer_confirm"
+        "m_transfer"
       ],
       "mobile": true
     },
     {
       "file": "phone-55.jpg",
       "states": [
+        "m_transfer_confirm",
         "m_transfer_new",
         "m_unsaved_receipt",
         "m_upload",
