@@ -368,7 +368,9 @@ export const archiveFolderSyncPage = async (
     const confirmedInNessie = batch !== null && admission.sync.heldDeletesDecision === 'confirm'
       && admission.sync.heldDeletesBatchId === batch
     await options.onApplied({
-      archivedPageIds: applied.pageIds, heldDeleteBatchId: confirmedInNessie ? batch : null, heldDeleteClaimed: batch !== null,
+      archivedPageIds: applied.pageIds,
+      heldDeleteBatchId: confirmedInNessie ? batch : null,
+      heldDeleteClaimed: batch !== null,
     })
   }
   return answer
