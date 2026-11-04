@@ -7,7 +7,7 @@ import { openReadablePage, ACCESS_DENIED_MESSAGE, resolveKnowledgeAccessViewers 
 import { canReadPageVersions, recordPageVersionRead } from './knowledge.js'
 import { recordKnowledgeSpaceRead } from './knowledge-basis.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
-import { createAgentPresencePublisher, presencePublishFor, writingInPage } from './collaboration-presence.js'
+import { createAgentPresencePublisher, writingInPage } from './collaboration-presence.js'
 
 const ReadSchema = z.object({ pageId: z.string().uuid(), path: PackagePathSchema.optional(),
   offset: z.number().int().min(0).max(131072).default(0),
@@ -79,7 +79,6 @@ export const runWireframePackageTool = async (
         : createWorkerKnowledgeProvider(context)
       const updated = await editDocumentPackage(provider, page, {
         authorId: context.agentId, authorType: 'agent', delta,
-        publish: presencePublishFor(context).publish,
       })
       return result({ pageId: page.id, revision: updated.revision, saved: true })
     })

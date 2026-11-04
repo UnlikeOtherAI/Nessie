@@ -84,7 +84,9 @@ Verification also covers concurrent compare-and-swap edits, rejected YAML with n
 new version, restore invalidating stale revisions, and notification failure after
 a committed save. Each YAML file has one recognized document type; page documents
 live in `content/pages/`, and duplicate page, dataset or shared-definition identities
-are rejected instead of silently overriding another file. The private editor excludes connector/computer tools and file
+are rejected instead of silently overriding another file. Live invalidation runs
+after canonical package saves and restores commit, including generic document edits.
+The private editor excludes connector/computer tools and file
 attachments; its durable composer preserves the original package/page intent on
 an uncertain resend. Packages participate in Latest, Get Info, and sharing through
 the same page-kind contract as other documents.

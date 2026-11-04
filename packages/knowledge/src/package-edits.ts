@@ -2,7 +2,6 @@ import { applyPackageDelta, parseDocumentPackage, type PackageDelta } from '@nes
 import { KnowledgeConflictError } from './errors.js'
 import { KnowledgePageRevisionConflictError, type KnowledgePageRecord, type KnowledgeProvider,
   type KnowledgePageVersionDisclosureInput } from './types.js'
-import type { DocumentLanePublish } from './collaboration/presence.js'
 
 /** Callers admit the page through the ordinary document read/write authority first. */
 export const editDocumentPackage = async (
@@ -12,7 +11,6 @@ export const editDocumentPackage = async (
     authorId: string
     authorType: 'user' | 'agent'
     delta: PackageDelta
-    publish?: DocumentLanePublish
   },
 ): Promise<KnowledgePageRecord> => {
   if (page.kind !== 'package' || !page.latestVersion?.body) {
@@ -32,11 +30,5 @@ export const editDocumentPackage = async (
     disclosureSources: input.disclosureSources,
   })
   if (!updated) throw new KnowledgeConflictError('The package is no longer available')
-  // A failed advisory notification cannot turn a committed edit into a failed
-  // mutation. Reconnect/current-document reads repair missed notifications.
-  await input.publish?.('package.changed', {
-    pageId: page.id, organizationId: page.organizationId,
-    data: { pageId: page.id, revision: updated.revision },
-  }).catch(() => undefined)
   return updated
 }

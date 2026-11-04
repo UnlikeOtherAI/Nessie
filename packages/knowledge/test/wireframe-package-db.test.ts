@@ -21,7 +21,15 @@ dbTest('package edits serialize, invalid edits roll back, and restoring advances
     name: 'Wireframes', organizationId: organization.id, projectId: project.id,
     createdBy: 'fixture-person', visibility: 'project',
   } })
-  const provider = createNativeKnowledgeProvider(prisma)
+  const notified: number[] = []
+  const committedAtNotification: number[] = []
+  let notificationOffline = false
+  const provider = createNativeKnowledgeProvider(prisma, { onPackageChanged: async event => {
+    const committed = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: event.pageId } })
+    committedAtNotification.push(committed.revision)
+    notified.push(event.revision)
+    if (notificationOffline) throw new Error('notification transport disconnected')
+  } })
   const author = { authorId: 'fixture-person', authorType: 'user' as const }
   const content = starterWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' })
   const page = await provider.createPage({ ...author, organizationId: organization.id,
@@ -54,13 +62,15 @@ dbTest('package edits serialize, invalid edits roll back, and restoring advances
   assert.equal(restored.revision, saved.revision + 1)
   assert.equal(restored.status, 'published')
   assert.deepEqual(parseDocumentPackage(restored.latestVersion.body), content)
+  assert.deepEqual(notified, [saved.revision, restored.revision], 'ordinary restore also invalidates open previews')
   await assert.rejects(editDocumentPackage(provider, saved, { ...author,
     delta: { revision: saved.revision, operations: [{ type: 'set_mode', mode: 'line' }] },
   }), KnowledgePageRevisionConflictError)
+  notificationOffline = true
   const changed = await editDocumentPackage(provider, restored, { ...author,
     delta: { revision: restored.revision, operations: [{ type: 'set_mode', mode: 'line' }] },
-    publish: async () => { throw new Error('notification transport disconnected') },
   })
   assert.equal(parseDocumentPackage(changed.latestVersion!.body!).settings.mode, 'line')
   assert.equal(changed.revision, restored.revision + 1, 'a notification outage cannot roll back a committed edit')
+  assert.deepEqual(committedAtNotification, notified, 'every notification observes its committed revision')
 })

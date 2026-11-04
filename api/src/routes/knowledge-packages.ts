@@ -104,9 +104,6 @@ export const registerKnowledgePackageRoutes = (app: FastifyInstance, deps: Knowl
     try {
       const updated = await editDocumentPackage(access.provider, page, {
         delta, authorId: actor.actor.actorId, authorType: actorAuthorType(actor),
-        publish: async (event, input) => {
-          await deps.realtimeHub.publishDocumentEphemeral(input.pageId, input.organizationId, event, input.data)
-        },
       })
       await emitAuditEvent(deps.prisma, { actorContext: actor, action: 'kb.page.updated',
         resourceType: 'knowledge_page', resourceId: page.id, outcome: 'success',
