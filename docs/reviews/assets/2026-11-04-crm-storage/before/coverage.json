@@ -24,6 +24,22 @@
     "revision": "before"
   },
   {
+    "name": "crm-settings-member",
+    "device": "desktop",
+    "width": 1280,
+    "height": 1000,
+    "sourceRevision": "e99a34463d1dbfe61ce520353c1087bebc1dd555",
+    "revision": "before"
+  },
+  {
+    "name": "crm-settings-unbound",
+    "device": "desktop",
+    "width": 1280,
+    "height": 1000,
+    "sourceRevision": "e99a34463d1dbfe61ce520353c1087bebc1dd555",
+    "revision": "before"
+  },
+  {
     "name": "clients-intro",
     "device": "desktop",
     "width": 1280,
@@ -113,6 +129,22 @@
   },
   {
     "name": "your-settings",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "sourceRevision": "e99a34463d1dbfe61ce520353c1087bebc1dd555",
+    "revision": "before"
+  },
+  {
+    "name": "crm-settings-member",
+    "device": "phone",
+    "width": 390,
+    "height": 844,
+    "sourceRevision": "e99a34463d1dbfe61ce520353c1087bebc1dd555",
+    "revision": "before"
+  },
+  {
+    "name": "crm-settings-unbound",
     "device": "phone",
     "width": 390,
     "height": 844,
