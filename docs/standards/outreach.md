@@ -452,7 +452,9 @@ account is read from it.
   channel. Each comes in the contact's language: exact, else the same base
   language, else the template's own (`variantForConversation`). The
   person's name fills `{{first_name}}` and `{{name}}`, and every other field
-  stays for the person to fill before Send. A WhatsApp channel's page in
+  stays for the person to fill before Send. Send remains disabled while any
+  field inserted by a template is unresolved, including after the draft is
+  restored on reload; an inline sentence names those fields. A WhatsApp channel's page in
   Admin › Channels says how many approved templates it has and how many wait
   for Meta (`WhatsAppTemplatesLine`).
 

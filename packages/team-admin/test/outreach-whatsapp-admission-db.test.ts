@@ -7,6 +7,8 @@ import { prepareOutreachRenderings, outreachWhatsAppRenderingsCurrent } from '..
 import { loadOutreachBatch } from '../src/outreach/rows.js'
 import { outreachFixture } from './outreach-fixture.js'
 
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+
 const reviewedWhatsApp = async (t: TestContext) => {
   const f = await outreachFixture(t)
   const endpoint = await f.prisma.commsEndpoint.create({ data: { organizationId: f.organization.id,
@@ -26,7 +28,7 @@ const reviewedWhatsApp = async (t: TestContext) => {
   return { ...f, batch, template, variant: template.variants[0]! }
 }
 
-test('a reviewed WhatsApp revision paused by the provider cannot be admitted', async (t) => {
+dbTest('a reviewed WhatsApp revision paused by the provider cannot be admitted', async (t) => {
   const f = await reviewedWhatsApp(t)
   await f.prisma.messageTemplateVariant.update({ where: { id: f.variant.id }, data: { approvalState: 'paused' } })
   const batch = await loadOutreachBatch(f.prisma, f.scope, f.batch.id)
@@ -37,7 +39,7 @@ test('a reviewed WhatsApp revision paused by the provider cannot be admitted', a
   assert.equal(await f.prisma.outreachSendAuthorityEpoch.count({ where: { batchId: batch.id } }), 0)
 })
 
-test('a newer approved WhatsApp revision never replaces the exact wording already reviewed', async (t) => {
+dbTest('a newer approved WhatsApp revision never replaces the exact wording already reviewed', async (t) => {
   const f = await reviewedWhatsApp(t)
   await f.prisma.messageTemplateVariant.create({ data: { templateId: f.template.id, channel: 'whatsapp',
     language: 'en', revision: 2, body: 'Different new wording', approvalState: 'approved',

@@ -169,6 +169,13 @@ const main = async (): Promise<void> => {
   let token = bootstrapBody.data?.token
   if (!token) throw new Error(`bootstrap failed (${bootstrap.status}): ${JSON.stringify(bootstrapBody)}`)
 
+  // Keep the sender fixture's queued batch away from the full workers' real channel adapter.
+  // Its own two OS processes exercise claims and settlements over a stub external provider.
+  const { disconnectPrismaClient, enqueueRunExecution, getPrismaClient } = await import('@nessie/db')
+  const prisma = getPrismaClient()
+  await runOutreachMultiSmoke(prisma)
+  check('two outreach sender processes offer every recipient exactly once', true, '3 messages, one batch')
+
   const workers = mocks.map((mock, index) =>
     lifecycle.startProcess(`worker-${index + 1}`, resolve(REPO_ROOT, 'worker', 'dist', 'index.js'), {
       ...shared,
@@ -186,10 +193,8 @@ const main = async (): Promise<void> => {
   await Promise.all(workers.map((w) => waitFor(`${w.label} ready`, () => ready(w), 180_000)))
 
   const proxy = await lifecycle.startProxy(API_PORTS)
-  const { disconnectPrismaClient, enqueueRunExecution, getPrismaClient } = await import('@nessie/db')
   const { createPgPool } = await import('@nessie/runtime')
   const { RunExecuteJobPayloadSchema } = await import('@nessie/schemas')
-  const prisma = getPrismaClient()
   const pool = createPgPool(DATABASE_URL, { max: 4, min: 0 })
   const runIds: string[] = []
 
@@ -461,8 +466,6 @@ const main = async (): Promise<void> => {
     check('answer readable through the proxy', JSON.stringify(listed.body).includes(EXPECTED_ANSWER),
       `HTTP ${listed.status}; one worker served both turns (${served.join(' / ')})`)
 
-    await runOutreachMultiSmoke(prisma)
-    check('two outreach sender processes offer every recipient exactly once', true, '3 messages, one batch')
     if (CHAOS) await runChaos()
     scenarioComplete = checks.every(entry => entry.ok)
   } finally {

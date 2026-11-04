@@ -160,8 +160,8 @@ export type OutreachMessage =
   | { ok: false; missing: string[] }
 
 /**
- * One recipient's message: their language's text with their values merged,
- * and a marketing text's opt-out line appended once. The worker sends this
+ * One recipient's message: their values merged into the frozen wording,
+ * including the marketing text's already reviewed opt-out line. The worker sends this
  * and the preview shows it, so what was approved is what goes out.
  */
 export const outreachMessageFor = (
