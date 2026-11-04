@@ -115,7 +115,7 @@ export const authorizeToolExecution = async (
   }
 
   const confinement = await runToolConfinement(prisma, { context, actorContext: baseActorContext,
-    executorToolNames: auth.executorToolNames, toolName, args })
+    executorToolNames: auth.executorToolNames, mcpEntries: auth.mcpEntries, toolName, args })
   if (confinement) {
     await auditDenial(emitAudit, toolActorContext, context, toolName,
       { source: confinement.source }, confinement.reason)
