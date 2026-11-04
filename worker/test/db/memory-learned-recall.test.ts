@@ -251,7 +251,7 @@ runDatabaseTest('a discovered memory passes the room\'s gate as its thought does
       const thoughtId = await insertThought(pool, s, room, content, matching)
       return remember.add({
         cardSlot: null, cohort: shared(s, room.team), markdown: content, recordId: `nessie-thought:${thoughtId}`,
-        role: 'procedure', scopeKeys: [`channel:${room.id}`],
+        role: 'knowledge', scopeKeys: [`channel:${room.id}`],
       })
     }
     const roomA = { id: s.a.roomId, team: s.a }
@@ -264,7 +264,7 @@ runDatabaseTest('a discovered memory passes the room\'s gate as its thought does
     // Nothing Nessie can place: a room's automatic recall never takes it.
     const unplaced = remember.add({
       cardSlot: null, cohort: shared(s, s.a), markdown: 'Team A uses trunk-based development.',
-      role: 'procedure', scopeKeys: [`channel:${s.a.roomId}`],
+      role: 'knowledge', scopeKeys: [`channel:${s.a.roomId}`],
     })
 
     const sink = createConsumedSourceSink()
