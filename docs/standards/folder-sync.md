@@ -478,8 +478,9 @@ when they touch different pages and paths.
 - **Nesting inversion.** When Nessie put a folder inside what is its own
   subfolder here, the subfolder is parked under a hidden
   `.nessie-sync-move-<tag>` name beside it, the folder moves out to its place,
-  and the parked one moves in. All three legs are journaled before the first
-  runs, so a crash finishes them.
+  and the parked one moves in. The same sequence applies when the folders
+  were separate locally and the new parent takes its child’s old path. All
+  three legs are journaled before the first runs, so a crash finishes them.
 - **Rename dependencies.** A conflicted copy or quarantined edit inside a
   moving folder waits until the folder reaches its new path. Cycles of two
   or more tracked names park their physical owners before installing their

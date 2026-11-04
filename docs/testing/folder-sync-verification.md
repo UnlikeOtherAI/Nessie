@@ -60,8 +60,10 @@ It starts its own API/admin on the worktree's dev ports (5454/5455 unless
 computer's handshake/reports and walks request → banner/chip → allow →
 conflicts → resolve → stale refusal → held deletions → pause/resume → turn
 off at 1280 and 390 px. Screenshots go to `.artifacts/folder-sync/`.
-Local-mode alerts return 503, so that bell step reports a skip; the API gate
-covers the bell. Exit codes: 0 passed, 1 failed, 2 missing prerequisite.
+Local-mode alert reads return 503 without UOA authority. In that mode the
+journey renders a schema-checked projection of its persisted alert, checks
+its privacy-safe text and opens Sync from the row on both viewports. The
+Postgres API gate verifies real alert authorization and lifecycle. Exit codes: 0 passed, 1 failed, 2 missing prerequisite.
 
 Set `FOLDER_SYNC_ARTIFACTS_DIR` outside a disposable worktree to preserve the
 screenshots. For PR comparisons, serve the actual base admin source on its own
