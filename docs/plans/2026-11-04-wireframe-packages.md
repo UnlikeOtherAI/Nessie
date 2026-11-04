@@ -14,6 +14,10 @@ creates a normal ZIP named `<name>.wf.zip`; importing that ZIP restores the
 editable package. Rendering consumes the same files through the existing
 `UnlikeOtherAI/wireframes` engine, pinned to a committed revision.
 
+ZIP reads are capped at 8 MiB compressed and expanded, with separate per-file
+and logical character limits. This accommodates UTF-8 expansion so multilingual
+packages retain the same export/import round trip as ASCII content.
+
 Package mutations are atomic, versioned deltas with explicit preconditions.
 A stale edit cannot overwrite another writer. Shared component edits invalidate
 the whole package preview, including viewers on other pages. The existing
