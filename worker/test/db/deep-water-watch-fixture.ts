@@ -329,6 +329,8 @@ export const seedWatchFixture = async (bound = false): Promise<WatchFixture> => 
       await prisma.$executeRawUnsafe(
         `DELETE FROM queue_jobs WHERE payload->>'organizationId' = $1`, organization.id)
       await prisma.runThreadPendingMessage.deleteMany({ where: { threadId: thread.id } })
+      // The journal has no foreign keys, so the organisation's delete leaves its rows.
+      await prisma.knowledgeChangeJournal.deleteMany({ where: { organizationId: organization.id } })
       await prisma.organization.deleteMany({ where: { id: organization.id } })
       await prisma.user.deleteMany({ where: { id: requester.id } })
       await authority?.cleanup()

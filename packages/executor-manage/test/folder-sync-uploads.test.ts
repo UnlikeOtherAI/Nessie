@@ -95,6 +95,9 @@ dbTest('a two-part file becomes a page; corrupt parts are refused; a retried com
     assert.equal(created.outcome, 'created')
     assert.equal(created.page.kind, 'file')
     assert.equal(created.page.head?.contentHash, digestOf(bytes), 'the stored digest')
+    const head = await prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: created.page.head!.versionId } })
+    const stored = await prisma.attachment.findUniqueOrThrow({ where: { id: head.attachmentId! } })
+    assert.equal(stored.storedSha256, digestOf(bytes), 'kept on the attachment as it was stored')
     const row = await prisma.executorFolderSyncUpload.findUniqueOrThrow({ where: { id: session.uploadId } })
     assert.ok(row.completedAt)
 

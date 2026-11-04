@@ -183,7 +183,12 @@ export const parseKnowledgeChangeNotification = (payload: string): KnowledgeChan
 
 type JournalClient = PrismaClient | Prisma.TransactionClient
 
-/** The retention window's start: rows created before it may be pruned. */
+/**
+ * The retention window's start: rows created before it may be pruned. The
+ * window is the archived-bytes window plus a margin, both from
+ * `FOLDER_SYNC_RETENTION_DAYS`, because the folder-sync purge reads the
+ * `page_archived` rows (`folderSyncArchivedBytesCutoff`).
+ */
 export const knowledgeChangeRetentionCutoff = (now: Date = new Date()): Date =>
   new Date(now.getTime() - FOLDER_SYNC_RETENTION_DAYS.journal * 24 * 60 * 60 * 1000)
 

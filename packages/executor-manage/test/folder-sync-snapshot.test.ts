@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
+import { Readable } from 'node:stream'
 
 import { KNOWLEDGE_CHANGE_CHANNEL } from '@nessie/knowledge'
 import { createPgListener } from '@nessie/runtime'
@@ -84,6 +85,39 @@ dbTest('the snapshot is the owner\'s Documents in the computer\'s team, and noth
     assert.equal(answer.spaces.find((space) => space.id === world.spaces.organization.id)?.writable, true)
     assert.equal(answer.nextCursor, null)
     for (const id of spaceIds) assert.ok(answer.cursors[id] !== undefined)
+  } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('a stored file is hashed once, kept on its attachment, and never read again to describe it', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  try {
+    await goLive(prisma, world)
+    const bytes = Buffer.from(`report ${randomUUID()}`)
+    const { attachment } = await world.fileService.store({
+      attribution: { organizationId: world.organizationId, actorId: world.ownerId, userId: world.ownerId },
+      organizationId: world.organizationId, uploaderId: world.ownerId, filename: 'report.pdf',
+      mime: 'application/pdf', body: Readable.from([bytes]),
+    })
+    assert.equal(attachment.storedSha256, null, 'a file stored outside sync has no digest yet')
+    const file = await world.page(world.spaces.project.id, { kind: 'file', title: 'report.pdf', attachmentId: attachment.id })
+    const digest = `sha256:${createHash('sha256').update(bytes).digest('hex')}`
+
+    const first = await snapshot(prisma, world)
+    assert.equal(first.pages.find((page) => page.id === file.id)?.head?.contentHash, digest)
+    const kept = await prisma.attachment.findUniqueOrThrow({ where: { id: attachment.id } })
+    assert.equal(kept.storedSha256, digest, 'the first snapshot keeps the digest of the stored bytes')
+
+    // A restarted replica has no memory of it: the bytes are not read again.
+    let reads = 0
+    const deps = { ...world.deps, fileService: { openStream: async () => { reads += 1; return null } } }
+    const again = await snapshotFolderSync(prisma, deps, world.signed('snapshot', { cursor: null }) as never)
+      .then((answer) => FolderSyncSnapshotResponseSchema.parse(answer))
+    assert.equal(again.pages.find((page) => page.id === file.id)?.head?.contentHash, digest)
+    assert.equal(reads, 0)
   } finally {
     await world.teardown()
     await prisma.$disconnect()
