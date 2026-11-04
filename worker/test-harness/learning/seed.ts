@@ -74,6 +74,7 @@ export const seedArmOrganization = async (prisma: PrismaClient, input: {
   // The agent is bound to its room, as an agent a team talks to is.
   await prisma.agent.update({ where: { id: scope.agentId }, data: {
     bindings: { create: { channelId: scope.channelId } },
+    memoryEnabled: input.arm.consolidate,
     toolPolicy: input.arm.toolPolicy,
     systemPrompt: 'You are a team agent. Use the tools you have to do what the person asks.',
     ...(input.agentModel ? { provider: input.agentModel.provider, model: input.agentModel.model } : {}),
