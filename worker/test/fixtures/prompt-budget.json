@@ -1,0 +1,55 @@
+{
+  "_comment": "Prompt-size gate ceilings (worker/src/run/execute/prompt-budget.test.ts): estimated tokens per adapter (length / 4, +4 per message) for four representative prompts through the real builders. Each ceiling is the value measured on 2026-11-03 + 5 %, rounded up. Raise one only in the change that grows it. Anchor: the 2026-09-28 prompt audit baseline (docs/plans/2026-11-03-agent-learning/overview.md) measured 40.9k fixed chars per call for a team agent and 67.2k for the Personal Assistant; these fixtures carry no AGENTS.md, personality or skill index, so prompt_system here is the platform share of that baseline.",
+  "scenarios": {
+    "team_room": {
+      "windowTokens": 128000,
+      "ceilings": {
+        "admitted_checkpoint": 323,
+        "conversation": 63,
+        "memory": 5,
+        "memory_cards": 34,
+        "memory_learned": 77,
+        "memory_procedures": 84,
+        "memory_thoughts": 171,
+        "prompt_system": 3685,
+        "todo_facts": 177,
+        "tool_schemas": 2286
+      }
+    },
+    "personal_assistant_dm": {
+      "windowTokens": 128000,
+      "ceilings": {
+        "conversation": 63,
+        "memory": 5,
+        "memory_cards": 34,
+        "memory_learned": 77,
+        "memory_procedures": 84,
+        "memory_thoughts": 171,
+        "prompt_system": 5648,
+        "todo_facts": 177,
+        "tool_schemas": 2286
+      }
+    },
+    "local_8k": {
+      "windowTokens": 8192,
+      "ceilings": {
+        "conversation": 63,
+        "memory": 6,
+        "memory_cards": 34,
+        "memory_learned": 77,
+        "memory_procedures": 84,
+        "memory_thoughts": 57,
+        "prompt_system": 3516,
+        "tool_schemas": 2286
+      }
+    },
+    "generic_worker": {
+      "windowTokens": 64000,
+      "ceilings": {
+        "direct_prompt": 18,
+        "prompt_system": 3386,
+        "tool_schemas": 2286
+      }
+    }
+  }
+}

@@ -18,6 +18,8 @@ import type {
 } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 
+import type { MemoryEntry } from './execute/memory-budget.js'
+
 /**
  * Learned recall and admission against the memory service (remember.ninja):
  * step 8 of docs/plans/2026-10-02-memory-gating-and-learning.md, held to its
@@ -265,23 +267,31 @@ export const reportLearnedUse = (
   }
 }
 
-/** The learned half of a run's recalled context, beside its thoughts. */
+/**
+ * The learned half of a run's recalled context, beside its thoughts: the card
+ * slots and the learned entries as candidate lines for the memory block, each
+ * capped where the block renders it (`renderMemorySection`) and placed by its
+ * budget (`packMemorySection`). Null when there is nothing to offer.
+ */
+export type LearnedContext = { cards: MemoryEntry[]; learned: MemoryEntry[] }
+
 export const buildLearnedContext = (
   recall: LearnedRecall,
   options: { skipRevisionIds?: ReadonlySet<string> } = {},
-): string | null => {
+): LearnedContext | null => {
   const skip = options.skipRevisionIds ?? new Set<string>()
-  const slots = recall.slots.map((slot) => `- ${slot.slot?.replace(/_/gu, ' ')}: ${slot.text.trim()}`)
+  const cards = recall.slots.map((slot) => ({
+    id: slot.revisionId, text: `${slot.slot?.replace(/_/gu, ' ')}: ${slot.text.trim()}`,
+  }))
   const learned = [
     ...recall.entries.filter((entry) => !skip.has(entry.revisionId))
-      .map((entry) => `- ${entry.text.trim()} [memory ${entry.revisionId}]`),
+      .map((entry) => ({ id: entry.revisionId, reference: `[memory ${entry.revisionId}]`, text: entry.text.trim() })),
     ...recall.descriptors.filter((descriptor) => !skip.has(descriptor.revisionId))
-      .map((descriptor) => `- ${descriptor.descriptor.trim()} (applies: ${descriptor.applicability.trim()}) `
-        + `[memory ${descriptor.revisionId}]`),
+      .map((descriptor) => ({
+        id: descriptor.revisionId,
+        reference: `[memory ${descriptor.revisionId}]`,
+        text: `${descriptor.descriptor.trim()} (applies: ${descriptor.applicability.trim()})`,
+      })),
   ]
-  const parts = [
-    slots.length > 0 ? ['How the person asking wants to be treated:', ...slots].join('\n') : '',
-    learned.length > 0 ? ['Learned memories:', ...learned].join('\n') : '',
-  ].filter((part) => part.length > 0)
-  return parts.length > 0 ? parts.join('\n\n') : null
+  return cards.length > 0 || learned.length > 0 ? { cards, learned } : null
 }
