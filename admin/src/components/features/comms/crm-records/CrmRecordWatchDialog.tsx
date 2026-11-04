@@ -13,8 +13,8 @@ import { RecipientBar } from '../../../shared/RecipientBar'
 
 type WatchSource = ReturnType<typeof useCrmRecordWatch>
 const defaults: CrmWatchConfig = { enabled: true, level: 'any', criteria: '', target: 'me', agentId: null }
-const WatchForm = ({ watch, update, onClose, onReload }: { watch: CrmRecordWatch | null;
-  update: WatchSource['update']; onClose: () => void; onReload: () => void }) => {
+const WatchForm = ({ watch, update, targets, onClose, onReload }: { watch: CrmRecordWatch | null;
+  targets: WatchSource['targets']; update: WatchSource['update']; onClose: () => void; onReload: () => void }) => {
   const { t } = useTranslation('commsCrm')
   const { token } = useAuthSession()
   const [draft, setDraft] = useState<CrmWatchConfig>(() => watch ? { enabled: watch.enabled,
@@ -22,7 +22,7 @@ const WatchForm = ({ watch, update, onClose, onReload }: { watch: CrmRecordWatch
   const [revision] = useState(watch?.revision ?? null)
   const agents = useAgents({ enabled: draft.target === 'agent' })
   const eligible = (agents.data ?? []).filter(agent => agent.agentKind === 'shared'
-    && agent.executionMode !== 'external_mcp' && (agent.visibility === 'private' || agent.visibility === 'team'))
+    && targets.data?.agentIds.includes(agent.id))
   const save = async (config = draft) => {
     const { enabled, level, criteria, target, agentId } = config
     try { await update.mutateAsync({ enabled, level, criteria, target, agentId,
@@ -55,13 +55,16 @@ const WatchForm = ({ watch, update, onClose, onReload }: { watch: CrmRecordWatch
           <option value="agent">{t('watch.tellAgent')}</option>
         </Select>
       </FormField>
-      {draft.target === 'agent' ? <QueryState query={agents}
+      {draft.target === 'agent' ? <QueryState query={targets}
+        loadingLabel={t('loading')} errorLabel={t('watch.agentsFailed')}>
+        {() => <QueryState query={agents}
         loadingLabel={t('loading')} errorLabel={t('watch.agentsFailed')}>
         {() => <RecipientBar agents={eligible} users={[]} token={token}
           label={t('watch.agent')} placeholder={t('watch.chooseAgent')} closeAfterSelection
           recipients={draft.agentId ? [{ kind: 'agent', id: draft.agentId }] : []}
           onChange={recipients => setDraft(current => ({ ...current,
             agentId: recipients.at(-1)?.id ?? null }))} />}
+      </QueryState>}
       </QueryState> : null}
     </fieldset>
     <p className="text-sm text-[color:var(--tx3)]">{t('watch.fromNow')}</p>
@@ -92,7 +95,7 @@ export const CrmRecordWatchDialog = ({ source, onClose }: { source: WatchSource;
       {watch ? <p role="status" className="text-sm text-[color:var(--tx2)]">
         {t(!watch.enabled ? 'watch.paused' : `watch.health.${watch.health}`)}</p> : null}
       <QueryState query={source.query} loadingLabel={t('loading')} errorLabel={t('watch.loadFailed')}>
-        {() => <WatchForm key={generation} watch={source.query.data?.watch ?? null} update={source.update}
+        {() => <WatchForm key={generation} watch={source.query.data?.watch ?? null} update={source.update} targets={source.targets}
           onClose={onClose} onReload={() => { void source.query.refetch().then(() => {
             source.update.reset(); setGeneration(value => value + 1)
           }) }} />}

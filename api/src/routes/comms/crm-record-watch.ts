@@ -11,6 +11,12 @@ const BASE = '/api/comms/crm-profiles/:provider/:teamId/objects/:objectId/record
 export const registerCrmRecordWatchRoutes = (app: FastifyInstance, deps: CrmProfileDeps,
   handlers: Parameters<typeof registerCrmProfileRoutes>[2]) => {
   const service = createCrmRecordWatchService(deps)
+  app.get(`${BASE}/targets`, async (request, reply) => {
+    const actor = handlers.actorFor(request, reply)
+    const params = parseInput(Params, request.params, reply)
+    if (!actor || !params) return reply
+    return handlers.answer(reply, () => service.targets(actor, params))
+  })
   app.get(BASE, async (request, reply) => {
     const actor = handlers.actorFor(request, reply)
     const params = parseInput(Params, request.params, reply)
