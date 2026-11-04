@@ -567,6 +567,10 @@
       "dependsOn": ["^lint"],
       "outputs": []
     },
+    "@nessie/api#typecheck": {
+      "dependsOn": ["^typecheck", "^build"],
+      "outputs": []
+    },
     "typecheck": {
       "dependsOn": ["^typecheck"],
       "outputs": []

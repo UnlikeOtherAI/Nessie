@@ -212,16 +212,17 @@ live in `executor/windows-common`; run its tests as well as each native host.
   changes neither a package's public types nor runtime module resolution.
   Nothing imports the API, so its build emits JavaScript only: no
   declarations, declaration maps or build info.
-- **The API typecheck stays on sources, and is the largest compiler in the
-  repository.** `api/tsconfig.json` is also what an editor loads, and the Type
-  Check job builds only `schemas`, `config` and `runtime`. So it checks the API
-  with every dependency's source, including the whole embedded worker, which
-  arrives through the single `import('@nessie/worker')` in `api/src/index.ts`.
-  It holds about 4.0 GiB of its 5 GiB (Node 22, 1.9 M types). When it nears the
-  allowance, the next step is not a raise. Give Type Check the declarations:
-  build `--filter=@nessie/api^...` in that job and check the API against
-  `api/tsconfig.build.json`, as the build does. That costs building those
-  packages in Type Check as well.
+- **The API typecheck uses the same declaration boundary as its build.**
+  `api/tsconfig.json` remains the editor's source-based view. The API's
+  `typecheck` command runs `tsc --noEmit -p tsconfig.build.json`, with Turbo's
+  API-specific `^build` prerequisite producing every dependency declaration.
+  The existing `^typecheck` edge is retained, so each dependency's own source is
+  still checked and remains part of the consumer's cache hash. CI run
+  `41934421435` exhausted the 5 GiB allowance at about 5,029 MB live heap while
+  the source-based API program also rechecked the embedded worker. The
+  declaration boundary removes that repeated work without increasing the heap
+  or narrowing the source checks owned by each package. The export-resolution
+  guard in `api/test/build-declaration-boundary.test.ts` covers both commands.
 - **`getPrismaClient` constructs the client at its default type.** It used to
   pass an object literal to `new PrismaClient(…)`. The constructor inferred a
   narrower options type, and assigning that `PrismaClient<{ log: … }>` to the
