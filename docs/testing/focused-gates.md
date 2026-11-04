@@ -371,8 +371,57 @@ UOA authority, live person display, session renewal, menu loading and tenant ent
 
 ## Mail and Clients
 
-[Mail and Clients focused gates](focused-gates/mail-and-clients.md) cover mailbox processing,
-customer services, outreach batches, templates, newsletters and their local browser journeys.
+Customer services, outreach batches and templates use
+[their focused gates](focused-gates/customer-services-and-outreach.md).
+
+Mail processing, attachments, sender inboxes, Clients composition and Gmail Send recovery
+follow the [mail verification checklist](../standards/testing.md#mail-verification),
+which retains their focused Turbo gates and local headless journeys.
+Original hosted-mail authority is covered by `test:agent-email-processing` and
+`test:agent-email-external` on the worker, `test:agent-email-identity` on team-admin,
+and `test:agent-email` on the API. Runtime `test:enterprise-sso` also verifies the
+canonical self-profile boundary. Export a migrated isolated `DATABASE_URL` for
+all Turbo runs; the processing gate includes pending-work retention when the
+original UOA credential is unavailable.
+
+Customer-answer recovery and ordinary restart context fences share the API/worker
+`test:clients-questions` gate in [support verification](clients-questions.md).
+Saved replies have a standalone local headless gate,
+`pnpm --filter @nessie/admin test:e2e:comms-saved-replies`, for desktop WebMCP
+list/create/import/picker/save-as edit and fixture readback plus the phone
+directory layout. It uses the shared Comms API fixture and real admin components;
+all writes are intercepted and no message is sent.
+
+Public website language selection and chat use the [website focused checks](website-focused-gates.md).
+
+- Mail arrival receivers, leased listeners and account recovery intervals use the focused `test:mail-events` Turbo gate and local headless account journey in [mail arrivals](mail-arrival-events.md).
+
+- SMS Admin mock review and Twilio field/flow evidence follow [the provider contract](clients-sms-provider-contract.md) and [journey evaluation](clients-sms-ui-evaluation.md); `dev:sms-review` uses the worktree's normal port resolver and no live provider calls.
+
+- Production SMS credentials, shared API/worker runtime and unavailable UOA quotation/admission boundaries follow [deployment configuration](../deployment/configuration.md#clients-sms-runtime); provider recovery and source evidence follow [the production ledger](clients-sms-production-provider.md).
+
+- Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
+
+- Clients operator defaults, client language routing, exact-model team policy, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
+
+Lifecycle stage dropdowns, the in-context stage editor and collapsed Records
+navigation follow [client CRM records](../standards/clients-crm-records.md#lifecycle-stages).
+Run `test:clients-lifecycle` through Turbo on API, schemas and admin with
+`DATABASE_URL` exported, and the local headless `test:e2e:clients-lifecycle` journey.
+
+Newsletter campaigns, sending, tracking and the email builder follow
+[newsletter](../standards/newsletter.md#verification): `test:newsletter` (or the one-case `test:newsletter-overlap` claim gate)
+through Turbo with `DATABASE_URL` exported, and the local headless
+`test:e2e:newsletter` screens and journeys.
+The signup forms' embed script and its route also run alone, with no database:
+`pnpm exec turbo run test:newsletter-embed --filter=@nessie/api`.
+Signup forms in the admin, their hosted pages, marketing consent on a record,
+the Spam protection settings and the website rows on Clients › Channels run as
+the local headless `test:e2e:newsletter-signup` screens and journeys at 1280
+and 390 ([browser suites](browser-suites.md)).
+Contact forms follow [contact forms](../standards/contact-forms.md#verification):
+`test:contact-forms` through Turbo on `@nessie/api` and `@nessie/worker` with
+`DATABASE_URL` exported; the shared signup machinery stays under `test:newsletter`.
 
 ## Documents and knowledge
 
