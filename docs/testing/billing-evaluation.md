@@ -9,7 +9,12 @@ and actual prices are in [the billing audit](../plans/2026-11-04-automatic-seat-
 
 `node scripts/eval-billing-ui.mjs NEW_ABSOLUTE_EVIDENCE_DIRECTORY` runs the
 existing billing recovery, invoice, budget, privacy, region, organisation
-creation, credit-offer and attention journeys sequentially in headless Chromium.
+creation, credit-offer, attention and App Store purchase-boundary journeys
+sequentially in headless Chromium. Append suite names such as `recovery invoices
+budget-admission` to rerun only failed or changed suites in a new evidence
+directory. Native purchase recovery uses the Android bridge fixture; separate
+App Store cases verify the deliberately hidden purchase controls. Neither is
+an installed native-app test.
 Set this worktree's unused `NESSIE_API_PORT` / `NESSIE_ADMIN_PORT` pair and,
 if needed, `CHROMIUM_PATH`. Prepare the admin's workspace dependencies first;
 use Vite's dev server rather than building the admin bundle. The evidence
