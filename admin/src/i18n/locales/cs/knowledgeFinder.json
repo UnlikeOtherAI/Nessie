@@ -377,5 +377,13 @@
   "folderWelcomeEmptyReadOnly": "Tuto složku si můžete prohlížet, ale nemůžete do ní přidávat soubory.",
   "folderWelcomeTitle": "Zatím žádné soubory",
   "folderWelcomeEmptyTouch": "Vyberte ze svého zařízení soubory, které chcete přidat do této složky.",
-  "folderWelcomeRelease": "Puštěním nahrajete soubory do této složky."
+  "folderWelcomeRelease": "Puštěním nahrajete soubory do této složky.",
+  "syncRequested": "Žádost o synchronizaci na počítači {{name}} — Povolit",
+  "syncNeedsYou": "Synchronizace na počítači {{name}} čeká na vás",
+  "syncedToOne": "Synchronizováno s počítačem {{name}}",
+  "syncedTo": "Synchronizováno s {{count}} počítači",
+  "syncedTo_one": "Synchronizováno s {{count}} počítačem",
+  "syncedTo_few": "Synchronizováno s {{count}} počítači",
+  "syncedTo_other": "Synchronizováno s {{count}} počítači",
+  "syncPaused": "Synchronizace na počítači {{name}} je pozastavená"
 }

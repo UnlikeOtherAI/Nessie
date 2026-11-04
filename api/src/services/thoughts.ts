@@ -4,6 +4,7 @@ import {
   captureThought,
   searchAndLogThoughts,
   recordRecallSignal,
+  recordRecallOutcome,
   recordOutcome,
   linkThoughts,
   getExperienceStats,
@@ -141,6 +142,9 @@ export const createThoughtService = (deps: ThoughtServiceDeps) => ({
 
   recordRecallSignal: (input: Parameters<typeof recordRecallSignal>[0]) =>
     recordRecallSignal(input, deps.pool),
+
+  recordRecallOutcome: (input: Parameters<typeof recordRecallOutcome>[0]) =>
+    recordRecallOutcome(input, deps.pool),
 
   link: (input: Parameters<typeof linkThoughts>[0]) =>
     linkThoughts(input, deps.pool),

@@ -4,10 +4,13 @@ import { createHash, randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { readCanonicalAgentCore } from '@nessie/knowledge'
 import type { ConsolidationExtractionInput } from '@nessie/memory'
-import { EMBEDDING_DIMENSIONS, privateAgentHomeKey } from '@nessie/schemas'
+import { EMBEDDING_DIMENSIONS, privateAgentHomeKey, RunMemoryConsolidateJobPayloadSchema } from '@nessie/schemas'
 import { Pool } from 'pg'
+import { renderProcedureMarkdown } from '@remember-ninja/learning'
 
 import { fileServiceFor } from '../../src/run/file-service.js'
+import { createMemoryCandidateExtractor } from '../../src/run/memory-candidate-extraction.js'
+import { createAgentPreferenceWriter } from '../../src/run/agent-preference-document.js'
 import {
   buildRunMemoryConsolidationJobPayload,
   executeRunMemoryConsolidationJob,
@@ -75,11 +78,12 @@ const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> => {
   const financeRoom = await room('finance', [ceo.id, cfo.id])
   const notesRoom = await room('petra-notes', [ceo.id])
   const sharedAgent = await prisma.agent.create({
-    data: { name: 'Docs', organizationId: organization.id, teamId: team.id, visibility: 'team' },
+    data: { memoryEnabled: true, name: 'Docs', organizationId: organization.id, teamId: team.id, visibility: 'team' },
   })
   const privateAgent = await prisma.agent.create({
     data: {
       name: 'Petra Helper',
+      memoryEnabled: true,
       organizationId: organization.id,
       ownerUserId: ceo.id,
       projectId: project.id,
@@ -187,7 +191,15 @@ const consolidate = async (
   answer: (input: ConsolidationExtractionInput) => unknown,
 ) => {
   const asked: ConsolidationExtractionInput[] = []
+  const writer = createAgentPreferenceWriter({ prisma,
+    origin: RunMemoryConsolidateJobPayloadSchema.parse(payload).origin })
   await executeRunMemoryConsolidationJob({
+    applyAgentPreference: async input => {
+      try { return await writer(input) } catch (error) {
+        console.error('Fixture preference write refused:', error instanceof Error ? error.message : String(error))
+        throw error
+      }
+    },
     candidateExtractor: async (input) => {
       asked.push(input)
       return answer(input)
@@ -218,7 +230,8 @@ const withSeed = async (
   t: { after: (fn: () => Promise<void>) => void },
   run: (prisma: PrismaClient, pool: Pool, s: Seed) => Promise<void>,
 ): Promise<void> => {
-  const prisma = new PrismaClient()
+  // The dedicated database may run across a development-host SSH tunnel.
+  const prisma = new PrismaClient({ transactionOptions: { maxWait: 60_000, timeout: 60_000 } })
   const pool = new Pool({ connectionString: process.env.DATABASE_URL })
   const suffix = randomUUID()
   t.after(async () => {
@@ -232,6 +245,59 @@ const withSeed = async (
 
 const CLOSE_STEPS = 'To close Q3 for Acme we export the ledger, reconcile invoice INV-2041 against the 1.2M budget, '
   + 'then Jana signs off.'
+const learnedBody = (steps: string) => renderProcedureMarkdown({ applicability: 'Preparing this report.',
+  inputs: 'Current records.', preconditions: 'Access is granted.', steps,
+  'completion-checks': 'Check the report.', recovery: 'Stop on a mismatch.', 'evidence-and-limitations': 'Observed once.' })
+const learnedFields = { descriptor: 'Prepare a report', applicability: 'Preparing this report.',
+  procedure: { toolNames: [] }, uncertainty: 0.5, provenance: 'observed' }
+
+runDatabaseTest('invalid completed model output is metered once and keeps an episode without retrying extraction', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const { ids, payload } = await completedRun(prisma, s, { agentId: s.sharedAgentId, askedBy: s.ceoId,
+      channelId: s.financeRoomId, turns: [{ from: s.ceoId, text: 'Read the report.' },
+        { from: null, text: 'No report was found.' }] })
+    const parsed = RunMemoryConsolidateJobPayloadSchema.parse(payload)
+    let calls = 0
+    let metered = 0
+    for (const answer of ['not JSON', JSON.stringify({ candidates: [{ kind: 'knowledge',
+      content: 'x'.repeat(400), importance: 0.7, sourceMessageIds: [ids[0]] }] })]) {
+      const extractor = createMemoryCandidateExtractor({ prisma,
+        resolveUtility: (async () => ({ provider: 'openai', model: 'scripted-invalid-result' })) as never,
+        recordUsage: (async () => { metered++ }) as never,
+        runInference: (async () => { calls++; return { status: 'completed', finalAnswer: answer,
+          invocations: [], toolCalls: [], requestId: parsed.origin.requestId,
+          correlationId: parsed.origin.requestId, toolExecutionOwner: null } }) as never,
+      }, { origin: parsed.origin, sourceRunId: parsed.runId })
+      await consolidate(prisma, pool, payload, input => extractor(input))
+    }
+    assert.equal(calls, 2, 'one model call for each completed result; no repair/retry inference')
+    assert.equal(metered, 2)
+    const rows = await thoughtsOf(pool, s.organizationId)
+    assert.ok(rows.some(row => row.metadata?.['source_run_id'] === parsed.runId))
+    assert.ok(rows.every(row => row.content !== 'x'.repeat(400) && !row.metadata?.['learning']))
+  })
+})
+
+runDatabaseTest('the memory switch stops learned-document capture without changing ordinary fact capture', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    for (const enabled of [false, true]) {
+      await prisma.agent.update({ where: { id: s.sharedAgentId }, data: { memoryEnabled: enabled } })
+      const { ids, payload } = await completedRun(prisma, s, { agentId: s.sharedAgentId, askedBy: s.ceoId,
+        channelId: s.financeRoomId, turns: [{ from: s.ceoId, text: 'Read the report, then check its totals.' },
+          { from: null, text: 'The report totals agree.' }] })
+      await prisma.toolCall.create({ data: { runId: payload.runId, agentId: s.sharedAgentId,
+        toolName: 'ledger_export', inputSummary: '', success: true, startedAt: new Date() } })
+      await consolidate(prisma, pool, payload, () => ({ candidates: [
+        { ...learnedFields, kind: 'procedure', content: learnedBody('Use ledger_export to read the report.'),
+          procedure: { toolNames: ['ledger_export'] }, importance: 0.8, sourceMessageIds: [ids[0]] },
+        { kind: 'knowledge', content: 'The report totals agree.', importance: 0.7, sourceMessageIds: [ids[0]] },
+      ] }))
+      const rows = await thoughtsOf(pool, s.organizationId)
+      assert.equal(rows.some(row => row.metadata?.['learning']), enabled)
+      assert.ok(rows.some(row => row.content === 'The report totals agree.'))
+    }
+  })
+})
 
 runDatabaseTest('a shared agent\'s procedure from the locked finance room goes team-wide only once obscured', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {
@@ -244,12 +310,16 @@ runDatabaseTest('a shared agent\'s procedure from the locked finance room goes t
         { from: null, text: 'Noted: export, reconcile, sign-off.' },
       ],
     })
+    await prisma.toolCall.create({ data: { runId: payload.runId, agentId: s.sharedAgentId,
+      toolName: 'ledger_export', inputSummary: '', success: true, startedAt: new Date() } })
     const asked = await consolidate(prisma, pool, payload, () => ({
       candidates: [
         {
           about: 'quarter close',
-          content: 'Close Q3 for Acme: export the ledger, reconcile INV-2041 against the 1.2M budget, Jana signs off.',
-          generalised: 'To close a quarter: export the ledger, reconcile each invoice against the budget, then get sign-off.',
+          ...learnedFields,
+          procedure: { toolNames: ['ledger_export'] },
+          content: learnedBody('ledger_export: close Q3 for Acme, reconcile INV-2041 against the 1.2M budget, Jana signs off.'),
+          generalised: learnedBody('ledger_export: close a quarter, reconcile each invoice against the budget, then get sign-off.'),
           importance: 0.9,
           kind: 'procedure',
           namesPrivate: true,
@@ -259,15 +329,23 @@ runDatabaseTest('a shared agent\'s procedure from the locked finance room goes t
         },
         {
           about: 'Acme invoices',
-          content: 'Acme invoices are reconciled by Jana every month.',
+          ...learnedFields,
+          content: learnedBody('Acme invoices are reconciled by Jana every month.'),
           // The best it could do still names the customer: it cannot be obscured.
-          generalised: 'Acme invoices are reconciled every month.',
+          generalised: learnedBody('Acme invoices are reconciled every month.'),
           importance: 0.7,
-          kind: 'procedure',
+          kind: 'example',
           namesPrivate: true,
           sourceMessageIds: [ids[0]],
           subject: 'other',
           usableInFrontOfOthers: false,
+        },
+        {
+          ...learnedFields, descriptor: 'Jana report', about: 'generic reporting',
+          content: learnedBody('Jana prepares the report.'),
+          generalised: learnedBody('Prepare a report with current records.'),
+          importance: 0.7, kind: 'template', namesPrivate: true,
+          sourceMessageIds: [ids[0]], usableInFrontOfOthers: false,
         },
       ],
     }))
@@ -285,7 +363,7 @@ runDatabaseTest('a shared agent\'s procedure from the locked finance room goes t
     // The original stays with its source, and so does the one that could not be obscured.
     const inRoom = thoughts.filter((thought) => thought.audience_type === 'channel').map((thought) => thought.content)
     assert.ok(inRoom.some((content) => content.includes('INV-2041')))
-    assert.ok(inRoom.includes('Acme invoices are reconciled by Jana every month.'))
+    assert.ok(inRoom.some(content => content.includes('Acme invoices are reconciled by Jana every month.')))
     assert.ok(!teamWide.some((thought) => thought.content.includes('every month')))
   })
 })
@@ -301,9 +379,10 @@ runDatabaseTest('a private agent\'s run is never classified and keeps everything
     const asked = await consolidate(prisma, pool, payload, () => ({
       candidates: [{
         about: 'board pack',
-        content: 'A board pack is: summary, numbers, risks.',
+        ...learnedFields,
+        content: learnedBody('A board pack is: summary, numbers, risks.'),
         // Even if an answer volunteers it, nothing is widened for a private agent.
-        generalised: 'A board pack is: summary, numbers, risks.',
+        generalised: learnedBody('A board pack is: summary, numbers, risks.'),
         importance: 0.8,
         kind: 'template',
         namesPrivate: false,
@@ -411,5 +490,22 @@ runDatabaseTest('a repeated memory updates the one it repeats; a newer statement
     assert.ok(older?.deleted_at, 'the older statement leaves every active read')
     assert.equal(older?.metadata?.['superseded_by'], newer?.id)
     assert.equal(newer?.metadata?.['supersedes'], older?.id)
+  })
+})
+
+
+runDatabaseTest('a retired source run cannot regenerate its episode or ask extraction on redelivery', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const { payload } = await completedRun(prisma, s, { agentId: s.privateAgentId, askedBy: s.ceoId,
+      channelId: s.homeRoomId, turns: [{ from: s.ceoId, text: 'Remember the weekly report format.' },
+        { from: null, text: 'Saved the weekly report format.' }] })
+    await consolidate(prisma, pool, payload, () => ({ candidates: [] }))
+    const thought = await prisma.thought.findFirstOrThrow({ where: { organizationId: s.organizationId,
+      metadata: { path: ['source_run_id'], equals: payload.runId } } })
+    await prisma.thought.update({ where: { id: thought.id }, data: { deletedAt: new Date(),
+      metadata: { ...(thought.metadata as Record<string, string>), memory_source_forgotten: true } } })
+    const asked = await consolidate(prisma, pool, payload, () => { throw new Error('A retired source must not extract.') })
+    assert.equal(asked.length, 0)
+    assert.equal(await prisma.thought.count({ where: { organizationId: s.organizationId, deletedAt: null } }), 0)
   })
 })

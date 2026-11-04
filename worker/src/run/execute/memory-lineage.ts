@@ -17,6 +17,7 @@ export const isSuppressedMemory = (metadata: unknown): boolean => {
 
   const record = metadata as Record<string, unknown>
   return record['suppressed'] === true || record['suppressionState'] === 'suppressed'
+    || typeof record['remember_pending_failure'] === 'string'
 }
 
 /** Add each recalled Thought's stored authors without letting another Thought mask a legacy gap. */

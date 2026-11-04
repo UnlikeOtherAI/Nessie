@@ -11,6 +11,7 @@ import type { z } from 'zod'
 import type { McpToolCallContinuation } from '@nessie/mcp-client'
 import type { CrmProviderMutation, CrmRecordProvider } from './provider.js'
 import type { ProfileFieldSpec } from './profile-definitions.js'
+import type { createDeepCrmJournal } from './deepcrm-journal.js'
 
 export type CrmAuthorityCatalog = {
   objects: CrmObjectIdentity[]
@@ -24,6 +25,7 @@ export type CrmAuthorityCatalog = {
   }
 }
 export type CrmAuthorityProvider = {
+  journal?: ReturnType<typeof createDeepCrmJournal>
   catalog(): Promise<CrmAuthorityCatalog>
   record(objectId: string): Promise<CrmRecordProvider>
   defineObject(input: CrmObjectDefinition, idempotencyKey: string): Promise<CrmProviderMutation>

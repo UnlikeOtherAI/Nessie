@@ -1,0 +1,3 @@
+validation:
+  strict: true
+  failOnWarnings: false

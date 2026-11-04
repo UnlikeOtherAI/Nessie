@@ -164,7 +164,7 @@ final class ConsoleSectionTests: XCTestCase {
     /// section: a menu line that opened the wrong screen is the navigation
     /// failure this window was built to fix.
     func testEveryMenuLineRoundTripsToItsSection() {
-        XCTAssertEqual(ConsoleSection.allCases.count, 3)
+        XCTAssertEqual(ConsoleSection.allCases, [.settings, .reach, .tools, .sync])
         for section in ConsoleSection.allCases {
             XCTAssertEqual(ConsoleSection(rawValue: section.rawValue), section)
             XCTAssertEqual(section.menuTitle, "\(section.title)…")
@@ -180,7 +180,7 @@ final class ConsoleSectionTests: XCTestCase {
     }
 
     func testTheSelectorLabelsAreDistinct() {
-        XCTAssertEqual(Set(ConsoleSection.allCases.map(\.title)).count, 3)
-        XCTAssertEqual(Set(ConsoleSection.allCases.map(\.symbolName)).count, 3)
+        XCTAssertEqual(Set(ConsoleSection.allCases.map(\.title)).count, ConsoleSection.allCases.count)
+        XCTAssertEqual(Set(ConsoleSection.allCases.map(\.symbolName)).count, ConsoleSection.allCases.count)
     }
 }

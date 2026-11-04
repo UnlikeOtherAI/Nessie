@@ -1,0 +1,158 @@
+documentType: page
+specVersion: "1.1"
+id: review_preferences_1
+page:
+  id: review_preferences_1
+  template: review_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8866
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8864
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: review_map
+            - id: icon_8865
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_8863
+              component: heading
+              props:
+                text: Preferences · review 1
+                level: 1
+        - id: divider_8869
+          component: divider
+          props: {}
+        - id: button_3206
+          component: button
+          props:
+            label: Finance preferences
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: preferences
+        - id: button_3207
+          component: button
+          props:
+            label: Reporting
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: reporting_preferences
+        - id: button_3208
+          component: button
+          props:
+            label: Locale example · Czech
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: locale_example
+        - id: button_3209
+          component: button
+          props:
+            label: Exchange rates
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: exchange_rates
+        - id: button_3210
+          component: button
+          props:
+            label: Dated exchange rate
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: exchange_rate_edit
+        - id: button_3211
+          component: button
+          props:
+            label: Categories and tags
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: categories
+        - id: button_3212
+          component: button
+          props:
+            label: Category
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: category_edit
+        - id: button_3213
+          component: button
+          props:
+            label: Archive Office supplies?
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: category_archive
+        - id: button_3214
+          component: button
+          props:
+            label: Tags
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: tags
+        - id: button_3215
+          component: button
+          props:
+            label: Tag saved
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: tags_saved
+        - id: button_3216
+          component: button
+          props:
+            label: Receipt review defaults
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: review_defaults
+        - id: button_3217
+          component: button
+          props:
+            label: Receipt intake
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: intake

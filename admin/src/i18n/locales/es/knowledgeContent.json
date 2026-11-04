@@ -293,5 +293,10 @@
     "matchCount": "Coincidencias: {{count}}",
     "openPart": "Leer la parte {{number}}",
     "partPosition": "Parte {{number}} de {{count}}"
-  }
+  },
+  "shareLink": "Compartir enlace",
+  "shareLinkCopied": "Enlace copiado. Solo las personas con acceso pueden abrirlo.",
+  "shareLinkUpdateApp": "Actualiza la aplicación Nessie para compartir enlaces o abre este documento en el navegador.",
+  "shareLinkFailed": "No se pudo compartir el enlace. Inténtalo de nuevo.",
+  "shareLinkHint": "Compartir enlace con las personas que ya tienen acceso"
 }

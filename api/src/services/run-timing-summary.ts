@@ -24,6 +24,7 @@ const RunStageAttemptSchema = z.object({
   resultMs: offsetMs,
   generationMs: z.number().finite().nonnegative().optional(),
   promptTokensByAdapter: z.record(z.string(), z.number().finite()).optional(),
+  memoryBudgetTokens: z.number().finite().nonnegative().optional(),
 })
 
 export const RunStageTimingSchema = z.object({

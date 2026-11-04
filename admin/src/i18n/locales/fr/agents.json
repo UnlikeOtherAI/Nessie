@@ -872,11 +872,11 @@
     "documents": "Documents",
     "memories": "Souvenirs",
     "title": "Souvenirs",
-    "description": "Ce que cet agent a appris, conservé par le service de mémoire. Vous ne voyez que les souvenirs appris dans des lieux que vous pouvez ouvrir.",
+    "description": "Ce que cet agent a appris. Vous ne voyez que les souvenirs de lieux que vous pouvez ouvrir.",
     "switchLabel": "Conserver les souvenirs de cet agent",
     "switchOn": "Activé",
     "switchOff": "Désactivé",
-    "switchDescription": "Activé, cet agent conserve ce qu’il apprend. Désactivé, il ne conserve rien de nouveau ; ce qui est déjà conservé reste ici pour être lu ou oublié.",
+    "switchDescription": "Activé, cet agent apprend des procédures réutilisables et utilise le service de mémoire. Le désactiver arrête ces deux fonctions. Les souvenirs existants restent consultables et peuvent être oubliés.",
     "notConfigured": "Le service de mémoire n’est pas encore connecté sur ce Nessie.",
     "identityRequired": "Connectez-vous avec UnlikeOtherAI dans cette équipe pour voir les souvenirs.",
     "openSettings": "Ouvrir les réglages de la mémoire",
@@ -905,6 +905,7 @@
     "forget": "Oublier",
     "editTitle": "Corriger ce souvenir",
     "editGuidance": "Votre correction est enregistrée comme brouillon. La version utilisée reste en usage.",
+    "localCandidateEditGuidance": "Votre correction remplace ce souvenir par une version non vérifiée. Vérifiez les étapes corrigées avant de vous y fier.",
     "editLabel": "Texte du souvenir",
     "cancel": "Annuler",
     "saved": "Enregistré comme brouillon.",
@@ -958,11 +959,35 @@
       "MEMORY_UNCHANGED": "Rien n’a été modifié.",
       "generic": "Un problème est survenu. Réessayez."
     },
-    "savedPreferences": "Préférences enregistrées",
-    "localAvailable": "Les préférences que vous demandez à cet agent de garder restent disponibles si la mémoire apprise est désactivée ou déconnectée.",
+    "savedPreferences": "Souvenirs enregistrés",
+    "localAvailable": "Les souvenirs que vous demandez à cet agent de garder restent disponibles lorsque l’apprentissage est désactivé ou déconnecté.",
     "personalEditGuidance": "Modifiez ce que l’agent doit retenir pour vous. La version précédente ne sera plus utilisée.",
-    "corrected": "Votre préférence enregistrée a été mise à jour.",
+    "corrected": "Votre souvenir enregistré a été mis à jour.",
     "proposeCorrection": "Proposer la correction",
-    "updatePreference": "Mettre à jour la préférence"
+    "updatePreference": "Mettre à jour le souvenir",
+    "procedures": "Procédures apprises",
+    "reliable": "Fiable",
+    "unverifiedProcedure": "Procédure non vérifiée. Vérifiez son applicabilité et ses étapes avant de l’utiliser.",
+    "lastSuccessfulRun": "Dernière exécution réussie",
+    "learningStates": {
+      "candidate": "Candidat",
+      "suspended": "Suspendu"
+    },
+    "reliableHelp": "Marquez une procédure comme fiable après avoir vérifié ses étapes et ses conditions. Hors ligne, seule une personne peut le faire.",
+    "evidence": "Utilisations : {{applied}} · Réussites : {{passed}} · Échecs : {{failed}}",
+    "stateReasons": {
+      "passed_in_runs": "Confirmée lors d’exécutions ultérieures",
+      "failed_in_run": "Échec lors d’une exécution",
+      "failed_trial": "Échec d’un essai",
+      "marked_reliable": "Marquée comme fiable par une personne",
+      "marked_unreliable": "Marquée comme non fiable par une personne",
+      "corrected": "Corrigée ; nouvelle vérification nécessaire",
+      "forgotten": "Oubliée"
+    },
+    "reliableBlocked": {
+      "requires_trials": "Cette procédure doit être vérifiée indépendamment avant de pouvoir être marquée comme fiable.",
+      "write_denied": "Vous devez avoir la permission de modifier cet agent.",
+      "retired": "Cette version a été retirée."
+    }
   }
 }

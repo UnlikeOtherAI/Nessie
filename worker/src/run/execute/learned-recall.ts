@@ -81,6 +81,7 @@ const placeDescriptors = async (
          AND t.audience_type IS NOT NULL AND t.audience_id IS NOT NULL
          AND COALESCE(t.metadata->>'suppressed', '') <> 'true'
          AND COALESCE(t.metadata->>'suppressionState', '') <> 'suppressed'
+         AND t.metadata->>'remember_pending_failure' IS NULL
          AND (t.private_to_agent_id IS NULL OR t.private_to_agent_id = $5::uuid)
          AND thought_audience_compatible_with_output(
            t.audience_type, t.audience_id, $3::"ThoughtAudienceType", $4::uuid, t.organization_id)`,

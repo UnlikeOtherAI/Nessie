@@ -69,6 +69,8 @@ const createPoolStub = (
   ) => QueryResult | Promise<QueryResult>,
 ): Pool => {
   const query = async (sql: string, params?: unknown[]) => {
+    if (sql.includes('memory_source_forgotten') || sql.includes('FROM tool_calls')
+      || sql.includes('FROM thought_recalls r JOIN thoughts t')) return { rows: [] }
     if (sql === 'BEGIN' || sql === 'COMMIT' || sql === 'ROLLBACK') {
       return { rows: [] }
     }
@@ -417,8 +419,11 @@ test('consumer bills the launch team under the named system identities', async (
         },
         pool,
       },
-      prisma: { run: { findFirst: async ({ where }: { where: { id?: string } }) =>
-      where.id ? { personalInferenceSnapshot: null } : null } } as unknown as PrismaClient,
+      prisma: {
+        agent: { findUnique: async () => ({ memoryEnabled: true }) },
+        run: { findFirst: async ({ where }: { where: { id?: string } }) =>
+          where.id ? { personalInferenceSnapshot: null } : null },
+      } as unknown as PrismaClient,
     },
     payload,
   )

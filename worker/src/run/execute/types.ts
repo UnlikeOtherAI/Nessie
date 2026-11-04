@@ -52,6 +52,13 @@ export type ExecutionDependencies = {
    */
   deepCrm?: DeepCrmConnection
   /**
+   * Test seam for the one MCP transport call (`buildMcpToolset`'s
+   * `dispatchMcpTool`). Absent in production. The learning evaluation harness
+   * answers its fixture-world connector in-process through it, so the real
+   * registry, grant, freshness and auto-review path runs without a socket.
+   */
+  mcpDispatch?: typeof import('../tool-dispatch.js').dispatchTool
+  /**
    * Jev on this installation's Ledger route, asked before a run's generative
    * utility judgements. Absent off Ledger; see `RunInference.decide`.
    */
@@ -118,6 +125,9 @@ export type RunContext = {
   publishedSkillIndexSources?: import('./context-state-store.js').ContextSourceReceipt[]
   alwaysSkillDocuments?: Array<{ skillId: string; releaseId: string; versionId: string;
     contentHash: string; path: string; body: string }>
+  /** Timing only: the sections run setup measured inside its prompt (`measurePromptSections`). */
+  memoryRecallLatencyMs?: number
+  promptSections?: import('./run-timing-stages.js').PromptSectionLedger
   /** Server-verified unattended mail dispatch; presentation is decided at completion. */
   mailAutomation?: boolean
   /** Exact owner-reviewed sender scope; unrelated PA context and tools are withheld. */

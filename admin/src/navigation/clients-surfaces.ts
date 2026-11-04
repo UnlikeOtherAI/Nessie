@@ -125,7 +125,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     identityOf: (match) => `crm-record:${match[1]}:${match[2]}:${match[3]}:${match[4]}`,
     keyScope: () => 'crm-record', root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
     parentOf: (match) => ({ label: 'Back to Records', pathname: `/comms/objects/${match[1]}/${match[2]}/${match[3]}` }),
-    intent: { state: ['section', 'relationship', 'related_cursor', 'related_trail', 'related_page', 'related_direction',
+    intent: { consume: ['entry'], state: ['section', 'relationship', 'related_cursor', 'related_trail', 'related_page', 'related_direction',
       'related_limit', 'related_scope', 'reference_cursor', 'reference_trail', 'reference_page', 'reference_direction',
       'reference_limit', 'reference_scope', 'assignee', 'state', 'cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
   },
@@ -182,7 +182,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     fillsViewport: true,
     depth: 2,
     identityOf: (match) => `comms-customer:${match[1]}:${match[2]}:${match[3]}`,
-    intent: { state: ['section', 'review', 'assign', 'link', 'assignee', 'state',
+    intent: { consume: ['entry'], state: ['section', 'review', 'assign', 'link', 'assignee', 'state',
       'cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
     keyScope: () => 'comms-customer',
     parent: 'origin',
@@ -234,12 +234,10 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
-    // Set-up pages live in Admin but are opened from the Clients home and its
-    // empty states too, so Back pops to whichever screen opened them.
+    // Retain the old Admin address for bookmarked storage settings only.
     fillsViewport: true,
     depth: 1,
-    // The Clients home's "Connect HubSpot" opens Customer records with that
-    // choice made (`?provider=hubspot`), once.
+    // Retired storage-selection bookmarks redirect to the DeepCRM app.
     intent: { consume: ['provider'] },
     parent: 'origin',
     parentOf: () => ({ label: 'Back to Admin', pathname: adminRoot }),
