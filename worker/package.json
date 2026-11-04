@@ -151,7 +151,8 @@
     "test:personal-sms": "node --test --test-concurrency=1 --import tsx src/control/personal-sms-reply.test.ts src/control/personal-sms-owner-run.test.ts src/control/personal-sms-guest-turn.test.ts src/run/execute/tool-standing-consent.test.ts",
     "test:telephone": "node --test --test-concurrency=1 --import tsx src/run/execute/tool-standing-consent.test.ts",
     "test:workbook-read": "node --test --test-concurrency=1 --import tsx test/db/workbook-read.test.ts test/tool-policy.test.ts src/run/execute/agent-documents.test.ts",
-    "test:tool-argument-contract": "node --test --test-concurrency=1 --import tsx src/run/tool-argument-contract.test.ts src/run/tool-argument-coercion.test.ts test/tool-argument-coercion.test.ts src/run/executor-tool-arguments.test.ts src/run/executor-toolset.test.ts test/db/tool-argument-scope.test.ts"
+    "test:tool-argument-contract": "node --test --test-concurrency=1 --import tsx src/run/tool-argument-contract.test.ts src/run/tool-argument-coercion.test.ts test/tool-argument-coercion.test.ts src/run/executor-tool-arguments.test.ts src/run/executor-toolset.test.ts test/db/tool-argument-scope.test.ts",
+    "test:crm-storage": "node --test --test-concurrency=1 --import tsx test/db/newsletter-consent-write.test.ts test/db/contact-form-jobs.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent",

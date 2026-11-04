@@ -74,7 +74,6 @@ import { registerNewsletterEmbedRoute } from './routes/newsletter-embed.js'
 import { registerWebsiteChatPublicRoutes } from './routes/website-chat-public.js'
 import { registerWebsiteChatScriptRoute } from './routes/website-chat-script.js'
 import { registerSiteAgentRoutes } from './routes/site-agents.js'
-import { registerHubSpotSyncRoutes } from './routes/hubspot-sync.js'
 import { registerCommsCustomerAuthorityRoutes } from './routes/comms/customer-authorities.js'
 import { registerCustomerCommsEndpointRoutes } from './routes/customer-comms-endpoints.js'
 import { registerCustomerCommsEndpointLifecycleRoutes } from './routes/customer-comms-endpoint-lifecycle.js'
@@ -266,7 +265,6 @@ export const registerApiRoutes = (
   registerWebPushRoutes(app, deps)
   registerCommsConnectionRoutes(app, deps)
   registerCommsCustomerAuthorityRoutes(app, deps)
-  registerHubSpotSyncRoutes(app, deps)
   registerCommsCustomerReadRoutes(app, deps)
   registerCommsCrmRecordRoutes(app, deps)
   registerCommsCustomerImportRoutes(app, deps)

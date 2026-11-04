@@ -60,7 +60,7 @@ list's page, leaves it (**Remove**).
 
 ## Import sources
 
-Add contacts reads people from a file, from pasted text, and from three
+Add contacts reads people from a file, from pasted text, and from two
 services. Every source is staged as one table and then takes the importer's
 one path: columns are mapped, every row is checked, the person chooses who is
 added, and each write checks the CRM for that person first. A source is a way
@@ -72,7 +72,6 @@ of filling the table, never a second import.
 | Pasted text | One model call, as data | Any member, where a model is configured |
 | Mailchimp | The person's sign-in, an audience a page at a time | Any member, where the server has a Mailchimp app |
 | LinkedIn | The export file; or the member's sign-in, where LinkedIn allows it | Any member |
-| HubSpot | The team's own HubSpot sync connection | A team owner or admin |
 
 - **A remote source is read in bounded requests.** `RemoteContactSource`
   (`customer-import/remote.ts`) is `open`, `page` and `close`. Staging one
@@ -98,10 +97,9 @@ of filling the table, never a second import.
   hosts a source names and nowhere else, without redirects, through
   `safeFetch`. A Mailchimp data centre becomes a hostname, so it is accepted
   only in the shape Mailchimp gives one.
-- **HubSpot is not a second connection.** It reads through
-  `resolveSyncHubSpotToken`, under the checks a sync run passes
-  (`resolveSyncScope`). A team whose CRM is HubSpot has nothing to import and
-  is told so.
+- **HubSpot transfers belong to agent connectors.** HubSpot is not an Add
+  contacts source. Legacy import requests refuse before reading credentials;
+  see [the connector-only contract](../hubspot-sync.md).
 - **Pasted text is untrusted data.** `text-people.ts` sends it as the user
   message of one call on the shared model, under an instruction to follow
   nothing in it and to invent nothing. An answer cut off by its length is
