@@ -65,7 +65,7 @@
     "test:product-awareness": "node --test --test-concurrency=1 --import tsx src/run/execute/product-awareness.test.ts src/run/execute/inline-workers.test.ts src/run/delegate.test.ts src/run/history-lookup.test.ts src/run/execute/prompt.test.ts src/run/execute/prompt-history.test.ts src/run/execute/native-app-reach.test.ts src/run/execute/browser-grant-revocation.test.ts src/run/external-conversation.test.ts src/task-sets/processor.test.ts test/db/product-awareness-run.test.ts",
     "eval:product-awareness": "tsx test-harness/product-awareness-live.ts",
     "test:todo-source-admission": "node --test --test-concurrency=1 --import tsx src/run/execute/agent-todo-disclosure.test.ts src/run/execute/agent-todo-scope.test.ts src/run/execute/memory.test.ts src/run/pa-tools/personal-todos.test.ts test/db/project-write-recall.test.ts",
-    "test:tool-groups": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p test-harness/tool-group-evaluation/tsconfig.json && node --test --test-concurrency=1 --import tsx test/tool-group-evaluation.test.ts test/tool-group-matrix.test.ts src/run/tool-discovery-inventory.test.ts src/run/tool-catalog-adapter.test.ts test/tool-group-scoring.test.ts test/tool-group-heldout.test.ts test/tool-group-suites.test.ts",
+    "test:tool-groups": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p test-harness/tool-group-evaluation/tsconfig.json && node --test --test-concurrency=1 --import tsx test/tool-group-evaluation.test.ts test/tool-group-matrix.test.ts src/run/tool-discovery-inventory.test.ts src/run/tool-catalog-adapter.test.ts test/tool-group-scoring.test.ts test/tool-group-heldout.test.ts test/tool-group-suites.test.ts test/web-discovery.test.ts",
     "eval:tool-groups": "tsx test-harness/tool-group-evaluation/run.ts",
     "eval:tool-group-matrix": "tsx test-harness/tool-group-evaluation/matrix.ts",
     "eval:conversation-actions": "tsx test-harness/conversation-actions-live.ts",
@@ -152,10 +152,11 @@
     "test:telephone": "node --test --test-concurrency=1 --import tsx src/run/execute/tool-standing-consent.test.ts",
     "test:workbook-read": "node --test --test-concurrency=1 --import tsx test/db/workbook-read.test.ts test/tool-policy.test.ts src/run/execute/agent-documents.test.ts",
     "test:tool-argument-contract": "node --test --test-concurrency=1 --import tsx src/run/tool-argument-contract.test.ts src/run/tool-argument-coercion.test.ts test/tool-argument-coercion.test.ts src/run/executor-tool-arguments.test.ts src/run/executor-toolset.test.ts test/db/tool-argument-scope.test.ts",
-    "test:crm-storage": "node --test --test-concurrency=1 --import tsx test/db/newsletter-consent-write.test.ts test/db/contact-form-jobs.test.ts"
+    "test:crm-storage": "node --test --test-concurrency=1 --import tsx test/db/newsletter-consent-write.test.ts test/db/contact-form-jobs.test.ts",
+    "test:web-gathering": "node --test --test-concurrency=1 --import tsx src/run/web-page-reader.test.ts src/run/web-gathering-catalog.test.ts src/run/tool-catalog-adapter.test.ts src/run/capability-worker.test.ts src/run/execute/research-routing.test.ts src/run/execute/prompt.test.ts src/run/tool-discovery-inventory.test.ts test/workflow-tools.test.ts test/web-discovery.test.ts"
   },
   "dependencies": {
-    "@deep/agent": "github:UnlikeOtherAI/deep.agent#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent",
+    "@deep/agent": "github:UnlikeOtherAI/deep.agent#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent",
     "@kreuzberg/node": "4.10.2",
     "@nessie/agent-mail": "workspace:*",
     "@nessie/board-source-providers": "workspace:*",

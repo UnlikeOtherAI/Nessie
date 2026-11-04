@@ -383,16 +383,16 @@ system still discovers tools, creates registry entries, and requires approval.
 
 ### deep.agent Crawl Web Scanning Connector
 
-The proposed single agent-facing page/list/site reader and the opt-in
-Crawl4AI/Scrapling comparison are documented in the
-[research retrieval evaluation](testing/research-crawler-evaluation.md).
-The proposal does not install a crawler or replace the current fetch tool.
+Basic page reading lives in the shared Deep Agent library and is adapted into
+Nessie's existing Web capability; see [web gathering](testing/web-gathering.md).
+The [crawler comparison](testing/research-crawler-evaluation.md) did not justify
+adding Scrapling or a crawler service to the default path.
 
-deep.agent crawl is the preferred first catalog template for agent web scanning
-because it exposes browser-backed crawling, markdown extraction, screenshots,
-PDF capture, JavaScript execution, and multi-URL crawl as MCP tools. Nessie
-should use it through the MCP universal connector, not by embedding Crawl4AI's
-Python package or spawning a crawler process inside the API/worker.
+The `deep-agent-crawl` catalog template is an optional external MCP connector.
+An installed, approved connector can expose browser-backed operations; a catalog
+template alone makes no tools available to agents. Keep Python crawling behind
+that external boundary. A public connector endpoint does not prove that its
+browser redirects and subrequests enforce public-only egress.
 
 Connector shape:
 

@@ -3,72 +3,21 @@
 The [4 November findings](research-crawler-evaluation/2026-11-04/findings.md)
 record six configurations, 288 attempts and the recommended unified reader.
 
-## Proposed product contract
+## Implementation decision
 
-Expose one agent operation, `web_read`, for a page, an explicit list of URLs,
-or a bounded site crawl. Keep crawler libraries behind that operation. Agents
-choose the research scope; they do not choose a Python package. This is a
-proposal, not a shipped tool or an installed production connector.
+The initial `web_read` service proposal is superseded by the shared
+[Deep Agent gathering implementation](web-gathering.md). Deep Agent owns the
+basic reader and automatic default tool; Nessie retains its runner, current
+operation grants, Ledger search and retained-evidence store. Its existing
+`capability_use` doorway unifies public gathering without another planner.
 
-The owning surface is the existing agent Web capability (`web` category). Its doorway
-is the agent's tool catalog and operation help. Connection setup stays in Apps;
-use the existing connection and permission controls. No new research settings
-page is needed. The implementation must consolidate existing `web_fetch` and
-crawler operations rather than advertise three competing page readers.
+The comparison below measures crawler configurations, not Nessie's former
+regex reader. It did not establish that a new Python service or Scrapling
+integration would improve the complete agent workflow. Browser crawling stays
+an explicitly configured integration until its public-egress contract and
+matched workload justify automatic routing.
 
-Suggested input:
-
-```json
-{
-  "urls": ["https://example.org/research"],
-  "scope": "page",
-  "maxPages": 1,
-  "maxDepth": 0,
-  "render": "auto"
-}
-```
-
-- `page` reads the supplied URLs. `site` discovers and follows same-site links
-  within explicit page, depth, byte and time budgets. Never interpret “whole
-  website” as an unlimited crawl. Keep external links as citations; follow
-  them only when explicitly requested.
-- `auto` is a server routing policy to evaluate: try HTTP extraction first,
-  then allow at most one browser escalation for an empty or incomplete render.
-  Preserve an explicit `always` browser mode and `never` HTTP mode. A short
-  article alone is not evidence that JavaScript rendering is required. The
-  caller must see which path ran, its cost and its completeness limits.
-- Return main-content Markdown by default: headings, paragraphs, lists,
-  tables, code and citation links. Remove scripts, styling, navigation,
-  repeated footers, cookie controls and hidden elements. “Clean” must not mean
-  deleting short facts, table cells, code or the end of a long article.
-- Every page carries requested/final URL, title, fetch time, HTTP status,
-  content hash, engine/version, elapsed time and truncation/partial/error
-  status. Include per-page failures in multi-page results. A challenge page,
-  login page or HTTP 200 with no useful content is not successful research.
-- Store the complete cleaned result with current team/run access controls;
-  return a bounded preview and an opaque continuation handle for later
-  sections. Do not repeatedly insert a site's full text into model context.
-  The continuation uses the same operation and remains subject to revocation.
-  Reuse the existing tool-original evidence retention and authorized readback;
-  do not create a parallel document or evidence store for crawler output.
-- Reuse sessions inside the admitted job, deduplicate canonical URLs and exact
-  content, honor robots and rate limits, and record budget exhaustion. Do not
-  let cookies, credentials or cached content cross teams or callers.
-
-Research relevance remains a model decision. The current Deep Agent client can
-convert a relevance query into `KeywordRelevanceScorer` inputs; do not adopt that
-as Nessie's semantic routing or link-relevance policy. Use structural crawl
-limits and explicit path filters, or model-selected source links. No keyword
-lists or language branches should decide what a research request means.
-
-The service must retain Nessie's current egress policy: resolve/pin validated
-public destinations, revalidate redirects and browser subrequests, block
-private/metadata addresses, and keep bearer credentials at the service boundary.
-Web text remains untrusted evidence after cleaning; hidden-content filtering
-does not make page instructions safe. Search remains a separate discovery
-operation, because neither crawler supplies a web search index.
-
-## Current reachability, inspected 4 November 2026
+## Baseline reachability, inspected before the implementation on 4 November 2026
 
 Nessie's builtin `web_fetch` calls `collectWebFetchResult` in
 `worker/src/run/content-tools.ts`. It accepts one URL, limits the response to
