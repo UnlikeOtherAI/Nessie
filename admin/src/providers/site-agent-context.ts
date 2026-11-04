@@ -38,6 +38,8 @@ export type SiteAgentDrawerContextValue = Pick<SiteAgentContextValue,
   'enabled' | 'mode' | 'setMode' | 'show' | 'fallbackOpen' | 'closeFallback' | 'registerRail'> & {
     mount?: HTMLElement | null
     suspend?: () => void
+    /** Whether Chat is on screen; showing it loads the frame the first time, or resumes it. */
+    setChatVisible?: (visible: boolean) => void
     chatOpen?: boolean
     actionHidden?: boolean
     globalRail?: boolean

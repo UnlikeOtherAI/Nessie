@@ -4,6 +4,7 @@ import test from 'node:test'
 import { getAlertLink } from '../src/facades/alerts/hooks.js'
 import {
   parsePushSurfaceReport,
+  pushSurfaceHeartbeatKey,
   resolvePushSurface,
   resolveReportedPushSurface,
 } from '../src/lib/push-surface.js'
@@ -129,4 +130,15 @@ test('routes each durable attention kind to its owning surface', () => {
     readAt: null,
     createdAt: '2026-09-12T10:00:00.000Z',
   }), { to: '/admin/automations?tab=workflows&failedRuns=1&run=00000000-0000-4000-8000-000000000016' })
+})
+
+test('a heartbeat is identified by its surface and token, so a repeat is recognisable', () => {
+  const board = resolvePushSurface('/projects/00000000-0000-4000-8000-000000000004/board')
+  const again = resolvePushSurface('/projects/00000000-0000-4000-8000-000000000004/board')
+  assert.notEqual(board, again, 'an equal surface can arrive as a new object')
+  assert.equal(pushSurfaceHeartbeatKey(board, 'token-a'), pushSurfaceHeartbeatKey(again, 'token-a'))
+  assert.notEqual(pushSurfaceHeartbeatKey(board, 'token-a'), pushSurfaceHeartbeatKey(null, 'token-a'),
+    'going to the background is a change')
+  assert.notEqual(pushSurfaceHeartbeatKey(board, 'token-a'), pushSurfaceHeartbeatKey(board, 'token-b'),
+    'a rotated token is reported once more')
 })

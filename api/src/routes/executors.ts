@@ -1,5 +1,7 @@
 import { registerExecutorSharingRoutes } from './executor-sharing.js'
 import { registerExecutorRenameRoute } from './executor-rename.js'
+import { registerExecutorOwnerConfirmationRoute } from './executor-owner-confirmation.js'
+import { executorOwnerConfirmationNeeded } from '../services/executor-owner-confirmation.js'
 import { notifyExecutorStatus } from './executor-status-events.js'
 import {
   confirmExecutorAccessChange,
@@ -74,6 +76,7 @@ const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
 export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   registerExecutorSharingRoutes(app, deps)
   registerExecutorRenameRoute(app, deps)
+  registerExecutorOwnerConfirmationRoute(app, deps)
   registerExecutorPairingCodeRoutes(app, deps)
   registerExecutorSsoVerificationRoutes(app, deps)
   registerExecutorManagementReadRoutes(app, deps)
@@ -295,7 +298,14 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
       sendApiError(reply, 404, 'EXECUTOR_NOT_FOUND', 'Executor not found')
       return reply
     }
-    return createApiResponse(ExecutorRecordSchema.parse(found.executor))
+    // Only the pairing owner can restore a missing owner proof, so only they are told.
+    const proofRow = found.executor.pairedByViewer
+      ? await prisma.executor.findUnique({ where: { id: executorId },
+        select: { organizationId: true, pairingUoaIdentity: true } }) : null
+    const ownerConfirmationNeeded = proofRow ? await executorOwnerConfirmationNeeded(prisma, proofRow) : false
+    return createApiResponse(ExecutorRecordSchema.parse({
+      ...found.executor, ...(ownerConfirmationNeeded ? { ownerConfirmationNeeded } : {}),
+    }))
   })
 
   app.get('/api/executors/:executorId/access', async (request, reply) => {

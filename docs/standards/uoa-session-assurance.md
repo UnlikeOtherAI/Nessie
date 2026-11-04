@@ -110,6 +110,17 @@ source is never reconstructed from a later login. These additive columns are
 migration prerequisites; activation also requires the corresponding delivery,
 worker and revocation paths to pass their focused gates.
 
+A computer paired before its owner proof was captured, or whose proof has
+expired or been revoked, cannot resolve its team names or serve personal plans.
+Its page shows the pairing owner, and nobody else, a Confirm notice. Confirming
+is the owner's explicit act from a live session: `POST
+/api/executors/:executorId/owner-confirmation` requires that session's own live
+custody, verifies it against UOA exactly as a pairing claim does, and requires
+the computer's pairing team to be the selected one. It then stores that
+session's proof. It never replaces a proof that is still live, so delegations
+bound to it keep their source. This is a fresh capture by the owner, not a
+reconstruction.
+
 Invitation attention rows retain stable invitation, organisation and team IDs
 only. UOA provides their current names and invitation details at read time.
 
@@ -211,7 +222,10 @@ commit ahead of the protected transaction. Callers prepare outside their locks
 and consume inside the transaction owning the protected effect.
 Unknown, serialized,
 cross-instance, mismatched or expired receipts return `expired`, so a caller
-prepares again outside its locks. Allowed decisions include live organization
+prepares again outside its locks. Agent reads (`prepareAgentEntitlementScope`)
+do so once, and answer an outage as `503 UOA_AUTHORIZATION_UNAVAILABLE`, never
+as "agent not found": the client drops an agent a 404 names, so a lapsed or
+unavailable decision used to blank a page that had already rendered it. Allowed decisions include live organization
 role, team IDs and team roles. Public results and receipt snapshots copy their
 arrays and maps so consumer mutation cannot change a later admission. Receipts are process-local and never queued;
 queued work carries only the original stable identity and custody identifier.
