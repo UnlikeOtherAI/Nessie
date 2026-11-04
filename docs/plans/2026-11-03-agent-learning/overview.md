@@ -5,7 +5,14 @@ Written 2026-11-03 against Nessie `0b9c807ed6` (branch
 `a34335d4e1`, none touching memory, skills or prompts), remember.ninja
 `origin/main` `f20309f` (2026-10-23) and deep.agent `origin/main` `da9a2cb`
 (2026-10-07; Nessie pins `b5b73fe`, whose tree is identical). Every claim
-below was checked in those trees. Nothing here has been built.
+below was checked in those trees. This describes the original planning baseline.
+
+**4 November implementation update:** wave 0 and the approved conservative wave 1
+scope are implemented on the memory integration branch. See the
+[verification report](../../testing/agent-memory-milestone-20261104/README.md)
+for actual browser journeys, measured context savings and the live workflow
+quality gates that remain unproven. Remember production stays disabled pending
+review of the revocation design.
 
 ## The goal
 
