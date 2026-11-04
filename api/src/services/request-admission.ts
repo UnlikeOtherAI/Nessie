@@ -196,6 +196,14 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
         !request.headers.upgrade && (request.method === 'GET' || request.method === 'HEAD'))
       if (!admitted.ok) return reject(admitted.status, admitted.code, admitted.message)
       actorContext = admitted.actorContext
+    } else if (deps.humanAuthority && actorContext.tenant.teamId) {
+      // Local handlers consume the same request-owned receipt as UOA handlers.
+      // Membership is checked again when a handler uses it under its write lock.
+      const prepared = await prepareActorHumanAuthority(deps.humanAuthority, actorContext)
+      if (prepared.decision.status === 'unavailable') return reject(503, 'AUTHORIZATION_UNAVAILABLE',
+        'Your team access could not be verified. Please retry.')
+      if (!prepared.actorContext) return reject(403, 'NOT_A_MEMBER', 'Your access to this team is not active.')
+      actorContext = prepared.actorContext
     }
     request.actorContext = actorContext
 
