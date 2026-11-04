@@ -13,7 +13,7 @@
 // route. Live mode requires --local-only and loopback inference endpoints.
 // Paid inference is disabled. Never invoked by CI.
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
@@ -46,6 +46,8 @@ const output = values.output ? resolve(values.output) : fail('--output <director
 const repoRoot = resolve(import.meta.dirname, '../../..')
 const inside = relative(repoRoot, output)
 if (!inside.startsWith('..') && !isAbsolute(inside)) fail(`--output must be outside the checkout (${repoRoot})`)
+if (existsSync(join(output, 'results.jsonl'))) fail('This output already contains results; choose a new directory.')
+if (values.phase === 'all' && existsSync(join(output, 'plan.json'))) fail('This output already contains a plan; choose a new directory.')
 if (!process.env['DATABASE_URL']) fail('DATABASE_URL must name a dedicated, migrated database')
 const mode = values.mode === 'live' ? 'live' : values.mode === 'mock' ? 'mock' : fail(`unknown --mode ${values.mode}`)
 if (mode === 'live') {
@@ -117,6 +119,9 @@ const main = async (): Promise<void> => {
     ...(mode === 'live' ? { agentModel: { provider: process.env['NESSIE_MODEL_PROVIDER'] ?? 'openai',
       model: values.model ?? '' } } : {}) })
   const experimentId = `learning-${new Date().toISOString().replace(/[:.]/g, '-')}`
+  let summary: { manifest: ReturnType<typeof buildManifest>; records: Awaited<ReturnType<typeof harness.evaluate>>;
+    expected: number } | null = null
+  let complete = false
   try {
     if (values.phase === 'prepare') {
       const prepared: Awaited<ReturnType<typeof harness.prepare>>[] = []
@@ -133,6 +138,12 @@ const main = async (): Promise<void> => {
       ? JSON.parse(readFileSync(values.plan ?? fail('--plan is required'), 'utf8')) as Awaited<ReturnType<typeof harness.prepare>>[]
       : null
     const api = learningApiFromEnv(values['api-url'] ?? null)
+    summary = { manifest: buildManifest({ repoRoot, sourceRevision, experimentId, mode, model: values.model ?? '', fixtures,
+      arms, repeats, retrieval: values.retrieval as 'hybrid' | 'lexical' }), records,
+      expected: fixtures.reduce((sum, fixture) => sum + fixture.heldOut.length * repeats
+        * arms.filter(arm => !fixture.onlyArms || fixture.onlyArms.includes(arm.id)).length, 0) }
+    await writeSummary(output, summary.manifest, records)
+    writeFileSync(join(output, 'completion.json'), JSON.stringify({ status: 'running', expected: summary.expected, written: 0 }))
     for (const fixture of fixtures) for (const arm of arms) for (let repeat = 1; repeat <= repeats; repeat += 1) {
       if (fixture.onlyArms && !fixture.onlyArms.includes(arm.id)) continue
       for (const task of fixture.heldOut) {
@@ -151,10 +162,14 @@ const main = async (): Promise<void> => {
       }
       }
     }
-    await writeSummary(output, buildManifest({ repoRoot, sourceRevision, experimentId, mode, model: values.model ?? '', fixtures,
-      arms, repeats, retrieval: values.retrieval as 'hybrid' | 'lexical' }), records)
+    complete = records.length === summary.expected
     console.log(`[eval:learning] ${records.length} records in ${output}`)
   } finally {
+    if (summary) {
+      await writeSummary(output, summary.manifest, summary.records)
+      writeFileSync(join(output, 'completion.json'), JSON.stringify({
+        status: complete ? 'complete' : 'incomplete', expected: summary.expected, written: summary.records.length }))
+    }
     await harness.stop()
     await model?.close()
   }

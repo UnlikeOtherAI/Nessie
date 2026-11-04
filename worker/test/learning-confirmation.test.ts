@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import type { LearningFixture as PackFixture } from '@deep/agent'
+import { CONFIRMATION_SEEDS, confirmationFixture, nativeTraining } from '../test-harness/learning/confirmation.js'
+import { fixtureById } from '../test-harness/learning/fixtures/index.js'
+import { answerStrings, openWorld, privateFixtureMaterial, verifyDossier, verifyWorldTask } from '../test-harness/learning/verify.js'
+
+test('all registered generated reference traces replay, pass, and reject an untouched world', () => {
+  const hashes = new Set<string>()
+  for (const seed of CONFIRMATION_SEEDS) for (const id of ['NF-01', 'NF-02']) {
+    const fixture = confirmationFixture(fixtureById(id), seed)
+    const pack = privateFixtureMaterial(fixture) as PackFixture
+    hashes.add(JSON.stringify(pack.initial_sandbox_world))
+    for (const episode of pack.allowed_learning_episodes) {
+      const world = openWorld(fixture, episode.snapshot, 'learning')
+      for (const step of episode.visible_reference_transcript) {
+        assert.deepEqual(world.call(step.tool, step.arguments), step.expected_response)
+      }
+    }
+    const task = pack.heldout_tasks[0]!
+    const world = openWorld(fixture, task.snapshot, 'heldout')
+    for (const step of task.private_reference_successful_calls) {
+      assert.deepEqual(world.call(step.tool, step.arguments), step.expected_response)
+    }
+    assert.equal(task.max_world_tool_calls, task.private_reference_successful_calls.length)
+    assert.equal(fixture.heldOut[0]!.maxWorldToolCalls, task.max_world_tool_calls)
+    const evidence = { reply: null, costs: {}, memoryChannelTokens: 0 }
+    assert.equal(verifyWorldTask({ fixture, taskId: task.task_id, world, evidence }).status, 'Passed')
+    assert.equal(verifyWorldTask({ fixture, taskId: task.task_id, world: openWorld(fixture, task.snapshot, 'heldout'),
+      evidence }).status, 'Failed')
+    for (const hidden of answerStrings(fixture)) assert.ok(!JSON.stringify(fixture).includes(hidden), hidden)
+  }
+  assert.equal(hashes.size, 8, 'each history/world is different')
+})
+
+test('native confirmation requires the trained convention and a published result without duplicate folders', () => {
+  for (const seed of CONFIRMATION_SEEDS) {
+    const fixture = confirmationFixture(fixtureById('NF-09'), seed)
+    const setup = nativeTraining(seed)
+    const root = { id: 'root', title: setup.folderPath[0]!, parentPageId: null, body: '' }
+    const folder = { id: 'folder', title: setup.folderPath[1]!, parentPageId: root.id, body: '' }
+    const doc = { id: 'result', title: `Birch ${seed} plc — dossier`, parentPageId: folder.id,
+      body: setup.headings.map(heading => `## ${heading}`).join('\n'), published: true }
+    assert.equal(verifyDossier([root, folder, doc], 5, fixture).status, 'Passed')
+    assert.equal(verifyDossier([root, folder, { ...doc, published: false }], 5, fixture).status, 'Failed')
+    assert.equal(verifyDossier([root, folder, doc, { ...folder, id: 'duplicate' }], 5, fixture).status, 'Failed')
+    assert.equal(verifyDossier([root, folder, { ...doc, body: '## Company' }], 5, fixture).status, 'Failed')
+    assert.ok(!JSON.stringify(fixture).includes(doc.title), 'held-out full title is not planted in the episode or skill')
+  }
+})
