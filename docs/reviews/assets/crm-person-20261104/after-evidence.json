@@ -1,0 +1,192 @@
+{
+  "revision": "873e557eec0b9a19adc7c22aa57f58132102ebcd",
+  "before": false,
+  "evidence": [
+    {
+      "width": 1280,
+      "name": "person",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 1280,
+      "name": "person-details",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=details"
+    },
+    {
+      "width": 1280,
+      "name": "relationships",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=relationships"
+    },
+    {
+      "width": 1280,
+      "name": "note-form",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=timeline"
+    },
+    {
+      "width": 1280,
+      "name": "note-retry",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=timeline"
+    },
+    {
+      "width": 1280,
+      "name": "note-confirmation",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=timeline"
+    },
+    {
+      "width": 1280,
+      "name": "interaction-form",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=timeline"
+    },
+    {
+      "width": 1280,
+      "name": "timeline",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=timeline"
+    },
+    {
+      "width": 1280,
+      "name": "read-retry",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 1280,
+      "name": "empty-overview",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 1280,
+      "name": "empty-timeline",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=timeline"
+    },
+    {
+      "width": 390,
+      "name": "person",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 390,
+      "name": "person-relationships",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 390,
+      "name": "person-details",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=details"
+    },
+    {
+      "width": 390,
+      "name": "relationships",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=relationships"
+    },
+    {
+      "width": 390,
+      "name": "note-form",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=timeline"
+    },
+    {
+      "width": 390,
+      "name": "note-retry",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=timeline"
+    },
+    {
+      "width": 390,
+      "name": "note-confirmation",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=timeline"
+    },
+    {
+      "width": 390,
+      "name": "interaction-form",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=timeline"
+    },
+    {
+      "width": 390,
+      "name": "timeline",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=timeline"
+    },
+    {
+      "width": 390,
+      "name": "read-retry",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 390,
+      "name": "empty-overview",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 390,
+      "name": "empty-timeline",
+      "url": "http://127.0.0.1:5745/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1?section=timeline"
+    },
+    {
+      "width": 1280,
+      "name": "admin-clients",
+      "url": "http://127.0.0.1:5745/comms/accounts"
+    },
+    {
+      "width": 1280,
+      "name": "fields",
+      "url": "http://127.0.0.1:5745/comms/fields/contacts?team=88888888-8888-4888-8888-888888888888&object=obj-person"
+    },
+    {
+      "width": 1280,
+      "name": "dashboard",
+      "url": "http://127.0.0.1:5745/comms/dashboard"
+    },
+    {
+      "width": 1280,
+      "name": "profile-setup",
+      "url": "http://127.0.0.1:5745/comms/customers"
+    },
+    {
+      "width": 1280,
+      "name": "storage-settings",
+      "url": "http://127.0.0.1:5745/admin/apps/deep-crm"
+    },
+    {
+      "width": 1280,
+      "name": "connection-app",
+      "url": "http://127.0.0.1:5745/e2e/deepcrm-tools/index.html?scenario=app&viewer=owner&state=not_selected&teams=0"
+    },
+    {
+      "width": 1280,
+      "name": "connection-access",
+      "url": "http://127.0.0.1:5745/e2e/deepcrm-tools/index.html?scenario=access&viewer=owner&state=not_selected&teams=0"
+    },
+    {
+      "width": 390,
+      "name": "admin-clients",
+      "url": "http://127.0.0.1:5745/comms/accounts"
+    },
+    {
+      "width": 390,
+      "name": "fields",
+      "url": "http://127.0.0.1:5745/comms/fields/contacts?team=88888888-8888-4888-8888-888888888888&object=obj-person"
+    },
+    {
+      "width": 390,
+      "name": "dashboard",
+      "url": "http://127.0.0.1:5745/comms/dashboard"
+    },
+    {
+      "width": 390,
+      "name": "profile-setup",
+      "url": "http://127.0.0.1:5745/comms/customers"
+    },
+    {
+      "width": 390,
+      "name": "storage-settings",
+      "url": "http://127.0.0.1:5745/admin/apps/deep-crm"
+    },
+    {
+      "width": 390,
+      "name": "connection-app",
+      "url": "http://127.0.0.1:5745/e2e/deepcrm-tools/index.html?scenario=app&viewer=owner&state=not_selected&teams=0"
+    },
+    {
+      "width": 390,
+      "name": "connection-access",
+      "url": "http://127.0.0.1:5745/e2e/deepcrm-tools/index.html?scenario=access&viewer=owner&state=not_selected&teams=0"
+    }
+  ],
+  "revisionEvidence": "Verified owning Maxis worktree HEAD before browser run"
+}
