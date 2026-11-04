@@ -17,6 +17,7 @@ import {
 export type NessieMetrics = {
   /** Ledger scope, distinct from the independent common-history cluster. */
   costScopeId?: string
+  acquisition?: { procedureIds: string[]; removedProcedureIds: string[]; failure: string | null }
   retrievalLatencyMs?: number | null
   totalInputTokens?: number
   totalOutputTokens?: number

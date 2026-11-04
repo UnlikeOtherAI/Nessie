@@ -281,6 +281,26 @@ runDatabaseTest('NF-09 starts every arm in the same agent documents home without
   for (const snapshot of snapshots.slice(1)) assert.deepEqual(snapshot, snapshots[0])
 })
 
+runDatabaseTest('a stateless success with empty acquisition cannot masquerade as a learned rescue over removal', async () => {
+  const s = await use()
+  const source = s.fixtures.fixtureById('NF-01')
+  const id = source.heldOut[0]!.id
+  const reader = source.readers![id]!
+  const fixture = { ...source, learnedProcedure: '', readers: { [id]: { ...reader, naive: reader.informed } } }
+  for (const armId of ['L3', 'L3-rel']) {
+    const arm = s.arms.armSpec(armId)
+    const prepared = await s.harness.prepare(fixture, arm, 1)
+    try {
+      const [entry] = await s.harness.evaluate(fixture, arm, prepared, OPTIONS)
+      assert.equal(entry?.record.executionStatus, 'Inconclusive', armId)
+      assert.deepEqual(entry?.nessie.acquisition?.procedureIds, [])
+      assert.match(entry?.nessie.acquisition?.failure ?? '', /No learned procedure/u)
+      assert.ok(entry?.record.verdicts.filter(item => item.type !== 'nessie_acquisition')
+        .every(item => item.verdict === 'PASS'), 'raw task success is still visible')
+    } finally { await s.harness.cleanup(prepared) }
+  }
+})
+
 runDatabaseTest('learning harness teardown', async () => {
   if (!started) return
   await started.harness.stop()

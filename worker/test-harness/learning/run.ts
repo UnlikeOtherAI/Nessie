@@ -171,6 +171,7 @@ const main = async (): Promise<void> => {
     console.log(`[eval:learning] ${records.length} records in ${output}`)
   } finally {
     if (summary) {
+      writeFileSync(join(output, 'acquisition.json'), JSON.stringify(harness.acquisitionEvidence(), null, 2))
       await writeSummary(output, summary.manifest, summary.records)
       writeFileSync(join(output, 'completion.json'), JSON.stringify({
         status: complete ? 'complete' : 'incomplete', expected: summary.expected, written: summary.records.length }))
