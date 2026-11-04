@@ -20,6 +20,8 @@ const fixture = (empty = false, mode = 'ready') => {
   const writes = []
   return { ...base, writes, respond: async (route, request) => {
     const path = new URL(request.url()).pathname
+    if (path === '/api/comms/providers') return json(route, { providers: [] })
+    if (path === '/api/accounts') return json(route, { accounts: [] })
     if (request.method() !== 'GET') writes.push({ path, method: request.method() })
     if (path === '/api/comms/crm-authorities') return json(route, {
       catalogEntryId: base.ids.endpoint, deepCrmAvailable: true,
@@ -78,7 +80,7 @@ try {
       }
       assert.equal(await page.getByRole('textbox', { name: 'Email attribute (optional)', exact: true }).inputValue(), 'emails')
       await shot('crm-mapping')
-      await page.goto(`${adminUrl}/settings/accounts`)
+      await page.goto(`${adminUrl}/settings/accounts?tab=apps`)
       await page.getByRole('navigation').first().waitFor()
       await page.getByRole('heading', { name: 'Connected accounts', exact: true }).waitFor()
       if (!before) assert.equal(await page.locator('a[href="/settings/hubspot"]').count(), 0)
@@ -97,6 +99,7 @@ try {
       const variant = await createCommsPage(browser, fixture(false, mode), width, height)
       try {
         await variant.page.goto(`${adminUrl}/comms/crm-settings`)
+        if (before && mode === 'unbound') await variant.page.locator('input[value="deepcrm"]').check()
         await variant.page.getByText('Record field names', { exact: true }).waitFor()
         if (mode !== 'unbound') await variant.page.getByTestId('deep-crm-team-controls').waitFor()
         await shot(`crm-settings-${mode}`, variant.page)
