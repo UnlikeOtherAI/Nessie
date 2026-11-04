@@ -56,7 +56,7 @@ try {
     await page.getByLabel('What are you looking for?', { exact: true }).fill('Dej vědět, až změní majitele — i překlep v zadání zvládni.')
     await page.getByLabel('When a change matches', { exact: true }).selectOption('agent')
     await page.getByPlaceholder('Choose an agent').fill('Account')
-    await page.getByRole('option', { name: /Account watcher/ }).click()
+    await page.getByRole('button', { name: /Account watcher/ }).click()
     await take('custom-agent')
     fixture.setFailure('UNAVAILABLE')
     await page.getByRole('button', { name: 'Save watch', exact: true }).click()
