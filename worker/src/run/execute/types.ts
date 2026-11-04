@@ -118,6 +118,8 @@ export type RunContext = {
   publishedSkillIndexSources?: import('./context-state-store.js').ContextSourceReceipt[]
   alwaysSkillDocuments?: Array<{ skillId: string; releaseId: string; versionId: string;
     contentHash: string; path: string; body: string }>
+  /** Timing only: the sections run setup measured inside its prompt (`measurePromptSections`). */
+  promptSections?: import('./run-timing-stages.js').PromptSectionLedger
   /** Server-verified unattended mail dispatch; presentation is decided at completion. */
   mailAutomation?: boolean
   /** Exact owner-reviewed sender scope; unrelated PA context and tools are withheld. */

@@ -1,7 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import type { InvocationRecord, ProviderMessage, ToolSchemaDescriptor } from '@nessie/runtime'
 
-import { estimateMessageTokens, estimateToolSchemaTokens } from '../context-management.js'
+import { estimateMessageTokens, estimateTokens, estimateToolSchemaTokens } from '../context-management.js'
+import type { MemorySectionLabel, PromptSectionLabel } from './memory-budget.js'
 import { providerInputAdapterOf } from './provenanced-provider-input.js'
 
 /**
@@ -33,6 +34,8 @@ export type RunStageAttempt = {
   generationMs?: number
   /** Main calls: estimated prompt tokens per source adapter (`length / 4`). */
   promptTokensByAdapter?: Record<string, number>
+  /** Main calls: the memory block's budget for the run's window (`memorySectionBudgetTokens`). */
+  memoryBudgetTokens?: number
 }
 
 export type RunStageTiming = {
@@ -69,18 +72,58 @@ const PROMPT_TOOLS_KEY = 'tool_schemas'
 const UNCLASSIFIED_KEY = 'unclassified'
 
 /**
+ * Sections measured inside a provider component, keyed by that component's
+ * exact content: the memory block's four sections, the to-do facts inside the
+ * stable anchor, and the admitted checkpoint note. Keyed by bytes rather than
+ * by adapter because the working view re-admits every component under its own
+ * label (`managed_view`); the bytes of a section it kept are unchanged, and a
+ * section it compacted away is simply no longer counted.
+ */
+export type PromptSectionLedger = ReadonlyMap<string, Readonly<Partial<Record<PromptSectionLabel, number>>>>
+
+export const measurePromptSections = (
+  messages: readonly ProviderMessage[],
+  input: { memory: Partial<Record<MemorySectionLabel, number>>; todoFacts: string | null },
+): PromptSectionLedger => {
+  const ledger = new Map<string, Partial<Record<PromptSectionLabel, number>>>()
+  let anchorSeen = false
+  for (const message of messages) {
+    if (typeof message.content !== 'string') continue
+    const adapter = providerInputAdapterOf(message)
+    if (adapter === 'memory') ledger.set(message.content, input.memory)
+    if (adapter === 'admitted_checkpoint') {
+      ledger.set(message.content, { admitted_checkpoint: estimateMessageTokens(message) })
+    }
+    if (adapter === 'prompt_system' && !anchorSeen) {
+      anchorSeen = true
+      if (input.todoFacts) ledger.set(message.content, { todo_facts: estimateTokens(input.todoFacts) })
+    }
+  }
+  return ledger
+}
+
+/**
  * The prompt a main call sends, estimated per source adapter with the run's
  * own `length / 4` estimator. Tool descriptors are not provider-input
- * components and are counted under `tool_schemas`.
+ * components and are counted under `tool_schemas`; a section the run measured
+ * (`PromptSectionLedger`) is counted under its own label and taken out of the
+ * component it sits in.
  */
 export const estimatePromptTokensByAdapter = (
   messages: ProviderMessage[],
   tools: ToolSchemaDescriptor[],
+  sections?: PromptSectionLedger,
 ): Record<string, number> => {
   const totals: Record<string, number> = {}
   for (const message of messages) {
     const adapter = providerInputAdapterOf(message) ?? UNCLASSIFIED_KEY
-    totals[adapter] = (totals[adapter] ?? 0) + estimateMessageTokens(message)
+    let tokens = estimateMessageTokens(message)
+    const measured = typeof message.content === 'string' ? sections?.get(message.content) : undefined
+    for (const [label, sectionTokens] of Object.entries(measured ?? {})) {
+      totals[label] = (totals[label] ?? 0) + sectionTokens
+      tokens -= sectionTokens
+    }
+    if (tokens > 0 || !measured) totals[adapter] = (totals[adapter] ?? 0) + Math.max(0, tokens)
   }
   if (tools.length > 0) totals[PROMPT_TOOLS_KEY] = estimateToolSchemaTokens(tools)
   return totals
@@ -110,10 +153,13 @@ const promptTokensOf = (invocation: InvocationRecord): Record<string, number> | 
   return entries.length > 0 ? Object.fromEntries(entries) : undefined
 }
 
-const generationMsOf = (invocation: InvocationRecord): number | undefined => {
-  const value = invocation.metadata?.['generationMs']
+const nonNegativeMetadata = (invocation: InvocationRecord, key: string): number | undefined => {
+  const value = invocation.metadata?.[key]
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.round(value) : undefined
 }
+
+const generationMsOf = (invocation: InvocationRecord): number | undefined =>
+  nonNegativeMetadata(invocation, 'generationMs')
 
 const offsetFrom = (origin: Date) => (at: Date): number => Math.round(at.getTime() - origin.getTime())
 
@@ -146,7 +192,9 @@ export const buildRunStageAttempts = (input: {
   for (const { invocation, recordedAt } of input.calls) {
     const attempt = attemptByInvocation.get(invocation.invocationId)
     const tokens = promptTokensOf(invocation)
-    const labels = { purpose: stagePurposeOf(invocation), ...(tokens ? { promptTokensByAdapter: tokens } : {}) }
+    const memoryBudgetTokens = nonNegativeMetadata(invocation, 'memoryBudgetTokens')
+    const labels = { purpose: stagePurposeOf(invocation), ...(tokens ? { promptTokensByAdapter: tokens } : {}),
+      ...(memoryBudgetTokens === undefined ? {} : { memoryBudgetTokens }) }
     if (attempt) {
       const resultAt = attempt.terminalAt ?? recordedAt
       if (!resultAt) continue

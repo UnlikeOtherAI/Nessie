@@ -7,7 +7,8 @@ import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { Pool } from 'pg'
 
 import { createConsumedSourceSink, type ConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
-import { recallMemories, retrieveRelevantMemories, retrieveRunRecall } from '../../src/run/execute/memory.js'
+import { buildMemoryContext, recallMemories, retrieveRelevantMemories, retrieveRunRecall }
+  from '../../src/run/execute/memory.js'
 import { loadLearnedMemoryService, type LearnedMemoryService } from '../../src/run/learned-memory.js'
 import {
   buildRunMemoryConsolidationJobPayload,
@@ -155,7 +156,11 @@ const recallIn = async (
   { actorContext: actorContext(s, input.userId, input.team, input.sessionTeam) } as never,
   'how do we work',
   { kind: 'local', organizationId: s.organizationId, userId: input.userId },
-)
+).then((recall) => ({
+  ...recall,
+  // The learned half as the prompt's memory block renders it.
+  learnedContext: buildMemoryContext({ learned: recall.learnedContext, memories: [] }).text,
+}))
 
 /** An agent's thought in a room; a `matching` one is what any question's embedding finds. */
 type Room = { id: string; team: Team }
