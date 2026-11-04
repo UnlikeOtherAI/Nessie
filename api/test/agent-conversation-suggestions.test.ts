@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import type { ModelClient, ModelMessage } from '@nessie/runtime'
+import { AgentAccessUnavailableError, type HumanAuthorityAdmission, type ModelClient, type ModelMessage } from '@nessie/runtime'
 import {
   AGENT_HOME_SUGGESTIONS_TOPIC, AgentHomeSuggestionsJobPayloadSchema, type AgentHomeSuggestionsJobPayload,
 } from '@nessie/schemas'
@@ -203,6 +203,78 @@ databaseTest('agent home suggestions: durable cadence, concurrent claims and liv
     await prisma.queueJob.deleteMany({ where: jobsOfOrg })
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.user.deleteMany({ where: { id: { in: users } } })
+    await prisma.$disconnect()
+  }
+})
+
+databaseTest('queued suggestions re-admit the original reader and charge the home project', async () => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const org = await prisma.organization.create({ data: { name: `suggestion authority ${suffix}` } })
+  const user = await prisma.user.create({ data: { email: `suggestion-authority-${suffix}@example.test` } })
+  try {
+    const membership = await prisma.organizationMember.create({ data: {
+      organizationId: org.id, userId: user.id, role: 'member',
+    } })
+    const project = await prisma.project.create({ data: { name: 'Home project', organizationId: org.id } })
+    const team = await prisma.team.create({ data: { name: 'Home team', projectId: project.id } })
+    const agent = await prisma.agent.create({ data: {
+      name: 'Assistant', organizationId: org.id, projectId: project.id, teamId: team.id,
+    } })
+    const channel = await prisma.channel.create({ data: {
+      organizationId: org.id, projectId: project.id, teamId: team.id, type: 'dm', visibility: 'private',
+      members: { create: { userId: user.id } }, agentBindings: { create: { agentId: agent.id } },
+    } })
+    const thread = await prisma.thread.create({ data: { channelId: channel.id, agentId: agent.id } })
+    await prisma.message.create({ data: {
+      threadId: thread.id, userId: user.id, role: 'user', content: 'pls co mám udělat dál?',
+    } })
+    const input = { organizationId: org.id, teamId: team.id, channelId: channel.id,
+      agentId: agent.id, userId: user.id, projectId: randomUUID() }
+    assert.equal((await loadAgentConversationSuggestions({ prisma, generationAvailable: true }, input))?.refreshing, true)
+    const job = await prisma.queueJob.findFirstOrThrow({ where: {
+      topic: AGENT_HOME_SUGGESTIONS_TOPIC, payload: { path: ['organizationId'], equals: org.id },
+    } })
+    const payload = AgentHomeSuggestionsJobPayloadSchema.parse(job.payload)
+    assert.equal(payload.projectId, project.id, 'the captured project belongs to the DM, not the session')
+    let calls = 0
+    let revokeDuringInference = false
+    const modelClient = { chatJson: async (_messages: unknown, options: { usage: { projectId: string } }) => {
+      calls++
+      assert.equal(options.usage.projectId, project.id)
+      if (revokeDuringInference) await prisma.organizationMember.update({
+        where: { id: membership.id }, data: { deactivatedAt: new Date() },
+      })
+      return { questions }
+    } } as unknown as ModelClient
+    const generate = () => generateAgentConversationSuggestions({ prisma, modelClient }, payload)
+    await assert.rejects(generateAgentConversationSuggestions({ prisma, modelClient,
+      humanAuthorityAdmission: (async () => ({ status: 'unavailable' })) as HumanAuthorityAdmission,
+    }, payload), AgentAccessUnavailableError)
+    assert.equal(calls, 0, 'an authority outage keeps the same job retryable without inference')
+    await prisma.organizationMember.update({ where: { id: membership.id }, data: { deactivatedAt: new Date() } })
+    await generate()
+    assert.equal(calls, 0, 'a reader revoked while queued cannot send history to the model')
+    await prisma.organizationMember.update({ where: { id: membership.id }, data: { deactivatedAt: null } })
+    revokeDuringInference = true
+    await generate()
+    const key = { organizationId_userId_agentId: {
+      organizationId: org.id, userId: user.id, agentId: agent.id,
+    } }
+    assert.equal((await prisma.agentConversationSuggestions.findUniqueOrThrow({ where: key })).generatedAt, null,
+      'revocation during inference withholds the result')
+    await prisma.organizationMember.update({ where: { id: membership.id }, data: { deactivatedAt: null } })
+    revokeDuringInference = false
+    await generate()
+    assert.deepEqual((await prisma.agentConversationSuggestions.findUniqueOrThrow({ where: key })).questions, questions)
+    await generate()
+    assert.equal(calls, 2, 'redelivery after a successful save does not call the model again')
+  } finally {
+    await prisma.queueJob.deleteMany({ where: {
+      topic: AGENT_HOME_SUGGESTIONS_TOPIC, payload: { path: ['organizationId'], equals: org.id },
+    } })
+    await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.user.delete({ where: { id: user.id } })
     await prisma.$disconnect()
   }
 })
