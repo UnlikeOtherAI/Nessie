@@ -177,11 +177,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { path: '/admin/apps', label: 'Apps', leading: { icon: 'apps' } },
       personalAdminItem('google'),
-      {
-        ...personalAdminItem('hubspot'),
-        leading: { icon: 'lock' },
-        visibleTo: (viewer) => viewer.isSuperAdmin,
-      },
       personalAdminItem('accounts'),
       { path: '/admin/connections', label: 'Company connections', visibleTo: ownerOrAdmin, leading: { icon: 'connections' }, scopeHint: 'teamOrOrganisation' },
     ],
