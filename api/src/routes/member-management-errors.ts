@@ -27,6 +27,10 @@ export const sendMemberManagementError = (
     return true
   }
   if (error instanceof UoaRosterRejectedError) {
+    if (error.statusCode === 409 && error.upstreamCode === 'SEAT_CAPACITY_EXCEEDED') {
+      sendApiError(reply, 409, 'SEAT_CAPACITY_EXCEEDED', 'All seats are in use. Review seat capacity before adding another member.')
+      return true
+    }
     const messages: Record<number, string> = {
       400: "That change didn't go through. Check the details and try again.",
       403: "You don't have permission to do this any more. Refresh the page to see what you can change.",
