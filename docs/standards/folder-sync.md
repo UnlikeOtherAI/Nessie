@@ -588,10 +588,10 @@ engine against the fake server: C1–C9 and C24 in
   A `preserved` entry is not pending; its conflicted-copy row counts in
   `openConflicts`.
 - The engine reports `up_to_date` only when `folderSyncCountsAreSettled`
-  holds: `pendingUploads + pendingDownloads + waiting = 0` and
-  `openConflicts = 0`. Otherwise it is `syncing` (work pending) or
-  `needs_attention` (open conflicts, nothing pending). The console derives its
-  status line from the counts the same way, whatever the engine last called
+  holds: `pendingUploads + pendingDownloads + waiting = 0`,
+  `openConflicts = 0`, `errors = 0` and `heldDeletes = 0`. Otherwise it is
+  `syncing` (work pending) or `needs_attention` (open conflicts, errors or held
+  deletions, nothing pending). The console derives its status line from the counts the same way, whatever the engine last called
   its state, and the admin's Sync tab derives it from the report's `counts`,
   never from a 2xx.
 - Engine states, most decisive first: `off`, `not_private`, `paused`,

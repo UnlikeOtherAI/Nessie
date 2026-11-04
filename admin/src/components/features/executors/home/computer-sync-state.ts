@@ -87,6 +87,3 @@ export const syncConflictGroups = (rows: readonly FolderSyncConflictRow[]): {
 /** The tab's badge: open conflicts, as the owner's list has them or the report counts them. */
 export const computerSyncBadge = (sync: ComputerSync): number =>
   sync.conflicts ? openSyncConflicts(sync).length : sync.report?.counts.openConflicts ?? 0
-
-/** A path's last segment, which is what a person recognises a file by. */
-export const syncFileName = (relPath: string): string => relPath.split('/').filter(Boolean).at(-1) ?? relPath
