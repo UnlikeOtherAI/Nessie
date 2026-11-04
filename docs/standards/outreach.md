@@ -321,6 +321,60 @@ approved (`outreachTemplateVariants`). `parameterOrder` freezes the positional
 order the provider was given. A WhatsApp batch must name a template (a CHECK
 constraint and `OUTREACH_TEMPLATE_REQUIRED`).
 
+## Agent tools
+
+An agent on a Clients channel proposes a batch with `clients_batch_propose`
+and finds wording with `clients_template_list`
+(`packages/runtime/src/builtin-clients-outreach-tools.ts`, run by
+`worker/src/run/pa-tools/clients-batch-tool.ts`). Both are Clients tools: an
+agent added to no channel never holds them, and a customer's wake never does
+either (`clientsReplyRunHolds`), because messaging other people is a person's
+ask, never a customer's.
+
+- **The tool sends nothing.** It writes the batch as `proposed`
+  (`createOutreachBatch`, with the agent and run that proposed it) and opens
+  one `clients.batch.send` approval through `createApprovalRequestOnce`. Its
+  card is posted with `openApprovalCard`, in the run's thread and, for an
+  approver who cannot read that room, in their Personal Assistant
+  conversation. The card has no `toolName`: the press is the approval's
+  effect, `admitOutreachBatch` as the presser, never a resumed tool call.
+- **Who approves.** Somebody who manages the channel: the run's live requester
+  when they hold the manager grant, else the channel's first live manager
+  (`clientsBatchApprover`, `clientsReplyApprover` with `managersOnly`). A
+  responder or the channel's monitor never approves a batch. Nobody live to
+  ask means nothing is proposed. The approval is pinned to that person.
+- **The gate owns the call.** `clients_batch_propose` declares
+  `requiresApproval`; `clients-batch-gate.ts` claims it with `{ escalate:
+  false }`, so no generic `tool.invoke` card is opened beside the batch's own
+  and standing send-as-you consent never applies.
+- **The audience is read as a person, or not at all.** On a live person's own
+  turn, a batch to plain `recipients` is worked out as them, its renderings
+  made and its estimate priced (segments only: the worker has no quote), so
+  the card shows what will go out. A contact list or CRM records are the CRM's
+  answer to a person and only the API reads it as one; a language that needs
+  translating needs the API's translation. In those cases, and on any run
+  nobody is live in, only the definition is stored and the approver's press
+  reads the audience as them.
+- **Translating needs the team's translation.** A proposal with `translate`
+  on a team whose `CommsTranslationPolicy` is not enabled with a provider and
+  model is refused before anything is written.
+- **What the card carries.** `ApprovalRequest.context` holds `batchId` and
+  `teamId` (`OutreachBatchApprovalContextSchema`), which the press admits
+  (see "The approval effect" under API), `preview` (an `OutreachBatchPreview` at
+  proposal time, null when the audience is read at the press) for a renderer
+  to draw with `outreachBatchCardBlocks`, and `headline` and `audience`,
+  written in the approver's UI language from `OUTREACH_CARD_WORDS`, which the
+  generic approval card shows. The message itself carries the title and the
+  count, never a recipient's name or text.
+- **A replayed call proposes nothing more.** The approval is keyed on the run
+  and tool call; a second call answers with the batch already proposed. A
+  proposal whose approval cannot be opened (the pending ceiling, a template
+  with no wording for the channel, too many people, nobody in the audience
+  who can be sent it) deletes its batch.
+- `clients_template_list` reads `listMessageTemplates`, the one reader of a
+  team's templates, filtered by channel and base language; a WhatsApp
+  wording shows its approval state.
+
 ## Who may do what
 
 Every read and write is inside the selected team. `loadOutreachBatch` finds a
@@ -390,6 +444,13 @@ concurrency, the second look, the settle table, the stale horizon, cancel,
 pause and revive, audience skip reasons, the audience reader, admission, the
 epoch's immutability, and renderings for Czech, German, slang and misspelled
 bodies.
+
+The agent tools: `pnpm exec turbo run test:outreach --filter=@nessie/worker`
+with `DATABASE_URL` exported. It covers a live manager's proposal in Czech,
+German, slang and misspelled wording, a run nobody is live in storing the
+definition only, a responder's batch approved by the manager in the
+manager's language, the translation refusal, a replayed call, the template
+list, and the gate.
 
 `pnpm exec turbo run test:outreach --filter=@nessie/api`, with `DATABASE_URL`
 exported, covers the API. It checks the routes' access and refusal codes, the
