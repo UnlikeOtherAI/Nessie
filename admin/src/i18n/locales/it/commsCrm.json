@@ -1197,24 +1197,24 @@
     "changes": "Quali modifiche?",
     "criteria": "Che cosa cerchi?",
     "criteriaPlaceholder": "Ad esempio: un cambio di proprietà o una persona che passa a un’altra azienda.",
-    "destination": "Quando una modifica corrisponde",
+    "destination": "Chi va avvisato?",
     "messageMe": "Inviami un messaggio",
     "tellAgent": "Avvisa un agente",
-    "messageHelp": "Invia un messaggio nella conversazione con il tuo assistente personale.",
-    "agentHelp": "Avvisa l’agente scelto nella tua conversazione con lui. Restano valide le sue autorizzazioni.",
-    "agent": "Agente",
+    "messageHelp": "Riceverai un messaggio nella conversazione con il tuo assistente personale.",
+    "agentHelp": "L’agente viene avvisato nella vostra conversazione e mantiene le autorizzazioni attuali.",
+    "agent": "Quale agente?",
     "chooseAgent": "Scegli un agente",
     "agentsFailed": "Impossibile caricare gli agenti.",
-    "modelHelp": "Questi controlli usano il modello del tuo team quando arrivano modifiche.",
-    "fromNow": "Monitora le nuove modifiche dal salvataggio. Le modifiche avvenute durante la pausa vengono ignorate.",
+    "modelHelp": "I controlli del modello usano i crediti del team quando arrivano modifiche.",
+    "fromNow": "Sono incluse solo le nuove modifiche dopo il salvataggio. Quelle durante una pausa o un’interruzione vengono ignorate.",
     "saveFailed": "Impossibile salvare il monitoraggio. Le tue scelte sono ancora qui. Riprova a salvare.",
-    "changedElsewhere": "La scheda o le impostazioni di monitoraggio sono cambiate. Ricarica le impostazioni prima di salvare.",
-    "reload": "Ricarica le impostazioni",
+    "changedElsewhere": "Queste impostazioni sono cambiate durante la modifica. Ricarica l’ultima versione. Le modifiche fatte qui verranno sostituite.",
+    "reload": "Ricarica le ultime impostazioni",
     "start": "Avvia monitoraggio",
     "save": "Salva monitoraggio",
     "resume": "Riprendi monitoraggio",
     "pause": "Metti in pausa",
-    "paused": "Questo monitoraggio è in pausa.",
+    "paused": "Il monitoraggio è in pausa. Le modifiche salvate durante la pausa non verranno inviate alla ripresa.",
     "loadFailed": "Impossibile caricare le impostazioni di monitoraggio.",
     "levels": {
       "any": "Qualsiasi modifica",
@@ -1223,17 +1223,22 @@
       "custom": "Criteri personalizzati"
     },
     "levelHelp": {
-      "any": "Tutte le modifiche salvate in questa scheda, comprese quelle di agenti e importazioni.",
-      "structure": "Collegamenti, fusioni, eliminazioni e modifiche alla struttura della scheda.",
+      "any": "Tutte le modifiche salvate, incluse le tue e quelle apportate da agenti o importazioni.",
+      "structure": "Collegamenti, unioni, eliminazioni, ripristini e modifiche ai campi di questo tipo di scheda.",
       "significant": "Modifiche sostanziali a identità, stato, recapiti o relazioni. Le correzioni di forma vengono ignorate.",
-      "custom": "Descrivi quali modifiche salvate devono generare un messaggio."
+      "custom": "Descrivi le modifiche salvate che ti interessano."
     },
     "health": {
       "ok": "Monitoraggio delle nuove modifiche salvate.",
       "unavailable": "DeepCRM non è disponibile. Il monitoraggio riproverà automaticamente.",
-      "needs_sign_in": "Questo monitoraggio richiede il rinnovo dell’accesso. Salvalo di nuovo per riprendere.",
+      "needs_sign_in": "Il monitoraggio si è fermato perché il tuo accesso a questa scheda va rinnovato. Salva e riprendi per riavviarlo.",
       "agent_unavailable": "L’agente scelto non è disponibile. Scegline un altro oppure un messaggio a te stesso.",
       "criteria_unavailable": "Il controllo del modello richiede attenzione. Verifica l’accesso al modello o i criteri, poi salva di nuovo."
-    }
+    },
+    "restart": "Salva e riprendi",
+    "pausedLabel": "Monitoraggio in pausa",
+    "stopped": "Monitoraggio interrotto",
+    "retrying": "Nuovo tentativo",
+    "startHelp": "Sono incluse solo le modifiche salvate dopo l’avvio del monitoraggio."
   }
 }

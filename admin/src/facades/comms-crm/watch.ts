@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CrmRecordWatchResponseSchema, type CrmObject, type CrmWatchConfig } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { claimError } from '../../lib/claimed-errors'
 import { useCrmIdentity } from './records'
 import { crmProfilesBase } from './profiles'
 
@@ -22,7 +23,7 @@ export const useCrmRecordWatch = (schema: CrmObject | null, recordId: string) =>
     queryFn: async () => z.object({ agentIds: z.array(z.string().uuid()) }).parse(
       await api.get(`${path(schema!, recordId)}/targets`)),
   })
-  const update = useMutation({
+  const update = useMutation({ onError: claimError,
     mutationFn: async (input: CrmWatchConfig & { expectedRevision: number | null }) => {
       if (!schema) throw new Error('CRM_SCOPE_NOT_FOUND')
       return CrmRecordWatchResponseSchema.parse(await api.put(path(schema, recordId), {

@@ -14,3 +14,13 @@ retries a failed save, reloads conflicting settings, pauses/resumes and recovers
 from failed settings reads. Set `CRM_WATCH_SHOTS_DIR` outside the checkout for
 evidence; `CRM_WATCH_BEFORE=1` captures the matching base headers. This suite is
 local-only and must never be added to CI.
+
+The shared recipient picker has a single-recipient mode for the watch field;
+other compose/address-bar uses keep their existing layout and selection behaviour.
+Conflict recovery disables Save and offers Reload latest settings, explicitly
+warning that this replaces draft edits. Paused and stopped watches retain the eye
+with a visible state label. Errors handled in the dialog claim their mutation error
+so the global toast does not repeat it. New watches, resumes and saves start from
+now; both paused and stopped gaps are skipped. Model-based criteria disclose team
+credit use. The journey includes significant/custom-empty states, unobscured
+paused/stopped headers and a 390×660 recovery check.

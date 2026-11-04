@@ -1197,24 +1197,24 @@
     "changes": "Which changes?",
     "criteria": "What are you looking for?",
     "criteriaPlaceholder": "For example: ownership changes or someone moving to another company.",
-    "destination": "When a change matches",
+    "destination": "Who should be told?",
     "messageMe": "Message me",
     "tellAgent": "Tell an agent",
-    "messageHelp": "Send a message to your Personal Assistant conversation.",
-    "agentHelp": "Notify the selected agent in your conversation with it. Its existing permissions apply.",
-    "agent": "Agent",
+    "messageHelp": "You’ll get a message in your Personal Assistant conversation.",
+    "agentHelp": "The agent gets notified in your conversation with it and keeps its existing permissions.",
+    "agent": "Which agent?",
     "chooseAgent": "Choose an agent",
     "agentsFailed": "Couldn’t load agents.",
-    "modelHelp": "These checks use your team’s model when changes arrive.",
-    "fromNow": "Watch new changes from the time you save. Changes made while paused are skipped.",
+    "modelHelp": "Model checks use your team’s credits when changes arrive.",
+    "fromNow": "Only new changes after you save are included. Changes made while paused or stopped are skipped.",
     "saveFailed": "Couldn’t save the watch. Your choices are still here. Try saving again.",
-    "changedElsewhere": "The record or watch settings changed. Reload the settings before saving.",
-    "reload": "Reload settings",
+    "changedElsewhere": "These settings changed while you were editing. Reload to see the latest version. This replaces your edits here.",
+    "reload": "Reload latest settings",
     "start": "Start watching",
     "save": "Save watch",
     "resume": "Resume watching",
     "pause": "Pause watch",
-    "paused": "This watch is paused.",
+    "paused": "This watch is paused. Changes saved during the pause won’t be sent when you resume.",
     "loadFailed": "Couldn’t load the watch settings.",
     "levels": {
       "any": "Any change",
@@ -1223,17 +1223,22 @@
       "custom": "Custom criteria"
     },
     "levelHelp": {
-      "any": "All saved changes to this record, including changes made by agents and imports.",
-      "structure": "Relationship links, merges, deletions and changes to the record’s structure.",
+      "any": "All saved changes, including your edits and changes made by agents or imports.",
+      "structure": "Relationship links, merges, deletions, restores and changes to this record type’s fields.",
       "significant": "Material changes to identity, status, contact details or relationships. Cosmetic edits are ignored.",
-      "custom": "Describe which saved changes should trigger a message."
+      "custom": "Describe the saved changes that matter to you."
     },
     "health": {
       "ok": "Watching new saved changes.",
       "unavailable": "DeepCRM is unavailable. This watch will retry automatically.",
-      "needs_sign_in": "This watch needs renewed access. Save it again to resume.",
+      "needs_sign_in": "This watch stopped because your access to this record needs renewing. Save and resume to start it again.",
       "agent_unavailable": "The selected agent is unavailable. Choose another agent or message yourself.",
       "criteria_unavailable": "The model check needs attention. Check your model access or criteria, then save to resume."
-    }
+    },
+    "restart": "Save and resume",
+    "pausedLabel": "Watch paused",
+    "stopped": "Watch stopped",
+    "retrying": "Watch retrying",
+    "startHelp": "Only changes saved after you start watching are included."
   }
 }
