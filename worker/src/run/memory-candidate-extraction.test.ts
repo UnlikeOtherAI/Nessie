@@ -163,7 +163,7 @@ test('memory routing reads source before optional deployment inference and never
   assert.equal(sourcePinAccesses, 2, 'memory extraction reads source policy without changing its pin')
 })
 
-test('malformed and provider failures propagate, with completed invocations still metered', async () => {
+test('malformed completed output is refused once; provider failures still propagate for retry', async () => {
   const prisma = { run: { findFirst: async ({ where }: { where: { id?: string } }) =>
       where.id ? { personalInferenceSnapshot: null } : null } } as unknown as PrismaClient
   let metered = 0
@@ -181,7 +181,7 @@ test('malformed and provider failures propagate, with completed invocations stil
       toolExecutionOwner: null,
     })) as typeof runInferenceGraph,
   }, { origin, sourceRunId: origin.runId })
-  await assert.rejects(malformed(extractionInput), SyntaxError)
+  assert.deepEqual(await malformed(extractionInput), { candidates: [] })
   assert.equal(metered, 1)
 
   const providerFailure = createMemoryCandidateExtractor({
