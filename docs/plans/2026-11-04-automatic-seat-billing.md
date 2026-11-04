@@ -182,7 +182,8 @@ Run `nessie-seat-verification-e9983c78-b5ed-4018-85cc-4d694341eae4` owns clock
 `clock_1UY9pyGer0cNi5R2ya8oEIfa`, Price `price_1UY9q1Ger0cNi5R228pc0V5g`,
 customer `cus_VZIQXFoYUIpRfQ` and subscription `sub_1UY9q7Ger0cNi5R20H20QkUk`.
 This is a copy of the amount in the isolated named sandbox, not a migration
-or activation of UOA's original account binding. GBP/USD payments remain untested.
+or activation of UOA's original account binding. The later currency matrix below
+extends this evidence to GBP and USD.
 
 Stripe's documented minimum-charge handling is a commercial constraint to
 review: a very small proration can be invoiced immediately but carried as an
@@ -215,6 +216,78 @@ provider tests above do not prove signup, invitations, credit funding or Checkou
 No browser payment journey has passed: a necessary dashboard credential check
 was attempted, but the browser connection failed before credential controls were
 reached and computer use was stopped again. No key or dashboard setting changed.
+
+## Expanded evaluation on 4 November
+
+### Provider results
+
+The Mac CLI matrix verified the stored EUR 2.99, GBP 2.99 and USD 3.99 amounts
+against the named sandbox. Each customer has nine invoices, zero refunds and
+zero ending balance. Each run covered creator payment, prorated addition,
+removal, replacement, rejoin, renewal, declined addition, payment recovery,
+sub-minimum carry, declined renewal and recovery of that same renewal invoice.
+EUR/GBP carried 9 minor units into a 308-minor-unit renewal; USD carried 13 into
+a 412-minor-unit renewal. These are provider primitives, not activated UOA terms.
+
+The first cancellation call succeeded at Stripe but the CLI printed a warning
+about an unnecessary DELETE idempotency key, breaking JSON parsing. The failed
+reports remain intact. Transport revision `68b5691fe4` removed that key;
+`4a14b35bd4` added a scoped resume command that checked the original tags and
+clock, then proved cancellation and no further invoice on the same fixtures.
+All three cancellation segments passed; none was substituted with a fresh
+customer to hide the interrupted run.
+
+The calendar eval at Nessie `09a6d6d014` passed 15 paid periods from January 31,
+2028 at 23:59 UTC through March 31, 2029: leap February, ordinary February,
+30-day months and year rollover. Every invoice was EUR 2.99, total EUR 44.85,
+with zero ending balance. Its customer is `cus_VZJjWincfLnwcV` and clock
+`clock_1UYB5bGer0cNi5R2Tz9F2vWM`.
+
+The authentication eval at `1ce6ab7a37` passed on customer
+`cus_VZKAAmY2gsapSk`. An authentication-required initial payment remained unpaid
+and the subscription incomplete. Changing the card recovered the same EUR 2.99
+invoice, including an idempotent replay. An additional seat requiring
+authentication stayed pending with quantity one and EUR 0 collected. When its
+23-hour pending update expired, Stripe voided that unpaid invoice and retained
+one seat. The next renewal collected EUR 2.99 only. This proves refusal,
+changed-card recovery and expiry, not completion of a browser 3DS challenge.
+
+### Database and application results
+
+Maxis's disk was overloaded during the broad run: queue depth reached 17–28,
+package installation progressed at roughly one package per minute, and database
+fixtures timed out. Portable checks therefore ran locally on Minis, using an
+owned PostgreSQL 17 container on loopback port 59433 with Europe/London as its
+default timezone. Each integration file applies the real migrations into its
+own schema. No native application was built.
+
+- UOA `ff7622a4`: all 58 billing integration files ran, with **227 passed,
+  3 failed, zero skipped**. Failures exposed UTC-month discovery and invoice
+  retry lease mismatches. The failed report is retained.
+- UOA `6a0b0d89`: all 134 billing unit files passed, **778 tests, zero skipped**.
+  Five prior actor-test failures came from an outdated fixture reaching the
+  real assurance authority. The corrected fixture also verifies refusal when
+  that authority is unavailable or the organisation requires SSO.
+- Real database probes showed incorrect wallet boundaries and budget hold totals
+  under offset timezones. `6a0b0d89` fixes these UTC comparisons; the focused
+  wallet and credit-budget cases pass for UTC, London, New York and Kathmandu.
+- Nessie `5847770628`: funding/provider-admission gates passed **41 + 27 + 5
+  cases** through Turbo. The new journey exercises the actual inference
+  connector with provider/database doubles: a refused Ledger request does not
+  block a subsequent personal subscription, and disconnecting that subscription
+  does not silently fall back to Ledger. Some cases overlap between the gates.
+- Nessie worker typecheck, focused test lint, Markdown structure and all seven
+  translation catalogs passed. UOA API typecheck and focused lint passed.
+
+The broader Maxis baseline also failed: 760 passed and seven assertions failed,
+with one collection failure. It is not counted as a passing check. The complete
+local rerun above is the successful unit evidence; database corrections and
+their expanded timezone/concurrency reruns are still being completed.
+
+The staging Nessie database was inspected inside a verified read-only
+transaction through root SSH. No existing financial dates or records were
+rewritten. Simulated time advances use owned Stripe clocks and isolated SQL
+fixtures. Neither serving UOA configuration nor live Stripe settings changed.
 
 ## Implementation boundaries
 
@@ -268,7 +341,11 @@ and delayed webhook delivery.
 5. Exercise the complete sandbox journeys below, review exact commercial terms
    with the owner, then prepare the separately approved live setup.
 
-No functional billing changes have been implemented or deployed by this audit.
+UOA invoice-boundary, wallet, budget and scheduler corrections are being
+implemented and verified on the task branches. They are not deployed. The
+requested anniversary-seat contract, onboarding/invitation recovery flow and
+new top-up denominations are still outstanding; provider passes above do not
+establish that those application capabilities work.
 
 ## Acceptance evidence still required
 
