@@ -136,8 +136,11 @@ the hosted `script-src 'self'` restriction; no application exceptions or CSP
 violations occurred. The phone uses the existing More page actions menu.
 
 [Browser results and screenshots](../evidence/2026-11-04-wireframe-packages/)
-pair the actual base `5e44feb1a2` with the final implementation in the same theme
+pair the actual base `5e44feb1a2` with implementation `2ec5b3f8ab` in the same theme
 and viewport. The new viewer, creation dialog and chat have no base equivalent.
 These fixtures do not establish real DeepSeek edits, deployed cross-device
 behavior, or physical voice input. The authenticated FullSend journey covers
 the first two after deployment; no native source or installation changed.
+
+Phone folder toolbars use the active folder after Back, preserving the shared
+New and Upload actions alongside the wireframe creation doorway.

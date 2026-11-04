@@ -320,5 +320,10 @@
     "createError": "Das Wireframe konnte nicht erstellt werden. Versuche es erneut.",
     "cancel": "Abbrechen",
     "create": "Erstellen"
-  }
+  },
+  "shareLink": "Link teilen",
+  "shareLinkCopied": "Link kopiert. Nur Personen mit Zugriff können ihn öffnen.",
+  "shareLinkUpdateApp": "Aktualisieren Sie die Nessie-App, um Links zu teilen, oder öffnen Sie das Dokument im Browser.",
+  "shareLinkFailed": "Der Link konnte nicht geteilt werden. Versuchen Sie es erneut.",
+  "shareLinkHint": "Link mit Personen teilen, die bereits Zugriff haben"
 }

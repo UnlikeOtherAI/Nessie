@@ -1,3 +1,4 @@
+import { pageLink } from '../../../../lib/document-link'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -41,7 +42,7 @@ import type {
   FinderRowMenuProps,
   UseFinderMenusOptions,
 } from './finder-menu-types'
-import { deleteConfirmCopy, pageLink, spaceAccessSummary } from './finder-menu-context'
+import { deleteConfirmCopy, spaceAccessSummary } from './finder-menu-context'
 
 /**
  * Right-click, everywhere in the Finder (menus-and-dialogs.md §2–§4, §8).

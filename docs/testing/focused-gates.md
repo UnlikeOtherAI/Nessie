@@ -698,7 +698,7 @@ Received chat, mail and Clients file pills share the local headless
 `@nessie/admin test:e2e:attachment-viewer` journey for touch activation, inert
 text/code, PDF zoom, stable long-document scrolling in Docs and attachments,
 and header downloads; see [received file viewers](attachment-viewer.md).
-Admin preview units use `test:chat-attachments`; existing transfer controls and
+Document Share link and nested folder uploads use `test:document-link-share` and local `test:e2e:document-folder-upload`; see [mobile document actions](mobile-document-actions.md). Admin preview units use `test:chat-attachments`; existing transfer controls and
 preview lifetimes use local-only `test:ui:chat-attachments` through Turbo.
 
 `@nessie/admin` uses `test:chat-virtualization` through Turbo for stable row and

@@ -320,5 +320,10 @@
     "createError": "Could not create the wireframe. Try again.",
     "cancel": "Cancel",
     "create": "Create"
-  }
+  },
+  "shareLink": "Share link",
+  "shareLinkCopied": "Link copied. Only people with access can open it.",
+  "shareLinkUpdateApp": "Update the Nessie app to share links, or open this document in your browser.",
+  "shareLinkFailed": "Could not share the link. Try again.",
+  "shareLinkHint": "Share link with people who already have access"
 }

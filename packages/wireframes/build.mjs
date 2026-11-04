@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module'
-import { writeFile } from 'node:fs/promises'
+import { copyFile, writeFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 
 const require = createRequire(import.meta.url)
@@ -17,6 +17,9 @@ await build({
   legalComments: 'eof',
   define: { 'process.env.NODE_ENV': '"production"' },
 })
+
+// API consumers resolve workspace contracts from dist during production builds.
+await copyFile('index.d.ts', 'dist/index.d.ts')
 
 // A same-origin asset works under the hosted admin's script-src 'self'.
 // Per-page state is inert JSON on the preview root, never executable source.
