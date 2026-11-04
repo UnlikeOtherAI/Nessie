@@ -905,6 +905,7 @@
     "forget": "Olvidar",
     "editTitle": "Corregir este recuerdo",
     "editGuidance": "Tu corrección se guarda como borrador. La versión en uso sigue en uso.",
+    "localCandidateEditGuidance": "Tu corrección sustituye este recuerdo por una versión sin verificar. Revisa los pasos corregidos antes de confiar en ellos.",
     "editLabel": "Texto del recuerdo",
     "cancel": "Cancelar",
     "saved": "Guardado como borrador.",

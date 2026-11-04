@@ -909,6 +909,7 @@
     "forget": "Zapomenout",
     "editTitle": "Opravit vzpomínku",
     "editGuidance": "Oprava se uloží jako koncept. Používaná verze zůstává v použití.",
+    "localCandidateEditGuidance": "Oprava nahradí tuto vzpomínku neověřenou verzí. Než se na ni spolehnete, zkontrolujte opravené kroky.",
     "editLabel": "Text vzpomínky",
     "cancel": "Zrušit",
     "saved": "Uloženo jako koncept.",

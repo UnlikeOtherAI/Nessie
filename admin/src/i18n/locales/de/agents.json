@@ -905,6 +905,7 @@
     "forget": "Vergessen",
     "editTitle": "Diese Erinnerung korrigieren",
     "editGuidance": "Deine Korrektur wird als Entwurf gespeichert. Die verwendete Version bleibt in Gebrauch.",
+    "localCandidateEditGuidance": "Deine Korrektur ersetzt diese Erinnerung durch eine ungeprüfte Version. Prüfe die korrigierten Schritte, bevor du dich darauf verlässt.",
     "editLabel": "Text der Erinnerung",
     "cancel": "Abbrechen",
     "saved": "Als Entwurf gespeichert.",
