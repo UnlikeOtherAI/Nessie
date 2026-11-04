@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4847
+        - id: row_4861
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4844
+            - id: button_4858
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account
-            - id: icon_4845
+            - id: icon_4859
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4843
+            - id: heading_4857
               component: heading
               props:
                 text: Main account · statements
                 level: 1
-            - id: button_4846
+            - id: button_4860
               component: button
               props:
                 label: Reconcile another statement
@@ -54,7 +54,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reconcile
-            - id: button_4842
+            - id: button_4856
               component: button
               props:
                 label: Chat
@@ -64,20 +64,20 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_statements
-        - id: divider_4854
+        - id: divider_4868
           component: divider
           props: {}
-        - id: split_4853
+        - id: split_4867
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4852
+            - id: stack_4866
               component: stack
               props:
                 gap: 20
               children:
-                - id: section_889
+                - id: section_2937
                   component: section
                   props: {}
                   surface: false
@@ -88,29 +88,29 @@ page:
                     align: center
                   interaction:
                     - type: navigation
-                      targetRoute: statement
+                      targetRoute: reconcile_match
                   children:
-                    - id: stack_886
+                    - id: stack_2934
                       component: stack
                       props:
                         gap: 4
                       size:
                         width: 100%
                       children:
-                        - id: text_884
+                        - id: text_2932
                           component: text
                           props:
-                            text: November 2026
-                        - id: text_885
+                            text: Statement to 3 November
+                        - id: text_2933
                           component: text
                           props:
-                            text: 3 Nov · closing £12,345.67 · 6 entries
+                            text: Closing £12,345.67 · 6 entries · £24.60 still unmatched
                             variant: meta
-                    - id: text_887
+                    - id: text_2935
                       component: text
                       props:
-                        text: Reconciled
-                    - id: icon_888
+                        text: In progress · Resume
+                    - id: icon_2936
                       component: icon
                       props:
                         name: chevron-right
@@ -151,7 +151,7 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_4851
+            - id: section_4865
               component: section
               props: {}
               surface: false
@@ -172,16 +172,16 @@ page:
                   sizeKey: help_size_statements
                   collapsedKey: help_statements
               children:
-                - id: heading_4848
+                - id: heading_4862
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4849
+                - id: paragraph_4863
                   component: paragraph
                   props:
                     text: Main account · statements
-                - id: button_4841
+                - id: button_4855
                   component: button
                   props:
                     label: Ask agent
@@ -194,7 +194,7 @@ page:
                       value: Main account · statements · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4850
+                - id: button_4864
                   component: button
                   props:
                     label: Close panel
@@ -208,13 +208,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4855
+        - id: text_4869
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_4856
+        - id: nav_4870
           component: nav
           props:
             items:
@@ -240,7 +240,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4857
+        - id: nav_4871
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12822
+        - id: row_12852
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12820
+            - id: button_12850
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_mapping
-            - id: icon_12821
+            - id: icon_12851
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12819
+            - id: heading_12849
               component: heading
               props:
                 text: Check statement currency
                 level: 1
               size:
                 width: 180
-            - id: button_12818
+            - id: button_12848
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12830
+        - id: divider_12860
           component: divider
           props: {}
         - id: alert_2253
@@ -95,7 +95,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12831
+        - id: text_12861
           component: text
           props:
             text: Northstar · Studio
@@ -109,31 +109,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_12823
+        - id: heading_12853
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12824
+        - id: paragraph_12854
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_12825
+        - id: divider_12855
           component: divider
           props: {}
-        - id: heading_12826
+        - id: heading_12856
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12827
+        - id: paragraph_12857
           component: paragraph
           props:
             text: Check statement currency
-        - id: button_12817
+        - id: button_12847
           component: button
           props:
             label: Ask agent
@@ -146,7 +146,7 @@ page:
               value: Check statement currency · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12828
+        - id: button_12858
           component: button
           props:
             label: Close panel

@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4571
+        - id: row_4585
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_4569
+            - id: icon_4583
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4568
+            - id: heading_4582
               component: heading
               props:
                 text: Accounts
                 level: 1
-            - id: button_4570
+            - id: button_4584
               component: button
               props:
                 label: New account
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_new
-            - id: button_4567
+            - id: button_4581
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_accounts
-        - id: divider_4581
+        - id: divider_4595
           component: divider
           props: {}
-        - id: split_4580
+        - id: split_4594
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4579
+            - id: stack_4593
               component: stack
               props:
                 gap: 20
@@ -250,7 +250,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: exchange_rates
-            - id: section_4578
+            - id: section_4592
               component: section
               props: {}
               surface: false
@@ -271,30 +271,30 @@ page:
                   sizeKey: help_size_accounts
                   collapsedKey: help_accounts
               children:
-                - id: heading_4572
+                - id: heading_4586
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4573
+                - id: paragraph_4587
                   component: paragraph
                   props:
                     text: >-
                       Accounts hold one currency each. Cash, bank, credit, debt, receivable, investment and
                       savings accounts share the same transaction controls.
-                - id: divider_4574
+                - id: divider_4588
                   component: divider
                   props: {}
-                - id: heading_4575
+                - id: heading_4589
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4576
+                - id: paragraph_4590
                   component: paragraph
                   props:
                     text: Accounts
-                - id: button_4566
+                - id: button_4580
                   component: button
                   props:
                     label: Ask agent
@@ -307,7 +307,7 @@ page:
                       value: Accounts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4577
+                - id: button_4591
                   component: button
                   props:
                     label: Close panel
@@ -321,13 +321,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4582
+        - id: text_4596
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_4583
+        - id: nav_4597
           component: nav
           props:
             items:
@@ -353,7 +353,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4584
+        - id: nav_4598
           component: nav
           props:
             items:

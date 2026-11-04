@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5888
+        - id: row_5902
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_5887
+            - id: icon_5901
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5886
+            - id: heading_5900
               component: heading
               props:
                 text: Finance preferences
                 level: 1
-            - id: button_5885
+            - id: button_5899
               component: button
               props:
                 label: Help / chat
@@ -46,15 +46,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_preferences
-        - id: divider_5898
+        - id: divider_5912
           component: divider
           props: {}
-        - id: split_5897
+        - id: split_5911
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5896
+            - id: stack_5910
               component: stack
               props:
                 gap: 20
@@ -327,7 +327,7 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_5895
+            - id: section_5909
               component: section
               props: {}
               surface: false
@@ -348,30 +348,30 @@ page:
                   sizeKey: help_size_preferences
                   collapsedKey: help_preferences
               children:
-                - id: heading_5889
+                - id: heading_5903
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5890
+                - id: paragraph_5904
                   component: paragraph
                   props:
                     text: >-
                       These settings affect this team’s financial records. Your UI language comes from your
                       existing Nessie account preference.
-                - id: divider_5891
+                - id: divider_5905
                   component: divider
                   props: {}
-                - id: heading_5892
+                - id: heading_5906
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5893
+                - id: paragraph_5907
                   component: paragraph
                   props:
                     text: Finance preferences
-                - id: button_5884
+                - id: button_5898
                   component: button
                   props:
                     label: Ask agent
@@ -384,7 +384,7 @@ page:
                       value: Finance preferences · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5894
+                - id: button_5908
                   component: button
                   props:
                     label: Close panel
@@ -398,13 +398,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5899
+        - id: text_5913
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5900
+        - id: nav_5914
           component: nav
           props:
             items:
@@ -430,7 +430,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5901
+        - id: nav_5915
           component: nav
           props:
             items:

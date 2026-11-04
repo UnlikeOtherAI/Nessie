@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8303
+        - id: row_8317
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8301
+            - id: button_8315
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_overdue
-            - id: icon_8302
+            - id: icon_8316
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8300
+            - id: heading_8314
               component: heading
               props:
                 text: INV-013 · reminder sent
                 level: 1
-        - id: divider_8306
+        - id: divider_8320
           component: divider
           props: {}
         - id: paragraph_2465
@@ -66,13 +66,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8307
+        - id: text_8321
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_8308
+        - id: nav_8322
           component: nav
           props:
             items:
@@ -98,7 +98,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8309
+        - id: nav_8323
           component: nav
           props:
             items:
@@ -107,7 +107,7 @@ page:
               - label: Overview
                 route: overview
                 icon: chart-line
-                active: true
+                active: false
               - label: Receipts
                 route: receipts
                 icon: receipt
@@ -123,7 +123,7 @@ page:
               - label: Invoices
                 route: invoices
                 icon: file-invoice
-                active: false
+                active: true
               - label: Suppliers
                 route: suppliers
                 icon: store

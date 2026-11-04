@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9808
+        - id: row_9838
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9806
+            - id: button_9836
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_9807
+            - id: icon_9837
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9805
+            - id: heading_9835
               component: heading
               props:
                 text: OfficeLab · £120.00
                 level: 1
               size:
                 width: 180
-            - id: button_9804
+            - id: button_9834
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9816
+        - id: divider_9846
           component: divider
           props: {}
         - id: badge_603
@@ -70,7 +70,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_9819
+            - id: section_9849
               component: section
               props:
                 title: ""
@@ -79,15 +79,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_9817
+                - id: paragraph_9847
                   component: paragraph
                   props:
                     text: "Field: Account"
-                - id: paragraph_9818
+                - id: paragraph_9848
                   component: paragraph
                   props:
                     text: "Value: Main account · GBP"
-            - id: section_9822
+            - id: section_9852
               component: section
               props:
                 title: ""
@@ -96,15 +96,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_9820
+                - id: paragraph_9850
                   component: paragraph
                   props:
                     text: "Field: Date"
-                - id: paragraph_9821
+                - id: paragraph_9851
                   component: paragraph
                   props:
                     text: "Value: 2 November 2026"
-            - id: section_9825
+            - id: section_9855
               component: section
               props:
                 title: ""
@@ -113,15 +113,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_9823
+                - id: paragraph_9853
                   component: paragraph
                   props:
                     text: "Field: Amount"
-                - id: paragraph_9824
+                - id: paragraph_9854
                   component: paragraph
                   props:
                     text: "Value: −£120.00"
-            - id: section_9828
+            - id: section_9858
               component: section
               props:
                 title: ""
@@ -130,15 +130,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_9826
+                - id: paragraph_9856
                   component: paragraph
                   props:
                     text: "Field: Category"
-                - id: paragraph_9827
+                - id: paragraph_9857
                   component: paragraph
                   props:
                     text: "Value: Office supplies"
-            - id: section_9831
+            - id: section_9861
               component: section
               props:
                 title: ""
@@ -147,11 +147,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_9829
+                - id: paragraph_9859
                   component: paragraph
                   props:
                     text: "Field: Reference"
-                - id: paragraph_9830
+                - id: paragraph_9860
                   component: paragraph
                   props:
                     text: "Value: OL-1082"
@@ -254,7 +254,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9832
+        - id: text_9862
           component: text
           props:
             text: Northstar · Studio
@@ -268,30 +268,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9809
+        - id: heading_9839
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9810
+        - id: paragraph_9840
           component: paragraph
           props:
             text: >-
               A linked receipt supplies evidence. Editing the transaction never silently changes its source
               document.
-        - id: divider_9811
+        - id: divider_9841
           component: divider
           props: {}
-        - id: heading_9812
+        - id: heading_9842
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9813
+        - id: paragraph_9843
           component: paragraph
           props:
             text: OfficeLab · £120.00
-        - id: button_9803
+        - id: button_9833
           component: button
           props:
             label: Ask agent
@@ -304,7 +304,7 @@ page:
               value: OfficeLab · £120.00 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9814
+        - id: button_9844
           component: button
           props:
             label: Close panel

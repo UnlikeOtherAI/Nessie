@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11833
+        - id: row_11863
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11831
+            - id: button_11861
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile_card
-            - id: icon_11832
+            - id: icon_11862
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11830
+            - id: heading_11860
               component: heading
               props:
                 text: Company card · ready to reconcile
                 level: 1
               size:
                 width: 180
-            - id: button_11829
+            - id: button_11859
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11838
+        - id: divider_11868
           component: divider
           props: {}
         - id: paragraph_1857
@@ -76,7 +76,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11839
+        - id: text_11869
           component: text
           props:
             text: Northstar · Studio
@@ -90,16 +90,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11834
+        - id: heading_11864
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11835
+        - id: paragraph_11865
           component: paragraph
           props:
             text: Company card · ready to reconcile
-        - id: button_11828
+        - id: button_11858
           component: button
           props:
             label: Ask agent
@@ -112,7 +112,7 @@ page:
               value: Company card · ready to reconcile · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11836
+        - id: button_11866
           component: button
           props:
             label: Close panel

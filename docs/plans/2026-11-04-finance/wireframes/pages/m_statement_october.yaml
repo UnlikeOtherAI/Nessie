@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13300
+        - id: row_13330
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13298
+            - id: button_13328
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_statements
-            - id: icon_13299
+            - id: icon_13329
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13297
+            - id: heading_13327
               component: heading
               props:
                 text: October statement
                 level: 1
               size:
                 width: 180
-            - id: button_13296
+            - id: button_13326
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13305
+        - id: divider_13335
           component: divider
           props: {}
         - id: badge_2719
@@ -69,6 +69,10 @@ page:
           component: paragraph
           props:
             text: Main account · 31 October 2026 · closing balance £12,879.07
+        - id: paragraph_2944
+          component: paragraph
+          props:
+            text: Recent entries from this statement; the closing balance also includes earlier October movements.
         - id: section_2726
           component: section
           props: {}
@@ -158,7 +162,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13306
+        - id: text_13336
           component: text
           props:
             text: Northstar · Studio
@@ -172,16 +176,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13301
+        - id: heading_13331
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13302
+        - id: paragraph_13332
           component: paragraph
           props:
             text: October statement
-        - id: button_13295
+        - id: button_13325
           component: button
           props:
             label: Ask agent
@@ -194,7 +198,7 @@ page:
               value: October statement · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13303
+        - id: button_13333
           component: button
           props:
             label: Close panel

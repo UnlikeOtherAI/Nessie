@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6908
+        - id: row_6922
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_6907
+            - id: icon_6921
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6906
+            - id: heading_6920
               component: heading
               props:
                 text: Finance · Retail team
                 level: 1
-            - id: button_6905
+            - id: button_6919
               component: button
               props:
                 label: Help
@@ -46,15 +46,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_retail_empty
-        - id: divider_6915
+        - id: divider_6929
           component: divider
           props: {}
-        - id: split_6914
+        - id: split_6928
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6913
+            - id: stack_6927
               component: stack
               props:
                 gap: 20
@@ -78,7 +78,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: retail_setup
-            - id: section_6912
+            - id: section_6926
               component: section
               props: {}
               surface: false
@@ -99,16 +99,16 @@ page:
                   sizeKey: help_size_retail_empty
                   collapsedKey: help_retail_empty
               children:
-                - id: heading_6909
+                - id: heading_6923
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6910
+                - id: paragraph_6924
                   component: paragraph
                   props:
                     text: You are viewing the Retail team. Its Finance records are separate from Studio.
-                - id: button_6911
+                - id: button_6925
                   component: button
                   props:
                     label: Close panel
@@ -122,13 +122,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6916
+        - id: text_6930
           component: text
           props:
             text: Northstar · Retail
     - injectableId: global_navigation
       content:
-        - id: nav_6917
+        - id: nav_6931
           component: nav
           props:
             items:
@@ -154,7 +154,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6918
+        - id: nav_6932
           component: nav
           props:
             items:

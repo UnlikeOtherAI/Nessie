@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8291
+        - id: row_8305
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8289
+            - id: button_8303
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_overdue
-            - id: icon_8290
+            - id: icon_8304
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8288
+            - id: heading_8302
               component: heading
               props:
                 text: Review reminder · INV-013
                 level: 1
-        - id: divider_8294
+        - id: divider_8308
           component: divider
           props: {}
         - id: paragraph_2458
@@ -58,14 +58,17 @@ page:
             label: Subject
             value: "Reminder: invoice INV-013"
             inputType: text
-        - id: input_2460
+        - id: paragraph_2938
+          component: paragraph
+          props:
+            text: >-
+              Suggested message: Invoice INV-013 for £300.00 was due on 30 October. Please let us know when we
+              can expect payment.
+        - id: textarea_2939
           component: textarea
           props:
-            label: Message
-            value: >-
-              Invoice INV-013 for £300.00 was due on 30 October. Please let us know when we can expect
-              payment.
-            inputType: text
+            label: Replace message (optional)
+            placeholder: Leave empty to send the suggested message.
             rows: 5
         - id: paragraph_2461
           component: paragraph
@@ -99,13 +102,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8295
+        - id: text_8309
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_8296
+        - id: nav_8310
           component: nav
           props:
             items:
@@ -131,7 +134,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8297
+        - id: nav_8311
           component: nav
           props:
             items:
@@ -140,7 +143,7 @@ page:
               - label: Overview
                 route: overview
                 icon: chart-line
-                active: true
+                active: false
               - label: Receipts
                 route: receipts
                 icon: receipt
@@ -156,7 +159,7 @@ page:
               - label: Invoices
                 route: invoices
                 icon: file-invoice
-                active: false
+                active: true
               - label: Suppliers
                 route: suppliers
                 icon: store

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4918
+        - id: row_4932
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4916
+            - id: button_4930
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_4917
+            - id: icon_4931
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4915
+            - id: heading_4929
               component: heading
               props:
                 text: Filter invoices
                 level: 1
-            - id: button_4914
+            - id: button_4928
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_filters
-        - id: divider_4928
+        - id: divider_4942
           component: divider
           props: {}
-        - id: split_4927
+        - id: split_4941
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4926
+            - id: stack_4940
               component: stack
               props:
                 gap: 20
@@ -123,7 +123,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: invoices
-            - id: section_4925
+            - id: section_4939
               component: section
               props: {}
               surface: false
@@ -144,31 +144,31 @@ page:
                   sizeKey: help_size_invoice_filters
                   collapsedKey: help_invoice_filters
               children:
-                - id: heading_4919
+                - id: heading_4933
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4920
+                - id: paragraph_4934
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_4921
+                - id: divider_4935
                   component: divider
                   props: {}
-                - id: heading_4922
+                - id: heading_4936
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4923
+                - id: paragraph_4937
                   component: paragraph
                   props:
                     text: Filter invoices
-                - id: button_4913
+                - id: button_4927
                   component: button
                   props:
                     label: Ask agent
@@ -181,7 +181,7 @@ page:
                       value: Filter invoices · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4924
+                - id: button_4938
                   component: button
                   props:
                     label: Close panel
@@ -195,13 +195,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4929
+        - id: text_4943
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_4930
+        - id: nav_4944
           component: nav
           props:
             items:
@@ -227,7 +227,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4931
+        - id: nav_4945
           component: nav
           props:
             items:

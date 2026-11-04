@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8629
+        - id: row_8659
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8627
+            - id: button_8657
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_8628
+            - id: icon_8658
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8626
+            - id: heading_8656
               component: heading
               props:
                 text: Receipts · review 1
                 level: 1
-        - id: divider_8632
+        - id: divider_8662
           component: divider
           props: {}
-        - id: button_2932
+        - id: button_2945
           component: button
           props:
             label: Receipts
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipts
-        - id: button_2933
+        - id: button_2946
           component: button
           props:
             label: Receipts
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipts_page_2
-        - id: button_2934
+        - id: button_2947
           component: button
           props:
             label: Filter receipts
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_filters
-        - id: button_2935
+        - id: button_2948
           component: button
           props:
             label: OfficeLab receipts
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_filtered
-        - id: button_2936
+        - id: button_2949
           component: button
           props:
             label: Needs review
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: review_queue
-        - id: button_2937
+        - id: button_2950
           component: button
           props:
             label: Ready receipts
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: ready_queue
-        - id: button_2938
+        - id: button_2951
           component: button
           props:
             label: Receipts
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_empty
-        - id: button_2939
+        - id: button_2952
           component: button
           props:
             label: Add receipts
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: upload
-        - id: button_2940
+        - id: button_2953
           component: button
           props:
             label: Scan receipt
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan
-        - id: button_2941
+        - id: button_2954
           component: button
           props:
             label: Check your scan
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_check
-        - id: button_2942
+        - id: button_2955
           component: button
           props:
             label: Uploading receipts
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: upload_progress
-        - id: button_2943
+        - id: button_2956
           component: button
           props:
             label: One file needs attention

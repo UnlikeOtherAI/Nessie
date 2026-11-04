@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13101
+        - id: row_13131
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13099
+            - id: button_13129
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_queue
-            - id: icon_13100
+            - id: icon_13130
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_13098
+            - id: heading_13128
               component: heading
               props:
                 text: Studio internet · SI-028
                 level: 1
               size:
                 width: 180
-            - id: button_13097
+            - id: button_13127
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13109
+        - id: divider_13139
           component: divider
           props: {}
         - id: badge_2373
@@ -120,7 +120,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13110
+        - id: text_13140
           component: text
           props:
             text: Northstar · Studio
@@ -134,30 +134,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_13102
+        - id: heading_13132
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_13103
+        - id: paragraph_13133
           component: paragraph
           props:
             text: >-
               Compare the supplier, date and amounts with the original. Ready means reviewed, not paid or
               reconciled.
-        - id: divider_13104
+        - id: divider_13134
           component: divider
           props: {}
-        - id: heading_13105
+        - id: heading_13135
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13106
+        - id: paragraph_13136
           component: paragraph
           props:
             text: Studio internet · SI-028
-        - id: button_13096
+        - id: button_13126
           component: button
           props:
             label: Ask agent
@@ -170,7 +170,7 @@ page:
               value: Studio internet · SI-028 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13107
+        - id: button_13137
           component: button
           props:
             label: Close panel

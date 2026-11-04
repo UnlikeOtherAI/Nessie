@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8899
+        - id: row_8929
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8897
+            - id: button_8927
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_8898
+            - id: icon_8928
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8896
+            - id: heading_8926
               component: heading
               props:
                 text: List states · review 1
                 level: 1
-        - id: divider_8902
+        - id: divider_8932
           component: divider
           props: {}
-        - id: button_3262
+        - id: button_3276
           component: button
           props:
             label: No matching transactions
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transactions_no_matches
-        - id: button_3263
+        - id: button_3277
           component: button
           props:
             label: Transactions · next page
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transactions_page_2
-        - id: button_3264
+        - id: button_3278
           component: button
           props:
             label: No matching invoices
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoices_no_matches
-        - id: button_3265
+        - id: button_3279
           component: button
           props:
             label: Invoices · next page
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoices_page_2
-        - id: button_3266
+        - id: button_3280
           component: button
           props:
             label: No matching suppliers
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: suppliers_no_matches
-        - id: button_3267
+        - id: button_3281
           component: button
           props:
             label: Suppliers · next page
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: suppliers_page_2
-        - id: button_3268
+        - id: button_3282
           component: button
           props:
             label: No matching scheduled entries
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: schedules_no_matches
-        - id: button_3269
+        - id: button_3283
           component: button
           props:
             label: Scheduled entries · next page

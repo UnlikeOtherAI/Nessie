@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13154
+        - id: row_13184
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_13153
+            - id: icon_13183
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13152
+            - id: heading_13182
               component: heading
               props:
                 text: Finance availability · proposal
                 level: 1
               size:
                 width: 240
-        - id: divider_13157
+        - id: divider_13187
           component: divider
           props: {}
         - id: alert_2447
@@ -52,7 +52,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_13160
+            - id: section_13190
               component: section
               props:
                 title: ""
@@ -61,15 +61,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_13158
+                - id: paragraph_13188
                   component: paragraph
                   props:
                     text: "Requirement: Feature"
-                - id: paragraph_13159
+                - id: paragraph_13189
                   component: paragraph
                   props:
                     text: "Initial rollout: Finance"
-            - id: section_13163
+            - id: section_13193
               component: section
               props:
                 title: ""
@@ -78,15 +78,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_13161
+                - id: paragraph_13191
                   component: paragraph
                   props:
                     text: "Requirement: Authority"
-                - id: paragraph_13162
+                - id: paragraph_13192
                   component: paragraph
                   props:
                     text: "Initial rollout: UnlikeOtherAI authentication service"
-            - id: section_13166
+            - id: section_13196
               component: section
               props:
                 title: ""
@@ -95,15 +95,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_13164
+                - id: paragraph_13194
                   component: paragraph
                   props:
                     text: "Requirement: Installation superusers"
-                - id: paragraph_13165
+                - id: paragraph_13195
                   component: paragraph
                   props:
                     text: "Initial rollout: On"
-            - id: section_13169
+            - id: section_13199
               component: section
               props:
                 title: ""
@@ -112,15 +112,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_13167
+                - id: paragraph_13197
                   component: paragraph
                   props:
                     text: "Requirement: Everyone else"
-                - id: paragraph_13168
+                - id: paragraph_13198
                   component: paragraph
                   props:
                     text: "Initial rollout: Off"
-            - id: section_13172
+            - id: section_13202
               component: section
               props:
                 title: ""
@@ -129,15 +129,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_13170
+                - id: paragraph_13200
                   component: paragraph
                   props:
                     text: "Requirement: Selected-team access"
-                - id: paragraph_13171
+                - id: paragraph_13201
                   component: paragraph
                   props:
                     text: "Initial rollout: Required"
-            - id: section_13175
+            - id: section_13205
               component: section
               props:
                 title: ""
@@ -146,11 +146,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_13173
+                - id: paragraph_13203
                   component: paragraph
                   props:
                     text: "Requirement: Flag unavailable or off"
-                - id: paragraph_13174
+                - id: paragraph_13204
                   component: paragraph
                   props:
                     text: "Initial rollout: Deny UI and agent operations"

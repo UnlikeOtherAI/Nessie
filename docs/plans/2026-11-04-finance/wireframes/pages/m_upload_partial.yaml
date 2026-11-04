@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9144
+        - id: row_9174
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9142
+            - id: button_9172
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_9143
+            - id: icon_9173
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9141
+            - id: heading_9171
               component: heading
               props:
                 text: One file needs attention
                 level: 1
               size:
                 width: 180
-            - id: button_9140
+            - id: button_9170
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9156
+        - id: divider_9186
           component: divider
           props: {}
         - id: alert_273
@@ -108,7 +108,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9157
+        - id: text_9187
           component: text
           props:
             text: Northstar · Studio
@@ -122,44 +122,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_9145
+        - id: heading_9175
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9146
+        - id: paragraph_9176
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_9147
+        - id: paragraph_9177
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_9148
+        - id: paragraph_9178
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_9149
+        - id: paragraph_9179
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_9150
+        - id: paragraph_9180
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_9151
+        - id: divider_9181
           component: divider
           props: {}
-        - id: heading_9152
+        - id: heading_9182
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9153
+        - id: paragraph_9183
           component: paragraph
           props:
             text: One file needs attention
-        - id: button_9139
+        - id: button_9169
           component: button
           props:
             label: Ask agent
@@ -172,7 +172,7 @@ page:
               value: One file needs attention · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9154
+        - id: button_9184
           component: button
           props:
             label: Close panel

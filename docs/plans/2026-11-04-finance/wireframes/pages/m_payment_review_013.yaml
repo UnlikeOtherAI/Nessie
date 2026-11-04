@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13452
+        - id: row_13482
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13450
+            - id: button_13480
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_payment_new_013
-            - id: icon_13451
+            - id: icon_13481
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13449
+            - id: heading_13479
               component: heading
               props:
                 text: Review new payment · INV-013
                 level: 1
               size:
                 width: 180
-            - id: button_13448
+            - id: button_13478
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13457
+        - id: divider_13487
           component: divider
           props: {}
         - id: paragraph_2927
@@ -101,7 +101,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13458
+        - id: text_13488
           component: text
           props:
             text: Northstar · Studio
@@ -115,16 +115,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13453
+        - id: heading_13483
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13454
+        - id: paragraph_13484
           component: paragraph
           props:
             text: Review new payment · INV-013
-        - id: button_13447
+        - id: button_13477
           component: button
           props:
             label: Ask agent
@@ -137,7 +137,7 @@ page:
               value: Review new payment · INV-013 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13455
+        - id: button_13485
           component: button
           props:
             label: Close panel

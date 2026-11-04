@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13440
+        - id: row_13470
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13438
+            - id: button_13468
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_card
-            - id: icon_13439
+            - id: icon_13469
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13437
+            - id: heading_13467
               component: heading
               props:
                 text: Company card payment recorded
                 level: 1
               size:
                 width: 180
-            - id: button_13436
+            - id: button_13466
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13445
+        - id: divider_13475
           component: divider
           props: {}
         - id: badge_2922
@@ -87,7 +87,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13446
+        - id: text_13476
           component: text
           props:
             text: Northstar · Studio
@@ -101,16 +101,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13441
+        - id: heading_13471
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13442
+        - id: paragraph_13472
           component: paragraph
           props:
             text: Company card payment recorded
-        - id: button_13435
+        - id: button_13465
           component: button
           props:
             label: Ask agent
@@ -123,7 +123,7 @@ page:
               value: Company card payment recorded · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13443
+        - id: button_13473
           component: button
           props:
             label: Close panel

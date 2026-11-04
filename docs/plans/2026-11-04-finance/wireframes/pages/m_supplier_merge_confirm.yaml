@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10614
+        - id: row_10644
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10612
+            - id: button_10642
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_merge
-            - id: icon_10613
+            - id: icon_10643
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10611
+            - id: heading_10641
               component: heading
               props:
                 text: Confirm supplier merge
                 level: 1
               size:
                 width: 180
-            - id: button_10610
+            - id: button_10640
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10619
+        - id: divider_10649
           component: divider
           props: {}
         - id: paragraph_1135
@@ -92,7 +92,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10620
+        - id: text_10650
           component: text
           props:
             text: Northstar · Studio
@@ -106,16 +106,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10615
+        - id: heading_10645
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10616
+        - id: paragraph_10646
           component: paragraph
           props:
             text: Confirm supplier merge
-        - id: button_10609
+        - id: button_10639
           component: button
           props:
             label: Ask agent
@@ -128,7 +128,7 @@ page:
               value: Confirm supplier merge · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10617
+        - id: button_10647
           component: button
           props:
             label: Close panel

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6747
+        - id: row_6761
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6745
+            - id: button_6759
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_card
-            - id: icon_6746
+            - id: icon_6760
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6744
+            - id: heading_6758
               component: heading
               props:
                 text: Company card · Statement to 3 November
                 level: 1
-            - id: button_6743
+            - id: button_6757
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_statement_card
-        - id: divider_6754
+        - id: divider_6768
           component: divider
           props: {}
-        - id: split_6753
+        - id: split_6767
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6752
+            - id: stack_6766
               component: stack
               props:
                 gap: 20
@@ -86,7 +86,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account_card
-            - id: section_6751
+            - id: section_6765
               component: section
               props: {}
               surface: false
@@ -107,16 +107,16 @@ page:
                   sizeKey: help_size_statement_card
                   collapsedKey: help_statement_card
               children:
-                - id: heading_6748
+                - id: heading_6762
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6749
+                - id: paragraph_6763
                   component: paragraph
                   props:
                     text: Company card · Statement to 3 November
-                - id: button_6742
+                - id: button_6756
                   component: button
                   props:
                     label: Ask agent
@@ -129,7 +129,7 @@ page:
                       value: Company card · Statement to 3 November · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6750
+                - id: button_6764
                   component: button
                   props:
                     label: Close panel
@@ -143,13 +143,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6755
+        - id: text_6769
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_6756
+        - id: nav_6770
           component: nav
           props:
             items:
@@ -175,7 +175,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6757
+        - id: nav_6771
           component: nav
           props:
             items:

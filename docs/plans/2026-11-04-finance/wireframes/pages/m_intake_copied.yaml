@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11291
+        - id: row_11321
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11289
+            - id: button_11319
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_intake
-            - id: icon_11290
+            - id: icon_11320
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11288
+            - id: heading_11318
               component: heading
               props:
                 text: Team receipt address
                 level: 1
               size:
                 width: 180
-            - id: button_11287
+            - id: button_11317
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11296
+        - id: divider_11326
           component: divider
           props: {}
         - id: alert_1547
@@ -83,7 +83,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11297
+        - id: text_11327
           component: text
           props:
             text: Northstar · Studio
@@ -97,16 +97,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11292
+        - id: heading_11322
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11293
+        - id: paragraph_11323
           component: paragraph
           props:
             text: Team receipt address
-        - id: button_11286
+        - id: button_11316
           component: button
           props:
             label: Ask agent
@@ -119,7 +119,7 @@ page:
               value: Team receipt address · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11294
+        - id: button_11324
           component: button
           props:
             label: Close panel

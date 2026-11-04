@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11399
+        - id: row_11429
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11397
+            - id: button_11427
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_clients
-            - id: icon_11398
+            - id: icon_11428
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11396
+            - id: heading_11426
               component: heading
               props:
                 text: Oak & Co
                 level: 1
               size:
                 width: 180
-            - id: button_11395
+            - id: button_11425
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11404
+        - id: divider_11434
           component: divider
           props: {}
         - id: paragraph_2442
@@ -205,7 +205,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11405
+        - id: text_11435
           component: text
           props:
             text: Northstar · Studio
@@ -219,16 +219,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11400
+        - id: heading_11430
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11401
+        - id: paragraph_11431
           component: paragraph
           props:
             text: Oak & Co
-        - id: button_11394
+        - id: button_11424
           component: button
           props:
             label: Ask agent
@@ -241,7 +241,7 @@ page:
               value: Oak & Co · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11402
+        - id: button_11432
           component: button
           props:
             label: Close panel

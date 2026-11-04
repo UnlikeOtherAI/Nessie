@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4245
+        - id: row_4259
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4243
+            - id: button_4257
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_match
-            - id: icon_4244
+            - id: icon_4258
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4242
+            - id: heading_4256
               component: heading
               props:
                 text: Link this transaction?
                 level: 1
-            - id: button_4241
+            - id: button_4255
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_match_confirm
-        - id: divider_4259
+        - id: divider_4273
           component: divider
           props: {}
-        - id: split_4258
+        - id: split_4272
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4257
+            - id: stack_4271
               component: stack
               props:
                 gap: 20
@@ -110,7 +110,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_match
-            - id: section_4256
+            - id: section_4270
               component: section
               props: {}
               surface: false
@@ -131,44 +131,44 @@ page:
                   sizeKey: help_size_receipt_match_confirm
                   collapsedKey: help_receipt_match_confirm
               children:
-                - id: heading_4246
+                - id: heading_4260
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4247
+                - id: paragraph_4261
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_4248
+                - id: paragraph_4262
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_4249
+                - id: paragraph_4263
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_4250
+                - id: paragraph_4264
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_4251
+                - id: paragraph_4265
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_4252
+                - id: divider_4266
                   component: divider
                   props: {}
-                - id: heading_4253
+                - id: heading_4267
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4254
+                - id: paragraph_4268
                   component: paragraph
                   props:
                     text: Link this transaction?
-                - id: button_4240
+                - id: button_4254
                   component: button
                   props:
                     label: Ask agent
@@ -181,7 +181,7 @@ page:
                       value: Link this transaction? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4255
+                - id: button_4269
                   component: button
                   props:
                     label: Close panel
@@ -195,13 +195,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4260
+        - id: text_4274
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_4261
+        - id: nav_4275
           component: nav
           props:
             items:
@@ -227,7 +227,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4262
+        - id: nav_4276
           component: nav
           props:
             items:

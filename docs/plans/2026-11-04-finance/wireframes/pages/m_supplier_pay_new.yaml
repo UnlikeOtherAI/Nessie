@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12452
+        - id: row_12482
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12450
+            - id: button_12480
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_pay
-            - id: icon_12451
+            - id: icon_12481
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12449
+            - id: heading_12479
               component: heading
               props:
                 text: Record supplier payment
                 level: 1
               size:
                 width: 180
-            - id: button_12448
+            - id: button_12478
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12464
+        - id: divider_12494
           component: divider
           props: {}
         - id: input_2060
@@ -97,7 +97,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12465
+        - id: text_12495
           component: text
           props:
             text: Northstar · Studio
@@ -111,44 +111,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_12453
+        - id: heading_12483
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12454
+        - id: paragraph_12484
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_12455
+        - id: paragraph_12485
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_12456
+        - id: paragraph_12486
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_12457
+        - id: paragraph_12487
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_12458
+        - id: paragraph_12488
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_12459
+        - id: divider_12489
           component: divider
           props: {}
-        - id: heading_12460
+        - id: heading_12490
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12461
+        - id: paragraph_12491
           component: paragraph
           props:
             text: Record supplier payment
-        - id: button_12447
+        - id: button_12477
           component: button
           props:
             label: Ask agent
@@ -161,7 +161,7 @@ page:
               value: Record supplier payment · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12462
+        - id: button_12492
           component: button
           props:
             label: Close panel

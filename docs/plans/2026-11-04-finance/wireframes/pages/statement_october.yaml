@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8421
+        - id: row_8435
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8419
+            - id: button_8433
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: statements
-            - id: icon_8420
+            - id: icon_8434
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8418
+            - id: heading_8432
               component: heading
               props:
                 text: October statement
                 level: 1
-            - id: button_8417
+            - id: button_8431
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_statement_october
-        - id: divider_8428
+        - id: divider_8442
           component: divider
           props: {}
-        - id: split_8427
+        - id: split_8441
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8426
+            - id: stack_8440
               component: stack
               props:
                 gap: 20
@@ -77,6 +77,12 @@ page:
                   component: paragraph
                   props:
                     text: Main account · 31 October 2026 · closing balance £12,879.07
+                - id: paragraph_2944
+                  component: paragraph
+                  props:
+                    text: >-
+                      Recent entries from this statement; the closing balance also includes earlier October
+                      movements.
                 - id: section_2726
                   component: section
                   props: {}
@@ -151,7 +157,7 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_8425
+            - id: section_8439
               component: section
               props: {}
               surface: false
@@ -172,16 +178,16 @@ page:
                   sizeKey: help_size_statement_october
                   collapsedKey: help_statement_october
               children:
-                - id: heading_8422
+                - id: heading_8436
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8423
+                - id: paragraph_8437
                   component: paragraph
                   props:
                     text: October statement
-                - id: button_8416
+                - id: button_8430
                   component: button
                   props:
                     label: Ask agent
@@ -194,7 +200,7 @@ page:
                       value: October statement · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8424
+                - id: button_8438
                   component: button
                   props:
                     label: Close panel
@@ -208,13 +214,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8429
+        - id: text_8443
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_8430
+        - id: nav_8444
           component: nav
           props:
             items:
@@ -240,7 +246,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8431
+        - id: nav_8445
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13420
+        - id: row_13450
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13418
+            - id: button_13448
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_card_payment
-            - id: icon_13419
+            - id: icon_13449
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13417
+            - id: heading_13447
               component: heading
               props:
                 text: Review Company card payment
                 level: 1
               size:
                 width: 180
-            - id: button_13416
+            - id: button_13446
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13425
+        - id: divider_13455
           component: divider
           props: {}
         - id: table_2917
@@ -65,7 +65,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_13429
+            - id: section_13459
               component: section
               props:
                 title: ""
@@ -74,19 +74,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_13426
+                - id: paragraph_13456
                   component: paragraph
                   props:
                     text: "Account: Main account"
-                - id: paragraph_13427
+                - id: paragraph_13457
                   component: paragraph
                   props:
                     text: "Movement: −£100.00"
-                - id: paragraph_13428
+                - id: paragraph_13458
                   component: paragraph
                   props:
                     text: "Resulting balance: £12,245.67"
-            - id: section_13433
+            - id: section_13463
               component: section
               props:
                 title: ""
@@ -95,15 +95,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_13430
+                - id: paragraph_13460
                   component: paragraph
                   props:
                     text: "Account: Company card"
-                - id: paragraph_13431
+                - id: paragraph_13461
                   component: paragraph
                   props:
                     text: "Movement: +£100.00"
-                - id: paragraph_13432
+                - id: paragraph_13462
                   component: paragraph
                   props:
                     text: "Resulting balance: −£585.20"
@@ -139,7 +139,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13434
+        - id: text_13464
           component: text
           props:
             text: Northstar · Studio
@@ -153,16 +153,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13421
+        - id: heading_13451
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13422
+        - id: paragraph_13452
           component: paragraph
           props:
             text: Review Company card payment
-        - id: button_13415
+        - id: button_13445
           component: button
           props:
             label: Ask agent
@@ -175,7 +175,7 @@ page:
               value: Review Company card payment · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13423
+        - id: button_13453
           component: button
           props:
             label: Close panel

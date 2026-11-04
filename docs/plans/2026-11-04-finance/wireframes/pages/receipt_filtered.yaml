@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3421
+        - id: row_3435
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3419
+            - id: button_3433
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_3420
+            - id: icon_3434
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3418
+            - id: heading_3432
               component: heading
               props:
                 text: OfficeLab receipts
                 level: 1
-            - id: button_3417
+            - id: button_3431
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_filtered
-        - id: divider_3435
+        - id: divider_3449
           component: divider
           props: {}
-        - id: split_3434
+        - id: split_3448
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3433
+            - id: stack_3447
               component: stack
               props:
                 gap: 20
@@ -221,7 +221,7 @@ page:
                   component: paragraph
                   props:
                     text: 3 documents. The duplicate is excluded from spending totals.
-            - id: section_3432
+            - id: section_3446
               component: section
               props: {}
               surface: false
@@ -242,44 +242,44 @@ page:
                   sizeKey: help_size_receipt_filtered
                   collapsedKey: help_receipt_filtered
               children:
-                - id: heading_3422
+                - id: heading_3436
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3423
+                - id: paragraph_3437
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_3424
+                - id: paragraph_3438
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_3425
+                - id: paragraph_3439
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_3426
+                - id: paragraph_3440
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_3427
+                - id: paragraph_3441
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_3428
+                - id: divider_3442
                   component: divider
                   props: {}
-                - id: heading_3429
+                - id: heading_3443
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3430
+                - id: paragraph_3444
                   component: paragraph
                   props:
                     text: OfficeLab receipts
-                - id: button_3416
+                - id: button_3430
                   component: button
                   props:
                     label: Ask agent
@@ -292,7 +292,7 @@ page:
                       value: OfficeLab receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3431
+                - id: button_3445
                   component: button
                   props:
                     label: Close panel
@@ -306,13 +306,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3436
+        - id: text_3450
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_3437
+        - id: nav_3451
           component: nav
           props:
             items:
@@ -338,7 +338,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_3438
+        - id: nav_3452
           component: nav
           props:
             items:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6070
+        - id: row_6084
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6068
+            - id: button_6082
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_6069
+            - id: icon_6083
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6067
+            - id: heading_6081
               component: heading
               props:
                 text: Receipt review defaults
                 level: 1
-            - id: button_6066
+            - id: button_6080
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_review_defaults
-        - id: divider_6077
+        - id: divider_6091
           component: divider
           props: {}
-        - id: split_6076
+        - id: split_6090
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6075
+            - id: stack_6089
               component: stack
               props:
                 gap: 20
@@ -107,7 +107,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: preferences
-            - id: section_6074
+            - id: section_6088
               component: section
               props: {}
               surface: false
@@ -128,16 +128,16 @@ page:
                   sizeKey: help_size_review_defaults
                   collapsedKey: help_review_defaults
               children:
-                - id: heading_6071
+                - id: heading_6085
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6072
+                - id: paragraph_6086
                   component: paragraph
                   props:
                     text: Receipt review defaults
-                - id: button_6065
+                - id: button_6079
                   component: button
                   props:
                     label: Ask agent
@@ -150,7 +150,7 @@ page:
                       value: Receipt review defaults · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6073
+                - id: button_6087
                   component: button
                   props:
                     label: Close panel
@@ -164,13 +164,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6078
+        - id: text_6092
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_6079
+        - id: nav_6093
           component: nav
           props:
             items:
@@ -196,7 +196,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6080
+        - id: nav_6094
           component: nav
           props:
             items:

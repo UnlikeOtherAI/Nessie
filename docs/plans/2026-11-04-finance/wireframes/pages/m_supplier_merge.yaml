@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10602
+        - id: row_10632
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10600
+            - id: button_10630
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier
-            - id: icon_10601
+            - id: icon_10631
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10599
+            - id: heading_10629
               component: heading
               props:
                 text: Merge supplier records
                 level: 1
               size:
                 width: 180
-            - id: button_10598
+            - id: button_10628
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10607
+        - id: divider_10637
           component: divider
           props: {}
         - id: paragraph_1129
@@ -105,7 +105,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10608
+        - id: text_10638
           component: text
           props:
             text: Northstar · Studio
@@ -119,16 +119,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10603
+        - id: heading_10633
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10604
+        - id: paragraph_10634
           component: paragraph
           props:
             text: Merge supplier records
-        - id: button_10597
+        - id: button_10627
           component: button
           props:
             label: Ask agent
@@ -141,7 +141,7 @@ page:
               value: Merge supplier records · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10605
+        - id: button_10635
           component: button
           props:
             label: Close panel

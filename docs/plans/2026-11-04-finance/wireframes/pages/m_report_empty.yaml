@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11065
+        - id: row_11095
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11063
+            - id: button_11093
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reports
-            - id: icon_11064
+            - id: icon_11094
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11062
+            - id: heading_11092
               component: heading
               props:
                 text: No matching transactions
                 level: 1
               size:
                 width: 180
-            - id: button_11061
+            - id: button_11091
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11070
+        - id: divider_11100
           component: divider
           props: {}
         - id: empty_state_1392
@@ -93,7 +93,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11071
+        - id: text_11101
           component: text
           props:
             text: Northstar · Studio
@@ -107,16 +107,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11066
+        - id: heading_11096
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11067
+        - id: paragraph_11097
           component: paragraph
           props:
             text: No matching transactions
-        - id: button_11060
+        - id: button_11090
           component: button
           props:
             label: Ask agent
@@ -129,7 +129,7 @@ page:
               value: No matching transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11068
+        - id: button_11098
           component: button
           props:
             label: Close panel

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8782
+        - id: row_8812
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8780
+            - id: button_8810
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_8781
+            - id: icon_8811
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8779
+            - id: heading_8809
               component: heading
               props:
                 text: Suppliers · review 1
                 level: 1
-        - id: divider_8785
+        - id: divider_8815
           component: divider
           props: {}
-        - id: button_3123
+        - id: button_3136
           component: button
           props:
             label: Suppliers
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: suppliers
-        - id: button_3124
+        - id: button_3137
           component: button
           props:
             label: OfficeLab
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: supplier
-        - id: button_3125
+        - id: button_3138
           component: button
           props:
             label: Supplier details
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: supplier_new
-        - id: button_3126
+        - id: button_3139
           component: button
           props:
             label: Choose supplier
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: supplier_picker
-        - id: button_3127
+        - id: button_3140
           component: button
           props:
             label: OfficeLab · defaults
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: supplier_defaults
-        - id: button_3128
+        - id: button_3141
           component: button
           props:
             label: Merge supplier records
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: supplier_merge
-        - id: button_3129
+        - id: button_3142
           component: button
           props:
             label: Confirm supplier merge
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: supplier_merge_confirm
-        - id: button_3130
+        - id: button_3143
           component: button
           props:
             label: Studio Power
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: supplier_power
-        - id: button_3131
+        - id: button_3144
           component: button
           props:
             label: Harbour Cafe

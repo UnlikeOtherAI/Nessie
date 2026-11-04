@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10538
+        - id: row_10568
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_10536
+            - id: icon_10566
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10535
+            - id: heading_10565
               component: heading
               props:
                 text: Suppliers
                 level: 1
               size:
                 width: 240
-            - id: button_10537
+            - id: button_10567
               component: button
               props:
                 label: New supplier
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_new
-            - id: button_10534
+            - id: button_10564
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10543
+        - id: divider_10573
           component: divider
           props: {}
         - id: input_1073
@@ -208,10 +208,10 @@ page:
           component: paragraph
           props:
             text: Totals show reviewed documents, not money paid.
-        - id: divider_10544
+        - id: divider_10574
           component: divider
           props: {}
-        - id: section_10547
+        - id: section_10577
           component: section
           props:
             title: "Prototype only: show another state"
@@ -220,7 +220,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_10545
+            - id: button_10575
               component: button
               props:
                 label: No search matches
@@ -229,7 +229,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_suppliers_no_matches
-            - id: button_10546
+            - id: button_10576
               component: button
               props:
                 label: Another list page
@@ -241,7 +241,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10548
+        - id: text_10578
           component: text
           props:
             text: Northstar · Studio
@@ -255,16 +255,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10539
+        - id: heading_10569
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10540
+        - id: paragraph_10570
           component: paragraph
           props:
             text: Suppliers
-        - id: button_10533
+        - id: button_10563
           component: button
           props:
             label: Ask agent
@@ -277,7 +277,7 @@ page:
               value: Suppliers · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10541
+        - id: button_10571
           component: button
           props:
             label: Close panel

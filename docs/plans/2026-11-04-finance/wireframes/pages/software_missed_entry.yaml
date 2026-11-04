@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6974
+        - id: row_6988
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6972
+            - id: button_6986
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedule_failed
-            - id: icon_6973
+            - id: icon_6987
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6971
+            - id: heading_6985
               component: heading
               props:
                 text: Software subscription · missed entry
                 level: 1
-            - id: button_6970
+            - id: button_6984
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_software_missed_entry
-        - id: divider_6981
+        - id: divider_6995
           component: divider
           props: {}
-        - id: split_6980
+        - id: split_6994
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6979
+            - id: stack_6993
               component: stack
               props:
                 gap: 20
@@ -160,7 +160,7 @@ page:
                         size: lg
                       interaction:
                         - type: navigation
-                          targetRoute: software_schedule_fixed
+                          targetRoute: software_missed_saved
                     - id: button_635
                       component: button
                       props:
@@ -170,7 +170,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: templates
-            - id: section_6978
+            - id: section_6992
               component: section
               props: {}
               surface: false
@@ -191,16 +191,16 @@ page:
                   sizeKey: help_size_software_missed_entry
                   collapsedKey: help_software_missed_entry
               children:
-                - id: heading_6975
+                - id: heading_6989
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6976
+                - id: paragraph_6990
                   component: paragraph
                   props:
                     text: Software subscription · missed entry
-                - id: button_6969
+                - id: button_6983
                   component: button
                   props:
                     label: Ask agent
@@ -213,7 +213,7 @@ page:
                       value: Software subscription · missed entry · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6977
+                - id: button_6991
                   component: button
                   props:
                     label: Close panel
@@ -227,13 +227,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6982
+        - id: text_6996
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_6983
+        - id: nav_6997
           component: nav
           props:
             items:
@@ -259,7 +259,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6984
+        - id: nav_6998
           component: nav
           props:
             items:

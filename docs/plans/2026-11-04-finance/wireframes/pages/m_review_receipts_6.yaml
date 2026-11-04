@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13509
+        - id: row_13551
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13507
+            - id: button_13549
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_13508
+            - id: icon_13550
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13506
+            - id: heading_13548
               component: heading
               props:
                 text: Receipts · review 6
                 level: 1
               size:
                 width: 180
-        - id: divider_13512
+        - id: divider_13554
           component: divider
           props: {}
-        - id: button_2997
+        - id: button_3010
           component: button
           props:
             label: Studio internet · SI-028
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_internet_review
-        - id: button_2998
+        - id: button_3011
           component: button
           props:
             label: Studio internet · SI-028
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_internet_ready
-        - id: button_2999
+        - id: button_3012
           component: button
           props:
             label: OfficeLab · Xero draft created
