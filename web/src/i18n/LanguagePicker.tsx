@@ -11,7 +11,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import { useLocation } from 'react-router-dom'
 
 import { fill, useCopy } from './catalog'
-import { rememberChosenLocale } from './choice'
+import { LANGUAGE_QUERY_KEY, rememberChosenLocale } from './choice'
 import { useCanonicalPath, useLocale } from './locale-context'
 import { LOCALES, type Locale } from './locales'
 import { samePageIn } from './paths'
@@ -68,9 +68,16 @@ export const LanguagePicker = () => {
 
   const choose = (locale: Locale) => {
     setOpen(false)
-    rememberChosenLocale(locale.code)
-    if (locale.code === current.code) return
-    window.location.assign(samePageIn(canonical, hash, locale.code, queryString))
+    const persisted = rememberChosenLocale(locale.code)
+    if (locale.code === current.code && persisted && !new URLSearchParams(queryString).has(LANGUAGE_QUERY_KEY)) return
+    let search = queryString
+    if (!persisted || new URLSearchParams(search).has(LANGUAGE_QUERY_KEY)) {
+      const params = new URLSearchParams(search)
+      params.delete(LANGUAGE_QUERY_KEY)
+      if (!persisted) params.set(LANGUAGE_QUERY_KEY, locale.code)
+      search = params.size ? `?${params}` : ''
+    }
+    window.location.assign(samePageIn(canonical, hash, locale.code, search))
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {

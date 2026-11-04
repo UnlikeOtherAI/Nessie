@@ -35,10 +35,12 @@ try {
   browser = await chromium.launch({ headless: true,
     ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) })
   const contextFor = async ({ width = 1280, country = 'FR', stored, fail = false,
-    blockedStorage = false, delay = 0, languages = ['en-GB'] } = {}) => {
+    blockedStorage = false, failedWrites = false, failedReads = false, delay = 0, languages = ['en-GB'] } = {}) => {
     const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 },
       reducedMotion: 'reduce', locale: languages[0] })
-    await context.addInitScript(({ stored, blockedStorage, languages }) => {
+    await context.addCookies([{ name: 'nessie-cookie-consent',
+      value: encodeURIComponent(JSON.stringify({ analytics: false })), url: origin }])
+    await context.addInitScript(({ stored, blockedStorage, failedWrites, failedReads, languages }) => {
       localStorage.setItem('nessie-cookie-consent', JSON.stringify({ analytics: false }))
       if (stored) localStorage.setItem('nessie.web.locale', stored)
       Object.defineProperty(navigator, 'languages', { value: languages })
@@ -46,7 +48,9 @@ try {
         Storage.prototype.getItem = () => { throw new Error('Storage blocked') }
         Storage.prototype.setItem = () => { throw new Error('Storage blocked') }
       }
-    }, { stored, blockedStorage, languages })
+      if (failedWrites) Storage.prototype.setItem = () => { throw new Error('Storage full') }
+      if (failedReads) Storage.prototype.getItem = () => { throw new Error('Storage unreadable') }
+    }, { stored, blockedStorage, failedWrites, failedReads, languages })
     await context.route('**/*', async (route) => {
       const url = new URL(route.request().url())
       // Vite's bare template lacks the locale attributes emitted by prerender.
@@ -172,6 +176,32 @@ try {
     assert.equal(await page.evaluate(() => localStorage.getItem('nessie.web.locale')), 'en-gb')
     await context.close()
     console.log('manual choice during lookup: passed')
+    for (const options of [{ blockedStorage: true }, { failedWrites: true, stored: 'fr' }, { failedReads: true }]) {
+      const { context, page } = await contextFor(options)
+      await page.goto(`${origin}/fr?source=test#details`)
+      await page.locator('.n-lang-trigger').click()
+      await page.getByRole('combobox').fill('en-gb')
+      await page.getByRole('combobox').press('Enter')
+      const expected = `${origin}/?source=test&nessie-language=en-gb#details`
+      await page.waitForURL(expected)
+      await page.locator('.n-lang-trigger').waitFor()
+      await page.reload()
+      await page.locator('.n-lang-trigger').waitFor()
+      await page.waitForTimeout(300)
+      assert.equal(page.url(), expected)
+      assert.equal((await page.locator('.n-lang-trigger').innerText()).trim(), '🇬🇧')
+      await context.close()
+    }
+    const unavailable = await contextFor({ blockedStorage: true, delay: 1500 })
+    await unavailable.page.goto(origin)
+    await unavailable.page.locator('.n-lang-trigger').click()
+    await unavailable.page.getByRole('option', { selected: true }).click()
+    await unavailable.page.waitForURL(`${origin}/?nessie-language=en-gb`)
+    await unavailable.page.locator('.n-lang-trigger').waitFor()
+    await unavailable.page.waitForTimeout(1800)
+    assert.equal(unavailable.page.url(), `${origin}/?nessie-language=en-gb`)
+    await unavailable.context.close()
+    console.log('manual British English with blocked storage or failed writes, reload and pending lookup: passed')
   }
   assert.deepEqual(errors, [])
 } finally {

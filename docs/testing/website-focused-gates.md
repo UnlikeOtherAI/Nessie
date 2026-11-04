@@ -6,7 +6,8 @@ through Turbo under the [testing standard](../standards/testing.md).
 - Public website language selection — `@nessie/web` unit tests through Turbo,
   plus the local headless `pnpm --filter @nessie/web test:e2e:language` journey
   for automatic country selection, saved choices, explicit links, lookup and
-  storage failures, and desktop/phone flag-menu interaction. See
+  storage failures (including manual British English, failed writes, reload
+  and pending lookup), and desktop/phone flag-menu interaction. See
   [website localisation](../standards/website-localisation.md#choosing-a-language).
 
 - Website chat — the contract's own tests run in `@nessie/schemas` `test` (`src/__tests__/website-chat.test.ts`), the widget's in `@nessie/website-chat` `test` (its look under a strict Content-Security-Policy is the local `pnpm --filter @nessie/website-chat check:csp`, headless Chromium, never CI), and the admin page's headless journey is `test:e2e:website-chat` on `@nessie/admin`; see [browser suites](browser-suites.md) and [the plan](../plans/2026-10-16-website-chat/overview.md#verification-built-here). The server's admin routes, the `web` endpoint record, a person's reply to a visitor and `GET /api/widget/v1/chat.js` are `test:website-chat-admin` on `@nessie/api` (Turbo, with a migrated `DATABASE_URL` and `TZ=UTC`); the Support template's prompt and policy are in `@nessie/team-admin` `test` (`test/website-chat-support-template.test.ts`). The public routes and intake have the Postgres gate `test:website-chat-public` on `@nessie/api` (export `DATABASE_URL`); it also checks primary-locale greeting translation, shared cache hits, source-generation invalidation, disabled policy, retries and publisher revocation. [api.md → Tests](../plans/2026-10-16-website-chat/api.md#tests) lists the full coverage.
