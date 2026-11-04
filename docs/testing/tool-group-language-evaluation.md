@@ -19,6 +19,14 @@ definitions. Category membership comes from
 used by the run catalog adapter. Adding a category must leave structural
 coverage incomplete until a corresponding case exists.
 
+Current-catalog unit coverage also includes a separate HTTP `HEAD` fixture:
+six multilingual variants and four held-out wordings in
+`worker/test/fixtures/web-http-discovery.ts`. It covers the new `web/http` group
+without entering either frozen campaign bank, suite selector or manifest.
+The original 26-case banks, prompt counts and case-bank hashes remain unchanged.
+Catalog and complete-bank identities still change when operations or guides change.
+These supplemental checks intercept every operation and do not establish model quality.
+
 ## Three different kinds of evidence
 
 | Evidence | What can pass | What it cannot establish |
