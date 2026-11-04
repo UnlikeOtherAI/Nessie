@@ -495,3 +495,4 @@ export * from './telephone-sms-admission.js'
 
 
 export * from './client-task-reminders.js'
+export * from './crm-record-watch-target.js'

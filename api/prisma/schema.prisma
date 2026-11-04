@@ -1327,6 +1327,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  crmRecordWatches CommsCrmRecordWatch[]
   emailSignatureValues EmailSignatureValue[]
   kelpieJobs KelpieJob[]
   newsReadState                         PlatformNewsReadState?
@@ -1690,6 +1691,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  crmRecordWatches CommsCrmRecordWatch[]
   emailSignatureTemplate EmailSignatureTemplate?
   emailSignatureFields EmailSignatureField[]
   emailSignatureValues EmailSignatureValue[]
@@ -2993,6 +2995,7 @@ model ProjectMember {
 }
 
 model Team {
+  crmRecordWatches CommsCrmRecordWatch[]
   phoneCalls PhoneCall[]
   siteAgentInstallations SiteAgentInstallation[]
   kelpieJobs KelpieJob[]
@@ -4047,6 +4050,7 @@ model Favorite {
 }
 
 model Agent {
+  crmRecordWatches CommsCrmRecordWatch[]
   telephoneVoice                 AgentTelephoneVoice?
   siteAgentInstallation SiteAgentInstallation?
   skillPolicy AgentSkillPolicy?
@@ -14169,6 +14173,7 @@ model CommsQuestion {
 // One selected customer authority for the exact UOA organisation/team pair.
 // Unbound local installs keep their local ids and null external bindings.
 model CommsCrmAuthority {
+  crmRecordWatches CommsCrmRecordWatch[]
   id                String           @id @default(uuid()) @db.Uuid
   organizationId    String           @map("organization_id") @db.Uuid
   teamId            String           @map("team_id") @db.Uuid
@@ -15954,4 +15959,50 @@ model SiteAgentHostRound {
   turn SiteAgentHostTurn @relation(fields: [turnId], references: [id], onDelete: Cascade)
   @@unique([turnId, roundIndex])
   @@map("site_agent_host_rounds")
+}
+
+/// Personal monitoring preferences and stable DeepCRM pointers; never a second customer store.
+model CommsCrmRecordWatch {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  authorityId String @map("authority_id") @db.Uuid
+  objectId String @map("object_id") @db.Uuid
+  recordId String @map("record_id") @db.Uuid
+  enabled Boolean @default(true)
+  level String
+  criteria String @default("")
+  target String
+  agentId String? @map("agent_id") @db.Uuid
+  authorizerOrigin Json @map("authorizer_origin")
+  revision Int @default(1)
+  cursor String
+  health String @default("ok")
+  checkedAt DateTime? @map("checked_at")
+  matchedAt DateTime? @map("matched_at")
+  nextCheckAt DateTime @default(now()) @map("next_check_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, map: "crm_record_watch_org_fk")
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade, map: "crm_record_watch_team_fk")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "crm_record_watch_user_fk")
+  authority CommsCrmAuthority @relation(fields: [authorityId], references: [id], onDelete: Cascade, map: "crm_record_watch_authority_fk")
+  agent Agent? @relation(fields: [agentId], references: [id], onDelete: SetNull, map: "crm_record_watch_agent_fk")
+  deliveries CommsCrmWatchDelivery[]
+  @@unique([userId, authorityId, objectId, recordId], map: "crm_record_watch_owner_record_key")
+  @@index([enabled, nextCheckAt], map: "crm_record_watch_due_idx")
+  @@index([organizationId, teamId, userId], map: "crm_record_watch_scope_idx")
+  @@map("comms_crm_record_watches")
+}
+
+/// Delivery identity and outcome only. Notification content belongs to its normal message.
+model CommsCrmWatchDelivery {
+  id String @id @default(uuid()) @db.Uuid
+  watchId String @map("watch_id") @db.Uuid
+  eventKey String @map("event_key")
+  createdAt DateTime @default(now()) @map("created_at")
+  watch CommsCrmRecordWatch @relation(fields: [watchId], references: [id], onDelete: Cascade, map: "crm_watch_delivery_watch_fk")
+  @@unique([watchId, eventKey], map: "crm_record_watch_delivery_event_key")
+  @@map("comms_crm_watch_deliveries")
 }

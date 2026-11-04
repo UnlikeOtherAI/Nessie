@@ -1202,5 +1202,52 @@
     "saveFailed": "Uložení nebylo potvrzeno. Rozepsaný obsah zůstal zachovaný. Zkuste to znovu tlačítkem {{action}}.",
     "atDueTime": "V čase termínu",
     "addRelationship": "Přidat vztah"
+  },
+  "watch": {
+    "open": "Sledovat změny",
+    "watching": "Změny se sledují",
+    "needsAttention": "Sledování vyžaduje pozornost",
+    "title": "Sledování změn",
+    "changes": "Které změny?",
+    "criteria": "Jaké změny vás zajímají?",
+    "criteriaPlaceholder": "Například změna vlastníka nebo přechod člověka do jiné firmy.",
+    "destination": "Při odpovídající změně",
+    "messageMe": "Poslat mi zprávu",
+    "tellAgent": "Upozornit agenta",
+    "messageHelp": "Poslat zprávu do konverzace s vaším osobním asistentem.",
+    "agentHelp": "Upozornit vybraného agenta ve vaší konverzaci s ním. Platí jeho stávající oprávnění.",
+    "agent": "Agent",
+    "chooseAgent": "Vyberte agenta",
+    "agentsFailed": "Agenty se nepodařilo načíst.",
+    "modelHelp": "Tyto kontroly při příchodu změn používají model vašeho týmu.",
+    "fromNow": "Sledují se nové změny od uložení. Změny během pozastavení se přeskočí.",
+    "saveFailed": "Sledování se nepodařilo uložit. Vaše volby zůstaly zachovány. Zkuste je uložit znovu.",
+    "changedElsewhere": "Záznam nebo nastavení sledování se změnily. Před uložením načtěte nastavení znovu.",
+    "reload": "Načíst nastavení znovu",
+    "start": "Začít sledovat",
+    "save": "Uložit sledování",
+    "resume": "Obnovit sledování",
+    "pause": "Pozastavit sledování",
+    "paused": "Toto sledování je pozastavené.",
+    "loadFailed": "Nastavení sledování se nepodařilo načíst.",
+    "levels": {
+      "any": "Jakákoli změna",
+      "structure": "Struktura a vztahy",
+      "significant": "Významné změny",
+      "custom": "Vlastní podmínky"
+    },
+    "levelHelp": {
+      "any": "Všechny uložené změny tohoto záznamu, včetně změn od agentů a importů.",
+      "structure": "Propojení vztahů, sloučení, smazání a změny struktury záznamu.",
+      "significant": "Podstatné změny identity, stavu, kontaktních údajů nebo vztahů. Kosmetické úpravy se ignorují.",
+      "custom": "Popište, které uložené změny mají vyvolat zprávu."
+    },
+    "health": {
+      "ok": "Sledují se nové uložené změny.",
+      "unavailable": "DeepCRM je nedostupné. Sledování to zkusí znovu automaticky.",
+      "needs_sign_in": "Sledování potřebuje obnovit přístup. Znovu ho uložte, aby mohlo pokračovat.",
+      "agent_unavailable": "Vybraný agent je nedostupný. Vyberte jiného agenta nebo zprávu sobě.",
+      "criteria_unavailable": "Kontrola modelem vyžaduje pozornost. Zkontrolujte přístup k modelu nebo podmínky a znovu sledování uložte."
+    }
   }
 }

@@ -14,7 +14,8 @@ const ROOT_BUILD_TOOLS = ['@types/node', 'typescript', 'tsx', 'turbo'];
 // executor or desktop runtime. The regression gate checks that boundary.
 const SERVER_ADMIN_SCHEMA_FILES = ['packages/schemas/src/site-agent-routes.ts',
   'packages/schemas/src/site-agent-chat.ts', 'packages/schemas/src/landing-teams.ts',
-  'packages/schemas/src/clients-profile-model.ts', 'packages/schemas/src/crm-journal.ts'];
+  'packages/schemas/src/clients-profile-model.ts', 'packages/schemas/src/crm-journal.ts',
+  'packages/schemas/src/crm-record-watch.ts'];
 
 const scalar = (value) => value.startsWith("'") ? value.slice(1, -1).replaceAll("''", "'")
   : value.startsWith('"') ? JSON.parse(value) : value;

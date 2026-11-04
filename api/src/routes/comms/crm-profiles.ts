@@ -22,6 +22,7 @@ import { createCrmRelationService } from '../../services/comms/crm-records/relat
 import { createCrmObjectDefinitionService } from '../../services/comms/crm-records/object-definition.js'
 import type { CrmProfileDeps } from '../../services/comms/crm-records/access.js'
 import { registerCrmJournalRoutes } from './crm-journal.js'
+import { registerCrmRecordWatchRoutes } from './crm-record-watch.js'
 
 const RecordParams = CrmAuthorityParamsSchema.extend({
   objectId: z.string().min(1).max(200),
@@ -59,6 +60,7 @@ export const registerCrmProfileRoutes = (
   const objects = createCrmObjectDefinitionService(deps)
   const { actorFor, answer } = handlers
   registerCrmJournalRoutes(app, deps, handlers)
+  registerCrmRecordWatchRoutes(app, deps, handlers)
   app.get(`${BASE}/catalog`, async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = parseInput(CrmAuthorityParamsSchema, request.params, reply)
