@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13160
+        - id: row_13288
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13158
+            - id: button_13286
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: icon_13159
+            - id: icon_13287
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13157
+            - id: heading_13285
               component: heading
               props:
                 text: Studio Power · £100.00 payment
                 level: 1
               size:
                 width: 180
-            - id: button_13156
+            - id: button_13284
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13165
+        - id: divider_13293
           component: divider
           props: {}
         - id: paragraph_2559
@@ -80,7 +80,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13166
+        - id: text_13294
           component: text
           props:
             text: Northstar · Studio
@@ -94,16 +94,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13161
+        - id: heading_13289
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13162
+        - id: paragraph_13290
           component: paragraph
           props:
             text: Studio Power · £100.00 payment
-        - id: button_13155
+        - id: button_13283
           component: button
           props:
             label: Ask agent
@@ -116,7 +116,7 @@ page:
               value: Studio Power · £100.00 payment · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13163
+        - id: button_13291
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11508
+        - id: row_11636
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11506
+            - id: button_11634
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: icon_11507
+            - id: icon_11635
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11505
+            - id: heading_11633
               component: heading
               props:
                 text: OfficeLab · changes not saved
                 level: 1
               size:
                 width: 180
-        - id: divider_11511
+        - id: divider_11639
           component: divider
           props: {}
         - id: alert_2406
@@ -97,7 +97,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11512
+        - id: text_11640
           component: text
           props:
             text: Northstar · Studio

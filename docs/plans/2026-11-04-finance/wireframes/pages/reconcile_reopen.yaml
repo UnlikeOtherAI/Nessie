@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4831
+        - id: row_4879
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4829
+            - id: button_4877
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: locked_transaction
-            - id: icon_4830
+            - id: icon_4878
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4828
+            - id: heading_4876
               component: heading
               props:
                 text: Reopen Statement to 3 November?
                 level: 1
-            - id: button_4827
+            - id: button_4875
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_reopen
-        - id: divider_4838
+        - id: divider_4886
           component: divider
           props: {}
-        - id: split_4837
+        - id: split_4885
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4836
+            - id: stack_4884
               component: stack
               props:
                 gap: 20
@@ -105,7 +105,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: statement
-            - id: section_4835
+            - id: section_4883
               component: section
               props: {}
               surface: false
@@ -126,16 +126,16 @@ page:
                   sizeKey: help_size_reconcile_reopen
                   collapsedKey: help_reconcile_reopen
               children:
-                - id: heading_4832
+                - id: heading_4880
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4833
+                - id: paragraph_4881
                   component: paragraph
                   props:
                     text: Reopen Statement to 3 November?
-                - id: button_4826
+                - id: button_4874
                   component: button
                   props:
                     label: Ask agent
@@ -148,7 +148,7 @@ page:
                       value: Reopen Statement to 3 November? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4834
+                - id: button_4882
                   component: button
                   props:
                     label: Close panel
@@ -162,13 +162,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4839
+        - id: text_4887
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_4840
+        - id: nav_4888
           component: nav
           props:
             items:
@@ -194,7 +194,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4841
+        - id: nav_4889
           component: nav
           props:
             items:

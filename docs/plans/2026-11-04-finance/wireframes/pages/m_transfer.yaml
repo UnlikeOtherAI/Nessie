@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9827
+        - id: row_9955
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9825
+            - id: button_9953
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_9826
+            - id: icon_9954
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9824
+            - id: heading_9952
               component: heading
               props:
                 text: Main → Euro account
                 level: 1
               size:
                 width: 180
-            - id: button_9823
+            - id: button_9951
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9832
+        - id: divider_9960
           component: divider
           props: {}
         - id: badge_693
@@ -70,7 +70,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_9835
+            - id: section_9963
               component: section
               props:
                 title: ""
@@ -79,15 +79,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_9833
+                - id: paragraph_9961
                   component: paragraph
                   props:
                     text: "Account: Main account"
-                - id: paragraph_9834
+                - id: paragraph_9962
                   component: paragraph
                   props:
                     text: "Movement: −£100.00 GBP"
-            - id: section_9838
+            - id: section_9966
               component: section
               props:
                 title: ""
@@ -96,15 +96,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_9836
+                - id: paragraph_9964
                   component: paragraph
                   props:
                     text: "Account: Euro account"
-                - id: paragraph_9837
+                - id: paragraph_9965
                   component: paragraph
                   props:
                     text: "Movement: +€115.00 EUR"
-            - id: section_9841
+            - id: section_9969
               component: section
               props:
                 title: ""
@@ -113,11 +113,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_9839
+                - id: paragraph_9967
                   component: paragraph
                   props:
                     text: "Account: Fee on Main account"
-                - id: paragraph_9840
+                - id: paragraph_9968
                   component: paragraph
                   props:
                     text: "Movement: −£2.50 GBP"
@@ -164,7 +164,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9842
+        - id: text_9970
           component: text
           props:
             text: Northstar · Studio
@@ -178,16 +178,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9828
+        - id: heading_9956
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9829
+        - id: paragraph_9957
           component: paragraph
           props:
             text: Main → Euro account
-        - id: button_9822
+        - id: button_9950
           component: button
           props:
             label: Ask agent
@@ -200,7 +200,7 @@ page:
               value: Main → Euro account · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9830
+        - id: button_9958
           component: button
           props:
             label: Close panel

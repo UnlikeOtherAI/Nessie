@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4702
+        - id: row_4750
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4700
+            - id: button_4748
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account
-            - id: icon_4701
+            - id: icon_4749
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4699
+            - id: heading_4747
               component: heading
               props:
                 text: Reconcile Main account
                 level: 1
-            - id: button_4698
+            - id: button_4746
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile
-        - id: divider_4709
+        - id: divider_4757
           component: divider
           props: {}
-        - id: split_4708
+        - id: split_4756
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4707
+            - id: stack_4755
               component: stack
               props:
                 gap: 20
@@ -122,7 +122,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: import_upload
-            - id: section_4706
+            - id: section_4754
               component: section
               props: {}
               surface: false
@@ -143,16 +143,16 @@ page:
                   sizeKey: help_size_reconcile
                   collapsedKey: help_reconcile
               children:
-                - id: heading_4703
+                - id: heading_4751
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4704
+                - id: paragraph_4752
                   component: paragraph
                   props:
                     text: Reconcile Main account
-                - id: button_4697
+                - id: button_4745
                   component: button
                   props:
                     label: Ask agent
@@ -165,7 +165,7 @@ page:
                       value: Reconcile Main account · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4705
+                - id: button_4753
                   component: button
                   props:
                     label: Close panel
@@ -179,13 +179,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4710
+        - id: text_4758
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_4711
+        - id: nav_4759
           component: nav
           props:
             items:
@@ -211,7 +211,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4712
+        - id: nav_4760
           component: nav
           props:
             items:

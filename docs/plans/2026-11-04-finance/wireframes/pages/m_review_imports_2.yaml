@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13457
+        - id: row_13653
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13455
+            - id: button_13651
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_13456
+            - id: icon_13652
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13454
+            - id: heading_13650
               component: heading
               props:
                 text: Imports · review 2
                 level: 1
               size:
                 width: 180
-        - id: divider_13460
+        - id: divider_13656
           component: divider
           props: {}
-        - id: button_3122
+        - id: button_3170
           component: button
           props:
             label: Map debit and credit columns
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_debit_credit
-        - id: button_3123
+        - id: button_3171
           component: button
           props:
             label: Choose statement worksheet
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_sheet
-        - id: button_3124
+        - id: button_3172
           component: button
           props:
             label: Check statement currency
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_currency_error
-        - id: button_3125
+        - id: button_3173
           component: button
           props:
             label: Review Euro account import
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_eur
-        - id: button_3126
+        - id: button_3174
           component: button
           props:
             label: Euro statement imported
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_eur_done
-        - id: button_3127
+        - id: button_3175
           component: button
           props:
             label: Studio Cleaners · reconciled entry

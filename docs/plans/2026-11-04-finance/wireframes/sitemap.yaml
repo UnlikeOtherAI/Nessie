@@ -589,6 +589,16 @@ appState:
   help_size_invoice_012: 250
   help_supplier_cafe: false
   help_size_supplier_cafe: 250
+  help_account_card_edit: false
+  help_size_account_card_edit: 250
+  help_card_payment: false
+  help_size_card_payment: 250
+  help_card_payment_review: false
+  help_size_card_payment_review: 250
+  help_card_payment_recorded: false
+  help_size_card_payment_recorded: 250
+  help_payment_review_013: false
+  help_size_payment_review_013: 250
   help_review_receipts_1: false
   help_size_review_receipts_1: 250
   help_review_receipts_2: false
@@ -1822,6 +1832,26 @@ routes:
   - id: supplier_cafe
     path: /supplier-cafe
     page: supplier_cafe
+    template: finance_desktop
+  - id: account_card_edit
+    path: /account-card-edit
+    page: account_card_edit
+    template: finance_desktop
+  - id: card_payment
+    path: /card-payment
+    page: card_payment
+    template: finance_desktop
+  - id: card_payment_review
+    path: /card-payment-review
+    page: card_payment_review
+    template: finance_desktop
+  - id: card_payment_recorded
+    path: /card-payment-recorded
+    page: card_payment_recorded
+    template: finance_desktop
+  - id: payment_review_013
+    path: /payment-review-013
+    page: payment_review_013
     template: finance_desktop
   - id: review_receipts_1
     path: /review-receipts-1
@@ -3118,6 +3148,26 @@ routes:
   - id: m_supplier_cafe
     path: /phone/supplier-cafe
     page: m_supplier_cafe
+    template: finance_mobile
+  - id: m_account_card_edit
+    path: /phone/account-card-edit
+    page: m_account_card_edit
+    template: finance_mobile
+  - id: m_card_payment
+    path: /phone/card-payment
+    page: m_card_payment
+    template: finance_mobile
+  - id: m_card_payment_review
+    path: /phone/card-payment-review
+    page: m_card_payment_review
+    template: finance_mobile
+  - id: m_card_payment_recorded
+    path: /phone/card-payment-recorded
+    page: m_card_payment_recorded
+    template: finance_mobile
+  - id: m_payment_review_013
+    path: /phone/payment-review-013
+    page: m_payment_review_013
     template: finance_mobile
   - id: m_review_receipts_1
     path: /phone/review-receipts-1

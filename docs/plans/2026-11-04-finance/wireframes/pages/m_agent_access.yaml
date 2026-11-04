@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11451
+        - id: row_11579
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11449
+            - id: button_11577
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_11450
+            - id: icon_11578
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11448
+            - id: heading_11576
               component: heading
               props:
                 text: CFO · tool access
                 level: 1
               size:
                 width: 180
-            - id: button_11447
+            - id: button_11575
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11456
+        - id: divider_11584
           component: divider
           props: {}
         - id: paragraph_2441
@@ -125,7 +125,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11457
+        - id: text_11585
           component: text
           props:
             text: Northstar · Studio
@@ -139,16 +139,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11452
+        - id: heading_11580
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11453
+        - id: paragraph_11581
           component: paragraph
           props:
             text: CFO · tool access
-        - id: button_11446
+        - id: button_11574
           component: button
           props:
             label: Ask agent
@@ -161,7 +161,7 @@ page:
               value: CFO · tool access · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11454
+        - id: button_11582
           component: button
           props:
             label: Close panel

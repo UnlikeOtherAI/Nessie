@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13068
+        - id: row_13196
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13066
+            - id: button_13194
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_overdue
-            - id: icon_13067
+            - id: icon_13195
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13065
+            - id: heading_13193
               component: heading
               props:
                 text: Review reminder · INV-013
                 level: 1
               size:
                 width: 180
-        - id: divider_13071
+        - id: divider_13199
           component: divider
           props: {}
         - id: paragraph_2458
@@ -102,7 +102,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13072
+        - id: text_13200
           component: text
           props:
             text: Northstar · Studio

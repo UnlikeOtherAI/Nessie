@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10547
+        - id: row_10675
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10545
+            - id: button_10673
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: icon_10546
+            - id: icon_10674
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10544
+            - id: heading_10672
               component: heading
               props:
                 text: Scheduled entry
                 level: 1
               size:
                 width: 180
-            - id: button_10543
+            - id: button_10671
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10555
+        - id: divider_10683
           component: divider
           props: {}
         - id: input_1160
@@ -162,10 +162,10 @@ page:
             wrap: true
             align: center
           children: []
-        - id: divider_10556
+        - id: divider_10684
           component: divider
           props: {}
-        - id: section_10560
+        - id: section_10688
           component: section
           props:
             title: "Prototype only: show another state"
@@ -174,7 +174,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_10557
+            - id: button_10685
               component: button
               props:
                 label: Weekly configuration
@@ -183,7 +183,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedule_weekly
-            - id: button_10558
+            - id: button_10686
               component: button
               props:
                 label: Yearly configuration
@@ -192,7 +192,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedule_yearly
-            - id: button_10559
+            - id: button_10687
               component: button
               props:
                 label: Custom configuration
@@ -204,7 +204,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10561
+        - id: text_10689
           component: text
           props:
             text: Northstar · Studio
@@ -218,31 +218,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10548
+        - id: heading_10676
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10549
+        - id: paragraph_10677
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: divider_10550
+        - id: divider_10678
           component: divider
           props: {}
-        - id: heading_10551
+        - id: heading_10679
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10552
+        - id: paragraph_10680
           component: paragraph
           props:
             text: Scheduled entry
-        - id: button_10542
+        - id: button_10670
           component: button
           props:
             label: Ask agent
@@ -255,7 +255,7 @@ page:
               value: Scheduled entry · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10553
+        - id: button_10681
           component: button
           props:
             label: Close panel

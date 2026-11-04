@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13331
+        - id: row_13527
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13329
+            - id: button_13525
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_13330
+            - id: icon_13526
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13328
+            - id: heading_13524
               component: heading
               props:
                 text: Bookkeeping · review 2
                 level: 1
               size:
                 width: 180
-        - id: divider_13334
+        - id: divider_13530
           component: divider
           props: {}
-        - id: button_2972
+        - id: button_3015
           component: button
           props:
             label: Main → Euro account
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transfer
-        - id: button_2973
+        - id: button_3016
           component: button
           props:
             label: Link refund
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_refund
-        - id: button_2974
+        - id: button_3017
           component: button
           props:
             label: Accounts
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_accounts
-        - id: button_2975
+        - id: button_3018
           component: button
           props:
             label: New account
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_account_new
-        - id: button_2976
+        - id: button_3019
           component: button
           props:
             label: Main account
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_account
-        - id: button_2977
+        - id: button_3020
           component: button
           props:
             label: Euro account
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_account_eur
-        - id: button_2978
+        - id: button_3021
           component: button
           props:
             label: Company card
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_account_card
-        - id: button_2979
+        - id: button_3022
           component: button
           props:
             label: Main account · balance history
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_account_history
-        - id: button_2980
+        - id: button_3023
           component: button
           props:
             label: Edit Main account
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_account_edit
-        - id: button_2981
+        - id: button_3024
           component: button
           props:
             label: Archive Main account?
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_account_archive
-        - id: button_2982
+        - id: button_3025
           component: button
           props:
             label: Archived accounts
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_accounts_archived
-        - id: button_2983
+        - id: button_3026
           component: button
           props:
             label: Restore Old cash box?

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7560
+        - id: row_7608
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7558
+            - id: button_7606
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedule_new
-            - id: icon_7559
+            - id: icon_7607
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7557
+            - id: heading_7605
               component: heading
               props:
                 text: Yearly entry
                 level: 1
-            - id: button_7556
+            - id: button_7604
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_schedule_yearly
-        - id: divider_7570
+        - id: divider_7618
           component: divider
           props: {}
-        - id: split_7569
+        - id: split_7617
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7568
+            - id: stack_7616
               component: stack
               props:
                 gap: 20
@@ -157,7 +157,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: schedule_invalid
-            - id: section_7567
+            - id: section_7615
               component: section
               props: {}
               surface: false
@@ -178,31 +178,31 @@ page:
                   sizeKey: help_size_schedule_yearly
                   collapsedKey: help_schedule_yearly
               children:
-                - id: heading_7561
+                - id: heading_7609
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_7562
+                - id: paragraph_7610
                   component: paragraph
                   props:
                     text: >-
                       Schedules create dated bookkeeping entries, not bank payments. Review the next
                       occurrences, currency and account before saving. Pausing leaves existing entries intact;
                       missed entries require an explicit decision.
-                - id: divider_7563
+                - id: divider_7611
                   component: divider
                   props: {}
-                - id: heading_7564
+                - id: heading_7612
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7565
+                - id: paragraph_7613
                   component: paragraph
                   props:
                     text: Yearly entry
-                - id: button_7555
+                - id: button_7603
                   component: button
                   props:
                     label: Ask agent
@@ -215,7 +215,7 @@ page:
                       value: Yearly entry · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7566
+                - id: button_7614
                   component: button
                   props:
                     label: Close panel
@@ -229,13 +229,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7571
+        - id: text_7619
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_7572
+        - id: nav_7620
           component: nav
           props:
             items:
@@ -261,7 +261,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7573
+        - id: nav_7621
           component: nav
           props:
             items:

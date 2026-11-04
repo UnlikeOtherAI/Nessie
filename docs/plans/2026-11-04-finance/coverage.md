@@ -294,6 +294,11 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Imports | Studio Cleaners · reconciled entry | imported_cleaner_locked |
 | Invoices | INV-012 · paid | invoice_012 |
 | Suppliers | Harbour Cafe | supplier_cafe |
+| Bookkeeping | Edit Company card | account_card_edit |
+| Bookkeeping | Record Company card payment | card_payment |
+| Bookkeeping | Review Company card payment | card_payment_review |
+| Bookkeeping | Company card payment recorded | card_payment_recorded |
+| Invoices | Review new payment · INV-013 | payment_review_013 |
 | Review | Receipts · review 1 | review_receipts_1 |
 | Review | Receipts · review 2 | review_receipts_2 |
 | Review | Receipts · review 3 | review_receipts_3 |

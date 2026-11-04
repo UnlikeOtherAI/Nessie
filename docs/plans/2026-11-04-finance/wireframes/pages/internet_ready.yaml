@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8168
+        - id: row_8216
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8166
+            - id: button_8214
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_8167
+            - id: icon_8215
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_8165
+            - id: heading_8213
               component: heading
               props:
                 text: Studio internet · SI-028
                 level: 1
-            - id: button_8164
+            - id: button_8212
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_internet_ready
-        - id: divider_8178
+        - id: divider_8226
           component: divider
           props: {}
-        - id: split_8177
+        - id: split_8225
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8176
+            - id: stack_8224
               component: stack
               props:
                 gap: 20
@@ -90,7 +90,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: receipts
-            - id: section_8175
+            - id: section_8223
               component: section
               props: {}
               surface: false
@@ -111,30 +111,30 @@ page:
                   sizeKey: help_size_internet_ready
                   collapsedKey: help_internet_ready
               children:
-                - id: heading_8169
+                - id: heading_8217
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_8170
+                - id: paragraph_8218
                   component: paragraph
                   props:
                     text: >-
                       Compare the supplier, date and amounts with the original. Ready means reviewed, not paid
                       or reconciled.
-                - id: divider_8171
+                - id: divider_8219
                   component: divider
                   props: {}
-                - id: heading_8172
+                - id: heading_8220
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8173
+                - id: paragraph_8221
                   component: paragraph
                   props:
                     text: Studio internet · SI-028
-                - id: button_8163
+                - id: button_8211
                   component: button
                   props:
                     label: Ask agent
@@ -147,7 +147,7 @@ page:
                       value: Studio internet · SI-028 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8174
+                - id: button_8222
                   component: button
                   props:
                     label: Close panel
@@ -161,13 +161,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8179
+        - id: text_8227
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_8180
+        - id: nav_8228
           component: nav
           props:
             items:
@@ -193,7 +193,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8181
+        - id: nav_8229
           component: nav
           props:
             items:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4013
+        - id: row_4061
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4011
+            - id: button_4059
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: duplicates
-            - id: icon_4012
+            - id: icon_4060
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4010
+            - id: heading_4058
               component: heading
               props:
                 text: Compare duplicate receipts
                 level: 1
-            - id: button_4009
+            - id: button_4057
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_duplicate_compare
-        - id: divider_4027
+        - id: divider_4075
           component: divider
           props: {}
-        - id: split_4026
+        - id: split_4074
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4025
+            - id: stack_4073
               component: stack
               props:
                 gap: 20
@@ -145,7 +145,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: duplicate_separate
-            - id: section_4024
+            - id: section_4072
               component: section
               props: {}
               surface: false
@@ -166,44 +166,44 @@ page:
                   sizeKey: help_size_duplicate_compare
                   collapsedKey: help_duplicate_compare
               children:
-                - id: heading_4014
+                - id: heading_4062
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4015
+                - id: paragraph_4063
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_4016
+                - id: paragraph_4064
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_4017
+                - id: paragraph_4065
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_4018
+                - id: paragraph_4066
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_4019
+                - id: paragraph_4067
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_4020
+                - id: divider_4068
                   component: divider
                   props: {}
-                - id: heading_4021
+                - id: heading_4069
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4022
+                - id: paragraph_4070
                   component: paragraph
                   props:
                     text: Compare duplicate receipts
-                - id: button_4008
+                - id: button_4056
                   component: button
                   props:
                     label: Ask agent
@@ -216,7 +216,7 @@ page:
                       value: Compare duplicate receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4023
+                - id: button_4071
                   component: button
                   props:
                     label: Close panel
@@ -230,13 +230,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4028
+        - id: text_4076
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_4029
+        - id: nav_4077
           component: nav
           props:
             items:
@@ -262,7 +262,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4030
+        - id: nav_4078
           component: nav
           props:
             items:

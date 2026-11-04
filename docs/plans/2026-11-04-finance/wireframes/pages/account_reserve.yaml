@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8421
+        - id: row_8469
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8419
+            - id: button_8467
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts
-            - id: icon_8420
+            - id: icon_8468
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8418
+            - id: heading_8466
               component: heading
               props:
                 text: Reserve bank
                 level: 1
-            - id: button_8417
+            - id: button_8465
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account_reserve
-        - id: divider_8428
+        - id: divider_8476
           component: divider
           props: {}
-        - id: split_8427
+        - id: split_8475
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8426
+            - id: stack_8474
               component: stack
               props:
                 gap: 20
@@ -91,7 +91,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: accounts
-            - id: section_8425
+            - id: section_8473
               component: section
               props: {}
               surface: false
@@ -112,16 +112,16 @@ page:
                   sizeKey: help_size_account_reserve
                   collapsedKey: help_account_reserve
               children:
-                - id: heading_8422
+                - id: heading_8470
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8423
+                - id: paragraph_8471
                   component: paragraph
                   props:
                     text: Reserve bank
-                - id: button_8416
+                - id: button_8464
                   component: button
                   props:
                     label: Ask agent
@@ -134,7 +134,7 @@ page:
                       value: Reserve bank · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8424
+                - id: button_8472
                   component: button
                   props:
                     label: Close panel
@@ -148,13 +148,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8429
+        - id: text_8477
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_8430
+        - id: nav_8478
           component: nav
           props:
             items:
@@ -180,7 +180,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8431
+        - id: nav_8479
           component: nav
           props:
             items:

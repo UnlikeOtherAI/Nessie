@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11247
+        - id: row_11375
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11245
+            - id: button_11373
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connection_reconnect
-            - id: icon_11246
+            - id: icon_11374
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11244
+            - id: heading_11372
               component: heading
               props:
                 text: Check restored connection
                 level: 1
               size:
                 width: 180
-            - id: button_11243
+            - id: button_11371
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11252
+        - id: divider_11380
           component: divider
           props: {}
         - id: paragraph_1590
@@ -92,7 +92,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11253
+        - id: text_11381
           component: text
           props:
             text: Northstar · Studio
@@ -106,16 +106,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11248
+        - id: heading_11376
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11249
+        - id: paragraph_11377
           component: paragraph
           props:
             text: Check restored connection
-        - id: button_11242
+        - id: button_11370
           component: button
           props:
             label: Ask agent
@@ -128,7 +128,7 @@ page:
               value: Check restored connection · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11250
+        - id: button_11378
           component: button
           props:
             label: Close panel

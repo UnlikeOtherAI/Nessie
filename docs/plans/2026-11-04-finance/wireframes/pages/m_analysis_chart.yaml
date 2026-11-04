@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10905
+        - id: row_11033
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10903
+            - id: button_11031
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_analysis
-            - id: icon_10904
+            - id: icon_11032
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10902
+            - id: heading_11030
               component: heading
               props:
                 text: Monthly travel by account
                 level: 1
               size:
                 width: 180
-            - id: button_10901
+            - id: button_11029
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10910
+        - id: divider_11038
           component: divider
           props: {}
         - id: paragraph_2120
@@ -75,7 +75,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_10914
+            - id: section_11042
               component: section
               props:
                 title: ""
@@ -84,19 +84,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_10911
+                - id: paragraph_11039
                   component: paragraph
                   props:
                     text: "Month: June"
-                - id: paragraph_10912
+                - id: paragraph_11040
                   component: paragraph
                   props:
                     text: "Main account: £32.00"
-                - id: paragraph_10913
+                - id: paragraph_11041
                   component: paragraph
                   props:
                     text: "Company card: £12.00"
-            - id: section_10918
+            - id: section_11046
               component: section
               props:
                 title: ""
@@ -105,19 +105,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_10915
+                - id: paragraph_11043
                   component: paragraph
                   props:
                     text: "Month: July"
-                - id: paragraph_10916
+                - id: paragraph_11044
                   component: paragraph
                   props:
                     text: "Main account: £48.00"
-                - id: paragraph_10917
+                - id: paragraph_11045
                   component: paragraph
                   props:
                     text: "Company card: £18.00"
-            - id: section_10922
+            - id: section_11050
               component: section
               props:
                 title: ""
@@ -126,19 +126,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_10919
+                - id: paragraph_11047
                   component: paragraph
                   props:
                     text: "Month: August"
-                - id: paragraph_10920
+                - id: paragraph_11048
                   component: paragraph
                   props:
                     text: "Main account: £36.00"
-                - id: paragraph_10921
+                - id: paragraph_11049
                   component: paragraph
                   props:
                     text: "Company card: £20.00"
-            - id: section_10926
+            - id: section_11054
               component: section
               props:
                 title: ""
@@ -147,19 +147,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_10923
+                - id: paragraph_11051
                   component: paragraph
                   props:
                     text: "Month: September"
-                - id: paragraph_10924
+                - id: paragraph_11052
                   component: paragraph
                   props:
                     text: "Main account: £61.00"
-                - id: paragraph_10925
+                - id: paragraph_11053
                   component: paragraph
                   props:
                     text: "Company card: £22.00"
-            - id: section_10930
+            - id: section_11058
               component: section
               props:
                 title: ""
@@ -168,15 +168,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_10927
+                - id: paragraph_11055
                   component: paragraph
                   props:
                     text: "Month: October"
-                - id: paragraph_10928
+                - id: paragraph_11056
                   component: paragraph
                   props:
                     text: "Main account: £43.00"
-                - id: paragraph_10929
+                - id: paragraph_11057
                   component: paragraph
                   props:
                     text: "Company card: £14.00"
@@ -217,7 +217,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10931
+        - id: text_11059
           component: text
           props:
             text: Northstar · Studio
@@ -231,16 +231,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10906
+        - id: heading_11034
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10907
+        - id: paragraph_11035
           component: paragraph
           props:
             text: Monthly travel by account
-        - id: button_10900
+        - id: button_11028
           component: button
           props:
             label: Ask agent
@@ -253,7 +253,7 @@ page:
               value: Monthly travel by account · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10908
+        - id: button_11036
           component: button
           props:
             label: Close panel

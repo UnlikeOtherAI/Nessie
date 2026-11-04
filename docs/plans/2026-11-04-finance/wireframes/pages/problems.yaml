@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3857
+        - id: row_3905
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_3856
+            - id: icon_3904
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3855
+            - id: heading_3903
               component: heading
               props:
                 text: Receipt problems
                 level: 1
-            - id: button_3854
+            - id: button_3902
               component: button
               props:
                 label: Help / chat
@@ -46,15 +46,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_problems
-        - id: divider_3871
+        - id: divider_3919
           component: divider
           props: {}
-        - id: split_3870
+        - id: split_3918
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3869
+            - id: stack_3917
               component: stack
               props:
                 gap: 20
@@ -200,7 +200,7 @@ page:
                           component: icon
                           props:
                             name: chevron-right
-            - id: section_3868
+            - id: section_3916
               component: section
               props: {}
               surface: false
@@ -221,44 +221,44 @@ page:
                   sizeKey: help_size_problems
                   collapsedKey: help_problems
               children:
-                - id: heading_3858
+                - id: heading_3906
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3859
+                - id: paragraph_3907
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_3860
+                - id: paragraph_3908
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_3861
+                - id: paragraph_3909
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_3862
+                - id: paragraph_3910
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_3863
+                - id: paragraph_3911
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_3864
+                - id: divider_3912
                   component: divider
                   props: {}
-                - id: heading_3865
+                - id: heading_3913
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3866
+                - id: paragraph_3914
                   component: paragraph
                   props:
                     text: Receipt problems
-                - id: button_3853
+                - id: button_3901
                   component: button
                   props:
                     label: Ask agent
@@ -271,7 +271,7 @@ page:
                       value: Receipt problems · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3867
+                - id: button_3915
                   component: button
                   props:
                     label: Close panel
@@ -285,13 +285,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3872
+        - id: text_3920
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_3873
+        - id: nav_3921
           component: nav
           props:
             items:
@@ -317,7 +317,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_3874
+        - id: nav_3922
           component: nav
           props:
             items:

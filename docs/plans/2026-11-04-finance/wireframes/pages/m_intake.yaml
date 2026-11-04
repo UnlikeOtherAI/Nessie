@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11151
+        - id: row_11279
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11149
+            - id: button_11277
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_11150
+            - id: icon_11278
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11148
+            - id: heading_11276
               component: heading
               props:
                 text: Receipt intake
                 level: 1
               size:
                 width: 180
-            - id: button_11147
+            - id: button_11275
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11156
+        - id: divider_11284
           component: divider
           props: {}
         - id: section_1535
@@ -172,7 +172,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11157
+        - id: text_11285
           component: text
           props:
             text: Northstar · Studio
@@ -186,16 +186,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11152
+        - id: heading_11280
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11153
+        - id: paragraph_11281
           component: paragraph
           props:
             text: Receipt intake
-        - id: button_11146
+        - id: button_11274
           component: button
           props:
             label: Ask agent
@@ -208,7 +208,7 @@ page:
               value: Receipt intake · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11154
+        - id: button_11282
           component: button
           props:
             label: Close panel

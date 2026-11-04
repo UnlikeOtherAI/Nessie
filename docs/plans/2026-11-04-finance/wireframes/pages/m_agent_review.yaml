@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11305
+        - id: row_11433
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11303
+            - id: button_11431
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_bulk
-            - id: icon_11304
+            - id: icon_11432
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11302
+            - id: heading_11430
               component: heading
               props:
                 text: Review receipt suggestions
                 level: 1
               size:
                 width: 180
-        - id: divider_11308
+        - id: divider_11436
           component: divider
           props: {}
         - id: paragraph_1654
@@ -75,7 +75,7 @@ page:
               props:
                 gap: 16
               children:
-                - id: section_11312
+                - id: section_11440
                   component: section
                   props:
                     title: ""
@@ -84,19 +84,19 @@ page:
                     type: stack
                     gap: 12
                   children:
-                    - id: paragraph_11309
+                    - id: paragraph_11437
                       component: paragraph
                       props:
                         text: "Receipt: OfficeLab"
-                    - id: paragraph_11310
+                    - id: paragraph_11438
                       component: paragraph
                       props:
                         text: "Current: Uncategorised"
-                    - id: paragraph_11311
+                    - id: paragraph_11439
                       component: paragraph
                       props:
                         text: "Proposed: Office supplies"
-                - id: section_11316
+                - id: section_11444
                   component: section
                   props:
                     title: ""
@@ -105,15 +105,15 @@ page:
                     type: stack
                     gap: 12
                   children:
-                    - id: paragraph_11313
+                    - id: paragraph_11441
                       component: paragraph
                       props:
                         text: "Receipt: Eurotrain"
-                    - id: paragraph_11314
+                    - id: paragraph_11442
                       component: paragraph
                       props:
                         text: "Current: Uncategorised"
-                    - id: paragraph_11315
+                    - id: paragraph_11443
                       component: paragraph
                       props:
                         text: "Proposed: Travel"
@@ -158,7 +158,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11317
+        - id: text_11445
           component: text
           props:
             text: Northstar · Studio

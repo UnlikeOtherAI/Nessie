@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12362
+        - id: row_12490
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12360
+            - id: button_12488
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_12361
+            - id: icon_12489
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12359
+            - id: heading_12487
               component: heading
               props:
                 text: Studio Power · SP-224
                 level: 1
               size:
                 width: 180
-            - id: button_12358
+            - id: button_12486
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12374
+        - id: divider_12502
           component: divider
           props: {}
         - id: badge_2069
@@ -79,7 +79,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_12377
+            - id: section_12505
               component: section
               props:
                 title: ""
@@ -88,15 +88,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_12375
+                - id: paragraph_12503
                   component: paragraph
                   props:
                     text: "Payment: 3 November · SP224A"
-                - id: paragraph_12376
+                - id: paragraph_12504
                   component: paragraph
                   props:
                     text: "GBP: 100.00"
-            - id: section_12380
+            - id: section_12508
               component: section
               props:
                 title: ""
@@ -105,11 +105,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_12378
+                - id: paragraph_12506
                   component: paragraph
                   props:
                     text: "Payment: 4 November · SP224B"
-                - id: paragraph_12379
+                - id: paragraph_12507
                   component: paragraph
                   props:
                     text: "GBP: 140.00"
@@ -125,7 +125,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12381
+        - id: text_12509
           component: text
           props:
             text: Northstar · Studio
@@ -139,44 +139,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_12363
+        - id: heading_12491
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12364
+        - id: paragraph_12492
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_12365
+        - id: paragraph_12493
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_12366
+        - id: paragraph_12494
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_12367
+        - id: paragraph_12495
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_12368
+        - id: paragraph_12496
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_12369
+        - id: divider_12497
           component: divider
           props: {}
-        - id: heading_12370
+        - id: heading_12498
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12371
+        - id: paragraph_12499
           component: paragraph
           props:
             text: Studio Power · SP-224
-        - id: button_12357
+        - id: button_12485
           component: button
           props:
             label: Ask agent
@@ -189,7 +189,7 @@ page:
               value: Studio Power · SP-224 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12372
+        - id: button_12500
           component: button
           props:
             label: Close panel

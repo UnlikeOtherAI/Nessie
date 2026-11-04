@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8636
+        - id: row_8764
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8634
+            - id: button_8762
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_8635
+            - id: icon_8763
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8633
+            - id: heading_8761
               component: heading
               props:
                 text: Invoices · review 4
                 level: 1
-        - id: divider_8639
+        - id: divider_8767
           component: divider
           props: {}
-        - id: button_3065
+        - id: button_3112
           component: button
           props:
             label: INV-013 · paid
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_013_paid
-        - id: button_3066
+        - id: button_3113
           component: button
           props:
             label: INV-012 · paid
@@ -66,3 +66,12 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_012
+        - id: button_3114
+          component: button
+          props:
+            label: Review new payment · INV-013
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: payment_review_013

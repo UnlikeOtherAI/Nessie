@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7276
+        - id: row_7324
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7274
+            - id: button_7322
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_7275
+            - id: icon_7323
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7273
+            - id: heading_7321
               component: heading
               props:
                 text: Studio Power · SP-224
                 level: 1
-            - id: button_7272
+            - id: button_7320
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_bill
-        - id: divider_7290
+        - id: divider_7338
           component: divider
           props: {}
-        - id: split_7289
+        - id: split_7337
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7288
+            - id: stack_7336
               component: stack
               props:
                 gap: 20
@@ -159,7 +159,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: supplier_bill_source
-            - id: section_7287
+            - id: section_7335
               component: section
               props: {}
               surface: false
@@ -180,44 +180,44 @@ page:
                   sizeKey: help_size_supplier_bill
                   collapsedKey: help_supplier_bill
               children:
-                - id: heading_7277
+                - id: heading_7325
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_7278
+                - id: paragraph_7326
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_7279
+                - id: paragraph_7327
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_7280
+                - id: paragraph_7328
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_7281
+                - id: paragraph_7329
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_7282
+                - id: paragraph_7330
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_7283
+                - id: divider_7331
                   component: divider
                   props: {}
-                - id: heading_7284
+                - id: heading_7332
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7285
+                - id: paragraph_7333
                   component: paragraph
                   props:
                     text: Studio Power · SP-224
-                - id: button_7271
+                - id: button_7319
                   component: button
                   props:
                     label: Ask agent
@@ -230,7 +230,7 @@ page:
                       value: Studio Power · SP-224 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7286
+                - id: button_7334
                   component: button
                   props:
                     label: Close panel
@@ -244,13 +244,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7291
+        - id: text_7339
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_7292
+        - id: nav_7340
           component: nav
           props:
             items:
@@ -276,7 +276,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7293
+        - id: nav_7341
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12679
+        - id: row_12807
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12677
+            - id: button_12805
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_upload
-            - id: icon_12678
+            - id: icon_12806
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12676
+            - id: heading_12804
               component: heading
               props:
                 text: Choose statement worksheet
                 level: 1
               size:
                 width: 180
-            - id: button_12675
+            - id: button_12803
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12687
+        - id: divider_12815
           component: divider
           props: {}
         - id: select_2249
@@ -94,7 +94,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12688
+        - id: text_12816
           component: text
           props:
             text: Northstar · Studio
@@ -108,31 +108,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_12680
+        - id: heading_12808
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12681
+        - id: paragraph_12809
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_12682
+        - id: divider_12810
           component: divider
           props: {}
-        - id: heading_12683
+        - id: heading_12811
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12684
+        - id: paragraph_12812
           component: paragraph
           props:
             text: Choose statement worksheet
-        - id: button_12674
+        - id: button_12802
           component: button
           props:
             label: Ask agent
@@ -145,7 +145,7 @@ page:
               value: Choose statement worksheet · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12685
+        - id: button_12813
           component: button
           props:
             label: Close panel

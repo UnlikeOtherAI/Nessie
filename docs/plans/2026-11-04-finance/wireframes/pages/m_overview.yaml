@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10369
+        - id: row_10497
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_10367
+            - id: icon_10495
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10366
+            - id: heading_10494
               component: heading
               props:
                 text: Finance
                 level: 1
               size:
                 width: 240
-            - id: button_10368
+            - id: button_10496
               component: button
               props:
                 label: Add receipt
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload
-            - id: button_10365
+            - id: button_10493
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10377
+        - id: divider_10505
           component: divider
           props: {}
         - id: paragraph_1030
@@ -260,7 +260,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10378
+        - id: text_10506
           component: text
           props:
             text: Northstar · Studio
@@ -274,30 +274,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_10370
+        - id: heading_10498
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10371
+        - id: paragraph_10499
           component: paragraph
           props:
             text: >-
               Reports count each transaction once. Receipts and invoices are evidence or amounts due; linking
               them adds no money movement. Transfers are excluded from income and spending.
-        - id: divider_10372
+        - id: divider_10500
           component: divider
           props: {}
-        - id: heading_10373
+        - id: heading_10501
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10374
+        - id: paragraph_10502
           component: paragraph
           props:
             text: Finance
-        - id: button_10364
+        - id: button_10492
           component: button
           props:
             label: Ask agent
@@ -310,7 +310,7 @@ page:
               value: Finance · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10375
+        - id: button_10503
           component: button
           props:
             label: Close panel
