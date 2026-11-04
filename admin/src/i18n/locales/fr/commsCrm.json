@@ -458,7 +458,8 @@
     "descriptionHelp": "Affiché sous le champ au moment de le remplir. Facultatif.",
     "technical": "Détails techniques",
     "optionKeys": "Enregistré sous : {{keys}}",
-    "targetObjectsHelp": "Les types d’enregistrements vers lesquels ce champ peut pointer."
+    "targetObjectsHelp": "Les types d’enregistrements vers lesquels ce champ peut pointer.",
+    "customData": "Données personnalisées"
   },
   "import": {
     "documentSearch": "Rechercher un tableau enregistré",
@@ -1184,7 +1185,8 @@
     "untitled": "Entrée sans titre",
     "saveNote": "Enregistrer la note",
     "saveInteraction": "Enregistrer l’interaction",
-    "saveFailed": "L’enregistrement n’a pas été confirmé. Votre brouillon est toujours là. Vous pouvez réessayer.",
-    "atDueTime": "À l’échéance"
+    "saveFailed": "L’enregistrement n’a pas été confirmé. Votre brouillon est toujours là. Appuyez sur {{action}} pour réessayer.",
+    "atDueTime": "À l’échéance",
+    "addRelationship": "Ajouter une relation"
   }
 }

@@ -458,7 +458,8 @@
     "descriptionHelp": "Wird beim Ausfüllen unter dem Feld angezeigt. Optional.",
     "technical": "Technische Details",
     "optionKeys": "Gespeichert als: {{keys}}",
-    "targetObjectsHelp": "Auf welche Datensatztypen dieses Feld verweisen kann."
+    "targetObjectsHelp": "Auf welche Datensatztypen dieses Feld verweisen kann.",
+    "customData": "Eigene Daten"
   },
   "import": {
     "documentSearch": "Gespeicherte Tabelle suchen",
@@ -1184,7 +1185,8 @@
     "untitled": "Eintrag ohne Titel",
     "saveNote": "Notiz speichern",
     "saveInteraction": "Interaktion speichern",
-    "saveFailed": "Das Speichern wurde nicht bestätigt. Ihr Entwurf ist noch hier. Versuchen Sie es erneut.",
-    "atDueTime": "Zum Fälligkeitstermin"
+    "saveFailed": "Das Speichern wurde nicht bestätigt. Ihr Entwurf ist noch vorhanden. Wählen Sie {{action}}, um es erneut zu versuchen.",
+    "atDueTime": "Zum Fälligkeitstermin",
+    "addRelationship": "Beziehung hinzufügen"
   }
 }

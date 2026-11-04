@@ -458,7 +458,8 @@
     "descriptionHelp": "Shown under the field when someone fills it in. Optional.",
     "technical": "Technical details",
     "optionKeys": "Stored as: {{keys}}",
-    "targetObjectsHelp": "Which record types this field can point to."
+    "targetObjectsHelp": "Which record types this field can point to.",
+    "customData": "Custom data"
   },
   "import": {
     "documentSearch": "Find a saved spreadsheet",
@@ -1184,7 +1185,8 @@
     "untitled": "Untitled entry",
     "saveNote": "Save note",
     "saveInteraction": "Save interaction",
-    "saveFailed": "The save wasn’t confirmed. Your draft is still here. You can retry.",
-    "atDueTime": "At the due time"
+    "saveFailed": "The save wasn’t confirmed. Your draft is still here. Press {{action}} to try again.",
+    "atDueTime": "At the due time",
+    "addRelationship": "Add relationship"
   }
 }

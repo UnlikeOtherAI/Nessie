@@ -77,7 +77,7 @@ test('ready: on for the team, its tools and groups, when it was synced — Refre
 test('not selected: repair the automatic connection, or identify who to ask', () => {
   const owner = readinessCopy(readiness({ state: 'not_selected' }), context)
   assert.equal(owner.headline, "DeepCRM could not be linked to this team.")
-  assert.deepEqual(owner.link, { href: '/comms/customers', label: 'Open Contacts' })
+  assert.deepEqual(owner.link, { href: '/comms/customers', label: 'Try linking again' })
   const asked = readinessCopy(readiness({ state: 'not_selected', viewer: member }), context)
   assert.equal(asked.link, null)
   assert.equal(asked.note, "Ask a team owner or admin to check the connection.")

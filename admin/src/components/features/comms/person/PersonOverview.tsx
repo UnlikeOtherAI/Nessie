@@ -33,13 +33,13 @@ export const PersonOverview = ({ schema, record, onSection }: {
   })
   return <div className="grid min-w-0 gap-6 lg:grid-cols-2">
     <div className="grid content-start gap-6">
-      {facts.length ? <Section title={t('personJournal.about')}>
+      {facts.length ? <Section title={t('personJournal.about')} actions={
+        <button className="admin-button admin-button-secondary admin-button-compact"
+          onClick={() => onSection('details')}>{t('personJournal.editDetails')}</button>}>
         <dl className="grid gap-3">{facts.map(fact => <div key={fact.key} className="grid gap-1">
           <dt className="text-xs text-[color:var(--tx3)]">{fact.label}</dt>
           <dd className="break-words text-sm">{fact.value}</dd>
         </div>)}</dl>
-        <button className="admin-button admin-button-secondary justify-self-start"
-          onClick={() => onSection('details')}>{t('personJournal.editDetails')}</button>
       </Section> : null}
       <Section title={t('personJournal.followUps')} actions={
         <Link className="admin-button admin-button-primary admin-button-compact" to={clientTaskCreatePath(reference)}>
@@ -47,7 +47,8 @@ export const PersonOverview = ({ schema, record, onSection }: {
         <QueryState query={tasks} errorLabel={t('tasks.loadFailed')} loadingLabel={t('tasks.loading')}>
           {() => tasks.data?.items.length ? <RowList label={t('personJournal.followUps')}>
             {tasks.data.items.map(({ task }) => <Row key={task.id} href={clientTaskPath(task.id)}
-              title={task.title} wrapTitle subtitle={task.assigneeName} trailing={<Icon name="chevronRight" size="sm" />}>
+              title={task.title} wrapTitle subtitle={`${t('tasks.assignee')}: ${task.assigneeName}`}
+              trailing={<Icon name="chevronRight" size="sm" />}>
               <span className={`mt-1 block text-sm ${task.dueDate && new Date(task.dueDate) < new Date()
                 ? 'text-[color:var(--danger)]' : 'text-[color:var(--tx2)]'}`}>
                 {t('tasks.due')}: {task.dueDate ? formatDateTime(task.dueDate, i18n.language) : t('tasks.none')}
@@ -67,7 +68,7 @@ export const PersonOverview = ({ schema, record, onSection }: {
       <Section title={t('personJournal.latest')} actions={
         <Link className="admin-button admin-button-secondary admin-button-compact"
           to={`${crmRecordPath(schema, record.id)}?section=timeline&entry=note`}>{t('personJournal.addNote')}</Link>}>
-        <QueryState query={timeline} errorLabel={t('personJournal.loadFailed')} loadingLabel={t('loading')}>
+        <QueryState className="py-2" query={timeline} errorLabel={t('personJournal.loadFailed')} loadingLabel={t('loading')}>
           {() => latest ? <PersonTimelineEntry entry={latest} compact />
             : <p className="text-sm text-[color:var(--tx3)]">{t('personJournal.empty')}</p>}
         </QueryState>
@@ -75,7 +76,7 @@ export const PersonOverview = ({ schema, record, onSection }: {
           onClick={() => onSection('timeline')}>{t('personJournal.openTimeline')}</button>
       </Section>
       <Section title={t('personJournal.relationships')}>
-        <QueryState query={relationships} errorLabel={t('personJournal.relationshipsFailed')} loadingLabel={t('loading')}>
+        <QueryState className="py-2" query={relationships} errorLabel={t('personJournal.relationshipsFailed')} loadingLabel={t('loading')}>
           {() => links.length ? <RowList label={t('personJournal.relationships')}>{links.map(link =>
             <Row key={link.linkId} wrapTitle ariaLabel={`${link.relationship} ${link.displayName}`} title={<><span className="block text-xs text-[color:var(--tx3)]">{link.relationship}</span>
               {link.displayName}</>} trailing={<Icon name="chevronRight" size="sm" />}
@@ -86,7 +87,8 @@ export const PersonOverview = ({ schema, record, onSection }: {
           disabled={relationships.isFetchingNextPage} onClick={() => void relationships.fetchNextPage()}>
           {t('profiles.showMore')}</button> : null}
         <button className="admin-button admin-button-secondary justify-self-start"
-          onClick={() => onSection('relationships')}>{t('personJournal.manageRelationships')}</button>
+          onClick={() => onSection('relationships')}>{t(links.length || relationships.isError
+            ? 'personJournal.manageRelationships' : 'personJournal.addRelationship')}</button>
       </Section>
     </div>
   </div>

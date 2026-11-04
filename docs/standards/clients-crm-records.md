@@ -162,6 +162,14 @@ reverse **Linked emails and numbers** list with View contact.
 
 Legal business parent and physical location parent are separate many-to-one
 relationships. Owned-by and operated-by are distinct many-to-many links.
+The standard `person_works_at` relationship is editable from Relationships without
+profile setup. Company remains protected in the record form; an explicit native
+link or unlink changes it. The provider's `nativeRelationWritable` metadata
+distinguishes that link operation from a direct field write. Derived or redacted
+references stay protected. An existing employer must be unlinked before linking
+another; no generic link silently displaces it, and required references cannot
+be cleared. DeepCRM retains the ended link's history and enforces the caller's
+current permissions.
 Parent replacement previews the displaced visible parent. Traversal is bounded
 at 20 levels, 500 nodes and 20 pages; hidden or incomplete evidence fails closed
 before mutation. This is cooperative, not a provider-wide atomic cycle guarantee.

@@ -106,7 +106,9 @@ export const prepareRelationWrite = async (
   ].includes(relation.id)
   if (mapping?.relations.observation_entity?.includes(relation.id))
     throw new CrmRecordError(403, 'CRM_OBSERVATION_IDENTITY_IMMUTABLE')
-  if (field?.readOnly && !isParent && !isTurnover) throw new CrmRecordError(403, 'CRM_FIELD_NOT_WRITABLE')
+  if (field && (source.redactedKeys.includes(field.key)
+    || (field.readOnly && field.config?.nativeRelationWritable !== true && !isParent && !isTurnover)))
+    throw new CrmRecordError(403, 'CRM_FIELD_NOT_WRITABLE')
   if (isTurnover && input.operation !== 'unlink')
     await validateProfileValues({
       objectId: fromObjectId,
@@ -116,7 +118,6 @@ export const prepareRelationWrite = async (
       provider,
     })
   if (input.operation === 'unlink' && field) {
-    if (source.redactedKeys.includes(field.key)) throw new CrmRecordError(403, 'CRM_FIELD_NOT_WRITABLE')
     const value =
       field.multiple && Array.isArray(source.values[field.key])
         ? (source.values[field.key] as unknown[]).filter((item) => {
@@ -124,6 +125,8 @@ export const prepareRelationWrite = async (
             return !ref.success || ref.data.recordId !== toId || ref.data.objectId !== toObjectId
           })
         : null
+    if (field.required && (value === null || (Array.isArray(value) && !value.length)))
+      throw new CrmRecordError(400, 'CRM_FIELD_REQUIRED')
     await validateProfileValues({
       objectId: fromObjectId,
       record: source,

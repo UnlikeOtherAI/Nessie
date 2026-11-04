@@ -978,6 +978,8 @@ isolated `DATABASE_URL`. Rendered checks use the local-only
 
 The person summary, DeepCRM journal and relationship context use the CRM schema,
 API and admin packages. Run `pnpm exec turbo run test:crm-journal --filter=@nessie/api` with
+the native employment-link policy check included (no mapping, protected direct
+field, hidden/derived references, required unlink and existing-employer refusal),
 `DATABASE_URL` exported, `pnpm lint:translations`, and
 `pnpm --filter @nessie/admin test:e2e:crm-person` headless. The journey enables
 `NESSIE_CRM_PERSON_E2E_FIXTURE=1` to read workspace sources in Vite and uses
