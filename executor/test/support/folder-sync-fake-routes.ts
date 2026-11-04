@@ -185,7 +185,7 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
   { method: 'POST', path: /\/handshake$/u, operation: 'handshake', handle: (server, body) => {
     parseSigned(server, FolderSyncHandshakeRequestSchema, body)
     return FolderSyncHandshakeResponseSchema.parse({
-      status: server.status, teamLabel: server.teamLabel, includeSensitive: true,
+      status: server.status, teamLabel: server.teamLabel, computerLabel: server.computerLabel, includeSensitive: true,
       manageUrl: `https://unlikeotherai.nessie.test/team/computers/${server.executorId}?tab=sync`,
       limits: {
         maxUploadBytes: server.maxUploadBytes, partBytes: FOLDER_SYNC_PART_BYTES,
@@ -243,6 +243,13 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
     const request = parseSigned(server, FolderSyncUploadBeginRequestSchema, body)
     if (request.byteLength > server.maxUploadBytes) throw new Refusal(413, 'EXECUTOR_FOLDER_SYNC_TOO_LARGE')
     let upload = [...server.uploads.values()].find((candidate) => candidate.sessionKey === request.sessionKey)
+    // As `beginFolderSyncUpload`: a session key names one upload (intent, name, type, size, digest).
+    const shape = (body: typeof request) => canonicalExecutorJson({
+      intent: body.intent, filename: body.filename, mime: body.mime, byteLength: body.byteLength, digest: body.digest,
+    })
+    if (upload && shape(upload.request as typeof request) !== shape(request)) {
+      throw new Refusal(409, 'EXECUTOR_FOLDER_SYNC_OPERATION_MISMATCH')
+    }
     if (!upload) {
       upload = { uploadId: randomUUID(), sessionKey: request.sessionKey, request, parts: new Map(), completed: null }
       server.uploads.set(upload.uploadId, upload)
@@ -261,6 +268,8 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
     const request = parseSigned(server, FolderSyncMoveRequestSchema, body)
     return receipted(server, request.operationKey, requestDigest(body), () => {
       const page = guarded(server, server.pages.get(request.pageId), request.baseRevision)
+      // As `moveFolderSyncPage`: a page changes space only by Nessie's own transfer.
+      if (request.spaceId !== page.spaceId) throw new Refusal(403, 'EXECUTOR_FOLDER_SYNC_READ_ONLY', { reason: 'other_space' })
       const to = { parentPageId: request.parentPageId, spaceId: request.spaceId, title: request.title }
       server.moveRecord(page, to, server.executorId)
       return { outcome: 'written' as const, page: server.project(page) }
@@ -270,7 +279,7 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
     const request = parseSigned(server, FolderSyncArchiveRequestSchema, body)
     return receipted(server, request.operationKey, requestDigest(body), () => {
       const page = guarded(server, server.pages.get(request.pageId), request.baseRevision)
-      if (request.descendantCount !== undefined && request.descendantCount !== server.descendants(page.id).length) {
+      if (request.descendantCount !== server.descendants(page.id).length) {
         throw new Refusal(409, 'EXECUTOR_FOLDER_SYNC_CONFLICT', { page: server.project(page), reason: 'subtree_changed' })
       }
       return FolderSyncArchiveResponseSchema.parse({ archivedPageIds: server.archiveRecord(page, server.executorId) })
@@ -279,14 +288,31 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
   { method: 'POST', path: /\/report$/u, operation: 'report', handle: (server, body) => {
     const request = parseSigned(server, FolderSyncReportRequestSchema, body)
     server.reports.push(request)
+    // As `reportFolderSync`: a row is upserted; the same `occurredAt` changes
+    // nothing, a new one reopens it (C32); a reported resolution closes it.
     for (const conflict of request.conflicts) {
+      const existing = server.conflicts.get(conflict.clientConflictId)
+      if (existing?.occurredAt === conflict.occurredAt) continue
       server.conflicts.set(conflict.clientConflictId, { ...conflict, state: 'open', resolution: null })
     }
     for (const resolved of request.resolved) {
       const row = server.conflicts.get(resolved.clientConflictId)
       if (row) server.conflicts.set(resolved.clientConflictId, { ...row, state: 'resolved', resolution: resolved.resolution })
     }
-    const answer = FolderSyncReportResponseSchema.parse({ status: server.status, instructions: server.instructions })
+    // Every row still `resolving` is relayed, in every answer, until it settles.
+    const relayed = [...server.conflicts.values()]
+      .filter((row) => row.state === 'resolving' && (row.resolution === 'keep_mine' || row.resolution === 'keep_nessie'))
+      .sort((a, b) => a.occurredAt.localeCompare(b.occurredAt))
+      .map((row) => ({
+        clientConflictId: row.clientConflictId,
+        resolution: row.resolution as 'keep_mine' | 'keep_nessie',
+        expectedOccurredAt: row.occurredAt,
+      }))
+    const instructions = {
+      heldDeletes: server.instructions.heldDeletes,
+      resolveConflicts: [...relayed, ...server.instructions.resolveConflicts],
+    }
+    const answer = FolderSyncReportResponseSchema.parse({ status: server.status, instructions })
     server.instructions = { heldDeletes: null, resolveConflicts: [] }
     return answer
   } },

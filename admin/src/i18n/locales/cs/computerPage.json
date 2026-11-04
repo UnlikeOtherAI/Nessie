@@ -283,10 +283,10 @@
       "sensitiveIncluded": "Zahrnuty",
       "sensitiveExcluded": "Vynechány"
     },
-    "notSynced": "{{count}} dokumentů zůstává jen v Nessie, například omezené.",
-    "notSynced_one": "Jeden dokument zůstává jen v Nessie, například omezený.",
-    "notSynced_few": "{{count}} dokumenty zůstávají jen v Nessie, například omezené.",
-    "notSynced_other": "{{count}} dokumentů zůstává jen v Nessie, například omezené.",
+    "notSynced": "{{count}} položek se nesynchronizuje: záměrně vynechané prostory, například omezené, dokumenty, ve kterých zatím nic není, a odkazy.",
+    "notSynced_one": "Jedna položka se nesynchronizuje: záměrně vynechaný prostor, dokument, ve kterém zatím nic není, nebo odkaz.",
+    "notSynced_few": "{{count}} položky se nesynchronizují: záměrně vynechané prostory, například omezené, dokumenty, ve kterých zatím nic není, a odkazy.",
+    "notSynced_other": "{{count}} položek se nesynchronizuje: záměrně vynechané prostory, například omezené, dokumenty, ve kterých zatím nic není, a odkazy.",
     "controls": {
       "pause": "Pozastavit",
       "resume": "Obnovit",
@@ -329,6 +329,11 @@
       "open": "Otevřít dokument",
       "applying": "Vaše volba se provádí na počítači {{name}}…"
     },
+    "notes": {
+      "title": "Poznámky synchronizace",
+      "description": "Co synchronizace vyřešila sama, nebo co zatím synchronizovat nejde. Nic z toho nečeká na vaše rozhodnutí; poznámku po přečtení zavřete.",
+      "list": "Poznámky synchronizace"
+    },
     "reason": {
       "edited_on_both_sides": "Změněno v Nessie i na počítači {{name}} zároveň. Obě verze zůstávají: vaše jako kopie ke kontrole.",
       "created_on_both_sides": "Vytvořeno na obou místech se stejným názvem. Obě zůstávají: vaše jako kopie ke kontrole.",
@@ -337,12 +342,13 @@
       "folder_deleted_here_child_restored": "Jeho složka byla na počítači {{name}} smazána, ale soubor se změnil v Nessie, takže se obojí vrátilo.",
       "folder_deleted_in_nessie_child_recreated": "Jeho složka byla smazána v Nessie, zatímco jste soubor upravovali. Obojí bylo vytvořeno znovu.",
       "renamed_in_nessie": "Přejmenováno nebo přesunuto v Nessie, zatímco jste to přejmenovali. Zůstal název z Nessie.",
+      "moved_to_other_space": "Na počítači {{name}} se soubory nedají přesouvat mezi prostory, proto se vrátil zpět. Do jiného prostoru ho přesuňte v Nessie.",
       "type_changed": "Soubor a složka měly stejný název. Ten na počítači {{name}} byl přejmenován.",
       "read_only_document_formatting": "Dokument má formátování, které soubor neudrží, proto je na počítači {{name}} jen pro čtení. Vaše úprava je uložena vedle.",
       "read_only_spreadsheet": "Tabulky jsou na počítači {{name}} jen pro čtení; upravujte je v Nessie. Vaše úprava je uložena vedle.",
       "read_only_published": "Tento dokument můžete číst, ale ne měnit. Vaše úprava je uložena vedle.",
       "read_only_no_write_access": "Tento dokument nemůžete měnit. Vaše úprava je uložena vedle.",
-      "access_removed": "K tomuto dokumentu už nemáte přístup, proto byl z počítače {{name}} odstraněn.",
+      "access_removed": "K tomuto prostoru už v Nessie nemáte přístup, proto se jeho složka na počítači {{name}} přesunula do smazaných souborů.",
       "access_removed_edit_kept": "Přístup jste ztratili během úprav. Vaše úprava se nenahrála a zůstává na počítači {{name}}.",
       "too_large": "Příliš velký na synchronizaci. Zůstává na počítači {{name}}.",
       "storage_full": "Úložiště vaší organizace je plné. Synchronizace to zkusí znovu později.",

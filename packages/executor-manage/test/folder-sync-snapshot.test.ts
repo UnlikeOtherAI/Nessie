@@ -181,6 +181,42 @@ dbTest('changes describe every page they name, report archives and lost access a
   }
 })
 
+dbTest('a change row about a page the owner cannot read names it by id only', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  try {
+    await goLive(prisma, world, false)
+    const folder = await world.page(world.spaces.project.id, { kind: 'folder', title: 'Board' })
+    const start = (await snapshot(prisma, world)).cursors
+    const hidden = [
+      await world.page(world.spaces.project.id, {
+        title: 'Layoff list', body: '<p>x</p>', parentPageId: folder.id, sensitivityTier: 'restricted',
+      }),
+      await world.page(world.spaces.project.id, {
+        title: 'Agent scratch', body: '<p>x</p>', parentPageId: folder.id, privateToAgentId: world.agent.id,
+      }),
+      await world.page(world.spaces.project.id, {
+        title: 'Bonus pool', body: '<p>x</p>', parentPageId: folder.id, sensitivityTier: 'sensitive',
+      }),
+    ]
+    const answer = await changes(prisma, world, start)
+    for (const page of hidden) {
+      assert.ok(answer.gonePageIds.includes(page.id))
+      const rows = answer.changes.filter((row) => row.pageId === page.id)
+      assert.ok(rows.length > 0)
+      for (const row of rows) {
+        assert.equal(row.title, null)
+        assert.equal(row.parentPageId, null)
+      }
+    }
+    const wire = JSON.stringify(answer)
+    for (const title of ['Layoff list', 'Agent scratch', 'Bonus pool']) assert.ok(!wire.includes(title), title)
+  } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
 dbTest('a waiting pull wakes on the journal notification, not on its fallback poll', async () => {
   const prisma = syncPrisma()
   const world = await seedSyncWorld(prisma)

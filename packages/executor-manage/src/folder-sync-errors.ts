@@ -55,9 +55,17 @@ export const folderSyncError = (
   details?: Record<string, unknown>,
 ): FolderSyncError => new FolderSyncError(EXECUTOR_FOLDER_SYNC_ERROR_CODES[name], message, details)
 
-/** The per-executor windows a machine key alone can spend (`@nessie/db` rate-limit store). */
+/**
+ * The per-executor windows a machine key alone can spend (`@nessie/db`
+ * rate-limit store). Downloads have their own: an initial sync is one GET per
+ * file, so a team of 5,000 files needs about nine minutes at 600 a minute,
+ * where sharing the calls window (or the old per-IP 120) made it most of an
+ * hour. Every other call keeps the calls window; an upload part counts in
+ * both the calls and the parts windows.
+ */
 export const FOLDER_SYNC_RATE = {
   windowMs: 60_000,
   calls: { bucket: 'executor.folder_sync.executor', max: 600 },
+  downloads: { bucket: 'executor.folder_sync.downloads', max: 600 },
   parts: { bucket: 'executor.folder_sync.parts', max: 60 },
 } as const

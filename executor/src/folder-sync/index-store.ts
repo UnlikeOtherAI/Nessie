@@ -83,6 +83,11 @@ export type IndexFile = {
   /** Started, not finished: replayed (each re-checks its expectation). */
   pending: Array<{ actionId: string; action: ReconcileAction }>
   installs: InstallRecord[]
+  /**
+   * Space id → the directory that last held it here. A space's directory is
+   * renamed or removed from this, not from its entries, so an empty one is too.
+   */
+  spaceDirs: Record<string, string>
 }
 
 export const emptyIndex = (): IndexFile => ({
@@ -95,6 +100,7 @@ export const emptyIndex = (): IndexFile => ({
   bases: {},
   pending: [],
   installs: [],
+  spaceDirs: {},
 })
 
 /** Apply one record to the index in memory. Idempotent for a record already applied. */
@@ -178,7 +184,8 @@ export const parseIndex = (text: string | null): IndexFile => {
   if (parsed.version !== INDEX_FORMAT_VERSION) {
     throw new IndexCorruptError(`index.json has format ${String(parsed.version)}, expected ${INDEX_FORMAT_VERSION}.`)
   }
-  return parsed
+  // An index written before space directories were kept knows none.
+  return { ...parsed, spaceDirs: parsed.spaceDirs ?? {} }
 }
 
 /**
@@ -269,6 +276,13 @@ export class FolderSyncIndexStore {
   /** A new manifest and the cursors it implies, written in one index write (A12.7). */
   async replaceManifest(manifest: RemoteManifest, cursors: FolderSyncCursors): Promise<void> {
     this.current = { ...this.current, manifest, cursors }
+    await this.compact()
+  }
+
+  /** Where each space's directory is now; written only when it changed. */
+  async setSpaceDirs(spaceDirs: Record<string, string>): Promise<void> {
+    if (JSON.stringify(spaceDirs) === JSON.stringify(this.current.spaceDirs)) return
+    this.current = { ...this.current, spaceDirs }
     await this.compact()
   }
 

@@ -84,6 +84,11 @@ export const folderSyncRootLabel = (root: string): string => basename(resolve(ro
 export type FolderSyncMarker = { syncId: string; executorId: string; teamFolder: string | null; createdAt: string }
 
 const MARKER_PREFIX = '.nessie-sync-'
+const MARKER_NAME = /^\.nessie-sync-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu
+
+/** A sync's marker (not the engine's own `.nessie-sync-move-…`, `-part-…` or `-aside-…` siblings). */
+export const isSyncMarkerName = (name: string): boolean => MARKER_NAME.test(name)
+
 export const markerPath = (root: string, executorId: string): string => join(root, `${MARKER_PREFIX}${executorId}`)
 
 export const readMarker = async (root: string, executorId: string): Promise<FolderSyncMarker | null> => {
@@ -128,15 +133,32 @@ const overlaps = (a: string, b: string): boolean => inside(a, b) || inside(b, a)
 
 const real = (path: string): Promise<string> => realpath(path).catch(() => resolve(path))
 
+/** True when a marker beside `root` or above it names a team folder of another sync that holds `root`. */
+const insideAnotherSync = async (root: string, executorId: string): Promise<boolean> => {
+  for (let dir = resolve(root); ; dir = dirname(dir)) {
+    const names = await readdir(fsPath(dir)).catch(() => [] as string[])
+    for (const name of names) {
+      if (!isSyncMarkerName(name) || name === `${MARKER_PREFIX}${executorId}`) continue
+      const other = await readMarker(dir, name.slice(MARKER_PREFIX.length))
+      if (other?.teamFolder && inside(join(dir, other.teamFolder), root)) return true
+    }
+    if (dirname(dir) === dir) return false
+  }
+}
+
 /**
  * Why `root` cannot be the sync folder, or null when it can: absolute, an
  * existing writable directory that is not a link, not inside, equal to or
  * containing any workspace folder (agents' reach) or the agents' `~/Nessie`,
- * and nowhere near the executor's state.
+ * nowhere near the executor's state, and not inside another team's synced
+ * folder on this computer (that sync would send this team's files to its own
+ * team, and this one the other's).
  */
 export const syncRootRefusal = async (
   root: string,
-  context: { workspaceFolders: readonly ExecutorWorkspaceFolder[]; stateDir: string; home?: string },
+  context: {
+    workspaceFolders: readonly ExecutorWorkspaceFolder[]; stateDir: string; executorId: string; home?: string
+  },
 ): Promise<FolderSyncConsoleRefusal | null> => {
   if (!isAbsolute(root)) return 'root_not_absolute'
   const found = await lstatOrNull(resolve(root))
@@ -154,6 +176,9 @@ export const syncRootRefusal = async (
   const stateRoot = dirname(resolve(context.stateDir))
   if (overlaps(rootReal, await real(stateRoot)) || overlaps(resolve(root), stateRoot)) {
     return 'root_inside_state_directory'
+  }
+  if (await insideAnotherSync(root, context.executorId) || await insideAnotherSync(rootReal, context.executorId)) {
+    return 'root_inside_other_sync'
   }
   if (!await directoryWritable(resolve(root))) return 'root_not_writable'
   return null
