@@ -189,7 +189,8 @@ runDatabaseTest('an unknown verdict can be overwritten by a later source', async
   await withSeed(t, async (prisma, pool, s) => {
     const thought = await insertThought(pool, s, 'Ask finance before refunds.')
     const runId = await makeRun(prisma, s, 'completed')
-    const { recallId } = (await markRecallApplied({ organizationId: s.organizationId, runId, thoughtId: thought }, pool))!
+    const applied = await markRecallApplied({ organizationId: s.organizationId, runId, thoughtId: thought }, pool)
+    const recallId = applied!.recallId
     await recordRecallOutcome({ organizationId: s.organizationId, outcome: 'unknown', source: 'verifier',
       target: { recallId } }, pool)
     await recordRecallOutcome({ organizationId: s.organizationId, outcome: 'pass', source: 'reaction',
