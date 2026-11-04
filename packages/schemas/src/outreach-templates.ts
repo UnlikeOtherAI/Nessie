@@ -107,6 +107,13 @@ export const MessageTemplateListQuerySchema = z.object({
 }).strict()
 export type MessageTemplateListQuery = z.infer<typeof MessageTemplateListQuerySchema>
 
+/** Translate variant: a channel's wording in another language, made from the template's own wording. */
+export const MessageTemplateVariantTranslateSchema = z.object({
+  channel: OutreachChannelSchema,
+  language: ClientLanguageTagSchema,
+}).strict()
+export type MessageTemplateVariantTranslate = z.infer<typeof MessageTemplateVariantTranslateSchema>
+
 /** Submit for approval: the category the provider is asked to approve the variant under. */
 export const OutreachWhatsAppSubmitSchema = z.object({ category: OutreachProviderCategorySchema }).strict()
 export type OutreachWhatsAppSubmit = z.infer<typeof OutreachWhatsAppSubmitSchema>

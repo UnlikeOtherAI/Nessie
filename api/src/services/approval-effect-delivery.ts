@@ -3,8 +3,10 @@ import { approvalVisibilityWhere } from './approval-visibility.js'
 import { prepareApprovalEffectActor } from './approval-effect-authority.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { APPROVAL_ACTIONS, AuthorizedActionContextSchema, isAdminRole } from '@nessie/schemas'
-import { runApprovalEffect, approvalResumeEffect, deepCrmApprovalPresser } from './approval-effects.js'
+import { runApprovalEffect, approvalResumeEffect, deepCrmApprovalPresser,
+  type ApprovalEffectServices } from './approval-effects.js'
 import { resumeDeepCrmRunFromApproval, terminalizeRejectedToolApproval } from './approval-resume.js'
+import { rejectOutreachBatchForApproval } from './comms/outreach/effect.js'
 
 const RETRY_MS = 60_000
 const LEASE_MS = 5 * 60_000
@@ -12,6 +14,7 @@ const LEASE_MS = 5 * 60_000
 /** At-least-once effect delivery. Each effect's existing durable transition is idempotent. */
 export const deliverApprovalEffect = async (
   prisma: PrismaClient, approvalId: string, humanAuthority?: HumanAuthorityAdmission,
+  services: ApprovalEffectServices = {},
 ): Promise<void> => {
   const now = new Date()
   const claimed = await prisma.approvalRequest.updateMany({
@@ -43,9 +46,11 @@ export const deliverApprovalEffect = async (
     let retry = false
     if (approval.status === 'approved') {
       const effect = await runApprovalEffect(prisma, { id: approval.id, action: approval.action,
-        context: approval.context as Record<string, unknown> | null }, actorContext, humanAuthority)
+        context: approval.context as Record<string, unknown> | null }, actorContext, humanAuthority, services)
       note = effect.note
       retry = effect.retry ?? false
+    } else if (approval.action === APPROVAL_ACTIONS.clientsBatchSend) {
+      note = await rejectOutreachBatchForApproval(prisma, approval)
     } else if (approval.action === APPROVAL_ACTIONS.toolInvoke) {
       note = await terminalizeRejectedToolApproval(prisma, approval.id) ? 'run rejected' : 'run no longer waiting'
     } else if (approval.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
@@ -76,7 +81,7 @@ export const deliverApprovalEffect = async (
 
 /** New decisions and migrated legacy intents recover without a second human click. */
 export const sweepApprovalEffects = async (
-  prisma: PrismaClient, humanAuthority?: HumanAuthorityAdmission,
+  prisma: PrismaClient, humanAuthority?: HumanAuthorityAdmission, services: ApprovalEffectServices = {},
 ): Promise<void> => {
   const now = new Date()
   const pending = await prisma.approvalRequest.findMany({
@@ -91,7 +96,7 @@ export const sweepApprovalEffects = async (
   })
   for (const approval of pending) {
     try {
-      await deliverApprovalEffect(prisma, approval.id, humanAuthority)
+      await deliverApprovalEffect(prisma, approval.id, humanAuthority, services)
     } catch {
       // A claim/read/storage failure affects this intent only. Its lease or
       // retry remains durable, and the rest of the batch still makes progress.

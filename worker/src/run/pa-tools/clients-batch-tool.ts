@@ -8,6 +8,7 @@ import {
   outreachBatchCardWords,
   UiLanguageSchema,
   UserPreferencesSchema,
+  type OutreachBatchApprovalContext,
   type OutreachBatchPreview,
   type OutreachChannel,
   type UiLanguage,
@@ -196,13 +197,14 @@ export const runClientsBatchProposeTool = async (
     }
     const recipientsLine = `${OUTREACH_CARD_WORDS[ui].recipients}: ${preview
       ? preview.recipients.toLocaleString(ui) : OUTREACH_CARD_WORDS[ui].audienceOnSend}`
+    const admits: OutreachBatchApprovalContext = { batchId: batch.id, teamId: channel.teamId }
     const created = await createApprovalRequestOnce(context.prisma, {
       action: APPROVAL_ACTIONS.clientsBatchSend,
       actorContext: context.actorContext,
       channelId: context.channel.id,
-      // `batchId` and `teamId` are what the press admits; `preview` is what a renderer draws the card from.
-      context: { audience: recipientsLine, batchId: batch.id, commsEndpointId: channel.endpointId,
-        headline: words.title, preview, teamId: channel.teamId },
+      // `admits` is what the press's effect reads; `preview` is what a renderer draws the card from.
+      context: { ...admits, audience: recipientsLine, commsEndpointId: channel.endpointId, headline: words.title,
+        preview },
       expiresInMs: APPROVAL_EXPIRY_UNATTENDED_MS,
       lockKey: `outreach-propose:${organizationId}:${context.agentId}`,
       matches: (pending) => pending.toolCallId === context.toolCallId,
