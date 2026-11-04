@@ -80,8 +80,9 @@ try {
       const peer = frame({ clientId: crypto.randomUUID(), person: people[0], resourceId: documentId, mode: 'editing' })
       peer.location.surface = 'wireframe'; peer.location.anchor = { kind: 'file', path: 'content/pages/home.yaml' }
       await feed(page, [['collab.presence', peer]])
-      await page.getByTestId('collab-presence-tile').filter({ hasText: 'DR' }).waitFor()
-      assert.match(await page.getByTestId('collab-presence-tile').first().getAttribute('aria-label'),
+      const presenceTile = page.locator('[data-testid="collab-presence-tile"]:visible')
+      await presenceTile.waitFor()
+      assert.match(await presenceTile.getAttribute('aria-label'),
         /Dana Rivera.*content\/pages\/home.yaml/)
       await capture('lines-presence')
       state.conflictNext = true
