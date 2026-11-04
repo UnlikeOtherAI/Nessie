@@ -17,10 +17,10 @@ export const setAgentMemoryReliable = async (deps: AgentMemoriesDeps, actor: Aut
   if (!memory.canForget || !deps.client || !['procedure', 'template', 'example'].includes(memory.role)) {
     throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot change this memory.')
   }
-  let person = { actor, agentId, destinationId: `knowledge:${agentId}`, grantId: '' }
-  const materialised = await deps.client.human('materialise', { revisionId, mode: 'inspection', maxTokens: 1_000_000 }, person)
+  const reader = { actor, agentId, destinationId: `knowledge:${agentId}` }
+  const materialised = await deps.client.human('materialise', { revisionId, mode: 'inspection', maxTokens: 1_000_000 }, reader)
   if (materialised.status !== 'materialised') throw new AgentMemoryError(404, 'MEMORY_NOT_FOUND', 'Memory not found')
-  person = { ...person, grantId: memoryReliabilityGrant({ markdownHash: materialised.revision.canonicalHash,
+  const person = { ...reader, grantId: memoryReliabilityGrant({ markdownHash: materialised.revision.canonicalHash,
     role: materialised.revision.role, risk: materialised.revision.risk }) }
   if (reliable) {
     if (!materialised.revision.bundleHash) throw new AgentMemoryError(409, 'MEMORY_UNAVAILABLE', 'Memory bundle unavailable.')

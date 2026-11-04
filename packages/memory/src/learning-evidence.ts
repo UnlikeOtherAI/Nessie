@@ -12,7 +12,7 @@ export const loadLearningCaptureEvidence = async (
     pool.query(`SELECT DISTINCT t.id::text, COALESCE(t.metadata->>'kind', 'knowledge') AS kind,
       left(COALESCE(t.metadata->'learning'->>'descriptor', t.content), 200) AS descriptor
       FROM thought_recalls r JOIN thoughts t ON t.id = r.thought_id
-      WHERE r.run_id = $1::uuid AND t.deleted_at IS NULL ORDER BY t.id LIMIT 10`, [runId]),
+      WHERE r.run_id = $1::uuid AND t.deleted_at IS NULL ORDER BY t.id::text LIMIT 10`, [runId]),
   ])
   return { runId, tools: tools.rows as LearningCaptureEvidence['tools'],
     existing: held.rows as LearningCaptureEvidence['existing'] }

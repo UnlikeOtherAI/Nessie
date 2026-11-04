@@ -393,7 +393,8 @@ const recordOutcomeInTransaction = async (
     const eventId = `memory-use:${row.recallId}:${input.outcome}`
     await db.query(`INSERT INTO queue_jobs (topic, payload, idempotency_key, max_attempts)
       VALUES ('memory.outcome.report', $1::jsonb, $2, 1000) ON CONFLICT (idempotency_key) DO NOTHING`,
-    [JSON.stringify({ actorContext: input.reportAs, eventId, ...row, outcome: input.outcome, source: input.source }), eventId])
+    [JSON.stringify({ actorContext: input.reportAs, eventId, ...row,
+      outcome: input.outcome, source: input.source }), eventId])
   }
   if (input.outcome === 'fail') for (const row of decided) {
     await applyLocalLearningEvent(db, { organizationId: input.organizationId, thoughtId: row.thoughtId,
