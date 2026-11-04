@@ -57,6 +57,7 @@ const only = process.env.OUTREACH_ONLY?.split(',').map((name) => name.trim()).fi
 const screens = only.length > 0 ? SCREENS.filter((screen) => only.includes(screen.name)) : SCREENS
 const flow = process.env.OUTREACH_FLOW !== '0'
 const widths = (process.env.OUTREACH_WIDTHS ?? '1280,390').split(',').map(Number)
+const FIRST_LOAD_MS = Number(process.env.OUTREACH_FIRST_LOAD_MS ?? 900_000)
 await assertFreshServersAvailable()
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
@@ -90,9 +91,9 @@ try {
     const tab = await context.newPage()
     const errors = []
     tab.on('pageerror', (error) => { errors.push(String(error)); console.error(`page error at ${width}px: ${String(error)}`) })
-    for (const screen of screens) {
-      // A cold Vite pre-bundles on the first request, which can take a while once.
-      await tab.goto(`${FIXTURE}?${screen.query}`, { timeout: 300_000 })
+    for (const [index, screen] of screens.entries()) {
+      // A cold Vite pre-bundles on the first request, which on a busy disk can take many minutes once.
+      await tab.goto(`${FIXTURE}?${screen.query}`, { timeout: index === 0 ? FIRST_LOAD_MS : 300_000 })
       if (screen.open || screen.menu) {
         await tab.locator('main').getByRole('heading', { level: 1 }).first().waitFor({ timeout: 120_000 })
         await tab.locator('main').getByRole('button').filter({ hasText: /\S/ }).first().waitFor({ timeout: 120_000 })
