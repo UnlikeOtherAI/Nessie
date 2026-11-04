@@ -27,10 +27,12 @@ try {
     const observer = await observerContext.newPage()
     const errors = []
     const securityErrors = []
+    const consoleErrors = []
     for (const tab of [page, observer]) {
       tab.setDefaultTimeout(30_000); tab.setDefaultNavigationTimeout(120_000)
       tab.on('pageerror', error => errors.push(String(error)))
       tab.on('console', message => {
+        if (message.type() === 'error') consoleErrors.push(message.text())
         if (message.text().includes('Content Security Policy')) securityErrors.push(message.text())
       })
     }
@@ -123,7 +125,7 @@ try {
     } catch (error) {
       await capture('failure').catch(() => {})
       await writeFile(resolve(output, `failure-${width}.json`), JSON.stringify({
-        error: String(error), errors, securityErrors, url: page.url(),
+        error: String(error), errors, securityErrors, consoleErrors, url: page.url(),
         body: await page.locator('body').innerText().catch(() => ''),
         observer: { url: observer.url(), body: await observer.locator('body').innerText().catch(() => '') },
         frames: await Promise.all(page.frames().filter(frame => frame !== page.mainFrame())
