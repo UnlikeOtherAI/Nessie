@@ -11,6 +11,8 @@ export type RecallLedgerDefinition = {
 export type RecallLedgerEntry = {
   contentId: string
   requesterUserId: string | null
+  /** The run the recall was made for; null outside a run. */
+  runId?: string | null
   sessionId?: string
   channelId?: string
   outputAudienceType: string | null
@@ -125,7 +127,8 @@ export const writeRecallLedgerEntries = async (
        rank_position,
        retrieval_mode,
        was_injected,
-       was_referenced
+       was_referenced,
+       run_id
      )
      SELECT
        gen_random_uuid(),
@@ -144,7 +147,8 @@ export const writeRecallLedgerEntries = async (
        recall.rank_position,
        recall.retrieval_mode,
        recall.was_injected,
-       recall.was_referenced
+       recall.was_referenced,
+       recall.run_id
      FROM unnest(
        $1::uuid[],
        $2::uuid[],
@@ -158,7 +162,8 @@ export const writeRecallLedgerEntries = async (
        $10::int[],
        $11::text[],
        $12::boolean[],
-       $13::boolean[]
+       $13::boolean[],
+       $14::uuid[]
      ) AS recall(
        content_id,
        requester_user_id,
@@ -172,7 +177,8 @@ export const writeRecallLedgerEntries = async (
        rank_position,
        retrieval_mode,
        was_injected,
-       was_referenced
+       was_referenced,
+       run_id
      )
      RETURNING
        id,
@@ -194,6 +200,7 @@ export const writeRecallLedgerEntries = async (
       entries.map((entry) => entry.retrievalMode),
       entries.map((entry) => entry.wasInjected ?? false),
       entries.map((entry) => entry.wasReferenced ?? false),
+      entries.map((entry) => entry.runId ?? null),
     ],
   )
 
@@ -203,9 +210,15 @@ export const writeRecallLedgerEntries = async (
   )
 }
 
+/**
+ * Set a flag on recall rows of one run. A row made for another run, or outside
+ * any run when one is named, is never touched: a run marks only what it was
+ * shown itself.
+ */
 const markRecallLedgerFlag = async (
   definition: RecallLedgerDefinition,
   recallIds: string[],
+  runId: string | null,
   flagColumn: 'was_injected' | 'was_referenced',
   db: Queryable,
 ): Promise<number> => {
@@ -217,8 +230,9 @@ const markRecallLedgerFlag = async (
   const result = await db.query(
     `UPDATE ${ledger.tableName}
      SET ${flagColumn} = true
-     WHERE id = ANY($1::uuid[])`,
-    [recallIds],
+     WHERE id = ANY($1::uuid[])
+       AND run_id IS NOT DISTINCT FROM $2::uuid`,
+    [recallIds, runId],
   )
 
   return result.rowCount ?? 0
@@ -227,13 +241,15 @@ const markRecallLedgerFlag = async (
 export const markRecallLedgerInjected = async (
   definition: RecallLedgerDefinition,
   recallIds: string[],
+  runId: string | null,
   db: Queryable,
 ): Promise<number> =>
-  markRecallLedgerFlag(definition, recallIds, 'was_injected', db)
+  markRecallLedgerFlag(definition, recallIds, runId, 'was_injected', db)
 
 export const markRecallLedgerReferenced = async (
   definition: RecallLedgerDefinition,
   recallIds: string[],
+  runId: string | null,
   db: Queryable,
 ): Promise<number> =>
-  markRecallLedgerFlag(definition, recallIds, 'was_referenced', db)
+  markRecallLedgerFlag(definition, recallIds, runId, 'was_referenced', db)

@@ -88,7 +88,7 @@ export const runMemorySearchTool = async (
   // What the model asked for is what it chose to use: these thoughts are
   // referenced, not just loaded (the recall ledger's `referenced`).
   const recallIds = memories.flatMap((memory) => memory.recallId ? [memory.recallId] : [])
-  if (recallIds.length > 0) await markRecallsReferenced(recallIds, capture.pool).catch(() => 0)
+  if (recallIds.length > 0) await markRecallsReferenced(recallIds, run.run.id, capture.pool).catch(() => 0)
   const admitted = learned ? learnedShownByThoughts(memories, learned) : new Set<string>()
   const fromService = [
     ...(learned?.entries ?? []).map((entry) => ({ id: entry.revisionId, text: entry.text })),

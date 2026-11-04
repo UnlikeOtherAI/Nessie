@@ -142,6 +142,7 @@ const buildRecallLogEntries = (
   results.map((result) => ({
     thoughtId: result.id,
     requesterUserId: input.userId,
+    runId: input.runId ?? null,
     sessionId: input.sessionId,
     channelId: input.channelId,
     outputAudienceType: input.outputAudienceType,
@@ -385,6 +386,7 @@ const rankThoughtsInScopes = async (
   const recalls: RecallLogEntry[] = mappedResults.map((result) => ({
     thoughtId: result.id,
     requesterUserId: input.userId,
+    runId: input.runId ?? null,
     sessionId: input.sessionId,
     channelId: input.channelId,
     outputAudienceType: null,

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  calculateOutcomeScore,
   calculateRecencyScore,
+  calculateUsePrior,
   fuseHybridCandidates,
   HYBRID_FUSION_CONFIG,
   reciprocalRankScore,
@@ -18,10 +18,10 @@ const closeTo = (actual: number, expected: number): void => {
 
 test('fusion constants match the SQL hybrid retrieval formula', () => {
   assert.deepEqual(HYBRID_FUSION_CONFIG, {
-    outcomeWeight: 0.005,
     recencyDecayPerDay: 0.01,
     recencyWeight: 0.01,
     reciprocalRankK: 60,
+    useWeight: 0.05,
   })
 })
 
@@ -40,12 +40,13 @@ test('reciprocal rank and recency scoring match match_thoughts_hybrid', () => {
   )
 })
 
-test('outcome scoring orders successful reasoning above partial pending and failed', () => {
-  assert.equal(calculateOutcomeScore(['successful']), 1)
-  assert.equal(calculateOutcomeScore(['partially']), 0.66)
-  assert.equal(calculateOutcomeScore(['pending']), 0.33)
-  assert.equal(calculateOutcomeScore(['failed']), 0)
-  assert.equal(calculateOutcomeScore(['failed', 'successful']), 1)
+test('the use prior matches remember.ninja and stays within five percent', () => {
+  assert.equal(calculateUsePrior(null), 1)
+  assert.equal(calculateUsePrior({ applied: 0, failed: 0, passed: 0 }), 1)
+  closeTo(calculateUsePrior({ applied: 2, failed: 0, passed: 2 }), 1 + 0.05 * (Math.log(5) / Math.log(11)))
+  closeTo(calculateUsePrior({ applied: 1, failed: 1, passed: 0 }), 1 + 0.05 * (Math.log(2) / Math.log(11)) - 0.05 / 3)
+  closeTo(calculateUsePrior({ applied: 50, failed: 0, passed: 50 }), 1.05)
+  assert.ok(calculateUsePrior({ applied: 0, failed: 1000, passed: 0 }) > 0.95)
 })
 
 test('hybrid fusion orders by RRF plus weighted recency, then created_at desc', () => {
@@ -85,19 +86,19 @@ test('hybrid fusion orders by RRF plus weighted recency, then created_at desc', 
   )
   closeTo(
     fused[0]?.similarity ?? 0,
-    (1 / 61) + (1 / 63) + ((1 / 1.01) * 0.01) + (0.33 * 0.005),
+    (1 / 61) + (1 / 63) + ((1 / 1.01) * 0.01),
   )
   closeTo(
     fused[1]?.similarity ?? 0,
-    (1 / 62) + (1 * 0.01) + (0.33 * 0.005),
+    (1 / 62) + (1 * 0.01),
   )
   closeTo(
     fused[2]?.similarity ?? 0,
-    (1 / 61) + ((1 / 1.3) * 0.01) + (0.33 * 0.005),
+    (1 / 61) + ((1 / 1.3) * 0.01),
   )
 })
 
-test('hybrid fusion includes outcome weighting in the fused similarity', () => {
+test('hybrid fusion multiplies the fused similarity by the use prior', () => {
   const fused = fuseHybridCandidates({
     now: '2026-04-10T00:00:00.000Z',
     semanticCandidates: [
@@ -105,7 +106,7 @@ test('hybrid fusion includes outcome weighting in the fused similarity', () => {
         candidate: {
           createdAt: '2026-04-10T00:00:00.000Z',
           id: 'failed',
-          outcomeStatuses: ['failed'],
+          useCounts: { applied: 1, failed: 1, passed: 0 },
         },
         rank: 1,
       },
@@ -113,7 +114,7 @@ test('hybrid fusion includes outcome weighting in the fused similarity', () => {
         candidate: {
           createdAt: '2026-04-10T00:00:00.000Z',
           id: 'successful',
-          outcomeStatuses: ['successful'],
+          useCounts: { applied: 2, failed: 0, passed: 2 },
         },
         rank: 1,
       },

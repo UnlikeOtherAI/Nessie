@@ -1,24 +1,25 @@
 export const HYBRID_FUSION_CONFIG = {
-  outcomeWeight: 0.005,
   recencyDecayPerDay: 0.01,
   recencyWeight: 0.01,
   reciprocalRankK: 60,
+  /** The use prior's reach: at most this share of the fused score, up or down. */
+  useWeight: 0.05,
 } as const
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-export type RetrievalOutcomeStatus =
-  | 'successful'
-  | 'partially'
-  | 'pending'
-  | 'failed'
-  | 'superseded'
+/** How often a memory was applied, and how those applications went (`thoughts.*_count`). */
+export type RetrievalUseCounts = {
+  applied: number
+  failed: number
+  passed: number
+}
 
 export type RetrievalCandidateBase = {
   id: string
   createdAt: Date | string
   lastAccessedAt?: Date | string | null
-  outcomeStatuses?: RetrievalOutcomeStatus[] | null
+  useCounts?: RetrievalUseCounts | null
 }
 
 export type RankedRetrievalCandidate<T extends RetrievalCandidateBase> = {
@@ -29,11 +30,11 @@ export type RankedRetrievalCandidate<T extends RetrievalCandidateBase> = {
 export type FusedRetrievalResult<T extends RetrievalCandidateBase> = {
   candidate: T
   lexicalRank: number | null
-  outcomeScore: number
   recencyScore: number
   rrfScore: number
   semanticRank: number | null
   similarity: number
+  usePrior: number
 }
 
 export type FuseHybridCandidatesInput<T extends RetrievalCandidateBase> = {
@@ -74,29 +75,19 @@ export const calculateRecencyScore = (
   )
 }
 
-export const calculateOutcomeScore = (
-  statuses: RetrievalOutcomeStatus[] | null | undefined,
-): number => {
-  if (!statuses || statuses.length === 0) {
-    return 0.33
-  }
-
-  return Math.max(
-    ...statuses.map((status) => {
-      switch (status) {
-        case 'successful':
-          return 1
-        case 'partially':
-          return 0.66
-        case 'pending':
-          return 0.33
-        case 'superseded':
-          return 0.16
-        case 'failed':
-          return 0
-      }
-    }),
-  )
+/**
+ * The multiplier outcome evidence puts on a fused score: remember.ninja's
+ * use prior (`learning-search.ts`), mirrored by `match_thoughts_in_scopes`.
+ * Applications and passes lift a memory by at most `useWeight`, failures pull
+ * it down by at most as much, and a memory nobody has applied is unchanged.
+ */
+export const calculateUsePrior = (counts: RetrievalUseCounts | null | undefined): number => {
+  if (!counts) return 1
+  const { applied, failed, passed } = counts
+  const weight = HYBRID_FUSION_CONFIG.useWeight
+  return 1
+    + weight * Math.min(1, Math.log(1 + applied + passed) / Math.log(11))
+    - weight * failed / (applied + passed + failed + 1)
 }
 
 export const fuseHybridCandidates = <T extends RetrievalCandidateBase>(
@@ -136,20 +127,18 @@ export const fuseHybridCandidates = <T extends RetrievalCandidateBase>(
     )
     const semanticRank = pair.semantic?.rank ?? null
     const lexicalRank = pair.lexical?.rank ?? null
-    const outcomeScore = calculateOutcomeScore(candidate.outcomeStatuses)
+    const usePrior = calculateUsePrior(candidate.useCounts)
     const rrfScore = reciprocalRankScore(semanticRank)
       + reciprocalRankScore(lexicalRank)
 
     return {
       candidate,
       lexicalRank,
-      outcomeScore,
       recencyScore,
       rrfScore,
       semanticRank,
-      similarity: rrfScore
-        + (recencyScore * HYBRID_FUSION_CONFIG.recencyWeight)
-        + (outcomeScore * HYBRID_FUSION_CONFIG.outcomeWeight),
+      similarity: (rrfScore + (recencyScore * HYBRID_FUSION_CONFIG.recencyWeight)) * usePrior,
+      usePrior,
     }
   })
 
