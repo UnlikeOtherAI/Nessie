@@ -70,6 +70,39 @@ dbTest('explicit local preference review/correction/forget works with Remember d
   assert.deepEqual((await d.call('GET', '?store=local')).json().data.records, [])
 }))
 
+dbTest('a fact saved in a private chat can be reviewed and corrected without retaining its source copy', () => fixture(async (f, d) => {
+  const saved = await f.save('Lantern reference KRM-0083')
+  await d.prisma.thought.update({ where: { id: saved.id }, data: { ownerType: 'agent', ownerId: f.agent.id,
+    audienceType: 'channel', audienceId: f.channel.id, userId: null, memoryCategory: 'fact' } })
+  const sourceCopy = await d.prisma.thought.create({ data: { organizationId: f.org.id, teamId: f.a.id,
+    ownerType: 'user', ownerId: f.user.id, userId: f.user.id, audienceType: 'user', audienceId: f.user.id,
+    content: 'Please remember Lantern reference KRM-0083', contentHash: randomUUID(),
+    metadata: { memory_origin: 'user_authored_team_message', source_message_id: f.message.id } } })
+  const reader = await d.prisma.run.create({ data: { agentId: f.agent.id, threadId: f.thread.id, status: 'completed' } })
+  await markRecallApplied({ organizationId: f.org.id, runId: reader.id, thoughtId: saved.id }, d.pool)
+  const derivative = await d.prisma.thought.create({ data: { organizationId: f.org.id, teamId: f.a.id,
+    ownerType: 'agent', ownerId: f.agent.id, audienceType: 'channel', audienceId: f.channel.id,
+    content: 'The recalled reference was KRM-0083', contentHash: randomUUID(), memoryType: 'episodic',
+    memoryCategory: 'intent', metadata: { memory_origin: 'post_run_consolidation', source_run_id: reader.id } } })
+  const id = `local.${saved.id}`
+  const listed = await d.call('GET', '?store=local')
+  assert.equal(listed.statusCode, 200, listed.body)
+  assert.equal(listed.json().data.records[0]?.role, 'knowledge')
+  assert.equal((await d.call('GET', `/${id}`)).json().data.canEdit, true)
+  const edit = await d.call('POST', `/${id}/revisions`, { markdown: 'Lantern reference KRM-0091', requestId: randomUUID() })
+  assert.equal(edit.statusCode, 200, edit.body)
+  for (const retiredId of [saved.id, sourceCopy.id, derivative.id]) {
+    assert.ok((await d.prisma.thought.findUniqueOrThrow({ where: { id: retiredId } })).deletedAt)
+  }
+  const retired = await d.prisma.thought.findUniqueOrThrow({ where: { id: saved.id } })
+  assert.ok((retired.metadata as { memory_forgotten_run_ids: string[] }).memory_forgotten_run_ids.includes(reader.id),
+    'a queued reader episode remains blocked after its recall ledger is cleared')
+  const nextId = edit.json().data.revisionId as string
+  assert.equal((await d.call('GET', `/${nextId}`)).json().data.markdown, 'Lantern reference KRM-0091')
+  assert.equal((await d.call('POST', `/${nextId}/forget`)).statusCode, 200)
+  assert.deepEqual((await d.call('GET', '?store=local')).json().data.records, [])
+}))
+
 dbTest('both-entitled sibling team, other requester and revoked original source cannot list/read/change local preferences', () => fixture(async (f, d) => {
   const old = await f.save()
   const id = `local.${old.id}`

@@ -48,7 +48,9 @@ export const loadLocalMemory = async (deps: AgentMemoriesDeps, actor: Authorized
 
 const itemOf = (thought: ExplicitPersonalThought): AgentMemoryItem => ({
   otherAgent: false, recordId: localMemoryId(thought.id), revisionId: localMemoryId(thought.id),
-  role: 'preference', scope: 'personal', slot: null, state: 'active', text: thought.content, store: 'local',
+  role: thought.memoryCategory === 'preference' ? 'preference'
+    : thought.memoryType === 'procedural' ? 'procedure' : 'knowledge',
+  scope: 'personal', slot: null, state: 'active', text: thought.content, store: 'local',
 })
 
 export const listLocalMemories = async (deps: AgentMemoriesDeps, actor: AuthorizedActionContext,
