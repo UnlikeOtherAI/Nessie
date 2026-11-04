@@ -268,7 +268,10 @@ canonical write, inserted in the writer's own transaction by
   and never derive a cursor from another space's rows.
 - A row's `spaceId` is the page's space after the change; a cross-space move is
   one `page_moved` row in the destination. `page_archived` and `page_restored`
-  name the root of the subtree they changed.
+  name the root of the subtree they changed. Every path that brings a page
+  back into view journals `page_restored`: `restoreArchivedPage`, and
+  DeepWater's `restoreDeepWaterReportPage` for a deleted report page or an
+  archive with no recorded operation.
 - `page_renamed` covers every row-only change (title, visibility, sensitivity,
   metadata) and carries the new revision; a no-op autosave writes nothing.
   Spreadsheet live-op commits bump the revision without a row, so a sync move
