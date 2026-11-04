@@ -269,6 +269,8 @@
     "title": "Vérifier et envoyer"
   },
   "setup": {
+    "fields": "Valeurs pour cet envoi",
+    "fieldsHelp": "Ces valeurs sont utilisées pour tous les destinataires de cet envoi. Le nom et les champs du CRM sont remplis séparément pour chaque personne.",
     "channel": "Envoie depuis",
     "channelHelp": "Fixé à la création. Les réponses arrivent ici.",
     "language": "Langue",

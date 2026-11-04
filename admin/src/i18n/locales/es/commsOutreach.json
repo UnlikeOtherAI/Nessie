@@ -269,6 +269,8 @@
     "title": "Revisar y enviar"
   },
   "setup": {
+    "fields": "Valores para este envío",
+    "fieldsHelp": "Se usan para todas las personas de este envío. El nombre y los campos del CRM se rellenan por separado para cada persona.",
     "channel": "Envía desde",
     "channelHelp": "Se fijó al crearlo. Las respuestas llegan aquí.",
     "language": "Idioma",

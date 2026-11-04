@@ -269,6 +269,8 @@
     "title": "Prüfen und senden"
   },
   "setup": {
+    "fields": "Werte für diesen Versand",
+    "fieldsHelp": "Diese Werte gelten für alle in diesem Versand. Namen und CRM-Felder werden für jede Person einzeln ausgefüllt.",
     "channel": "Sendet von",
     "channelHelp": "Beim Erstellen festgelegt. Antworten kommen hier an.",
     "language": "Sprache",

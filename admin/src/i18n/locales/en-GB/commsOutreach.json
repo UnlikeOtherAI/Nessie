@@ -269,6 +269,8 @@
     "title": "Review and send"
   },
   "setup": {
+    "fields": "Values for this batch",
+    "fieldsHelp": "Used for everyone in this batch. Each person's name and CRM fields are filled in separately.",
     "channel": "Sends from",
     "channelHelp": "Set when the batch was made. Replies arrive here.",
     "language": "Language",

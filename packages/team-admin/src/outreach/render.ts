@@ -121,7 +121,12 @@ export const prepareOutreachRenderings = async (
     }
     await tx.outreachRendering.deleteMany({ where: { batchId, OR: [{ language: { notIn: languages } },
       { translatedFromRevision: { not: locked.revision } }] } })
+    // A concurrent review may have frozen this language while translation
+    // ran outside the lock. Keep its exact wording and return the same row.
+    const frozen = new Set(locked.renderings.filter((row) => row.translatedFromRevision === locked.revision)
+      .map((row) => row.language))
     for (const { language, wording } of made) {
+      if (frozen.has(language)) continue
       await tx.outreachRendering.create({ data: { batchId, body: wording.body, language, subject: wording.subject,
         translatedFromRevision: locked.revision, variantId: wording.variantId } })
     }

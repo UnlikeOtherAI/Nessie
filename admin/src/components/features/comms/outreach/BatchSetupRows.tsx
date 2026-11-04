@@ -8,6 +8,7 @@ import { SettingsGroup, SettingsRow } from '../../../shared/SettingsRows'
 import { CLIENT_LANGUAGE_CHOICES, languageName } from '../LanguagePicker'
 import { fromLocalInput, localTimeZone, toLocalInput } from '../newsletter/newsletter-format'
 import { MessageFields } from './MessageFields'
+import { BatchMergeFields } from './BatchMergeFields'
 import { messagePatch, type useBatchDraft } from './useBatchDraft'
 
 const TRANSLATION_SETTINGS_PATH = '/comms/translation-settings'
@@ -85,6 +86,9 @@ export const BatchSetupRows = ({ attempted, batch, editor, lists, locked, now, t
             templates={templates} value={draft.message} />
         </div>
       </SettingsRow>
+      <BatchMergeFields channel={batch.channel} disabled={locked} fields={draft.fields} message={draft.message}
+        onBlur={editor.autosave.flush} onChange={(fields) => change({ fields }, { fields }, true)}
+        templates={templates} />
       <SettingsRow description={t('setup.languageHelp')} layout="stacked" title={t('setup.language')}>
         <div className="grid w-full max-w-md gap-3">
           <Select aria-label={t('setup.sourceLanguage')} disabled={locked}

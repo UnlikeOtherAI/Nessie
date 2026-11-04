@@ -59,7 +59,8 @@ Outreach batches and message templates follow [outreach](../../standards/outreac
 `@nessie/worker` and `@nessie/admin` with `DATABASE_URL` exported. The API gate covers
 review-before-Send, loss of the manager grant, same-manager replacement reviews
 (including a newly observed contact language), and changes before a delayed approval effect.
-The team-admin gate rechecks exact approved WhatsApp revisions at admission.
+The team-admin gate rechecks exact approved WhatsApp revisions at admission
+and overlapping rendering preparation on the same revision.
 `test:alerts` on `@nessie/db` also verifies service-health alerts stay in the
 channel's tenant/team and disappear through service recovery without deleting their rows.
 The worker gate includes two OS sender processes overlapping on one batch; the
@@ -69,6 +70,7 @@ The local headless admin journey is `test:e2e:outreach`; customer services uses
 For the shared disclosure renderer, run `node scripts/run-tests.mjs ui
 test/agent-card-details-block.test.ts` from `admin/` locally. The outreach browser
 journey checks expanded wording, replacement reviews, phone action bounds and
-resolved approvals; the services journey checks inserted fields and draft reload.
+resolved approvals, batch-specific field values and recipient settlement refresh;
+the services journey checks inserted fields and draft reload.
 Both journeys start a fresh Vite process with the existing source-fixture
 aliases enabled, so dependency builds cannot reload the page by rewriting `dist`.

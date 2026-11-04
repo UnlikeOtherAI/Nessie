@@ -278,6 +278,8 @@
     "title": "Kontrola a odeslání"
   },
   "setup": {
+    "fields": "Hodnoty pro tuto rozesílku",
+    "fieldsHelp": "Platí pro všechny v této rozesílce. Jméno a údaje z CRM se doplní pro každého zvlášť.",
     "channel": "Odesílá z",
     "channelHelp": "Nastaveno při vytvoření rozesílky. Sem přijdou odpovědi.",
     "language": "Jazyk",
