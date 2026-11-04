@@ -103,6 +103,13 @@ try {
       assert.deepEqual(errors, [])
       results.push({ width, navigation: true, sharedStyle: true, sharedComponent: true,
         conflictRecovery: true, reconnect: true, privateChat: true, errors })
+    } catch (error) {
+      await capture('failure').catch(() => {})
+      await writeFile(resolve(output, `failure-${width}.json`), JSON.stringify({
+        error: String(error), errors, url: page.url(), body: await page.locator('body').innerText().catch(() => ''),
+        server: server.output().slice(-8000),
+      }, null, 2))
+      throw error
     } finally { await context.close(); await observerContext.close() }
   }
   await writeFile(resolve(output, 'results.json'), JSON.stringify(results, null, 2))
