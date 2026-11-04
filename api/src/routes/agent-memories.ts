@@ -33,6 +33,7 @@ import {
   type RememberKeyResolver,
 } from '../services/memory-source-authority.js'
 import type { RouteDeps } from './types.js'
+import { setAgentMemoryReliable } from '../services/agent-memory-reliability.js'
 
 /**
  * The Memories view and the memory service connection
@@ -178,6 +179,15 @@ export const registerAgentMemoryRoutes = (app: FastifyInstance, deps: AgentMemor
     const scope = await withAgent(request, reply, revisionParams)
     if (!scope?.revisionId) return reply
     try { return createApiResponse(await forgetAgentMemory(memories, scope.actor, scope.agentId, scope.revisionId)) }
+    catch (failure) { return sendFailure(reply, failure) }
+  })
+
+  app.put('/api/agents/:agentId/memories/:revisionId/reliable', async (request, reply) => {
+    const scope = await withAgent(request, reply, revisionParams)
+    const body = scope ? parseInput(z.object({ reliable: z.boolean() }).strict(), request.body, reply) : null
+    if (!scope?.revisionId || !body) return reply
+    try { return createApiResponse(await setAgentMemoryReliable(memories, scope.actor,
+      scope.agentId, scope.revisionId, body.reliable)) }
     catch (failure) { return sendFailure(reply, failure) }
   })
 

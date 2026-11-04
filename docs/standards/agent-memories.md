@@ -281,8 +281,8 @@ exactly as before.
     and the channel policy ask, in the evaluation they already make, whether
     the latest message corrects the agent reply right before it, and pin the
     answer as `correctsPreviousReply` (`fail` when it does; a non-correction
-    remains unknown, as does an uncertain answer or one the room's
-    decision does not ask Jev); a 👍 (`pass`) or 👎 (`fail`) **reaction** on a
+    remains unknown. No verdict is written when Jev was not asked or was
+    uncertain); a 👍 (`pass`) or 👎 (`fail`) **reaction** on a
     reply a run wrote (`postedByRunId`); and a run that ends **failed or
     cancelled** (`terminal`, `fail`). A completed run writes nothing by
     itself. A later failure replaces a pass and cannot be erased by another

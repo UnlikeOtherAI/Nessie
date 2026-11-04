@@ -967,6 +967,19 @@
     "personalEditGuidance": "Upravte, co si má agent o vás pamatovat. Předchozí verze se přestane používat.",
     "corrected": "Vaše uložená preference byla aktualizována.",
     "proposeCorrection": "Navrhnout opravu",
-    "updatePreference": "Aktualizovat předvolbu"
+    "updatePreference": "Aktualizovat předvolbu",
+    "procedures": "Naučené postupy",
+    "reliable": "Spolehlivý",
+    "reliableHelp": "Postup označte jako spolehlivý po kontrole kroků a podmínek použití. Bez připojení to může udělat pouze člověk.",
+    "evidence": "Použito {{applied}}× · úspěšné výsledky: {{passed}} · neúspěšné výsledky: {{failed}}",
+    "stateReasons": {
+      "passed_in_runs": "Ověřeno v pozdějších bězích",
+      "failed_in_run": "Selhalo při běhu",
+      "failed_trial": "Neprošlo zkouškou",
+      "marked_reliable": "Člověk označil jako spolehlivé",
+      "marked_unreliable": "Člověk označil jako nespolehlivé",
+      "corrected": "Opraveno; je nutné znovu ověřit",
+      "forgotten": "Zapomenuto"
+    }
   }
 }

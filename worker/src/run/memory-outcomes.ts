@@ -77,9 +77,10 @@ export const recordTerminalRunOutcome = async (
 ): Promise<void> => {
   try {
     const decided = await recordRecallOutcome({
+      reportAs: payload.actorContext,
       organizationId: run.organizationId, outcome: 'fail', source: 'terminal', target: { runId: run.runId },
     }, deps.searchConfig.pool)
-    await reportOutcomes(deps, {
+    if (!payload.actorContext.actionContext.uoaIdentity) await reportOutcomes(deps, {
       actorContext: payload.actorContext, agentId: run.agentId, channelId: run.channelId, decided,
       outcome: 'fail', runId: run.runId, source: 'terminal', teamId: run.teamId,
     })
@@ -172,12 +173,13 @@ export const recordNextTurnOutcome = async (
     if (!runId) return
     const outcome = 'fail'
     const decided = await recordRecallOutcome({
+      reportAs: input.actorContext,
       organizationId: input.organizationId, outcome, source: 'next_turn', target: { runId },
     }, recallLedgerDbOf(deps.prisma))
     if (decided.length === 0) return
     const run = await deps.prisma.run.findUnique({ where: { id: runId }, select: { agentId: true } })
     if (!run) return
-    await reportOutcomes(deps, {
+    if (!input.actorContext.actionContext.uoaIdentity) await reportOutcomes(deps, {
       actorContext: input.actorContext, agentId: run.agentId, channelId: input.channelId, decided,
       outcome, runId, source: 'next_turn',
       teamId: input.actorContext.tenant.teamId ?? input.actorContext.actionContext.teamId ?? null,

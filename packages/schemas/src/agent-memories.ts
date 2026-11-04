@@ -77,6 +77,7 @@ export type RememberEvidence = z.infer<typeof RememberEvidenceSchema>
 
 export const RememberRevisionSchema = z.object({
   applicability: z.string(),
+  bundleHash: RememberHashSchema.optional(),
   canonicalHash: RememberHashSchema,
   cardSlot: RememberCardSlotSchema.nullable().optional(),
   cohort: RememberCohortSchema,
@@ -92,6 +93,8 @@ export const RememberRevisionSchema = z.object({
   risk: RememberRiskSchema,
   role: RememberRoleSchema,
   state: RememberStateSchema,
+  stateAt: RememberEpochSchema.nullable().optional(),
+  stateReason: z.object({ code: z.string() }).passthrough().nullable().optional(),
   support: z.string(),
   suspensionReason: z.string().nullable().optional(),
   teamId: RememberIdSchema,
@@ -281,10 +284,17 @@ export type AgentMemoryScope = z.infer<typeof AgentMemoryScopeSchema>
 export const AgentMemoryListQuerySchema = PaginationParamsSchema.extend({
   direction: z.literal('forward').optional(),
   offset: z.coerce.number().int().min(0).max(100_000).optional(),
-  store: z.enum(['local', 'remember']).default('remember'),
+  store: z.enum(['local', 'remember', 'learned']).default('remember'),
   query: z.string().max(2000).optional(),
   scope: AgentMemoryScopeSchema.default('personal'),
 }).strict()
+
+const LearningEvidenceProjectionSchema = z.object({
+  applied: z.number().int().nonnegative(), passed: z.number().int().nonnegative(),
+  failed: z.number().int().nonnegative(), canSetReliable: z.boolean(), lastAppliedRunId: z.string().nullable(),
+  stateReason: z.enum(['passed_in_runs', 'failed_in_run', 'failed_trial', 'marked_reliable',
+    'marked_unreliable', 'corrected', 'forgotten']).nullable(),
+})
 
 export const AgentMemoryItemSchema = z.object({
   store: z.enum(['local', 'remember']).optional(),
@@ -296,6 +306,7 @@ export const AgentMemoryItemSchema = z.object({
   scope: AgentMemoryScopeSchema,
   slot: RememberCardSlotSchema.nullable(),
   state: RememberStateSchema,
+  learning: LearningEvidenceProjectionSchema.optional(),
   /** A card entry's full text, or a learned record's one-line description. */
   text: z.string(),
 })
@@ -325,6 +336,7 @@ export const AgentMemorySourceSchema = z.object({
 export type AgentMemorySource = z.infer<typeof AgentMemorySourceSchema>
 
 export const AgentMemoryDetailSchema = z.object({
+  learning: LearningEvidenceProjectionSchema.optional(),
   /** Linked service records retain reviewed draft correction semantics. */
   correctionState: z.enum(['active', 'draft']).optional(),
   store: z.enum(['local', 'remember']).optional(),

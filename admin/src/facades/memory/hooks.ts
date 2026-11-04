@@ -61,12 +61,12 @@ export const useUpdateAgentMemorySettings = (agentId: string) => {
 /** One scope's memories, a page at a time; the first page leads with the person's card. */
 export const useAgentMemories = (
   agentId: string, scope: AgentMemoryScope, query: string, enabled: boolean,
-  store: 'local' | 'remember' = 'remember',
+  store: 'local' | 'remember' | 'learned' = 'remember',
 ) => {
   return usePagedList<AgentMemoryList['records'][number], AgentMemoryList>({
     backward: 'trail', enabled, path: `${agentPath(agentId)}/memories`, schema: AgentMemoryListSchema,
     queryKey: memoryKeys.list(agentId, scope, query, store), items: (data) => data.records,
-    params: { scope, store, query }, paramPrefix: store === 'local' ? 'saved-' : 'learned-',
+    params: { scope, store, query }, paramPrefix: store === 'local' ? 'saved-' : store === 'learned' ? 'procedures-' : 'learned-',
     scope: `${agentId}:${scope}:${query}`, preferenceKey: store === 'local' ? 'agent-saved-preferences' : 'agent-learned-memories',
   })
 }
@@ -99,5 +99,10 @@ export const useAgentMemoryActions = (agentId: string) => {
     mutationFn: (revisionId: string) => client.post(`${memoryPath(agentId, revisionId)}/forget`, {}),
     onSuccess: refresh,
   })
-  return { edit, forget }
+  const reliable = useMutation({
+    mutationFn: (input: { revisionId: string; reliable: boolean }) => client.put(
+      `${memoryPath(agentId, input.revisionId)}/reliable`, { reliable: input.reliable }),
+    onSuccess: refresh,
+  })
+  return { edit, forget, reliable }
 }

@@ -336,9 +336,10 @@ export const consolidateRunMemories = async (
       messages,
     }))
   const teamId = run.owning_team_id ?? run.team_id
-  const identifiers = shared
+  const names = shared ? await sourceNames(config, run, messages) : null
+  const identifiers = names
     ? privateSourceIdentifiers({
-      ...await sourceNames(config, run, messages),
+      ...names,
       texts: messages.map((message) => message.content),
     })
     : null
@@ -349,7 +350,7 @@ export const consolidateRunMemories = async (
     const planned = planMemoryWrites(candidate, { messages, run, shared })
     if (shared && candidate.classification && planned.widen) {
       const text = teamShareableText({ ...candidate.classification, content: candidate.content, kind: candidate.kind })
-      if (text && identifiers && !mentionsPrivateSource(text, identifiers)) {
+      if (text && names?.complete && identifiers && !mentionsPrivateSource(text, identifiers)) {
         writes.push({ candidate, target: { kind: 'team' }, text, widenedAs: text === candidate.content ? 'as_is' : 'obscured' })
         // Shared as it is, the team audience already holds the room's: no second copy.
         if (text === candidate.content) continue

@@ -963,6 +963,19 @@
     "personalEditGuidance": "Aggiorna ciò che l’agente deve ricordare per te. La versione precedente non sarà più utilizzata.",
     "corrected": "La tua preferenza salvata è stata aggiornata.",
     "proposeCorrection": "Proponi la correzione",
-    "updatePreference": "Aggiorna preferenza"
+    "updatePreference": "Aggiorna preferenza",
+    "procedures": "Procedure apprese",
+    "reliable": "Affidabile",
+    "reliableHelp": "Segna una procedura come affidabile dopo averne verificato passaggi e condizioni. Senza connessione, può farlo solo una persona.",
+    "evidence": "Applicata {{applied}} volte · {{passed}} esiti positivi · {{failed}} esiti negativi",
+    "stateReasons": {
+      "passed_in_runs": "Confermata nelle esecuzioni successive",
+      "failed_in_run": "Fallita durante un’esecuzione",
+      "failed_trial": "Non ha superato una prova",
+      "marked_reliable": "Segnata come affidabile da una persona",
+      "marked_unreliable": "Segnata come non affidabile da una persona",
+      "corrected": "Corretta; da verificare di nuovo",
+      "forgotten": "Dimenticata"
+    }
   }
 }

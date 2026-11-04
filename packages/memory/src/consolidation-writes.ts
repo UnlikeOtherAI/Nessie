@@ -170,24 +170,34 @@ export const sourceNames = async (
   config: CaptureConfig,
   run: ConsolidationRunContext,
   messages: readonly ConsolidationThreadMessage[],
-): Promise<{ people: string[]; places: string[] }> => {
+): Promise<{ people: string[]; places: string[]; complete: boolean }> => {
   const authors = [...new Set(messages.flatMap((message) => [message.user_id, message.on_behalf_of_user_id ?? null])
     .filter((id): id is string => Boolean(id)))]
   const result = await config.pool.query(
-    `SELECT 'person' AS kind, u.display_name AS name FROM users u WHERE u.id = ANY($1::uuid[])
+    `SELECT 'person' AS kind, u.id::text AS person_id, u.uoa_sub IS NOT NULL AS needs_directory,
+       CASE WHEN u.uoa_sub IS NULL THEN u.display_name ELSE NULL END AS name
+     FROM users u WHERE u.id = ANY($1::uuid[])
      UNION ALL
-     SELECT 'person', u.display_name FROM channel_members cm JOIN users u ON u.id = cm.user_id
+     SELECT 'person', u.id::text, u.uoa_sub IS NOT NULL,
+       CASE WHEN u.uoa_sub IS NULL THEN u.display_name ELSE NULL END
+     FROM channel_members cm JOIN users u ON u.id = cm.user_id
      WHERE cm.channel_id = $2::uuid
      UNION ALL
-     SELECT 'place', c.label FROM channels c WHERE c.id = $2::uuid
+     SELECT 'place', NULL, false, c.label FROM channels c WHERE c.id = $2::uuid
      UNION ALL
-     SELECT 'place', p.name FROM channels c JOIN projects p ON p.id = c.project_id WHERE c.id = $2::uuid`,
+     SELECT 'place', NULL, false, p.name FROM channels c JOIN projects p ON p.id = c.project_id WHERE c.id = $2::uuid`,
     [authors, run.channel_id],
   )
-  const rows = result.rows as Array<{ kind: string; name: string | null }>
+  const rows = result.rows as Array<{ kind: string; name: string | null; person_id?: string; needs_directory?: boolean }>
+  const uoaIds = [...new Set(rows.flatMap(row => row.needs_directory && row.person_id ? [row.person_id] : []))]
+  const live = config.personNames ? await config.personNames(uoaIds) : new Map<string, string | null>()
   return {
-    people: rows.flatMap((row) => row.kind === 'person' && row.name ? [row.name] : []),
+    people: rows.flatMap(row => {
+      const name = row.needs_directory ? live.get(row.person_id ?? '') : row.name
+      return row.kind === 'person' && name ? [name] : []
+    }),
     places: rows.flatMap((row) => row.kind === 'place' && row.name ? [row.name] : []),
+    complete: uoaIds.every(id => !!live.get(id)),
   }
 }
 
