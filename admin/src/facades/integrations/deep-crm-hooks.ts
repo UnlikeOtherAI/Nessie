@@ -36,7 +36,7 @@ export const DEEP_CRM_TOOL_GROUPS_PATH = '/api/integrations/products/deep-crm/to
 export const DEEP_CRM_SYNC_PATH = '/api/integrations/products/deep-crm/sync'
 export const DEEP_CRM_APP_PATH = '/admin/apps/deep-crm'
 /** Advanced field mappings and repair for the automatically linked team CRM. */
-export const CRM_SETTINGS_PATH = '/comms/crm-settings'
+export const DEEP_CRM_CONNECTION_PATH = '/admin/apps/deep-crm'
 /** The Access tab anchor that opens the agent's DeepCRM section (`ToolPicker`). */
 export const DEEP_CRM_TOOLS_ANCHOR = 'agent-tool-deep-crm'
 

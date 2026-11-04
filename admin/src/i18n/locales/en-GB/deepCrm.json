@@ -51,7 +51,7 @@
     "wrongTeam": "You are signed in to another team; DeepCRM here belongs to {{team}}. Switch teams to have it act as you.",
     "unattended": "A schedule acts as whoever set it up; a run started by a ticket, a document or an event has nobody to act for, so it has no DeepCRM.",
     "notOn": "DeepCRM is not on for {{team}}.",
-    "chooseInSettings": "Check the team’s DeepCRM connection in Customer records.",
+    "chooseInSettings": "Check DeepCRM connection",
     "askAdmin": "Ask a team owner or admin to check the connection.",
     "notSynced": "DeepCRM is {{team}}'s CRM, but its tools have not been read yet.",
     "openApp": "Read them on the DeepCRM page.",

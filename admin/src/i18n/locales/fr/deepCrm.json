@@ -51,7 +51,7 @@
     "wrongTeam": "Vous êtes connecté à une autre équipe ; DeepCRM appartient ici à {{team}}. Changez d’équipe pour qu’il agisse en votre nom.",
     "unattended": "Une planification agit au nom de la personne qui l’a créée ; une exécution lancée par un ticket, un document ou un événement n’a personne au nom de qui agir, donc pas de DeepCRM.",
     "notOn": "DeepCRM n’est pas activé pour {{team}}.",
-    "chooseInSettings": "Vérifiez la connexion DeepCRM de l’équipe dans les fiches clients.",
+    "chooseInSettings": "Vérifier la connexion DeepCRM",
     "askAdmin": "Demandez à un propriétaire ou administrateur de l’équipe de vérifier la connexion.",
     "notSynced": "DeepCRM est le CRM de {{team}}, mais ses outils n’ont pas encore été lus.",
     "openApp": "Lisez-les sur la page DeepCRM.",

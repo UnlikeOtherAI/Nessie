@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useAccessCheckCapability } from '../../../../facades/accounts/hooks'
 import {
-  CRM_SETTINGS_PATH,
+  DEEP_CRM_CONNECTION_PATH,
   DEEP_CRM_APP_PATH,
   useDeepCrmAgentTools,
   useDeepCrmReadiness,
@@ -79,7 +79,7 @@ const DeepCrmAccessRows = ({ agent }: { agent: AgentRecord }) => {
       <li data-testid="agent-access-deep-crm-doorway">
         {tc('access.notOn', { team: sessionTeamName })}{' '}
         {readiness.viewer.canConfigure ? (
-          <Link className={linkClass} to={CRM_SETTINGS_PATH}>{tc('access.chooseInSettings')}</Link>
+          <Link className={linkClass} to={DEEP_CRM_CONNECTION_PATH}>{tc('access.chooseInSettings')}</Link>
         ) : tc('access.askAdmin')}
       </li>
     )
