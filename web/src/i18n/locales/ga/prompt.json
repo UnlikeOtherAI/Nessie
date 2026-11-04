@@ -1,0 +1,7 @@
+{
+  "label": "Moladh teanga",
+  "question": "Ar mhaith leat an suíomh gréasáin seo a léamh sa teanga: {{language}}?",
+  "hint": "Is féidir leat an teanga a athrú am ar bith ón roghchlár ag barr an leathanaigh.",
+  "accept": "Sea, athraigh go {{language}}",
+  "decline": "Níl, fan ar {{language}}"
+}

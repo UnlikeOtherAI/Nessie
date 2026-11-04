@@ -8,6 +8,11 @@
   "modelsDialog": "Modèles d’IA sur cet ordinateur",
   "modelsNone": "Cet ordinateur ne fait tourner aucun modèle d’IA qui lui soit propre.",
   "deviceDialog": "Sur cet appareil",
+  "ownerConfirmation": {
+    "body": "Nessie ne peut pas confirmer que cet ordinateur vous appartient toujours : il n’affiche donc pas son équipe et ne peut pas utiliser vos forfaits d’IA personnels. Confirmez-le pour corriger cela.",
+    "action": "Confirmer qu’il est à moi",
+    "failed": "Impossible de confirmer cet ordinateur."
+  },
   "lifecycle": {
     "menu": "Éteindre ou retirer",
     "pause": "Éteindre pour l’instant",

@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Laat je team groeien met AI-medewerkers",
+    "homeDescription": "Nessie geeft je team AI-medewerkers met hun eigen e-mailadressen en telefoonnummers: een verkoopafdeling die het voorwerk doet, een CRM met elk klantkanaal, campagnes, klantenservice in elke taal en digitale medewerkers in de software die je al gebruikt. Een Europees alternatief voor Slack dat je zelf kunt hosten.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Hoofdmenu",
+    "team": {
+      "label": "Je team",
+      "items": {
+        "employees": {
+          "label": "AI-medewerkers",
+          "summary": "Kijk hoe ze onderzoek doen, antwoorden geven en terugrapporteren."
+        },
+        "teamwork": {
+          "label": "Samenwerken",
+          "summary": "Een team van agents dat werkt als een echt team."
+        },
+        "people": {
+          "label": "Je mensen",
+          "summary": "Meer tijd voor klanten, focus en creatief werk."
+        },
+        "control": {
+          "label": "Controle",
+          "summary": "Een groter team. Volledige controle."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Oplossingen",
+      "items": {
+        "sales": {
+          "label": "Verkoopafdeling",
+          "summary": "Leadlijsten, eerste contact en opvolging door agents; warme leads naar je mensen."
+        },
+        "crm": {
+          "label": "CRM en klantkanalen",
+          "summary": "Telefoonnummers, WhatsApp, sms, gedeelde mailboxen, nieuwsbrieven, social media."
+        },
+        "employees": {
+          "label": "Digitale medewerkers",
+          "summary": "Eén snippet zet een agent in de software die je al gebruikt."
+        },
+        "browsers": {
+          "label": "Agents met browsers",
+          "summary": "Log één keer in op een account; agents werken in elke website, met of zonder connector."
+        },
+        "industries": {
+          "label": "Sectoren",
+          "summary": "Escape rooms, restaurants, architecten, bouwbedrijven, brouwerijen en meer."
+        }
+      }
+    },
+    "pricing": "Prijzen",
+    "docs": "Documentatie",
+    "why": "Waarom Nessie"
+  },
+  "header": {
+    "search": "Zoeken",
+    "menu": "Menu",
+    "signIn": "Inloggen",
+    "account": "Je account"
+  },
+  "language": {
+    "button": "Taal: {{language}}",
+    "search": "Talen zoeken",
+    "list": "Talen",
+    "noMatch": "Geen taal komt overeen met die zoekopdracht."
+  },
+  "cookie": {
+    "label": "Cookietoestemming",
+    "text": "We gebruiken noodzakelijke cookies om deze site te laten werken. Met jouw toestemming gebruiken we ook analysecookies om te zien welke pagina’s mensen helpen.",
+    "policy": "Cookiebeleid",
+    "essential": "<strong>Noodzakelijk</strong> Nodig voor inloggen en beveiliging. Altijd aan.",
+    "analytics": "<strong>Analyse</strong> Helpt ons begrijpen welke pagina’s nuttig zijn.",
+    "save": "Keuzes opslaan",
+    "preferences": "Voorkeuren",
+    "reject": "Weiger niet-noodzakelijke",
+    "accept": "Alles accepteren"
+  },
+  "footer": {
+    "product": {
+      "title": "Product",
+      "employees": "AI-medewerkers",
+      "teamwork": "Samenwerken",
+      "people": "Je mensen",
+      "control": "Controle",
+      "pricing": "Prijzen",
+      "android": "Android-app"
+    },
+    "solutions": {
+      "title": "Oplossingen",
+      "sales": "Verkoopafdeling",
+      "crm": "CRM en klantkanalen",
+      "employees": "Digitale medewerkers",
+      "browsers": "Agents met browsers",
+      "industries": "Sectoren"
+    },
+    "documentation": {
+      "title": "Documentatie",
+      "installation": "Installatie",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Externe executors"
+    },
+    "why": {
+      "title": "Waarom Nessie",
+      "eu": "Made in de EU en dataopslag in de EU",
+      "contact": "Contact"
+    },
+    "privacy": "Privacy",
+    "terms": "Voorwaarden",
+    "cookiePreferences": "Cookievoorkeuren",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Documentatie"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Verkoopafdeling",
+      "title": "Je verkoopafdeling, met agents die het voorwerk doen",
+      "summary": "Agents maken de leadlijsten, nemen het eerste contact op en doen elke opvolging. Je verkopers praten met de warme leads."
+    },
+    "crm": {
+      "navLabel": "CRM en klantkanalen",
+      "title": "CRM, telefoonnummers en elk klantkanaal",
+      "summary": "Eén CRM voor mensen en agents, met telefoonnummers, WhatsApp, sms, gedeelde mailboxen, nieuwsbrieven en social media."
+    },
+    "employees": {
+      "navLabel": "Digitale medewerkers",
+      "title": "Digitale medewerkers, binnen je eigen software",
+      "summary": "Met één snippet zet je een Nessie-agent in de webapplicatie of het beheerpaneel dat je team al gebruikt."
+    },
+    "browsers": {
+      "navLabel": "Agents met browsers",
+      "title": "Agents die een browser gebruiken zoals ieder ander",
+      "summary": "Log één keer in op een account en agents werken in elke website die je bedrijf gebruikt, met of zonder connector."
+    },
+    "siteAgents": {
+      "navLabel": "Instellen van siteagent",
+      "title": "Site Agent Toolbox",
+      "summary": "Hoe een digitale medewerker wordt geïnstalleerd: de oorsprong, het script, wat hij mag doen en wie betaalt voor zijn AI-gebruik."
+    },
+    "installation": {
+      "navLabel": "Installatie",
+      "title": "Nessie installeren",
+      "summary": "Draai Nessie op infrastructuur die je zelf kiest, van één machine tot een beheerde cloud."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "De HTTP-API achter elke Nessie-client, en hoe je je daarmee authenticeert."
+    },
+    "connect": {
+      "navLabel": "ChatGPT en Claude verbinden",
+      "title": "ChatGPT, Claude en andere AI-apps verbinden",
+      "summary": "Voeg Nessie toe aan ChatGPT, Claude, Claude Code of elke MCP-client, en kies wat het namens jou mag doen."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP en verbonden tools",
+      "summary": "Verbind Nessie met MCP-servers en koppel een externe agent, zodat die namens jou in Nessie kan werken."
+    },
+    "executors": {
+      "navLabel": "Externe executors",
+      "title": "Externe executors",
+      "summary": "Geef een agent een echte computer om mee te werken: op Linux, macOS of Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Een executor installeren",
+      "title": "Een externe executor instellen",
+      "summary": "Installeer, koppel en beheer een computer die werkt met Nessie-agents."
+    },
+    "eu": {
+      "navLabel": "Made in de EU en dataopslag",
+      "title": "Made in de EU, en waar je data staat",
+      "summary": "Waar Nessie wordt gebouwd, waar je data staat en wat jij beheert als je het zelf hostt."
+    },
+    "contact": {
+      "navLabel": "Contact",
+      "title": "Neem contact met ons op",
+      "summary": "Vraag ons alles over Nessie, van een eerste kennismaking tot Nessie voor je hele bedrijf."
+    },
+    "terms": {
+      "navLabel": "Voorwaarden",
+      "title": "Algemene voorwaarden",
+      "summary": "De voorwaarden waarmee je akkoord gaat wanneer je Nessie Cloud gebruikt."
+    },
+    "privacy": {
+      "navLabel": "Privacy",
+      "title": "Privacybeleid",
+      "summary": "Welke persoonsgegevens Nessie verwerkt, waarom, en wat je ons kunt vragen daarmee te doen."
+    }
+  },
+  "legal": {
+    "translationNotice": "Deze pagina is een vertaling, zodat je hem in jouw taal kunt lezen. Als hij afwijkt van de Engelse versie, geldt de Engelse versie."
+  },
+  "notFound": {
+    "title": "Die pagina staat hier niet.",
+    "lede": "Het adres is misschien veranderd, of heeft nooit bestaan. Dit zijn de pagina’s die wel bestaan.",
+    "home": "De startpagina"
+  }
+}

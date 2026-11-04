@@ -1,0 +1,1155 @@
+{
+  "page": {
+    "kicker": "Industri · {{label}}",
+    "cta": "Minta undangan",
+    "intro": "Situasinya",
+    "day": "Pekerjaan sehari",
+    "tabs": "Jenis pekerjaan",
+    "next": {
+      "kicker": "Secara mandiri",
+      "title": "Apa yang dikerjakan berikutnya, tanpa diminta.",
+      "text": "Setiap kartu memperlihatkan satu hal yang dikerjakan agen tanpa diminta dalam bidang ini. Kata-katanya milik bidang usaha itu; mekanismenya sama dengan yang dimiliki setiap tim Nessie."
+    },
+    "together": {
+      "kicker": "Tetap platform komunikasi",
+      "text": "Nessie pada dasarnya adalah platform chat: kanal, utas, pesan langsung, dan panggilan. Tim dan agen Anda merencanakan di ruang yang sama, memutuskan strategi bersama, dan melihat pekerjaan satu sama lain. Tidak ada yang berada di luar alur."
+    },
+    "suite": {
+      "title": "Yang menjadi dasar halaman ini",
+      "text": "Bagian-bagian Nessie yang menjadi dasar halaman ini, masing-masing dijelaskan di halamannya sendiri."
+    }
+  },
+  "items": {
+    "breweries": {
+      "intro": [
+        "Masalah penjualan pabrik bir bukan pada birnya, melainkan pada kerja pendahuluannya. Ada ribuan pub, dan masing-masing membutuhkan pesan pertama, tindak lanjut, sampel, dan panggilan. Orang yang seharusnya melayani degustasi malah menulis email yang tidak pernah dibalas siapa pun.",
+        "Agen Nessie meneliti setiap pub bir kerajinan di negara ini, memastikan mana yang cocok, dan memulai percakapan seperti yang dipilih tim penjualan Anda: pesan singkat dulu, lalu email berisi penawaran ketika pub membalas. Setiap tindak lanjut dilakukan tepat waktu. Sebelum penawaran dikirim, agen memeriksa stok Anda, sehingga tidak akan pernah menjanjikan tong yang sudah habis."
+      ],
+      "lines": {
+        "leads": {
+          "label": "Mencari pub",
+          "title": "Setiap pub di negara ini, dalam daftar pada Senin.",
+          "summary": "Agen membaca direktori, peta, serta situs dan halaman media sosial pub, lalu menyusun daftar berisi bir yang sudah mereka sajikan.",
+          "stages": [
+            "Anda menentukan wilayah",
+            "Meneliti pub",
+            "Menilai kecocokan",
+            "Masuk ke CRM",
+            "Daftar siap"
+          ]
+        },
+        "outreach": {
+          "label": "Penjangkauan",
+          "title": "Pesan dulu, lalu penawaran, lalu tindak lanjut. Tidak pernah terlewat.",
+          "summary": "Tenaga penjual Anda menyetujui strategi sekali saja. Agen mengirim pesan pertama, dan ketika pemilik pub membalas “boleh, kirimkan”, email berisi penawaran menyusul.",
+          "stages": [
+            "Strategi disetujui",
+            "Mengirim pesan",
+            "Pemilik pub membalas",
+            "Mengirim penawaran lewat email",
+            "Tindak lanjut dijadwalkan"
+          ]
+        },
+        "stock": {
+          "label": "Stok",
+          "title": "Hanya menawarkan yang ada di gudang pendingin.",
+          "summary": "Sebelum setiap penawaran, agen membaca stok. IPA yang habis minggu lalu tidak masuk daftar; pale ale baru yang tiba kemarin masuk.",
+          "stages": [
+            "Penawaran diminta",
+            "Membaca stok",
+            "Menyusun penawaran",
+            "Sesuai aturan Anda",
+            "Terkirim, akurat"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Menyusun daftar selagi Anda menyeduh",
+          "text": "Pemantauan berjalan setiap minggu di wilayah yang Anda tentukan. Pub dan pemilik baru muncul di daftar beserta bir yang mereka sajikan.",
+          "demo": {
+            "source": "Pub · Yorkshire",
+            "query": "pub bir kerajinan",
+            "found": [
+              "The Grey Horse, Leeds · 8 tap kerajinan",
+              "Alternatif Brewdog: Northern Monk Refectory",
+              "The Fox, Harrogate · pemilik baru"
+            ],
+            "chip": "142 pub dalam daftar · 19 baru minggu ini"
+          }
+        },
+        {
+          "title": "Dibuka dengan pesan, sesuai kesepakatan",
+          "text": "Pesan pertama singkat dan dikirim lewat SMS. Tenaga penjual Anda menyetujui kelompok pesan di #penjualan; balasan memindahkan percakapan ke email, tempat penawaran berada.",
+          "demo": {
+            "channel": "penjualan",
+            "members": "2 orang · 1 agen",
+            "person": "Priya Shah",
+            "agent": "Scout",
+            "ask": "kelompok 3 sudah bagus — kirim pesannya.",
+            "reply": "40 pesan terkirim. 11 menjawab ya; penawaran mereka dikirim lewat email dan tindak lanjutnya dijadwalkan.",
+            "chip": "11 prospek hangat diserahkan ke Priya"
+          }
+        },
+        {
+          "title": "Memeriksa stok sebelum menjanjikan",
+          "text": "Penawaran yang diterima pub sesuai dengan gudang pendingin. Jika sebuah bir hampir habis, agen menggantinya dengan yang tersedia.",
+          "demo": {
+            "system": "Stok · Gudang pendingin",
+            "ask": "IPA tinggal 4 tong — tawarkan pale ale sebagai gantinya?",
+            "chip": "Penawaran dikirim dengan pale ale · IPA ditahan",
+            "items": [
+              "Pale ale (cask)",
+              "IPA (tong)",
+              "Stout (cask)"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Tenaga penjual Anda menentukan strategi; agen mengerjakan kerja pendahuluan",
+        "text": "Strategi (pesan dulu, siapa yang dihubungi, apa yang ditawarkan) disepakati antara tenaga penjual Anda dan agen di #penjualan, dan setiap kelompok pesan hanya dikirim setelah disetujui orang. Ketika pub menjawab ya, agen menyerahkannya kepada tenaga penjual Anda beserta seluruh riwayatnya. Tim Anda menghabiskan hari untuk prospek hangat dan degustasi, bukan untuk pesan pertama.",
+        "points": [
+          "Tenaga penjual menyetujui setiap kelompok pesan dan setiap penawaran.",
+          "Balasan hangat diserahkan kepada orang dengan seluruh utas.",
+          "Stok dibaca secara langsung; agen tidak pernah menjanjikan lebih dari yang ada."
+        ]
+      }
+    },
+    "escapeRooms": {
+      "intro": [
+        "Usaha kecil seperti ruang escape hidup dari pemesanan. Formulir kontak penuh di malam hari, kalender pemesanan masih ada celah yang tidak sempat diisi siapa pun, dan newsletter baru dikirim kalau ada yang sempat menulisnya. Wisatawan menulis dalam bahasa Jepang, Spanyol, dan Jerman, dan balasan yang mereka terima terlambat atau dalam bahasa yang salah.",
+        "Dengan Nessie, agen usaha Anda membaca setiap formulir dan setiap email, menjawab berdasarkan keterangan yang Anda berikan tentang ruang-ruang Anda, mengelola kalender, dan mengirim newsletter kepada setiap orang dalam bahasa yang mereka gunakan. Ketika sebuah ruang kebanjiran dan jadwal Sabtu harus dipindah, agen menemukan semua orang yang sudah dipesan dan memberi tahu mereka sebelum berangkat."
+      ],
+      "lines": {
+        "bookings": {
+          "label": "Pemesanan",
+          "title": "Setiap pertanyaan menjadi pemesanan atau jawaban yang jelas.",
+          "summary": "Sebuah keluarga Jepang bertanya tentang hari Sabtu pada tengah malam. Saat Anda bangun, mereka sudah dipesan dan sudah mendapat petunjuk arah.",
+          "stages": [
+            "Formulir tengah malam",
+            "Membacanya dalam bahasa Jepang",
+            "Memeriksa kalender",
+            "Sesuai aturan Anda",
+            "Dipesan dan dikonfirmasi"
+          ]
+        },
+        "incident": {
+          "label": "Insiden",
+          "title": "Ketika jadwal Sabtu harus dipindah, semua orang tahu sebelum berangkat dari rumah.",
+          "summary": "Satu pesan dari Anda: “Ruang Pharaoh tutup akhir pekan ini.” Agen menemukan setiap pemesanan, menyusun penawaran jadwal ulang, dan mengirimkannya setelah Anda menyetujui.",
+          "stages": [
+            "Anda melaporkan",
+            "Mencari pemesanan",
+            "Menyusun penawaran",
+            "Anda menyetujui",
+            "Semua sudah diberi tahu"
+          ]
+        },
+        "newsletter": {
+          "label": "Newsletter",
+          "title": "Satu newsletter, ditulis sekali, dibaca dalam dua belas bahasa.",
+          "summary": "Anda menulis berita tentang ruang baru. Setiap pelanggan menerimanya dalam bahasa yang mereka pilih saat mendaftar, dan agen menindaklanjuti orang-orang yang membukanya.",
+          "stages": [
+            "Anda menulis berita",
+            "Menerjemahkan untuk setiap pembaca",
+            "Anda menyetujui",
+            "Dikirim ke daftar",
+            "Menindaklanjuti yang membuka"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Menjawab formulir sebelum Anda bangun",
+          "text": "Setiap kiriman formulir kontak dibaca, dijawab berdasarkan catatan Anda sendiri tentang ruang-ruang, dan dipesankan jika pengunjung meminta jadwal.",
+          "demo": {
+            "from": "Yuki Tanaka",
+            "ask": "土曜日の午後、4人で予約できますか？",
+            "slots": [
+              "Sab 13:00",
+              "Sab 14:30",
+              "Sab 16:00",
+              "Sab 17:30"
+            ],
+            "chip": "Dipesan Sab 16:00 · dikonfirmasi dalam bahasa Jepang"
+          }
+        },
+        {
+          "title": "Memberi tahu pengunjung yang sudah dipesan tentang perubahan",
+          "text": "Insiden, penutupan, atau pembukaan terlambat: agen mencari siapa yang terdampak dan mengirim masing-masing satu pesan dalam bahasanya.",
+          "demo": {
+            "channel": "Email · 14 pemesanan Sabtu ini",
+            "message": "Ruang Pharaoh tutup pada hari Sabtu. Berikut dua jadwal baru, atau pengembalian dana penuh.",
+            "languages": [
+              "Bahasa Jepang",
+              "Bahasa Spanyol",
+              "Bahasa Jerman"
+            ],
+            "chip": "14 terkirim · 9 dijadwal ulang · 2 dikembalikan dananya"
+          }
+        },
+        {
+          "title": "Menjaga newsletter tetap berjalan",
+          "text": "Daftar bertambah dari formulir pendaftaran di situs Anda. Agen menyiapkan email bulan ini; Anda menyetujuinya; email dikirim dan agen melaporkan siapa yang membukanya.",
+          "demo": {
+            "when": "Senin pertama · 09:00",
+            "chores": [
+              "Susun newsletter bulan ini",
+              "Terjemahkan ke 12 bahasa",
+              "Laporkan siapa yang membuka bulan lalu"
+            ],
+            "chip": "Draf siap untuk persetujuan Anda"
+          }
+        }
+      ],
+      "together": {
+        "title": "Tetap usaha Anda, tetap suara Anda",
+        "text": "Agen bekerja di kanalyang sama dengan staf Anda. Pertanyaan tentang rombongan 20 orang diangkat di #pemesanan dan orang yang bertugas menjawabnya; agen mengerjakan sisanya. Tidak ada yang dikirim ke pengunjung tanpa persetujuan Anda, dan ketika Anda memperbaiki satu jawaban, jawaban itu tidak akan kembali salah.",
+        "points": [
+          "Anda menyetujui setiap pesan tentang perubahan pemesanan.",
+          "Staf dan agen merencanakan akhir pekan di satu kanal.",
+          "Pengunjung yang lebih suka bicara dengan orang akan dihubungkan; agen menyerahkan percakapan."
+        ]
+      }
+    },
+    "hotels": {
+      "intro": [
+        "Tamu menanyakan hal yang sama setiap jam: bisakah check-in lebih awal, apakah ada parkir, seberapa jauh dari stasiun, bisakah faktur dikirimkan. Resepsionis menjawab yang bisa dijawab, dan sisanya menunggu sampai pagi.",
+        "Agen Nessie menyimpan semua yang Anda ketahui tentang properti dan menjawab berdasarkan itu, dalam bahasa tamu sendiri, melalui kanal yang digunakan tamu. Agen menerima permintaan pemesanan, mengirim detail kedatangan, dan menyampaikan hal tidak biasa kepada tim Anda di kanaltempat Anda sudah bekerja."
+      ],
+      "lines": {
+        "enquiry": {
+          "label": "Permintaan",
+          "title": "Permintaan pukul 02:00 menjadi pemesanan pukul 02:05.",
+          "summary": "Tamu menulis dalam bahasa Jerman, agen memeriksa ketersediaan dan tarif Anda, lalu menjawab dalam bahasa Jerman dengan tautan pemesanan.",
+          "stages": [
+            "Tamu menulis",
+            "Memeriksa ketersediaan",
+            "Menyebutkan tarif Anda",
+            "Sesuai aturan Anda",
+            "Dipesan"
+          ]
+        },
+        "arrival": {
+          "label": "Kedatangan",
+          "title": "Setiap tamu sudah punya apa yang mereka butuhkan sebelum tiba.",
+          "summary": "Tiga hari sebelum kedatangan, setiap tamu menerima petunjuk arah, kode pintu, dan tips setempat dalam bahasa mereka, dan agen menjawab balasannya.",
+          "stages": [
+            "Tiga hari sebelumnya",
+            "Menyusun sambutan",
+            "Menerjemahkan untuk setiap tamu",
+            "Dikirim lewat WhatsApp",
+            "Menjawab balasan"
+          ]
+        },
+        "phone": {
+          "label": "Telepon",
+          "title": "Telepon dijawab ketika tidak ada orang di meja resepsionis.",
+          "summary": "Agen menerima panggilan, menjawab yang bisa dijawab dari catatan Anda, dan meninggalkan ringkasan untuk shift pagi tentang hal yang belum bisa diselesaikan.",
+          "stages": [
+            "Telepon berdering",
+            "Agen menjawab",
+            "Memeriksa catatan Anda",
+            "Ringkasan ke #resepsionis",
+            "Pagi hari menindaklanjuti"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Menjawab tamu dalam bahasanya",
+          "text": "Tamu menulis dalam bahasa Jerman; agen menjawab dalam bahasa Jerman, berdasarkan deskripsi kamar dan aturan rumah yang Anda berikan.",
+          "demo": {
+            "from": "Lena Fischer",
+            "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
+            "working": "Memeriksa keberangkatan hari Jumat…",
+            "checked": "Kamar 4 kosong mulai pukul 10:00 pada hari Jumat",
+            "agent": "Resepsionis",
+            "subject": "Früher Check-in",
+            "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
+            "chip": "Dijawab dalam bahasa Jerman dalam 2 menit"
+          }
+        },
+        {
+          "title": "Mengirim detail kedatangan kepada semua orang",
+          "text": "Satu pesan sambutan, ditulis sekali oleh Anda, sampai ke setiap tamu yang tiba dalam bahasa mereka sendiri tiga hari sebelum perjalanan.",
+          "demo": {
+            "channel": "WhatsApp · kedatangan Jumat ini",
+            "message": "Kamar Anda siap mulai pukul 15:00. Kode pintu dan petunjuk arah ada di bawah.",
+            "languages": [
+              "Bahasa Jerman",
+              "Bahasa Prancis",
+              "Bahasa Italia"
+            ],
+            "chip": "11 terkirim · 3 pertanyaan dijawab"
+          }
+        },
+        {
+          "title": "Menyampaikan hal yang tidak bisa diselesaikan",
+          "text": "Seorang tamu ingin check-out terlambat pada hari yang penuh. Agen bertanya di #resepsionis, dan orang yang bertugas memutuskan dengan satu ketukan.",
+          "demo": {
+            "channel": "resepsionis",
+            "members": "3 orang · 1 agen",
+            "person": "Staf Resepsionis",
+            "agent": "Sam",
+            "ask": "Kamar 7 meminta check-out pukul 14:00 pada hari Minggu, dan kamar itu dibersihkan pukul 15:00. Izinkan?",
+            "reply": "Ya, izinkan. Beri tahu mereka pukul 14:00 tidak apa-apa.",
+            "chip": "Tamu diberi tahu dalam 1 menit"
+          }
+        }
+      ],
+      "together": {
+        "title": "Tim Anda menetapkan aturan; agen menjaganya",
+        "text": "Aturan rumah, tarif, dan pengecualian adalah milik Anda. Agen bekerja di dalamnya dan bertanya ketika ada hal di luar aturan. Resepsionis, bagian kebersihan, dan agen berbagi kanalyang sama, sehingga kedatangan terlambat atau boiler rusak menjadi satu utas yang bisa dilihat semua orang.",
+        "points": [
+          "Tarif dan pengembalian dana hanya berubah dengan persetujuan orang.",
+          "Keluhan tamu selalu sampai ke orang.",
+          "Bagian kebersihan melihat daftar kedatangan agen di kanalyang sama."
+        ]
+      }
+    },
+    "restaurants": {
+      "intro": [
+        "Restoran berjalan dengan belasan keputusan kecil setiap hari yang tidak sempat dipikirkan saat jam sibuk: pesanan pemasok, meja yang dipesan ganda, ulasan yang perlu dibalas, pelanggan tetap yang seharusnya tahu tentang menu spesial Jumat.",
+        "Agen Nessie masuk ke sistem stok, buku pemesanan, dan akun media sosial Anda. Mereka memantau stok dan melihat bahwa patty burger, kerang-kerangan, dan beberapa sayuran akan habis sebelum Sabtu. Pada hari Rabu mereka bertanya: “Apakah Anda mau saya pesankan, supaya tidak kehabisan saat akhir pekan?” Anda menjawab ya, dan semuanya beres."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Stok",
+          "title": "Pesanan masuk hari Rabu, bukan Sabtu pagi.",
+          "summary": "Agen membaca sistem stok setiap hari. Ketika melihat akhir pekan akan kekurangan, agen menyusun pesanan pemasok dan bertanya kepada Anda sekali.",
+          "stages": [
+            "Membaca stok",
+            "Melihat kekurangan",
+            "Menyusun pesanan",
+            "Anda menyetujui",
+            "Dikirim hari Jumat"
+          ]
+        },
+        "reviews": {
+          "label": "Ulasan",
+          "title": "Setiap ulasan dibalas, dengan gaya Anda.",
+          "summary": "Ulasan muncul di Google atau Instagram. Agen membalas seperti yang sudah Anda ajarkan; keluhan menunggu orang.",
+          "stages": [
+            "Ulasan diposting",
+            "Membaca pemesanannya",
+            "Menyusun balasan",
+            "Sesuai aturan Anda",
+            "Sudah dibalas"
+          ]
+        },
+        "regulars": {
+          "label": "Pelanggan tetap",
+          "title": "Pelanggan tetap Anda tahu tentang menu spesial Jumat lewat SMS.",
+          "summary": "Koki menulis menu spesial di #dapur. Agen mengubahnya menjadi pesan WhatsApp atau SMS untuk pelanggan tetap yang ingin mendengarnya, dan mencatat balasan mereka.",
+          "stages": [
+            "Koki memposting menu spesial",
+            "Menyusun pesan",
+            "Anda menyetujui",
+            "Dikirim ke pelanggan tetap",
+            "Balasan dicatat"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Memantau stok untuk Anda",
+          "text": "Setelah masuk ke sistem manajemen stok Anda, agen melihat apa yang menipis dan apa yang dibutuhkan pemesanan akhir pekan.",
+          "demo": {
+            "system": "Stok · Dapur",
+            "ask": "Apakah Anda mau saya pesankan pada hari Rabu, supaya tidak kehabisan saat akhir pekan?",
+            "chip": "Pesanan disetujui · pengiriman Jumat 07:00",
+            "items": [
+              "Patty burger",
+              "Kerang-kerangan",
+              "Sayuran"
+            ]
+          }
+        },
+        {
+          "title": "Membalas ulasan seperti yang akan Anda lakukan",
+          "text": "Agen sudah membaca balasan Anda sebelumnya dan pemesanan yang diulas. Ucapan terima kasih langsung terkirim; keluhan disusun untuk Anda.",
+          "demo": {
+            "network": "Instagram · @thecornerbistro",
+            "post": "Menu spesial Jumat: tagliatelle jamur liar. Pesan meja lewat tautan.",
+            "person": "Marta Ruiz",
+            "comment": "Apakah ini vegetarian? Saya datang bersama saudari saya hari Jumat!",
+            "reply": "Ya, dan kami punya meja untuk dua orang pukul 19:30 jika cocok. Mau saya tahan?",
+            "chip": "Dibalas dalam 3 menit · meja ditahan"
+          }
+        },
+        {
+          "title": "Menerima pemesanan dari SMS",
+          "text": "Pelanggan tetap mengirim SMS ke nomor restoran. Agen memeriksa buku pemesanan, menawarkan meja yang kosong, dan mengonfirmasi meja yang mereka pilih.",
+          "demo": {
+            "from": "Daniel Kowalski",
+            "ask": "Meja untuk 6 orang Sabtu malam?",
+            "slots": [
+              "Sab 18:00",
+              "Sab 18:30",
+              "Sab 20:00",
+              "Sab 21:00"
+            ],
+            "chip": "Dipesan Sab 20:00 · dikonfirmasi lewat SMS"
+          }
+        }
+      ],
+      "together": {
+        "title": "Dapur, lantai, dan agen dalam satu ruangan",
+        "text": "Koki, manajer, dan agen berbagi kanalyang sama. Menu spesial diposting di #dapur oleh orang; agen mengubahnya menjadi pesan untuk pelanggan tetap. Pesanan pemasok menunggu persetujuan pemilik. Jika agen salah membalas sekali, Anda memberi tahu, dan itu tidak akan terulang.",
+        "points": [
+          "Pemilik menyetujui setiap pesanan pemasok dan setiap pengembalian dana.",
+          "Keluhan tidak pernah dijawab oleh agen sendirian.",
+          "Staf melihat apa yang dikirim agen dan kepada siapa, dalam utas yang sama."
+        ]
+      }
+    },
+    "accountants": {
+      "intro": [
+        "Waktu kantor akuntan habis untuk menagih: rekening koran yang belum datang, kuitansi yang terus dilupakan klien, laporan VAT yang jatuh tempo dalam sembilan hari tetapi belum ada angkanya. Mitra yang seharusnya memberi saran justru mengirim email pengingat.",
+        "Agen Nessie mengetahui tenggat setiap klien dan apa yang masih kurang untuk masing-masing. Mereka menagih dengan sopan, dengan gaya bahasa Anda, lewat kanal yang biasa dibalas klien, dan memberi tahu Anda klien mana yang masih tertinggal. Klien baru diproses oleh agen: surat penugasan, kuesioner, dan akses ke sistem akuntansi. Tim Anda yang memberi saran."
+      ],
+      "lines": {
+        "chase": {
+          "label": "Penagihan",
+          "title": "Dokumen yang kurang ditagih setiap minggu, dengan gaya bahasa Anda.",
+          "summary": "Agen tahu apa yang kurang untuk setiap klien dan memintanya. Ketika dokumen datang, agen mengarsipkannya dan mencentang daftar. Anda melihat siapa yang masih tertinggal.",
+          "stages": [
+            "Pemeriksaan Senin",
+            "Mencari yang kurang",
+            "Menagih setiap klien",
+            "Mengarsipkan yang datang",
+            "Anda melihat siapa yang tertinggal"
+          ]
+        },
+        "deadlines": {
+          "label": "Tenggat",
+          "title": "Setiap laporan ada di papan dengan tanggalnya.",
+          "summary": "VAT, akhir tahun buku, dan pernyataan konfirmasi: agen menyimpannya di papan, memindahkannya saat pekerjaan selesai, dan mengingatkan Anda dua minggu sebelumnya.",
+          "stages": [
+            "Tenggat ditetapkan",
+            "Melacak pekerjaan",
+            "Peringatan dua minggu sebelumnya",
+            "Mitra meninjau",
+            "Dilaporkan"
+          ]
+        },
+        "onboarding": {
+          "label": "Klien baru",
+          "title": "Klien baru sudah disiapkan sebelum pertemuan pertama.",
+          "summary": "Surat penugasan terkirim, kuesioner dijawab, akses ke sistem akuntansi diminta: agen melakukan pengaturan dan memberi tahu Anda apa yang ia pelajari.",
+          "stages": [
+            "Klien mendaftar",
+            "Mengirim surat",
+            "Mengumpulkan jawaban",
+            "Mitra mengonfirmasi",
+            "Siap memberi saran"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Menagih yang masih kurang",
+          "text": "Setiap Senin agen menulis kepada klien yang masih berutang dokumen, dengan gaya bahasa Anda, dan melaporkan siapa yang tertinggal.",
+          "demo": {
+            "when": "Setiap Senin · 08:00",
+            "chores": [
+              "Tagih 9 klien untuk rekening koran",
+              "Arsipkan 4 yang sudah datang",
+              "Laporkan siapa yang masih tertinggal"
+            ],
+            "chip": "3 klien masih tertinggal · mitra diberi tahu"
+          }
+        },
+        {
+          "title": "Menjawab pertanyaan triwulanan",
+          "text": "“Bisakah saya mengklaim ini?” “Kapan VAT jatuh tempo?” Agen menjawab berdasarkan panduan Anda sendiri; apa pun yang berupa saran menunggu akuntan.",
+          "demo": {
+            "from": "Tom Barker",
+            "ask": "Kapan laporan VAT kami jatuh tempo, dan apa lagi yang Anda butuhkan dari saya?",
+            "working": "Memeriksa tenggat dan daftar dokumen Tom…",
+            "checked": "Jatuh tempo 7 Feb · 2 rekening koran belum ada",
+            "agent": "Ashdown",
+            "subject": "Laporan VAT",
+            "reply": "Jatuh tempo 7 Februari. Kami masih memerlukan rekening koran Oktober dan November.",
+            "chip": "Dijawab dalam 1 menit · tanpa saran"
+          }
+        },
+        {
+          "title": "Menjaga papan tetap akurat",
+          "text": "Setiap tenggat adalah sebuah tiket. Agen memindahkannya seiring pekerjaan berjalan dan meminta mitra meninjau sebelum pelaporan.",
+          "demo": {
+            "ask": "Laporkan VAT untuk Barker Ltd · £4.120 jatuh tempo",
+            "chip": "Ditinjau dan dilaporkan oleh Priya"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agen menagih; akuntan memberi saran",
+        "text": "Kantor dan agennya berbagi satu kanalper klien. Agen mengerjakan penagihan, pengarsipan, dan pengaturan; mitra meninjau setiap laporan dan memberi setiap saran. Agen tidak pernah memberi saran, dan ketika ragu, ia bertanya di kanal.",
+        "points": [
+          "Mitra meninjau setiap laporan sebelum dikirim.",
+          "Saran datang dari orang; agen hanya menjawab fakta dari panduan Anda.",
+          "Klien selalu bisa menghubungi akuntan mereka, bukan hanya agen."
+        ]
+      }
+    },
+    "charities": {
+      "intro": [
+        "Lembaga amal kecil biasanya hanya punya satu orang yang mengurus penggalangan dana, komunikasi, dan jadwal relawan, sering kali bersamaan. Hibah tidak diajukan karena tidak ada yang melihatnya; donatur baru diucapkan terima kasih terlambat; relawan baru tahu tentang kegiatan Sabtu pada Jumat malam.",
+        "Agen Nessie meneliti hibah yang Anda layak dapatkan, semalam, dan menyusun permohonan dari laporan tahunan, kebijakan, dan proposal Anda sebelumnya. Lima sudah siap untuk disetujui pada pagi hari, dan agen menawarkan untuk memeriksa lagi setiap dua minggu. Setiap donasi mendapat ucapan terima kasih dengan suara Anda, dan relawan mengetahui kegiatan Sabtu pada Senin."
+      ],
+      "lines": {
+        "grants": {
+          "label": "Hibah",
+          "title": "Setiap hibah yang Anda layak dapatkan, ditemukan dan disusun.",
+          "summary": "Yayasan, dewan daerah, dana lotere: agen membandingkan kriteria dengan kegiatan Anda dan menyusun permohonan yang cocok dari dokumen Anda sendiri.",
+          "stages": [
+            "Mencari semalam",
+            "Memeriksa kelayakan",
+            "Menyusun dari dokumen Anda",
+            "Anda menyetujui",
+            "Diajukan"
+          ]
+        },
+        "donors": {
+          "label": "Donatur",
+          "title": "Setiap donatur diucapkan terima kasih di hari yang sama.",
+          "summary": "Donasi masuk; agen menulis ucapan terima kasih seperti yang akan ditulis direktur Anda, menambahkan donatur ke daftar yang tepat, dan mencatat apa yang mereka pedulikan.",
+          "stages": [
+            "Donasi masuk",
+            "Menyusun ucapan terima kasih",
+            "Sesuai aturan Anda",
+            "Ditambahkan ke CRM",
+            "Sudah berterima kasih"
+          ]
+        },
+        "volunteers": {
+          "label": "Relawan",
+          "title": "Kegiatan Sabtu diatur pada Senin.",
+          "summary": "Agen menanyakan siapa yang bisa hadir, mengisi jadwal, mengirim rincian lewat WhatsApp dalam bahasa setiap relawan, dan memberi tahu koordinator siapa yang kurang.",
+          "stages": [
+            "Kegiatan masuk papan",
+            "Menanyakan siapa yang bisa hadir",
+            "Mengisi jadwal",
+            "Koordinator memeriksa",
+            "Semua sudah diberi pengarahan"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Menemukan hibah semalam",
+          "text": "Minta sekali. Agen mencari, memeriksa kriteria terhadap lembaga Anda, dan kembali dengan hibah yang bisa Anda menangkan.",
+          "demo": {
+            "source": "Penyandang dana hibah · Inggris",
+            "query": "olahraga remaja, di bawah £25.000",
+            "found": [
+              "Sport England · hibah kecil, 3 mgg",
+              "Community Fund · Awards for All",
+              "Yayasan daerah · program remaja"
+            ],
+            "chip": "5 permohonan disusun untuk disetujui"
+          }
+        },
+        {
+          "title": "Menunggu persetujuan Anda untuk mengajukan",
+          "text": "Setiap permohonan disusun dari dokumen Anda sendiri dan menunggu orang yang bertanggung jawab membacanya dan menekan Setujui.",
+          "demo": {
+            "ask": "Ajukan hibah kecil Sport England · £9.800",
+            "chip": "Disetujui oleh Hana · diajukan"
+          }
+        },
+        {
+          "title": "Memberi pengarahan kepada relawan",
+          "text": "Satu pesan tentang kegiatan Sabtu sampai ke setiap relawan dalam jadwal, dalam bahasa mereka sendiri, lewat WhatsApp.",
+          "demo": {
+            "channel": "WhatsApp · 18 relawan Sabtu ini",
+            "message": "Sabtu: kumpul di paviliun pukul 09:00. Rompi reflektif dan sarung tangan disediakan; bawa air minum.",
+            "languages": [
+              "Bahasa Inggris",
+              "Bahasa Urdu",
+              "Bahasa Polandia"
+            ],
+            "chip": "18 terkirim · 16 konfirmasi · 2 ditagih"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agen mencari; orang Anda memutuskan apa yang akan diminta",
+        "text": "Direktur, penggalang dana, dan agen bekerja di kanalyang sama. Agen membawa hibah dan draf; orang memutuskan mana yang diajukan dan apa yang akan dijanjikan lembaga. Hubungan dengan donatur tetap dipegang orang; agen memastikan tidak ada yang terlupakan.",
+        "points": [
+          "Orang menyetujui setiap permohonan dan setiap pesan kepada donatur.",
+          "Agen menjelaskan mengapa sebuah hibah cocok, dan belajar dari yang Anda tolak.",
+          "Relawan dan donatur selalu bisa menghubungi orang."
+        ]
+      }
+    },
+    "clinics": {
+      "intro": [
+        "Siapa pun yang bekerja dengan janji temu tahu mahalnya telepon yang sepi: pemesanan yang pindah ke salon sebelah karena tidak ada yang mengangkat, atau jam kosong yang tetap kosong karena pembatalan datang pukul delapan pagi.",
+        "Agen Nessie menjawab telepon, chat situs web, WhatsApp, dan email. Mereka memasukkan pemesanan ke agenda Anda, mengirim pengingat dua hari sebelumnya, dan ketika ada yang membatalkan, mereka menawarkan jam tersebut kepada daftar tunggu sebelum resepsionis sempat melepas jaketnya. Pertanyaan yang Anda jawab dua puluh kali sehari dijawab dari catatan Anda sendiri."
+      ],
+      "lines": {
+        "booking": {
+          "label": "Pemesanan",
+          "title": "Dipesan lewat kanal apa pun yang mereka gunakan.",
+          "summary": "Pesan teks, telepon, atau pesan di Instagram: agen membaca agenda, menawarkan jam kosong, dan mengonfirmasi jam yang mereka pilih.",
+          "stages": [
+            "Klien menulis atau menelepon",
+            "Membaca agenda",
+            "Menawarkan jam kosong",
+            "Sesuai aturan Anda",
+            "Dipesan dan diingatkan"
+          ]
+        },
+        "cancellation": {
+          "label": "Pembatalan",
+          "title": "Jam yang dibatalkan diisi lagi sebelum merugikan Anda.",
+          "summary": "Jam 10:00 dibatalkan pukul 08:10. Pada pukul 08:20 agen sudah menawarkannya kepada tiga orang yang menunggu, dan yang pertama menjawab ya mendapatkannya.",
+          "stages": [
+            "Pembatalan pukul 08:10",
+            "Membaca daftar tunggu",
+            "Menawarkan jam",
+            "Yang pertama menjawab ya",
+            "Agenda penuh lagi"
+          ]
+        },
+        "questions": {
+          "label": "Pertanyaan",
+          "title": "Dua puluh pertanyaan harian, dijawab dari catatan Anda.",
+          "summary": "Parkir, harga, apa yang harus dibawa, berapa lama prosesnya: agen menjawab dari apa yang Anda tulis sekali. Apa pun yang bersifat medis atau tidak biasa diteruskan kepada orang.",
+          "stages": [
+            "Pertanyaan masuk",
+            "Memeriksa catatan Anda",
+            "Menjawab dengan jelas",
+            "Tidak biasa → orang",
+            "Terjawab"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Memesan dari pesan teks",
+          "text": "Klien mengirim SMS ke nomor studio. Agen membaca agenda dan menawarkan jam kosong; pemesanan dan pengingat diatur sekaligus.",
+          "demo": {
+            "from": "Sofia Rossi",
+            "ask": "Ada kemungkinan potong dan warna pada Kamis sore?",
+            "slots": [
+              "Kam 13:00",
+              "Kam 14:30",
+              "Kam 16:00",
+              "Jum 10:00"
+            ],
+            "chip": "Dipesan Kam 16:00 dengan Leah · pengingat Sel"
+          }
+        },
+        {
+          "title": "Mengisi pembatalan",
+          "text": "Jam ditawarkan kepada daftar tunggu begitu terbuka, dan setiap orang dikirimi pesan dalam bahasa mereka sendiri.",
+          "demo": {
+            "channel": "SMS · daftar tunggu, 3 orang",
+            "message": "Jam 10:00 baru saja terbuka hari ini. Yang pertama membalas akan mendapatkannya.",
+            "languages": [
+              "Bahasa Inggris",
+              "Bahasa Rumania",
+              "Bahasa Spanyol"
+            ],
+            "chip": "Terisi dalam 6 menit"
+          }
+        },
+        {
+          "title": "Mengirim pengingat setiap hari",
+          "text": "Dua hari sebelumnya, setiap janji mendapat pengingat. Balasan yang perlu diubah dijadwal ulang; sisanya dikonfirmasi di agenda.",
+          "demo": {
+            "when": "Setiap hari · 09:00",
+            "chores": [
+              "Ingatkan 14 klien hari Kamis",
+              "Jadwalkan ulang 2 yang membalas",
+              "Konfirmasi sisanya di agenda"
+            ],
+            "chip": "Selesai · 1 risiko tidak hadir ditandai"
+          }
+        }
+      ],
+      "together": {
+        "title": "Meja depan Anda, dengan pekerjaan rutin yang diambil alih",
+        "text": "Resepsionis dan agen bekerja di kanalyang sama. Agen memesan dan mengingatkan; resepsionis menangani klien yang ingin bicara, dan memberi tahu agen sekali ketika sesuatu sebaiknya dilakukan berbeda. Apa pun yang bersifat medis, pribadi, atau tidak biasa menjadi tugas orang.",
+        "points": [
+          "Harga dan biaya pembatalan hanya berubah jika Anda memutuskannya.",
+          "Apa pun yang medis atau pribadi selalu diteruskan kepada orang.",
+          "Staf melihat setiap pemesanan yang dibuat agen, di agenda dan di kanal."
+        ]
+      }
+    },
+    "recruiters": {
+      "intro": [
+        "Jam tagihan seorang konsultan adalah jam yang dihabiskan bersama kandidat yang tepat untuk sebuah posisi, atau bersama klien yang akan segera merekrut. Sisa hari habis untuk pencarian kandidat, penyaringan awal, bolak-balik jadwal, dan tindak lanjut yang terlewat.",
+        "Agen Nessie mencari di papan lowongan dan basis data Anda untuk setiap posisi, mengirim pesan pertama, menjalankan pertanyaan penyaringan yang disusun konsultan Anda, dan memesan wawancara di kedua agenda. Setiap kandidat dan klien mendapat tindak lanjut tepat waktu. Konsultan melihat daftar pendek, bukan tumpukan."
+      ],
+      "lines": {
+        "sourcing": {
+          "label": "Pencarian",
+          "title": "Daftar pendek untuk setiap posisi pada pagi hari.",
+          "summary": "Agen mencari di papan lowongan dan basis data Anda semalam, menilai setiap kandidat terhadap uraian posisi, dan konsultan memulai hari dengan sepuluh nama.",
+          "stages": [
+            "Posisi dibuka",
+            "Mencari semalam",
+            "Menilai kecocokan",
+            "Konsultan memilih",
+            "Daftar pendek 10 orang"
+          ]
+        },
+        "screening": {
+          "label": "Penyaringan",
+          "title": "Penyaringan pertama berjalan sendiri, dengan pertanyaan Anda.",
+          "summary": "Agen menulis kepada setiap kandidat, menanyakan pertanyaan konsultan, dan mencatat jawabannya di profil. Gaji, masa pemberitahuan, izin kerja: selesai sebelum panggilan.",
+          "stages": [
+            "Menulis kepada kandidat",
+            "Menanyakan pertanyaan Anda",
+            "Mencatat jawaban",
+            "Sesuai aturan Anda",
+            "Siap untuk panggilan"
+          ]
+        },
+        "interviews": {
+          "label": "Wawancara",
+          "title": "Wawancara dipesan tanpa bolak-balik jadwal.",
+          "summary": "Agen menemukan waktu yang cocok untuk klien dan kandidat, mengirim undangan dan catatan persiapan, lalu menindaklanjuti umpan balik setelahnya.",
+          "stages": [
+            "Klien setuju",
+            "Menemukan jadwal",
+            "Mengirim undangan",
+            "Menagih umpan balik",
+            "Tahap penawaran"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Mencari semalam",
+          "text": "Papan lowongan dan basis data Anda dibaca setiap malam untuk setiap posisi yang terbuka. Yang cocok dinilai dan sudah menunggu pada pagi hari.",
+          "demo": {
+            "source": "Papan lowongan + basis data · 6 posisi terbuka",
+            "query": "Senior QS, Manchester",
+            "found": [
+              "J. Okafor · QS, 7 thn, pemberitahuan 4 mgg",
+              "M. Lindqvist · senior QS, kontrak",
+              "A. Byrne · QS, pindah ke Manchester"
+            ],
+            "chip": "10 kandidat di daftar pendek untuk Dan"
+          }
+        },
+        {
+          "title": "Menjalankan penyaringan pertama",
+          "text": "Pertanyaan Anda, ditanyakan oleh agen, dijawab dan dicatat di profil kandidat sebelum konsultan mengangkat telepon.",
+          "demo": {
+            "agents": [
+              "Pencarian",
+              "Penyaringan",
+              "Pemesanan"
+            ],
+            "chip": "Disaring dan dipesan · satu utas per kandidat"
+          }
+        },
+        {
+          "title": "Memesan wawancara",
+          "text": "Agen menemukan jadwal yang bisa dipenuhi kedua pihak dan mengirim undangan, alamat, serta catatan persiapan.",
+          "demo": {
+            "from": "Manajer perekrutan, Fairbank",
+            "ask": "Bisakah kami bertemu J. Okafor minggu ini?",
+            "slots": [
+              "Sel 10:00",
+              "Rab 14:00",
+              "Kam 11:00",
+              "Jum 09:30"
+            ],
+            "chip": "Dipesan Kam 11:00 · kedua pihak diundang"
+          }
+        }
+      ],
+      "together": {
+        "title": "Konsultan menempatkan; agen menjaga pipeline tetap bergerak",
+        "text": "Tim dan agen berbagi satu kanalper posisi. Agen membawa daftar pendek beserta alasannya; konsultan memilih siapa yang dihubungi dan memberi tahu agen apa yang harus dicari berikutnya. Tawaran, tarif, dan hal apa pun yang mungkin keberatan bagi klien dibuat oleh orang.",
+        "points": [
+          "Konsultan menyetujui setiap daftar pendek dan setiap pesan kepada klien.",
+          "Agen mempelajari aturan tim sekali dan mematuhinya.",
+          "Kandidat dan klien selalu bisa menghubungi konsultan, bukan hanya agen."
+        ]
+      }
+    },
+    "architects": {
+      "intro": [
+        "Pekerjaan yang diinginkan studio arsitektur diumumkan di suatu tempat setiap hari: portal pengadaan pemerintah daerah, daftar tender asosiasi perumahan, siaran pers perusahaan besar tentang lokasi baru. Tidak ada yang di studio berisi delapan orang punya waktu untuk membacanya semua, sehingga studio baru tahu tentang proyek ketika pesaing memenangkannya.",
+        "Beri tahu agen riset apa yang harus dipantau — misalnya setiap pemerintah daerah di Inggris dan 500 perusahaan terbesar — dan agen menyusun daftarnya sendiri: ia menemukan setiap pemerintah daerah beserta portal pengadaannya, memetakannya per wilayah, dan memeriksanya sesuai jadwal yang Anda tentukan. Agen juga membaca pengumuman perusahaan untuk hal yang akan membutuhkan arsitek. Ketika ada yang cocok, agen membaca uraiannya, memeriksanya terhadap portofolio Anda, dan menyusun pernyataan minat. Anda datang dan menemukan empat proposal, membacanya, dan menyetujui yang layak ditawar."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Tender",
+          "title": "Setiap portal pemerintah daerah yang Anda minta, dibaca setiap malam.",
+          "summary": "Minta setiap pemerintah daerah di negara ini dan agen menemukan semuanya, memetakan portal masing-masing, membacanya semalaman, dan menyimpan yang sesuai dengan studio.",
+          "stages": [
+            "Memantau setiap pemerintah daerah",
+            "Membaca uraian",
+            "Memeriksa kecocokan",
+            "Menyusun penawaran",
+            "Di meja Anda pukul 08:00"
+          ]
+        },
+        "companies": {
+          "label": "Klien besar",
+          "title": "Ketika perusahaan besar merencanakan bangunan, Anda yang pertama mendengar.",
+          "summary": "Kantor pusat baru, perluasan pabrik, rangkaian toko: agen membaca pengumuman dan permohonan perizinan bangunan lalu menyusun pendekatan pertama.",
+          "stages": [
+            "Perusahaan mengumumkan",
+            "Membaca rencana",
+            "Menyusun pendekatan",
+            "Anda menyetujui",
+            "Rapat dipesan"
+          ]
+        },
+        "bid": {
+          "label": "Penawaran",
+          "title": "Proposal disusun dari pekerjaan terdahulu Anda sendiri.",
+          "summary": "Agen menulis dari portofolio, skala biaya, dan dokumen Anda. Arsitek Anda menyunting gagasan desain; agen mengurus formulir, tenggat, dan pengiriman.",
+          "stages": [
+            "Anda memilih tender",
+            "Menyusun dari dokumen Anda",
+            "Arsitek menyunting",
+            "Mitra menyetujui",
+            "Dikirim tepat waktu"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Membaca portal semalam",
+          "text": "Setiap pemerintah daerah dalam daftar yang disusunnya untuk Anda, sesuai jadwal yang Anda tentukan. Apa yang ditemukan dinilai terhadap portofolio Anda sebelum Anda melihatnya.",
+          "demo": {
+            "source": "Portal pemerintah daerah · 317 dipantau",
+            "query": "jasa arsitektur",
+            "found": [
+              "Leeds CC · perluasan sekolah dasar",
+              "Bristol CC · renovasi perpustakaan",
+              "Kent CC · kerangka 40 rumah"
+            ],
+            "chip": "4 proposal disusun untuk pukul 08:00"
+          }
+        },
+        {
+          "title": "Menyiapkan penawaran untuk persetujuan Anda",
+          "text": "Setiap draf menunggu mitra. Anda membacanya sambil minum kopi dan menyetujuinya, mengembalikannya dengan catatan, atau membuangnya.",
+          "demo": {
+            "ask": "Kirim penawaran: renovasi perpustakaan Bristol, biaya £48.000",
+            "chip": "Disetujui oleh Marek · dikirim 09:12"
+          }
+        },
+        {
+          "title": "Tidak pernah melewatkan tenggat",
+          "text": "Setiap penawaran yang masih berjalan ada di papan dengan tenggatnya. Agen menagih dokumen yang masih dibutuhkan dari tim Anda, di kanal.",
+          "demo": {
+            "when": "Setiap pagi · 07:30",
+            "chores": [
+              "Bristol: 6 hari tersisa, 2 dokumen kurang",
+              "Kerangka Kent: pertanyaan dijawab",
+              "Leeds: sudah dikirim, menunggu hasil"
+            ],
+            "chip": "Papan diperbarui · 2 orang dihubungi"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agen menemukan pekerjaan; arsitek memutuskan apa yang dikejar",
+        "text": "Tender mana yang diikuti adalah percakapan antara mitra dan agen, di kanal, setiap pagi. Agen membawa daftar pendek beserta alasannya; mitra memilih. Gagasan desain tetap di tangan arsitek; formulir, tenggat, dan penagihan diserahkan kepada agen.",
+        "points": [
+          "Mitra menyetujui setiap penawaran sebelum dikirim.",
+          "Arsitek menyunting proposal di utas yang sama tempat agen menyusunnya.",
+          "Agen menjelaskan mengapa ia memasukkan sebuah tender ke daftar pendek, dan belajar dari yang Anda buang."
+        ]
+      }
+    },
+    "builders": {
+      "intro": [
+        "Perusahaan bangunan kehilangan pekerjaan di dua tempat: tender yang tidak pernah mereka lihat, dan penawaran harga yang terkirim seminggu terlambat karena estimator sedang di lokasi. Lalu mereka kehilangan kepercayaan ketika klien harus menelepon untuk bertanya kenapa tukang plester tidak datang.",
+        "Beri tahu agen Nessie portal tender dan asosiasi perumahan mana yang harus dipantau di wilayah kerja Anda; mereka membaca setiap pertanyaan yang masuk ke kotak surat perusahaan, dan menyusun penawaran harga dari daftar harga Anda sendiri. Selama proyek berjalan, mereka mengubah pesan manajer lokasi di kanal menjadi pembaruan yang diterima klien lewat SMS, dan memesan material sebelum truk harus menunggu."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Tender",
+          "title": "Setiap proyek publik di wilayah Anda, ditemukan pada hari diumumkan.",
+          "summary": "Pemerintah daerah, asosiasi perumahan, dan sekolah mengumumkan pekerjaan mereka. Agen membaca semuanya dan menyimpan proyek yang bisa dikerjakan perusahaan Anda.",
+          "stages": [
+            "Memantau portal",
+            "Membaca proyek",
+            "Memeriksa kapasitas",
+            "Menyusun penawaran",
+            "Anda memutuskan"
+          ]
+        },
+        "quotes": {
+          "label": "Penawaran harga",
+          "title": "Penawaran harga disusun dari daftar harga Anda pada hari yang sama.",
+          "summary": "Seorang pemilik rumah mengirim email tentang perluasan. Agen mengajukan pertanyaan yang selalu Anda tanyakan, menyusun penawaran dari tarif Anda, dan estimator Anda memeriksanya.",
+          "stages": [
+            "Pertanyaan masuk",
+            "Menanyakan pertanyaan Anda",
+            "Menyusun dari daftar harga",
+            "Estimator menyetujui",
+            "Penawaran terkirim"
+          ]
+        },
+        "site": {
+          "label": "Di lokasi",
+          "title": "Klien mendengar sebelum harus bertanya.",
+          "summary": "Manajer lokasi memposting “tukang plester pindah ke Kamis” di kanalproyek. Agen memberi tahu klien lewat SMS dan memesan ulang pengiriman.",
+          "stages": [
+            "Manajer lokasi memposting",
+            "Memberi tahu klien",
+            "Memindahkan pengiriman",
+            "Sesuai aturan Anda",
+            "Tidak ada yang perlu ditagih"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Menemukan tender yang bisa Anda menangkan",
+          "text": "Agen membaca setiap portal di wilayah Anda dan menyingkirkan yang tidak bisa Anda kerjakan: terlalu jauh, terlalu besar, bidang yang salah.",
+          "demo": {
+            "source": "Tender · dalam radius 40 mil",
+            "query": "pekerjaan bangunan",
+            "found": [
+              "Asosiasi perumahan · 12 renovasi dapur",
+              "Dewan desa · atap aula",
+              "Yayasan akademi · blok ruang kelas"
+            ],
+            "chip": "3 cocok · penawaran disusun untuk pimpinan"
+          }
+        },
+        {
+          "title": "Menjaga klien tetap mendapat kabar",
+          "text": "Satu baris dari manajer lokasi menjadi satu SMS untuk klien, dengan suara perusahaan, lengkap dengan tanggal baru.",
+          "demo": {
+            "channel": "proyek-17-oakfield",
+            "members": "4 orang · 1 agen",
+            "person": "Gary Holt",
+            "agent": "Office",
+            "ask": "Tukang plester sekarang hari Kamis, bukan Selasa — beri tahu klien?",
+            "reply": "Sudah memberi tahu Ibu Patel lewat SMS. Beliau setuju dengan hari Kamis. Pengiriman papan gipsum dipindah ke Rabu.",
+            "chip": "Klien diberi tahu · pengiriman dipindah"
+          }
+        },
+        {
+          "title": "Memesan sebelum truk menunggu",
+          "text": "Setelah masuk ke akun pemasok Anda, agen melihat apa yang dibutuhkan tahap berikutnya dan bertanya kepada Anda sebelum memesan.",
+          "demo": {
+            "system": "Pemasok · proyek Oakfield",
+            "ask": "Papan gipsum akan habis sebelum Kamis — pesan 40 lembar untuk hari Rabu?",
+            "chip": "Pesanan disetujui oleh Gary · Rabu 07:00",
+            "items": [
+              "Papan gipsum",
+              "Isolasi",
+              "Pengikat"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Lokasi menjalankan proyek; agen mengurus administrasi",
+        "text": "Manajer lokasi, estimator, dan agen berbagi satu kanalper proyek. Penawaran harga hanya terkirim jika estimator menyetujuinya; penawaran tender hanya jika pimpinan mengatakannya. Agen mempelajari tarif dan aturan Anda sekali dan mematuhinya.",
+        "points": [
+          "Estimator menyetujui setiap penawaran harga; pimpinan menyetujui setiap penawaran tender.",
+          "Pembaruan untuk klien berasal dari apa yang benar-benar diposting manajer lokasi.",
+          "Bahan dipesan dengan persetujuan orang, dari akun pemasok Anda sendiri."
+        ]
+      }
+    },
+    "estateAgents": {
+      "intro": [
+        "Hari agen properti dipenuhi pertanyaan: portal mengirim empat puluh, telepon berdering, setiap pertanyaan ingin dijadwalkan kunjungan, dan setiap kunjungan membutuhkan tindak lanjut. Para negosiator yang seharusnya menutup penjualan menghabiskan sore untuk mengatur ulang jadwal Kamis.",
+        "Agen Nessie menjawab setiap pertanyaan dari daftar properti dan catatan Anda, memesan kunjungan di kalender, mengirim pengingat, lalu menindaklanjuti dengan pertanyaan yang akan Anda tanyakan. Penjual menerima pembaruan mingguan tanpa ada yang harus menulisnya. Negosiator Anda berbicara dengan pembeli yang sudah siap."
+      ],
+      "lines": {
+        "enquiries": {
+          "label": "Pertanyaan",
+          "title": "Empat puluh pertanyaan dari portal dijawab sebelum kantor buka.",
+          "summary": "Setiap pertanyaan mendapat jawaban dari daftar properti dan pilihan jam kunjungan. Yang dipesan sudah ada di kalender pukul sembilan.",
+          "stages": [
+            "Pertanyaan dari portal",
+            "Membaca daftar",
+            "Menawarkan jam kunjungan",
+            "Sesuai aturan Anda",
+            "Kunjungan dipesan"
+          ]
+        },
+        "followup": {
+          "label": "Tindak lanjut",
+          "title": "Setiap kunjungan mendapat tindak lanjut keesokan paginya.",
+          "summary": "Agen menanyakan pendapat mereka, mencatat jawabannya di profil pembeli, dan memberi tahu negosiator pembeli mana yang hangat.",
+          "stages": [
+            "Kunjungan berlangsung",
+            "Bertanya keesokan pagi",
+            "Mencatat jawaban",
+            "Pembeli hangat ke Anda",
+            "Tawaran dibuat"
+          ]
+        },
+        "vendors": {
+          "label": "Penjual",
+          "title": "Pembaruan Jumat untuk penjual tertulis sendiri.",
+          "summary": "Kunjungan, umpan balik, dan jumlah yang melihat di portal: agen menyusun email mingguan untuk setiap penjual dari apa yang terjadi. Negosiator menyetujuinya dengan satu ketukan.",
+          "stages": [
+            "Jumat 16:00",
+            "Mengumpulkan minggu ini",
+            "Menyusun untuk setiap penjual",
+            "Anda menyetujui",
+            "Penjual diperbarui"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Memesan kunjungan dari pertanyaan",
+          "text": "Pembeli menulis lewat portal pukul 23:40. Agen menjawab dari daftar dan menawarkan jam yang disediakan negosiator Anda.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Apakah 14 Elm Road masih tersedia? Bisakah kami melihatnya minggu ini?",
+            "slots": [
+              "Rab 17:30",
+              "Kam 12:00",
+              "Kam 18:00",
+              "Sab 10:30"
+            ],
+            "chip": "Dipesan Kam 18:00 · pengingat dibuat"
+          }
+        },
+        {
+          "title": "Menindaklanjuti keesokan paginya",
+          "text": "Sebuah SMS keesokan paginya, dengan suara agensi. Jawabannya masuk ke profil pembeli dan negosiator melihat siapa yang hangat.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Kami suka. Apakah pemiliknya mau menerima £5.000 di bawah harga yang diminta?",
+            "working": "Mencatat umpan balik dan memeriksa catatan penjual…",
+            "checked": "Pembeli ditandai hangat · negosiator diberi tahu",
+            "agent": "Hartley",
+            "subject": "14 Elm Road",
+            "reply": "Senang mendengarnya. Jo akan menelepon Anda hari ini mengenai penawaran.",
+            "chip": "Diserahkan ke Jo dengan seluruh utas"
+          }
+        },
+        {
+          "title": "Menulis pembaruan untuk penjual",
+          "text": "Setiap Jumat, setiap penjual mendengar apa yang terjadi: kunjungan, umpan balik, dan minat di portal, disusun untuk disetujui negosiator.",
+          "demo": {
+            "when": "Setiap Jumat · 16:00",
+            "chores": [
+              "14 Elm Road: 3 kunjungan, 1 hangat",
+              "7 Mill Lane: disarankan tinjau harga",
+              "Flat 2, The Maltings: tawaran menunggu"
+            ],
+            "chip": "18 pembaruan penjual siap disetujui"
+          }
+        }
+      ],
+      "together": {
+        "title": "Negosiator menutup; agen menjaga agenda",
+        "text": "Tim dan agen berbagi satu kanalper properti. Agen memesan, mengingatkan, dan menindaklanjuti; negosiator membuat panggilan ketika pembeli siap. Tawaran, perubahan harga, dan hal apa pun yang mungkin keberatan bagi penjual hanya dikirim jika orang yang menyatakannya.",
+        "points": [
+          "Negosiator menyetujui setiap pembaruan penjual dan setiap pembicaraan harga.",
+          "Pembeli hangat diserahkan kepada orang beserta seluruh riwayatnya.",
+          "Pemilik properti dan penjual selalu bisa meminta bicara dengan orang, dan mendapatkannya."
+        ]
+      }
+    },
+    "shops": {
+      "intro": [
+        "Pelanggan terbaik toko adalah mereka yang sudah membeli. Mereka ingin tahu kapan koleksi musim baru tiba, kapan ukuran mereka tersedia lagi, kapan barang yang mereka tanyakan sudah ada. Memberi tahu mereka butuh satu orang sehari dalam seminggu, sehingga hal itu tidak pernah dilakukan.",
+        "Agen Nessie terhubung ke sistem stok dan CRM Anda. Ketika pengiriman tiba, mereka memberi tahu pelanggan yang bertanya, lewat WhatsApp, SMS, atau email, dalam bahasa pelanggan. Mereka menjawab “di mana pesanan saya” dari sistem pesanan, menjalankan kampanye bulanan yang disetujui tim Anda, dan membalas komentar di postingan media sosial Anda dengan gaya Anda."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Stok baru",
+          "title": "Pengiriman tiba dan pelanggan yang tepat mendengar.",
+          "summary": "Empat puluh orang bertanya tentang mantel musim dingin. Ketika barangnya sudah di rak, empat puluh pesan terkirim, masing-masing dalam bahasa pelanggan itu, dan masing-masing disetujui Anda terlebih dahulu.",
+          "stages": [
+            "Pengiriman dicatat",
+            "Mencari siapa yang bertanya",
+            "Menyusun pesan",
+            "Anda menyetujui",
+            "Pelanggan diberi tahu"
+          ]
+        },
+        "support": {
+          "label": "Layanan",
+          "title": "“Di mana pesanan saya?” dijawab dari pesanan itu sendiri.",
+          "summary": "Agen membaca pesanan, pelacakan kurir, dan kebijakan pengembalian Anda, lalu menjawab. Pengembalian dana menunggu orang.",
+          "stages": [
+            "Pelanggan menulis",
+            "Membaca pesanan",
+            "Memeriksa kebijakan Anda",
+            "Sesuai aturan Anda",
+            "Terjawab"
+          ]
+        },
+        "campaign": {
+          "label": "Kampanye",
+          "title": "Kampanye bulanan disusun, bukan ditakuti.",
+          "summary": "Agen menyusun email dan postingan dari apa yang baru dan apa yang laris. Tim Anda menyunting dan menyetujui; agen mengirim dan melaporkan.",
+          "stages": [
+            "Bulan dimulai",
+            "Menyusun email dan postingan",
+            "Tim menyunting",
+            "Anda menyetujui",
+            "Terkirim dan diukur"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Memberi tahu pelanggan tetap apa yang sudah masuk",
+          "text": "Satu pesan tentang pengiriman, dikirim kepada pelanggan yang memintanya, masing-masing dalam bahasanya sendiri, lewat kanal yang mereka sukai.",
+          "demo": {
+            "channel": "WhatsApp · 40 pelanggan yang bertanya",
+            "message": "Mantel wol sudah tersedia di semua ukuran. Mau kami tahan satu untuk Anda?",
+            "languages": [
+              "Bahasa Inggris",
+              "Bahasa Polandia",
+              "Bahasa Portugis"
+            ],
+            "chip": "40 terkirim · 12 ditahan · 9 terjual"
+          }
+        },
+        {
+          "title": "Menjawab layanan dari pesanan",
+          "text": "Agen membaca pesanan dan pelacakan, lalu memberi tahu pelanggan apa yang terlihat. Pengembalian dana disusun dan menunggu persetujuan Anda.",
+          "demo": {
+            "ask": "Kembalikan €64,00 untuk pesanan #2210 (sudah dikembalikan dan diterima)",
+            "chip": "Disetujui oleh Nina · pengembalian dana dikirim"
+          }
+        },
+        {
+          "title": "Menjaga akun media sosial tetap hidup",
+          "text": "Agen memposting apa yang Anda setujui dan membalas komentar di bawahnya, sesuai yang Anda ajarkan.",
+          "demo": {
+            "network": "Facebook · Harbour Outfitters",
+            "post": "Mantel wol sudah kembali. Semua ukuran, di toko dan online.",
+            "person": "Ola Nowak",
+            "comment": "Ada yang warna hijau ukuran 12?",
+            "reply": "Ada, tinggal dua warna hijau ukuran 12. Mau kami tahan satu untuk Anda sampai Sabtu?",
+            "chip": "Dibalas dalam 4 menit · satu ditahan"
+          }
+        }
+      ],
+      "together": {
+        "title": "Lantai toko dan agen berbagi meja kasir",
+        "text": "Staf dan agen berbicara di kanalyang sama. Pertanyaan pelanggan yang membutuhkan orang akan diteruskan kepada orang; pesan kepada empat puluh pelanggan hanya dikirim setelah seseorang di tim menyetujuinya. Harga, pengembalian dana, dan kampanye tetap di tangan orang.",
+        "points": [
+          "Setiap siaran kepada pelanggan disetujui orang terlebih dahulu.",
+          "Pengembalian dana dan perubahan harga menunggu persetujuan Anda.",
+          "Pelanggan yang meminta bicara dengan orang akan diteruskan, beserta utasnya."
+        ]
+      }
+    }
+  }
+}

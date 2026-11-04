@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "Osoite",
+    "intro": "Jokainen tekoälysovellus yhdistää Nessieen yhdessä osoitteessa:",
+    "summary": "Se on kaikki, mitä mikään niistä tarvitsee. Kirjautuminen, sovelluksen rekisteröinti ja sen sallittujen toimintojen valinta tapahtuvat kaikki Nessiessä, ruudulla, joka nimeää sovelluksen ja kertoo, mihin sinut palautetaan. Et koskaan kopioi avainta tai tunnusta.",
+    "apiAddress": "<code>{{apiEndpoint}}</code> on sama palvelin sen API-osoitteessa, jonka Nessie näyttää kohdassa Asetukset › Turvallisuus. Kumpi tahansa käy. Ajatko Nessietä itse? Käytä omaa API-osoitettasi, johon lisätään loppuun <code>/mcp</code>."
+  },
+  "chatgpt": {
+    "steps": [
+      "Avaa <plugins>ChatGPT-laajennukset</plugins>, valitse plus-painike ja sitten <strong>Lisää mukautettu MCP-palvelin</strong>.",
+      "Anna nimeksi <strong>Nessie</strong> ja kohdassa <strong>Yhteys</strong> syötä <code>{{endpoint}}</code>.",
+      "Valitse todennukseksi OAuth. ChatGPT rekisteröi itsensä Nessieen, eikä sinun tarvitse täyttää muuta.",
+      "Vahvista mukautettuja palvelimia koskeva varoitus ja valitse sitten <strong>Luo laajennuksena</strong>.",
+      "ChatGPT avaa Nessien. Kirjaudu sisään, jos sinulta kysytään, valitse, mitä se saa tehdä, ja paina <strong>Salli</strong>."
+    ],
+    "plans": "Voit lisätä mukautetun palvelimen riippuen ChatGPT-tilauksestasi ja yritystyöympäristössä siitä, mitä sen ylläpitäjät sallivat. OpenAI muuttaa näitä asetuksia ajoittain. Jos sinun versiosi näyttää erilaiselta, noudata <openai>OpenAI:n ajantasaisia ohjeita</openai> yllä olevalla osoitteella."
+  },
+  "claude": {
+    "intro": "claude.ai-palvelussa, työpöytäsovelluksessa tai mobiilisovelluksessa:",
+    "steps": [
+      "Siirry kohtaan <strong>Mukauta › Liittimet</strong> ja valitse <strong>Lisää mukautettu liitin</strong>.",
+      "Syötä palvelimen URL-osoitteeksi <code>{{endpoint}}</code>. Jätä OAuth-asiakkaan tunnus ja salaisuus tyhjiksi.",
+      "Jos Claude kysyy, miten sen pitää tunnistautua, valitse <strong>Rekisteröi automaattisesti</strong>.",
+      "Valitse <strong>Yhdistä</strong>. Claude avaa Nessien, jossa valitset, mitä se saa tehdä, ja painat <strong>Salli</strong>."
+    ],
+    "teamPlans": "Team- tai Enterprise-tilauksella omistaja lisää liittimen kerran kohdassa <strong>Organisaation asetukset › Liittimet</strong>, ja jokainen henkilö yhdistää sen omalla Nessie-tilillään. Anthropicin ohje: <anthropic>Lisää liitin, jota ei ole hakemistossa</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Aja sitten istunnossa <code>/mcp</code> ja valitse todennus. Claude Code avaa selaimesi. Älä lisää <code>Authorization</code>-otsaketta itse."
+  },
+  "other": {
+    "heading": "Mikä tahansa muu MCP-asiakas",
+    "body": "Nessie puhuu suoratoistettavaa HTTP:tä ja MCP-valtuutusprofiilia: OAuth 2.1 PKCE:llä (S256), dynaaminen asiakasrekisteröinti, uusimistunnukset ja resurssi-indikaattorit. Asiakas, joka tukee etäpalvelimia OAuthilla, tarvitsee vain osoitteen. Komentoriviagentti, joka ei voi avata selainta, parittuu sen sijaan lyhyellä koodilla. Katso <mcp>MCP ja yhdistetyt työkalut</mcp>."
+  },
+  "decide": {
+    "heading": "Mitä päätät yhdistäessäsi",
+    "intro": "Sovellus toimii Nessiessä sinun nimissäsi ja tavoittaa vain sen, minkä sinä itse tavoitat. Hyväksyntäruudulla valitset:",
+    "items": [
+      "<strong>Mitä sovellus saa tehdä.</strong> Lukea ja muuttaa tauluja, lukea dokumentteja ja kirjoittaa niitä luonnoksina, lukea Asiakkaat-osiota, työskennellä siinä, viestiä asiakkaille ja käyttää tiimisi verkkosivustoa. Asiakkaille viestiminen ja sivuston käyttö ovat pois päältä, ellet kytke niitä päälle. Dokumentin julkaiseminen ei ole koskaan lupa: sovellus voi vain pyytää, ja hyväksyt jokaisen erikseen.",
+      "<strong>Mitkä tiimit.</strong> Tiimi, jossa olet, ja mikä tahansa muu organisaatiosi tiimi, jonka valitset. Sovellus toimii kerrallaan yhdessä tiimissä eikä siirrä mitään tiimien välillä."
+    ],
+    "lifetime": "Yhteys on voimassa 90 päivää. Sen jälkeen yhdistä sovellus uudelleen."
+  },
+  "can": {
+    "heading": "Mitä se voi tehdä",
+    "items": [
+      "<strong>Tehtävät:</strong> etsiä projekteja ja tauluja, luoda, muokata ja siirtää tehtäviä, kommentoida, liittää tiedostoja sekä hallita tunnisteita, tehtävätyyppejä ja tarkistuslistoja.",
+      "<strong>Dokumentit:</strong> lukea tietopohjasi, laatia ja muokata dokumentteja ja taulukoita sekä pyytää sinua julkaisemaan yksi.",
+      "<strong>Asiakkaat:</strong> lukea ja hoitaa asiakasviestejä sähköpostista, tekstiviesteistä, Facebookista, Instagramista ja verkkosivun chatista; ylläpitää yhteystietoja ja yhteystietolistoja; valmistella uutiskirjekampanjoita, jotka henkilö lähettää aina itse; ja lukea yhteydenottolomakkeiden lähetykset."
+    ],
+    "start": "Aloita keskustelu esimerkiksi lauseella ”listaa Nessie-projektini”."
+  },
+  "manage": {
+    "heading": "Yhdistämiesi yhteyksien näkeminen ja katkaiseminen",
+    "body": "Jokainen yhdistetty sovellus näkyy Nessiessä kohdassa <strong>Asetukset › Turvallisuus › Ohjelmat, jotka kirjautuvat sinun nimissäsi</strong>. Siinä näkyy, mitä se saa tehdä, mitkä tiimit se tavoittaa ja milloin sitä käytettiin viimeksi. Peru lopettaa yhteyden heti. Organisaation omistaja näkee kaikki organisaation yhteydet ja voi kytkeä yhdistämisen kokonaan pois kohdassa <strong>Ylläpito › Turvallisuus › Ohjelmat, jotka kirjautuvat ihmisten nimissä</strong>."
+  },
+  "trouble": {
+    "heading": "Jos jokin menee pieleen",
+    "items": [
+      "<strong>”Yhdistä Nessie uudelleen.”</strong> 90 päivää on kulunut, yhteys on peruttu tai olet kirjautunut ulos kaikkialta. Poista Nessie sovelluksesta ja lisää se uudelleen.",
+      "<strong>”Tämä yhteyspyyntö on vanhentunut tai siihen on jo vastattu.”</strong> Hyväksyntäruutu odottaa kymmenen minuuttia. Aloita yhdistäminen uudelleen sovelluksesta.",
+      "<strong>Työkalu kertoo, että lupa puuttuu.</strong> Et valinnut sitä, kun hyväksyit sovelluksen. Peru yhteys ja yhdistä sovellus uudelleen valitsemalla lupa.",
+      "<strong>”Tämä yhteys ei enää pääse tiimiin…”</strong> Olet lähtenyt siitä tiimistä. Yhteyden muut tiimit toimivat edelleen. Lisää tiimi takaisin yhdistämällä uudelleen."
+    ]
+  },
+  "discover": {
+    "heading": "Agenteille ja työkaluille, jotka löytävät palvelimia",
+    "intro": "Nessie julkaisee standardiasiakirjat, joita agentti etsii:",
+    "catalogs": "<code>{{catalog}}</code> ja <code>{{apiCatalog}}</code> — AI Catalog, joka nimeää Server Cardin osoitteessa <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> ja <code>{{authorizationServer}}</code> — kirjautumisen ohjeet (RFC 9728 ja RFC 8414). Kutsu MCP-päätepisteeseen ilman todennusta osoittaa ensimmäiseen.",
+    "registry": "<code>{{registryName}}</code> virallisessa MCP Registryssä.",
+    "llms": "<code>{{llms}}</code> — tämä sivu ja muu dokumentaatio kielimallin luettavaksi."
+  }
+}

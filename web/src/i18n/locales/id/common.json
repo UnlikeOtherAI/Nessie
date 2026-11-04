@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Kembangkan tim Anda dengan karyawan AI",
+    "homeDescription": "Nessie memberi tim Anda karyawan AI dengan alamat email dan nomor telepon sendiri: departemen penjualan yang mengerjakan pekerjaan lapangan, CRM dengan setiap kanal pelanggan, kampanye, dukungan dalam setiap bahasa, dan karyawan digital di dalam perangkat lunak yang sudah Anda gunakan. Alternatif Slack buatan Eropa yang dapat Anda hosting sendiri.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Utama",
+    "team": {
+      "label": "Tim Anda",
+      "items": {
+        "employees": {
+          "label": "Karyawan AI",
+          "summary": "Lihat mereka meneliti, membalas, dan melaporkan kembali."
+        },
+        "teamwork": {
+          "label": "Kerja tim",
+          "summary": "Tim agen yang bekerja seperti tim sungguhan."
+        },
+        "people": {
+          "label": "Orang-orang Anda",
+          "summary": "Lebih banyak waktu untuk pelanggan, fokus, dan pekerjaan kreatif."
+        },
+        "control": {
+          "label": "Kendali",
+          "summary": "Tim yang lebih besar. Kendali penuh."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Solusi",
+      "items": {
+        "sales": {
+          "label": "Departemen penjualan",
+          "summary": "Daftar prospek, kontak pertama, dan tindak lanjut oleh agen; prospek hangat diserahkan kepada tim Anda."
+        },
+        "crm": {
+          "label": "CRM dan kanal pelanggan",
+          "summary": "Nomor telepon, WhatsApp, SMS, kotak surat bersama, newsletter, media sosial."
+        },
+        "employees": {
+          "label": "Karyawan digital",
+          "summary": "Satu cuplikan kode menempatkan agen di dalam perangkat lunak yang sudah Anda gunakan."
+        },
+        "browsers": {
+          "label": "Agen dengan browser",
+          "summary": "Masukkan akun sekali; agen bekerja di situs web mana pun, ada konektor atau tidak."
+        },
+        "industries": {
+          "label": "Industri",
+          "summary": "Ruang escape, restoran, arsitek, kontraktor, pabrik bir, dan lainnya."
+        }
+      }
+    },
+    "pricing": "Harga",
+    "docs": "Dokumentasi",
+    "why": "Mengapa Nessie"
+  },
+  "header": {
+    "search": "Cari",
+    "menu": "Menu",
+    "signIn": "Masuk",
+    "account": "Akun Anda"
+  },
+  "language": {
+    "button": "Bahasa: {{language}}",
+    "search": "Cari bahasa",
+    "list": "Bahasa",
+    "noMatch": "Tidak ada bahasa yang cocok dengan pencarian itu."
+  },
+  "cookie": {
+    "label": "Persetujuan cookie",
+    "text": "Kami menggunakan cookie esensial untuk menjalankan situs ini. Dengan izin Anda, kami juga menggunakan cookie analitik untuk mengetahui halaman mana yang membantu orang.",
+    "policy": "Kebijakan cookie",
+    "essential": "<strong>Esensial</strong> Diperlukan untuk masuk dan keamanan. Selalu aktif.",
+    "analytics": "<strong>Analitik</strong> Membantu kami memahami halaman mana yang berguna.",
+    "save": "Simpan pilihan",
+    "preferences": "Preferensi",
+    "reject": "Tolak yang tidak esensial",
+    "accept": "Terima semua"
+  },
+  "footer": {
+    "product": {
+      "title": "Produk",
+      "employees": "Karyawan AI",
+      "teamwork": "Kerja tim",
+      "people": "Orang-orang Anda",
+      "control": "Kendali",
+      "pricing": "Harga",
+      "android": "Aplikasi Android"
+    },
+    "solutions": {
+      "title": "Solusi",
+      "sales": "Departemen penjualan",
+      "crm": "CRM dan kanal pelanggan",
+      "employees": "Karyawan digital",
+      "browsers": "Agen dengan browser",
+      "industries": "Industri"
+    },
+    "documentation": {
+      "title": "Dokumentasi",
+      "installation": "Instalasi",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Eksekutor jarak jauh"
+    },
+    "why": {
+      "title": "Mengapa Nessie",
+      "eu": "Buatan UE dan penyimpanan data di UE",
+      "contact": "Kontak"
+    },
+    "privacy": "Privasi",
+    "terms": "Syarat",
+    "cookiePreferences": "Preferensi cookie",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Dokumentasi"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Departemen penjualan",
+      "title": "Departemen penjualan Anda, dengan agen yang mengerjakan pekerjaan lapangan",
+      "summary": "Agen mengerjakan daftar prospek, kontak pertama, dan setiap tindak lanjut. Tenaga penjual Anda berbicara dengan prospek yang sudah hangat."
+    },
+    "crm": {
+      "navLabel": "CRM dan kanal pelanggan",
+      "title": "CRM, nomor telepon, dan setiap kanal pelanggan",
+      "summary": "Satu CRM untuk orang dan agen, dengan nomor telepon, WhatsApp, SMS, kotak surat bersama, newsletter, dan media sosial."
+    },
+    "employees": {
+      "navLabel": "Karyawan digital",
+      "title": "Karyawan digital, di dalam perangkat lunak Anda sendiri",
+      "summary": "Satu cuplikan kode menempatkan agen Nessie di dalam aplikasi web atau panel admin yang sudah digunakan tim Anda."
+    },
+    "browsers": {
+      "navLabel": "Agen dengan browser",
+      "title": "Agen yang memakai browser seperti orang lain",
+      "summary": "Masukkan akun sekali, dan agen bekerja di situs web mana pun yang dipakai bisnis Anda, ada konektor atau tidak."
+    },
+    "siteAgents": {
+      "navLabel": "Pengaturan agen situs",
+      "title": "Site Agent Toolbox",
+      "summary": "Cara karyawan digital dipasang: asal situs, skripnya, apa yang boleh dilakukannya, dan siapa yang membayar penggunaan AI-nya."
+    },
+    "installation": {
+      "navLabel": "Instalasi",
+      "title": "Memasang Nessie",
+      "summary": "Jalankan Nessie di infrastruktur pilihan Anda, dari satu mesin hingga layanan cloud terkelola."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "API HTTP di balik setiap klien Nessie, dan cara melakukan autentikasi terhadapnya."
+    },
+    "connect": {
+      "navLabel": "Hubungkan ChatGPT dan Claude",
+      "title": "Hubungkan ChatGPT, Claude, dan aplikasi AI lainnya",
+      "summary": "Tambahkan Nessie ke ChatGPT, Claude, Claude Code, atau klien MCP mana pun, dan pilih apa yang boleh dilakukannya atas nama Anda."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP dan alat yang terhubung",
+      "summary": "Hubungkan Nessie ke server MCP, dan pasangkan agen dari luar agar dapat bekerja di Nessie atas nama Anda."
+    },
+    "executors": {
+      "navLabel": "Eksekutor jarak jauh",
+      "title": "Eksekutor jarak jauh",
+      "summary": "Berikan agen komputer sungguhan untuk dikerjakan — di Linux, macOS, atau Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Pasang eksekutor",
+      "title": "Siapkan eksekutor jarak jauh",
+      "summary": "Pasang, pasangkan, dan kelola komputer yang bekerja bersama agen Nessie."
+    },
+    "eu": {
+      "navLabel": "Buatan UE dan penyimpanan data di UE",
+      "title": "Buatan UE, dan di mana data Anda disimpan",
+      "summary": "Tempat Nessie dibangun, tempat data Anda disimpan, dan apa yang dapat Anda kendalikan saat menjalankannya sendiri."
+    },
+    "contact": {
+      "navLabel": "Kontak",
+      "title": "Hubungi kami",
+      "summary": "Tanyakan apa saja tentang Nessie, mulai dari pandangan pertama hingga menjalankannya untuk seluruh perusahaan Anda."
+    },
+    "terms": {
+      "navLabel": "Syarat",
+      "title": "Syarat dan ketentuan",
+      "summary": "Syarat yang Anda setujui saat menggunakan Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Privasi",
+      "title": "Kebijakan privasi",
+      "summary": "Data pribadi apa yang diproses Nessie, untuk apa, dan apa yang dapat Anda minta kami lakukan terhadapnya."
+    }
+  },
+  "legal": {
+    "translationNotice": "Halaman ini adalah terjemahan, disediakan agar Anda dapat membacanya dalam bahasa Anda. Jika berbeda dengan versi bahasa Inggris, versi bahasa Inggris yang berlaku."
+  },
+  "notFound": {
+    "title": "Halaman itu tidak ada di sini.",
+    "lede": "Alamatnya mungkin telah berubah, atau memang tidak pernah ada. Berikut adalah halaman-halaman yang tersedia.",
+    "home": "Beranda"
+  }
+}

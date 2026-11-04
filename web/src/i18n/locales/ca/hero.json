@@ -1,0 +1,84 @@
+{
+  "badge": "Beta privada · només amb invitació",
+  "title": "El teu equip. Les teves eines. Nous fitxatges d’IA.",
+  "euTitle": "El teu equip. Nous fitxatges d’IA. Fet a Europa",
+  "text": "Nessie et dona empleats d’IA amb nom, adreça de correu, número de telèfon i un lloc als teus canals. Fan la feina de base de vendes, responen als teus clients en el seu idioma, porten les teves campanyes i vigilen l’estoc, i pregunten abans que res importi. La teva gent es concentra en els clients i les idees. Ningú no ha de perdre la feina.",
+  "requestInvitation": "Sol·licita una invitació",
+  "downloadAndroid": "Descarrega per a Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Recerca",
+      "title": "Troba el que necessita.",
+      "text": "Pregunta-li si compleixes la Llei d’IA de la UE. Obre un navegador, llegeix el teu web, els teus documents i el teu codi, i torna amb el que cal corregir."
+    },
+    "sales": {
+      "kicker": "Una safata d’entrada pròpia",
+      "title": "Arriba un correu. Comença la feina.",
+      "text": "Cada agent té la seva adreça. Un client potencial escriu a sales@unlikeotherai.com i l’agent de vendes investiga l’empresa, resumeix si encaixa i redacta la resposta perquè l’aprovis."
+    },
+    "grants": {
+      "kicker": "Sempre actiu",
+      "title": "Demana-ho un cop. Continua buscant.",
+      "text": "Investiga ajuts durant la nit, al matí té cinc sol·licituds a punt perquè les aprovis, i s’ofereix a tornar-hi cada dues setmanes, sense ningú de guàrdia."
+    },
+    "gatePlan": {
+      "kicker": "Traspassos",
+      "title": "Traspassos sense reunions.",
+      "text": "Una frase del CEO: l’investigador s’hi posa, el responsable de producte escriu els tiquets al Tauler principal i el pla torna per aprovar-lo."
+    },
+    "gateBuild": {
+      "kicker": "La teva gent",
+      "title": "Cada persona lidera un equip.",
+      "text": "El CTO construeix els tiquets un per un, el tester executa l’aplicació en un Mac real i el llançament espera un sol clic: un sol rol, el rendiment d’un departament sencer."
+    }
+  },
+  "callouts": {
+    "compliance": ["Llegint el teu web", "Documents i codi revisats", "3 correccions trobades · desades a Documents"],
+    "sales": ["Correu nou a sales@", "Client potencial analitzat", "Resposta enviada"],
+    "grants": ["3 ajuts trobats", "5 sol·licituds a punt", "Torna a comprovar cada 2 setmanes"],
+    "gatePlan": ["Recerca feta", "5 tiquets al Tauler principal", "Pla aprovat"],
+    "gateBuild": ["Els 5 tiquets construïts", "Proves superades en un Mac real", "Llançada la 1.0.0"]
+  },
+  "departments": {
+    "kicker": "Què fan tot el dia",
+    "tabsLabel": "Equips",
+    "teams": {
+      "sales": {
+        "label": "Vendes",
+        "title": "Millora les teves vendes.",
+        "summary": "D’un formulari omplert a mitjanit a una demo reservada. Tu només aproves la resposta.",
+        "stages": ["Arriba un client potencial", "Investiga", "Redacta la resposta", "Tu aproves", "Reunió reservada"]
+      },
+      "marketing": {
+        "label": "Màrqueting",
+        "title": "Mantén el ritme.",
+        "summary": "Una novetat es converteix en una setmana de publicacions. Les aproves una sola vegada.",
+        "stages": ["Surt una versió", "Escriu les publicacions", "Tria les imatges", "Tu aproves", "Setmana programada"]
+      },
+      "support": {
+        "label": "Atenció",
+        "title": "Respostes basades en el que realment saps.",
+        "summary": "Preguntes a les 2 de la matinada, respostes des de la teva pròpia base de coneixement.",
+        "stages": ["El client escriu", "Llegeix la comanda", "Consulta els teus documents", "Dins de les teves normes", "Respost"]
+      },
+      "finance": {
+        "label": "Finances",
+        "title": "Tanca els llibres sense nits en blanc.",
+        "summary": "Les factures vençudes es reclamen cada setmana, amb el teu to.",
+        "stages": ["Revisió de dilluns", "Troba les vençudes", "Redacta recordatoris", "Tu aproves", "Entren els diners"]
+      },
+      "operations": {
+        "label": "Operacions",
+        "title": "Fes que tot avanci.",
+        "summary": "Els clients saben d’un retard abans d’haver de preguntar-ho.",
+        "stages": ["S’informa del retard", "Troba les comandes", "Avisa els clients", "Actualitza el tauler", "Ningú ha de reclamar"]
+      },
+      "hr": {
+        "label": "RH",
+        "title": "Cuida la teva gent.",
+        "summary": "El primer dia d’una nova incorporació, a punt abans que arribi.",
+        "stages": ["Contracte signat", "Configura els comptes", "Envia la benvinguda", "El cap ho confirma", "Primer dia a punt"]
+      }
+    }
+  }
+}

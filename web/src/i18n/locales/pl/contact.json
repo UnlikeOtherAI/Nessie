@@ -1,0 +1,25 @@
+{
+  "formLabel": "Formularz kontaktowy",
+  "writeTo": "Napisz na <mail>{{email}}</mail>, a odpowiemy w ciągu jednego dnia roboczego.",
+  "next": {
+    "title": "Co dzieje się dalej",
+    "text": "Każdą wiadomość czyta osoba z zespołu Nessie i odpowiada e-mailem. Jeśli poprosisz o nowości, najpierw dostaniesz jeden e-mail z prośbą o potwierdzenie adresu i nic więcej, dopóki go nie potwierdzisz.",
+    "direct": "Możesz też napisać bezpośrednio na <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Skontaktuj się z nami",
+    "description": "Napisz, w czym możemy pomóc. Odpowiemy e-mailem.",
+    "required": "oznacza pole wymagane",
+    "email": "Adres e-mail",
+    "firstName": "Imię",
+    "lastName": "Nazwisko",
+    "message": "Wiadomość",
+    "marketing": "Chcę otrzymywać e-mailem nowości i oferty. Mogę zrezygnować w dowolnej chwili.",
+    "send": "Wyślij wiadomość",
+    "success": "Dziękujemy! Twoja wiadomość została wysłana.",
+    "invalidEmail": "Podaj prawidłowy adres e-mail.",
+    "failed": "Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę.",
+    "requiredField": "To pole jest wymagane.",
+    "tooLong": "Tekst jest za długi."
+  }
+}

@@ -20,6 +20,9 @@ export const teamKeys = {
   fullRoster: (teamId: string | null, status: 'ACTIVE' | 'all') =>
     [...teamMembersKey, 'full', teamId, status] as const,
   members: teamMembersKey,
+  // Admin › Teams' member counts. Nested under `members` so every roster write,
+  // which invalidates that family, recounts them.
+  memberCounts: [...teamMembersKey, 'counts'] as const,
 }
 
 export const teamProvisioningKeys = {

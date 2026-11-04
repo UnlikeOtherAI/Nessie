@@ -1,0 +1,7 @@
+{
+  "label": "Tungumálatillaga",
+  "question": "Viltu lesa þessa vefsíðu á tungumálinu: {{language}}?",
+  "hint": "Þú getur breytt tungumálinu hvenær sem er í valmyndinni efst á síðunni.",
+  "accept": "Já, skipta yfir: {{language}}",
+  "decline": "Nei, vera áfram: {{language}}"
+}

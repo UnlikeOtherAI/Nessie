@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import {
   EXECUTOR_CODING_SESSION_OPEN_STATUSES, ExecutorHostSessionListSchema, ExecutorRecordResponseSchema,
   ExecutorViewerAccessSchema, MAX_PAGE_LIMIT,
@@ -47,6 +48,30 @@ export const useRunningSessionCounts = () => {
       return counts
     },
     refetchInterval: 15_000,
+  })
+}
+
+/**
+ * Whether the computer the reader paired needs their confirmation to restore
+ * its owner proof. Only the owner's single read answers it, so nobody else asks.
+ */
+export const useComputerOwnerConfirmation = (executorId: string, owner: boolean) => {
+  const client = useApiClient()
+  return useQuery({
+    enabled: owner,
+    queryKey: executorKeys.detail(executorId),
+    queryFn: () => client.get(`/api/executors/${executorId}`, ExecutorRecordResponseSchema),
+    select: (record) => record.ownerConfirmationNeeded === true,
+  })
+}
+
+/** The owner confirms the computer is theirs from this session; every read of it is asked again. */
+export const useConfirmComputerOwner = () => {
+  const client = useApiClient()
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: (executorId: string) => client.post(`/api/executors/${executorId}/owner-confirmation`, {}),
+    onSuccess: () => cache.invalidateQueries({ queryKey: executorKeys.all }),
   })
 }
 

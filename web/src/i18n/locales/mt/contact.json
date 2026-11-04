@@ -1,0 +1,25 @@
+{
+  "formLabel": "Formola ta’ kuntatt",
+  "writeTo": "Ikteb lil <mail>{{email}}</mail> u nwieġbu fi żmien jum ta’ xogħol.",
+  "next": {
+    "title": "X’jiġri wara",
+    "text": "Persuna fit-tim ta’ Nessie taqra kull messaġġ u twieġeb bl-email. Jekk titlob aħbarijiet, tirċievi email waħda biex tikkonferma l-indirizz l-ewwel, u xejn aktar sakemm ma tagħmilx hekk.",
+    "direct": "Tista’ tikteb ukoll direttament lil <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Ikkuntattjana",
+    "description": "Għidilna kif nistgħu ngħinuk. Nirrispondu bl-email.",
+    "required": "jindika kamp obbligatorju",
+    "email": "Indirizz tal-email",
+    "firstName": "Isem",
+    "lastName": "Kunjom",
+    "message": "Messaġġ",
+    "marketing": "Ibgħatli aħbarijiet u offerti bl-email. Nista’ nneħħi s-sottoskrizzjoni fi kwalunkwe ħin.",
+    "send": "Ibgħat il-messaġġ",
+    "success": "Grazzi! Il-messaġġ tiegħek intbagħat.",
+    "invalidEmail": "Jekk jogħġbok daħħal indirizz tal-email validu.",
+    "failed": "Il-messaġġ tiegħek ma setax jintbagħat. Jekk jogħġbok erġa’ pprova f’mument.",
+    "requiredField": "Dan il-kamp huwa obbligatorju.",
+    "tooLong": "Dan huwa twil wisq."
+  }
+}

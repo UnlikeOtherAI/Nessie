@@ -1,0 +1,115 @@
+{
+  "draft": "<strong>Toto je koncept.</strong> Popisuje, jak Nessie skutečně funguje dnes, ale neprošel kontrolou právníka a Nessie zatím nebyla spuštěna. Berte jej jako prohlášení o záměru, nikoli jako hotovou smlouvu.",
+  "parties": {
+    "heading": "1. S kým uzavíráte dohodu",
+    "company": "Nessie vytváří společnost <strong>UnlikeOtherAI s.r.o.</strong>, zapsaná v České republice. V těchto podmínkách výrazy „my“ a „nás“ označují tuto společnost a výraz „vy“ označuje osobu nebo organizaci, která Nessie používá."
+  },
+  "cloud": {
+    "heading": "2. Používání Nessie Cloud",
+    "scope": "Tyto podmínky se vztahují na Nessie Cloud: Nessie provozujeme my za vás a vy nám platíte měsíční poplatek."
+  },
+  "accounts": {
+    "heading": "3. Nessie Cloud: účty a přihlašování",
+    "sso": "Nessie Cloud nemá vlastní hesla. Přihlašujete se přes <strong>UnlikeOtherAI SSO</strong>, které je autoritou pro to, kdo jste, do které organizace patříte a v jakých týmech jste. Váš účet, váš profil a členství vaší organizace se vytvářejí a mění tam, nikoli v Nessie.",
+    "consequences": "Z toho plynou tři praktické důsledky. Vaši správci v UnlikeOtherAI řídí, kdo se může dostat do vašeho tenantu Nessie. Odebrání někoho tam znamená odebrání jeho přístupu zde. A pokud zrušíte svůj účet v UnlikeOtherAI, přijdete tím i o přístup k Nessie Cloud.",
+    "responsibility": "Odpovídáte za to, co se děje pod účty vaší organizace. Pokud se domníváte, že byl některý účet zneužit, napište nám na <contact>{{email}}</contact>."
+  },
+  "use": {
+    "heading": "4. Přijatelné použití",
+    "intro": "Ať už Nessie používáte jakkoli, nesmíte:",
+    "items": [
+      "porušovat jejím prostřednictvím zákon ani pomáhat někomu jinému zákon porušovat;",
+      "používat ji k obtěžování, podvádění, vydávání se za jiné osoby nebo k poškozování lidí — včetně toho, že agent odesílá e-maily, které předstírají, že je píše někdo, kým není;",
+      "pokoušet se získat přístup k datům jiného zákazníka, vymanit se ze svého tenantu nebo narušovat oddělení jednotlivých organizací;",
+      "připojovat poštovní schránku, kalendář, server MCP ani žádný jiný účet, k jehož připojení nejste oprávněni;",
+      "namířit nástroje agenta na infrastrukturu, kterou nespravujete, za účelem jejího napadení nebo přetížení;",
+      "Nessie Cloud dále prodávat, vydávat pod vlastní značkou nebo ji používat jako backend konkurenčního produktu."
+    ],
+    "credentials": "Nessie se snaží udržet přihlašovací údaje mimo konverzace: skener odmítne zprávy, které vypadají, že obsahují tajný údaj, a nabídne, že hodnotu uloží do trezoru. To je pojistka, nikoli záruka. Udržet přihlašovací údaje mimo chat je i tak vaše odpovědnost."
+  },
+  "fees": {
+    "heading": "5. Poplatky, fakturace a daně",
+    "intro": "Nessie Cloud se účtuje měsíčně. Zveřejněné ceny jsou tyto:",
+    "table": {
+      "columns": {
+        "what": "Položka",
+        "price": "Cena",
+        "counted": "Jak se počítá"
+      },
+      "rows": [
+        {
+          "what": "Lidé",
+          "price": "3 € za uživatele / měsíc",
+          "counted": "Za každého lidského uživatele ve vaší organizaci."
+        },
+        {
+          "what": "Úložiště",
+          "price": "10 € za TB / měsíc",
+          "counted": "Jedna platba za celý tým. Nikdy se nenásobí počtem uživatelů."
+        },
+        {
+          "what": "AI zaměstnanci",
+          "price": "Bez poplatku za místo",
+          "counted": "Agenti nezabírají místo, ať jich vytvoříte kolikkoli."
+        },
+        {
+          "what": "Inference",
+          "price": "Za token",
+          "counted": "Účtuje se jen tehdy, když agent běží na modelech, které poskytujeme my."
+        }
+      ]
+    },
+    "ownAccounts": "<strong>Můžete použít vlastní účty AI.</strong> Pokud připojíte účty AI, které již platíte — včetně předplatných — vaši agenti poběží na nich a za tuto inferenci nic nepřidáváme. Poskytovateli platíte přímo, podle jeho podmínek. Pokud místo toho použijete modely, které poskytujeme my, účtujeme za token.",
+    "ledger": "Nessie zaznamenává každé volání modelu do účetní knihy nákladů na tokeny: poskytovatele, model, počty tokenů a odhadované náklady, rozepsané podle organizace, týmu, projektu, kanálu, agenta a osoby. Podle této knihy se vypočítávají poplatky za využití a vy ji můžete vidět.",
+    "billing": "Samotná fakturace probíhá v UnlikeOtherAI, nikoli uvnitř Nessie. Váš výpis, vaše předplatné a vaše platební údaje jsou uloženy tam a platby kartou zpracovává Stripe. Nessie sama nedrží žádné údaje o kartě, žádné předplatné ani žádnou fakturu."
+  },
+  "data": {
+    "heading": "6. Vaše data a komu patří",
+    "ownership": "<strong>Váš obsah zůstává váš.</strong> Zprávy, soubory, dokumenty, úkoly, konfigurace agentů i vše ostatní, co do Nessie vložíte, patří vám. Nevznášíme na to nárok na vlastnictví a neprodáváme to.",
+    "processing": "Zpracováváme to proto, abychom mohli službu provozovat: abychom to ukládali a doručovali, odesílali poskytovateli modelu, s nímž je vaše nasazení nakonfigurováno, když agent pracuje, indexovali, aby to agenti a vyhledávání mohli najít, a vedli auditní stopu a účetní knihu nákladů, na nichž je produkt postaven. Co se děje s osobními údaji a kdo další s nimi přichází do styku, je uvedeno v <privacy>zásadách ochrany osobních údajů</privacy>.",
+    "selfHosted": "Pokud si Nessie provozujete sami, nedržíme nic z toho. Je to na vaší infrastruktuře a my to nikdy neuvidíme."
+  },
+  "agents": {
+    "heading": "7. AI zaměstnanci a za co odpovídáte vy",
+    "software": "Agenti Nessie jsou software. Nejsou to lidé, zaměstnanci ani profesionální poradci. Svůj výstup vytvářejí dotazem na jazykový model, což znamená, že výstup může být chybný, neúplný nebo vymyšlený — a chybný způsobem, který zní sebejistě.",
+    "responsibility": "<strong>Odpovídáte za to, co vaši agenti dělají.</strong> Vy rozhodujete, kteří agenti existují, k čemu mají přístup, jaké nástroje drží, které poštovní schránky mohou používat a co běží bez toho, aby se na to nejprve podíval člověk. Nessie vám nabízí schvalovací brány, které drží závažné akce, dokud je někdo nepotvrdí, auditní stopu toho, co každý agent udělal a co mu bylo odepřeno, a nastavení rozsahu pro každého agenta, aby viděl jen kanály, projekty a dokumenty, které jste mu dali. Zda tyto ochrany zapnete a kde nastavíte hranici, je vaše rozhodnutí.",
+    "actions": "Agenti mohou odesílat e-maily ze skutečné adresy, odpovídat v poštovní schránce, kterou jste připojili, volat externí nástroje a jednat v jiných systémech. Když to dělají, jedná vaše organizace. Nepoužívejte výstup agentů pro nic právního, lékařského, finančního ani bezpečnostně kritického, aniž by jej zkontroloval kvalifikovaný člověk."
+  },
+  "availability": {
+    "heading": "8. Dostupnost a podpora",
+    "intro": "Chceme, aby Nessie Cloud byla spolehlivá, a raději vám řekneme, co neslibujeme, než slíbíme něco, co nemůžeme dodržet.",
+    "items": [
+      "<strong>Nezavazujeme se k žádné dostupnosti.</strong> Nezveřejňujeme žádné SLA a nedlužíme žádné kredity za službu.",
+      "Změny v Nessie Cloud nasazujeme průběžně. Můžeme funkce měnit, přidávat nebo odebírat a něco, na co spoléháte, může po aktualizaci fungovat jinak.",
+      "Části Nessie závisejí na službách, které neprovozujeme — poskytovatelích modelů, poskytovatelích pošty, poskytovatelích prohlížečů a vyhledávání, identitě. Když některá z nich nefunguje nebo požadavek odmítne, přestane fungovat ta část Nessie a my to za vás nemůžeme opravit.",
+      "Podpora je poskytována e-mailem na <contact>{{email}}</contact>."
+    ]
+  },
+  "warranties": {
+    "heading": "9. Záruky",
+    "disclaimer": "U Nessie Cloud poskytujeme službu s přiměřenou odborností a péčí. Nad rámec toho a v rozsahu, v jakém to zákon dovoluje, neposkytujeme žádnou záruku: ani že služba bude nepřerušovaná nebo bezchybná, ani že splní vaše požadavky, ani že cokoli, co prostřednictvím ní vytvoří model AI, bude správné."
+  },
+  "liability": {
+    "heading": "10. Odpovědnost",
+    "mandatory": "Nic z tohoto neomezuje odpovědnost, kterou zákon omezit nedovoluje — včetně odpovědnosti za smrt nebo újmu na zdraví způsobenou nedbalostí a za podvod.",
+    "exclusions": "S výhradou toho a v rozsahu, v jakém to zákon dovoluje, neneseme odpovědnost za nepřímou, zvláštní, nahodilou ani následnou škodu, za ušlý zisk, ušlé tržby nebo ztrátu obchodních příležitostí, ani za ztrátu či poškození dat, i kdybychom byli upozorněni, že taková škoda může nastat."
+  },
+  "termination": {
+    "heading": "11. Ukončení",
+    "ending": "Nessie Cloud můžete přestat používat kdykoli zrušením předplatného. My můžeme váš přístup pozastavit nebo ukončit, pokud porušíte tyto podmínky, pokud zůstanou nezaplaceny poplatky nebo pokud to vyžaduje zákon. Pokud je to rozumné, předem vás o tom informujeme a dáme vám možnost to napravit.",
+    "discontinuation": "Pokud přestaneme Nessie Cloud nabízet úplně, vyrozumíme vás předem a poskytneme vám lhůtu, ve které si své údaje můžete vyexportovat."
+  },
+  "changes": {
+    "heading": "12. Změny těchto podmínek",
+    "update": "Tyto podmínky můžeme aktualizovat. Pokud změna podstatně ovlivní zákazníky Nessie Cloud, oznámíme vám ji před nabytím účinnosti a aktualizovaná verze bude zveřejněna na této stránce spolu s datem. Pokud změnu nepřijmete, vaším řešením je přestat Nessie Cloud používat a zrušit předplatné."
+  },
+  "law": {
+    "heading": "13. Rozhodné právo a příslušnost soudů",
+    "governing": "Tyto podmínky se řídí právem <strong>České republiky</strong> a soudy České republiky mají výlučnou příslušnost k jakémukoli sporu, který z nich nebo z vašeho používání Nessie vznikne. Pokud jste spotřebitel, nezbavuje vás to žádné ochrany, kterou máte podle donucujících právních předpisů země, v níž žijete.",
+    "severability": "Pokud se jakákoli část těchto podmínek ukáže jako nevymahatelná, zbytek zůstává v platnosti."
+  },
+  "contact": {
+    "heading": "14. Kontakt",
+    "write": "S čímkoli na této stránce nám napište na <contact>{{email}}</contact>."
+  }
+}

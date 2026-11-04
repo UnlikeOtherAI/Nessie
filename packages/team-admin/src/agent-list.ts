@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere, conversableSiteAgentFilter } from '@nessie/db'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams, type AgentRecord, type AuthorizedActionContext } from '@nessie/schemas'
-import { consumeActorHumanAuthority } from '@nessie/runtime'
+import { AgentAccessUnavailableError, consumeActorHumanAuthority, prepareDerivedActorHumanAuthority } from '@nessie/runtime'
 
 import { agentActivityChannelWhere, mapEntitledAgentRecords } from './agent-activity.js'
 import { agentOwnerPrincipalSelect } from './agent-record.js'
@@ -56,7 +56,16 @@ export const prepareAgentEntitlementScope = async (
     ?? (actor?.actor.actorType === 'user' ? actor.actor.actorId : undefined)
   if (!actor || human !== scope.userId || actor.tenant.organizationId !== scope.organizationId
     || (actor.tenant.teamId ?? actor.actionContext.teamId) !== scope.teamId) return null
-  const current = await consumeActorHumanAuthority(prisma, actor)
+  let current = await consumeActorHumanAuthority(prisma, actor)
+  // A receipt prepared just before its cached decision lapsed is `expired`, not
+  // refused: prepare again, once (docs/standards/uoa-session-assurance.md).
+  if (current.status === 'expired') {
+    const again = await prepareDerivedActorHumanAuthority(actor, actor)
+    current = again.actorContext ? await consumeActorHumanAuthority(prisma, again.actorContext) : again.decision
+  }
+  // An outage is retryable. Answering it as "no such agent" made a page that
+  // had already rendered an agent drop it as deleted.
+  if (current.status === 'unavailable' || current.status === 'expired') throw new AgentAccessUnavailableError()
   if (current.status !== 'allowed' || current.entitlements.kind !== 'uoa'
     || current.entitlements.userId !== scope.userId || !current.entitlements.teamIds.includes(scope.teamId)) return null
   const prepared = { ...scope, includeUnbound: ['owner', 'admin'].includes(current.entitlements.organizationRole) }

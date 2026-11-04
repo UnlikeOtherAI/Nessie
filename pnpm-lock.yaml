@@ -1442,6 +1442,9 @@ importers:
       '@nessie/website-chat':
         specifier: workspace:*
         version: link:../packages/website-chat
+      country-flag-emoji-polyfill:
+        specifier: 0.1.10
+        version: 0.1.10
       react:
         specifier: ^19.2.0
         version: 19.2.4
@@ -6019,6 +6022,9 @@ packages:
 
   countries-list@3.4.1:
     resolution: {integrity: sha512-sKLGAZD5EAdzQwQ19vOp/9u33MTjmZ0CkdXPYtp/An6cyIlJ/E8TwGf2FcPe1AnzHO+h7nbTfoHyXIi58Hpa+Q==}
+
+  country-flag-emoji-polyfill@0.1.10:
+    resolution: {integrity: sha512-5O50p2mq/d8+4AfHz3monRQaBA4TIQ0XcKqJUhCYR6SMsLqlO4m8f87og6R1D68Z1sNXGkjLkcEccuzC6T9i5g==}
 
   crc-32@1.2.2:
     resolution: {integrity: sha512-ROmzCKrTnOwybPcJApAA6WBWij23HVfGVNKqqrZpuyZOHqK2CwHSvpGuyt/UNNvaIjEd8X5IFGp4Mh+Ie1IHJQ==}
@@ -15158,6 +15164,8 @@ snapshots:
       layout-base: 2.0.1
 
   countries-list@3.4.1: {}
+
+  country-flag-emoji-polyfill@0.1.10: {}
 
   crc-32@1.2.2: {}
 

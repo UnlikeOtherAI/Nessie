@@ -1,0 +1,231 @@
+{
+  "what": {
+    "heading": "Mi az a távoli executor",
+    "agentHasNoComputer": "A Nessie-ügynöknek nincs számítógépe. Olvashatja, ami a Nessie-ben van, beszélhet az emberekkel, és hálózaton keresztül hívhat meg összekapcsolt eszközöket — de nem tud megnyitni fájlt egy laptopon, nem tud parancsot futtatni, és nem tud megnézni olyan oldalt, amely csak valakinek a bejelentkezése mögött létezik. A távoli executor az a mód, ahogyan egy ügynöknek gépet adhatsz, amelyen dolgozhat.",
+    "daemon": "Az executor egy kis démon, amelyet olyan számítógépre telepítesz, amely felett te rendelkezel. Kifelé párosodik a Nessie-példányoddal, egy olyan kulccsal igazolja, hogy melyik gép ő, amely soha nem hagyja el a gépet, majd egy rögzített, megnevezett műveletkészletet kínál fel — mást nem. A munka egyedi, aláírt parancsokként érkezik; az eredmények korlátos, strukturált nyugtákként térnek vissza. A gép soha nem fogad el bejövő kapcsolatot a Nessie-től.",
+    "isNot": "Pontosan kell tudni, mi <strong>nem</strong> az executor, mert a legtöbb távoli hozzáférést biztosító eszköz valamelyik ilyen dolog, az executor pedig szándékosan egyik sem. Nincs SSH, nincs általános távoli shell, nincs csatlakozás egy már megnyitott terminálmultiplexerhez, nincs felhőoldali szabványos bemenet és nincs általános helyi hálózati proxy. Nem MCP-szerver, és nem konténer vagy felhőbeli végrehajtási környezet — a Nessie-nek ezek már megvannak, és más dolgok. Az executor egy képességet hordozó végpont zárt műveletlistával, és ez a lista jelenti a teljes felületet.",
+    "owner": {
+      "heading": "Kihez tartozik az executor",
+      "intro": "Minden executor pontosan egy hatókörrel jön létre, amelyet utólag nem lehet megváltoztatni. Ez dönti el, ki hívhatja meg az executort, és ki adminisztrálhatja.",
+      "headers": {
+        "scope": "Hatókör",
+        "invoke": "Ki hívhatja meg",
+        "manage": "Ki kezeli a hozzáférést"
+      },
+      "rows": [
+        {
+          "scope": "Privát",
+          "invoke": "A kérő személynek és a pontosan meghívott ügynöknek <em>mindkettőnek</em> megnevezett hozzárendeltnek kell lennie. Egyik önmagában nem elég.",
+          "manage": "Egy hozzárendelt emberi adminisztrátor. Az ügynökök csak használni tudják a privát executort, adminisztrálni nem."
+        },
+        {
+          "scope": "Projekt",
+          "invoke": "Az a személy, akinek jogosultsága van pontosan arra a projektre, és csak olyan futtatásból, amely abban a projektben zajlik.",
+          "manage": "Szervezeti menedzser, vagy a projekt tulajdonosa vagy adminisztrátora."
+        },
+        {
+          "scope": "Szervezet",
+          "invoke": "Szervezeti jogosultsággal rendelkező személy.",
+          "manage": "Szervezeti menedzser."
+        }
+      ],
+      "lastAdmin": "A privát executornak mindig legalább egy aktív emberi adminisztrátora kell legyen. Az utolsó eltávolítása közvetlenül sikertelen; ha egy kilépési tranzakció nem hagyna egyet sem, az executor nem fogad új munkát, kiüríti, ami nála van, és visszavonja önmagát. Egy szervezettulajdonos csak visszavonásra használható vészhelyzeti úton vonhat vissza olyan executort, amelyet egyébként nem kezel, anélkül hogy megmutatná neki a privát listáját, a munkameneteit vagy a tartalmát — a privát hozzáférés soha nem száll át csendben valaki másra."
+    }
+  },
+  "operations": {
+    "heading": "Mit tud ténylegesen csinálni vele egy ügynök",
+    "intro": "A műveletek szókincse kódba van égetve, nem telepítésenként állítható. Két részre oszlik, és ez dönti el, mit kell telepíteni: egyes műveleteket a démon a saját ideiglenes könyvtárából szolgál ki virtuális gép nélkül, a többihez gazdagépen munkamenetenként egy vendég VM kell.",
+    "headers": {
+      "operation": "Művelet",
+      "does": "Mit csinál",
+      "guest": "Vendég VM"
+    },
+    "yes": "Igen",
+    "no": "Nem",
+    "rows": {
+      "fileRead": "Fájlok listázása és olvasása a párosításkor kiválasztott egyetlen munkaterület-gyökér alatt.",
+      "fileWrite": "Írás a munkaterület másolat-írásos (copy-on-write) piszkozatába. A valódi gyökeret soha nem nyitja meg íráshoz.",
+      "review": "Jelenti, mit változtatott a piszkozat — legfeljebb 100 relatív útvonalat, fájltípussal és bájtmérettel, plusz egy manifeszt-digestet. Fájltartalmat nem tartalmaz.",
+      "stop": "Leállítja azt a munkamenetet, amelyet a futtatás birtokol.",
+      "run": "Egy parancsot futtat shell nélküli argumentumvektorként olyan vendégben, amelynek nincs kimenő kapcsolata. Ezen az úton sehol nincs shell-sztring.",
+      "browser": "Egy böngészőt vezérel a vendégen belül, a gépen beállított origin-listához kötve. A megfigyelés korlátos akadálymentesítési fát és opcionálisan kicsinyített képet ad vissza; a műveletek: navigálás, kattintás, gépelés, billentyű és görgetés egy olyan csomóponton, amelyet az ügynök éppen megfigyelt — soha nem selectoron, koordinátán vagy szkripten.",
+      "coding": "Egy kezelt Codex-munkamenetet indít a vendégben, és visszaolvassa a típusos életciklus-állapotát. Nincs terminálcsatlakozás és nincs promptcsatorna: az ügynök azt tudja meg, fut-e a munkamenet, nem azt, mi látszik a képernyőjén.",
+      "promote": "Egy átnézett piszkozatot alkalmaz a valódi munkaterületen. Ez az egyetlen művelet, amely a gépre ír, és szándékosan egyáltalán nem kínálják fel modelleknek."
+    },
+    "bundle": "A vendéget nem igénylő műveletek alkotják a <strong>munkaterület-csomagot</strong>. Az a gép, amely nem tud vendéget indítani, nem elromlott executor: normálisan párosodik, a homokozó háttérprogramját <code>none</code>-ként jelenti, és a munkaterület-csomagot hirdeti, mást nem. Ebbe az állapotba kerül egy Hyper-V nélküli Windows-kiadás vagy egy olyan Linux-gép, amelynek felhasználója nem használhatja a <code>/dev/kvm</code>-et, és a felület ezt megnevezi, ahelyett hogy homályosan meghibásodna.",
+    "browserNote": "Böngészős munkát soha nem az ügynök kezdeményez a saját kezdeményezésére. Az egyedi műveleti kötési útvonal kifejezetten megtagadja a <code>browser.open</code> és a <code>browser.observe</code> műveletet; böngészőfuttatást egy személy indít egy csatornából, egy friss futtatás négy műveletből álló csomagjaként, és utólag már nem lehet hozzáadni további kötést. A kezelt kódolási munkamenetek ugyanígy működnek.",
+    "unavailable": "A kódban két további csoport létezik, és szándékosan nem elérhetők. A már bejelentkezett Chrome-lap vezérléséhez tartozó műveletekhez teljes helyi megvalósítás és egy natív üzenetküldő bővítmény tartozik, de a vezérlősík nem hirdeti őket, amíg a szerver nem tudja bizonyítani, hogy az eredeti beszélgetés privát volt, és nem tudja rögzíteni, ki mit hozott nyilvánosságra — az alap szándékosan inaktív, a bővítményt pedig egyik telepítő sem tartalmazza. Több kódolási művelet — csatolás, prompt, megszakítás és lezárás — a sémában szerepel, de nincs megvalósításuk, így nem adhatók meg."
+  },
+  "how": {
+    "heading": "Hogyan működik",
+    "outbound": {
+      "heading": "A kapcsolat mindig kimenő",
+      "body": "A démon kimenő HTTPS- és WSS-kapcsolatokat nyit a Nessie API-dhoz, másikhoz nem. A Nessie soha nem csatlakozik laptophoz, nem tárol hozzá címet, és egyetlen katalógusvégpontot sem kezel gépi átvitelként. Ezért működik az executor otthoni hálózatból, NAT mögött, vállalati VPN-en, port-továbbítás és bejövő tűzfalszabály nélkül — és ezért jelent a démon leállítása teljes és azonnali lecsatlakozást.",
+      "https": "Az API-originnek HTTPS-nek kell lennie. Az egyetlen kivétel egy loopback-cím azoknak, akik a Nessie-t saját gépükön futtatják, egy saját környezeti változón keresztül; semmilyen szokásos kapcsoló nem alakítja át az éles originet sima HTTP-vé."
+    },
+    "pairing": {
+      "heading": "A párosítás igazolja a gépet, egy személy pedig megerősíti",
+      "twoSided": "A párosítás kétoldalú bizonyítás. Egy jogosult személy létrehozza az executort a Nessie-ben a hatókörével, a Nessie pedig regisztrációt állít ki: egy 256 bites véletlen kihívást, amelynek csak egy SHA-256 ellenőrzőkódját tárolja, tíz percig érvényes, és egyszer használható.",
+      "machine": "A gépen a démon Ed25519 kulcspárt generál, azt csak a tulajdonos számára olvasható, operációs rendszer által védett tárolóban tárolja, és a pontos aláírt kérést lemezre írja, <em>mielőtt</em> bármilyen hálózati hívást tenne — így egy elveszett válasz az előkészített kulccsal újrapróbálható, és nem párosodik csendben kétszer. Ezután beküldi a regisztrációs azonosítót, a kihívást, a nyilvános kulcsát és egy aláírást. A Nessie a nyilvános kulcsot és annak ujjlenyomatát tárolja. A privát kulcsot soha nem tárolja.",
+      "confirm": "A Nessie ezt az ujjlenyomatot megmutatja egy személynek, aki megerősíti. Amíg ez a megerősítés és a későbbi birtoklási bizonyítás meg nincs, az executor offline marad. A párosítást soha nem lehet csevegőszövegből vagy terminál-átiratból befejezni: szándékos emberi tettet igényel a webes vagy asztali felületen.",
+      "lostKey": "Az a gép, amely elveszíti a kulcsát, nem igényelheti vissza az executor-rekordját. Visszavonják, és új executorként regisztrálják újra. A kulcscsere ezzel szemben egyetlen tranzakció, amelyet a régi és az új kulccsal is alá kell írni."
+    },
+    "descriptor": {
+      "heading": "A leíró a gép aláírt állítása magáról",
+      "claim": "Egy párosított démon <strong>leírót</strong> tesz közzé: aláírt, monoton módon felülvizsgált állítást kizárólag a szerkezeti tényekről — mely műveletsémákat támogatja, mekkora az erőforrás- és hálózati korlátja, mi a platformja, és mi a helyi szabályzatának digestje. Nem tartalmaz gazdagépi útvonalakat, és nem hoz létre jogosultságot a felhőben.",
+      "review": "Új revíziót érkezéskor soha nem aktiválnak. Függőben tárolják, amíg egy jogosult személy meg nem nézi és meg nem erősíti; csak utána befolyásolhatja, mi érhető el. Ez akadályozza meg, hogy egy képességfrissítés csendben új jogosultságot adjon: a frissen hirdetett műveletet alapból megtagadják.",
+      "signature": "Legyünk egyértelműek abban, mit bizonyít az aláírás. Egy párosított executor kulcsával aláírt leíró azt bizonyítja, hogy ez a kulcs tette az állítást. Nem bizonyítja, hogy a gazdagép nincs kompromittálva, és a felületnek ezt ki kell mondania."
+    },
+    "dispatch": {
+      "heading": "Kiosztás: jelölt, kötés, parancs, nyugta",
+      "candidate": "Egy ügynök soha nem nevez meg executort. Mielőtt a futtatás használhatna egyet, a Nessie a logikai műveletet átlátszatlan, rövid életű <em>elérhetőségi jelöltté</em> alakítja. A válasz nem tartalmaz executor-azonosítót; az adatbázis csak a fogantyú digestjét tárolja, azzal együtt, hogy kinek és mire oldották fel. A modellek és a kliensek fogantyút kapnak, nem választható gépet.",
+      "resolver": "Az elérhetőség egy feloldó, amelyet az API, a worker, a felület és az asszisztens azonosan használ:",
+      "binding": "A jelölt felhasználása egy <strong>kötést</strong> hoz létre adatbázis-zárolás alatt, amely mindegyik kaput másodszor is ellenőriz, és egy monoton határt léptet. A kiosztás újra ellenőrzi őket. Ennek az a következménye, hogy egy visszavont jogosultság, egy szűkített szabályzat vagy egy visszavont executor két lépés között megállítja a munkát, ahelyett hogy utólag vennék észre — és egy újrapróbálkozás soha nem juthat másik gépre, mint amelyhez a futtatás kötve volt.",
+      "queue": "Maga a parancs a Nessie szokásos sorfeladatán és eszközhívás-életciklusán fut, nem egy saját második sorban. A démon az azonosított vezérlőcsatornáján kérdezi le a munkát; soha nem kap push-üzenetet. Egy parancs négy nyugtán megy keresztül, mást nem:",
+      "frames": "Minden keret kötődik a parancs-azonosítóhoz, a futtatás eredetiségéhez, a kötési határhoz, a képességrevízióhoz, a lejárathoz, az idempotencia-kulcshoz, valamint az argumentumok és a payload digestjéhez. A démon visszautasítja az eltérést, az elavult szabályzatot, az újrajátszást vagy egy második eredményt olyan parancsra, amelyet már befejezett. Az argumentumok és a végeredmények nyugalmi állapotban AES-256-GCM-mel titkosítottak; az adatbázis korlátos titkosszöveget és kanonikus digesteket tárol, tartalmat nem.",
+      "unknown": "Ha egy visszaigazolás elvész, a Nessie <em>nem</em> feltételezi a sikert. A parancsot ismeretlen kimenetelűként rögzíti, a futtatás pedig a szokásos helyreállítási úton halad; a démon, amely minden kézbesített parancsot helyben naplóz, mielőtt munkába kezdene, nem ismétli meg a mellékhatást. Egy később érkező nyugta még őszintén feloldhatja a kétértelműséget."
+    },
+    "trust": {
+      "heading": "Bizalmi határ",
+      "headers": {
+        "principal": "Szereplő",
+        "can": "Megteheti",
+        "cannot": "Nem teheti meg"
+      },
+      "rows": [
+        {
+          "principal": "Személy",
+          "can": "Párosíthat executort, kezelheti, ha jogosult, és megerősítheti a hozzáférés- és szabályzatváltozásokat.",
+          "cannot": "Nem szélesítheti olyan szabályzatot, amelyet maga a gép megtilt, és nem cselekedhet jelenlegi jogosultság nélkül."
+        },
+        {
+          "principal": "Ügynök, a személyi asszisztenst is beleértve",
+          "can": "Meghívhat olyan műveletet, amely már elérhető neki; előkészíthet hozzáférés-változtatást a kérő személynek.",
+          "cannot": "Nem adminisztrálhat hozzáférést, nem hagyhatja jóvá saját magát, nem választhat gépet, nem módosíthat helyi szabályzatot, és nem alkalmazhat olyan változtatást, amelyet ő készített elő."
+        },
+        {
+          "principal": "Nessie vezérlősík",
+          "can": "Feloldja az elérhetőséget, kötést hoz létre a futtatáshoz, bérelt parancsokat ad ki, és redaktált audit-tényeket őriz.",
+          "cannot": "Nem csatlakozhat a géphez, nem szélesítheti a helyi szabályzatot, nem érheti el a gazdagép hitelesítő adatait, és nem kezelheti a terminálszöveget engedélyként vagy kimenetelként."
+        },
+        {
+          "principal": "Executor démon",
+          "can": "Érvényesíti a helyi szabályzatot, kifelé párosodik, futtatja a vendéget és az átjárót, és nyugtázza a parancsokat.",
+          "cannot": "Nem bővítheti a saját hatókörét, nem fogadhat el elavult vagy újrajátszott munkát, nem tehet közvetlenül elérhetővé gazdagépi munkaterületet vagy hitelesítő adatokat, és nem küldhet nyers helyi adatot az audit-naplóba."
+        },
+        {
+          "principal": "A vendég VM és a benne lévő eszközök",
+          "can": "Másolat-írásos (copy-on-write) homokozóban dolgozik, a hálózatot csak az átjárón keresztül éri el.",
+          "cannot": "Nem érheti el a gazdagép fájljait és hitelesítő adatait, közvetlen hálózatot vagy DNS-t, és nem alkalmazhat gazdagépi változtatást."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Executor telepítése és párosítása",
+    "summary": "Telepítsd a Mac-es CLI-t Homebrew-val, a Mac-alkalmazásokat Homebrew cask-okkal, a Linux CLI-t APT-n vagy DNF-en keresztül, a Windows executort pedig WinGet-tel. Minden párosított csapatnak külön jogosultságai vannak, amelyek a számítógépen tárolódnak. A Nessie a csapaton belül szabályozza a hozzáférést; a helyi erőforrásokat nem tudja megváltoztatni.",
+    "guide": "A <setup>telepítési és párosítási útmutató</setup> pontos parancsokat, a kétoldalú, nyolcjegyű kódos folyamatot, a helyi beállításokat, az indítást, a frissítéseket és az eltávolítást tartalmazza.",
+    "proven": {
+      "heading": "Mennyire bizonyított az egyes platformokon",
+      "body": "A három vendéghomokozó állapota eltér, és ez a különbség lényeges. A macOS a működő, kipróbált vendégutat használó háttérprogram. A Linuxon futó Firecracker-háttérprogram és a Windowson futó Hyper-V-háttérprogram implementált, és gazdagép-oldali tesztek fedik őket — az indítási sorrend, a lemezképek, a vezérlő- és kimenő átvitelek, a piszkozat-protokoll —, de a projekt folyamatos integrációjában még nem bootolt le vendég valódi hardveren, mert ehhez KVM- vagy Hyper-V-s gép kell, és a bizonyító feladatok soha nem futottak ilyenen. A munkaterület-csomag, amelynek nincs szüksége vendégre, Windowson, valódi vezérlőhurok ellen végig kipróbált. Kezeld a Linuxon és Windowson vendéggel futó műveleteket bizonyítatlanként, amíg a saját hardveredén be nem bizonyítottad. A Nessie párosítási képernyője ugyanezt a saját szavaival mondja."
+    }
+  },
+  "security": {
+    "heading": "Biztonság és elszigetelés",
+    "root": {
+      "heading": "Egyetlen munkaterület-gyökér, és az útvonala a gépen marad",
+      "selection": "A párosítás pontosan egy kanonikus munkaterület-gyökeret választ ki: egy könyvtárat, nem könyvtárak halmazát, és soha nem a legközelebbi közös szülőt. A Nessie-nek a gyökér alapnevét mondják meg, hogy a személy felismerhesse a határt a felületen; a teljes útvonal a tulajdonos számára olvasható helyi állapotban marad, és soha nincs feltöltve. A gyökér megváltoztatható, de csak miután minden helyi piszkozatot és homokozót eltávolítottak, és ez ugyanazon emberi átnézésen megy át, mint bármely más szabályzatváltozás, új leíró-revíziót eredményezve. Soha nem szélesedhet csendben a szülőkönyvtárra.",
+      "paths": "A fájlműveletek csak relatív útvonalakat fogadnak el. Elutasítják a könyvtárbejárást és minden szimbolikus link komponenst, újraellenőrzik, hogy a beállított gyökér még sima könyvtár-e, és korlátos, strukturált eredményt adnak vissza, amely nem tartalmaz gazdagépi útvonalat."
+    },
+    "writes": {
+      "heading": "Az írások másolatba mennek, és csak egy személy alkalmazhatja őket",
+      "draft": "Egy ügynök soha nem ír a fájljaidba. A <code>file.write</code> korlátos, másolat-írásos (copy-on-write) fát hoz létre a démon saját állapotkönyvtárában, a futtatáshoz kötve, és a későbbi olvasások és listázások az adott futtatáshoz a piszkozatot látják. A vendégben futó munka, a kódolási munkamenetek is beleértve, ugyanazt a másolat-írásos ideiglenes tárolót használja.",
+      "promote": "A piszkozat valódi munkaterületre alkalmazása egyetlen művelet — <code>workspace.promote</code> —, és ez a rendszer egyetlen gazdagépi írása. Egyáltalán nincs modellnek szánt sémája: sem ügynök, sem asszisztens, sem hívó által megadott útvonal nem tudja piszkozatot gazdagépi írássá alakítani. Ehelyett egy személy megnyitja az <strong>Átnézett piszkozataid</strong> menüpontot, megnyomja az <strong>Alkalmazás átnézése</strong> gombot, és a jelenlegi jelszavával megerősíti. A szerver ezután újraellenőrzi a visszaigazolt átnézési digestet, a manifeszt digestjét, az eredeti futtatást, a felhasználót és az ügynököt, az engedélyezési revíziót, a művelet-jogosultságot és az aktív helyi szabályzatot, mielőtt létrehozza a parancsot. A gépen a démon maga építi újra a manifesztet, és visszautasítja, ha a digest megváltozott — így az átnézés után tett szerkesztés nem juthat be az átnézés jóváhagyásával.",
+      "apply": "Maga az alkalmazás leíró-alapú és naplózott. A natív segédprogram a munkaterület-gyökeret és a piszkozatot már megnyitott könyvtárleírókként kapja, soha nem útvonalként; minden komponenst nem követő (no-follow) műveletekkel ellenőriz, elutasítja a szimbolikus és kemény linkeket, a speciális fájlokat és a csatlakoztatási határokat, és egy mindent-vagy-helyreállítás naplót tart, így egy összeomlás vagy befejezi az érvényesített manifesztet, vagy visszaállítja az eredetit, mielőtt bármi más futna."
+    },
+    "guest": {
+      "heading": "A vendégnek nincs hálózata, és a kimenő forgalom kényszerített",
+      "isolation": "Ha egy művelethez vendég kell, az munkamenetenként egy Linux mikro-VM, amelynek nincs gazdagépi home-ja, nincs Docker-socketje, nincs SSH-ügynöke, nincs örökölt környezete, és a munkaterület-megosztáson kívül nincs gazdagépi csatolása. A futtatható futtatókörnyezet csatolása csak olvasható; az írható munkaterület-csatolás tiltja a végrehajtást, így minden, ami fut, az ellenőrzött futtatókörnyezeti csomagból származik, nem egy ügynök által írt fájlból. A vendég egy jogosulatlan azonosítóra vált, mielőtt bármilyen socketet megnyitna, és egy root tulajdonában lévő megosztás meghiúsítja az indítást ahelyett, hogy privilegizált terhelést hagyna futni.",
+      "noNetwork": "A legfontosabb: a vendégnek nincs hálózati interfésze. Linuxon az indítási sorrend szándékosan soha nem konfigurál hálózatot, és nem jön létre TAP-eszköz; Windowson a Hyper-V alapértelmezett virtuális hálózati adaptert a telepítés során eltávolítja. A vendég egyetlen kijárata a gépről egy loopback-proxy a vendégen belül, amely virtuális socketen alagutazik a gazdagép egyik hídjához, az pedig a bájtokat a démon saját átjárójának adja át — ez egy csak a tulajdonos számára elérhető helyi socket-figyelő, TCP-figyelő és általános továbbítási mód nélkül. Az átjáró érvényesíti a HTTP, a CONNECT, a WebSocket, az átirányítás, az origin, a letöltés és a feltöltés szabályait a Nessie meglévő, rögzített lekérési mechanizmusával, nem ugyanazon szabályok második megvalósításával. Nincs NAT-híd és nincs közvetlen DNS-feloldó: az alternatív DNS, a nyers TCP, a QUIC és a proxy megkerülése mind tiltott.",
+      "origins": "Az origin-listát, amelyet az átjáró érvényesít, a gép tulajdonosa állítja be a gépen, és szándékosan soha nem töltik fel. A felület ezt a hiányt megnevezi, ahelyett hogy úgy tenne, mintha a Nessie origin-szabályzat-szerkesztő volna: ha tudni akarod, mit érhet el egy böngészős executor, kérdezd meg a gép tulajdonosát."
+    },
+    "credentials": {
+      "heading": "Hitelesítő adatok",
+      "store": "Gazdagépi hitelesítő-tároló soha nincs csatolva vendéghez. Sem a kulcstartó, sem a <code>~/.codex</code> vagy a <code>~/.claude</code>, sem globális CLI-token, sem API-kulcsot hordozó környezeti változó. Egy kezelt kódolási munkamenet egyetlen támogatott bejelentkezése a tulajdonos számára privát hitelesítési fájl, amelynek tartalmát kizárólag a tulajdonos által vezérelt initrd-építő olvassa — soha nem a Nessie, nem a leíró, nem egy napló vagy egy parancsargumentum —, és egyszer egy privát home-ba kerül a vendégen belül, amelyet a VM-mel együtt megsemmisítenek. Az a vendég pontosan egy originhez férhet hozzá.",
+      "browser": "A böngészős executor ennél is szigorúbb: minden munkamenet kap egy friss, privát böngészőprofilt, és visszautasítja a munkaterület által előkészítettet, így sütik, bővítmények és örökölt bejelentkezés nélkül indul.",
+      "persisted": "Nyers helyi adat csak egy explicit, korlátos futtatáson belül juthat el egy modellszolgáltatóhoz. A Nessie által tárolt adatok redaktált manifesztek, argumentum- és szabályzat-digestek, eredmény-digestek és strukturált állapot. Fájltartalom, terminálkimenet, böngésző-DOM, hitelesítő adat és azonosítási tényező nem kerülhet adatbázis-rekordba, audit-bejegyzésbe, naplóba, valós idejű eseménybe vagy hibajelentésbe."
+    },
+    "grants": {
+      "heading": "Mit ad egy üzemeltető, és hogyan vonja vissza",
+      "exact": "Az executor-használati jogosultság nem egyetlen kapcsoló. Egy ügynök csak akkor hívhat meg műveletet, ha birtokolja a jogosultságot pontosan arra az <em>egzakt</em> executorra és pontosan arra az <em>egzakt</em> műveletre, <em>és</em> a szokásos logikai eszközszabályzat engedi, <em>és</em> a futtatás hatóköre egyezik, <em>és</em> a gép saját helyi szabályzata engedi. Egy executornak adott műveleti jog tehát semmit nem enged egy másikon, a képességfrissítés pedig nem szélesíthet semmit, mert az új műveletek alapból megtagadottan érkeznek.",
+      "immediate": "Az ügynök-hozzáférés és a megosztás is azonnal érvényesül magán az oldalon, nincs jóváhagyási folytatás, jelszókérés vagy újrahitelesítési lépés. Az executor <strong>Ügynökök</strong> fülén a kezelő közvetlenül be- vagy kikapcsolja egy ügynök gépi hozzáférését; a <strong>Megosztás</strong> fülön ugyanígy adhatnak egy személynek Használhatja vagy Adminisztrátor jogot, vagy bővíthetik a használatot egy projektre, illetve a jelenlegi csapat minden tagjára. Csak a saját asszisztens-beszélgetésedben — soha megosztott csatornában, ütemezett feladatban vagy másik ügynök futtatásában — az asszisztens előkészíthet ügynök-hozzáférési vagy hozzárendelési változtatást; ez egy megerősítő kártyát tesz ki abban a beszélgetésben, és semmi nem változik, amíg meg nem nyomod rajta a „Hozzáférés engedélyezése” gombot. A csevegőszöveg soha nem számít megerősítésnek.",
+      "password": "Három változtatáshoz még mindig újra be kell írnod a jelenlegi jelszavadat a megerősítés pillanatában: egy leíró-revízió aktiválásához; egy asszisztens által előkészített hozzárendeléshez, amely személynek — nem ügynöknek — ad gépet; és egy állandó szabályzathoz, amely lehetővé teszi a kollégák számára, hogy tulajdonosként parancsokat indítsanak rajta, az úgynevezett felügyelet nélküli jegymunka-szabályzathoz. A gép leválasztása vagy törlése szándékosan nem kér egyiket sem, mert a vészkapcsolónak soha nem lehet nehezebben elérhetőnek lennie, mint amit leállít. Az átnézett piszkozat alkalmazása mindig kéri. Az audit-napló külön rögzíti a cselekvő személyt és az asszisztens részvételét.",
+      "states": "Az executor egy kis, explicit állapotkészleten halad végig:",
+      "lifecycle": "A fejléc <strong>Számítógép</strong> menüjében a kezelő előkészíti az egyes életciklus-változtatásokat: szüneteltetheti, szüneteltetés után folytathatja, leválaszthatja vagy törölheti. A szüneteltetés az executort online hagyja, de leállítja a parancsfogadását. A leválasztás érvénytelenít minden kliens-tanúsítványt és minden kiadott jelölt-fogantyút, és nem vonható vissza — a leválasztott executort új executorként kell újra párosítani. A törlés ugyanezt teszi, és emellett eltávolítja az executort a listából; a leválasztással ellentétben az executor állapotától függetlenül felajánlják, még függőben lévő párosítással és már leválasztott állapotban is, mert ez az egyetlen mód, hogy valaki kikerüljön a listából. A kiürítés — a már meglévő munka befejezése, mielőtt több munkát vesz fel — a protokoll valódi harmadik állapota; a felület mutathat ilyen gépet, de ezt semmi itt nem indítja el: csak egy közvetlen API-hívás. Minden megerősített hozzáférés-változtatás, leíró-átnézés és életciklus-átmenet, a kiürítés is beleértve, megemeli a démon kapcsolati korszakát is, így a következő vezérlési lekérdezése — legfeljebb egy másodpercen belül — meghiúsul, és leállítja az összes élő vendéget, mielőtt újracsatlakozhatna. A visszavonás olyan kérés, amelyet a gép nem hagyhat figyelmen kívül."
+    }
+  },
+  "operating": {
+    "heading": "Executor üzemeltetése",
+    "health": {
+      "heading": "Az egészség ellenőrzése",
+      "liveness": "A Nessie saját válasza az élettartam-ellenőrzés. A démon aláírt életjelet küld, és az az executor, amelynek utolsó hitelesített tevékenysége hatvan másodpercnél régebbi, tartósan offline-ként van megjelölve, mielőtt listázni, kiválasztani vagy neki munkát küldeni lehetne. Az az executor, amely online-ként látszik, az elmúlt egy percen belül bizonyította magát.",
+      "noEndpoint": "A gépen nincs állapotvégpont — a démon szándékosan egyetlen üzemeltetői portot sem hallgat. macOS-en és Linuxon kérdezd meg közvetlenül a CLI-t:",
+      "where": "macOS-en a státusz csapatonként jelenti a launchd-ügynököt. A systemctl parancs csak Linuxon érvényes. Windowson a tálcaikon az első pillantásra adott válasz, a menüje megnevezi az okot, a szolgáltatásnapló pedig a részleteket tartalmazza. Mindkét platformon a Nessie-ben az executor <strong>Áttekintés</strong> fülén látszik a jóváhagyott profilok, az adatok határa, mikor látták utoljára, és minden függőben lévő helyi szabályzat-javaslat, amely átnézésre vár."
+    },
+    "logs": {
+      "heading": "Naplók",
+      "headers": {
+        "platform": "Platform",
+        "where": "Hol"
+      },
+      "linux": "<linuxLog/>; a démon nem vezet saját naplófájlt",
+      "windows": "<windowsLog/>, amelyet a tálca <strong>Naplómappa megnyitása</strong> menüpontja nyit meg",
+      "refusals": "Minden olyan elutasítás, amelyre egy személy tehet valamit, itt jelenik meg: egy aláíratlan vagy megváltoztatott futtatókörnyezet, egy állapotkönyvtár, amelyet nem lehet biztonságosan beállítani, egy executor, amely indításkor nem indult el. Soha nem kerül ide párosítási kihívás, kulcs vagy gyermekfolyamat kimenete. Nincs naplószint-beállítás, amelyet fel lehetne emelni, mert nincs ennél részletesebb mód.",
+      "mac": "A Mac CLI minden csapat szolgáltatásnaplóját a <macLog/> helyre írja."
+    },
+    "upgrading": {
+      "heading": "Frissítés",
+      "body": "A CLI-t Homebrew, APT vagy DNF segítségével frissítsd, majd minden csapat szolgáltatását indítsd újra először <code>disable</code>, majd <code>enable</code> paranccsal. A WinGet a Windows-executort frissíti. A közvetlen Nessie Desktop telepítők aláírt, alkalmazáson belüli frissítéseket kínálnak; az MSI- és a Debian-telepítések a csomagkezelőjüket használják. A párosítások és a helyi jogosultságok túlélik a frissítéseket."
+    },
+    "removing": {
+      "heading": "Leállítás és eltávolítás",
+      "stopping": "A leállítás a démon által kezelt, szabályos út, nem kényszerített leállítás. Megkap egy leállító jelet, minden vendégmunkamenetet leállít, felszabadítja a bérletét, és kilép. Linuxon az egység tizenöt másodpercet vár egy tízmásodperces lebontási keretre, és szándékosan soha nem kényszerít fel megszakíthatatlan leállítást — mert egy lebontás közben megölt démon egy mikro-VM-et és egy munkaterület-átfedést hagy árván, olyan folyamat nélkül, amely megtisztítaná őket. Egy elakadt leállás ezért látszik a <code>systemctl --user status</code> kimenetében, nem csendben, és a leállítás kikényszerítése kifejezett emberi döntés.",
+      "linux": "A Linux-csomag eltávolításához:",
+      "windows": "Windowson az <code>msiexec /x</code> leállítja és eltávolítja a szolgáltatást, a rendszerleíró-bejegyzéseit és a tálca indítási bejegyzését. Mindkét platformon a párosított állapot szándékosan megmarad — Linuxon a <linuxState/>, Windowson a <windowsState/> helyén. Egy párosítás egy gépi kulcs és egy aláírt szabályzat-revízió, és egy program eltávolítása nem kérés ezek megsemmisítésére; újratelepítéskor ott találja őket, ahol voltak. A párosítás kézi törléséhez töröld a könyvtárat, a másik oldalról pedig a Nessie-ben vond vissza az executort.",
+      "forget": "A Windows-tálca és az asztali segédprogram is a <strong>Párosítás elfelejtése ezen a számítógépen</strong> műveletet kínálja elsőrangú funkcióként: leállítja a helyi démont, eltávolítja a gépi kulcsot és a mappaválasztást, és egyetlen natív megerősítés után véglegesen törli a helyi piszkozat-másolatokat — miközben a szerveroldali executort és annak audit-előzményeit az egyik tulajdonosnak meghagyja megtartásra vagy visszavonásra."
+    },
+    "failures": {
+      "heading": "Gyakori hibák",
+      "headers": {
+        "symptom": "Tünet",
+        "meaning": "Mit jelent"
+      },
+      "rows": [
+        {
+          "symptom": "Az executor párosodik, de csak fájlműveleteket kínál",
+          "meaning": "A gazdagép nem jelentett használható homokozó-háttérprogramot. Linuxon ellenőrizd, olvashatod-e és írhatod-e a <code>/dev/kvm</code>-et, és benne vagy-e a <code>kvm</code> csoportban — ha magadat most adtad hozzá, jelentkezz ki és vissza. Windowson a kiadásban nincs Hyper-V; ez kiadás-kérdés, nem beállítás."
+        },
+        {
+          "symptom": "Az executor vezérlői teljesen hiányoznak",
+          "meaning": "A build nem ellenőrizhetően a várt kiadótól származik. Linuxon a futtatókörnyezetnek root tulajdonúnak kell lennie, írási bit nélkül csoportnak vagy mindenkinek; Windowson és macOS-en az aláírásnak meg kell egyeznie a buildbe rögzített kiadóval vagy csapattal. Mindegyik szavakban utasítja vissza, és megnevezi a megoldást, ahelyett hogy elrejtené a vezérlőket."
+        },
+        {
+          "symptom": "A szolgáltatás fut, de nem indít démont, és minden parancsot elutasít",
+          "meaning": "A telepítés a csomagolás után módosult. Ez a szándékolt viselkedés: egy megrongált telepítés az okot megnevezi ahelyett, hogy eltűnne, mert egy leállított szolgáltatás a tálcán rossz megoldást nevezne meg."
+        },
+        {
+          "symptom": "Egy futtatás ismeretlen kimenetellel végződik",
+          "meaning": "Egy végső visszaigazolás elveszett. A Nessie nem jelent olyan eredményt, amelyet nem kapott meg: a parancs ismeretlenként van jelölve, a futtatás a helyreállítási útra megy, a mellékhatást pedig nem ismétli meg. A démon egy későbbi nyugtája még feloldhatja."
+        },
+        {
+          "symptom": "Egy tegnap még működő művelet ma elutasításra kerül",
+          "meaning": "Egy kapu megváltozott a kötés és a kiosztás között, és az ellenőrzéseket minden lépésnél megismétlik: visszavont jogosultság, átnézésre váró leíró-revízió, szűkített helyi szabályzat, a futtatáshoz már nem illő hatókör vagy visszavonás. A visszautasítás megnevezi, melyik."
+        },
+        {
+          "symptom": "Egy ügynök böngészőt kér, és azt mondják neki, hogy nem tudja",
+          "meaning": "A böngésző- és a kódolási munkát egy személy indítja egy csatornából, egész csomagként, friss futtatáson. A közönséges kötési útvonal szándékosan elutasítja őket, és már más munkát végző futtatáshoz nem lehet böngészőműveletet hozzáadni."
+        }
+      ]
+    }
+  }
+}

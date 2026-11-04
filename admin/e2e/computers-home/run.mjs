@@ -36,6 +36,9 @@ const SCREENS = [
   { headline: 'Who can use it', name: 'computer-people', query: 'page=computer&tab=people' },
   { headline: 'Running now', name: 'computer-sessions', query: 'page=computer&tab=sessions' },
   { headline: 'Waiting for your approval', name: 'computer-activity', query: 'page=computer&tab=activity' },
+  // A computer paired before owner proofs were captured, read by its owner.
+  { headline: 'Confirm it’s mine', name: 'computer-owner-confirmation',
+    query: 'page=computer&tab=overview&owner=unconfirmed' },
   // A reader who may use a colleague's computer but not administer it.
   { headline: 'Only its administrators can see', name: 'computer-overview-user',
     query: 'page=computer&tab=overview&access=team' },
@@ -52,7 +55,20 @@ try {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
+    // The owner's single read says the computer needs confirming until the confirmation is posted.
+    let confirmed = false
+    await context.route('**/api/executors/studio-mac/owner-confirmation', async (route) => {
+      confirmed = true
+      await route.fulfill({ json: { data: { confirmed: true } } })
+    })
+    await context.route('**/api/executors/studio-mac', (route) => route.fulfill({ json: { data: {
+      id: '11111111-0000-4000-8000-000000000001', label: 'Studio Mac', pairedByViewer: true, profiles: [],
+      scope: { kind: 'private', organizationId: '22222222-0000-4000-8000-000000000001' }, status: 'online',
+      authorizationRevision: 1, createdAt: '2026-10-01T00:00:00.000Z', updatedAt: '2026-10-01T00:00:00.000Z',
+      ...(confirmed ? {} : { ownerConfirmationNeeded: true }),
+    } } }))
     for (const screen of SCREENS) {
+      confirmed = false
       await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?${screen.query}`, { timeout: 90_000 })
       // The sidebar's Personal group also says "Your computers", folded, so look in the page or the dialog.
       const surface = screen.query.includes('add=1') ? page.getByRole('dialog') : page.locator('main')
@@ -72,6 +88,14 @@ try {
       await page.screenshot({ animations: 'disabled', fullPage: !screen.query.includes('add=1'),
         path: resolve(output, `${screen.name}-${width}.png`) })
     }
+    // Confirming posts once and the notice leaves with the answer.
+    confirmed = false
+    await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?page=computer&tab=overview&owner=unconfirmed`,
+      { timeout: 90_000 })
+    const notice = page.getByTestId('computer-owner-confirmation')
+    await notice.getByRole('button', { name: 'Confirm it’s mine' }).click()
+    await notice.waitFor({ state: 'detached', timeout: 30_000 })
+    assert.equal(confirmed, true, 'the confirmation reached the server')
     // A row opens its computer from the keyboard, and the flow moves itself on.
     await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?state=some&help=0`, { timeout: 90_000 })
     const showHelp = page.getByRole('button', { name: 'Show help' })

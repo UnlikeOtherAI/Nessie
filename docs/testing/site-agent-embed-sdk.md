@@ -39,8 +39,12 @@ ID rather than a selector:
 
 Nessie's own Help drawer imports `loadSiteAgentHost` from this same package.
 It supplies its existing route classifier, current-page roots, Help/Chat
-switch and Back action. The SDK owns the sole page-tool registry. Hiding the
-drawer's Chat tab keeps the mounted frame alive. `close()` hides the widget,
+switch and Back action. The SDK owns the sole page-tool registry. A host
+created with `open: false` keeps its iframe at `about:blank`, mounted drawer
+included, until the first `open()`: only then does the protected document load
+and ask for the host session handoff. Nessie opens it when its Chat tab first
+becomes visible, so a page load where nobody opens Chat costs neither. Hiding
+the drawer's Chat tab keeps the mounted frame alive. `close()` hides the widget,
 cancels pending page actions and suspends further commands while preserving
 the protected document, sign-in and in-memory conversation. `open()` resumes
 that same frame. `dispose()` destroys the frame and channel and removes the

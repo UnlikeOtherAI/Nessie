@@ -121,6 +121,25 @@ test('an availability 404 cannot erase a successful conversation summary read', 
   } finally { h.cache.stop(); h.client.clear() }
 })
 
+test('a refused telephone-voice read retires that panel, never the open agent page', async () => {
+  // Its key is `['agents', 'telephone-voice', \u2026]`, so it fell through to every
+  // `['agents', \u2026]` query: the PA's Settings rendered, then its own record was
+  // retired and the page said the agent could not be found.
+  const h = harness()
+  const agentId = product.id
+  const detailKey = agentKeys.detail(agentId, 'admitted-generation')
+  const record = { id: agentId, name: 'Personal Assistant' }
+  try {
+    h.client.setQueryData(detailKey, record, { updatedAt: NOW })
+    for (const status of [403, 404]) {
+      const voiceKey = agentKeys.telephoneVoiceChoice(agentId, 'admitted-generation')
+      await assert.rejects(h.client.fetchQuery({ queryKey: voiceKey,
+        queryFn: () => Promise.reject(Object.assign(new Error('Refused'), { status })) }))
+      assert.deepEqual(h.client.getQueryData(detailKey), record)
+    }
+  } finally { h.cache.stop(); h.client.clear() }
+})
+
 test('one agent\u2019s refused status read retires that agent, never the list or the menu', async () => {
   // The server once answered 404 for `/api/agents/:id/status` while its
   // authorization lookup was slow; `deniedReadFamilies` then retired every
