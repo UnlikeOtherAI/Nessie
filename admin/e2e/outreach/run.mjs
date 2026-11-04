@@ -33,7 +33,8 @@ const SCREENS = [
   { headline: 'Saturday closure', name: 'home-batches', query: page(HOME) },
   { headline: 'Saturday closure', name: 'home-batches-no-help', query: page(HOME, 'help=0') },
   { headline: 'Send one message to many people', name: 'home-first-time', query: page(HOME, 'state=empty') },
-  { headline: 'What this is', name: 'home-loading', query: page(HOME, 'state=loading') },
+  // The batches never arrive: the header stands over the rows' frame (the help rail is a closed drawer on a phone).
+  { headline: 'Outreach', name: 'home-loading', query: page(HOME, 'state=loading') },
   { headline: 'The batches could not be loaded', name: 'home-failed', query: page(HOME, 'state=failing&help=0') },
   { dialog: 'It is saved as a draft', name: 'dialog-new-batch', open: 'New batch', query: page(HOME, 'help=0') },
   { headline: 'Check before sending', name: 'batch-draft', query: page(DRAFT) },
