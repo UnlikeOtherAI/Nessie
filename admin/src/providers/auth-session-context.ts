@@ -27,10 +27,19 @@ export type AuthSessionContextValue = {
   redeemLoginCode: (code: string, siteAgent?: { installationId: string; hostOrigin: string }) => Promise<void>
   /** Every account this device is signed into, the current one included. */
   listSignedInAccounts: () => Promise<SignedInAccount[]>
-  login: (input: LoginInput) => Promise<void>
+  /** Returns the applied payload, including any verified `tenantHandoff`. */
+  login: (input: LoginInput) => Promise<SessionPayload>
   /** Sign out of the current account; with others here, continue as the next. */
   logout: () => Promise<SignOutOutcome>
   me: MeResponse | null
+  /**
+   * The explicit entry this document arrived with — a tenant handoff or a
+   * homepage landing entry — noted when the provider mounted, before the
+   * address was cleaned. `isPending` stays true until the entry applies or
+   * definitively fails, so a tenant gate hides its Sign in door while the
+   * entry is still being redeemed and shows it once redemption has failed.
+   */
+  incomingEntry?: { isPending: () => boolean }
   /**
    * The bearer as of this instant, for work that continues after a switch
    * within one handler: `token` is the value of the render that started it.
@@ -61,7 +70,11 @@ export type AuthSessionContextValue = {
   /** Make another of this device's sign-ins current (its refresh-cookie slot). */
   switchAccount: (slot: string | null) => Promise<void>
   switchContext: (input: SwitchContextInput) => Promise<void>
-  switchUoaTeam: (input: SwitchUoaTeamInput) => Promise<void>
+  /**
+   * `browserHandoff` asks the server for the new team's address with a ready
+   * handoff (`tenantHandoff`); it is never sent from a native shell.
+   */
+  switchUoaTeam: (input: SwitchUoaTeamInput) => Promise<SessionPayload>
   token: string | null
 }
 

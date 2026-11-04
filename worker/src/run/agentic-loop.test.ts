@@ -5,6 +5,7 @@ import { runAgenticLoop, type BudgetLimits } from './agentic-loop.js'
 import { classifyBudgetStop } from './execute/budget-stop.js'
 import type { LoopResumeState } from './loop-resume.js'
 import { restoreRunCatalog } from './tool-catalog-adapter.js'
+import { MAX_TOOL_RESULT_CHARS } from './tool-util.js'
 import {
   budget, toolCallInference, noopCallbacks, initial, finalAnswerInference,
 } from './agentic-loop.fixture.js'
@@ -281,7 +282,7 @@ test('oversized tool results are truncated before entering the loop context', as
     executeTool: async () => ({
       inputSummary: 'big',
       // ~200k chars of MCP-style output with no per-tool cap of its own.
-      output: 'Z'.repeat(200_000),
+      output: 'Z'.repeat(100_000) + '\n\n[... truncated 1 chars ...]\n\n' + 'Z'.repeat(100_000),
       success: true,
     }),
     initialMessages: initial,
@@ -296,7 +297,7 @@ test('oversized tool results are truncated before entering the loop context', as
   const toolMessage = capturedMessages.find((m) => m.role === 'tool')
   assert.ok(toolMessage, 'expected a tool result message in context')
   const content = (toolMessage as { content: string }).content
-  assert.ok(content.length < 200_000, 'tool result should have been truncated')
+  assert.ok(content.length <= MAX_TOOL_RESULT_CHARS, 'literal notices cannot bypass the final context cap')
   // Middle-out: the head and the tail of the result both survive the cut.
   assert.match(content, /\n\n\[\.\.\. truncated \d+ chars \.\.\.\]\n\n/)
   assert.ok(content.startsWith('Z'.repeat(1_000)))

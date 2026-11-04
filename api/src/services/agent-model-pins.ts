@@ -4,7 +4,7 @@ import type { AgentRecord } from '@nessie/schemas'
 import {
   agentEntitlementInclude,
   buildAgentEntitlementWhere,
-  mapAgentRecord, prepareAgentEntitlementScope,
+  mapEntitledAgentRecords, prepareAgentEntitlementScope,
   type AgentEntitlementScope,
 } from '@nessie/team-admin'
 
@@ -59,5 +59,5 @@ export const listEntitledAgentsOnModel = async (
       provider: pair.provider,
     },
   })
-  return agents.map(mapAgentRecord)
+  return mapEntitledAgentRecords(prisma, agents, entitlement)
 }
