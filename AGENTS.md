@@ -385,14 +385,15 @@ when one changes, the same turn updates it, not this section.
   `Organization.externalOrgId`), and one UOA **team** is one **team** inside
   it — a team IS the UOA team; a project is Nessie's own and lives inside one.
   Flattening several UOA organisations into one local container, or keeping any
-  second local copy of the org hierarchy, is the same violation as duplicating
+  second server-side copy of the org hierarchy, is the same violation as duplicating
   identity rows, with the same remedy: an API-backed refactor plus a data
   migration, never a compatibility copy. Creation, renames, the unbound no-IdP
   install, route families, and the standing duplication gaps:
   read [docs/standards/team-model.md](docs/standards/team-model.md) before
   writing code here — the local model is still called `Team` and its
   `projectId` foreign key currently points the wrong way. The rule itself
-  lives in `docs/brief.md` → "Current SSO identity invariant".
+  lives in `docs/brief.md` → "Current SSO identity invariant"; non-authoritative
+  client-side caches, including localStorage snapshots, are allowed.
 - **Teams are wholly independent; the organisation shares only people, its
   owner/admin and settings.** No project, channel, conversation, agent,
   document, ticket, connection or search result crosses from one team to
