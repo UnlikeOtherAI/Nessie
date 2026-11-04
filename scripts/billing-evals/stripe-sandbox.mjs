@@ -45,7 +45,9 @@ export function createStripeEvaluation(account, suite) {
     const args = [method, path, '--stripe-version', version];
     if (method === 'delete') args.push('--confirm');
     for (const [name, value] of Object.entries(data)) args.push('-d', `${name}=${value}`);
-    if (key) args.push('--idempotency', `${run}-${key}`);
+    // Stripe only accepts useful idempotency keys on POST. The CLI prints a
+    // non-JSON warning for DELETE keys even after a successful cancellation.
+    if (key && method === 'post') args.push('--idempotency', `${run}-${key}`);
     const result = command(args);
     assert.notEqual(result.livemode, true, 'Unexpected live-mode response');
     return result;
