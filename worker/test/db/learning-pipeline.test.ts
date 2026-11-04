@@ -289,7 +289,7 @@ runDatabaseTest('a stateless success with empty acquisition cannot masquerade as
   const fixture = { ...source, learnedProcedure: '', readers: { [id]: { ...reader, naive: reader.informed } } }
   for (const armId of ['L3', 'L3-rel']) {
     const arm = s.arms.armSpec(armId)
-    const prepared = await s.harness.prepare(fixture, arm, 1)
+    const prepared = await s.harness.prepare(fixture, arm, 99)
     try {
       const [entry] = await s.harness.evaluate(fixture, arm, prepared, OPTIONS)
       assert.equal(entry?.record.executionStatus, 'Inconclusive', armId)
