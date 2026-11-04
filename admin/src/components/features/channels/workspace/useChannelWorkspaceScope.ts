@@ -13,6 +13,7 @@ export type ChannelWorkspaceScope = {
   channel: ChannelRecord
   threadId: string
   agentId?: string
+  wireframeContext?: import('@nessie/schemas').WireframeAuthoringContext
   /** An owning activity surface intentionally has no generic agent conversation record. */
   activityOnly?: boolean
   /** Owning read-only surfaces must not invite a person to send a first message. */

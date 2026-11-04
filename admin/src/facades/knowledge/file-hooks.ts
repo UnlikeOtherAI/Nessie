@@ -270,6 +270,14 @@ export const useUploadDriver = (
       if (parentPageId) params.set('parentPageId', parentPageId)
       if (title) params.set('title', title)
       const query = params.toString()
+      if (file.name.toLowerCase().endsWith('.wf.zip')) {
+        const upload = startFileUpload<KnowledgePageRecord>({ file, onProgress, token,
+          path: `/api/knowledge-base/spaces/${spaceId}/packages/import${query ? `?${query}` : ''}` })
+        return { ...upload, result: upload.result.then(page => {
+          void refreshWrittenKnowledgePage(queryClient, apiClient, page)
+          return page
+        }) }
+      }
       if (onSpreadsheetImported && spreadsheetSourceFor(file.name) === 'convertible') {
         const importQuery = parentPageId ? `?parentPageId=${encodeURIComponent(parentPageId)}` : ''
         let receipt: SpreadsheetImportResult | undefined

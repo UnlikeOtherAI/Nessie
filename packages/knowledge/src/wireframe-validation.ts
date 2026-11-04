@@ -1,4 +1,4 @@
-import { parseProject } from '@nessie/wireframes'
+import { parseProject, renderProject } from '@nessie/wireframes'
 import type { DocumentPackage } from '@nessie/schemas'
 
 /** Reject YAML aliases/cycles and excessively deep trees before rendering. */
@@ -26,4 +26,5 @@ export const validateWireframePackage = (content: DocumentPackage): void => {
   if (!documentMap.manifest || !documentMap.sitemap || !documentMap.templates) {
     throw new Error('A wireframe package needs manifest, sitemap and templates documents')
   }
+  renderProject(files, { mode: content.settings.mode })
 }

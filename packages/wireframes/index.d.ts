@@ -24,3 +24,12 @@ export function renderProject(files: Record<string, string>, options?: RenderOpt
   routeTable: Record<string, string>
 }
 export function renderPage(files: Record<string, string>, pageId: string, options?: RenderOptions): string
+export function extractAppStateDefaults(documentMap: DocumentMap): Record<string, unknown>
+export function extractPageStateDefaults(documentMap: DocumentMap, pageId: string): Record<string, unknown>
+export function buildRuntimeJs(options: {
+  routeId: string
+  routeTable: Record<string, string>
+  appStateDefaults: Record<string, unknown>
+  pageStateDefaults: Record<string, unknown>
+  platform: string
+}): string

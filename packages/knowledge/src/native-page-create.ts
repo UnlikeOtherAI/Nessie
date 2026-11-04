@@ -77,7 +77,7 @@ export const createPageInTransaction = async (
       kind: input.kind ?? 'document',
       // Folders have no publish step; spreadsheets are live workbooks whose
       // snapshots are recovery versions, not drafts awaiting publication.
-      ...(isFolder || input.kind === 'spreadsheet' ? { status: 'published' as const } : {}),
+      ...(isFolder || input.kind === 'spreadsheet' || input.kind === 'package' ? { status: 'published' as const } : {}),
       spaceId: input.spaceId,
       parentPageId: input.parentPageId ?? null,
       position,

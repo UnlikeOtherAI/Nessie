@@ -1,3 +1,4 @@
+import { useFinderWireframes } from './useFinderWireframes'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Fragment, useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -186,6 +187,8 @@ export const DocumentsFinder = ({
   // open. Every one of them lands the new page *in the folder the person is
   // standing in* and then opens it, because a workbook nobody was taken to is
   // a row in a list somewhere.
+  const wireframes = useFinderWireframes(selectedSpaceId,
+    page => knowledge.openPageDeepLink({ pageId: page.id, spaceId: page.spaceId }))
   const spreadsheets = useFinderSpreadsheets({
     openPagePath: knowledge.openPagePath,
     pageById,
@@ -215,6 +218,7 @@ export const DocumentsFinder = ({
     needsReviewOnly,
     onCreateDocument: (parentPageId) => knowledge.openCreate(parentPageId),
     onCreateRootFolder,
+    onCreateWireframe: spaceCanWrite ? wireframes.openCreate : undefined,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
     onOpenSettings: () => onOpenSettings(
       activeParentPageId ? pageById(activeParentPageId) : undefined,
@@ -257,6 +261,7 @@ export const DocumentsFinder = ({
     onConvertToSpreadsheet: spaceCanWrite ? spreadsheets.convert : undefined,
     onOpenArchive: openArchive, onUnarchive: unarchiveById,
     onCreateRootFolder,
+    onCreateWireframe: spaceCanWrite ? wireframes.openCreate : undefined,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
     onImportSpreadsheet: spaceCanWrite ? spreadsheets.openImport : undefined,
     // The menu names a folder by its page id; the inline "new folder" row
@@ -417,6 +422,7 @@ export const DocumentsFinder = ({
               dropActive={drop.active} dropCount={drop.count}
               onCreateFolder={spaceCanWrite ? () => openNewFolderIn(level.key) : undefined}
               onCreateDocument={spaceCanWrite ? () => knowledge.openCreate(level.parentPageId) : undefined}
+              onCreateWireframe={spaceCanWrite ? () => wireframes.openCreate(level.parentPageId) : undefined}
               onCreateSpreadsheet={spaceCanWrite ? () => spreadsheets.openCreate(level.parentPageId) : undefined}
               onUpload={spaceCanWrite ? () => uploads.openPicker({
                 parentPageId: level.parentPageId, spaceId: selectedSpaceId,
@@ -506,6 +512,7 @@ export const DocumentsFinder = ({
               folderName={activeLevel.title} target={{ parentPageId: activeParentPageId, spaceId: selectedSpaceId }}
               onCreateFolder={spaceCanWrite ? () => openNewFolderIn(activeLevel.key) : undefined}
               onCreateDocument={spaceCanWrite ? () => knowledge.openCreate(activeParentPageId) : undefined}
+              onCreateWireframe={spaceCanWrite ? () => wireframes.openCreate(activeParentPageId) : undefined}
               onCreateSpreadsheet={spaceCanWrite ? () => spreadsheets.openCreate(activeParentPageId) : undefined}
               uploads={uploads} /> : undefined}
             onOpenAgent={openAgentHome} projectId={scope.kind === 'project' ? scope.projectId : undefined}
@@ -545,7 +552,7 @@ export const DocumentsFinder = ({
               activeColumn={displayedColumns.length - 1}
               columns={displayedColumns.map((column, index) => index === displayedColumns.length - 1
                 ? <Fragment key="finder-overlays">{column}{archiveDialog}{menus.dialogs}
-                    {spreadsheets.dialogs}{uploads.importDialogs}</Fragment> : column)}
+                    {wireframes.dialog}{spreadsheets.dialogs}{uploads.importDialogs}</Fragment> : column)}
               columnWidths={displayedColumnSlots.map(widthFor)}
               stageScope="knowledge"
             />
@@ -562,7 +569,7 @@ export const DocumentsFinder = ({
         uploads={uploads}
       />
       <UploadLeaveGuard queue={uploads.queue} />
-      {treeView || listView ? <>{spreadsheets.dialogs}{uploads.importDialogs}</> : null}
+      {treeView || listView ? <>{wireframes.dialog}{spreadsheets.dialogs}{uploads.importDialogs}</> : null}
       {treeView || listView ? menus.dialogs : null}
       {treeView || listView ? archiveDialog : null}
       {transfers.prompt}

@@ -293,5 +293,32 @@
     "matchCount": "Matches: {{count}}",
     "openPart": "Read part {{number}}",
     "partPosition": "Part {{number}} of {{count}}"
+  },
+  "wireframe": {
+    "chat": "Wireframe chat",
+    "back": "Back to wireframe",
+    "privacy": "Your chat is private. Saved edits are shared with everyone who can open this wireframe.",
+    "openingChat": "Opening your chat…",
+    "chatError": "Could not open your chat. Try again.",
+    "edit": "Edit with agent",
+    "download": "Download .wf.zip",
+    "opening": "Opening wireframe…",
+    "loadError": "Could not load this wireframe. Try again.",
+    "invalid": "This wireframe cannot be rendered. Check its YAML files.",
+    "page": "Page",
+    "style": "Wireframe style",
+    "card": "Cards",
+    "line": "Lines",
+    "sharedStyle": "This style applies to everyone viewing the wireframe.",
+    "actionError": "The action failed. The latest saved version has been loaded; try again.",
+    "preview": "Clickable wireframe",
+    "new": "New wireframe",
+    "home": "Home",
+    "about": "About",
+    "footer": "Shared footer",
+    "title": "Title",
+    "createError": "Could not create the wireframe. Try again.",
+    "cancel": "Cancel",
+    "create": "Create"
   }
 }

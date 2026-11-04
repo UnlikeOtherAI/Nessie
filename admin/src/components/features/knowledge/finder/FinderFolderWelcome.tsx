@@ -10,6 +10,7 @@ export type FinderFolderWelcomeProps = {
   onUpload?: () => void
   onCreateFolder?: () => void
   onCreateDocument?: () => void
+  onCreateWireframe?: () => void
   onCreateSpreadsheet?: () => void
   dropActive?: boolean
   dropCount?: number | null
@@ -17,7 +18,7 @@ export type FinderFolderWelcomeProps = {
 
 /** The selected folder's next steps, shared by the reading pane and empty phone folders. */
 export const FinderFolderWelcome = ({
-  folderName, empty = false, onUpload, onCreateFolder, onCreateDocument, onCreateSpreadsheet,
+  onCreateWireframe, folderName, empty = false, onUpload, onCreateFolder, onCreateDocument, onCreateSpreadsheet,
   dropActive = false, dropCount,
 }: FinderFolderWelcomeProps) => {
   const { t } = useTranslation('knowledgeFinder')
@@ -41,6 +42,7 @@ export const FinderFolderWelcome = ({
             {([
               { label: 'newFolder', icon: KNOWLEDGE_ICONS.folderPlus, onClick: onCreateFolder },
               { label: 'newDocument', icon: KNOWLEDGE_ICONS.fileText, onClick: onCreateDocument },
+              { label: 'newWireframe', icon: KNOWLEDGE_ICONS.fileText, onClick: onCreateWireframe },
               { label: 'newSpreadsheet', icon: KNOWLEDGE_ICONS.spreadsheet, onClick: onCreateSpreadsheet },
             ] as const).filter((action) => action.onClick).map((action) => (
               <button className="admin-button admin-button-secondary min-h-11 min-w-40 sm:min-w-0" disabled={dropActive}
