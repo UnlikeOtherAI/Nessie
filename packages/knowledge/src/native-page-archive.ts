@@ -178,18 +178,21 @@ const archiveLockedSubtree = async (
       throw new KnowledgeArchiveSubtreeChangedError(descendants)
     }
   }
-  const archived = await tx.knowledgePage.updateMany({
+  const archived = new Set((await tx.knowledgePage.updateManyAndReturn({
     where: { id: { in: pageIds }, organizationId, deletedAt: null, status: { not: 'archived' } },
     data: { status: 'archived', revision: { increment: 1 }, archivedAt: new Date(), archiveOperationId: operationId },
-  })
-  if (archived.count === 0) return null
+    select: { id: true },
+  })).map((row) => row.id))
+  if (archived.size === 0) return null
   // One row naming the subtree's root; its descendants went with it.
   await recordKnowledgeChange(tx, {
     organizationId, spaceId: root.spaceId, kind: 'page_archived', pageId,
     revision: root.revision + 1, parentPageId: root.parentPageId, title: root.title,
     actor: options.actor ?? SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
   })
-  return { archivedPageIds: pageIds, operationId }
+  // What this archive took: a child archived earlier keeps its own operation
+  // and is not this archive's to report.
+  return { archivedPageIds: pageIds.filter((id) => archived.has(id)), operationId }
 }
 
 export type RestoreArchivedPageOptions = {

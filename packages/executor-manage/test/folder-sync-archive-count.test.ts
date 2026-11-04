@@ -31,7 +31,8 @@ dbTest('a folder holding a child archived earlier is archived with its live desc
     await world.provider.archivePage(world.organizationId, old.id)
     const earlier = (await prisma.knowledgePage.findUniqueOrThrow({ where: { id: old.id } })).archiveOperationId
     const answer = await archive(prisma, world, folder.id, 1)
-    assert.ok(answer.archivedPageIds.includes(folder.id) && answer.archivedPageIds.includes(kept.id))
+    // What this archive took, and not the child an earlier one did.
+    assert.deepEqual([...answer.archivedPageIds].sort(), [folder.id, kept.id].sort())
     // The earlier archive keeps its own operation, so its restore stays its own.
     assert.equal((await prisma.knowledgePage.findUniqueOrThrow({ where: { id: old.id } })).archiveOperationId, earlier)
   } finally {
