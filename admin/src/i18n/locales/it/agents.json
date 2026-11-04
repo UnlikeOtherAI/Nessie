@@ -968,6 +968,10 @@
     "reliable": "Affidabile",
     "unverifiedProcedure": "Procedura non verificata. Controllane l’applicabilità e i passaggi prima di usarla.",
     "lastSuccessfulRun": "Ultima esecuzione riuscita",
+    "learningStates": {
+      "candidate": "Candidato",
+      "suspended": "Sospeso"
+    },
     "reliableHelp": "Segna una procedura come affidabile dopo averne verificato passaggi e condizioni. Senza connessione, può farlo solo una persona.",
     "evidence": "Utilizzi: {{applied}} · Successi: {{passed}} · Errori: {{failed}}",
     "stateReasons": {

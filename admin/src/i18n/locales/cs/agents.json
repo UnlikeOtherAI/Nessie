@@ -972,6 +972,10 @@
     "reliable": "Spolehlivý",
     "unverifiedProcedure": "Neověřený postup. Před použitím zkontrolujte jeho vhodnost a kroky.",
     "lastSuccessfulRun": "Poslední úspěšné spuštění",
+    "learningStates": {
+      "candidate": "K ověření",
+      "suspended": "Pozastavené"
+    },
     "reliableHelp": "Postup označte jako spolehlivý po kontrole kroků a podmínek použití. Bez připojení to může udělat pouze člověk.",
     "evidence": "Použití: {{applied}} · Úspěchy: {{passed}} · Selhání: {{failed}}",
     "stateReasons": {

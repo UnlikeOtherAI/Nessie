@@ -65,6 +65,8 @@ try {
     await page.getByRole('button', { name: /Prepare a checked report/ }).click()
     const detail = page.getByTestId('memory-detail')
     await detail.getByRole('link', { name: 'Last successful run' }).waitFor()
+    await detail.getByText('Candidate', { exact: true }).waitFor()
+    assert.doesNotMatch(await detail.innerText(), /<a id=/)
     const shot = async name => {
       await page.waitForFunction(() => document.getAnimations().every(animation => animation.playState !== 'running'))
       await page.screenshot({ fullPage: true, path: resolve(evidence, `${name}-${width}.png`) })

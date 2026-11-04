@@ -968,6 +968,10 @@
     "reliable": "Fiable",
     "unverifiedProcedure": "Procedimiento sin verificar. Compruebe su aplicabilidad y sus pasos antes de usarlo.",
     "lastSuccessfulRun": "Última ejecución correcta",
+    "learningStates": {
+      "candidate": "Candidato",
+      "suspended": "Suspendido"
+    },
     "reliableHelp": "Marque un procedimiento como fiable tras revisar sus pasos y condiciones. Sin conexión, solo una persona puede hacerlo.",
     "evidence": "Usos: {{applied}} · Éxitos: {{passed}} · Fallos: {{failed}}",
     "stateReasons": {
