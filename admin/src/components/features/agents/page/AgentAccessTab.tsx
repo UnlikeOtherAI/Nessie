@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom'
 import { useAccessCheckCapability } from '../../../../facades/accounts/hooks'
 import {
   DEEP_CRM_APP_PATH,
-  DEEP_CRM_APP_PATH,
   useDeepCrmAgentTools,
   useDeepCrmReadiness,
   useSessionTeamName,
