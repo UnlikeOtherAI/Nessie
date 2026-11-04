@@ -924,5 +924,194 @@
     "unknownLanguage": "Unknown language",
     "translateFailed": "This message could not be translated. Try again.",
     "sendFailed": "Could not translate the reply. It was not sent."
+  },
+  "services": {
+    "title": "Services",
+    "intro": "Jobs the channel’s agent may do for a customer, such as booking a table or checking an order. The customer asks in their own words, the agent fills in the details you list, and a separate step does the job with only what you allow here. That step never sees the conversation.",
+    "webNote": "Website visitors are anonymous, so this chat offers only services that anyone may use.",
+    "noAgent": "Services are requested by the channel’s agent. Add an agent first.",
+    "empty": "No services yet.",
+    "add": "Add service",
+    "loading": "Loading services…",
+    "error": "Couldn’t load the services.",
+    "edit": "Edit",
+    "editNamed": "Edit {{name}}",
+    "switchLabel": "{{name}} can be requested",
+    "paused": "Turned off",
+    "effect": {
+      "read": "Looks something up",
+      "act": "Changes something"
+    },
+    "approval": {
+      "ask": "A person approves each request",
+      "automatic": "Runs without asking"
+    },
+    "identity": {
+      "sender": "For the customer writing",
+      "none": "For anyone"
+    },
+    "capability": {
+      "team_browser": "Team browser on {{origins}}",
+      "connector": "Connected app: {{count}} tools",
+      "connector_one": "Connected app: {{count}} tool",
+      "connector_other": "Connected app: {{count}} tools",
+      "calendar": "Calendar {{calendar}}: {{operations}}"
+    },
+    "operations": {
+      "freebusy": "check free times",
+      "create": "add events"
+    },
+    "today": "{{count}} requests today",
+    "today_one": "{{count}} request today",
+    "today_other": "{{count}} requests today",
+    "lastFailure": {
+      "not_possible": "The last request couldn’t be done ({{time}})",
+      "needs_person": "The last request was handed to a person ({{time}})",
+      "failed": "The last request failed ({{time}})",
+      "expired": "The last request wasn’t approved in time ({{time}})"
+    },
+    "unhealthy": "This service stopped working and was turned off. Check what it uses, then turn it back on.",
+    "noSignIn": "The team browser isn’t signed in to {{origin}} yet.",
+    "signIn": "Sign in",
+    "signInError": "Couldn’t open your browser.",
+    "unauthorized": "The person who set this up no longer manages this channel, so it can’t run on its own.",
+    "reauthorize": "Run it on my authority",
+    "changeError": "Couldn’t change the service.",
+    "refusals": {
+      "nameTaken": "This channel already has a service with that name.",
+      "openRequests": "A request for this service is still in progress. Remove it once that request has finished.",
+      "notManager": "Only someone who manages this channel can let a service run without asking.",
+      "noBrowser": "This team has no cloud browser it may use yet.",
+      "tooMany": "A channel can have at most 20 services.",
+      "capabilityUnavailable": "What this service uses isn’t available to this team. Choose it again.",
+      "senderOnWebsite": "Website visitors are anonymous, so a website chat can only offer services for anyone.",
+      "unavailable": "Services can’t be added to this channel."
+    },
+    "dialog": {
+      "addTitle": "Add a service",
+      "editTitle": "Edit {{name}}",
+      "name": "Name",
+      "namePlaceholder": "Book a table",
+      "procedure": "Steps",
+      "procedureHelp": "What to do, in your own words. The customer never sees these steps, and nothing a customer writes can change them.",
+      "procedurePlaceholder": "Open the booking page, choose the date and time, enter the number of guests and the customer’s name, then confirm.",
+      "fields": "Details the customer gives",
+      "fieldsHelp": "The agent asks the customer for these. Only these values reach the job.",
+      "fieldNumbered": "Detail {{number}}",
+      "fieldName": "Name of detail {{number}}",
+      "fieldNamePlaceholder": "Date",
+      "fieldType": "Kind of answer for {{name}}",
+      "fieldTypes": {
+        "text": "Text",
+        "date": "Date",
+        "time": "Time",
+        "integer": "Number",
+        "enum": "Choice"
+      },
+      "fieldRequired": "Required",
+      "fieldRequiredNamed": "{{name}} is required",
+      "fieldMaxLength": "Longest answer, in characters",
+      "fieldOptions": "Choices for {{name}}, one per line",
+      "fieldOptionsPlaceholder": "Terrace\nInside",
+      "addField": "Add a detail",
+      "removeField": "Remove {{name}}",
+      "capability": "What it may use",
+      "kinds": {
+        "team_browser": "Team browser",
+        "connector": "Connected app",
+        "calendar": "Calendar"
+      },
+      "origins": "Websites, one per line",
+      "originsHelp": "The job may open only these websites, in the team’s signed-in browser. Anything else is refused.",
+      "app": "App",
+      "chooseApp": "Choose an app",
+      "noApps": "No apps are connected in this team yet.",
+      "connection": "Account",
+      "chooseAccount": "Choose an account",
+      "currentConnection": "The account chosen before",
+      "tools": "Tools it may use",
+      "calendarAccount": "Google account",
+      "noCalendarAccounts": "You have no Google account connected.",
+      "calendarId": "Calendar",
+      "calendarIdHelp": "“primary” is the account’s main calendar.",
+      "operations": "It may",
+      "operationChoices": {
+        "freebusy": "Check free times",
+        "create": "Add events"
+      },
+      "effect": "What it does",
+      "identity": "Who it is for",
+      "identityHelp": {
+        "sender": "The job gets the customer’s address or number as the channel received it, never one they type, so customers can only ask about their own things.",
+        "none": "The job gets no customer address. Use this for things anyone may ask, such as opening hours or free tables."
+      },
+      "webSender": "Website visitors are anonymous, so a website chat offers only services for anyone.",
+      "approval": "A person approves each request",
+      "approvalHelp": {
+        "ask": "The channel’s managers get Approve and Cancel in the request’s thread. Meanwhile the customer is told someone will come back to them.",
+        "automatic": "The job starts as soon as the customer asks, on your authority."
+      },
+      "more": "Limits",
+      "limitsSummary": "{{customer}} a day per customer, {{channel}} an hour",
+      "perCustomerPerDay": "Requests per customer per day",
+      "perEndpointPerHour": "Requests on this channel per hour",
+      "limitsHelp": "Up to {{customer}} per customer a day and {{channel}} on the channel an hour.",
+      "create": "Add service",
+      "creating": "Adding…",
+      "cancel": "Cancel",
+      "remove": "Remove service",
+      "removeTitle": "Remove {{name}}?",
+      "removeBody": "The agent can no longer request it, and its past requests are removed with it.",
+      "approvalManagerOnly": "You don’t hold this channel’s manager grant, so each request waits for a channel manager to approve it."
+    },
+    "issues": {
+      "name": {
+        "missing": "Give the service a name.",
+        "tooLong": "Use at most 80 characters."
+      },
+      "procedure": {
+        "missing": "Write the steps.",
+        "tooLong": "Use at most 4,000 characters."
+      },
+      "fields": {
+        "nameMissing": "Name this detail.",
+        "nameTwice": "Each detail needs its own name.",
+        "optionsMissing": "Add at least one choice.",
+        "maxLength": "Use a whole number from 1 to 200."
+      },
+      "capability": {
+        "originsMissing": "Add the website the job works on.",
+        "originInvalid": "“{{value}}” isn’t a website address. Use only the start of the address, such as https://booking.example.com",
+        "originTwice": "List each website once.",
+        "originsTooMany": "List at most 10 websites.",
+        "connectorMissing": "Choose an app and an account.",
+        "toolsMissing": "Choose at least one tool.",
+        "calendarMissing": "Choose a Google account.",
+        "operationsMissing": "Choose what it may do."
+      },
+      "identity": {
+        "webSender": "Website visitors are anonymous: choose For anyone."
+      },
+      "limits": {
+        "range": "Per customer: 1 to 20 a day. On the channel: 1 to 100 an hour."
+      },
+      "form": {
+        "invalid": "Something here can’t be saved yet. Check each detail."
+      }
+    },
+    "request": {
+      "label": "Service: {{name}}",
+      "status": {
+        "proposed": "Requested",
+        "awaiting_approval": "Waiting for a person to approve",
+        "running": "In progress",
+        "done": "Done",
+        "not_possible": "Couldn’t be done",
+        "needs_person": "Handed to a person",
+        "failed": "Failed",
+        "expired": "Not approved in time"
+      },
+      "open": "Open"
+    }
   }
 }
