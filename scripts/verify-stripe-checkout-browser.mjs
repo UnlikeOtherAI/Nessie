@@ -12,7 +12,8 @@ assert.match(account ?? '', /^acct_[A-Za-z0-9]+$/);
 assert.ok(['--create-test-data', '--resume-test-data'].includes(mode),
   'Pass acct_... --create-test-data NEW_OUTPUT or --resume-test-data MANIFEST NEW_OUTPUT');
 const output = mode === '--create-test-data' ? target : resumeOutput;
-const inspect = (mode === '--create-test-data' ? [resumeOutput, ...flags] : flags).includes('--inspect');
+const options = mode === '--create-test-data' ? [resumeOutput, ...flags] : flags;
+const inspect = options.includes('--inspect');
 assert.ok(output && isAbsolute(output), 'A new absolute evidence directory is required');
 await mkdir(dirname(output), { recursive: true });
 await mkdir(output);
@@ -46,7 +47,8 @@ try {
       success_url: 'https://example.com/?nessie_billing_eval=success',
       cancel_url: 'https://example.com/?nessie_billing_eval=cancelled',
     }, 'checkout').id;
-    manifest = { account, fixtureRun: run, created, currency: 'eur', amount: 500 };
+    manifest = { account, fixtureRun: run, created, currency: 'eur', amount: 500,
+      scenario: options.includes('--decline-first') ? 'decline-recovery' : 'successful-payment' };
   }
   await writeFile(join(output, 'manifest.json'), JSON.stringify(manifest, null, 2));
   const customer = api('get', `/v1/customers/${created.customer}`);
@@ -80,8 +82,9 @@ try {
     report('inspection_complete', { paid: false });
   } else {
     stage = 'card-entry';
+    const declineFirst = manifest.scenario === 'decline-recovery';
     await page.locator('#email').fill('nessie-billing-eval@example.com');
-    await page.locator('#cardNumber').fill('4242424242424242');
+    await page.locator('#cardNumber').fill(declineFirst ? '4000000000000002' : '4242424242424242');
     await page.locator('#cardExpiry').fill('1235');
     await page.locator('#cardCvc').fill('123');
     await page.locator('#billingName').fill('Nessie Billing Evaluation');
@@ -94,6 +97,26 @@ try {
     assert.match(await page.locator('body').innerText(), /this payment and future payments/);
     await page.screenshot({ path: join(output, 'ready-to-pay.png'), fullPage: true,
       mask: [page.locator('#cardNumber'), page.locator('#cardCvc')] });
+    if (declineFirst) {
+      stage = 'decline';
+      await page.locator('button[type="submit"]').click();
+      await page.getByText(/Your card (?:was|has been) declined/).waitFor();
+      const pending = api('get', `/v1/checkout/sessions/${created.checkout}`);
+      assert.equal(pending.status, 'open');
+      assert.equal(pending.payment_status, 'unpaid');
+      const attempts = api('get', '/v1/payment_intents', { customer: created.customer, limit: 100 });
+      assert.equal(attempts.has_more, false);
+      assert.equal(attempts.data.length, 1);
+      assert.equal(attempts.data[0].status, 'requires_payment_method');
+      assert.equal(attempts.data[0].amount_received, 0);
+      assert.equal(attempts.data[0].metadata.verification_run, manifest.fixtureRun);
+      await page.screenshot({ path: join(output, 'declined.png'), fullPage: true,
+        mask: [page.locator('#cardNumber'), page.locator('#cardCvc')] });
+      report('declined', { checkout: created.checkout, paymentIntent: attempts.data[0].id, amountPaid: 0 });
+      await page.locator('#cardNumber').fill('4242424242424242');
+      await page.locator('#cardExpiry').fill('1235');
+      await page.locator('#cardCvc').fill('123');
+    }
     stage = 'payment-submit';
     await page.locator('button[type="submit"]').click();
     await page.waitForURL('https://example.com/?nessie_billing_eval=success', { timeout: 60_000 });
@@ -121,11 +144,14 @@ try {
     assert.equal(method.card.last4, '4242');
     const charges = api('get', '/v1/charges', { customer: created.customer, limit: 100 });
     assert.equal(charges.has_more, false);
-    assert.equal(charges.data.length, 1);
-    assert.equal(charges.data[0].amount, manifest.amount);
-    assert.equal(charges.data[0].amount_refunded, 0);
+    const collected = charges.data.filter((charge) => charge.paid);
+    const refused = charges.data.filter((charge) => !charge.paid);
+    assert.equal(collected.length, 1);
+    assert.equal(collected[0].amount, manifest.amount);
+    assert.equal(collected[0].amount_refunded, 0);
+    assert.equal(refused.length > 0, declineFirst);
     report('completed', { customer: created.customer, checkout: created.checkout,
-      paymentIntent: intent.id, paymentMethod: method.id, charge: charges.data[0].id,
+      paymentIntent: intent.id, paymentMethod: method.id, charge: collected[0].id, refusedAttempts: refused.length,
       currency: intent.currency, amountPaid: intent.amount_received, savedCard: true,
       automaticReloadConsent: 'not_created', uoaCreditsGranted: false });
   }
