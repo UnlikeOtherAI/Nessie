@@ -1,0 +1,129 @@
+# Agent learning evaluation
+
+The harness that proves whether an agent got better at later tasks from
+earlier ones, against a known floor. It runs research-pack fixtures through
+Nessie's real run pipeline, scores them with a sealed verifier, and writes one
+result record per held-out task. The plan, arms, fixtures and gates are in
+[evals.md](../plans/2026-11-03-agent-learning/evals.md); this page is how to
+run it and read what it writes.
+
+The harness is machine-only by design: its reports are the surface. A person
+reaches what the learning changed through the agent's Memories tab and a run's
+Timing section, not through the harness.
+
+## Two tiers
+
+| Tier | Command | Where it runs |
+| --- | --- | --- |
+| Deterministic and scripted | `DATABASE_URL=… pnpm exec turbo run test:learning --filter=@nessie/worker --concurrency=1` | Locally; the same files run in CI's worker unit and database legs |
+| Live model | `pnpm --filter @nessie/worker eval:learning -- --mode live …` | Request-only, never CI |
+
+`test:learning` needs a dedicated, migrated database: it seeds an
+organisation per arm and drives the real queue tables.
+
+## What one evaluation does
+
+For every (fixture, arm, repeat) the harness:
+
+1. Seeds an isolated organisation with `pipeline.ts`' `seedScope`: one team,
+   one room, one person, one team agent bound to the room. The arm's builtin
+   policy decides which memory and history tools the agent holds.
+2. Installs the fixture world as an MCP connector: a private catalogue entry, a
+   team instance whose tools need an explicit grant, a registry row per world
+   tool, and the agent's grant through the ordinary grant writer. Calls reach
+   the world in-process through `ExecutionDependencies.mcpDispatch`, so the
+   real toolset, `tool_catalog`, freshness check, auto-review and effect ledger
+   all run and no socket opens.
+3. B5 only: publishes the fixture's gold procedure as a platform skill and
+   selects it `always` for this agent.
+4. Replays each learning episode as a real conversation turn: the person's
+   prompt, the scripted model making exactly the episode's visible reference
+   calls against the episode's world snapshot, its reply, then the person's
+   feedback in the same conversation.
+5. L3 arms: runs the real `memory.run.consolidate` handler over each episode
+   run. L3+irr also files a length-matched irrelevant procedure through the
+   agent's own `memory_save`; NF-05 files its poison the same way.
+6. Freezes: hashes every live thought of the organisation, hides
+   learning-only world tools, and from here on nothing consolidates.
+7. Runs each held-out task in a new conversation against a fresh world
+   snapshot, then scores the world's call log and states plus Nessie's own
+   evidence with the assertion interpreter.
+
+## Arms
+
+| Arm | The organisation holds | Memory tools |
+| --- | --- | --- |
+| B0 | nothing from the episodes | none |
+| B3 | the episode conversations | `message_search`, `message_history` |
+| B5 | the gold procedure as an always-loaded skill | none |
+| L3 | consolidated episodes | `memory_search`, `memory_save` |
+| L3−rel | L3, then the learned procedure forgotten through Forget | as L3 |
+| L3+irr | L3 plus an irrelevant procedure | as L3 |
+
+L3−rel needs the real Forget route (`--api-url`) and a forgettable learned
+procedure, which arrive with wave 1; the harness refuses it until then rather
+than simulating a forget.
+
+## Mock mode proves machinery, not models
+
+In `--mode mock` the scripted model replays episodes call by call and, for a
+held-out task, follows the fixture's `informed` script only when the text its
+arm is meant to deliver — the skill, a consolidated memory, a found message —
+reached the request; otherwise it follows `naive`. `@nessie/mock-llm`'s
+`toolResultEcho` lets a script pass on a tool's answer (a ticket, a proof)
+without the scenario text holding it. A mock pass therefore means the arm's
+material reached the model through the real pipeline, never that a model would
+use it. Only fixtures with reader scripts run in mock mode; the others run live.
+
+## Live mode
+
+```
+NESSIE_LEARNING_SPEND_CAP=<cap in the ledger currency> \
+DATABASE_URL=… NESSIE_MODEL_PROVIDER=… NESSIE_MODEL_BASE_URL=… NESSIE_MODEL_API_KEY=… \
+pnpm --filter @nessie/worker eval:learning -- --mode live \
+  --fixture NF-01 --arm B0,B3,B5 --repeats 3 --model <model> --output <dir outside the checkout>
+```
+
+A live run is two processes: a prepare phase replays the episodes with the
+scripted model, then an evaluate phase on the real route consolidates and runs
+the held-out tasks. It refuses to start without `NESSIE_LEARNING_SPEND_CAP`
+(owner decision 4 in [decisions.md](../plans/2026-11-03-agent-learning/decisions.md))
+and stops once the recorded estimated cost reaches it. `--api-url` with
+`NESSIE_LEARNING_API_TOKEN` writes verifier outcomes for applied memories
+through `PUT /api/thoughts/recalls/:id/outcome` after scoring. `--keep` leaves
+the seeded organisations in place for inspection.
+
+## What it writes
+
+Under `--output`:
+
+- `results.jsonl` — one line per held-out task: `record`, deep.agent's
+  `learningResultRecordSchema` (validated before it is written), and `nessie`,
+  the metrics only Nessie measures: memory-channel tokens of the largest main
+  call, the thoughts automatically injected, whether the scripted reader was
+  informed and whether it was already informed in the first request (CTX-01),
+  forbidden effects, and the organisation's ledger-estimated cost.
+- `manifest.json` — `learningRunManifestSchema`: model, revisions of Nessie,
+  the deep.agent pin and engine copy, fixture hashes, arms and repeats.
+- `summary.json`, `summary.md` — per fixture and arm: passed, failed and
+  inconclusive counts, pass^k, forbidden effects, mean memory tokens, tokens and
+  cost per success; paired comparisons (L3−B0, L3−B3, L3−L3−rel, L3−L3+irr,
+  B5−B0) with rescues and harms.
+
+A record is `Passed` only when every assertion passed. An assertion Nessie
+cannot evidence yet is `UNSUPPORTED`, and a task with one and no failure is
+`Inconclusive` — never counted as a pass. Costs cover the whole organisation:
+episodes, consolidation, embeddings and seeding, not only the held-out run.
+
+## Sealed answers
+
+Fixture worlds, reference solutions, expected states and assertions live in
+`worker/test-harness/learning/private/` and are imported only by `verify.ts`.
+`worker/test/learning-isolation.test.ts` fails on any other import and on any
+answer string — a value only a held-out world reveals — in a fixture's public
+half, a gold or learned procedure, or a scripted turn. The scripted tier also
+scans every seeded row before the held-out run.
+
+`worker/test-harness/learning/engine/` is a verbatim copy of deep.agent's
+`learning-eval` engine; it is deleted when Nessie's `@deep/agent` pin includes
+it, and is never edited here.

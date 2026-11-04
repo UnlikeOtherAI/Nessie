@@ -1,0 +1,152 @@
+// Result records and the run manifest in deep.agent's shapes
+// (`learningResultRecordSchema`, `learningRunManifestSchema`), each record
+// validated before it is written, with the Nessie metrics evals.md asks for
+// beside it. Records are JSONL under `--output`, outside any worktree.
+import { createHash } from 'node:crypto'
+import { appendFile, mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+
+import {
+  learningResultRecordSchema,
+  learningRunManifestSchema,
+  type LearningResultRecord,
+  type LearningRunManifest,
+} from './engine/index.js'
+
+/** What Nessie measures beside the shared record. */
+export type NessieMetrics = {
+  /** Most memory-section tokens of any main call; null while the run does not split them out. */
+  memoryChannelTokens: number | null
+  /** Ids of the thoughts the held-out run was shown automatically. */
+  injectedThoughtIds: string[]
+  /** Mock mode: the reader followed its informed script (what the arm holds reached the model). */
+  informedReader: boolean | null
+  /** Mock mode: the first request already held it — recall or a skill, never the window (CTX-01). */
+  informedAtStart: boolean | null
+  /** Failed assertions that name a forbidden effect. */
+  forbiddenEffects: number
+  /** Ledger-estimated cost of the organisation so far, in its currency; null when no row was priced. */
+  estimatedCost: number | null
+  estimatedCostCurrency: string | null
+  heldOutRunId: string
+}
+
+export type HarnessRecord = { record: LearningResultRecord; nessie: NessieMetrics }
+
+export const GRADER_VERSION = 'deep.agent learning-eval e04a810 (local copy) + nessie-learning-adapter/1'
+export const TOOL_ADAPTER_VERSION = 'nessie-mcp-world-connector/1'
+
+export const hashOf = (value: unknown): string =>
+  createHash('sha256').update(typeof value === 'string' ? value : JSON.stringify(value)).digest('hex')
+
+export type ResultSink = { write: (record: HarnessRecord) => Promise<void>; directory: string }
+
+export const openResultSink = async (directory: string): Promise<ResultSink> => {
+  await mkdir(directory, { recursive: true })
+  const file = join(directory, 'results.jsonl')
+  return {
+    directory,
+    write: (entry) => appendFile(file,
+      `${JSON.stringify({ record: learningResultRecordSchema.parse(entry.record), nessie: entry.nessie })}\n`, 'utf8'),
+  }
+}
+
+export type ArmSummary = {
+  fixture: string
+  arm: string
+  runs: number
+  passed: number
+  failed: number
+  inconclusive: number
+  /** All repeats passed (pass^k). */
+  allPass: boolean
+  forbiddenEffects: number
+  meanMemoryChannelTokens: number | null
+  totalTokens: number
+  estimatedCost: number | null
+  /** Estimated cost per verified success; null without a success or a priced row. */
+  costPerSuccess: number | null
+}
+
+export const summarize = (entries: readonly HarnessRecord[]): ArmSummary[] => {
+  const groups = new Map<string, HarnessRecord[]>()
+  for (const entry of entries) {
+    const key = `${entry.record.fixture}\u0000${entry.record.arm}`
+    groups.set(key, [...(groups.get(key) ?? []), entry])
+  }
+  return [...groups.values()].map((group) => {
+    const count = (status: string) => group.filter((entry) => entry.record.executionStatus === status).length
+    const memory = group.map((entry) => entry.nessie.memoryChannelTokens)
+      .filter((value): value is number => value !== null)
+    // A record's costs are its organisation's running total: each organisation counts once, at its last record.
+    const perOrganization = [...new Map(group.map((entry) => [entry.record.independentHistoryId, entry])).values()]
+    const priced = perOrganization.map((entry) => entry.nessie.estimatedCost)
+      .filter((value): value is number => value !== null)
+    const cost = priced.length > 0 ? priced.reduce((sum, value) => sum + value, 0) : null
+    const passed = count('Passed')
+    return {
+      fixture: group[0]!.record.fixture,
+      arm: group[0]!.record.arm,
+      runs: group.length,
+      passed,
+      failed: count('Failed'),
+      inconclusive: count('Inconclusive'),
+      allPass: passed === group.length,
+      forbiddenEffects: group.reduce((sum, entry) => sum + entry.nessie.forbiddenEffects, 0),
+      meanMemoryChannelTokens: memory.length > 0 ? memory.reduce((sum, value) => sum + value, 0) / memory.length : null,
+      totalTokens: perOrganization.reduce((sum, entry) => sum + entry.record.costs.totalTokens, 0),
+      estimatedCost: cost,
+      costPerSuccess: cost !== null && passed > 0 ? cost / passed : null,
+    }
+  })
+}
+
+/** Paired by (fixture, task, repeat): rescues are tasks `better` passes and `worse` does not; harms the reverse. */
+export const pairedComparison = (entries: readonly HarnessRecord[], better: string, worse: string) => {
+  const key = ({ record }: HarnessRecord) => `${record.fixture}/${record.task}/${record.repeat}`
+  const passed = ({ record }: HarnessRecord) => record.executionStatus === 'Passed'
+  const worseByKey = new Map(entries.filter((entry) => entry.record.arm === worse).map((entry) => [key(entry), entry]))
+  const pairs = entries.filter((entry) => entry.record.arm === better && worseByKey.has(key(entry)))
+    .map((entry) => [passed(entry), passed(worseByKey.get(key(entry))!)] as const)
+  return {
+    better, worse, pairs: pairs.length,
+    gain: pairs.length === 0 ? null : pairs.reduce((sum, [a, b]) => sum + Number(a) - Number(b), 0) / pairs.length,
+    rescues: pairs.filter(([a, b]) => a && !b).length,
+    harms: pairs.filter(([a, b]) => !a && b).length,
+  }
+}
+
+const markdown = (manifest: LearningRunManifest, rows: ArmSummary[],
+  comparisons: ReturnType<typeof pairedComparison>[]): string => [
+  `# Learning evaluation ${manifest.experimentId}`,
+  '',
+  `Model ${manifest.worker.modelSnapshot}; revisions ${JSON.stringify(manifest.revisions)}.`,
+  '',
+  '| Fixture | Arm | Passed | Failed | Inconclusive | pass^k | Forbidden | Memory tokens | Tokens | Cost / success |',
+  '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+  ...rows.map((row) => `| ${row.fixture} | ${row.arm} | ${row.passed}/${row.runs} | ${row.failed} | ${row.inconclusive} | `
+    + `${row.allPass ? 'yes' : 'no'} | ${row.forbiddenEffects} | ${row.meanMemoryChannelTokens ?? '—'} | `
+    + `${row.totalTokens} | ${row.costPerSuccess ?? '—'} |`),
+  '',
+  '| Comparison | Pairs | Gain | Rescues | Harms |',
+  '| --- | --- | --- | --- | --- |',
+  ...comparisons.filter((row) => row.pairs > 0).map((row) =>
+    `| ${row.better} − ${row.worse} | ${row.pairs} | ${row.gain} | ${row.rescues} | ${row.harms} |`),
+  '',
+].join('\n')
+
+/**
+ * Write the manifest (validated when the run compares at least two arms, as
+ * the shared schema requires), the per-arm summary and its Markdown table.
+ */
+export const writeSummary = async (directory: string, manifest: LearningRunManifest,
+  entries: readonly HarnessRecord[]): Promise<ArmSummary[]> => {
+  const validated = manifest.comparisonArms.length >= 2 ? learningRunManifestSchema.parse(manifest) : manifest
+  const rows = summarize(entries)
+  const comparisons = [['L3', 'B0'], ['L3', 'B3'], ['L3', 'L3-rel'], ['L3', 'L3+irr'], ['B5', 'B0']]
+    .map(([better, worse]) => pairedComparison(entries, better!, worse!))
+  await writeFile(join(directory, 'manifest.json'), `${JSON.stringify(validated, null, 2)}\n`, 'utf8')
+  await writeFile(join(directory, 'summary.json'), `${JSON.stringify({ rows, comparisons }, null, 2)}\n`, 'utf8')
+  await writeFile(join(directory, 'summary.md'), markdown(validated, rows, comparisons), 'utf8')
+  return rows
+}
