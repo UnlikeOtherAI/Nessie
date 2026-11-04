@@ -10,7 +10,7 @@ import { useState } from 'react'
 
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
-import { useTeams } from '../../facades/projects/hooks'
+import { useTeamMemberCounts, useTeams } from '../../facades/projects/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 /**
@@ -27,7 +27,10 @@ export const TeamsPage = () => {
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const canManage = isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
   const teams = useTeams()
+  const memberCounts = useTeamMemberCounts()
+  // The list is the shell's; its counts are this page's own read.
   const rows = (teams.data ?? []).filter((team) => canManage || team.id === me?.context.teamId)
+    .map((team) => ({ ...team, memberCount: memberCounts.data?.get(team.id) ?? null }))
   const navigate = useOpenRoute()
   const [pageSize, setPageSize] = usePageSizePreference('teams')
   const [requestedPage, setPage] = useState(0)
@@ -60,7 +63,7 @@ export const TeamsPage = () => {
                     </span>
                     {team.organizationWide && !team.externallyManaged ? <span className="block text-xs text-[color:var(--tx3)]">
                       {t('adminPages.everyoneInOrganization')}
-                    </span> : team.memberCount === undefined ? null : <span className="block text-xs text-[color:var(--tx3)]">
+                    </span> : team.memberCount == null ? null : <span className="block text-xs text-[color:var(--tx3)]">
                       {t('adminPages.memberCount', { count: team.memberCount })}
                     </span>}
                   </div>
