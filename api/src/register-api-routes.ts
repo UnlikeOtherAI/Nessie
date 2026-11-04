@@ -97,11 +97,13 @@ import { registerCustomerCommsSenderRoutes } from './routes/customer-comms-sende
 import { registerCustomerCommsConversationRoutes } from './routes/customer-comms-conversations.js'
 import { registerCustomerCommsAutomationRoutes } from './routes/customer-comms-automation.js'
 import { registerCustomerCommsEndpointAgentRoutes } from './routes/customer-comms-endpoint-agents.js'
+import { registerCustomerCommsEndpointServiceRoutes } from './routes/customer-comms-endpoint-services.js'
 import { registerCustomerCommsWebsiteChatRoutes } from './routes/customer-comms-website-chat.js'
 import { registerCustomerCommsReplyRoutes } from './routes/customer-comms-replies.js'
 import { registerCustomerCommsDispositionRoutes } from './routes/customer-comms-dispositions.js'
 import { registerCustomerCommsMessageRoutes } from './routes/customer-comms-messages.js'
 import { registerCommsCrmMessageSuggestionRoutes } from './routes/comms/crm-message-suggestions.js'
+import { registerCommsConversationServiceRequestRoutes } from './routes/comms/conversation-service-requests.js'
 import { registerAgentEmailDraftRoutes } from './routes/agent-email-draft.js'
 import { registerTicketPublicationPreviewRoutes } from './routes/ticket-publication-preview.js'
 import { registerAgentEmailInboundRoutes } from './routes/agent-email-inbound.js'
@@ -312,6 +314,7 @@ export const registerApiRoutes = (
   registerCustomerCommsConversationRoutes(app, deps, commsMeta, { stages: commsStages })
   registerCustomerCommsAutomationRoutes(app, deps)
   registerCustomerCommsEndpointAgentRoutes(app, deps)
+  registerCustomerCommsEndpointServiceRoutes(app, deps)
   registerCustomerCommsWebsiteChatRoutes(app, deps)
   registerCustomerCommsReplyRoutes(app, deps, commsMeta, commsSms)
   // After the Clients runtimes, which its Clients tools share with the routes above.
@@ -321,6 +324,7 @@ export const registerApiRoutes = (
   registerCustomerCommsDispositionRoutes(app, deps)
   registerCustomerCommsMessageRoutes(app, deps)
   registerCommsCrmMessageSuggestionRoutes(app, deps)
+  registerCommsConversationServiceRequestRoutes(app, deps)
   registerModelSubscriptionRoutes(app, deps)
   registerAgentModelFundingRoutes(app, deps)
   registerGmailDraftRoutes(app, deps)

@@ -3,6 +3,7 @@ import { approvalVisibilityWhere } from './approval-visibility.js'
 import { prepareApprovalEffectActor } from './approval-effect-authority.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { APPROVAL_ACTIONS, AuthorizedActionContextSchema, isAdminRole } from '@nessie/schemas'
+import { settleCommsServiceApprovalDeclined } from '@nessie/team-admin'
 import { runApprovalEffect, approvalResumeEffect, deepCrmApprovalPresser } from './approval-effects.js'
 import { resumeDeepCrmRunFromApproval, terminalizeRejectedToolApproval } from './approval-resume.js'
 
@@ -48,6 +49,11 @@ export const deliverApprovalEffect = async (
       retry = effect.retry ?? false
     } else if (approval.action === APPROVAL_ACTIONS.toolInvoke) {
       note = await terminalizeRejectedToolApproval(prisma, approval.id) ? 'run rejected' : 'run no longer waiting'
+    } else if (approval.action === APPROVAL_ACTIONS.clientsServiceRun) {
+      // Cancel on a customer service's card: the request ends and a person picks the conversation up.
+      note = await prisma.$transaction((tx) => settleCommsServiceApprovalDeclined(tx, { approvalRequestId: approval.id,
+        reason: 'cancelled', actor: { actorType: 'user', actorId: actorContext.actor.actorId } }))
+        ? 'customer request cancelled' : 'customer request no longer waiting'
     } else if (approval.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
       const effect = approvalResumeEffect(await resumeDeepCrmRunFromApproval(prisma, approval.id,
         deepCrmApprovalPresser(actorContext), humanAuthority))
