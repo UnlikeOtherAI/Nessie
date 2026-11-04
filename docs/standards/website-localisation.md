@@ -101,6 +101,10 @@ prerendered markup and the first browser render are identical.
   choices. Explicit language-prefixed links and unknown pages keep their
   requested addresses. A manual menu selection is remembered on the device,
   even when the visitor selects the current language during a pending lookup.
+  If storage cannot save and read back the choice, the menu carries it through
+  the full page load in a validated `nessie-language` query parameter. That
+  explicit choice survives reloads of that address and overrides a late country
+  response; it is also held in memory for navigation within the current tab.
 
 The local, headless `pnpm --filter @nessie/web test:e2e:language` journey checks
 these flows and the desktop/phone menu. Set `LANGUAGE_SCREENSHOTS` to preserve
