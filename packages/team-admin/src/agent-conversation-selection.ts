@@ -64,6 +64,20 @@ const newestCandidates = <Row extends { id: string; updatedAt: Date }>(rows: Row
       || (left.id < right.id ? 1 : left.id > right.id ? -1 : 0))
     .slice(0, AGENT_CONVERSATION_CANDIDATE_LIMIT)
 
+/** Foreign-agent visibility is checked on candidate keys and again on the hydrated page. */
+const filterVisibleConversationAgents = async <Row extends { agentId: string | null }>(
+  prisma: PrismaClient,
+  viewer: AgentConversationListInput & { liveEntitlements: LiveEntitlements },
+  rows: Row[],
+): Promise<Row[]> => {
+  const foreignIds = [...new Set(rows.flatMap(row =>
+    row.agentId && row.agentId !== viewer.agentId ? [row.agentId] : []))]
+  const visible = new Set((await Promise.all(foreignIds.map(async agentId =>
+    await isAgentVisibleForConversations(prisma, { ...viewer, agentId }) ? agentId : null)))
+    .filter((agentId): agentId is string => agentId !== null))
+  return rows.filter(row => !row.agentId || row.agentId === viewer.agentId || visible.has(row.agentId))
+}
+
 export const selectAgentConversationPage = async (
   prisma: PrismaClient,
   input: AgentConversationListInput,
@@ -102,7 +116,8 @@ export const selectAgentConversationPage = async (
   // its own — the agent arm on `threads_agent_updated_idx` — and the union's
   // newest candidates are the newest of each arm's newest.
   const viewerWhere = buildViewerThreadWhere(input.userId, input.organizationId, input.teamId)
-  const arms = await Promise.all(buildAgentConversationArms(input).map((arm) => prisma.thread.findMany({
+  const participationArms = buildAgentConversationArms(input)
+  const arms = await Promise.all(participationArms.map((arm) => prisma.thread.findMany({
     where: { AND: [viewerWhere, arm, ...narrowing] },
     orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
     take: AGENT_CONVERSATION_CANDIDATE_LIMIT,
@@ -129,21 +144,8 @@ export const selectAgentConversationPage = async (
   // room the agent works in.
   // A conversation with another agent is listed only when that agent is
   // visible to this person: asked once per distinct agent, not once per row.
-  const foreignAgentIds = [...new Set(found.flatMap((row) =>
-    row.agentId && row.agentId !== input.agentId ? [row.agentId] : []))]
-  const visibleForeign = new Set((await Promise.all(foreignAgentIds.map(async (agentId) =>
-    await isAgentVisibleForConversations(prisma, { ...viewer, agentId }) ? agentId : null)))
-    .filter((agentId): agentId is string => agentId !== null))
-  const candidates = found
-    .filter((row) => !row.agentId || row.agentId === input.agentId || visibleForeign.has(row.agentId))
+  const candidates = (await filterVisibleConversationAgents(prisma, viewer, found))
     .filter((row) => lastActivityByThread.has(row.id) || (row.agentId === null && !input.channelId))
-
-  // Nothing to list is an empty page for an agent this person can see — their
-  // own assistant's DM before anything is said in it included — and a 404 only
-  // for one they cannot.
-  if (candidates.length === 0 && !(await isAgentVisibleForConversations(prisma, viewer))) {
-    return null
-  }
 
   // A silent General row — the only row here with no activity — sorts by its
   // own creation. The record still reports `lastActivityAt: null`.
@@ -175,12 +177,16 @@ export const selectAgentConversationPage = async (
   })
 
   // The candidates were chosen on their keys alone; only the page's rows carry
-  // their room, bindings and project into the record.
+  // their room, bindings and project into the record. Keys grant no access:
+  // repeat the complete resource predicate in case the room changed meanwhile.
   const pageRows = await prisma.thread.findMany({
-    where: { id: { in: page.data.map((row) => row.id) } },
+    where: { id: { in: page.data.map((row) => row.id) },
+      AND: [viewerWhere, { OR: participationArms }, ...narrowing] },
     select: conversationThreadSelect,
   })
-  const rowsById = new Map(pageRows.map((row) => [row.id, row]))
+  if (!(await isAgentVisibleForConversations(prisma, viewer))) return null
+  const visibleRows = await filterVisibleConversationAgents(prisma, viewer, pageRows)
+  const rowsById = new Map(visibleRows.map((row) => [row.id, row]))
   return {
     rows: page.data.flatMap((row) => {
       const original = rowsById.get(row.id)

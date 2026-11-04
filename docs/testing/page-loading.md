@@ -30,12 +30,18 @@ Run `pnpm exec turbo run test:agent-page-queries --filter=@nessie/api --filter=@
 
 The gate covers Threads activity, Communications and Conversations ordering,
 keyset cursors, unread totals, other teams, foreign agents and withheld
-replies. Suggestion reads enqueue `agent.home_suggestions` without waiting for
+replies. Real-row interleavings revoke room membership or delete a foreign
+agent between candidate selection and final hydration; neither can retain
+access through earlier candidate keys.
+
+Suggestion reads enqueue `agent.home_suggestions` without waiting for
 the model; tests cover concurrent claims, cooldown, redelivery, superseded
 claims, malformed output and source revocation during inference.
 
 Run the existing `@nessie/admin test:e2e:agent-conversations` and
-`test:e2e:agent-suggestions` commands locally and headless. The latter uses
+`test:e2e:agent-suggestions` commands locally and headless. Use
+`NESSIE_COMMUNICATION_ONLY=1` for the focused real-stack
+[communication reader](agent-communications-e2e.md). The suggestions journey uses
 `admin/e2e/agent-conversations/suggestions.mjs`, real API/worker/PostgreSQL and
 scripted inference. It checks desktop, tablet and phone, cached reloads,
 the exact sent suggestion, its private destination, Back and outsider refusal.
