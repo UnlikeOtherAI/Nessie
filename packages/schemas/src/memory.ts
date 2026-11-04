@@ -128,6 +128,8 @@ export type RecordThoughtRecallSignalBody = z.infer<
  */
 export const RecordThoughtRecallOutcomeBodySchema = z.object({
   outcome: z.enum(['pass', 'fail', 'unknown']),
+  /** The route writes only a verifier's verdict; a caller may say so explicitly. */
+  source: z.literal('verifier').optional(),
 }).strict()
 export type RecordThoughtRecallOutcomeBody = z.infer<typeof RecordThoughtRecallOutcomeBodySchema>
 
