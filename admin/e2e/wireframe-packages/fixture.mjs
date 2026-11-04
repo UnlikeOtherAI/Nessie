@@ -84,7 +84,7 @@ export const installWireframeFixture = async (context, state, { baseline = false
         const message = { id: crypto.randomUUID(), threadId: ids.thread, content: input.content,
           role: 'user', userId: ids.user, createdAt: stamp, metadata: { wireframeContext: input.wireframeContext } }
         state.messages.push(message)
-        return json(message)
+        return json({ message, pendingAgentInvites: [] })
       }
       return json(state.messages)
     }

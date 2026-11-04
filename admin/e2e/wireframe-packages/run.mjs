@@ -37,7 +37,7 @@ try {
     const preview = tab => tab.frameLocator('[data-testid="wireframe-preview"]')
     const expectText = (tab, text) => preview(tab).getByText(text, { exact: true }).first().waitFor()
     try {
-      await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=columns`)
+      await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=${width < 1024 ? 'columns' : 'tree'}`)
       await page.getByRole('button', { name: /New document/ }).first().waitFor()
       await capture('empty-folder')
       if (baseline) { results.push({ width, baseline, errors }); continue }
@@ -87,6 +87,19 @@ try {
       await drawer.getByRole('button', { name: 'Send message', exact: true }).waitFor()
       await capture('private-chat')
       assert.equal(await drawer.getByRole('button', { name: 'Attach files', exact: true }).count(), 0)
+      await drawer.getByRole('textbox').fill('Change the shared footer')
+      const sent = page.waitForResponse(response => response.url().endsWith('/messages')
+        && response.request().method() === 'POST')
+      await drawer.getByRole('button', { name: 'Send message', exact: true }).click()
+      await sent
+      assert.deepEqual(state.posts[0].wireframeContext,
+        { pageId: documentId, path: 'content/pages/about.yaml', shareEdits: true })
+      await page.reload()
+      await expectText(page, 'Recovered after reconnect')
+      await page.getByRole('button', { name: 'Edit with agent', exact: true }).click()
+      await page.locator('[data-testid="workspace-drawer"]:visible').getByText('Change the shared footer',
+        { exact: true }).waitFor()
+
       assert.deepEqual(errors, [])
       results.push({ width, navigation: true, sharedStyle: true, sharedComponent: true,
         conflictRecovery: true, reconnect: true, privateChat: true, errors })

@@ -93,3 +93,6 @@ reading its own storage home does not add a new audience restriction to the save
 version. Foreign private sources still refuse shared output. Browser verification
 has a dedicated headless journey; its screenshots and real-provider results remain
 pending until executed successfully.
+
+The editing drawer is a browser capability for this release; native shells keep
+the package preview and download without offering the new chat action.

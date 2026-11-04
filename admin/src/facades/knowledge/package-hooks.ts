@@ -6,7 +6,9 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import type { KnowledgePageRecord } from './hooks'
 import { knowledgeKeys } from './keys'
 
-const ConversationSchema = z.object({ agentId: z.string().uuid(), channelId: z.string().uuid(), threadId: z.string().uuid() })
+const ConversationSchema = z.object({
+  agentId: z.string().uuid(), channelId: z.string().uuid(), threadId: z.string().uuid(),
+})
 export const useWireframeConversation = (pageId: string) => {
   const api = useApiClient()
   return useQuery({ queryKey: knowledgeKeys.packageConversation(pageId), retry: false, staleTime: 60_000,

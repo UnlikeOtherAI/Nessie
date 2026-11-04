@@ -12,7 +12,9 @@ import { actorAuthorType, attachPageEnvelope, createKnowledgeAccess, requireKnow
   requestIds, type KnowledgeRouteDeps } from './knowledge-base-access.js'
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js'
 
-const ImportQuerySchema = z.object({ parentPageId: z.string().uuid().optional(), title: z.string().min(1).max(512).optional() })
+const ImportQuerySchema = z.object({
+  parentPageId: z.string().uuid().optional(), title: z.string().min(1).max(512).optional(),
+})
 
 export const registerKnowledgePackageRoutes = (app: FastifyInstance, deps: KnowledgeRouteDeps): void => {
   const access = createKnowledgeAccess(deps)

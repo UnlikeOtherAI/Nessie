@@ -68,12 +68,7 @@ export type NewFileType = {
 }
 
 export const NEW_FILE_TYPES: NewFileType[] = [
-  {
-    available: ({ openWireframeCreate }) => Boolean(openWireframeCreate),
-    description: 'Clickable pages, edited together', icon: 'shapes', id: 'wireframe',
-    inFolderLabel: 'New wireframe', label: 'Wireframe',
-    invoke: ({ openWireframeCreate, parentPageId }) => openWireframeCreate?.(parentPageId),
-  },
+
   {
     description: 'A page you write here',
     icon: 'fileText',
@@ -90,6 +85,12 @@ export const NEW_FILE_TYPES: NewFileType[] = [
     inFolderLabel: 'New spreadsheet',
     invoke: ({ openSpreadsheetCreate, parentPageId }) => openSpreadsheetCreate?.(parentPageId),
     label: 'Spreadsheet',
+  },
+  {
+    available: ({ openWireframeCreate }) => Boolean(openWireframeCreate),
+    description: 'Clickable pages, edited together', icon: 'shapes', id: 'wireframe',
+    inFolderLabel: 'New wireframe', label: 'Wireframe',
+    invoke: ({ openWireframeCreate, parentPageId }) => openWireframeCreate?.(parentPageId),
   },
   {
     available: ({ openSpreadsheetImport }) => Boolean(openSpreadsheetImport),

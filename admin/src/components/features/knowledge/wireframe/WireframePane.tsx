@@ -7,6 +7,7 @@ import { useEditDocumentPackage } from '../../../../facades/knowledge/package-ho
 import { useDocumentLiveLane } from '../../../../facades/knowledge/presence-lane'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { downloadAuthedPath } from '../../../../lib/uploads'
+import { isNativeShell } from '../../../../lib/tenant-navigation'
 import { useLocalBack } from '../../../../navigation/LocalBackContext'
 import { TabBar } from '../../../primitives/TabBar'
 import { QueryState } from '../../../shared/QueryState'
@@ -33,6 +34,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   const [laneStatus, setLaneStatus] = useState<'connecting' | 'live' | 'offline'>('connecting')
   const iframe = useRef<HTMLIFrameElement>(null)
   const edit = useEditDocumentPackage(page.id)
+  const canChat = canWrite && !isNativeShell()
   const body = query.data?.latestVersion?.body
   const preview = useMemo(() => {
     if (!body) return null
@@ -80,14 +82,15 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   useLocalBack({ active: chatOpen, id: 'overlay:wireframe-editor', label: t('wireframe.back'),
     onBack: () => setChatOpen(false), priority: 40 })
   return <div ref={setHost} className="h-full min-h-0" data-testid="wireframe-pane">
-    <WorkspaceDrawer open={chatOpen && canWrite} onClose={() => setChatOpen(false)} title={t('wireframe.chat')}
-      drawer={chatOpen && canWrite ? <WireframeConversation pageId={page.id} path={path} onClose={() => setChatOpen(false)} /> : null}>
+    <WorkspaceDrawer open={chatOpen && canChat} onClose={() => setChatOpen(false)} title={t('wireframe.chat')}
+      drawer={chatOpen && canChat
+        ? <WireframeConversation pageId={page.id} path={path} onClose={() => setChatOpen(false)} /> : null}>
       <KnowledgePane title={page.title} screen={screen} hideNavigation={hideNavigation} onBack={onBack}
         titleAside={<PresenceStrip presence={presence} />}
         actions={[
-          ...(canWrite ? [{ id: 'wireframe-edit', label: t('wireframe.edit'), icon: 'message' as const,
+          ...(canChat ? [{ id: 'wireframe-edit', label: t('wireframe.edit'), icon: 'message' as const,
             onSelect: () => setChatOpen(true), priority: 0 }] : []),
-          { id: 'wireframe-download', label: t('wireframe.download'), icon: 'download', onSelect: () => {
+          { id: 'wireframe-download', label: t('wireframe.download'), icon: 'download', priority: 1, onSelect: () => {
             setActionError(false)
             void downloadAuthedPath(`/api/knowledge-base/pages/${page.id}/package/download`,
               `${page.title.replace(/(?:\.wf)?\.zip$/iu, '')}.wf.zip`, token).catch(() => setActionError(true))
@@ -107,7 +110,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
                   items={(['card', 'line'] as const).map(mode => ({ value: mode, label: t(`wireframe.${mode}`),
                     disabled: !canWrite || edit.isPending, title: t('wireframe.sharedStyle') }))}
                   onChange={mode => {
-                    if (!query.data || !canWrite) return
+                    if (query.data?.revision === undefined || !canWrite) return
                     setActionError(false)
                     edit.mutate({ revision: query.data.revision, operations: [{ type: 'set_mode', mode }] },
                       { onError: () => setActionError(true) })

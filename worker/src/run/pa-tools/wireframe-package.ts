@@ -54,13 +54,14 @@ export const runWireframePackageTool = async (
   })
   if (toolName === 'wireframe_package_read') {
     const { path, offset, maxChars } = ReadSchema.parse(input)
-    if (path && !Object.hasOwn(content.files, path)) throw new Error('That package file does not exist')
+    const file = path && Object.hasOwn(content.files, path) ? content.files[path] : undefined
+    if (path && file === undefined) throw new Error('That package file does not exist')
     await createAgentPresencePublisher(context, { resourceId: page.id, surface: 'wireframe', canWrite: false })
       .announce({ mode: 'reading', anchor: path ? { kind: 'file', path } : null })
     return result({ pageId: page.id, revision: page.revision, mode: content.settings.mode,
-      ...(path ? { path, offset, totalChars: content.files[path].length,
-        content: content.files[path].slice(offset, offset + maxChars),
-        nextOffset: offset + maxChars < content.files[path].length ? offset + maxChars : null }
+      ...(file !== undefined ? { path, offset, totalChars: file.length,
+        content: file.slice(offset, offset + maxChars),
+        nextOffset: offset + maxChars < file.length ? offset + maxChars : null }
         : { files: Object.keys(content.files), guide: GUIDE }) })
   }
   const sharedWrite = authoring && await viewerHoldsPageShare(context.prisma, {

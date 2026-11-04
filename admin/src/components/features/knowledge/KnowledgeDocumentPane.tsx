@@ -77,7 +77,8 @@ export const KnowledgeDocumentPane = ({
     <div className="relative h-full w-full">
       {page.kind === 'package' ? (
         <Suspense fallback={<div className="p-4">{t('wireframe.opening')}</div>}>
-          <WireframePane page={page} canWrite={canWrite} screen={screen} hideNavigation={hideNavigation} onBack={onBack} />
+          <WireframePane page={page} canWrite={canWrite} screen={screen} hideNavigation={hideNavigation}
+            onBack={onBack} />
         </Suspense>
       ) : page.kind === 'spreadsheet' ? (
         <Suspense
