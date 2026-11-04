@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "Προς <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Απ: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Αναμονή για την έγκρισή σας",
+    "approve": "Έγκριση",
+    "approved": "Εγκρίθηκε",
+    "decline": "Απόρριψη"
+  },
+  "cost": {
+    "auditLog": "Αρχείο ελέγχου"
+  }
+}

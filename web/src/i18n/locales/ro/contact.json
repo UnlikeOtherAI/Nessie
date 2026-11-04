@@ -1,0 +1,25 @@
+{
+  "formLabel": "Formular de contact",
+  "writeTo": "Scrieți-ne la <mail>{{email}}</mail> și vă răspundem în cel mult o zi lucrătoare.",
+  "next": {
+    "title": "Ce se întâmplă mai departe",
+    "text": "Fiecare mesaj este citit de o persoană din echipa Nessie, iar răspunsul vine pe e-mail. Dacă bifați că doriți noutăți, primiți mai întâi un e-mail de confirmare a adresei și nimic altceva până la confirmare.",
+    "direct": "Ne puteți scrie și direct la <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Contactați-ne",
+    "description": "Spuneți-ne cu ce vă putem ajuta. Vă răspundem pe e-mail.",
+    "required": "marchează câmpurile obligatorii",
+    "email": "Adresă de e-mail",
+    "firstName": "Prenume",
+    "lastName": "Nume",
+    "message": "Mesaj",
+    "marketing": "Trimiteți-mi noutăți și oferte pe e-mail. Mă pot dezabona oricând.",
+    "send": "Trimite mesajul",
+    "success": "Mulțumim! Mesajul a fost trimis.",
+    "invalidEmail": "Introduceți o adresă de e-mail validă.",
+    "failed": "Mesajul nu a putut fi trimis. Încercați din nou peste puțin timp.",
+    "requiredField": "Acest câmp este obligatoriu.",
+    "tooLong": "Textul este prea lung."
+  }
+}

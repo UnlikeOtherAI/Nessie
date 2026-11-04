@@ -1,17 +1,26 @@
+import type { Catalogs } from '../i18n/catalog'
+
 /**
- * The signup form on nessie.works is Nessie's own embed code, pasted here
- * exactly as a customer pastes it into their site: open the form in Clients ›
- * Newsletter › Signup forms › Add to your site, press Copy code, and paste the
- * whole thing between the backticks below. Nothing else on this site knows
- * about the form; `NewsletterSignup` (newsletter-signup.tsx) draws whatever is
- * pasted and runs its scripts.
+ * The signup form on nessie.works is Nessie's own embed code, laid out exactly
+ * as the product hands it out to a customer (Clients › Newsletter › Signup
+ * forms › Add to your site). Its markup, styles, form address and form id are
+ * fixed here; the words — title, description, field label, button and the
+ * messages the embed script shows — come from the `newsletter` catalog, so the
+ * form speaks the language of the page around it. Nothing else on this site
+ * knows about the form; `NewsletterSignup` (newsletter-signup.tsx) draws
+ * whatever this returns and runs its scripts.
  *
- * While this is empty the section is not drawn at all: a form that does not
- * exist yet is worse than no form. The form itself lives in Nessie
- * (nessie.works, the Nessie team's own list), so its title, fields and
- * words are edited there and the next paste brings them here.
+ * An empty result is not drawn at all: a form that does not exist yet is
+ * worse than no form.
  */
-export const newsletterSignupEmbed = `<!-- Begin Nessie signup form -->
+
+const escapeHtml = (text: string): string =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+// The config sits inside a <script>, so no `<` may reach the page unescaped.
+const toScriptJson = (value: unknown): string => JSON.stringify(value).replace(/</g, '\\u003c')
+
+export const newsletterSignupEmbed = (copy: Catalogs['newsletter'], lang: string): string => `<!-- Begin Nessie signup form -->
 <div id="nessie_embed_shell">
 <style>
 #nessie_embed_signup{box-sizing:border-box;max-width:600px;margin:0;padding:24px;background:#fff;color:#1f2933;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;border:1px solid #e3e8ee;border-radius:12px}
@@ -34,23 +43,28 @@ export const newsletterSignupEmbed = `<!-- Begin Nessie signup form -->
 #nessie_embed_signup .button:disabled{opacity:.6;cursor:default}
 #nessie_embed_signup .nessie-challenge{margin:0 0 14px}
 </style>
-<div id="nessie_embed_signup" class="nessie-signup nessie-signup--classic" lang="en-GB">
+<div id="nessie_embed_signup" class="nessie-signup nessie-signup--classic" lang="${escapeHtml(lang)}">
 <form action="https://api.nessie.works/api/newsletter/subscribe/post?f=5c0f5bfa-645e-4018-a1d3-f09eb0c0a990" method="post" id="nessie-embedded-subscribe-form" name="nessie-embedded-subscribe-form" class="validate" data-nessie-form="5c0f5bfa-645e-4018-a1d3-f09eb0c0a990" target="_self" novalidate>
 <div id="nessie_embed_signup_scroll">
-<h2 class="nessie-title">Get Nessie updates</h2>
-<p class="nessie-description">Product news and updates from Nessie.</p>
-<div class="indicates-required"><span class="asterisk">*</span> indicates required</div>
-<div class="nessie-field-group" data-nessie-field="EMAIL"><label for="nessie-EMAIL">Email address <span class="asterisk">*</span></label><input type="email" name="EMAIL" class="required email" id="nessie-EMAIL" required value="" autocomplete="email"></div>
+<h2 class="nessie-title">${escapeHtml(copy.title)}</h2>
+<p class="nessie-description">${escapeHtml(copy.description)}</p>
+<div class="indicates-required"><span class="asterisk">*</span> ${escapeHtml(copy.requiredNote)}</div>
+<div class="nessie-field-group" data-nessie-field="EMAIL"><label for="nessie-EMAIL">${escapeHtml(copy.emailLabel)} <span class="asterisk">*</span></label><input type="email" name="EMAIL" class="required email" id="nessie-EMAIL" required value="" autocomplete="email"></div>
 <div id="nessie-responses" class="clear">
 <div class="response" id="nessie-error-response" style="display:none" role="alert"></div>
 <div class="response" id="nessie-success-response" style="display:none" role="status"></div>
 </div>
 <div aria-hidden="true" style="position:absolute;left:-5000px;"><input type="text" name="b_5c0f5bfa645e4018a1d3f09eb0c0a990" tabindex="-1" value="" autocomplete="off"></div>
-<div class="clear nessie-actions"><input type="submit" name="subscribe" id="nessie-embedded-subscribe" class="button" value="Subscribe to newsletter"></div>
+<div class="clear nessie-actions"><input type="submit" name="subscribe" id="nessie-embedded-subscribe" class="button" value="${escapeHtml(copy.submit)}"></div>
 </div>
 </form>
 </div>
 <script src="https://api.nessie.works/api/newsletter/embed.js" async defer></script>
-<script>(window.nessieSignup=window.nessieSignup||[]).push({"fields":[{"kind":"email","label":"Email address","required":true,"tag":"EMAIL"}],"id":"5c0f5bfa-645e-4018-a1d3-f09eb0c0a990","successMessage":"Almost finished. We have sent you an email – please confirm your address by pressing the link in it.","words":{"email":"Please enter a valid email address.","failed":"Something went wrong. Please try again.","required":"This field is required."}});</script>
+<script>(window.nessieSignup=window.nessieSignup||[]).push(${toScriptJson({
+  fields: [{ kind: 'email', label: copy.emailLabel, required: true, tag: 'EMAIL' }],
+  id: '5c0f5bfa-645e-4018-a1d3-f09eb0c0a990',
+  successMessage: copy.success,
+  words: { email: copy.errors.email, failed: copy.errors.failed, required: copy.errors.required },
+})});</script>
 </div>
 <!-- End Nessie signup form -->`

@@ -1,0 +1,25 @@
+{
+  "formLabel": "Kapcsolatfelvételi űrlap",
+  "writeTo": "Írj a <mail>{{email}}</mail> címre, és egy munkanapon belül válaszolunk.",
+  "next": {
+    "title": "Mi történik ezután",
+    "text": "A Nessie csapatának egy tagja minden üzenetet elolvas, és e-mailben válaszol. Ha híreket kérsz, először egy e-mailt kapsz a cím megerősítéséhez, és addig semmi mást.",
+    "direct": "Közvetlenül is írhatsz a <mail>{{email}}</mail> címre."
+  },
+  "form": {
+    "title": "Írj nekünk",
+    "description": "Mondd el, miben segíthetünk. E-mailben válaszolunk.",
+    "required": "kötelező mezőt jelöl",
+    "email": "E-mail-cím",
+    "firstName": "Keresztnév",
+    "lastName": "Vezetéknév",
+    "message": "Üzenet",
+    "marketing": "Kérek híreket és ajánlatokat e-mailben. Bármikor leiratkozhatok.",
+    "send": "Üzenet küldése",
+    "success": "Köszönjük! Az üzeneted elküldtük.",
+    "invalidEmail": "Adj meg egy érvényes e-mail-címet.",
+    "failed": "Az üzenetet nem sikerült elküldeni. Próbáld újra egy perc múlva.",
+    "requiredField": "Ez a mező kötelező.",
+    "tooLong": "Ez túl hosszú."
+  }
+}

@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Agen",
+    "agentNames": {
+      "assistant": "Asisten",
+      "compliance": "Kepatuhan",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Peneliti",
+      "sales": "Sales",
+      "tester": "Tester"
+    },
+    "handoff": "{{from}} menyerahkan ini kepada {{to}} · {{what}}",
+    "rail": {
+      "admin": "Admin",
+      "channels": "Kanal",
+      "clients": "Klien",
+      "docs": "Dokumen",
+      "projects": "Proyek"
+    },
+    "search": "Cari di UnlikeOtherAI",
+    "sidebar": {
+      "projects": "Proyek",
+      "starred": "Berbintang",
+      "threads": "Utas",
+      "unread": "Pesan belum dibaca"
+    },
+    "tabs": {
+      "agent": "Agen",
+      "board": "Papan",
+      "docs": "Dokumen",
+      "files": "Berkas",
+      "messages": "Pesan",
+      "triggers": "Pemicu"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Agen sedang menelusuri",
+    "approval": {
+      "approve": "Setujui",
+      "approved": "Disetujui oleh {{name}}",
+      "askForChanges": "Minta perubahan",
+      "waiting": "Menunggu {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Selesai",
+        "progress": "Sedang dikerjakan",
+        "testing": "Pengujian",
+        "todo": "Akan dikerjakan"
+      },
+      "name": "Papan Utama",
+      "summary": "{{name}} · {{count}} tiket",
+      "ticketPill": "Papan Utama · Akan dikerjakan"
+    },
+    "draft": {
+      "approveAndSend": "Setujui dan kirim",
+      "approveAndSendAll": "Setujui dan kirim semua",
+      "draft": "Draf",
+      "edit": "Ubah",
+      "sent": "Terkirim"
+    },
+    "mailTo": "Kepada",
+    "research": {
+      "done": "Selesai · {{sources}} sumber",
+      "reading": "{{sources}} sumber dibaca",
+      "title": "Riset DeepWater"
+    },
+    "severity": {
+      "high": "Tinggi",
+      "low": "Rendah",
+      "medium": "Sedang"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · siap ditinjau",
+    "composer": "Tulis pesan ke CTO",
+    "hint": "Minta apa saja. CTO bekerja di latar belakang dan memberi tahu Anda saat selesai.",
+    "history": [
+      "Jalankan tes malam di Mac kantor",
+      "Tinjau PR Smart Gate",
+      "Tiket apa saja yang tersisa di sprint ini?"
+    ],
+    "loadMore": "Muat lebih banyak",
+    "newConversation": "Percakapan baru",
+    "newConversationWith": "Percakapan baru dengan CTO",
+    "reply": "Selesai. Refaktor hari Selasa membulatkan PPN per baris, bukan per pesanan. Saya sudah memperbaikinya, menambahkan tes regresi, dan membuka PR #128 untuk Anda tinjau.",
+    "request": "Tes checkout gagal di main. Bisakah Anda mencari tahu penyebabnya, memperbaikinya, dan membuka PR?",
+    "status": "bekerja",
+    "toast": "Selesai — PR #128 siap ditinjau",
+    "toastTitle": "CTO · Pemberitahuan",
+    "work": [
+      "Membaca 12 commit terakhir di main",
+      "Menjalankan rangkaian checkout — 3 tes gagal",
+      "Memperbaiki pembulatan PPN di cart/total.ts",
+      "Semua 214 tes lolos · PR #128 dibuka"
+    ]
+  },
+  "compliance": {
+    "ask": "Apakah kami sudah sesuai dengan AI Act UE? Periksa situs web kami, dokumen, dan kodenya.",
+    "composer": "Tulis pesan ke Kepatuhan",
+    "findings": [
+      "Nyatakan dengan jelas saat email pelanggan ditulis oleh agen",
+      "Catat model dan data yang dipakai setiap agen",
+      "Tambahkan pemberitahuan AI ke chat situs web"
+    ],
+    "pageTitles": [
+      "Nessie — Karyawan AI untuk tim Anda",
+      "Privasi dan pengungkapan AI",
+      "Regulasi (EU) 2024/1689 — kewajiban transparansi"
+    ],
+    "reading": [
+      "Membaca 23 halaman di unlikeotherai.com",
+      "Membaca aturan transparansi AI Act",
+      "Membaca 14 dokumen di Dokumen",
+      "Memindai 1.284 berkas di repositori nessie"
+    ],
+    "saved": "Disimpan ke Dokumen · Tinjauan AI Act",
+    "status": "meninjau",
+    "sub": "Kebijakan, kontrak, dan regulasi",
+    "summary": "Sebagian besar sudah sesuai. Ada tiga hal yang perlu diperbaiki, dari yang paling penting:",
+    "toast": "Tinjauan AI Act selesai — 3 rekomendasi",
+    "toastTitle": "Kepatuhan · Pemberitahuan"
+  },
+  "grants": {
+    "ack": "Tidak masalah. Saya akan memeriksanya dan memberi tahu Anda.",
+    "applications": [
+      "Proyek kerja sama ZIM · permohonan",
+      "Garis besar KMU-innovativ · Smart Gate",
+      "Permohonan singkat EIC Accelerator",
+      "Surat niat · mitra riset",
+      "Permintaan konfirmasi kofinansiasi"
+    ],
+    "ask": "Adakah hibah di Jerman yang bisa kita ajukan?",
+    "clock": "Sel 08:30",
+    "composer": "Tulis pesan ke Asisten",
+    "day": "Selasa",
+    "found": [
+      "ZIM — Program Inovasi Pusat untuk UKM",
+      "KMU-innovativ: teknologi informasi dan komunikasi",
+      "EIC Accelerator — program Horizon Europe"
+    ],
+    "no": "Nanti saja",
+    "question": "Haruskah saya mencari hibah baru setiap dua minggu?",
+    "ready": "Lima permohonan sudah siap, ditulis dari dokumen proyek. Setujui, dan saya akan mengirimkannya.",
+    "researchQuestion": "Hibah untuk perusahaan perangkat lunak AI di Jerman, dan cara memenangkan yang paling cocok",
+    "researching": "sedang meneliti",
+    "sub": "Asisten pribadi Anda",
+    "toast": "5 permohonan terkirim — saya akan memeriksa lagi dalam dua minggu",
+    "toastTitle": "Asisten · Pemberitahuan",
+    "trigger": "Pemicu dibuat · setiap dua minggu sekali pada hari Senin, 08:00",
+    "writing": [
+      "Membaca aturan pendanaan untuk tiga teratas",
+      "Mengambil roadmap dan anggaran dari Dokumen",
+      "Menulis lima permohonan"
+    ],
+    "writingStatus": "menulis permohonan",
+    "yes": "Ya, setiap dua minggu"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Kelima tiket sudah selesai. Menyerahkan GATE-5 kepada Tester.",
+      "machine": "Mac kantor · emulator Android",
+      "released": "Rilis 1.0.0 ke Play Store",
+      "releaseDetail": "Smart Gate 1.0.0 lolos semua tes di Mac. Rilis ke Play Store?",
+      "releaseTitle": "Rilis untuk persetujuan",
+      "testLines": [
+        "Terhubung ke Mac kantor · macOS 15",
+        "Menjalankan emulator Android Automotive",
+        "Memasang Smart Gate 1.0.0 (build 42)",
+        "Menjalankan 18 tes UI · gerbang terbuka dalam 1,4 dtk"
+      ],
+      "testing": "menguji",
+      "toast": "Smart Gate 1.0.0 sudah aktif",
+      "toastTitle": "CTO · Pemberitahuan"
+    },
+    "composer": "Tulis pesan di #general",
+    "plan": {
+      "approvalDetail": "Lima tiket, sekitar dua minggu. CTO membangun, Tester memeriksa di Mac sungguhan.",
+      "approvalTitle": "Rencana untuk persetujuan",
+      "ask": "@Peneliti @PM kami perlu gerbang rumah terbuka otomatis dari layar infotainment mobil saat kami masuk.",
+      "findings": [
+        "Pengontrol Came, Nice, dan FAAC semuanya bisa dikendalikan lewat modul Wi-Fi",
+        "Android Automotive memungkinkan satu ketukan saat mobil memasuki geofence"
+      ],
+      "handoff": "tulis tiketnya",
+      "researchQuestion": "Sistem gerbang apa yang paling umum, dan bagaimana mobil bisa membukanya?",
+      "researching": "sedang meneliti",
+      "toast": "Rencana disetujui — 5 tiket di Papan Utama",
+      "toastTitle": "PM · Pemberitahuan",
+      "wroteOne": "Menulis {{count}} tiket ke Papan Utama.",
+      "wroteOther": "Menulis {{count}} tiket ke Papan Utama."
+    },
+    "sub": "Smart Gate · 3 anggota · 4 agen",
+    "tickets": [
+      "Geofence jalan masuk",
+      "Jembatan pengontrol gerbang",
+      "Layar gerbang di mobil",
+      "Pasangkan mobil dan gerbang",
+      "Tes head unit"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Kecocokan",
+      "fitValue": "Tinggi",
+      "need": "Kebutuhan",
+      "needValue": "Email dari ekspedisi dan penjadwalan pengiriman",
+      "next": "Langkah berikutnya",
+      "nextValue": "Panggilan demo minggu ini",
+      "plan": "Paket",
+      "planValue": "Nessie Cloud · 40 kursi · €120 per bulan"
+    },
+    "composer": "Tulis pesan di #sales",
+    "draftSubject": "Re: Agen AI untuk tim pengiriman kami? · dua slot demo",
+    "lookups": [
+      "Mencari Nordlicht Logistics: 320 orang, tiga depo, Hamburg",
+      "Membaca halaman karier mereka: sedang merekrut enam petugas pengiriman",
+      "Memeriksa CRM: belum ada kontak sebelumnya"
+    ],
+    "mailSnippet": "Kami punya 40 petugas pengiriman di tiga depo, dan setengah hari habis untuk membalas email ekspedisi yang sama. Bisakah agen Anda membantu?",
+    "mailSubject": "Agen AI untuk tim pengiriman kami?",
+    "morning": "Pipeline penjualan pagi ini: 12 kesepakatan terbuka, 2 menunggu balasan dari kami.",
+    "replied": "Dibalas · prospek ditambahkan ke CRM",
+    "status": "menganalisis",
+    "sub": "4 anggota · 1 agen · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: Agen AI untuk tim pengiriman kami?",
+      "ping": "Nordlicht Logistics membalas — slot demo ditawarkan",
+      "pingTitle": "Sales · Pemberitahuan"
+    },
+    "verdict": "Prospek yang kuat. Berikut ringkasan dan balasan untuk persetujuan Anda."
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Faça crescer a sua equipa com colaboradores de IA",
+    "homeDescription": "O Nessie dá à sua equipa colaboradores de IA com endereços de email e números de telefone próprios: um departamento comercial que faz o trabalho de preparação, um CRM com todos os canais de clientes, campanhas, apoio em todas as línguas e colaboradores digitais dentro do software que já utiliza. Uma alternativa europeia ao Slack, que pode ser alojada pela própria empresa.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Principal",
+    "team": {
+      "label": "A sua equipa",
+      "items": {
+        "employees": {
+          "label": "Colaboradores de IA",
+          "summary": "Acompanhe-os enquanto pesquisam, respondem e prestam contas."
+        },
+        "teamwork": {
+          "label": "Trabalho em equipa",
+          "summary": "Uma equipa de agentes que trabalha como uma equipa."
+        },
+        "people": {
+          "label": "As suas pessoas",
+          "summary": "Mais tempo para clientes, concentração e trabalho criativo."
+        },
+        "control": {
+          "label": "Controlo",
+          "summary": "Uma equipa maior. Controlo total."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Soluções",
+      "items": {
+        "sales": {
+          "label": "Departamento comercial",
+          "summary": "Listas de potenciais clientes, primeiro contacto e seguimentos feitos por agentes; as oportunidades mais quentes passam para a sua equipa."
+        },
+        "crm": {
+          "label": "CRM e canais de clientes",
+          "summary": "Números de telefone, WhatsApp, SMS, caixas de correio partilhadas, newsletters e redes sociais."
+        },
+        "employees": {
+          "label": "Colaboradores digitais",
+          "summary": "Um excerto de código põe um agente dentro do software que a sua equipa já utiliza."
+        },
+        "browsers": {
+          "label": "Agentes com navegador",
+          "summary": "Inicie sessão numa conta uma só vez; os agentes trabalham em qualquer site, haja ou não conector."
+        },
+        "industries": {
+          "label": "Setores",
+          "summary": "Salas de escape, restaurantes, arquitetos, construtores, cervejarias e muito mais."
+        }
+      }
+    },
+    "pricing": "Preços",
+    "docs": "Documentação",
+    "why": "Porquê o Nessie"
+  },
+  "header": {
+    "search": "Pesquisar",
+    "menu": "Menu",
+    "signIn": "Iniciar sessão",
+    "account": "A sua conta"
+  },
+  "language": {
+    "button": "Idioma: {{language}}",
+    "search": "Pesquisar idiomas",
+    "list": "Idiomas",
+    "noMatch": "Nenhum idioma corresponde à pesquisa."
+  },
+  "cookie": {
+    "label": "Consentimento de cookies",
+    "text": "Utilizamos cookies essenciais para o funcionamento deste site. Com a sua autorização, utilizamos também cookies analíticos para perceber quais as páginas que ajudam as pessoas.",
+    "policy": "Política de cookies",
+    "essential": "<strong>Essenciais</strong> Necessários para o início de sessão e a segurança. Sempre ativos.",
+    "analytics": "<strong>Analíticos</strong> Ajudam-nos a perceber quais as páginas mais úteis.",
+    "save": "Guardar escolhas",
+    "preferences": "Preferências",
+    "reject": "Recusar os não essenciais",
+    "accept": "Aceitar tudo"
+  },
+  "footer": {
+    "product": {
+      "title": "Produto",
+      "employees": "Colaboradores de IA",
+      "teamwork": "Trabalho em equipa",
+      "people": "As suas pessoas",
+      "control": "Controlo",
+      "pricing": "Preços",
+      "android": "Aplicação Android"
+    },
+    "solutions": {
+      "title": "Soluções",
+      "sales": "Departamento comercial",
+      "crm": "CRM e canais de clientes",
+      "employees": "Colaboradores digitais",
+      "browsers": "Agentes com navegador",
+      "industries": "Setores"
+    },
+    "documentation": {
+      "title": "Documentação",
+      "installation": "Instalação",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Executores remotos"
+    },
+    "why": {
+      "title": "Porquê o Nessie",
+      "eu": "Desenvolvida na UE e localização dos dados",
+      "contact": "Contacto"
+    },
+    "privacy": "Privacidade",
+    "terms": "Termos",
+    "cookiePreferences": "Preferências de cookies",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Documentação"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Departamento comercial",
+      "title": "O seu departamento comercial, com agentes a fazer o trabalho de preparação",
+      "summary": "Os agentes preparam as listas de potenciais clientes, fazem o primeiro contacto e todos os seguimentos. A sua equipa comercial fala com os mais interessados."
+    },
+    "crm": {
+      "navLabel": "CRM e canais de clientes",
+      "title": "CRM, números de telefone e todos os canais de clientes",
+      "summary": "Um CRM para pessoas e agentes, com números de telefone, WhatsApp, SMS, caixas de correio partilhadas, newsletters e redes sociais."
+    },
+    "employees": {
+      "navLabel": "Colaboradores digitais",
+      "title": "Colaboradores digitais, dentro do seu próprio software",
+      "summary": "Um excerto de código põe um agente Nessie dentro da aplicação web ou do painel de administração que a sua equipa já utiliza."
+    },
+    "browsers": {
+      "navLabel": "Agentes com navegador",
+      "title": "Agentes que usam um navegador como qualquer pessoa",
+      "summary": "Inicie sessão numa conta uma só vez e os agentes trabalham em qualquer site que a sua empresa utilize, haja ou não conector."
+    },
+    "siteAgents": {
+      "navLabel": "Configuração do agente de site",
+      "title": "Site Agent Toolbox",
+      "summary": "Como se instala um colaborador digital: a origem, o script, o que pode fazer e quem paga a utilização de IA."
+    },
+    "installation": {
+      "navLabel": "Instalação",
+      "title": "Instalar o Nessie",
+      "summary": "O Nessie funciona na infraestrutura escolhida, desde uma única máquina até à cloud gerida."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "A API HTTP que suporta todos os clientes do Nessie e a forma de se autenticar nela."
+    },
+    "connect": {
+      "navLabel": "Ligar o ChatGPT e o Claude",
+      "title": "Ligar o ChatGPT, o Claude e outras aplicações de IA",
+      "summary": "Ligar o Nessie ao ChatGPT, ao Claude, ao Claude Code ou a qualquer cliente MCP e definir o que pode fazer em nome de cada utilizador."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP e ferramentas ligadas",
+      "summary": "Ligar o Nessie a servidores MCP e emparelhar um agente externo para que possa trabalhar no Nessie em nome do utilizador."
+    },
+    "executors": {
+      "navLabel": "Executores remotos",
+      "title": "Executores remotos",
+      "summary": "Atribuir a um agente um computador real onde trabalhar, em Linux, macOS ou Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Instalar um executor",
+      "title": "Configurar um executor remoto",
+      "summary": "Instalar, emparelhar e gerir um computador que trabalha com os agentes do Nessie."
+    },
+    "eu": {
+      "navLabel": "Desenvolvida na UE e localização dos dados",
+      "title": "Desenvolvida na UE e onde estão os seus dados",
+      "summary": "Onde é desenvolvido o Nessie, onde estão os seus dados e o que controla quando a aloja na sua própria infraestrutura."
+    },
+    "contact": {
+      "navLabel": "Contacto",
+      "title": "Fale connosco",
+      "summary": "Esclarecemos qualquer dúvida sobre o Nessie, desde uma primeira apresentação até à utilização em toda a empresa."
+    },
+    "terms": {
+      "navLabel": "Termos",
+      "title": "Termos e condições",
+      "summary": "Os termos aceites ao utilizar o Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Privacidade",
+      "title": "Política de privacidade",
+      "summary": "Que dados pessoais o Nessie trata, com que finalidade e que pedidos podem ser feitos sobre eles."
+    }
+  },
+  "legal": {
+    "translationNotice": "Esta página é uma tradução, disponibilizada para leitura na sua língua. Se houver diferenças em relação à versão em inglês, prevalece a versão em inglês."
+  },
+  "notFound": {
+    "title": "Esta página não existe.",
+    "lede": "O endereço pode ter mudado ou nunca ter existido. Estas são as páginas que existem.",
+    "home": "Página inicial"
+  }
+}

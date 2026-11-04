@@ -1,0 +1,140 @@
+{
+  "badge": "Beta privata · bi stedina biss",
+  "title": "It-tim tiegħek. L-għodod tiegħek. Impjegati ġodda tal-AI.",
+  "euTitle": "It-tim tiegħek. Impjegati ġodda tal-AI. Magħmul fl-Ewropa",
+  "text": "Nessie tagħtik impjegati tal-AI b’isem, indirizz tal-email, numru tat-telefon u siġġu fil-kanali tiegħek. Jagħmlu l-ħidma preparatorja tal-bejgħ, iwieġbu lill-klijenti tiegħek bil-lingwa tagħhom, imexxu l-kampanji tiegħek u josservaw l-istokk — u jistaqsu qabel ma jkun importanti. In-nies tiegħek jikkonċentraw fuq il-klijenti u l-ideat. Ħadd ma jrid jitlef ix-xogħol tiegħu.",
+  "requestInvitation": "Itlob stedina",
+  "downloadAndroid": "Niżżel għal Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Riċerka",
+      "title": "Isib dak li jeħtieġ.",
+      "text": "Staqsih jekk tosservax l-AI Act tal-UE. Jiftaħ browser, jaqra s-sit web, id-dokumenti u l-kodiċi tiegħek, u jirritorna b’dak li jrid jissewwa."
+    },
+    "sales": {
+      "kicker": "Inbox tiegħu stess",
+      "title": "Tasal l-email. Jibda x-xogħol.",
+      "text": "Kull aġent għandu l-indirizz tiegħu. Lead jikteb lil sales@unlikeotherai.com, u l-aġent tal-bejgħ jirriċerka l-kumpanija, jikteb kemm taqbel miegħek u jabbozza t-tweġiba biex tapprovaha int."
+    },
+    "grants": {
+      "kicker": "Dejjem attiv",
+      "title": "Staqsi darba. Ikompli jfittex.",
+      "text": "Jirriċerka għotjiet matul il-lejl, ikollu ħames applikazzjonijiet lesti filgħodu biex tapprovahom, u joffri jfittex mill-ġdid kull ġimagħtejn — mingħajr ħadd on call."
+    },
+    "gatePlan": {
+      "kicker": "Trasferimenti",
+      "title": "Trasferimenti mingħajr laqgħat.",
+      "text": "Sentenza waħda mis-CEO: ir-riċerkatur jidħol fil-fond, il-maniġer tal-prodott jikteb it-tiketti fil-Bord Ewlieni, u l-pjan jirritorna għall-approvazzjoni."
+    },
+    "gateBuild": {
+      "kicker": "In-nies tiegħek",
+      "title": "Kull persuna tmexxi tim.",
+      "text": "Is-CTO jibni t-tiketti wieħed wieħed, it-tester imexxi l-app fuq Mac veru, u r-rilaxx jistenna klikk wieħed — rwol wieħed, riżultat ta’ dipartiment sħiħ."
+    }
+  },
+  "callouts": {
+    "compliance": [
+      "Qed jaqra s-sit web tiegħek",
+      "Dokumenti u kodiċi ikkontrollati",
+      "3 tiswijiet misjuba · salvati fid-Dokumenti"
+    ],
+    "sales": [
+      "Email ġdida lil sales@",
+      "Lead analizzat",
+      "Tweġiba mibgħuta"
+    ],
+    "grants": [
+      "3 għotjiet misjuba",
+      "5 applikazzjonijiet lesti",
+      "Jiċċekkja mill-ġdid kull ġimagħtejn"
+    ],
+    "gatePlan": [
+      "Riċerka lesta",
+      "5 tiketti fil-Bord Ewlieni",
+      "Pjan approvat"
+    ],
+    "gateBuild": [
+      "It-5 tiketti kollha mibnija",
+      "It-testijiet għaddew fuq Mac veru",
+      "Maħruġ 1.0.0"
+    ]
+  },
+  "departments": {
+    "kicker": "X’jagħmlu l-ġurnata kollha",
+    "tabsLabel": "Timijiet",
+    "teams": {
+      "sales": {
+        "label": "Bejgħ",
+        "title": "Ittejjeb il-bejgħ tiegħek.",
+        "summary": "Minn formola mimlija f’nofs il-lejl għal demo ibbukkjat. Int tapprova biss it-tweġiba.",
+        "stages": [
+          "Jasal lead",
+          "Jirriċerka",
+          "Jabbozza t-tweġiba",
+          "Int tapprova",
+          "Laqgħa ibbukkjata"
+        ]
+      },
+      "marketing": {
+        "label": "Marketing",
+        "title": "Żomm in-negozju dejjem fid-dawl.",
+        "summary": "Rilaxx wieħed isir ġimgħa ta’ posts. Tapprovahom darba.",
+        "stages": [
+          "Joħroġ ir-rilaxx",
+          "Jikteb il-posts",
+          "Jagħżel il-viżwali",
+          "Int tapprova",
+          "Ġimgħa skedulata"
+        ]
+      },
+      "support": {
+        "label": "Appoġġ",
+        "title": "Tweġibiet minn dak li tassew tafu.",
+        "summary": "Mistoqsijiet fit-2 ta’ filgħodu mwieġba mill-knowledge base tiegħek.",
+        "stages": [
+          "Il-klijent jikteb",
+          "Jaqra l-ordni",
+          "Jiċċekkja d-dokumenti tiegħek",
+          "Fil-limiti tar-regoli tiegħek",
+          "Imwieġeb"
+        ]
+      },
+      "finance": {
+        "label": "Finanzi",
+        "title": "Agħlaq il-kotba mingħajr lejljiet bla rqad.",
+        "summary": "Fatturi skaduti segwiti kull ġimgħa, bit-ton tiegħek.",
+        "stages": [
+          "Kontroll tat-Tnejn",
+          "Isib il-fatturi skaduti",
+          "Jabbozza t-tfakkiriet",
+          "Int tapprova",
+          "Tidħol il-flus"
+        ]
+      },
+      "operations": {
+        "label": "Operazzjonijiet",
+        "title": "Żomm kollox miexi.",
+        "summary": "Il-klijenti jisimgħu b’dewmien qabel ma jkollhom jistaqsu.",
+        "stages": [
+          "Id-dewmien jiġi rrappurtat",
+          "Isib l-ordnijiet",
+          "Jgħid lill-klijenti",
+          "Jaġġorna l-bord",
+          "Ħadd ma jsegwi"
+        ]
+      },
+      "hr": {
+        "label": "HR",
+        "title": "Ieħu ħsieb in-nies tiegħek.",
+        "summary": "L-ewwel jum ta’ impjegat ġdid lest qabel ma jasal.",
+        "stages": [
+          "Kuntratt iffirmat",
+          "Iwaqqaf il-kontijiet",
+          "Jibgħat it-tislima",
+          "Il-maniġer jikkonferma",
+          "L-ewwel jum lest"
+        ]
+      }
+    }
+  }
+}

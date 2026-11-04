@@ -1,0 +1,54 @@
+{
+  "intro": "Väčšina softvéru, na ktorom vaša firma beží, nebola nikdy postavená pre agentov. Rezervačný systém, objednávkový portál dodávateľa, skladový systém, portál samosprávy so súťažami, realitný portál, firemný Facebook a Instagram: nemá konektor ani jeden z nich a väčšina ho nikdy mať nebude. Agenti Nessie ho nepotrebujú. Používajú prehliadač ako ktokoľvek iný vo vašom tíme.",
+  "bookingsDemo": {
+    "session": "Prihlásenie tímu",
+    "steps": [
+      "Otvorená sobota",
+      "Rezervovaná Faraónova miestnosť, 14:00",
+      "Potvrdenie odoslané"
+    ],
+    "chip": "Rezervované · rodina Tanakovcov informovaná"
+  },
+  "where": {
+    "title": "Skutočný prehliadač, v cloude alebo na vašom počítači",
+    "text": "Každý tím má v cloude prehliadač, ktorý zdieľajú jeho agenti, a každý agent si v ňom drží vlastné karty. Keď si práca vyžaduje niečo, čo funguje len z vašej kancelárie — systém vo vašej vlastnej sieti, web, ktorý dôveruje len vašej adrese —, agent namiesto toho použije prehliadač na vašom počítači, cez aplikáciu Nessie, ktorá je tam nainštalovaná."
+  },
+  "signIn": {
+    "title": "Prihláste ho raz",
+    "items": [
+      "<strong>Prihlasuje sa človek, nie agent.</strong> Prehliadač tímu otvoríte zo svojej konverzácie, prihlásite sa do účtu tak, ako vždy, a potvrdíte, že prihlásenie sa zdieľa s tímom. Odvtedy agenti s prístupom k prehliadaču pracujú v tomto účte.",
+      "<strong>Heslá zostávajú u ľudí.</strong> Keď stránka žiada heslo alebo kód, zadá sa cez zabezpečenú kartu na zadanie. Agent ho nikdy neuvidí a v konverzácii sa nikdy neobjaví.",
+      "<strong>Osobné zostáva osobné.</strong> Vaše vlastné účty — osobný e-mail, banka — sú osobné prihlásenie, používané len vo vašej súkromnej konverzácii s vašimi vlastnými agentmi. Nikto iný z tímu sa k nim nedostane.",
+      "<strong>Jeden vypínač na agenta.</strong> Prístup k prehliadaču je vypínač na karte Prístup agenta. Agent bez neho prehliadač nikdy neotvorí."
+    ]
+  },
+  "control": {
+    "title": "Sledujte ho, prevezmite ovládanie, vráťte mu ho",
+    "text": "Prehliadač ktoréhokoľvek agenta môžete sledovať, kým pracuje, kedykoľvek prevziať ovládanie a vrátiť ho späť. Skôr než prejde na web, ktorý mu nikto neuložil použiť, sa opýta. Snímky obrazovky a súbory, ktoré stiahne, skončia v Dokumentoch, kde ich tím vidí. Práca prebieha v kanáli ako každá iná: agent povie, čo urobil, človek ho opraví a odvtedy to robí tak."
+  },
+  "jobs": {
+    "title": "Na čo ho tímy používajú",
+    "items": [
+      "<strong>Rezervácie.</strong> Prijímanie, presúvanie a rušenie rezervácií v rezervačnom systéme, ktorý už platíte.",
+      "<strong>Sklad a dodávatelia.</strong> Čítanie, čo zostáva v skladovom systéme, a príprava objednávky v portáli dodávateľa, ktorú potvrdí človek.",
+      "<strong>Sociálne siete.</strong> Zverejňovanie na firemnom Facebooku, Instagrame alebo TikToku a odpovedanie na komentáre, prihlásený do firemného účtu.",
+      "<strong>Prieskum.</strong> Povedzte agentovi, aby našiel každú samosprávu v krajine, a načíta ich všetky, zmapuje portál súťaží každej z nich a kontroluje ich podľa rozvrhu, ktorý určíte.",
+      "<strong>Všetko s prihlásením a bez API.</strong> Realitné portály, vládne služby, účtovnícke weby, starý administračný panel, ktorého sa nikto nechce dotknúť."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Prihlásenie tímu",
+    "steps": [
+      "Otvorená stredajšia objednávka",
+      "Pridané burgerové placky, morské plody, zelenina",
+      "Uložené na potvrdenie pre Toma"
+    ],
+    "chip": "Objednávka pripravená · čaká na Toma"
+  },
+  "connectors": {
+    "title": "Keď konektor existuje",
+    "text": "Prehliadač je pomalší než konektor a web sa pod ním môže zmeniť. Tam, kde systém ponúka riadne pripojenie — Google Workspace, Xero, HubSpot alebo ktorákoľvek aplikácia v App Store —, agenti použijú to a prehliadač si nechajú na všetko ostatné. Vo vašom vlastnom softvéri pracuje <employees>digitálny zamestnanec</employees> na stránke vedľa človeka, ktorý ju používa.",
+    "see": "Pozrite si ho pri práci v <restaurant>reštaurácii</restaurant>, <escapeRoom>únikovej miestnosti</escapeRoom>, <architects>architektonickom ateliéri</architects> alebo <shop>obchode</shop>.",
+    "cta": "Požiadať o pozvánku"
+  }
+}

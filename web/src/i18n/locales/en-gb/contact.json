@@ -1,0 +1,25 @@
+{
+  "formLabel": "Contact form",
+  "writeTo": "Write to <mail>{{email}}</mail> and we will answer within one working day.",
+  "next": {
+    "title": "What happens next",
+    "text": "A person on the Nessie team reads every message and answers by email. If you ask for news, you get one email to confirm the address first, and nothing more until you do.",
+    "direct": "You can also write to <mail>{{email}}</mail> directly."
+  },
+  "form": {
+    "title": "Contact us",
+    "description": "Tell us how we can help. We will reply by email.",
+    "required": "indicates required",
+    "email": "Email address",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "message": "Message",
+    "marketing": "Send me news and offers by email. I can unsubscribe at any time.",
+    "send": "Send message",
+    "success": "Thanks! Your message has been sent.",
+    "invalidEmail": "Please enter a valid email address.",
+    "failed": "Your message could not be sent. Please try again in a moment.",
+    "requiredField": "This field is required.",
+    "tooLong": "This is too long."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Beri setiap produk agen situsnya sendiri",
+    "text": "Site Agent Toolbox menghubungkan agen ke produk web yang dipakai tim Anda. Di Nessie Admin, Anda membuat instalasi untuk produk itu, mengonfigurasi koneksinya, dan menyalin cuplikan kodenya sendiri ke situs. Anda dapat menambahkan instalasi lain untuk produk lain tanpa berbagi koneksi, catatan penyiapan, atau akses situsnya."
+  },
+  "can": {
+    "title": "Apa yang dapat dilakukan agen",
+    "inspect": "Bila ada orang yang sudah masuk ke situs yang terhubung dan punya izin untuk bertindak, agen dapat memeriksa halaman saat ini, mengikuti tautan yang terlihat, mengisi formulir, dan memakai kontrolnya. Agen melihat halaman yang sedang dibuka orang itu dan memakai izin yang sudah ada di situs. Chat tetap berada di sesi browser saat ini. Nessie tidak menyimpan transkrip atau riwayat eksekusi untuk asisten halaman ini.",
+    "teach": "Administrator instalasi dapat mengajarkan prosedur halaman yang bisa dipakai ulang dari chat. Jev meninjau setiap memori yang diusulkan. Informasi yang khusus untuk seseorang atau tim dihapus dan ditinjau lagi sebelum prosedur dapat disimpan. Catatan pengajaran menggambarkan kontrol dan langkah di halaman, bukan pelanggan atau konten tim."
+  },
+  "pays": {
+    "title": "Tim Anda yang sedang masuk membayar pemakaian AI",
+    "signIn": "Orang masuk dengan UnlikeOtherAI di chat Nessie dan memilih tim yang membayar inferensi. Pemakaian mengikuti aturan model dan kredit yang sudah berlaku bagi tim itu. Sebuah instalasi tidak mengaktifkan langganan atau uji coba; biaya instalasi berulang dan uji coba belum tersedia.",
+    "frame": "Situs web menerima koneksi alat halaman. Frame Nessie menjaga proses masuk, pemilihan tim, dan permintaan inferensi tetap berada di origin Nessie."
+  },
+  "start": {
+    "title": "Memulai",
+    "text": "Di Nessie Admin, buka Agen situs untuk tim yang dipilih, daftarkan origin aman situs yang tepat, dan salin skrip instalasinya. Tambahkan satu skrip itu ke situs untuk menampilkan chat. Nessie memakai integrasi yang sama di panel Bantuannya, tempat orang dapat berpindah antara bantuan halaman dan Chat.",
+    "setUp": "Siapkan agen situs"
+  }
+}

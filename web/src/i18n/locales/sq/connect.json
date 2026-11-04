@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "Adresa",
+    "intro": "Çdo aplikacion AI lidhet me Nessie në një adresë të vetme:",
+    "summary": "Kjo është gjithçka që u duhet. Hyrja, regjistrimi i aplikacionit dhe zgjedhja e asaj që mund të bëjë ndodhin të gjitha në Nessie, në një ekran që emërton aplikacionin dhe ku do t’ju kthejë. Nuk kopjoni kurrë një çelës ose token.",
+    "apiAddress": "<code>{{apiEndpoint}}</code> është i njëjti server në adresën e tij API, ajo që Nessie shfaq te Cilësimet › Siguria; funksionon çdo njëra. Po e ekzekutoni vetë Nessie? Përdorni adresën tuaj API me <code>/mcp</code> në fund."
+  },
+  "chatgpt": {
+    "steps": [
+      "Hapni <plugins>Shtesat e ChatGPT</plugins>, zgjidhni butonin plus, pastaj <strong>Shto server MCP të personalizuar</strong>.",
+      "Emërtojeni <strong>Nessie</strong>, dhe te <strong>Lidhja</strong> shkruani <code>{{endpoint}}</code>.",
+      "Zgjidhni OAuth për autentikimin. ChatGPT regjistrohet vetë te Nessie; nuk ka asgjë tjetër për të plotësuar.",
+      "Konfirmoni paralajmërimin për serverët e personalizuar, pastaj <strong>Krijo si shtesë</strong>.",
+      "ChatGPT hap Nessie. Hyni nëse ju kërkohet, zgjidhni çfarë mund të bëjë dhe shtypni <strong>Lejo</strong>."
+    ],
+    "plans": "Nëse mund të shtoni një server të personalizuar varet nga plani juaj ChatGPT dhe, në një hapësirë pune të kompanisë, nga ajo që lejojnë administratorët e saj. OpenAI i ndryshon këto kontrolle herë pas here; nëse tuajat duken ndryshe, ndiqni <openai>hapat aktualë të OpenAI-t</openai> me adresën e mësipërme."
+  },
+  "claude": {
+    "intro": "Në claude.ai, aplikacionin desktop ose aplikacionin për celular:",
+    "steps": [
+      "Shkoni te <strong>Personalizo › Lidhësit</strong> dhe zgjidhni <strong>Shto lidhës të personalizuar</strong>.",
+      "Shkruani <code>{{endpoint}}</code> si URL të serverit. Lëreni bosh ID-në e klientit OAuth dhe sekretin.",
+      "Nëse Claude pyet si duhet të identifikohet, zgjidhni <strong>Regjistro automatikisht</strong>.",
+      "Zgjidhni <strong>Lidh</strong>. Claude hap Nessie, ku zgjidhni çfarë mund të bëjë dhe shtypni <strong>Lejo</strong>."
+    ],
+    "teamPlans": "Në një plan Team ose Enterprise, një pronar e shton lidhësin një herë, te <strong>Cilësimet e organizatës › Lidhësit</strong>, dhe secili person pastaj e lidh me llogarinë e vet Nessie. Udhëzuesi i Anthropic: <anthropic>Shtoni një lidhës që nuk gjendet në katalog</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Pastaj ekzekutoni <code>/mcp</code> në një sesion dhe zgjidhni të autentikoheni; Claude Code hap shfletuesin tuaj. Mos shtoni vetë një header <code>Authorization</code>."
+  },
+  "other": {
+    "heading": "Çdo klient tjetër MCP",
+    "body": "Nessie flet streamable HTTP dhe profilin e autorizimit MCP: OAuth 2.1 me PKCE (S256), regjistrim dinamik të klientit, token rifreskimi dhe tregues burimi (resource indicators). Një klient që mbështet serverat e largët me OAuth ka nevojë vetëm për adresën. Një agjent me rresht komandash që nuk mund të hapë shfletuesin lidhet me një kod të shkurtër; shihni <mcp>MCP dhe mjetet e lidhura</mcp>."
+  },
+  "decide": {
+    "heading": "Çfarë vendosni kur lidheni",
+    "intro": "Aplikacioni punon në Nessie në emrin tuaj, dhe arrin vetëm atë që mund të arrini ju. Në ekranin e miratimit zgjidhni:",
+    "items": [
+      "<strong>Çfarë mund të bëjë.</strong> Të lexojë dhe të ndryshojë tabelat, të lexojë dokumentet dhe t’i shkruajë si skica, të lexojë Klientët, të punojë te Klientët dhe t’u dërgojë mesazhe klientëve dhe të operojë faqen e internetit të ekipit tuaj. Dërgimi i mesazheve te klientët dhe operimi i faqes janë të fikura, përveç nëse i aktivizoni. Botimi i një dokumenti nuk është kurrë leje: aplikacioni mund vetëm të kërkojë, dhe ju miratoni çdo botim veçmas.",
+      "<strong>Cilat ekipe.</strong> Ekipi ku jeni, dhe çdo ekip tjetër i organizatës suaj që zgjidhni. Aplikacioni punon në një ekip në të njëjtën kohë dhe nuk zhvendos asgjë mes tyre."
+    ],
+    "lifetime": "Një lidhje zgjat 90 ditë. Pas kësaj, lidheni përsëri aplikacionin."
+  },
+  "can": {
+    "heading": "Çfarë mund të bëjë",
+    "items": [
+      "<strong>Detyrat:</strong> gjen projekte dhe tabela, krijon, redakton dhe zhvendos detyra, komenton, bashkëngjit skedarë, dhe menaxhon etiketat, llojet e detyrave dhe listat e kontrollit.",
+      "<strong>Dokumentet:</strong> lexon hapësirat e njohurive, përgatit dhe redakton dokumente dhe fletëllogaritëse, dhe kërkon nga ju botimin e një dokumenti.",
+      "<strong>Klientët:</strong> lexon dhe punon kutinë hyrëse të klientëve përmes emailit, SMS-ve, Facebook-ut, Instagram-it dhe bisedës së faqes së internetit; mban kontaktet dhe listat e kontakteve; përgatit fushatat e buletinit, të cilat gjithmonë i dërgon një person; dhe lexon dorëzimet e formularëve të kontaktit."
+    ],
+    "start": "Filloni një bisedë me diçka si “listo projektet e mia në Nessie”."
+  },
+  "manage": {
+    "heading": "Shikimi dhe shkëputja e asaj që keni lidhur",
+    "body": "Çdo aplikacion i lidhur shfaqet në Nessie te <strong>Cilësimet › Siguria › Programet e hyra në emrin tuaj</strong>, me atë që mund të bëjë, cilat ekipe arrin dhe kur është përdorur për herë të fundit. Revoko e ndërpret menjëherë. Një pronar i organizatës sheh çdo lidhje në organizatë, dhe mund ta çaktivizojë plotësisht lidhjen te <strong>Admin › Siguria › Programet e hyra në emër të personave</strong>."
+  },
+  "trouble": {
+    "heading": "Nëse diçka nuk shkon",
+    "items": [
+      "<strong>“Lidhuni sërish me Nessie.”</strong> Të 90 ditët kanë kaluar, lidhja është shfuqizuar, ose keni dalë kudo. Hiqeni Nessie nga aplikacioni dhe shtojeni sërish.",
+      "<strong>“Kjo kërkesë lidhjeje ka skaduar ose është përgjigjur tashmë.”</strong> Ekrani i miratimit pret dhjetë minuta. Filloni lidhjen përsëri nga aplikacioni.",
+      "<strong>Një mjet thotë se mungon një leje.</strong> Nuk e keni shënuar kur e lejuat aplikacionin. Revokoni lidhjen dhe lidheni përsëri, duke e shënuar.",
+      "<strong>“Kjo lidhje nuk mund më të arrijë ekipin…”</strong> E keni lënë atë ekip. Lidhjet e tjera të ekipeve vazhdojnë të punojnë; lidheni përsëri për ta rikthyer."
+    ]
+  },
+  "discover": {
+    "heading": "Për agjentët dhe mjetet që zbulojnë servera",
+    "intro": "Nessie publikon dokumentet standarde që kërkon një agjent:",
+    "catalogs": "<code>{{catalog}}</code> dhe <code>{{apiCatalog}}</code> — katalogu AI, që emëron Kartën e Serverit te <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> dhe <code>{{authorizationServer}}</code> — si të hyhet (RFC 9728 dhe RFC 8414). Një thirrje pa autentikim te adresa MCP ju drejton te e para.",
+    "registry": "<code>{{registryName}}</code> në Regjistrin zyrtar MCP.",
+    "llms": "<code>{{llms}}</code> — kjo faqe dhe pjesa tjetër e dokumentacionit, për t’u lexuar nga një model gjuhësor."
+  }
+}

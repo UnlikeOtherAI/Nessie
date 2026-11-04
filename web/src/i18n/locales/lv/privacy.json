@@ -1,0 +1,192 @@
+{
+  "draft": "<strong>Šis ir melnraksts.</strong> Tas apraksta, ko programmatūra patiesībā dara šobrīd, taču to nav pārskatījis jurists un Nessie vēl nav laists klajā.",
+  "forms": {
+    "heading": "1. Pašu uzstādīts vai Nessie Cloud — tas ir svarīgi vispirms",
+    "intro": "Nessie ir divās formās, un privātuma ziņā tās pilnībā atšķiras. Pirms lasāt tālāk, noskaidrojiet, par kuru no tām lasāt.",
+    "items": [
+      "<strong>Pašu uzstādīts.</strong> Jūs darbinat Nessie savā infrastruktūrā. Jūsu organizācija ir pārzinis attiecībā uz visu, kas tajā ir. UnlikeOtherAI nav piekļuves jūsu instancei, nesaņem no tās neko un neapstrādā personas datus jūsu vārdā. Šī politika apraksta programmatūras darbību, lai jūs varētu uzrakstīt savu; tā mūs nepadara par jūsu apstrādātāju.",
+      "<strong>Nessie Cloud.</strong> Mēs to darbinām. Attiecībā uz personas datiem, ko jūsu organizācija tajā ievieto, mēs darbojamies kā <strong>apstrādātājs</strong> pēc jūsu norādījumiem; jūsu organizācija ir pārzinis. Attiecībā uz nelielo datu apjomu, ko apstrādājam savā vārdā, — konta administrēšana, norēķini, atbalsta sarakste, šī vietne — mēs esam pārzinis. Pārējā šīs politikas daļa ir par Nessie Cloud."
+    ],
+    "caveat": "Viens iebildums par pašu uzstādīto gadījumu. Nessie ir programmatūra, kas sazinās ar citiem pakalpojumiem, tāpēc jūsu instance sazināsies ar visu, ko tai konfigurējat: modeļa nodrošinātāju, pasta nodrošinātāju, meklēšanas vai pārlūka pakalpojumu. Tās ir jūsu attiecības, un tās atrodas ārpus mūsu kontroles un ārpus šīs politikas."
+  },
+  "who": {
+    "heading": "2. Kas mēs esam",
+    "company": "<strong>UnlikeOtherAI s.r.o.</strong>, uzņēmums, kas reģistrēts Čehijā. Sazinieties ar mums par jebko šajā lapā uz <contact>{{email}}</contact>."
+  },
+  "data": {
+    "heading": "3. Kādus personas datus mēs apstrādājam un no kurienes tie nāk",
+    "identity": {
+      "heading": "Identitāte, kas nāk no UnlikeOtherAI SSO",
+      "sso": "Nessie Cloud nav paroļu un nav reģistrācijas veidlapas. Jūs pieteicaties, izmantojot <strong>UnlikeOtherAI SSO</strong>, kas ir autoritatīvs avots par to, kas jūs esat, kurai organizācijai piederat un kurās komandās darbojaties. Nessie neizveido kontus, neļauj iestatīt paroli un noraida pieprasījumu mainīt jūsu profila attēlu, jo jūsu attēls atrodas UnlikeOtherAI. Jūsu vārds, e-pasta adrese un profils tiek mainīti tur.",
+      "mirror": "<strong>Nessie tomēr glabā daļas no tā kopiju, un mēs labāk to sakām, nekā apgalvotu pretējo.</strong> Tā datubāzē ir jūsu pastāvīgais UnlikeOtherAI subjekta identifikators un blakus tam kešatmiņā glabāts jūsu e-pasta adreses, parādāmā vārda un attēla URL spogulis, lai simts sarunas rindu varētu attēlot vārdu bez simts uzmeklējumiem. Šis spogulis ir nepārprotami neautoritatīvs: nekas neizdomā vērtību, nekas neraksta jūsu izmaiņas atpakaļ tajā, un tas tiek atkārtoti sinhronizēts ar identitātes nodrošinātāja pārbaudītajiem apgalvojumiem ikreiz, kad pieteicaties, pārslēdzat komandu vai atsvaidzināt sesiju. Jūsu organizācijas aktuālais saraksts tiek nolasīts no UnlikeOtherAI tieši tad, kad tas tiek rādīts, izmantojot īslaicīgas kešatmiņas, kurām nekad nav ļauts lemt, kas ko drīkst redzēt. Spoguļoto kolonnu pilnīga noņemšana ir plānots darbs, nevis kaut kas jau paveikts.",
+      "durable": "Mēs arī pastāvīgi glabājam: jūsu organizācijas un komandu UnlikeOtherAI identifikatorus, jūsu dalību un lomu tajās, kā arī šifrētu UnlikeOtherAI atsvaidzināšanas akreditāciju un vietējos sesiju ierakstus, lai jūs varētu palikt pieteicies un lai izrakstīšanās varētu uzreiz atsaukt visus neizlietotos tokenus."
+    },
+    "content": {
+      "heading": "Ko jūs un jūsu kolēģi ievietojat Nessie",
+      "body": "Ziņojumi, pavedieni un tiešie ziņojumi; faili un pielikumi; zināšanu bāzes dokumenti; uzdevumi, projekti un kanāli; aģentu vārdi, lomas un norādījumi; jūsu statuss un iestatījumi. Jebkurš no tiem var saturēt personas datus par jums, jūsu kolēģiem vai trešajām personām, piemēram, jūsu klientiem; tas pilnībā ir atkarīgs no tā, ko raksta jūsu organizācija."
+    },
+    "encountered": {
+      "heading": "Dati, ar kuriem aģenti saskaras darba laikā",
+      "intro": "Šī ir daļa, kurai pelnīta vislielākā uzmanība, jo aģents aizsniedzas tālāk nekā tērzēšanas lietotne.",
+      "items": [
+        "<strong>Pievienotās pastkastes.</strong> Ja kāds pievieno pastkasti — savu vai komandas kopīgo adresi —, aģents var to lasīt un sūtīt no tās viņa vārdā. Pasts no pievienota konta tiek lasīts <em>tiešsaistē</em> no jūsu pakalpojumu sniedzēja: Nessie glabā akreditāciju un revīzijas ierakstu, neimportē ziņojumus un, jums atvienojot kontu, neatstāj nekādas nokopētas sarakstes. Izņēmums ir pastkaste, ko pievienojat Klientu iesūtnei, piemēram, <code>sales@</code> vai <code>support@</code>: tur jūs lūdzat, lai sarunas tiktu glabātas pie katra klienta ieraksta, tāpēc Nessie nokopē šīs pastkastes ziņojumus, ar ierobežotu iepriekšējās vēstures apjomu. Tā vai citādi, kamēr aģents strādā ar ziņojumu, šī ziņojuma saturs atrodas Nessie un tiek nosūtīts modelim. Tas skar ikvienu, kas raksta uz šo pastkasti, un viņi tam nekad nav piekrituši.",
+        "<strong>Hostētās aģentu pastkastes.</strong> Izvietojums tā vietā var piešķirt aģentam savu adresi. Pasts uz šo adresi <em>tiek</em> glabāts Nessie: ziņojums tiek parsēts, tā pielikumi tiek saglabāti, bet neapstrādātais oriģināls pēc konfigurējama laika posma tiek dzēsts no ienākošā pasta krātuvē (30 dienas, ja operators to nemaina).",
+        "<strong>Tīmeklis un pārlūki.</strong> Aģenti var ielādēt lapas, veikt meklēšanu un vadīt īstu pārlūka sesiju. Cilvēks var uz laiku, ne ilgāk kā piecpadsmit minūtes, aizdot aģentam privātu pārlūku, kas ierobežots ar nosauktām vietnēm. Nessie arī glabā nelielu ekrānuzņēmumu katrai cilnei, kurā aģenta pārlūks tika atstāts, lai produkts to varētu parādīt; tas nozīmē, ka šajos attēlos var būt pieteiktas lapas saturs.",
+        "<strong>Pievienotie rīki.</strong> MCP serveri, kalendāri un citas integrācijas, ko pievienojat, atgriež datus aģenta kontekstā, un šie dati nonāk pie modeļa kopā ar visu pārējo."
+      ]
+    },
+    "records": {
+      "heading": "Ieraksti, ko Nessie glabā par notikušo",
+      "items": [
+        "<strong>Revīzijas pēdas.</strong> Katra vadības slāņa darbība tiek reģistrēta ar to, kas to izdarīja (persona, aģents vai pakalpojums), ko tas izdarīja, ar ko, vai tas izdevās vai tika noraidīts un kāpēc, pieprasījuma identifikatoru un, ja pieejams, IP adresi un pārlūka user-agent. Tās ir tikai papildināmas un saistītas jaucējkēdē katrai organizācijai, tāpēc viltošana ir pamanāma. Noslēpumi, akreditācijas dati un pilni pieprasījumu pamatteksti tajās ar nodomu netiek iekļauti.",
+        "<strong>Tokenu izmaksu virsgrāmata.</strong> Katrs modeļa izsaukums tiek reģistrēts ar pakalpojumu sniedzēju, modeli, tokenu skaitu un aptuvenajām izmaksām, attiecinot uz organizāciju, komandu, projektu, kanālu, aģentu un personu.",
+        "<strong>Krātuves uzskaite</strong>, lai katras organizācijas un katras personas krātuves izmantojums vienmēr būtu zināms.",
+        "<strong>Sesiju un ierīču ieraksti</strong>: jaukti sesiju un atsvaidzināšanas tokeni, derīguma termiņš, klienta veids un user-agent un — ja lietojat mobilo vai darbvirsmas lietotni — push tokens.",
+        "<strong>Kļūdu diagnostika.</strong> Hostētā lietotne ziņo par neapstrādātām JavaScript kļūdām ar standarta kļūdas klasi un būvējuma faila koordinātām. Tā nesūta kļūdas ziņojumu, steka saturu, lapas URL, sarunu saturu vai Nessie lietotāju vai organizāciju identifikatorus. iOS un Android laidieni izmanto arī natīvo avāriju ziņošanu, kas apkopo avāriju pēdas un ierīces un instalācijas metadatus."
+      ]
+    },
+    "derived": {
+      "heading": "No jūsu satura iegūti dati",
+      "body": "Lai aģenti varētu atcerēties un meklēšana darbotos, Nessie pārvērš tekstu skaitliskos vektoros (iegulumos) un glabā tos savā datubāzē. Tas attiecas uz aģentu atmiņu, zināšanu bāzes saturu un <em>pašiem jūsu meklēšanas vaicājumiem</em>. Vektora izveide nozīmē teksta nosūtīšanu iegulumu nodrošinātājam. Ja iegulumu nodrošinātājs nav konfigurēts, atcerēšanās un meklēšana atgriežas pie vienkāršas atslēgvārdu atbilstības."
+    },
+    "website": {
+      "heading": "Šī vietne",
+      "body": "Par preferenču sīkdatnēm, analītiku un vietējo valsts uzmeklēšanu, ko izmanto sākumlapas virsrakstam, skatiet 9. sadaļu."
+    }
+  },
+  "basis": {
+    "heading": "4. Kāpēc mēs to apstrādājam un uz kāda tiesiskā pamata",
+    "table": {
+      "columns": {
+        "why": "Kāpēc",
+        "basis": "Pamats"
+      },
+      "rows": [
+        {
+          "why": "Nessie Cloud darbināšana jūsu organizācijai — satura glabāšana un piegāde, aģentu darbināšana",
+          "basis": "Mūsu līguma ar jūsu organizāciju izpilde. Mēs darbojamies pēc tās norādījumiem."
+        },
+        {
+          "why": "Jūsu pieteikšana un pieteikšanās uzturēšana",
+          "basis": "Līguma izpilde."
+        },
+        {
+          "why": "Revīzijas pēdas, apstiprināšanas vārti un nomnieku nošķirtība",
+          "basis": "Mūsu un jūsu organizācijas leģitīmās intereses uz drošu un atbildīgu pakalpojumu."
+        },
+        {
+          "why": "Lietotņu kļūdu un avāriju diagnostika",
+          "basis": "Mūsu leģitīmās intereses uzturēt darbspējīgu un drošu pakalpojumu."
+        },
+        {
+          "why": "Tokenu un krātuves virsgrāmatas un norēķini",
+          "basis": "Līguma izpilde un mūsu juridiskais pienākums glabāt grāmatvedības ierakstus."
+        },
+        {
+          "why": "Atbalsts, ko jūs no mums lūdzat",
+          "basis": "Līguma izpilde vai mūsu leģitīmās intereses jums atbildēt."
+        },
+        {
+          "why": "Analītikas sīkdatnes šajā vietnē",
+          "basis": "Jūsu piekrišana, ko jūs sniedzat vai atsakāt sīkdatņu joslā un varat mainīt jebkurā laikā."
+        }
+      ]
+    },
+    "controller": "Ja jūsu organizācija ir pārzinis, tiesisko pamatu konkrētas personas datu ievietošanai Nessie — piemēram, klienta e-pasta — jānosaka jūsu organizācijai, nevis mums.",
+    "noSale": "<strong>Mēs nepārdodam personas datus</strong> un neizmantojam jūsu saturu, lai jums reklamētu."
+  },
+  "sharing": {
+    "heading": "5. Kas vēl to redz",
+    "models": {
+      "heading": "Modeļu nodrošinātāji — svarīgākais",
+      "leaves": "Kad aģents darbojas, sarunas saturs tiek nosūtīts valodas modelim. Tas nozīmē, ka ziņojumi, attiecīgie faili, pasts, ar kuru aģents strādā, un izsaukto rīku rezultāti atstāj Nessie un nonāk pie modeļa nodrošinātāja, kuram konfigurēta jūsu izvietošana. Nav iespējams darbināt aģentu, lai tas nenotiktu.",
+      "which": "Kurš tas ir nodrošinātājs, ir atkarīgs no konfigurācijas. Nessie var sazināties ar nelielu, fiksētu nodrošinātāju kopu, kas nosaukti tā kodā, vai ar jebkuru OpenAI saderīgu galapunktu, ko norāda operators, un atsevišķi cilvēki var pievienot savus MI abonementus, lai viņu aģenti darbotos ar kontu, par kuru viņi jau maksā. Nessie Cloud izsaukumi tiek maršrutēti caur UnlikeOtherAI darbinātu vārteju, kas tos nodod augšupējam nodrošinātājam kopā ar parakstītu informāciju, kas identificē organizāciju, komandu, personu, aģentu un izpildi, no kuras izsaukums nācis. Tīmekļa meklēšana un padziļinātā izpēte iet caur to pašu vārteju.",
+      "providers": "Nessie Cloud izmanto vairākus secināšanas nodrošinātājus — tērzēšanai un iegulumiem — un izvēlas starp tiem pēc izmaksām un kvalitātes. Daži no tiem atrodas ārpus ES. Organizācija administratorā varēs izvēlēties, kurus nodrošinātājus tās aģenti drīkst izmantot: tikai Rietumu nodrošinātājus, tikai Eiropas nodrošinātājus, tikai Ķīnas nodrošinātājus vai bez preferences — tādā gadījumā Nessie katram darbam izvēlas efektīvāko nodrošinātāju."
+    },
+    "others": {
+      "heading": "Citi, uz kuriem mēs paļaujamies",
+      "items": [
+        "<strong>Hostings</strong> — Eiropas hostinga nodrošinātāji, piemēram, Scaleway un Hetzner, izvēlēti pakalpojumu pa pakalpojumam. Skatiet 6. sadaļu.",
+        "<strong>Identitāte</strong> — UnlikeOtherAI SSO, kas glabā jūsu kontu, profilu un dalību organizācijā.",
+        "<strong>Maksājumi</strong> — jūsu abonementu un izrakstu apstrādā UnlikeOtherAI, bet karšu maksājumus apstrādā Stripe. Pats Nessie neglabā ne kartes datus, ne abonementu, ne rēķinu.",
+        "<strong>Pakalpojumi, kas nepieciešami funkcijai.</strong> Hostētās aģentu pastkastes sūta un saņem caur Amazon SES. Aģentu tālruņa numuri, zvani un īsziņas iet caur Twilio. Facebook un Instagram ziņojumi un komentāri tiek saņemti caur Meta oficiālo API. Mākoņa pārlūka sesijas darbojas uz Browserbase. Balss zvani uz jūsu asistentu lietotnē atver tiešu audio savienojumu starp jūsu ierīci un Google; nodiktētos ziņojumus Google Speech-to-Text transkribē caur mūsu vārteju. Aģentu atmiņu glabā remember.ninja — atmiņas pakalpojums, ko darbinām paši. Sapulču saites tiek izveidotas ar nodrošinātāju, ko izvēlējusies jūsu organizācija — Google Meet, Jitsi vai Microsoft Teams. Mobilie paziņojumi iet caur Apple un Google push pakalpojumiem, un tie satur iekšēju atsauci, nevis ziņojuma saturu.",
+        "<strong>Kļūdu ziņošana.</strong> Notīrītas hostētās lietotnes JavaScript kļūdas nonāk Sentry ES datu reģionā. Natīvās iOS un Android avāriju atskaites nonāk Google Firebase Crashlytics. Šie nodrošinātāji var apstrādāt tīkla un ierīces metadatus, kas nepieciešami atskaišu piegādei un grupēšanai. Mēs ar nodomu nepievienojam šīm atskaitēm Nessie sarunu saturu.",
+        "<strong>Lietojuma mērījumi.</strong> Nessie lietotnes katru dienu saskaita, kuras jomas tiek atvērtas un vai dažas darbības izdodas, bez pievienota satura; valsts tiek nolasīta no savienojuma un izmesta, un dienas kopsummas nonāk Google Analytics. Jūs to varat izslēgt sadaļā Jūsu iestatījumi → Profils → Palīdziet uzlabot Nessie. Lai pirmajā apmeklējumā izvēlētos jūsu valodu, lietotne no GeoJS pieprasa jūsu savienojuma valsti.",
+        "<strong>Viss, ko pievienojat paši</strong> — jūsu pasta nodrošinātājs, jūsu MCP serveri, jūsu pašu MI konti un tādi pakalpojumi kā HubSpot, Mailchimp, LinkedIn vai Xero. Tās ir jūsu attiecības, un uz tām attiecas jūsu nodrošinātāju politikas."
+      ],
+      "disclosure": "Mēs arī izpaužam personas datus, ja to prasa tiesību akti, un profesionāliem konsultantiem, kuriem ir konfidencialitātes pienākums."
+    }
+  },
+  "location": {
+    "heading": "6. Kur atrodas jūsu dati un pārsūtīšana ārpus ES",
+    "hosting": "Nessie Cloud darbojas pie <strong>Eiropas hostinga nodrošinātājiem</strong> — Scaleway, Hetzner un citiem. Mēs izvēlamies labāko pakalpojumu, ko piedāvā katrs no tiem, tāpēc dažādas produkta daļas var darboties pie dažādiem nodrošinātājiem, visi — Eiropā.",
+    "outside": "Jūsu saturs nepaliek šajās robežās vienā svarīgā gadījumā: kad aģents darbojas, pieprasījums iet pie modeļa nodrošinātāja, un šis nodrošinātājs to var apstrādāt ārpus ES. Tas pats attiecas uz meklēšanu, pārlūka sesijām, balss zvaniem un visu, ko pievienojat paši. Pašu uzstādīšana nodod krātuvi jūsu kontrolē, taču pati par sevi to nemaina — modeļa izsaukums tāpat atstāj jūsu telpas."
+  },
+  "retention": {
+    "heading": "7. Cik ilgi mēs to glabājam",
+    "honest": "Godīgi sakot: <strong>Nessie nav automātiska glabāšanas vai dzēšanas grafika.</strong> Saturs paliek, līdz kāds to izdzēš. Revīzijas pēdas ir ar nodomu tikai papildināmas un šobrīd netiek dzēstas nemaz, jo viss pret viltojumiem noturīga žurnāla jēga ir tā, ka ieraksti nevar klusi pazust. Produktā nav pašapkalpošanās datu eksporta un pašapkalpošanās organizācijas dzēšanas; kad lūdzat mūs eksportēt vai dzēst, mēs to darām ar roku.",
+    "exceptions": "Izņēmumi, uz kuriem varam norādīt kodā:",
+    "items": [
+      "Hostēto aģentu pastkastu neapstrādātais ienākošais pasts tiek dzēsts no krātuves pēc konfigurējama laika posma, pēc noklusējuma 30 dienām, kad ziņojums ir importēts.",
+      "Pagaidu privātā pārlūka piešķīrums beidzas ne vēlāk kā pēc piecpadsmit minūtēm.",
+      "Identitātes kešatmiņas tiek glabātas tikai atmiņā un beidzas sekundēs vai minūtēs; tās nekad nav pastāvīga krātuve.",
+      "Firebase norāda, ka Crashlytics glabā avāriju pēdas un saistītos instalācijas identifikatorus 90 dienas, pirms sāk dzēšanu. Sentry notikumu glabāšanas ilgums atbilst plānam, kas konfigurēts mūsu ES organizācijai.",
+      "Pievienotas pastkastes atvienošana neatstāj nekādas nokopētas sarakstes, jo neviena netika glabāta. Pasts no pastkastes, kas pievienota Klientu iesūtnei, paliek kā sarunu vēsture, līdz tiek izdzēsts."
+    ]
+  },
+  "protection": {
+    "heading": "8. Kā tas tiek aizsargāts",
+    "intro": "Konkrēti, un tikai tas, kas pastāv kodā:",
+    "items": [
+      "<strong>Noslēpumi nekad neglabājas datubāzē atklātā veidā.</strong> Klientu noslēpumi nonāk speciālā glabātuvē; ja glabātuve nav konfigurēta, Nessie atsakās tos saglabāt, nevis atgriežas pie atklāta teksta. Personīgo MI abonementu akreditācijas dati nonāk otrā, atsevišķā glabātuvē, tāpēc identitāte, kas ierobežota ar vienu, nevar nolasīt otru. Atsvaidzināšanas akreditācijas dati, savienotāju tokeni un push atslēgas tiek glabāti kā AES-256-GCM aploksnes zem versijētas atslēgu saišķa, ko var rotēt.",
+      "<strong>Noslēpumu materiāls tiek turēts tālāk no modeļiem.</strong> Aģents var zināt, ka noslēpums pastāv, un drīkst to izmantot, taču vērtība nekad nedrīkst nonākt uzvednē, rīka argumentā, rīka rezultātā, atmiņā, iegulumos, žurnālos vai paziņojumā. Aģentam nekad nevar piešķirt atļauju to atklāt.",
+      "<strong>Skeneris noraida ziņojumus ar akreditācijas datiem</strong> gan rakstīšanas laukā, gan vēlreiz serverī, un var atpakaļejoši notīrīt jau ievietotus akreditācijas datus, tostarp no aģenta atmiņas, kas iegūta no šī ziņojuma.",
+      "<strong>Revīzijas pēdas ir pret viltojumiem noturīgas</strong>, saistītas katrai organizācijai ar SHA-256 un pārbaudāmas pēc fakta.",
+      "<strong>Aģenti redz tikai to, kas viņiem dots</strong>, un tas, ko aģents lasījis, ierobežo, kas drīkst lasīt tā atbildi, tāpēc materiālu no privāta avota nevar nemanāmi ievietot publiskā telpā.",
+      "<strong>Izejošie pieprasījumi ir piesaistīti IP</strong> un tiek atkārtoti pārbaudīti pie katras novirzīšanas, tāpēc modeļa vai lietotāja norādītu adresi nevar novirzīt uz iekšējo infrastruktūru.",
+      "<strong>No augšupielādētajām fotogrāfijām tiek noņemti atrašanās vietas metadati</strong> (EXIF un GPS) vienotajā punktā, kur faili tiek glabāti, ja vien organizācija to neizslēdz.",
+      "Viss tiek šifrēts pārsūtīšanas laikā, un piekļuve tiek ierobežota pēc lomas organizācijas, komandas un projekta līmenī."
+    ],
+    "report": "Nekāda drošība nav ideāla. Ja atrodat problēmu, lūdzu, paziņojiet mums uz <contact>{{email}}</contact>."
+  },
+  "cookies": {
+    "heading": "9. Sīkdatnes un šī vietne",
+    "geolocation": "Lai izvēlētos sākumlapas virsrakstu, mūsu serveris pārbauda jūsu savienojuma IP adreses valsti pēc vietējās datubāzes. Neviena IP adrese netiek sūtīta ārējam ģeolokācijas pakalpojumam. Uzmeklēšanas rezultāts jūsu pārlūkā netiek glabāts. Šis produkts ietver MaxMind izveidotos GeoLite2 datus, kas pieejami no <maxmind>MaxMind</maxmind> saskaņā ar <licence>licenci CC BY-SA 4.0</licence>.",
+    "wholeOfIt": "Tas ir viss:",
+    "items": [
+      "<strong>Jūsu sīkdatņu izvēle</strong> tiek glabāta pirmās puses sīkdatnē ar nosaukumu <code>nessie-cookie-consent</code>, kas uz gadu tiek iestatīta domēnam <code>nessie.works</code> un tā apakšdomēniem, lai pietiktu ar vienu atbildi. Tā satur vienu vērtību — vai jūs atļāvāt analītiku — un nekādu identifikatoru. Kopija tiek glabāta arī jūsu pārlūka vietējā krātuvē, ja sīkdatnes ir bloķētas. Neviens serveris nelasa nevienu no tām.",
+      "<strong>Preferenču sīkdatne</strong> <code>nessie-device-colour</code> atceras, kādu krāsu jūs izvēlējāties datoram sākumlapā. Tā ir pirmās puses, ilgst gadu un satur krāsas nosaukumu.",
+      "<strong>Analītika ir izslēgta, ja vien jūs to neieslēdzat.</strong> Josla piedāvā izvēli, mēs atceramies jūsu atbildi, un atteikšanās jums neko nemaksā. Mūsu analītikas rīks ir Google Analytics, un šajā vietnē tas darbojas tikai pēc tam, kad jūs to atļaujat."
+    ],
+    "noTracking": "Bez jūsu atļaujas nav neviena izsekošanas skripta, reklāmas pikseļa vai jebkādas trešās puses atzīmes. Jūs varat atkal atvērt joslu un mainīt domas, izmantojot sīkdatņu saiti kājenē. Lietojuma skaitījumi, ko sūta Nessie lietotnes, ir aprakstīti 5. sadaļā.",
+    "signIn": "Pieteikšanās produktā iestata sīkdatnes un saglabā tokenus, kas ir absolūti nepieciešami, lai jūs paliktu pieteicies. Tās nav pēc izvēles, un tās netiek izmantotas izsekošanai."
+  },
+  "rights": {
+    "heading": "10. Jūsu tiesības",
+    "intro": "Ja uz jums attiecas VDAR, jūs varat lūgt mūs:",
+    "items": [
+      "<strong>pateikt jums</strong>, kādus personas datus mēs par jums glabājam, un izsniegt kopiju;",
+      "<strong>labot</strong> visu, kas ir nepareizi;",
+      "<strong>dzēst</strong> tos;",
+      "<strong>ierobežot</strong> to izmantošanu vai <strong>iebilst pret</strong> to, tostarp pret visu, ko darām uz leģitīmo interešu pamata;",
+      "<strong>pārnest</strong> tos uz citu pakalpojumu mašīnlasāmā formā;",
+      "<strong>atsaukt piekrišanu</strong>, ja uz to balstījāmies, kas mūsu gadījumā nozīmē analītikas sīkdatnes."
+    ],
+    "write": "Rakstiet uz <contact>{{email}}</contact>. Mēs atbildēsim viena mēneša laikā.",
+    "caveats": "Divi godīgi iebildumi. Pirmkārt, ja jūsu organizācija lieto Nessie Cloud, jūsu organizācija ir tajā esošā satura pārzinis, tāpēc par jūsu ziņojumiem un failiem mēs parasti nodosim jūsu pieprasījumu viņiem un rīkosimies pēc viņu norādījuma. Jautājiet viņiem tieši, un atbildi saņemsiet ātrāk. Otrkārt, pats jūsu konts atrodas UnlikeOtherAI SSO, tāpēc pieprasījums par jūsu vārdu, e-pasta adresi vai profilu patiesībā ir pieprasījums šim pakalpojumam; mēs jūs uz turieni nosūtīsim.",
+    "automated": "Nessie nepieņem automatizētus lēmumus, kam par jums būtu juridiskas vai līdzīgi nozīmīgas sekas. Aģenti rada melnrakstus, ieteikumus un darbības; kas aģentam ir atļauts bez cilvēka apstiprinājuma, ir iestatījums, ko kontrolē jūsu organizācija.",
+    "complaint": "Jūs varat arī iesniegt sūdzību datu aizsardzības uzraudzības iestādei — Čehijā tā ir Personas datu aizsardzības birojs — vai iestādei ES valstī, kurā dzīvojat vai strādājat. Mēs labprātāk redzētu, ka vispirms vēršaties pie mums."
+  },
+  "children": {
+    "heading": "11. Bērni",
+    "body": "Nessie ir rīks organizācijām, un tas nav paredzēts bērniem. Mēs apzināti neapstrādājam to personu datus, kas jaunākas par 16 gadiem, un nevēršam nevienu tā daļu uz bērniem. Ja uzskatāt, ka bērna dati ir nonākuši Nessie Cloud, paziņojiet mums, un mēs tos dzēsīsim."
+  },
+  "changes": {
+    "heading": "12. Šīs politikas izmaiņas",
+    "body": "Mēs atjaunināsim šo lapu, produktam mainoties, — un tas mainīsies, jo vairākās iepriekšējās sadaļās ir skaidri teikts, ka kaut kā trūkst. Ja izmaiņas jūs būtiski ietekmē, mēs to pateiksim, nevis klusi labosim lapu, un atjauninātajai versijai būs norādīts tās datums."
+  },
+  "contact": {
+    "heading": "13. Kontakti",
+    "body": "<contact>{{email}}</contact> — privātuma jautājumiem, tiesību īstenošanas pieprasījumiem un jebkam citam šajā lapā."
+  }
+}

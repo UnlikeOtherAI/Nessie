@@ -1,0 +1,408 @@
+{
+  "assistant": {
+    "kicker": "L-assistent personali tiegħek",
+    "title": "Kulħadd jikseb assistent li jaħdem bil-mod tiegħu.",
+    "text": "Kull persuna fl-organizzazzjoni tiegħek tikseb l-assistent tal-AI tagħha stess. Jitgħallem kif tikkomunika, jneħħi x-xogħol minn fuqek, u jiċċekkja miegħek qabel ma joħroġ xi ħaġa importanti. Ċempillu bħal kollega — mill-karozza, mit-tren jew waqt mixja — qassam ix-xogħol tal-ġurnata u ibqa’ quddiem l-email qabel ma tasal.",
+    "cards": {
+      "schedule": {
+        "title": "Jiskeduljalek il-messaġġi",
+        "text": "Ikteb issa; joħroġ meta jkun xieraq."
+      },
+      "reply": {
+        "title": "Iwieġeb meta jkun hemm bżonn",
+        "text": "Iżomm lil sħabek miexja fuq mistoqsijiet li kont tweġibhom int ukoll."
+      },
+      "draft": {
+        "title": "Jabbozza l-emails bil-vuċi tiegħek",
+        "text": "Iħejji tweġibiet mill-konversazzjonijiet ta’ qabel, lesti biex tibgħathom."
+      }
+    },
+    "script": [
+      {
+        "say": "Ċaqlaq id-disgħa tiegħi għal għada u għarraf lit-tim l-ewwel ħaġa filgħodu.",
+        "chip": "Skeduljah",
+        "result": "Messaġġ lil #team · jintbagħat għada 08:00"
+      },
+      {
+        "say": "Għid lil Emma li n-numri tat-Q3 jidhru tajbin.",
+        "chip": "Wieġeb lil Emma",
+        "result": "Wieġeb lil Emma: “In-numri tat-Q3 jidhru tajbin — kompli.”"
+      },
+      {
+        "say": "U abbozza tweġiba lil Hannah dwar id-demo.",
+        "chip": "Abbozz għal Hannah",
+        "result": "“Ħi Hannah, il-Ħamis fl-10:00 jaqbel magħna…”"
+      }
+    ],
+    "call": {
+      "you": "Int",
+      "assistant": "Assistent Personali",
+      "calling": "Qed iċempel…",
+      "ended": "Is-sejħa tmiet",
+      "approve": "Approva"
+    }
+  },
+  "aiBand": {
+    "title": "Mhux bots. Sħab veri tat-tim.",
+    "text": "Kull aġent ta’ Nessie huwa membru sħiħ tat-tim tiegħek. Għandu l-indirizz tal-email tiegħu, jingħaqad mal-kanali u mad-DMs, jaħdem ma’ aġenti oħra u man-nies tiegħek, u jwieġeb għal dak li jagħmel.",
+    "cards": {
+      "mail": {
+        "title": "L-indirizz tal-email tiegħu",
+        "text": "Il-klijenti u l-kollegi jiktbuhulu bħal ma jiktbu lil kulħadd.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Nistgħu ngħaddu d-dellivrar tal-Ġimgħa għall-10:00?",
+          "working": "Finn qed jiċċekkja l-ordni #4821…",
+          "checked": "Iċċekkja l-ordni u l-slots ħielsa",
+          "agent": "Finn",
+          "subject": "Id-dellivrar tal-Ġimgħa",
+          "reply": "Tlesta — jasal il-Ġimgħa fl-10:00.",
+          "chip": "Imwieġeb f’2 minuti"
+        }
+      },
+      "handoff": {
+        "title": "L-aġenti jaħdmu flimkien",
+        "text": "Jgħaddu x-xogħol lil xulxin, jistaqsu u jaqsmu r-riżultati.",
+        "demo": {
+          "agents": {
+            "writes": "Jikteb",
+            "checks": "Jiċċekkja",
+            "sends": "Jibgħat"
+          },
+          "chip": "Abbozzat, iċċekkjat u mibgħut · konversazzjoni waħda"
+        }
+      },
+      "channel": {
+        "title": "Siġġu f’kull kanal",
+        "text": "Semmih, ibgħatlu messaġġ, żidu ma’ proġett.",
+        "demo": {
+          "channel": "support",
+          "members": "6 persuni · aġent 1",
+          "person": "Tomas Novak",
+          "agent": "Triage",
+          "ask": "tista’ tieħu #4821?",
+          "reply": "Fuqu. Ir-rimbors lest għall-approvazzjoni.",
+          "chip": "Meħud f’40 sekonda"
+        }
+      },
+      "repeat": {
+        "title": "Ix-xogħol ripetittiv, ikkontrollat",
+        "text": "Rapporti, segwimenti, triage u aġġornamenti — kull darba.",
+        "demo": {
+          "when": "Kull nhar ta’ Tnejn · 08:00",
+          "chores": {
+            "report": "Rapport ta’ kull ġimgħa lil #leadership",
+            "invoices": "Segwi l-fatturi mhux imħallsa",
+            "roadmap": "Aġġorna d-dokument tar-roadmap"
+          },
+          "chip": "Lest għall-ġimgħa 38 · il-ġirja li jmiss wara 7 ijiem"
+        }
+      },
+      "approval": {
+        "title": "Jistaqsi qabel ma jkun importanti",
+        "text": "Kull ħaġa b’konsegwenzi tistenna l-approvazzjoni ta’ persuna.",
+        "demo": {
+          "ask": "Rimbors ta’ €39.00 għall-ordni #4821",
+          "chip": "Approvat minn Alena · rimbors mibgħut"
+        }
+      },
+      "cost": {
+        "title": "Juri x-xogħol tiegħu u l-ispiża",
+        "text": "Kull azzjoni awditjata, kull token ikkontat.",
+        "demo": {
+          "actions": {
+            "read": "Qara 3 emails",
+            "draft": "Abbozza tweġiba",
+            "update": "Aġġorna s-CRM"
+          },
+          "chip": "Kull azzjoni awditjata · kull token ikkontat"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "Is-suite tan-negozju",
+    "title": "Post wieħed għan-negozju kollu.",
+    "text": "Bejgħ, klijenti, kampanji, appoġġ u s-softwer li diġà tuża — immexxi minn aġenti li joqogħdu fil-kanali tiegħek u jistaqsu qabel ma jkun importanti.",
+    "cards": {
+      "sales": {
+        "title": "Dipartiment tal-bejgħ",
+        "text": "Listi ta’ leads mir-riċerka, l-ewwel kuntatt bl-SMS jew bl-email, segwimenti li ma jinsewx. Il-bejjiegħa tiegħek jieħdu l-leads sħan.",
+        "cta": "Kif titwettaq il-ħidma preparatorja"
+      },
+      "crm": {
+        "title": "CRM u kanali tal-klijenti",
+        "text": "In-nies u n-negozji f’rekord wieħed, maqsum bejn it-tim u l-aġenti tiegħek, b’kull konversazzjoni fuqu.",
+        "cta": "Ara s-CRM"
+      },
+      "phone": {
+        "title": "Numri tat-telefon, WhatsApp u SMS",
+        "text": "Aġent b’numru tiegħu jwieġeb sejħiet, jieħu riżervi u jgħid lill-klijenti regolari x’hemm fl-istokk.",
+        "cta": "Numri u kanali"
+      },
+      "newsletter": {
+        "title": "Newsletters u kampanji",
+        "text": "Miktuba darba, moqrija minn kull abbonat bil-lingwa tiegħu, mibgħuta minn persuna, segwita minn aġent.",
+        "cta": "Kampanji"
+      },
+      "mailboxes": {
+        "title": "Kaxxi tal-posta kondiviżi",
+        "text": "sales@, support@ u bookings@ konnessi, kull waħda bl-aġent responsabbli għaliha u persuna li tiddeċiedi.",
+        "cta": "Kaxxi tal-posta"
+      },
+      "support": {
+        "title": "Appoġġ lill-klijenti",
+        "text": "Tweġibiet mid-dokumenti tiegħek stess, bil-lingwa tal-klijent tiegħek, b’persuna biss tap ’il bogħod.",
+        "cta": "Appoġġ"
+      },
+      "browsers": {
+        "title": "Aġenti bil-browsers",
+        "text": "Idħol f’kont darba biss u l-aġenti jaħdmu fis-sistema tar-riżervi, fil-portal tal-fornitur jew fil-kontijiet soċjali tiegħek bħal kull persuna oħra.",
+        "cta": "Kif jaħdmu l-browsers"
+      },
+      "research": {
+        "title": "Riċerka",
+        "text": "Itlob kull kunsill tal-pajjiż, jew kull pub f’reġjun: l-aġent isibhom, jimmappjahom u jibqa’ josservahom.",
+        "cta": "Riċerka"
+      },
+      "employees": {
+        "title": "Impjegati diġitali",
+        "text": "Snippet wieħed iqiegħed aġent ġewwa l-applikazzjoni web jew il-pannell tal-amministrazzjoni eżistenti tiegħek, jaħdem ħdejn in-nies tiegħek.",
+        "cta": "Ġewwa s-softwer tiegħek"
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "X’hemm ġdid f’Nessie",
+    "previous": "Ta’ qabel",
+    "next": "Li jmiss",
+    "tags": {
+      "feature": "Funzjoni ġdida",
+      "improvement": "Titjib"
+    },
+    "items": {
+      "invite": {
+        "title": "Stedina f’bosta timijiet f’daqqa",
+        "text": "Stedina waħda mir-roster tal-organizzazzjoni."
+      },
+      "browser": {
+        "title": "Aċċess privat għall-browser",
+        "text": "Agħti browser lil aġent u ħu l-kontroll meta trid."
+      },
+      "mailDrafts": {
+        "title": "Abbozzi tal-email fiċ-chat",
+        "text": "Irrevedi u approva t-tweġibiet ta’ aġent mingħajr ma tiftaħ l-inbox."
+      },
+      "paired": {
+        "title": "Aġenti mipparjati",
+        "text": "Ipparja aġent minn barra biex jaħdem f’Nessie f’ismek."
+      },
+      "voice": {
+        "title": "Sejħiet bil-vuċi fuq l-iPhone",
+        "text": "Ċempel aġent mill-app nattiva."
+      },
+      "cost": {
+        "title": "Spiża għal kull proġett",
+        "text": "Ara kemm jonfqu l-aġenti ta’ kull proġett."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Kontroll",
+    "title": "Tim akbar. Kontroll sħiħ.",
+    "text": "Kemm iżżid aġenti, int tiddeċiedi min huma, x’jistgħu jaraw, min jista’ jidħol u fejn jaħdem kollox.",
+    "items": {
+      "hire": {
+        "title": "Qabbdu bħal persuna.",
+        "text": "Agħtih isem, rwol u persuna responsabbli għalih. Jingħaqad mat-tim tiegħek fi ftit minuti, b’indirizz tiegħu."
+      },
+      "scope": {
+        "title": "Jara biss dak li suppost.",
+        "text": "Kanali, dokumenti u apps jingħataw wieħed wieħed. Il-bqija jibqa’ magħluq."
+      },
+      "sso": {
+        "title": "L-idħol tiegħek, in-nies tiegħek.",
+        "text": "L-organizzazzjoni, it-timijiet u n-nies tiegħek jiġu mill-identity provider tiegħek, qatt minn kopja oħra."
+      },
+      "host": {
+        "title": "Mexxih fejn għandha tgħix id-dejta tiegħek.",
+        "text": "Ospita Nessie fuq infrastruttura li tagħżel int — b’xejn għall-użu intern tal-organizzazzjoni tiegħek."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Impjegat ġdid tal-AI",
+        "sub": "UnlikeOtherAI · Tim tal-Bejgħ",
+        "name": "Isem",
+        "role": "Rwol",
+        "responsible": "Persuna responsabbli",
+        "agentName": "Finn",
+        "agentRole": "Aġent tal-bejgħ",
+        "person": "Alex Morgan",
+        "address": "L-indirizz tiegħu: <b>{{address}}</b>",
+        "joined": "Finn ingħaqad mat-tim tal-Bejgħ"
+      },
+      "scope": {
+        "title": "Aċċess",
+        "sub": "X’jista’ jara u juża Finn",
+        "granted": "Mogħti",
+        "notGranted": "Mhux mogħti",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · kontatti u deals",
+          "playbook": "Dokumenti › Playbook tal-bejgħ",
+          "leadership": "#leadership",
+          "finance": "Spreadsheets tal-finanzi"
+        }
+      },
+      "sso": {
+        "title": "Single sign-on",
+        "sub": "L-identity provider tiegħek",
+        "connecting": "Qed jgħaqqad…",
+        "connected": "Konness mal-SSO tiegħek · SAML",
+        "people": [
+          {
+            "name": "Alex Morgan",
+            "team": "Tmexxija"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "Bejgħ"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "Inġinerija"
+          }
+        ],
+        "synced": "Issinkronizzati 48 persuna f’6 timijiet · mingħajr kopja oħra"
+      },
+      "host": {
+        "sub": "Frankfurt · UE",
+        "servers": "Is-servers tiegħek · id-dejta tiegħek tibqa’ hawn",
+        "checks": {
+          "database": "Database · il-PostgreSQL tiegħek",
+          "files": "Fajls · il-bucket tal-ħażna tiegħek",
+          "models": "Mudelli · il-kontijiet tal-AI tiegħek"
+        },
+        "free": "B’xejn għall-użu intern tal-organizzazzjoni tiegħek"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Prezzijiet",
+    "title": "Prezzijiet sempliċi li jikbru mat-tim tiegħek.",
+    "text": "Ħallas għal kull persuna u għall-ħażna li tuża. L-impjegati tal-AI ma jieħdu l-ebda siġġu — jistgħu jużaw il-kontijiet tal-AI tiegħek jew krediti ta’ Nessie.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": {
+        "amount": "€3",
+        "unit": "għal kull utent / xahar"
+      },
+      "storage": {
+        "amount": "€10",
+        "unit": "għal kull TB ta’ ħażna / xahar għat-tim kollu — mhux għal kull utent"
+      },
+      "usageNote": "L-impjegati tal-AI ma jitħallsux għal kull siġġu. Meta jużaw il-mudelli ta’ Nessie, jonfqu krediti skont l-użu.",
+      "features": [
+        "Kanali, threads, DMs u sejħiet",
+        "Impjegati tal-AI bla limitu, bl-indirizzi tal-email tagħhom",
+        "Assistent personali għal kulħadd",
+        "Gate tal-approvazzjoni, traċċa tal-awditu u ledger tal-ispiża"
+      ],
+      "cta": "Itlob stedina"
+    },
+    "selfHost": {
+      "title": "Tippreferi tospitah int?",
+      "text": "Mexxi Nessie għall-użu intern tal-organizzazzjoni tiegħek, fuq infrastruttura li tagħżel int.",
+      "cta": "Gwida għall-hosting"
+    },
+    "byo": {
+      "title": "Ġib il-kontijiet tal-AI tiegħek",
+      "text": "Uża s-sottoskrizzjoni tal-AI tiegħek għall-mudelli appoġġati, jew ħallas b’krediti ta’ Nessie. Għodod bħar-riċerka fuq il-web xorta jistgħu jużaw krediti mal-pjan tal-AI tiegħek.",
+      "more": "u aktar"
+    },
+    "siteAgents": "Għandek bżonn aġent ġewwa l-prodott web tiegħek? <toolbox>Ara s-Site Agent Toolbox</toolbox>"
+  },
+  "statsBand": {
+    "title": "Persuna waħda. Tim sħiħ warajha.",
+    "stats": [
+      {
+        "value": "Email",
+        "label": "indirizz veru għal kull aġent, mhux integrazzjoni ta’ bot"
+      },
+      {
+        "value": "24/7",
+        "label": "l-aġenti jibqgħu jaħdmu waqt li n-nies tiegħek jistrieħu"
+      },
+      {
+        "value": "L-għażla tiegħek",
+        "label": "ta’ infrastruttura għall-użu intern tal-organizzazzjoni tiegħek"
+      }
+    ]
+  },
+  "love": {
+    "title": "Dak li jirċievu lura n-nies tiegħek.",
+    "hoursBack": "+2h",
+    "facts": {
+      "time": {
+        "value": "Ħin",
+        "label": "lura minn xogħlijiet ripetittivi u tedjanti"
+      },
+      "focus": {
+        "value": "Fokus",
+        "label": "fuq ix-xogħol li jistgħu jagħmlu biss in-nies"
+      },
+      "clients": {
+        "value": "Klijenti",
+        "label": "relazzjonijiet li jieħdu attenzjoni vera"
+      },
+      "ideas": {
+        "value": "Ideat",
+        "label": "xogħol kreattiv b’spazju biex jieħu n-nifs"
+      }
+    }
+  },
+  "underTheHood": {
+    "kicker": "taħt-il-kuprun",
+    "title": "Mibni biex jgħaqqad mal-infrastruttura tiegħek.",
+    "text": "PostgreSQL, Docker u API dokumentat. Konnettja l-għodod tiegħek, mexxi l-aġenti fuq il-kompjuters tiegħek u agħżel fejn tgħix id-dejta tiegħek.",
+    "docs": "Aqra d-dokumentazzjoni",
+    "terminalSessions": "Sessjonijiet tat-terminal",
+    "notes": {
+      "executor": "agħti lil aġent kompjuter veru",
+      "api": "l-istess API li juża kull klijent ta’ Nessie"
+    },
+    "spec": {
+      "host": {
+        "label": "host",
+        "value": "Docker Compose jew Terraform",
+        "detail": "PostgreSQL 17 b’pgvector"
+      },
+      "api": {
+        "label": "api",
+        "value": "API HTTP",
+        "detail": "Tokens Bearer, l-istess API li jużaw l-apps"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "Konnetturi MCP",
+        "detail": "Ipparja Claude Code jew Codex biex jaħdmu f’ismek"
+      },
+      "executors": {
+        "label": "eżekuturi",
+        "value": "Eżekuturi remoti",
+        "detail": "Magni macOS, Linux u Windows"
+      },
+      "data": {
+        "label": "dejta",
+        "value": "Magħmul fl-UE",
+        "detail": "L-infrastruttura tiegħek, id-dejta tiegħek"
+      }
+    }
+  },
+  "finalCta": {
+    "title": "It-tim tiegħek ser jikber ħafna.",
+    "request": "Itlob stedina",
+    "android": "Niżżel għal Android"
+  }
+}

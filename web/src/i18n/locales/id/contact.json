@@ -1,0 +1,25 @@
+{
+  "formLabel": "Formulir kontak",
+  "writeTo": "Tulis ke <mail>{{email}}</mail> dan kami akan menjawab dalam satu hari kerja.",
+  "next": {
+    "title": "Apa yang terjadi selanjutnya",
+    "text": "Seseorang dari tim Nessie membaca setiap pesan dan menjawab lewat email. Jika Anda meminta kabar terbaru, Anda akan menerima satu email untuk mengonfirmasi alamat terlebih dahulu, dan tidak ada email lain sampai Anda melakukannya.",
+    "direct": "Anda juga dapat menulis langsung ke <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Hubungi kami",
+    "description": "Ceritakan bagaimana kami bisa membantu. Kami akan membalas lewat email.",
+    "required": "menandakan wajib diisi",
+    "email": "Alamat email",
+    "firstName": "Nama depan",
+    "lastName": "Nama belakang",
+    "message": "Pesan",
+    "marketing": "Kirimi saya kabar dan penawaran lewat email. Saya dapat berhenti berlangganan kapan saja.",
+    "send": "Kirim pesan",
+    "success": "Terima kasih! Pesan Anda sudah terkirim.",
+    "invalidEmail": "Masukkan alamat email yang valid.",
+    "failed": "Pesan Anda tidak dapat dikirim. Coba lagi sebentar lagi.",
+    "requiredField": "Kolom ini wajib diisi.",
+    "tooLong": "Terlalu panjang."
+  }
+}

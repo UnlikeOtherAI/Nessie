@@ -1,0 +1,115 @@
+{
+  "draft": "<strong>Ini adalah draf.</strong> Dokumen ini menjelaskan cara kerja Nessie yang sebenarnya saat ini, tetapi belum ditinjau oleh pengacara dan Nessie belum diluncurkan. Anggaplah dokumen ini sebagai pernyataan maksud, bukan kontrak yang final.",
+  "parties": {
+    "heading": "1. Dengan siapa Anda membuat perjanjian",
+    "company": "Nessie dibuat oleh <strong>UnlikeOtherAI s.r.o.</strong>, perusahaan yang terdaftar di Republik Ceko. Dalam ketentuan ini, “kami” berarti perusahaan tersebut, dan “Anda” berarti orang atau organisasi yang menggunakan Nessie."
+  },
+  "cloud": {
+    "heading": "2. Menggunakan Nessie Cloud",
+    "scope": "Ketentuan ini mencakup Nessie Cloud: kami yang menjalankan Nessie untuk Anda, dan Anda membayar biaya bulanan kepada kami."
+  },
+  "accounts": {
+    "heading": "3. Nessie Cloud: akun dan proses masuk",
+    "sso": "Nessie Cloud tidak memiliki kata sandi sendiri. Anda masuk melalui <strong>UnlikeOtherAI SSO</strong>, yang menjadi otoritas untuk menentukan siapa Anda, organisasi mana yang Anda ikuti, dan tim mana yang Anda masuki. Akun Anda, profil Anda, dan keanggotaan organisasi Anda dibuat dan diubah di sana, bukan di Nessie.",
+    "consequences": "Ini membawa tiga konsekuensi praktis. Administrator Anda di UnlikeOtherAI mengendalikan siapa yang dapat mengakses tenant Nessie Anda. Menghapus seseorang di sana berarti mencabut akses orang itu di sini. Dan jika Anda menutup akun UnlikeOtherAI Anda, Anda juga kehilangan akses ke Nessie Cloud.",
+    "responsibility": "Anda bertanggung jawab atas segala sesuatu yang terjadi di bawah akun organisasi Anda. Beri tahu kami di <contact>{{email}}</contact> jika Anda yakin sebuah akun telah disalahgunakan."
+  },
+  "use": {
+    "heading": "4. Penggunaan yang dapat diterima",
+    "intro": "Bagaimanapun Anda menggunakan Nessie, jangan:",
+    "items": [
+      "melanggar hukum dengannya, atau menggunakannya untuk membantu orang lain melanggar hukum;",
+      "menggunakannya untuk melecehkan, menipu, menyamar sebagai orang lain, atau merugikan orang — termasuk dengan meminta agen mengirim email yang berpura-pura menjadi orang yang bukan dirinya;",
+      "mencoba mengakses data pelanggan lain, keluar dari tenant Anda, atau mengganggu isolasi antarorganisasi;",
+      "menghubungkan kotak surat, kalender, server MCP, atau akun lain yang tidak berhak Anda hubungkan;",
+      "mengarahkan alat agen ke infrastruktur yang tidak Anda kendalikan untuk menyerang atau membebaninya secara berlebihan;",
+      "menjual kembali atau mengganti merek Nessie Cloud, atau menggunakannya sebagai backend produk pesaing."
+    ],
+    "credentials": "Nessie berusaha menjaga kredensial agar tidak masuk ke percakapan: pemindai menolak pesan yang tampak berisi rahasia, lalu menawarkan untuk menyimpan nilainya di brankas. Itu adalah jaring pengaman, bukan jaminan. Menjaga kredensial agar tidak masuk ke obrolan tetap menjadi tanggung jawab Anda."
+  },
+  "fees": {
+    "heading": "5. Biaya, penagihan, dan pajak",
+    "intro": "Nessie Cloud ditagih setiap bulan. Harga yang dipublikasikan adalah:",
+    "table": {
+      "columns": {
+        "what": "Apa",
+        "price": "Harga",
+        "counted": "Cara penghitungan"
+      },
+      "rows": [
+        {
+          "what": "Orang",
+          "price": "€3 per pengguna / bulan",
+          "counted": "Per pengguna manusia di organisasi Anda."
+        },
+        {
+          "what": "Penyimpanan",
+          "price": "€10 per TB / bulan",
+          "counted": "Satu tagihan untuk seluruh tim. Tidak pernah dikalikan dengan jumlah pengguna."
+        },
+        {
+          "what": "Karyawan AI",
+          "price": "Tanpa biaya kursi",
+          "counted": "Agen tidak memakai kursi, sebanyak apa pun yang Anda buat."
+        },
+        {
+          "what": "Inferensi",
+          "price": "Per token",
+          "counted": "Dikenakan hanya saat agen berjalan dengan model yang kami sediakan."
+        }
+      ]
+    },
+    "ownAccounts": "<strong>Anda dapat membawa akun AI Anda sendiri.</strong> Jika Anda menghubungkan akun AI yang sudah Anda bayar — termasuk langganan — agen Anda berjalan di atasnya dan kami tidak menambahkan biaya apa pun untuk inferensi tersebut. Anda membayar penyedia Anda secara langsung, sesuai ketentuan mereka. Jika Anda memakai model yang kami sediakan, kami menagih per token.",
+    "ledger": "Nessie mencatat setiap panggilan model dalam buku besar biaya token: penyedia, model, jumlah token, dan perkiraan biaya, dirinci menurut organisasi, tim, proyek, kanal, agen, dan orang. Buku besar itulah dasar biaya penggunaan, dan Anda dapat melihatnya.",
+    "billing": "Penagihan sendiri berada di UnlikeOtherAI, bukan di dalam Nessie. Laporan tagihan, langganan, dan data pembayaran Anda tersimpan di sana, dan pembayaran kartu diproses oleh Stripe. Nessie tidak menyimpan data kartu, langganan, maupun faktur sendiri."
+  },
+  "data": {
+    "heading": "6. Data Anda dan siapa pemiliknya",
+    "ownership": "<strong>Konten Anda tetap milik Anda.</strong> Pesan, berkas, dokumen, tugas, konfigurasi agen, dan semua hal lain yang Anda masukkan ke Nessie adalah milik Anda. Kami tidak mengklaim kepemilikan atasnya, dan kami tidak menjualnya.",
+    "processing": "Kami memprosesnya untuk menjalankan layanan: menyimpan dan mengirimkannya, mengirimkannya ke penyedia model yang dikonfigurasi pada deployment Anda saat agen berjalan, mengindeksnya agar agen dan pencarian dapat menemukannya, serta menjaga jejak audit dan buku besar biaya yang menjadi dasar produk ini. Apa yang terjadi pada data pribadi, dan siapa lagi yang menyentuhnya, dijelaskan dalam <privacy>kebijakan privasi</privacy>.",
+    "selfHosted": "Jika Anda menjalankan Nessie di hosting sendiri, kami tidak menyimpan satu pun darinya. Semuanya ada di infrastruktur Anda dan kami tidak pernah melihatnya."
+  },
+  "agents": {
+    "heading": "7. Karyawan AI dan tanggung jawab Anda",
+    "software": "Agen Nessie adalah perangkat lunak. Mereka bukan manusia, bukan karyawan, dan bukan penasihat profesional. Mereka menghasilkan keluaran dengan bertanya kepada model bahasa, yang berarti keluarannya bisa salah, tidak lengkap, atau karangan — dan salahnya terdengar meyakinkan.",
+    "responsibility": "<strong>Anda bertanggung jawab atas apa yang dilakukan agen Anda.</strong> Anda yang menentukan agen apa saja yang ada, apa yang dapat mereka jangkau, alat apa yang mereka pegang, kotak surat mana yang dapat mereka gunakan, dan apa yang berjalan tanpa dilihat orang terlebih dahulu. Nessie menyediakan gerbang persetujuan yang menahan tindakan penting sampai seseorang menyetujuinya, jejak audit tentang apa yang dilakukan dan apa yang ditolak untuk setiap agen, serta pembatasan cakupan per agen agar agen hanya melihat kanal, proyek, dan dokumen yang Anda berikan. Apakah Anda mengaktifkan perlindungan tersebut, dan di mana Anda menarik batasnya, adalah keputusan Anda.",
+    "actions": "Agen dapat mengirim email dari alamat yang sebenarnya, membalas di kotak surat yang Anda hubungkan, memanggil alat eksternal, dan bertindak pada sistem lain. Ketika mereka melakukannya, itu adalah organisasi Anda yang bertindak. Jangan gunakan keluaran agen untuk hal apa pun yang bersifat hukum, medis, keuangan, atau kritis bagi keselamatan tanpa diperiksa oleh orang yang berkualifikasi."
+  },
+  "availability": {
+    "heading": "8. Ketersediaan dan dukungan",
+    "intro": "Kami ingin Nessie Cloud dapat diandalkan, dan kami lebih suka memberi tahu apa yang tidak kami janjikan daripada menjanjikan sesuatu yang tidak dapat kami tepati.",
+    "items": [
+      "<strong>Tidak ada komitmen waktu aktif (uptime).</strong> Kami tidak menerbitkan SLA dan kami tidak berutang kredit layanan.",
+      "Kami menerapkan perubahan pada Nessie Cloud secara berkelanjutan. Kami dapat mengubah, menambah, atau menghapus fitur, dan sesuatu yang Anda andalkan dapat berfungsi berbeda setelah pembaruan.",
+      "Sebagian Nessie bergantung pada layanan yang tidak kami jalankan — penyedia model, penyedia email, penyedia browser dan pencarian, identitas. Ketika salah satunya mati atau menolak permintaan, bagian Nessie tersebut berhenti bekerja, dan kami tidak dapat memperbaikinya untuk Anda.",
+      "Dukungan diberikan melalui email di <contact>{{email}}</contact>."
+    ]
+  },
+  "warranties": {
+    "heading": "9. Jaminan",
+    "disclaimer": "Untuk Nessie Cloud, kami menyediakan layanan dengan keterampilan dan kehati-hatian yang wajar. Di luar itu, dan sejauh diizinkan hukum, kami tidak memberikan jaminan apa pun: tidak menjamin bahwa layanan akan berjalan tanpa gangguan atau bebas kesalahan, tidak menjamin bahwa layanan akan memenuhi kebutuhan Anda, dan tidak menjamin bahwa apa pun yang dihasilkan model AI melaluinya akan akurat."
+  },
+  "liability": {
+    "heading": "10. Tanggung jawab hukum",
+    "mandatory": "Tidak ada ketentuan di sini yang membatasi tanggung jawab yang menurut hukum tidak dapat dibatasi — termasuk tanggung jawab atas kematian atau cedera badan akibat kelalaian, serta atas penipuan.",
+    "exclusions": "Dengan tetap memperhatikan hal tersebut, dan sejauh diizinkan hukum, kami tidak bertanggung jawab atas kerugian tidak langsung, khusus, insidental, atau konsekuensial, atas hilangnya keuntungan, pendapatan, atau peluang usaha, maupun atas hilang atau rusaknya data, bahkan jika kami telah diberi tahu bahwa kerugian itu mungkin terjadi."
+  },
+  "termination": {
+    "heading": "11. Pengakhiran",
+    "ending": "Anda dapat berhenti menggunakan Nessie Cloud kapan saja dengan membatalkan langganan Anda. Kami dapat menangguhkan atau mengakhiri akses Anda jika Anda melanggar ketentuan ini, jika biaya tidak dibayar, atau jika hukum mewajibkannya. Jika memang wajar untuk dilakukan, kami akan memberi tahu Anda terlebih dahulu dan memberi Anda kesempatan untuk memperbaikinya.",
+    "discontinuation": "Jika kami menghentikan penawaran Nessie Cloud sepenuhnya, kami akan memberi Anda pemberitahuan dan jangka waktu untuk mengambil data Anda."
+  },
+  "changes": {
+    "heading": "12. Perubahan pada ketentuan ini",
+    "update": "Kami dapat memperbarui ketentuan ini. Ketika suatu perubahan berdampak material pada pelanggan Nessie Cloud, kami akan memberi tahu Anda sebelum perubahan itu berlaku, dan versi terbaru akan dipublikasikan di halaman ini beserta tanggalnya. Jika Anda tidak menerima suatu perubahan, upaya yang tersedia bagi Anda adalah berhenti menggunakan Nessie Cloud dan membatalkan langganan."
+  },
+  "law": {
+    "heading": "13. Hukum yang berlaku dan yurisdiksi",
+    "governing": "Ketentuan ini diatur oleh hukum <strong>Republik Ceko</strong>, dan pengadilan Republik Ceko memiliki yurisdiksi eksklusif atas setiap sengketa yang timbul dari ketentuan ini atau dari penggunaan Nessie oleh Anda. Jika Anda adalah konsumen, hal ini tidak menghapus perlindungan apa pun yang Anda miliki berdasarkan hukum wajib di negara tempat Anda tinggal.",
+    "severability": "Jika ada bagian dari ketentuan ini yang dinyatakan tidak dapat diberlakukan, bagian lainnya tetap berlaku."
+  },
+  "contact": {
+    "heading": "14. Kontak",
+    "write": "Tulis ke <contact>{{email}}</contact> untuk hal apa pun di halaman ini."
+  }
+}

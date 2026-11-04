@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "수신: <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · 회신: {{subject}}"
+  },
+  "approval": {
+    "waiting": "승인 대기 중",
+    "approve": "승인",
+    "approved": "승인됨",
+    "decline": "거절"
+  },
+  "cost": {
+    "auditLog": "감사 기록"
+  }
+}

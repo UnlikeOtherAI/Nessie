@@ -1,0 +1,137 @@
+{
+  "whatIs": {
+    "heading": "Hva MCP er",
+    "body": "Model Context Protocol er en liten, åpen konvensjon for å beskrive verktøy til en språkmodell og kalle dem. En server oppgir hva den kan gjøre – en liste over navngitte verktøy, hver med et JSON-skjema for argumentene – og en klient finner listen og kaller verktøyene på modellens vegne. Den er bevisst kjedelig: gevinsten er at én integrasjon, skrevet én gang, fungerer med hver modell og hvert produkt som snakker den."
+  },
+  "bothSides": {
+    "heading": "Nessie står på begge sider av den",
+    "intro": "Det er verdt å være presis om dette, fordi de to halvdelene er lette å forveksle, og de ligger på bevisst forskjellige stier.",
+    "items": [
+      "<strong>Utgående.</strong> Nessie er en MCP-<em>klient</em>. Du kobler til servere som noen andre kjører, og verktøyene de viser, blir verktøy agentene dine kan bruke. Administrasjonsflaten er <code>/api/mcp/*</code>.",
+      "<strong>Innkommende.</strong> Nessie er også en MCP-<em>server</em>. En agent som kjører et annet sted – Claude Code eller Codex på en utviklers maskin – kan kalle inn i tavlene og dokumentene dine. Det endepunktet er <code>POST /mcp</code>, utenfor <code>/api</code> med vilje, så de to motsatte betydningene ikke står ett stisegment fra hverandre."
+    ]
+  },
+  "outbound": {
+    "heading": "Koble en MCP-server til Nessie",
+    "objects": {
+      "heading": "Katalogoppføringer og instanser",
+      "intro": "Det finnes to objekter, og skillet betyr noe:",
+      "items": [
+        "En <strong>katalogoppføring</strong> er definisjonen av en server – navnet, transporten og hvordan den autentiserer. Den skrives én gang og kan deles.",
+        "En <strong>instans</strong> er den oppføringen installert på ett nivå, med legitimasjonen som når den. Å installere samme oppføring for to forskjellige team gir to instanser."
+      ],
+      "appStore": "De fleste rører aldri noen av dem direkte. Inngangen i admin er app-butikken på <code>/admin/apps</code>: den blar i den samme katalogen med tilkoblingsdetaljene skjult, og <code>Connect</code> på en oppføring oppretter en instans. Operatører som vil ha de rå objektene, bruker <code>/api/mcp/catalog</code> og <code>/api/mcp/instances</code>.",
+      "discovery": "Hvis en server ikke står i katalogen ennå, tar <code>POST /api/mcp/discover</code> en URL og leser tilbake det serveren sier om seg selv, og <code>POST /api/mcp/library/import</code> henter en oppføring fra det offentlige server-biblioteket. En første tilkobling kan også lages direkte fra en URL med <code>POST /api/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Transporter",
+      "http": "Nessie kobler seg til eksterne servere over HTTP. To transporter fungerer: streambar HTTP (den nåværende MCP-transporten) og den eldre HTTP+SSE-transporten. Velg <code>http</code> med mindre serveren bare tilbyr <code>sse</code>.",
+      "stdio": "<strong>Transporten <code>stdio</code> avvises for koblinger du selv har laget.</strong> stdio betyr at MCP-serveren er en lokal prosess som verten starter, og å kjøre vilkårlige programmer inne i Nessie-serveren er ikke noe en operatør meningsfullt kan gjennomgå. Servere som bare publiseres som en pakke som skal kjøres lokalt, fjernes fra bibliotekimporter av samme grunn. En <code>ws</code>-verdi finnes i protokollfeltet og er ikke implementert – en tilkobling som bruker den, feiler når Nessie prøver å åpne den."
+    },
+    "authentication": {
+      "heading": "Hvordan Nessie autentiserer mot serveren",
+      "methods": "En katalogoppføring oppgir én av fem metoder: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> eller <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> er header-injeksjon, og oppføringen sier hvilken header og hvilket prefiks som brukes. Dermed er <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> og <code>X-Auth-Token: Token …</code> alle samme metode, konfigurert på ulike måter. Nøkkelen limes inn én gang med <code>POST /api/mcp/instances/:instanceId/secret</code> og kan aldri leses igjen; ingen respons fra instans-rutene bærer en legitimasjonsreferanse.",
+      "oauth": "<code>oauth2</code> kommer i to former. En server med faste endepunkter har dem i katalogoppføringen. En server som publiserer standard metadata, trenger ingenting konfigurert: Nessie leser dokumentene for beskyttet ressurs og autorisasjonsserver, og lager seg selv en klient gjennom dynamisk klientregistrering eller gjennom klient-ID-metadatadokumentet som den publiserer på sin egen well-known-sti. Uansett er håndtrykket <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, etterfulgt av leverandørens omdirigering tilbake til <code>GET /api/mcp/oauth/callback</code>. State-tokenet er engangsbruk, lagres i databasen og er gyldig i ti minutter, og PKCE brukes alltid.",
+      "personal": "Én regel overrasker folk: selv en organisasjonseier kan ikke knytte et personlig eller OAuth-token til noen andre. En delt legitimasjon er bare mulig for en API-nøkkel-oppføring som er validert som en slik; alt annet avvises. En legitimasjon som tilhører en person, forblir en legitimasjon som tilhører den personen."
+    },
+    "credentials": {
+      "heading": "Hvor legitimasjonen ligger",
+      "body": "Koblingshemmeligheter og OAuth-tokenpakker lagres i din egen Postgres-database, i formålsbundne AES-256-GCM-konvolutter under installasjonens uavhengig versjonerte krypteringsnøkkelring, og adresseres bare med opake <code>secret_*</code>-referanser. De ligger bevisst <em>ikke</em> i den eksterne hemmelighetsvaulten som holder andre Nessie-hemmeligheter. En produksjonsinstallasjon som ikke har konfigurert den krypterte lagringen, nekter å starte i stedet for å fullføre et OAuth-håndtrykk som den ellers ville mistet."
+    },
+    "reach": {
+      "heading": "Hvor en tilkobling når",
+      "scopes": "En instans er installert på ett av seks nivåer: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> eller <code>user</code>. Nivået er et hardt tak på hvilke kjøringer som kan bruke den, og tildelinger kan bare begrense det videre, aldri utvide det. Dermed kan en kobling du installerte med din egen konto, ikke stille og rolig bli en organisasjonsbred kobling.",
+      "who": "Hvem som kan installere hvor, følger samme form: organisasjonens eiere og administratorer administrerer installasjoner på alle nivåer; alle andre installerer koblinger på sitt eget <code>user</code>-nivå, og kan se delte installasjoner de har rett til å nå."
+    },
+    "tools": {
+      "heading": "Gi en agent et verktøy",
+      "projection": "Å koble til en server gir ikke verktøyene dens til noen. Når en instans installeres, prober Nessie den og projiserer hvert verktøy den annonserer inn i verktøyregisteret. Det er listen admin viser på <code>/admin/advanced/tools</code> – innebygde verktøy, MCP-verktøy, pakkeverktøy og executor-verktøy i én liste, hver med kilde og status.",
+      "status": "Et projisert verktøy har én av tre statuser: <code>active</code>, <code>pending_review</code> eller <code>disabled</code>. Verktøy fra en delt installasjon kommer som <code>pending_review</code> og må godkjennes på den siden før en agent ser dem. Verktøy fra din egen <code>user</code>-installasjon er aktive med en gang, fordi den eneste personen som blir eksponert, er deg. Gjennomgangen er løpende, ikke en engangsseremoni: hvis en senere probe finner at et verktøys beskrivelse eller skjema har endret seg, går verktøyet tilbake til <code>pending_review</code> og tilbys ikke før noen har sett på endringen.",
+      "whoMayCall": "Hvilke agenter som da kan kalle et aktivt verktøy, avgjøres på to måter:",
+      "callItems": [
+        "En tilkobling opprettet gjennom app-butikken <strong>krever en eksplisitt tildeling</strong>. En agent får verktøyet bare når en tildeling nevner det, og tildelingen sjekkes mot verktøyets nåværende fingeravtrykk, så et endret verktøy trenger en ny beslutning.",
+        "Ellers er verktøyet på som standard for agentene innenfor rekkevidde av nivået, og enkeltagenter slås av på verktøyets detaljpanel."
+      ],
+      "grants": "En tildeling peker på nøyaktig én part – en rolle eller en agent, aldri begge – og et avslag går foran en tillatelse. For en tilkobling på <code>user</code>-nivå oppstår ikke spørsmålet: enhver agent som personen snakker med, kan bruke den, og et eksplisitt avslag er det eneste som holder den tilbake.",
+      "wrongPlace": "Én ting er lett å lete etter på feil sted: <code>/settings/accounts</code> i admin er <em>tilkoblede kontoer</em> – Slack, e-postbokser, modellabonnementer og OAuth-koblingene til Linear, Jira, GitHub og Trello som ligger bak eksterne tavler. MCP-koblinger finnes på <code>/admin/apps</code>, og verktøyene de lager, finnes på <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Godkjenningsporter på verktøykall",
+      "body": "Noen verktøykall stopper og venter på en person. Når ett gjør det, feiler ikke kjøringen: kallet fryses – verktøynavnet, en hash av argumentene og nok tilstand til å gjenoppta – og en godkjenningsforespørsel dukker opp i <code>/api/approvals</code> for noen å svare på. Å gjenoppta er idempotent, så en duplisert godkjenning kan ikke kjøre kallet to ganger. Personen som avgjør, ser et avgrenset sammendrag av hva som spørres om. De nøyaktige argumentene og den opprinnelige kjøringen forblir på serveren.",
+      "intro": "Det finnes to ulike porter, og de konfigureres forskjellig.",
+      "items": [
+        "<strong>Strukturelle porter</strong> er en egenskap ved visse innebygde verktøy og kan ikke konfigureres. Å sende e-post fra en agents egen postboks eller en tilkoblet en, sende et Gmail-utkast, koble fra en e-postkonto, opprette, endre eller avlyse en kalenderhendelse, og en nettleserhandling som ville skrive til et nettsted nettleseren ikke er innlogget på, er alle styrt slik. De får et 24-timers vindu til å svare på, i stedet for de vanlige 30 minuttene.",
+        "<strong>Retningslinjeporter</strong> kommer fra retningslinjeregler på paret <code>tool</code>/<code>invoke</code>. En regel som tillater et kall, kan ha <code>requiresApproval</code>. Uten en verifisert godkjenning returnerer vurderingen <code>APPROVAL_REQUIRED</code> i stedet for å kjøre. Regler vurderes avslag først og sorteres etter nivå."
+      ],
+      "gap": "Hvilket admin-skjermbilde som skriver en <code>requiresApproval</code>-retningslinjeregel for et verktøy, har vi ikke kunnet bekrefte. Datamodellen og håndhevelsen er begge på plass."
+    }
+  },
+  "inbound": {
+    "heading": "Koble en ekstern agent til Nessie",
+    "intro": "Den andre retningen. Nessie kjører en egen MCP-server på <code>POST /mcp</code>, over streambar HTTP, og den er tilstandsløs: hvert kall bærer sin egen legitimasjon og finner sin egen aktør, så det finnes ingen økt å binde en klient til én replika. ChatGPT, Claude, Claude Code, Codex eller en agent på noens bærbare kan jobbe med tavlene, dokumentene og kundene dine fra innsiden av verktøyet personen allerede bruker. Trinnvis veiledning for hver app finner du under <connect>Koble til ChatGPT, Claude og andre AI-apper</connect>.",
+    "credential": {
+      "heading": "Hva en paret legitimasjon egentlig er",
+      "intro": "Dette er delen du må få riktig, fordi den åpenbare mentale modellen – en API-nøkkel med tillatelser festet på – er den gale.",
+      "notIdentity": "<strong>En paret legitimasjon er aldri en identitet.</strong> Den navngir et menneske, og hvert verktøykall kjører som dette mennesket, mot de samme tjenestefunksjonene som HTTP-rutene kaller. En agent kan derfor ikke nå noe personen som lånte den ut, ikke kunne nå ved å klikke seg frem til selv. Omfang begrenser bare rekkevidden. Det finnes ikke noe omfang som utvider den.",
+      "liveness": "Om den er i live, leses på nytt for hvert eneste kall og hentes aldri fra tokenet: tilbakekalling, utløp, brukerens tokenversjon, organisasjonsmedlemskapet og den nåværende rollen. En nedgradering, en deaktivering eller et «logg meg ut overalt» treffer agentens neste kall, i stedet for først når legitimasjonen utløper.",
+      "token": "Tokenet er opakt, med prefikset <code>nag1_</code>, lagres bare som SHA-256-hash og lever i 90 dager. Det avvises med en spesifikk <code>403</code> på alle ruter utenfor MCP-endepunktet. Å presentere det andre steder er ikke en delvis suksess å prøve igjen, og det er det som gjør at «jeg lånte en agent tavlene mine» ikke betyr «jeg lånte den kontoen min»."
+    },
+    "connect": {
+      "heading": "To måter å koble til på",
+      "browser": "En app som kan åpne en nettleser – ChatGPT, Claude, Claude Code, Codex – bruker MCP-autorisasjonsprofilen: OAuth 2.1 med PKCE (S256), dynamisk klientregistrering på <code>POST /mcp/oauth/register</code>, fornyelsestokener og ressursindikatorer. Appen sender personen til <code>/settings/security</code>. Personen velger hva appen får gjøre og hvilke av teamene deres den når, og nettleseren går tilbake til appen med en kode. Tilgangstokenet varer én time og fornyes; tilkoblingen varer 90 dager.",
+      "device": "En kommandolinjeagent kontrollerer ingen nettleser og kan ikke være vert for en callback-URL, så den kobler seg til med enhetsautorisasjonsgrant (RFC 8628) i stedet.",
+      "steps": [
+        "Agenten kaller <code>POST /mcp/auth/device</code> med en <code>clientName</code> og <code>scopes</code> den vil ha. Den får tilbake en <code>device_code</code>, en kort <code>user_code</code>, en <code>verification_uri</code> og en <code>verification_uri_complete</code> med koden allerede i spørringen, pluss poll-<code>interval</code> og en <code>expires_in</code>. Den skriver ut URI-en.",
+        "En person åpner den URI-en mens de er innlogget, på <code>/settings/security</code>. De ser hvilken agent som spør, hvis konto den ville virke som, til når, og nøyaktig hva den ville kunne gjøre. Så velger de <strong>Tillat</strong> eller <strong>Ikke tillat</strong>.",
+        "Agenten poller <code>POST /mcp/auth/token</code> med <code>deviceCode</code> og respekterer <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> og <code>access_denied</code>. Ved suksess får den <code>{ access_token, token_type, scope, expires_at }</code>."
+      ],
+      "humanStep": "Uansett finnes det et menneskelig steg, fordi legitimasjonen arver en persons rettigheter, så en person må velge å låne dem ut. Ingenting her skaper tilgang fra ingenting. Tilkobling kan også slås av for en hel organisasjon på <code>/admin/security?tab=programs</code>, og det svaret sjekkes når noen tillater en tilkobling, ikke når en agent starter en."
+    },
+    "discovery": {
+      "heading": "Oppdagelse",
+      "chain": "En uautentisert <code>POST /mcp</code> svarer <code>401</code> med en <code>WWW-Authenticate</code>-header som peker til <code>/.well-known/oauth-protected-resource</code> (RFC 9728), som oppgir denne originen som autorisasjonsserver. Metadataene på <code>/.well-known/oauth-authorization-server</code> (RFC 8414) navngir registrerings-, autorisasjons-, token- og tilbakekallingsendepunktene. Den kjeden er alt en klient trenger når den har adressen. For å finne adressen fra et domene leser en agent <code>/.well-known/ai-catalog.json</code>, som peker til Server Card på <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Enhetsgrantens endepunkter står oppført i dokumentet for beskyttet ressurs under <code>x-nessie-device-authorization</code>.",
+      "alias": "En installasjon kan også svare på en annen, kortere adresse. Nessie Clouds <code>https://nessie.works/mcp</code> proxyes til API-et, og en klient som kom inn på den måten, får den adressen tilbake som ressurs. Innlogging skjer fortsatt på API-et. En omdirigering ville ikke fungert, fordi en klient avviser metadata som nevner en annen adresse enn den den fikk. Operatøren lister disse originene i <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Omfang og verktøy",
+      "intro": "Omfangene er grove med vilje – et omfang ingen kan forklare, blir ingen som setter det riktig. En tilkobling som når mer enn ett team, lister dem med <code>nessie_team_list</code>, og hvert annet verktøy nevner da sin <code>teamId</code>.",
+      "scopeHeader": "Omfang",
+      "reachesHeader": "Rekkevidde",
+      "rows": {
+        "boardsRead": "Prosjekter, tavler og oppgaver, med kommentarer, filer, etiketter, typer og sjekklister",
+        "boardsWrite": "Oppretting, redigering og flytting av oppgaver, og alt som ligger på dem",
+        "documentsRead": "Kunnskapsområder, dokumenter og regneark",
+        "documentsWrite": "Utkast og redigering av dem, og å be om å publisere et dokument",
+        "clientsRead": "Kundeinnboksen, kontakter, kontaktlister, nyhetsbrev og kontaktskjemaer",
+        "clientsWrite": "Notater, å ta over, tildele og lukke samtaler, kontaktlister og klargjøring av nyhetsbrev",
+        "clientsSend": "Alt en kunde mottar: et svar, en første e-post eller en tekstmelding. Krysses aldri av med mindre personen krysser det av selv",
+        "websiteTools": "Sideverktøyene på teamets registrerte nettsted, betjent i en nettleser i skyen du kan ta kontrollen over. Krysses aldri av med mindre personen krysser det av selv"
+      },
+      "missingScope": "Et kall uten omfanget det trenger, kommer tilbake som et verktøyresultat som nevner omfanget å be om, ikke som en transportfeil. Dermed kan modellen rapportere noe nyttig i stedet for å prøve på nytt inn i en mur.",
+      "trackers": "Det finnes ingen egen familie av verktøy for eksterne oppgavesystemer. En tavle er en tavle enten oppgavene stammer fra Nessie eller speiles fra Linear, Jira, GitHub eller Trello, så ett verktøysett dekker begge, og hver oppgave sier hvilken den er. Det som skiller, er skriving: en tavle speilet fra en skrivebeskyttet kilde avviser en skriving med ord. Den forteller agenten at det andre systemet eier oppgaven, og at et nytt forsøk ikke hjelper."
+    },
+    "publishing": {
+      "heading": "Å publisere et dokument er en godkjenning, aldri et omfang",
+      "rule": "Agenter utarbeider; en person publiserer. Den regelen håndheves for Nessies egne agenter ved å avvise en agentaktør rett ut. En paret legitimasjon løses imidlertid som et <em>menneske</em>, så den avvisningen kan ikke fange den. Porten må derfor ligge et annet sted.",
+      "approval": "Så <code>nessie_doc_publish</code> publiserer ikke. Den åpner en <code>knowledge.page.publish</code>-godkjenning – den samme som en Nessie-agent åpner – og returnerer <code>{ status: \"awaiting_approval\", approvalId }</code>. Å spørre igjen returnerer den samme forespørselen i stedet for å åpne en ny. Beslutningen tas slik som hver annen publiseringsbeslutning i Nessie tas: av en person, om det dokumentet, i det øyeblikket det finnes.",
+      "noScope": "<strong>Det finnes bevisst ikke noe publiseringsomfang.</strong> Det var ett. Det var en avkrysning ved paringen som sa at denne agenten får publisere, og det ble trukket tilbake. Det avgjorde en gang for alle, i nitti dager, et spørsmål produktet stiller per dokument alle andre steder. Og det avgjorde det før dokumentet fantes, så personen som krysset av, ikke kunne vite hva de samtykket til å publisere. <code>nessie_doc_publish</code> krever <code>documents_write</code>, fordi å spørre ikke er gratis: den leser siden og legger en beslutning foran noen. Men det omfanget gir ingenting om publisering.",
+      "identities": "To identiteter registreres på forespørselen, og skillet er bærende. <strong>Forespørselens avsender er legitimasjonen</strong>, aldri mennesket den handler som. <strong>Den påkrevde godkjenneren er det mennesket</strong>, og bare de kan svare. Hvis forespørselen hadde navngitt personen som avsender, ville regelen som stopper noen fra å godkjenne sin egen forespørsel, diskvalifisert den ene personen som har rett til å avgjøre."
+    },
+    "revoking": {
+      "heading": "Se og tilbakekall det som er paret",
+      "list": "En persons egne parede agenter listes på <code>/settings/security</code>, med en etikett og en tilbakekallingskontroll for hver. En eier eller organisasjonsadministrator ser hver legitimasjon i organisasjonen på <code>/admin/security?tab=programs</code>: hva hver heter, hva den får gjøre, om den er i live, og hvis konto den låner. Vedkommende kan tilbakekalle en hvilken som helst av dem. Den personlige listen er bare for en selv. En liste over levende legitimasjoner er en liste over fotfester, ikke generell lesing.",
+      "audit": "Skrivinger gjort gjennom en legitimasjon tilskrives mennesket som lånte den, og bærer legitimasjonens id i revisjonsmetadataene. Dermed kan loggen skille en persons egen redigering fra en endring agenten gjorde for dem."
+    },
+    "gaps": {
+      "heading": "Det som ikke er tilgjengelig ennå",
+      "intro": "Vi er eksplisitte her, fordi gapet mellom en protokolls evner og en gitt servers evner er der dokumentasjon vanligvis svikter:",
+      "items": [
+        "Chat, kanaler, kjøringer og agenthåndtering eksponeres ikke over MCP.",
+        "Et program klargjør et nyhetsbrev, og en person sender det. Ingenting sender, planlegger eller sletter en kampanje, og selve e-posten skrives i designeren.",
+        "Sammenslåing og kobling av kontakter, endringer i CRM-skjemaet, import og kanaloppsett blir hos en person i nettleseren.",
+        "Bryteren for tilkobling er en innstilling på organisasjonsnivå. Overstyringer på team- og personnivå er ikke noe et team eller en person kan sette i dag."
+      ]
+    }
+  }
+}

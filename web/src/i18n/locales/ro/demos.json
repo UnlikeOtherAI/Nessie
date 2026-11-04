@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "Către <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Re: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Așteaptă aprobarea dvs.",
+    "approve": "Aprobați",
+    "approved": "Aprobat",
+    "decline": "Respingeți"
+  },
+  "cost": {
+    "auditLog": "Jurnal de audit"
+  }
+}

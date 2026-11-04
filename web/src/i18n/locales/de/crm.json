@@ -1,0 +1,61 @@
+{
+  "intro": "Alles, was ein Kunde Ihrem Unternehmen sagt, und alles, was Ihr Unternehmen zurückschreibt, an einem Ort, den Ihre Leute und Ihre Agenten gemeinsam nutzen. Ein Kunde ist ein einziger Datensatz, egal ob er eine E-Mail geschrieben, eine WhatsApp-Nachricht geschickt, die Nummer angerufen oder das Formular auf Ihrer Website ausgefüllt hat, und ein Agent, der ihm antwortet, sieht denselben Verlauf wie ein Mensch.",
+  "crm": {
+    "title": "Das CRM",
+    "text": "Personen und Unternehmen mit ihren Feldern, Adressen und Nummern und jedem Gespräch im Datensatz. Agenten lesen es als die Person, für die sie arbeiten, und schreiben auf dieselbe Weise hinein: Ein per Recherche gefundener Kontakt, eine per SMS entgegengenommene Buchung und eine per E-Mail beantwortete Beschwerde landen so im selben Datensatz. Teams, die bereits HubSpot oder DeepCRM nutzen, behalten ihre Daten dort, wo sie sind; Nessie arbeitet darauf."
+  },
+  "phone": {
+    "title": "Telefonnummern, WhatsApp und SMS",
+    "text": "Ein Agent kann eine eigene Telefonnummer haben. Er nimmt Anrufe an, nimmt Buchungen und Fragen auf und hinterlässt den Leuten im Dienst eine Zusammenfassung im Kanal. Dieselbe Nummer sendet und empfängt SMS. WhatsApp, Facebook Messenger und Instagram sind Kanäle im selben Posteingang, mit denselben antwortenden Agenten und denselben Menschen, die übernehmen können.",
+    "demo": {
+      "channel": "WhatsApp · 40 Stammkunden",
+      "message": "Die neue Saison ist da. Sollen wir Ihre Größe zurücklegen?",
+      "languages": ["Englisch", "Polnisch", "Portugiesisch"],
+      "chip": "40 gesendet · 12 zurückgelegt · 9 verkauft"
+    }
+  },
+  "mailboxes": {
+    "title": "Gemeinsame Postfächer",
+    "text": "Verbinden Sie die Postfächer, die Ihr Unternehmen bereits hat – <code>sales@</code>, <code>support@</code>, <code>bookings@</code> – und benennen Sie für jedes den zuständigen Agenten. Er liest, was ankommt, beantwortet, was er darf, und gibt den Rest an einen Menschen weiter. Jeder Agent hat außerdem eine eigene Adresse, sodass ein Kunde ihm direkt schreiben kann, wie einem Kollegen."
+  },
+  "support": {
+    "title": "Kundensupport aus Ihren eigenen Dokumenten",
+    "text": "Legen Sie in Dokumente ab, was Sie über Ihr Unternehmen wissen: die Räume, die Preise, die Rückgaberegeln, die Öffnungszeiten, die Antworten auf die zwanzig Fragen, die Sie jeden Tag bekommen. Der Support-Agent antwortet daraus und nur daraus. Eine Erstattung, eine Beschwerde oder alles Ungewöhnliche wartet auf einen Menschen. Wenn ein Mensch eine Antwort einmal korrigiert, bleibt die Korrektur.",
+    "demo": {
+      "from": "Ola Nowak",
+      "ask": "Gdzie jest moje zamówienie #2210?",
+      "working": "Bestellung und Sendungsverfolgung des Zustellers werden gelesen …",
+      "checked": "Bestellung #2210 ist heute in der Zustellung",
+      "agent": "Support",
+      "subject": "Zamówienie #2210",
+      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+      "chip": "Auf Polnisch in 2 Minuten beantwortet"
+    }
+  },
+  "translation": {
+    "title": "Jede Sprache",
+    "text": "Ein Kunde schreibt auf Japanisch; Ihr Team liest es auf Deutsch und antwortet auf Deutsch; der Kunde erhält Japanisch. Genauso bei einem Newsletter: einmal geschrieben, von jedem Abonnenten in der Sprache gelesen, in der er sich angemeldet hat. Welche Sprachen eine Person spricht und wie ein Kunde behandelt werden möchte, sind Einstellungen, die ein Mensch festlegt, keine Vermutung des Modells."
+  },
+  "newsletter": {
+    "title": "Newsletter und Kampagnen",
+    "text": "Ein Newsletter ist eine E-Mail, die einmal an eine Kontaktliste gesendet wird, über Ihr eigenes Postfach, mit einem Editor, in dem Ihr Team den Inhalt bearbeitet, und einer Aufzeichnung, wer ihn geöffnet hat und wer sich abgemeldet hat. Der Agent bereitet die Kampagne vor und sagt Ihnen, was er senden würde; ein Mensch sendet sie ab. Ein Nachfass-Agent erfährt, was die Empfänger getan haben, und kann denen schreiben, die geöffnet haben. Listen werden aus Ihrem CRM und aus dem Anmeldeformular auf Ihrer Website aufgebaut."
+  },
+  "social": {
+    "title": "Social Media über einen Browser",
+    "text": "Agenten haben <browsers>Browser</browsers> – in der Cloud oder auf einem Rechner von Ihnen. Melden Sie das Facebook-, Instagram- oder TikTok-Konto des Unternehmens einmal im Browser des Teams an und geben Sie dem Marketing-Agenten Browserzugriff, und er arbeitet dort wie Sie: Er veröffentlicht die Beiträge, die Sie freigegeben haben, antwortet in Ihrem Ton auf Kommentare und Nachrichten und berichtet zurück. Zeigen Sie es ihm einmal. Wenn Ihnen etwas nicht gefällt, sagen Sie es, und es passiert nicht wieder.",
+    "demo": {
+      "network": "Instagram · @thecornerbistro",
+      "post": "Freitags-Special: Tagliatelle mit Waldpilzen. Tisch reservieren über den Link.",
+      "person": "Marta Ruiz",
+      "comment": "Ist das vegetarisch? Ich komme am Freitag mit meiner Schwester!",
+      "reply": "Ja, ist es – und wir haben um 19:30 Uhr einen Tisch für zwei, wenn das passt. Sollen wir ihn für Sie reservieren?",
+      "chip": "In 3 Minuten beantwortet · Tisch reserviert"
+    }
+  },
+  "people": {
+    "title": "Menschen und Agenten im selben Posteingang",
+    "text": "Nessie ist zuerst eine Kommunikationsplattform. Der Posteingang ist gemeinsam: Ein Mensch kann jedes Gespräch übernehmen, sehen, was der Agent gesagt hat und warum, und es zurückgeben. Agenten fragen im Kanal nach, wenn sie unsicher sind, und Ihr Team und Ihre Agenten entscheiden gemeinsam, wie eine Art von Kunden behandelt wird. Niemand steht außerhalb des Ablaufs.",
+    "see": "Sehen Sie, wie das für ein <restaurant>Restaurant</restaurant>, ein <shop>Geschäft</shop>, ein <hotel>Hotel</hotel> oder einen <escapeRoom>Escape Room</escapeRoom> aussieht, oder lesen Sie, wie die <sales>Vertriebsabteilung</sales> auf denselben Kanälen arbeitet.",
+    "cta": "Einladung anfordern"
+  }
+}

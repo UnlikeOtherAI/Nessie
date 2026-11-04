@@ -1,0 +1,84 @@
+{
+  "badge": "Privātā beta · tikai ar ielūgumu",
+  "title": "Jūsu komanda. Jūsu rīki. Jauni MI darbinieki.",
+  "euTitle": "Jūsu komanda. Jauni MI darbinieki. Radīts Eiropā",
+  "text": "Nessie dod jums MI darbiniekus ar vārdu, e-pasta adresi, tālruņa numuru un vietu jūsu kanālos. Tie veic jūsu pārdošanas sagatavošanas darbus, atbild klientiem viņu valodā, vada kampaņas un pieskata krājumus — un jautā, pirms kaut kas kļūst svarīgs. Jūsu cilvēki pievēršas klientiem un idejām. Nevienam nav jāzaudē darbs.",
+  "requestInvitation": "Pieprasīt ielūgumu",
+  "downloadAndroid": "Lejupielādēt Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Izpēte",
+      "title": "Tas atrod, kas vajadzīgs.",
+      "text": "Pajautājiet, vai atbilstat ES MI regulai. Tas atver pārlūku, izlasa jūsu vietni, dokumentus un kodu un atgriežas ar to, kas jālabo."
+    },
+    "sales": {
+      "kicker": "Sava pastkaste",
+      "title": "Ienāk e-pasts. Sākas darbs.",
+      "text": "Katram aģentam ir sava adrese. Potenciālais klients raksta uz sales@unlikeotherai.com, un pārdošanas aģents izpēta uzņēmumu, uzraksta, vai tas der, un sagatavo atbildi, ko jums atliek apstiprināt."
+    },
+    "grants": {
+      "kicker": "Vienmēr ieslēgts",
+      "title": "Pajautājiet vienreiz. Tas turpina meklēt.",
+      "text": "Tas pa nakti izpēta dotācijas, līdz rītam sagatavo piecus pieteikumus jūsu apstiprināšanai un piedāvā pārbaudīt vēlreiz ik pēc divām nedēļām — bez dežuranta."
+    },
+    "gatePlan": {
+      "kicker": "Darba nodošana",
+      "title": "Darba nodošana bez sanāksmēm.",
+      "text": "Viens izpilddirektora teikums: pētnieks ķeras pie darba, produkta vadītājs ieraksta uzdevumus galvenajā dēlī, un plāns atgriežas apstiprināšanai."
+    },
+    "gateBuild": {
+      "kicker": "Jūsu cilvēki",
+      "title": "Katrs cilvēks vada komandu.",
+      "text": "Tehniskais direktors izstrādā uzdevumus pa vienam, testētājs palaiž lietotni uz īsta Mac, un izlaidums gaida vienu klikšķi — viena loma, visas nodaļas darba apjoms."
+    }
+  },
+  "callouts": {
+    "compliance": ["Lasa jūsu vietni", "Dokumenti un kods pārbaudīti", "Atrasti 3 labojumi · saglabāti Dokumentos"],
+    "sales": ["Jauns e-pasts uz sales@", "Potenciālais klients analizēts", "Atbilde nosūtīta"],
+    "grants": ["Atrastas 3 dotācijas", "5 pieteikumi gatavi", "Pārbauda vēlreiz ik pēc 2 nedēļām"],
+    "gatePlan": ["Izpēte pabeigta", "5 uzdevumi galvenajā dēlī", "Plāns apstiprināts"],
+    "gateBuild": ["Visi 5 uzdevumi izstrādāti", "Testi izieti uz īsta Mac", "Izlaists 1.0.0"]
+  },
+  "departments": {
+    "kicker": "Ko tie dara visu dienu",
+    "tabsLabel": "Komandas",
+    "teams": {
+      "sales": {
+        "label": "Pārdošana",
+        "title": "Uzlabojiet pārdošanu.",
+        "summary": "No formas, kas aizpildīta pusnaktī, līdz rezervētai demonstrācijai. Jums jāapstiprina tikai atbilde.",
+        "stages": ["Ienāk potenciālais klients", "Izpēta", "Sagatavo atbildi", "Jūs apstiprināt", "Tikšanās rezervēta"]
+      },
+      "marketing": {
+        "label": "Mārketings",
+        "title": "Turiet ritmu.",
+        "summary": "No izlaiduma top nedēļas ieraksti. Jūs tos apstiprināt vienreiz.",
+        "stages": ["Iznāk izlaidums", "Raksta ierakstus", "Izvēlas vizuālos materiālus", "Jūs apstiprināt", "Nedēļa ieplānota"]
+      },
+      "support": {
+        "label": "Atbalsts",
+        "title": "Atbildes no tā, ko jūs patiešām zināt.",
+        "summary": "Jautājumi plkst. 2 naktī, uz kuriem atbild pēc jūsu pašu zināšanu bāzes.",
+        "stages": ["Klients raksta", "Izlasa pasūtījumu", "Pārbauda jūsu dokumentus", "Jūsu noteikumu robežās", "Atbildēts"]
+      },
+      "finance": {
+        "label": "Finanses",
+        "title": "Aizveriet grāmatas bez bezmiega naktīm.",
+        "summary": "Nokavētie rēķini tiek atgādināti katru nedēļu — jūsu tonī.",
+        "stages": ["Pirmdienas pārbaude", "Atrod nokavēto", "Raksta atgādinājumus", "Jūs apstiprināt", "Nauda ienāk"]
+      },
+      "operations": {
+        "label": "Operācijas",
+        "title": "Turiet darbu kustībā.",
+        "summary": "Klienti par kavējumu uzzina, pirms viņiem jājautā.",
+        "stages": ["Kavējums ziņots", "Atrod pasūtījumus", "Informē klientus", "Atjaunina dēli", "Neviens nesteidzina"]
+      },
+      "hr": {
+        "label": "Personāls",
+        "title": "Parūpējieties par savējiem.",
+        "summary": "Jaunā darbinieka pirmā diena ir sagatavota, pirms viņš ierodas.",
+        "stages": ["Līgums parakstīts", "Izveido kontus", "Nosūta sveicienu", "Vadītājs apstiprina", "Pirmā diena gatava"]
+      }
+    }
+  }
+}
