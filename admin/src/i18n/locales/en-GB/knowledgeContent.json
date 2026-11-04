@@ -297,5 +297,6 @@
   "shareLink": "Share link",
   "shareLinkCopied": "Link copied. Only people with access can open it.",
   "shareLinkUpdateApp": "Update the Nessie app to share links, or open this document in your browser.",
-  "shareLinkFailed": "Could not share the link. Try again."
+  "shareLinkFailed": "Could not share the link. Try again.",
+  "shareLinkHint": "Share link with people who already have access"
 }

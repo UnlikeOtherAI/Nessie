@@ -6,13 +6,22 @@ export type LinkShareMessage = {
 }
 export type LinkShareOutcome = 'opened' | 'dismissed' | 'failed'
 
-/** Accept only credential-free document links from the hosted admin document. */
-export const parseLinkShareMessage = (value: unknown, source: string, adminUrl: string): LinkShareMessage | null => {
+/** Only the trusted web document can receive a correlated response. */
+export const linkShareRequestId = (value: unknown, source: string, adminUrl: string): string | null => {
   if (!value || typeof value !== 'object') return null
   const message = value as Partial<LinkShareMessage>
   if (message.type !== 'nessie:share-link' || typeof message.id !== 'string'
-    || !/^[\w-]{1,80}$/.test(message.id) || typeof message.title !== 'string'
-    || message.title.length > 500 || typeof message.url !== 'string' || message.url.length > 2048) return null
+    || !/^[\w-]{1,80}$/.test(message.id)) return null
+  try { return new URL(source).origin === new URL(adminUrl).origin ? message.id : null }
+  catch { return null }
+}
+
+/** Accept only credential-free document links from the hosted admin document. */
+export const parseLinkShareMessage = (value: unknown, source: string, adminUrl: string): LinkShareMessage | null => {
+  if (!linkShareRequestId(value, source, adminUrl)) return null
+  const message = value as Partial<LinkShareMessage>
+  if (typeof message.title !== 'string' || message.title.length > 500
+    || typeof message.url !== 'string' || message.url.length > 2048) return null
   try {
     const url = new URL(message.url)
     const origin = new URL(adminUrl).origin

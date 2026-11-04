@@ -5,7 +5,7 @@ export class DocumentLinkShareError extends Error {
 }
 
 /** Called directly from the person's tap to preserve browser user activation. */
-export const shareDocumentLink = async (title: string, url: string): Promise<'shared' | 'copied' | 'dismissed'> => {
+export const shareDocumentLink = async (title: string, url: string, signal?: AbortSignal): Promise<'shared' | 'copied' | 'dismissed'> => {
   if (isReactNativeWebView()) {
     if (!readNativeShellInfo()?.linkShare) throw new DocumentLinkShareError('unsupported')
     const host = window as Window & { ReactNativeWebView?: { postMessage: (value: string) => void } }
@@ -14,7 +14,12 @@ export const shareDocumentLink = async (title: string, url: string): Promise<'sh
     const id = crypto.randomUUID()
     return new Promise((resolve, reject) => {
       const eventName = 'nessie:native-link-share-result'
-      const cleanup = (): void => { window.removeEventListener(eventName, receive); clearTimeout(timeout) }
+      const cleanup = (): void => {
+        window.removeEventListener(eventName, receive)
+        signal?.removeEventListener('abort', abort)
+        clearTimeout(timeout)
+      }
+      const abort = (): void => { cleanup(); reject(new DOMException('Sharing retired', 'AbortError')) }
       const receive = (event: Event): void => {
         const result = (event as CustomEvent<{ id?: string; outcome?: string }>).detail
         if (result?.id !== id || !['opened', 'dismissed', 'failed'].includes(result.outcome ?? '')) return
@@ -24,6 +29,8 @@ export const shareDocumentLink = async (title: string, url: string): Promise<'sh
       }
       const timeout = setTimeout(() => { cleanup(); reject(new DocumentLinkShareError('failed')) }, 300_000)
       window.addEventListener(eventName, receive)
+      signal?.addEventListener('abort', abort, { once: true })
+      if (signal?.aborted) { abort(); return }
       try { bridge.postMessage(JSON.stringify({ type: 'nessie:share-link', id, title: title.slice(0, 500), url })) }
       catch (error) { cleanup(); reject(error) }
     })

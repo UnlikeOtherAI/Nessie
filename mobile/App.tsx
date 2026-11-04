@@ -1,4 +1,4 @@
-import { createNativeLinkSharer, linkShareResultScript, parseLinkShareMessage } from './src/lib/native-link-share'
+import { createNativeLinkSharer, linkShareRequestId, linkShareResultScript, parseLinkShareMessage } from './src/lib/native-link-share'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
   AppState,
@@ -321,8 +321,13 @@ const Shell = (): React.JSX.Element => {
     } catch {
       return
     }
-    const linkShare = parseLinkShareMessage(msg, event.nativeEvent.url, ADMIN_URL)
-    if (linkShare) { void linkSharer.receive(linkShare); return }
+    const shareId = linkShareRequestId(msg, event.nativeEvent.url, ADMIN_URL)
+    if (shareId) {
+      const linkShare = parseLinkShareMessage(msg, event.nativeEvent.url, ADMIN_URL)
+      if (linkShare) void linkSharer.receive(linkShare)
+      else runScript(linkShareResultScript(shareId, 'failed'))
+      return
+    }
     receiveNativeLocale(msg)
     if (isFileExportMessage(msg)) {
       if (isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) void fileExporter.receive(msg)

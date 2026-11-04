@@ -34,11 +34,11 @@ try {
       const current = page.locator('[data-phone-navigation-layer="current"]')
       const create = current.getByRole('button', { name: 'New', exact: true })
       await create.click().catch(async error => {
-        await page.screenshot({ path: resolve(output, 'failure.png') })
+        await page.screenshot({ animations: 'disabled', path: resolve(output, 'failure.png') })
         console.error(await page.locator('body').innerText(), errors)
         throw error
       })
-      await page.screenshot({ path: resolve(output, `upload-menu-${project ? 'project' : 'docs'}-${width}.png`) })
+      await page.screenshot({ animations: 'disabled', path: resolve(output, `upload-menu-${project ? 'project' : 'docs'}-${width}.png`) })
       const chooser = page.waitForEvent('filechooser')
       await page.getByRole('menuitem', { name: 'Upload…', exact: true }).click()
       await (await chooser).setFiles({ name: 'mobile-note.txt', mimeType: 'text/plain', buffer: Buffer.from('Mobile upload proof') })
@@ -66,7 +66,7 @@ try {
         }))
       }
       await page.goto(`${base}/${plainId}?view=columns`)
-      const share = page.getByRole('button', { name: 'Share link', exact: true })
+      const share = page.getByRole('button', { name: 'Share link with people who already have access', exact: true })
       await share.waitFor()
       await page.evaluate(() => {
         window.sharedLinks = []
@@ -78,7 +78,7 @@ try {
       const shared = await page.evaluate(() => window.sharedLinks[0])
       assert.equal(shared.title, target.title)
       assert.equal(shared.url, `${ADMIN_URL}/knowledge-base/spaces/${spaceId}?pageId=${plainId}`)
-      await page.screenshot({ path: resolve(output, `share-${kind}-${width}.png`) })
+      await page.screenshot({ animations: 'disabled', path: resolve(output, `share-${kind}-${width}.png`) })
       await page.evaluate(() => {
         window.nativeShares = []
         window.__nessieNativeShell = { linkShare: true }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createNativeLinkSharer, linkShareResultScript, parseLinkShareMessage } from './native-link-share'
+import { createNativeLinkSharer, linkShareRequestId, linkShareResultScript, parseLinkShareMessage } from './native-link-share'
 
 const origin = 'https://app.nessie.works'
 const message = { type: 'nessie:share-link', id: 'request-1', title: 'Smlouva.pdf',
@@ -15,6 +15,8 @@ test('document sharing validates source, URL and bounded payload before the OS s
     assert.equal(parseLinkShareMessage({ ...message, url }, origin, origin), null)
   }
   assert.equal(parseLinkShareMessage(message, 'https://attacker.test', origin), null)
+  assert.equal(linkShareRequestId(message, 'https://attacker.test', origin), null)
+  assert.equal(linkShareRequestId({ ...message, url: 'invalid' }, origin, origin), message.id)
   assert.equal(parseLinkShareMessage({ ...message, title: 'x'.repeat(501) }, origin, origin), null)
 })
 
