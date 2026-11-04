@@ -324,10 +324,10 @@ export type RecordedRecallOutcome = {
 /**
  * The outcome of the memories a run applied, from evidence that is not the
  * agent's own claim. Only applied rows take one — a memory merely shown gets
- * none — and the first source to decide wins: a later write overwrites only
- * `unknown`. `passed_count` / `failed_count` move in the same statement, once
- * per row, so a redelivered verdict counts nothing twice. Returns the rows it
- * decided (none when nothing was applied or every row already had a verdict).
+ * none. A later failure replaces a pass; a failure is never erased by a later
+ * pass. Counters move with the ledger in the same statement, subtracting a
+ * superseded pass, so concurrent or repeated evidence counts once. Returns
+ * the rows whose verdict changed.
  */
 export const recordRecallOutcome = async (
   input: RecordRecallOutcomeInput,
@@ -337,26 +337,32 @@ export const recordRecallOutcome = async (
   const runId = 'runId' in input.target ? input.target.runId : null
   const { rows } = await db.query(
     `WITH target AS (
-       SELECT tr.id FROM thought_recalls tr
+       SELECT tr.id, tr.outcome AS previous_outcome FROM thought_recalls tr
        JOIN thoughts t ON t.id = tr.thought_id AND t.organization_id = $3::uuid
        WHERE (($1::uuid IS NOT NULL AND tr.id = $1::uuid) OR ($2::uuid IS NOT NULL AND tr.run_id = $2::uuid))
-         AND tr.applied_at IS NOT NULL
-         AND (tr.outcome IS NULL OR tr.outcome = 'unknown')
+         AND tr.applied_at IS NOT NULL AND t.deleted_at IS NULL
+         AND tr.outcome IS DISTINCT FROM $4::text
+         AND (tr.outcome IS NULL OR tr.outcome = 'unknown' OR ($4::text = 'fail' AND tr.outcome = 'pass'))
        FOR UPDATE OF tr
      ),
      decided AS (
        UPDATE thought_recalls tr
        SET outcome = $4::text, outcome_source = $5::text, outcome_at = now()
        FROM target
-       WHERE tr.id = target.id AND (tr.outcome IS NULL OR tr.outcome = 'unknown')
-       RETURNING tr.id, tr.thought_id, tr.run_id, tr.remember_revision_id, tr.remember_bundle_hash
+       WHERE tr.id = target.id AND tr.outcome IS DISTINCT FROM $4::text
+         AND (tr.outcome IS NULL OR tr.outcome = 'unknown' OR ($4::text = 'fail' AND tr.outcome = 'pass'))
+       RETURNING tr.id, tr.thought_id, tr.run_id, tr.remember_revision_id, tr.remember_bundle_hash,
+                 target.previous_outcome
      ),
      counted AS (
-       SELECT thought_id, count(*)::int AS n FROM decided GROUP BY thought_id
+       SELECT thought_id, count(*)::int AS n,
+              count(*) FILTER (WHERE previous_outcome = 'pass')::int AS previous_passes
+       FROM decided GROUP BY thought_id
      ),
      bumped AS (
        UPDATE thoughts t
-       SET passed_count = t.passed_count + CASE WHEN $4::text = 'pass' THEN counted.n ELSE 0 END,
+       SET passed_count = t.passed_count + CASE WHEN $4::text = 'pass' THEN counted.n ELSE 0 END
+                          - counted.previous_passes,
            failed_count = t.failed_count + CASE WHEN $4::text = 'fail' THEN counted.n ELSE 0 END
        FROM counted
        WHERE t.id = counted.thought_id AND $4::text IN ('pass', 'fail')

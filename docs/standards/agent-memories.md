@@ -280,14 +280,15 @@ exactly as before.
     the room's existing Jev decision judged it — both the one-on-one judgement
     and the channel policy ask, in the evaluation they already make, whether
     the latest message corrects the agent reply right before it, and pin the
-    answer as `correctsPreviousReply` (`fail` when it does, `pass` when it
-    does not; nothing when Jev was not asked or not sure, or the room's
+    answer as `correctsPreviousReply` (`fail` when it does; a non-correction
+    remains unknown, as does an uncertain answer or one the room's
     decision does not ask Jev); a 👍 (`pass`) or 👎 (`fail`) **reaction** on a
     reply a run wrote (`postedByRunId`); and a run that ends **failed or
     cancelled** (`terminal`, `fail`). A completed run writes nothing by
-    itself. The first source to decide wins and a later one overwrites only
-    `unknown`; `passed_count` / `failed_count` move in the same statement,
-    once per row, so a redelivered verdict counts once. Taking a thumb back
+    itself. A later failure replaces a pass and cannot be erased by another
+    pass. The superseded pass is subtracted; `passed_count` / `failed_count`
+    move with the ledger in the same statement, so concurrent or redelivered
+    evidence counts once. Taking a thumb back
     withdraws nothing. The older `user_signal` route
     (`PUT /api/thoughts/recalls/:id/signal`) is superseded by outcomes and has
     no caller.
