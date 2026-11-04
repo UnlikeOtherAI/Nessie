@@ -124,19 +124,24 @@ with zero skipped tests. The API run includes the multilingual ZIP round trip
 and an actual symlink rejection. The folder-sync gate also passed: knowledge
 (46) and executor-manage (38), including exclusion of packages from native
 snapshots while ordinary documents remain available.
-All seven translation catalogs pass.
+After the phone upload integration, API (66, including the workspace declaration
+boundary), admin (42) and document-link sharing (2) checks passed at `aad86d16b7`.
+The renderer build copies its public declarations into `dist`, as required by
+the API build contract. All seven translation catalogs pass.
 
 Headless Chrome on Maxis exercised production UI with fixture HTTP/live
-boundaries at 1440 × 900 and 390 × 900, revision `2ec5b3f8ab`. Both journeys
+boundaries at 1440 × 900 and 390 × 900, revision `30614bf699`. Both journeys
 created a package through Documents, followed page buttons, synchronized Lines
 and shared-footer edits with a second browser context, displayed another
 participant's file location, recovered from a stale revision and disconnected
 live lane, and sent/reopened the private editing chat. The preview ran under
 the hosted `script-src 'self'` restriction; no application exceptions or CSP
-violations occurred. The phone uses the existing More page actions menu.
+violations occurred. The phone uses the existing More page actions menu. The folder-upload and
+link-sharing browser journey also passed at 390/1280 px on `30614bf699`, including
+returning from a selected nested folder and retaining the correct upload target.
 
 [Browser results and screenshots](../evidence/2026-11-04-wireframe-packages/)
-pair the actual base `5e44feb1a2` with implementation `2ec5b3f8ab` in the same theme
+pair the actual base `13937869a3` with implementation `30614bf699` in the same theme
 and viewport. The new viewer, creation dialog and chat have no base equivalent.
 These fixtures do not establish real DeepSeek edits, deployed cross-device
 behavior, or physical voice input. The authenticated FullSend journey covers
