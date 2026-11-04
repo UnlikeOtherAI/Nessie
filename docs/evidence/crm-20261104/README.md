@@ -7,7 +7,7 @@ pair directly, with Before on the left and After on the right.
 
 ## Source and capture method
 
-- Before is the actual `2c7b7cad05c802a41db15da69e15aaca4674c067` source,
+- Before is the actual `25cde616a70c15c9e0289694e6ac00457b1d0dba` source,
   installed in a separate baseline worktree. Its product components were not edited.
 - Final is the implementation in the commit containing this manifest. The
   screenshots use the Nessie theme, English (UK), London timezone and headless Chrome.
@@ -42,8 +42,8 @@ duplicate setup/history fixtures are omitted from the manifest.
 Focused Turbo gates passed with a migrated, dedicated PostgreSQL database and
 `DATABASE_URL`/`TZ=UTC` exported. The schemas, db, runtime, team-admin, API,
 worker and admin gates cover the relevant contracts; no database tests skipped.
-The API/core/admin run completed 47 tasks, the worker services/outreach run 34,
-and the final sender-process rerun 33. Focused typecheck completed 39 tasks;
+The combined services, outreach and alerts run after integration completed
+53 tasks, including the service-health tenant/team regression. Focused typecheck completed 39 tasks;
 root lint, all seven translation catalogs and the four local disclosure UI
 tests passed. Both browser journeys passed at desktop and phone widths.
 
@@ -51,8 +51,10 @@ An independent visual reviewer inspected every captured state and the final
 replacement images. The review led to phone field/table fixes, expanded review
 wording, explicit resolved-approval status and guarded template insertion.
 
-Local verification ran on Minis under the permitted fallback: Maxis was occupied
-and its separate verification checkout could not finish dependency installation.
+The browser/database runs used Minis and its prepared isolated database.
+Initial compilation used the permitted Minis fallback while Maxis was occupied
+and its separate verification checkout was still installing dependencies.
+Any additional Maxis results are recorded in the PR's Testing section.
 No local native build or install was run. GitHub reports the required CI checks
 for the final revision separately.
 

@@ -70,3 +70,5 @@ For the shared disclosure renderer, run `node scripts/run-tests.mjs ui
 test/agent-card-details-block.test.ts` from `admin/` locally. The outreach browser
 journey checks expanded wording, replacement reviews, phone action bounds and
 resolved approvals; the services journey checks inserted fields and draft reload.
+Both journeys start a fresh Vite process with the existing source-fixture
+aliases enabled, so dependency builds cannot reload the page by rewriting `dist`.

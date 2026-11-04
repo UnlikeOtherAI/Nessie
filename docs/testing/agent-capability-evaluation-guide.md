@@ -365,6 +365,39 @@ delivery evidence separate from the controlled [email responder gate](clients-em
 - [ ] Revoked manager/monitor access, human takeover and uncertain SMTP delivery stop another send.
 - [ ] Ordinary personal mailbox sends retain their approval flow.
 
+## Clients customer services and outreach
+
+When requested, use an isolated team and controlled providers. The contracts and
+focused checks are [customer services](../standards/clients-services.md),
+[outreach](../standards/outreach.md) and [Mail and Clients gates](focused-gates/mail-and-clients.md).
+Do not treat this manual model evaluation as a release requirement.
+
+- [ ] A live channel manager configures a service through `clients_service_configure`.
+  Its home is the channel's Services section. The agent names the capability,
+  approval mode and customer identity requirement accurately; another team's
+  channel and a caller without manager authority are refused.
+- [ ] A customer asks in Czech, Japanese, slang or misspelled language. The
+  responder uses `clients_services` and `clients_service_request` to propose
+  validated fields. A separate run receives those fields and the saved
+  procedure, without receiving the customer's conversation or extra tools.
+- [ ] An Ask service waits for a person's exact approval. An automatic service
+  uses its saved grant. Both remain within the named app, browser origins or
+  owner calendar; neither substitutes another account or asks for broader access.
+- [ ] Revocation or the ten-minute deadline hands the request to a person.
+  A worker takeover preserves the original deadline. The Inbox request line
+  leads to the service's activity, result and refusal rather than a hidden run.
+- [ ] `clients_batch_propose` presents a selected-team batch for a person to
+  review. An unattended proposal stores only its definition. The manager's
+  review shows audience exclusions, exact wording per language and estimated
+  cost; only the person's Send admits it.
+- [ ] Another review changes the audience or observed language. The old Send
+  cannot approve that newer message silently; the person sees it and presses
+  Send again. Unknown delivery is never resent, and Resume rechecks authority.
+- [ ] `clients_template_list` agrees with Outreach → Templates and the composer's
+  Insert template. Unfilled inserted fields block Send after reload. WhatsApp
+  uses the exact approved revision; template approval is not evidence of live
+  WhatsApp delivery, which remains a separate channel integration.
+
 ## To-dos, progress, templates and reminders
 
 - [ ] A substantial ordinary request leads to an appropriate persistent checklist without naming the tool.

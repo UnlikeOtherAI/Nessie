@@ -223,7 +223,7 @@ const pass = async (browser, viewport) => {
 
 const run = async () => {
   await mkdir(shots, { recursive: true })
-  const admin = await startAdmin()
+  const admin = await startAdmin({ workspaceSources: true })
   const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
   try {
     await pass(browser, 'desktop')

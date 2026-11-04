@@ -1,5 +1,5 @@
 {
-  "baseRevision": "2c7b7cad05c802a41db15da69e15aaca4674c067",
+  "baseRevision": "25cde616a70c15c9e0289694e6ac00457b1d0dba",
   "finalSource": "The repository commit containing this manifest",
   "theme": "nessie",
   "browser": "Headless Chrome, Playwright",
@@ -415,7 +415,7 @@
       "beforeNote": "New service or template-insertion state; no prior equivalent.",
       "after": {
         "file": "after/services/phone-inbox-insert-template.png",
-        "sha256": "d5cdd384fcd7316c368b32514c31023fda4689f7c7f574a42e9fc047d450cf32",
+        "sha256": "d94f854bc0decea880976079d6c64b4aeebea056201e9385c332c93a221ac96c",
         "width": 390,
         "height": 844
       }
@@ -459,7 +459,7 @@
       "beforeNote": "New service or template-insertion state; no prior equivalent.",
       "after": {
         "file": "after/services/phone-inbox-template-inserted.png",
-        "sha256": "02b7eb18df08f57507bb2966bc2ba2ea3e1c3e2c79ccb4b41fae65c1fe2ae4b0",
+        "sha256": "4a9bed840527686b047722de8fa83b2921c3a5a54b4e6eaa6d89c86dc90ccb42",
         "width": 390,
         "height": 844
       }
@@ -997,7 +997,7 @@
       "beforeNote": "New outreach page or state; no prior equivalent.",
       "after": {
         "file": "after/outreach/dialog-review-replaced-1280.png",
-        "sha256": "301363328f24bbaa9b5d436cc1e6a141061fe32f1b1f6458892f487258e03b87",
+        "sha256": "04ba832cdb4ef91df310fc2ca07fffb1e2cfc4cc746e26a74d92097a2021e859",
         "width": 1280,
         "height": 900
       }
@@ -1010,7 +1010,7 @@
       "beforeNote": "New outreach page or state; no prior equivalent.",
       "after": {
         "file": "after/outreach/dialog-review-replaced-390.png",
-        "sha256": "bb7e508f53d1cf8beb578acc15b84ca12469e1947ba82ba3b20aa1135cefcc45",
+        "sha256": "e43f7ff1454a03c224b1ad2c7fc23937cf34bb931258b9dbcc8c8bc5f7ed0f83",
         "width": 390,
         "height": 900
       }
@@ -1075,7 +1075,7 @@
       "beforeNote": "New outreach page or state; no prior equivalent.",
       "after": {
         "file": "after/outreach/flow-braces-1280.png",
-        "sha256": "3003d1e292f2b86d25c13af951b85b2d75462d2d08adb71af77fd6554025cf29",
+        "sha256": "bfc32946e94ed5fe5085a6a052da4f48bd24a1dc269939cc105c15709cf6ab7d",
         "width": 1280,
         "height": 900
       }
@@ -1646,7 +1646,7 @@
       "beforeNote": null,
       "after": {
         "file": "after/doorways/desktop-list-menu.png",
-        "sha256": "81b81d3c458aa4000a2c99190c3708db0b1a2dfddc434dd37464118aa7b2b40d",
+        "sha256": "5663c27d2b8f70ca27c046debca5aaa742935621079f89dbb3aa60723b45ba08",
         "width": 1280,
         "height": 800
       }
@@ -1657,14 +1657,14 @@
       "device": "phone",
       "before": {
         "file": "before/doorways/phone-list-menu.png",
-        "sha256": "5327d6935165df2d497280356845ce2880f1ac80c15b0c81e21405065b6dffce",
+        "sha256": "7c35404778b743ecfdded471d2fcd7937eef9a0c54b4deff9268a859f9919d8b",
         "width": 390,
         "height": 844
       },
       "beforeNote": null,
       "after": {
         "file": "after/doorways/phone-list-menu.png",
-        "sha256": "5e14995da7c8789bbe651bc5ed7f6e091bccde7a191d0e05e5428fb72ba02db9",
+        "sha256": "25151ff2b9484cc7a87e2cbc17e6e8fdf097dfeb874ed0fecd89e25af6ad8624",
         "width": 390,
         "height": 844
       }
