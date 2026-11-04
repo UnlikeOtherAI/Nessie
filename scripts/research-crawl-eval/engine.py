@@ -21,13 +21,20 @@ def scrapling_extract(page):
 
 async def run(payload):
     name = payload["engine"]
+    pruned = name in ("crawl4ai-pruned", "crawl4ai-http-pruned")
     started = time.perf_counter()
     if name.startswith("crawl4ai"):
         from crawl4ai import AsyncWebCrawler, BrowserConfig, CacheMode, CrawlerRunConfig
         from crawl4ai.content_filter_strategy_lxml import PruningContentFilterLXML
         from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
 
-        crawler = AsyncWebCrawler(config=BrowserConfig(headless=True, verbose=False, text_mode=True))
+        if name == "crawl4ai-http-pruned":
+            from crawl4ai import HTTPCrawlerConfig
+            from crawl4ai.async_crawler_strategy import AsyncHTTPCrawlerStrategy
+            crawler = AsyncWebCrawler(crawler_strategy=AsyncHTTPCrawlerStrategy(
+                browser_config=HTTPCrawlerConfig(method="GET", verify_ssl=True, follow_redirects=True)))
+        else:
+            crawler = AsyncWebCrawler(config=BrowserConfig(headless=True, verbose=False, text_mode=True))
         await crawler.start()
         library_version = version("crawl4ai")
     else:
@@ -55,15 +62,15 @@ async def run(payload):
                 if name.startswith("crawl4ai"):
                     config = CrawlerRunConfig(
                         cache_mode=CacheMode.BYPASS, page_timeout=20000,
-                        wait_for=f"css:{trial['ready']}" if trial.get("ready") else None,
+                        wait_for=f"css:{trial['ready']}" if trial.get("ready") and name != "crawl4ai-http-pruned" else None,
                         markdown_generator=DefaultMarkdownGenerator(
                             content_filter=PruningContentFilterLXML()
-                        ) if name == "crawl4ai-pruned" else None,
+                        ) if pruned else None,
                         verbose=False,
                     )
                     page = await crawler.arun(trial["url"], config=config)
                     markdown = page.markdown
-                    text = ((markdown.fit_markdown if name == "crawl4ai-pruned" else markdown.raw_markdown)
+                    text = ((markdown.fit_markdown if pruned else markdown.raw_markdown)
                             if markdown else "")
                     status, final_url, html = page.status_code, page.url, page.html or ""
                     error = page.error_message if not page.success else None

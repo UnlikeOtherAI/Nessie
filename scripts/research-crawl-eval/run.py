@@ -23,7 +23,7 @@ from corpus import FIXTURES, LIVE
 from quality import score
 
 
-ENGINES = ("crawl4ai-raw", "crawl4ai-pruned", "scrapling-http", "scrapling-browser")
+ENGINES = ("crawl4ai-raw", "crawl4ai-pruned", "scrapling-http", "scrapling-browser", "crawl4ai-http-pruned")
 
 
 class FixtureHandler(BaseHTTPRequestHandler):
