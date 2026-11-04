@@ -93,6 +93,12 @@ each read is kept to one pass over the visibility predicate:
 - **The total is opt-in.** `meta.total` counts every matching record, a second
   full pass, so it is returned only for `includeTotal=true`. The Alerts page
   asks for it ("26–50 of 134"); the bell does not.
+- **The page's limit never meets the predicate.** The predicate compiles to
+  about 115 joins; Postgres plans it in about a tenth of a second, but with a
+  `LIMIT` its planner searched for 8–9 s locally. `readVisibleAlertPage` takes
+  the limit on the recipient's own rows (one index range), applies the
+  predicate to that window by id, and widens the window until the page is full
+  or the rows run out, so the page is the one a single limited query returns.
 - **The summary is one query.** Every unread visible row is read once by id,
   kind and project; its length is `unreadCount` and the Board/Docs sections
   come from the same rows.

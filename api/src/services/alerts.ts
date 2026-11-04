@@ -18,6 +18,7 @@ import {
   TeamInvitationAlertMetadataSchema,
   type UserAlertRecord,
 } from '../contracts/alerts.js'
+import { readVisibleAlertPage } from './alert-page.js'
 import { withBudgetScopeNames } from './budget-scope-names.js'
 import { consumeAlertReaderAuthority, type AlertReader, type AlertReaderInput } from './alert-reader-authority.js'
 import type { UserAlertReaderAuthority } from '@nessie/db'
@@ -287,21 +288,14 @@ export const listUserAlerts = async (
   const total = input.includeTotal ? await prisma.userAlert.count({ where: { AND: conditions } }) : undefined
 
   const parsed = decodeKeysetCursor(input.cursor)
-  const backwards = input.direction === 'backward'
-  if (parsed) {
-    conditions.push({ OR: [
-      { createdAt: { [backwards ? 'gt' : 'lt']: parsed.createdAt } },
-      { createdAt: parsed.createdAt, id: { [backwards ? 'gt' : 'lt']: parsed.id } },
-    ] })
-  }
-
-  const rows = await prisma.userAlert.findMany({
-    where: { AND: conditions },
-    orderBy: backwards
-      ? [{ createdAt: 'asc' }, { id: 'asc' }]
-      : [{ createdAt: 'desc' }, { id: 'desc' }],
+  const rows = await readVisibleAlertPage(prisma, {
+    recipient: { organizationId: input.organizationId, userId: input.userId,
+      ...(input.unreadOnly ? { readAt: null } : {}) },
+    visible: { AND: conditions },
+    cursor: parsed,
+    backwards: input.direction === 'backward',
     take: limit + 1,
-    include: alertInclude,
+    read: (where, orderBy) => prisma.userAlert.findMany({ where, orderBy, include: alertInclude }),
   })
 
   const page = buildPage({
