@@ -1,0 +1,187 @@
+documentType: page
+specVersion: "1.1"
+id: m_report_income
+page:
+  id: m_report_income
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_10987
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_10985
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reports
+            - id: icon_10986
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_10984
+              component: heading
+              props:
+                text: Income and spending
+                level: 1
+              size:
+                width: 180
+            - id: button_10983
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_10992
+          component: divider
+          props: {}
+        - id: paragraph_1332
+          component: paragraph
+          props:
+            text: 1–4 November 2026 · recorded to 4 Nov · GBP · transaction date · Europe/London
+        - id: row_1336
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: stat_1333
+              component: stat
+              props:
+                label: Income
+                value: £450.00
+            - id: stat_1334
+              component: stat
+              props:
+                label: Spending
+                value: £1,008.00
+            - id: stat_1335
+              component: stat
+              props:
+                label: Difference
+                value: −£558.00
+        - id: chart_1337
+          component: image
+          props:
+            src: income.svg
+            alt: Recorded income and spending
+            ratio: "62:33"
+        - id: paragraph_1338
+          component: paragraph
+          props:
+            text: Spending is £558.00 more than income. This is not statutory profit or tax due.
+        - id: alert_1339
+          component: alert
+          props:
+            text: >-
+              Euro cloud services · €29.00 dated 2 November lacks an EUR → GBP rate and is excluded from
+              conversion. Unlinked receipts and unpaid invoices are not cash movements.
+            variant: warning
+        - id: row_1343
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1340
+              component: button
+              props:
+                label: Inspect source transactions
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions
+            - id: button_1341
+              component: button
+              props:
+                label: Resolve missing rate
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_exchange_rates
+            - id: button_1342
+              component: button
+              props:
+                label: Ask agent about this report
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_export
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_10993
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_10988
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10989
+          component: paragraph
+          props:
+            text: Income and spending
+        - id: button_10982
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Income and spending · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10990
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

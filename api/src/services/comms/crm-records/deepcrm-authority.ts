@@ -6,6 +6,7 @@ import { deepCrmPayload, deepCrmMutation } from './deepcrm-transport.js'
 import { CrmRecordError, schemaFingerprint } from './provider.js'
 import type { CrmAuthorityProvider, CrmAuthorityCatalog } from './authority-provider.js'
 import { clientOpeningHoursJsonSchema, profileRelationKey } from './profile-definitions.js'
+import { createDeepCrmJournal } from './deepcrm-journal.js'
 
 const Snapshot = z.object({
   schema_version: z.number().int(),
@@ -25,6 +26,7 @@ const Snapshot = z.object({
         id: z.string(),
         slug: z.string(),
         forward_name: z.string(),
+        inverse_name: z.string().optional(),
         from_object_type: z.string().nullable(),
         to_object_type: z.string().nullable(),
         cardinality: z.enum(['one_to_one', 'one_to_many', 'many_to_one', 'many_to_many']),
@@ -70,6 +72,7 @@ export const createDeepCrmAuthorityProvider = (input: {
         id: relation.id,
         key: relation.slug,
         label: relation.forward_name,
+        inverseLabel: relation.inverse_name,
         fromObjectId: id(relation.from_object_type),
         toObjectId: id(relation.to_object_type),
         cardinality: relation.cardinality,
@@ -105,6 +108,7 @@ export const createDeepCrmAuthorityProvider = (input: {
     })
   }
   return {
+    journal: createDeepCrmJournal(input.call, catalog),
     catalog,
     record,
     async defineObject(definition, idempotencyKey) {

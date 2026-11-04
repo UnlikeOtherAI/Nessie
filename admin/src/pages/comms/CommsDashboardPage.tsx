@@ -15,8 +15,7 @@ import { Icon } from '../../components/primitives/icons'
 import { HelpRailLayout, useHelpRail } from '../../components/shared/HelpRail'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
-import { useCustomerAuthorities, useSelectCustomerAuthority } from '../../facades/comms-crm/hooks'
-import { crmSaveFailure, DEEPCRM_DEFAULT_MAPPING } from '../../facades/comms-crm/setup-errors'
+import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
 import { useCommsEndpoints } from '../../facades/comms/hooks'
 import { useCommsOverviewFetching, useCommsOverviewLifecycle, useCommsOverviewQueue, useCommsOverviewTeam, useCommsOverviewTrend, useRefreshCommsOverview } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
@@ -30,7 +29,7 @@ const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
 
 /**
  * The Clients home (docs/plans/2026-09-28-comms/dashboard.md §4 and §7). A
- * team with no channel yet reads the three setup steps where the cards will
+ * team with no channel yet reads the two setup steps where the cards will
  * be, behind an introduction the first time; a team at work reads lifecycle
  * stages, the merge suggestions waiting for an answer, the open queue beside
  * the people working it, and how many conversations opened and closed. Every
@@ -38,7 +37,6 @@ const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
  */
 export const CommsDashboardPage = () => {
   const { t, i18n } = useTranslation('comms')
-  const { t: tCrm } = useTranslation('commsCrm')
   const single = useNavigationLayout() === 'single'
   const [params, setParams] = useSearchParams()
   const { me } = useAuthSession()
@@ -53,7 +51,6 @@ export const CommsDashboardPage = () => {
   // the active team's chosen CRM; the introduction in front of a first-time
   // section is the shell's (ClientsIntroGate).
   const activeTeamId = me?.context.teamId ?? ''
-  const activeTeam = authorities.data?.teams.find((team) => team.id === activeTeamId)
   const activeAuthority = authorities.data?.authorities.find((row) => row.teamId === activeTeamId)
   const setup = {
     channels: endpoints,
@@ -61,26 +58,6 @@ export const CommsDashboardPage = () => {
     recordsProvider: activeAuthority?.provider ?? null,
   }
   const firstTime = isFirstTime(setup)
-
-  // One press sets the active team's records up on DeepCRM's standard template;
-  // the Customer records page keeps the field names for a team that needs them.
-  // A refusal is named in the step with the same sentence that page would use.
-  const selectRecords = useSelectCustomerAuthority()
-  const [recordsFailure, setRecordsFailure] = useState<string | null>(null)
-  const useNessieRecords = () => {
-    if (!activeTeam?.canConfigure) return
-    setRecordsFailure(null)
-    selectRecords.mutate({
-      body: {
-        displayNameAttribute: DEEPCRM_DEFAULT_MAPPING.displayNameAttribute,
-        objectType: DEEPCRM_DEFAULT_MAPPING.objectType,
-        provider: 'deepcrm',
-      },
-      teamId: activeTeamId,
-    }, {
-      onError: (cause) => setRecordsFailure(tCrm(`settings.${crmSaveFailure(cause, 'deepcrm').messageKey}`)),
-    })
-  }
 
   // A linked team is trusted until the team list arrives (the server refuses
   // one the reader cannot see); after that an unknown team reads as All teams.
@@ -206,18 +183,10 @@ export const CommsDashboardPage = () => {
           {!setup.loaded ? null : firstTime ? (
             <ClientsSetupGuide
               canAddChannel={isAdmin}
-              canConfigureRecords={activeTeam?.canConfigure ?? false}
               channels={endpoints}
               mailboxesAvailable={(endpointsQuery.data?.availableMailboxes.length ?? 0) > 0}
               onAddChannel={() => setAddingChannel(true)}
               waitingWebsiteChats={waitingWebsiteChats}
-              onUseNessieRecords={useNessieRecords}
-              records={{
-                canUseNessie: Boolean(activeTeam?.externalTeamId) && authorities.data?.deepCrmAvailable !== false,
-                failure: recordsFailure,
-                pending: selectRecords.isPending,
-                provider: setup.recordsProvider,
-              }}
             />
           ) : cards}
         </div>

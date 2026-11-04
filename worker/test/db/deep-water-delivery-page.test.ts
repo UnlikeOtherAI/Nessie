@@ -105,10 +105,18 @@ const retry = async (fixture: WatchFixture, runId: string) => {
 }
 
 const pageChanges = {
-  // What the Knowledge delete route does to a page: `archivePage`.
+  // What the Knowledge delete route did to a page before archives recorded
+  // their operation: no operation to undo.
   deleted: { status: 'archived' as const },
+  // A page removed outright.
+  removed: { deletedAt: new Date('2026-11-01T00:00:00.000Z') },
   changed: { metadata: { note: 'kept by hand' } },
 }
+
+/** The page's `page_restored` journal rows: what a folder-sync mirror hears of the restore. */
+const restoredRows = (fixture: WatchFixture, pageId: string) => fixture.prisma.knowledgeChangeJournal.findMany({
+  where: { organizationId: fixture.ids.organization, pageId, kind: 'page_restored' },
+})
 
 for (const [how, change] of Object.entries(pageChanges)) {
   withFixture(`a report page ${how} in Documents blocks once, and Retry import puts it back`, async (fixture) => {
@@ -131,8 +139,9 @@ for (const [how, change] of Object.entries(pageChanges)) {
     assert.deepEqual({ status: untouched.status,
       marker: (untouched.metadata as Record<string, unknown>).deepWaterReport }, {
       status: how === 'deleted' ? 'archived' : 'draft',
-      marker: how === 'deleted' ? { runId: run.id, reportFileId: blocked.reportFileId } : undefined,
+      marker: how === 'changed' ? undefined : { runId: run.id, reportFileId: blocked.reportFileId },
     })
+    assert.deepEqual(await restoredRows(fixture, pageId), [])
 
     await retry(fixture, run.id)
     const delivered = await fixture.read(run.id)
@@ -147,6 +156,12 @@ for (const [how, change] of Object.entries(pageChanges)) {
       { runId: run.id, reportFileId: delivered.reportFileId },
     )
     if (how === 'changed') assert.equal((page.metadata as Record<string, unknown>).note, 'kept by hand')
+    // A page that comes back into view is journaled, so a mirror puts it back
+    // too; a re-labelled page never left and journals nothing.
+    const restored = await restoredRows(fixture, pageId)
+    assert.deepEqual(restored.map((row) => ({ spaceId: row.spaceId, revision: row.revision })),
+      how === 'changed' ? [] : [{ spaceId: page.spaceId, revision: untouched.revision + 1 }],
+      'the restore moves the revision and says so')
     assert.equal(await fixture.prisma.knowledgePage.count({ where: { organizationId: fixture.ids.organization } }), 1)
     assert.deepEqual((await notices(fixture, run.id)).map((notice) => notice.kind), ['blocked', 'result'])
   })

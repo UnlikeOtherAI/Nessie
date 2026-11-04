@@ -1,0 +1,123 @@
+documentType: page
+specVersion: "1.1"
+id: m_reconcile_eur_ready
+page:
+  id: m_reconcile_eur_ready
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_11827
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_11825
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reconcile_eur
+            - id: icon_11826
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_11824
+              component: heading
+              props:
+                text: Euro account · ready to reconcile
+                level: 1
+              size:
+                width: 180
+            - id: button_11823
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_11832
+          component: divider
+          props: {}
+        - id: paragraph_1848
+          component: paragraph
+          props:
+            text: "Statement and recorded balance: 2300.00 EUR. Difference: 0.00 EUR."
+        - id: button_1849
+          component: button
+          props:
+            label: Finish reconciliation
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_statement_eur
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_11833
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_11828
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_11829
+          component: paragraph
+          props:
+            text: Euro account · ready to reconcile
+        - id: button_11822
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Euro account · ready to reconcile · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_11830
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

@@ -3,9 +3,8 @@ import type { McpToolResult } from '@nessie/mcp-client'
 import { CustomerProviderError, type CustomerProvider } from './comms-customer-provider.js'
 import { createDeepCrmCustomerProvider } from './comms-deepcrm-customer.js'
 import type { DeepCrmObject } from './comms-deepcrm-data.js'
-import { createHubSpotCustomerProvider } from './comms-hubspot-customer.js'
 
-/** A team's CRM choice, as `CommsCrmAuthority` stores it. */
+/** A team's CRM binding (including historical provider tags), as `CommsCrmAuthority` stores it. */
 export type CustomerAuthority = {
   provider: 'deepcrm' | 'hubspot'
   organizationId: string
@@ -26,8 +25,8 @@ export type CustomerSecretResolver = { resolve(ref: string): Promise<string | nu
 export type DeepCrmCustomerCall = (tool: string, args: DeepCrmObject) => Promise<McpToolResult>
 
 /**
- * The team's CRM as one facade. HubSpot is read with the team's own token. A
- * team on DeepCRM is read through a transport the caller builds for the exact
+ * The team's DeepCRM as one facade. Legacy HubSpot bindings refuse before
+ * any credential read. DeepCRM is read through a transport the caller builds for the exact
  * UOA team, because every DeepCRM call acts for one person: the API's is the
  * signed-in viewer's own (`deepcrm-human-call.ts`), the worker's website chat
  * capture is the widget's CRM identity (`website-chat-crm-capture.ts`). The
@@ -46,12 +45,8 @@ export const customerProviderForAuthority = async (input: {
     orgId: authority.externalOrgId ?? authority.organizationId,
     teamId: authority.externalTeamId ?? authority.teamId,
   }
-  if (authority.provider === 'hubspot') {
-    const accessToken = await input.secretResolver.resolve(authority.connectionRef)
-    if (!accessToken) {
-      throw new CustomerProviderError('UNAVAILABLE', 'HubSpot needs a working connection.')
-    }
-    return createHubSpotCustomerProvider({ ...scope, accessToken })
+  if (authority.provider !== 'deepcrm') {
+    throw new CustomerProviderError('UNAVAILABLE', 'HubSpot is an agent connector, not CRM storage.')
   }
   if (!authority.objectType || !authority.displayNameAttribute) {
     throw new CustomerProviderError('UNAVAILABLE', 'DeepCRM needs its customer schema mapping.')

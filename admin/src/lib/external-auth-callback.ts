@@ -8,8 +8,12 @@ export type ExternalAuthCallbackEnvelope = {
   redirectUri: string
 }
 
+/**
+ * The web redirect URI the provider binds into its code, and the one screen
+ * the callback completes on: `LoginRoute` shows the waiting card instead of
+ * the form while a callback is in the address.
+ */
 export const WEB_EXTERNAL_AUTH_LANDING_PATH = '/login'
-export const WEB_EXTERNAL_AUTH_COMPLETION_PATH = '/login/completing'
 
 export const hasWebExternalAuthCallback = (search: string): boolean => {
   const params = new URLSearchParams(search)
@@ -78,8 +82,7 @@ export const parseWebAuthCallbackUrl = (
   }
   if (
     url.origin !== expectedOrigin
-    || (url.pathname !== WEB_EXTERNAL_AUTH_LANDING_PATH
-      && url.pathname !== WEB_EXTERNAL_AUTH_COMPLETION_PATH)
+    || url.pathname !== WEB_EXTERNAL_AUTH_LANDING_PATH
     || url.hash !== ''
   ) return null
   const callback = parseCallbackParams(url)

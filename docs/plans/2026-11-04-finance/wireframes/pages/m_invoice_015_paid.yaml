@@ -1,0 +1,138 @@
+documentType: page
+specVersion: "1.1"
+id: m_invoice_015_paid
+page:
+  id: m_invoice_015_paid
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_11703
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_11701
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoices
+            - id: icon_11702
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_11700
+              component: heading
+              props:
+                text: INV-015 · paid
+                level: 1
+              size:
+                width: 180
+            - id: button_11699
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_11711
+          component: divider
+          props: {}
+        - id: paragraph_1770
+          component: paragraph
+          props:
+            text: £600.00 received · remaining £0.00 · Main account
+        - id: button_1771
+          component: button
+          props:
+            label: Back to invoices
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_invoices
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_11712
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_11704
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_11705
+          component: paragraph
+          props:
+            text: >-
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: divider_11706
+          component: divider
+          props: {}
+        - id: heading_11707
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_11708
+          component: paragraph
+          props:
+            text: INV-015 · paid
+        - id: button_11698
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: INV-015 · paid · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_11709
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

@@ -61,7 +61,7 @@ capturing a baseline revision whose empty list action is disabled.
 - **Pasted text** in several languages sent whole, into an existing list.
 - **Mailchimp.** The sign-in opening the address the server gave, the wait,
   the audience choice, a read asked for until it is done, and Back discarding
-  what was read. HubSpot in each of its states and LinkedIn's file and
+  what was read. HubSpot is absent from the choices; LinkedIn's file and
   sign-in; a source or way the server cannot offer is not drawn.
 - **Recovery, on a phone.** Closing after one in-flight page pauses; a reload
   reads back without writing; a refused cancellation stays paused; resume

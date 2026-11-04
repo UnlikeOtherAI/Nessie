@@ -109,6 +109,15 @@
       "unknown": "La fatturazione del team richiede attenzione"
     },
     "billingFundingRequest": "Un membro del team ha chiesto al responsabile della fatturazione di controllare i pagamenti",
-    "taskDue": "È il momento di un promemoria attività"
+    "taskDue": "È il momento di un promemoria attività",
+    "folderSyncConflict": "Un file sincronizzato è cambiato in due posti e aspetta la tua decisione.",
+    "folderSyncAttention": "La sincronizzazione dei documenti su uno dei tuoi computer richiede attenzione.",
+    "folderSyncHealth": {
+      "needs_reauthorization": "La sincronizzazione dei documenti su uno dei tuoi computer si è interrotta. Consentila di nuovo.",
+      "root_missing": "Uno dei tuoi computer non trova più la sua cartella di sincronizzazione.",
+      "disk_full": "Uno dei tuoi computer ha finito lo spazio per i documenti sincronizzati.",
+      "held_deletes": "Uno dei tuoi computer trattiene delle eliminazioni finché non decidi.",
+      "engine_error": "La sincronizzazione dei documenti su uno dei tuoi computer ha avuto un problema."
+    }
   }
 }

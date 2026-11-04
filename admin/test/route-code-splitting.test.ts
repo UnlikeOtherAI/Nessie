@@ -10,7 +10,7 @@ import { DECLARED_ROUTER_FILES } from '../../scripts/lint-navigation-surfaces.mj
  *
  * The declared router modules statically import only the pages a session needs before the
  * shell can even decide where to send it: the auth gate (`LoginRoute`,
- * `BootstrapPage`, `ExternalAuthCompletionPage`), the catch-all
+ * `BootstrapPage`; the provider callback completes on `LoginRoute`), the catch-all
  * (`NotFoundPage`), the router's error screen (`RouteErrorPage`, which must
  * explain a lazy screen whose file a deploy removed and so cannot itself be
  * lazy), and `ChannelsPage` — the first screen almost every
@@ -39,7 +39,7 @@ const LAZY_PAGES_PATH = new URL('../src/router-lazy-pages.ts', import.meta.url)
 const lazySource = readFileSync(LAZY_PAGES_PATH, 'utf8').replaceAll('\r\n', '\n')
 
 const EAGER_PAGES = [
-  'BootstrapPage', 'ChannelsPage', 'ExternalAuthCompletionPage', 'LoginRoute', 'NotFoundPage', 'RouteErrorPage',
+  'BootstrapPage', 'ChannelsPage', 'LoginRoute', 'NotFoundPage', 'RouteErrorPage',
 ]
 
 // Non-page structural elements a route may reference directly (never through

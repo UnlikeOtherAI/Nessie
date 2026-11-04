@@ -67,6 +67,8 @@ export const runExecutionAgentLoop = async (
     additionalGuides: input.catalogGuides,
     selectedOperationIds: input.selectedOperationIds,
     capabilityIds: context.workerAssignment ? new Set(context.workerAssignment.capabilityIds) : null,
+    hasProcedureIndex: [...(context.promptSections?.values() ?? [])].some(section =>
+      (section.memory_procedures ?? 0) > 0),
   })
   catalog.addOperations([{ capabilityId: 'working-context', capabilityLabel: 'Working context',
     capabilityBrief: 'Maintain exact assignments, inspect the current working view and retrieve retained evidence.',

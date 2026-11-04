@@ -1,5 +1,14 @@
 # Focused verification gates
 
+Finance interface proposal (WF prototype only): run
+`node docs/plans/2026-11-04-finance/verify-prototype.cjs` against the local WF
+preview with the environment described in the [proposal](../plans/2026-11-04-finance/README.md#reproduce-the-preview).
+It clicks desktop/phone routes and records screenshots; it does not run in CI,
+build Nessie applications, use a database or verify production Finance behavior.
+
+`test:web-gathering`: [public web gathering](web-gathering.md#verification-and-cost).
+`test:tool-results`: [tool-result bounds and retained originals](context-recovery-evaluation.md#deterministic-tool-result-gate).
+
 Request timing (`Server-Timing`, `Timing-Allow-Origin`, the slow-query log):
 `turbo run test:request-timing --filter=@nessie/api --filter=@nessie/runtime
 --filter=@nessie/db --concurrency=1` with `DATABASE_URL` exported; only the db
@@ -91,6 +100,11 @@ database is needed. Each label must return to its original text and width.
 `SIDEBAR_MENUS_LABEL` selects the screenshot directory. For a base-revision
 capture, `SIDEBAR_RESIZE_BASELINE=1` records the stuck names and requires the
 regression to reproduce. This browser suite stays outside CI.
+
+## Page loading
+
+Channel recency, unread DMs, agent activity and conversation lists, background
+suggestions, and alert reads use the [page-loading gates](page-loading.md).
 
 ## Optional product counts
 
@@ -300,7 +314,10 @@ exchange, refresh rotation, revocation, discovery), the Server Card and AI
 Catalog, the alias origin, the request size, the device grant and tool effect
 declarations and titles use `test:mcp-oauth` on `@nessie/api` through Turbo with an
 exclusive migrated `DATABASE_URL`; see
-[paired agents](../standards/paired-agents.md). The consent screen is verified
+[paired agents](../standards/paired-agents.md). The HTTP per-tool team admission regression uses
+`test:mcp-team-admission` on `@nessie/api` through Turbo. Its synthetic UOA
+transport checks exact-team proof, retry after an outage and revocation without
+a database or live provider. The consent screen is verified
 headless against the local admin at `/settings/security?authorize=<request>`.
 
 ## Runs, budgets and recovery
@@ -315,6 +332,13 @@ Project-optional billing admission and null-safe root proof use `test:run-billin
 Fenced takeover of abandoned root reservations and checkpoint recovery use
 `test:run-recovery` through Turbo with an exclusive migrated `DATABASE_URL`; see
 [run budgets](../standards/tech-and-run-budgets.md).
+
+The memory block budget, its packer and caps, the per-section prompt telemetry
+and the prompt-size gate run with `pnpm exec turbo run test:prompt-budget
+--filter=@nessie/worker` (no database). A failing ceiling names the adapter and
+its delta; raise it in `worker/test/fixtures/prompt-budget.json` only in the
+change that grows it. The Timing rows render in the admin's local
+`run-timing-section` UI test; see [run budgets](../standards/tech-and-run-budgets.md).
 
 Durable composer sends, transactional agent wakes and same-key retry follow
 [message recovery](message-recovery.md); run `test:context-integration`
@@ -335,65 +359,8 @@ and pending acceptance. This gate does not repeat the fairness sweep.
 
 ## Auth, sessions and tenancy
 
-App-owned person display uses `test:enterprise-sso` on `@nessie/team-admin`;
-see [live person display](../standards/uoa-live-person-display.md). It checks
-exact-team hydration and cache isolation without copying UOA profile data.
-
-Enterprise SSO status, UOA management handoff and bounded organisation intent
-plumbing use `test:enterprise-sso` through Turbo on admin/client-core with
-`DATABASE_URL` exported. The local-only headless
-`@nessie/admin test:e2e:enterprise-sso` journey covers owner/admin boundaries,
-outages and 390px/1280px entry flows; see [the UI contract](enterprise-sso-ui.md).
-
-Provider authority and principal resolution use `test:auth-provider-authority`
-through Turbo on `@nessie/api` with an exported migrated `DATABASE_URL`, plus
-`test` on `@nessie/config`. The gate covers UOA subject isolation, unbound
-principal behavior, team and role continuity, and PostgreSQL refusal before
-profile or membership writes; see [authentication](../deployment-modes-and-auth-spec/authentication.md).
-
-Menu loading, request-scoped UOA read reuse, sidebar conversation summaries,
-safe Documents list projections and paginated saved reads use `test:menu-loading`
-through Turbo with `DATABASE_URL` exported. Run only the packages changed by the
-tranche. Rendering checks use local-only `test:ui:menu-loading`; browser journeys
-remain local and headless. The checklist and exact evidence are in
-[the menu-loading plan](../plans/2026-10-16-menu-loading.md).
-The Documents tranche's admin prewarm, Finder navigation/source contracts and displayed-space/deep-link regressions
-use `test:documents-menu-loading` and local-only
-`test:ui:documents-menu-loading`, filtered to `@nessie/admin`.
-Session JWT compatibility, strict HS256 headers/claims, imported-key reuse,
-expired-token exact-session logout, live revocation, UOA admission and Gmail
-RS256 push verification use `test:jwt-auth` through Turbo on `@nessie/api` with
-a migrated `DATABASE_URL`; see [session tokens](../deployment-modes-and-auth-spec/session-tokens.md).
-
-One-off UOA debug login, original-proof admission and profile hydration, capped
-grant expiry, mixed legacy/current account and landing listings, recipient
-session ownership, and family logout follow
-[debug login](../standards/debug-login.md). Run focused server checks through
-`DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`.
-
-UOA cold-start renewal, response recovery and refresh-family races use
-`DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
-see [authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
-
-The team switcher's shared public image version, selected/inactive/loading-card consistency and explicit upload relay use `test:custom-themes` on `@nessie/admin` through Turbo and the local headless `test:e2e:team-avatar-switcher` journey; see [browser suites](browser-suites.md) and the team avatar row in [functionality](../functionality.md).
-
-Session renewal refusal classification is covered by the `@nessie/client-core` Turbo `test` gate, with `DATABASE_URL` exported; the local tenant-handoff journey covers the renewal cases in headless Chromium.
-
-Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](tenant-session-handoff.md). The `entry-stalled` and `entry-throttled` cases cover sign-in during the tenant wait, its timeout and subsequent direct reopening.
-
-The tenant-handoff focused gate also covers homepage account selectors and
-incoming restoration; `test:e2e:landing-entry` drives the actual homepage and
-admin together, including empty/conflicting account storage, new tabs,
-reauthorization and reload.
-
-Organisation subdomains, team paths, homepage entry and foreground-tab recovery use
-`test:tenant-paths` on API and admin through Turbo; the local browser journeys and
-frontend hosting checks follow [tenant paths](tenant-paths.md).
-The API gate includes the database-backed `uoa-request-read` regression: each
-host GET retains independent original-proof admission, shares only its exact
-request's directory answer, retires the scope at response completion, and
-observes revocation on the next request. Export a migrated `DATABASE_URL` so
-this coverage runs rather than skips.
+See [auth, session and tenancy focused gates](auth-session-focused-gates.md) for
+UOA authority, live person display, session renewal, menu loading and tenant entry.
 
 ## Mail and Clients
 
@@ -529,11 +496,21 @@ Run Stop/Pause cancel dispatched executor commands through signed control checks
 the protocol, old-daemon TTL behavior and focused `test:executor-cancellation`
 Turbo gate are in [command cancellation](../executor-protocol/command-cancellation.md).
 
+## Folder sync
+
+Run the focused Turbo gate with an exclusive migrated DATABASE_URL and TZ=UTC.
+Package coverage, simulator replay, console checks and the headless desktop/phone
+journey are in [folder-sync verification](folder-sync-verification.md#focused-gates).
+
 ## Agents, conversations and boards
+
+- Memory outcome attribution — the run id on recall-ledger rows, applied memories, the verifier, reaction, next-turn and terminal outcomes, failed-run episodes, the ranking prior and the `use` outcome report — runs with `DATABASE_URL=… pnpm exec turbo run test:memory-outcomes --filter=@nessie/memory --filter=@nessie/worker --filter=@nessie/api --concurrency=2` against a migrated database the worker may use exclusively; see [agent memories](../standards/agent-memories.md#learned-recall-and-admission) → "Use".
 
 - Agent to-do lifecycle, completion-card association and explicit continuation adoption follow [the focused checklist verification](agent-todo-lifecycle.md); run `test:todo-lifecycle` through Turbo with `DATABASE_URL` exported.
 
 - Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](../plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
+
+- The agent-learning evaluation harness (fixture-world engine replay, the scripted-pipeline arms, and the no-import / no-leak rules) uses `DATABASE_URL=… pnpm exec turbo run test:learning --filter=@nessie/worker --concurrency=1` against a dedicated database; the live `eval:learning` runner is request-only. See [learning evaluation](agent-learning-evaluation.md).
 
 DeepWater brief origins, actions, visibility and delivery use the focused
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
@@ -696,6 +673,12 @@ is retired while A renewal is held/unavailable, then only fresh A can activate.
 See [selected-team recovery](selected-team-admission.md).
 
 Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected-team-recovery` (never CI); see the recovery guide above.
+
+## Return-visit startup
+
+Startup snapshot bindings, restoration, renewal and local browser verification
+follow [the return-visit startup guide](startup-snapshot.md).
+
 ## Chat transcripts
 
 Saving a chat file to a selected Docs folder uses `test:chat-attachment-docs`
@@ -715,7 +698,7 @@ Received chat, mail and Clients file pills share the local headless
 `@nessie/admin test:e2e:attachment-viewer` journey for touch activation, inert
 text/code, PDF zoom, stable long-document scrolling in Docs and attachments,
 and header downloads; see [received file viewers](attachment-viewer.md).
-Admin preview units use `test:chat-attachments`; existing transfer controls and
+Document Share link and nested folder uploads use `test:document-link-share` and local `test:e2e:document-folder-upload`; see [mobile document actions](mobile-document-actions.md). Admin preview units use `test:chat-attachments`; existing transfer controls and
 preview lifetimes use local-only `test:ui:chat-attachments` through Turbo.
 
 `@nessie/admin` uses `test:chat-virtualization` through Turbo for stable row and
@@ -766,11 +749,9 @@ its evidence directory must live outside the worktree. No native build is needed
 
 ### Documents live directory
 
-Project emoji/image projection uses knowledge `test:menu-loading` and API `test:live-directory`; the local headless admin `test:e2e:docs-project-avatars` covers both views at 1280/390 px. Set `DOCS_AVATARS_EVIDENCE_DIR` outside the checkout.
-
 `test:live-directory` on API and admin includes knowledge metadata rollback,
 PostgreSQL listener and exact entitlement reads, plus cache-row and retired-team
-regressions. The same gate on `@nessie/knowledge`, `@nessie/runtime` and
+regressions. Project emoji/image projection uses knowledge `test:menu-loading` and API `test:live-directory`; the local headless admin `test:e2e:docs-project-avatars` covers both views at 1280/390 px. Set `DOCS_AVATARS_EVIDENCE_DIR` outside the checkout. The same gate on `@nessie/knowledge`, `@nessie/runtime` and
 `@nessie/worker` covers injected spreadsheet human labels and selected-team
 mention candidates. Run it through Turbo with a dedicated migrated `DATABASE_URL`.
 The API leg also covers private-room invite previews against the current team
@@ -995,3 +976,25 @@ Human reply-panel reactions use the existing local-only
 `test:e2e:reply-broadcast --reactions-only` journey. It checks successful toggle
 requests and visible add/remove results for the root and reply at 1280/390 px
 without realtime delivery; see [reply-panel reactions](reply-broadcast.md#human-reactions-in-the-reply-panel).
+
+## Automatic DeepCRM storage
+
+DeepCRM connection, CRM authority resolution, retired HubSpot imports/consent/contact-form writes and
+CRM settings use `pnpm exec turbo run test:crm-storage --concurrency=2` with an
+isolated `DATABASE_URL`. Rendered checks use the local-only
+`pnpm --filter @nessie/admin test:e2e:crm-storage`; see
+[the verification contract](hubspot-sync.md). No native app inputs change.
+
+### Person overview and journal
+
+The person summary, DeepCRM journal and relationship context use the CRM schema,
+API and admin packages. Run `pnpm exec turbo run test:crm-journal --filter=@nessie/api` with
+the native employment-link policy check included (no mapping, protected direct
+field, hidden/derived references, required unlink and existing-employer refusal),
+`DATABASE_URL` exported, `pnpm lint:translations`, and
+`pnpm --filter @nessie/admin test:e2e:crm-person` headless. The journey enables
+`NESSIE_CRM_PERSON_E2E_FIXTURE=1` to read workspace sources in Vite and uses
+HTTP fixtures; the flag does not add a production route or an auth override. Manually create a note and interaction, reload, link a related record,
+create and reschedule a follow-up, observe its in-app reminder and reopen it,
+and switch teams to check isolation. Capture the changed desktop and phone
+states against the base revision; CI does not run this browser journey.

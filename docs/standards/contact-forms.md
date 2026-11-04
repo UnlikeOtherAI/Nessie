@@ -36,8 +36,7 @@ imports keep sending to everybody who has not declined, as before.
   `CONTACT_FORM_WORDS[language]`, held to the CRM's properties as the person
   creating it reads them (`contactFormStarterFields`): `EMAIL` (required, the
   CRM's email identity), `FNAME` (the CRM's name property), `LNAME` (the same
-  name on DeepCRM, whose `personal_name` takes both halves joined; HubSpot's
-  `lastname`), `PHONE` (the CRM's phone), `MESSAGE` (a required `textarea`
+  name on DeepCRM, whose `personal_name` takes both halves joined), `PHONE` (the CRM's phone), `MESSAGE` (a required `textarea`
   kept on the submission) and `MARKETING` (the consent tick box, never
   required, never a property). A property the CRM has not got leaves its
   field on the submission only. With `listId: null` the form gets its own
@@ -108,12 +107,11 @@ contact form does ever records `declined`.
 `contact.form-submitted` (`worker/src/control/contact/form-submitted.ts`)
 settles two steps on the row, so a retry does only what is left:
 
-- **The record.** The team's CRM authority decides where; a team with none
+- **The record.** DeepCRM is the only CRM store; a team with no authority
   keeps the submission and nobody's record. The record is made or matched
   from the email and the fields that name a property, as a signup's is
-  (`submissionRecordValues`), and the write asserts no consent: HubSpot's
-  contact is matched untouched or made with no consent properties; DeepCRM,
-  whose one subject-attested tool is `crm_consent_set`, is called with
+  (`submissionRecordValues`), and the write asserts no consent. DeepCRM's
+  subject-attested `crm_consent_set` tool is called with
   `not_confirmed` at the epoch (`NEWSLETTER_CONSENT_NO_ACT_AT`), which DeepCRM
   never lets replace a stored act and which Nessie reads as consent nobody
   set. The written or matched record is named on the submission and joins the
@@ -123,7 +121,10 @@ settles two steps on the row, so a retry does only what is left:
   answer is asked again on the signup schedule for a day, then `unavailable`.
   Its queue attempt budget spans that schedule; the minute sweep requeues a
   dead job if the record or notification is still unsettled. The row's settled
-  steps prevent a second notification or list addition.
+  steps prevent a second notification or list addition. A historical HubSpot
+  authority is unavailable and follows that same schedule without reading its
+  credential or sending a request. Its references and submission stay intact;
+  agents use the ordinary HubSpot connector for authorized transfers.
 - **The note to the team.** Sent through the notify mailbox to that mailbox's
   own address, From the team's name, with `Reply-To` the person who wrote
   (`renderContactFormNotifyEmail`, `notifyEmail` words): who wrote through

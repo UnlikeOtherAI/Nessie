@@ -1,0 +1,89 @@
+documentType: page
+specVersion: "1.1"
+id: m_review_preferences_2
+page:
+  id: m_review_preferences_2
+  template: review_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_13722
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_13720
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_review_map
+            - id: icon_13721
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_13719
+              component: heading
+              props:
+                text: Preferences · review 2
+                level: 1
+              size:
+                width: 180
+        - id: divider_13725
+          component: divider
+          props: {}
+        - id: button_3219
+          component: button
+          props:
+            label: Team receipt address
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_intake_copied
+        - id: button_3220
+          component: button
+          props:
+            label: Receipt forwarding rule
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_intake_rule
+        - id: button_3221
+          component: button
+          props:
+            label: Forwarding rule saved
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_intake_rule_saved
+        - id: button_3222
+          component: button
+          props:
+            label: Invoice details
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_invoice_settings

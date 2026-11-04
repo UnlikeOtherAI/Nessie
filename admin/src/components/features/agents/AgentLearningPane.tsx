@@ -17,7 +17,7 @@ import { Switch } from '../../primitives/Switch'
 import { TabBar } from '../../primitives/TabBar'
 import { EmptyState } from '../../shared/EmptyState'
 import { AgentMemoryDetail } from './AgentMemoryDetail'
-import { memoryErrorText } from './memory-labels'
+import { memoryErrorText, memoryStateLabel } from './memory-labels'
 
 /** Memory's own page in Apps › Integrations: the connection and Check connection. */
 export const MEMORY_SETTINGS_PATH = '/admin/apps/integrations/memory'
@@ -44,7 +44,7 @@ const MemoryRow = ({ item, onSelect, selected }: {
         {item.slot ? <span className="text-xs font-medium text-[color:var(--tx3)]">{t(`memories.slots.${item.slot}`)}</span> : null}
         <span className="line-clamp-3 text-sm text-[color:var(--tx)]">{item.text}</span>
         <span className="text-xs text-[color:var(--tx3)]">
-          {t(`memories.roles.${item.role}`)} · {t(`memories.states.${item.state}`)}
+          {t(`memories.roles.${item.role}`)} · {memoryStateLabel(item, t)}
           {item.otherAgent ? ` · ${t('memories.byAnotherAgent')}` : ''}
         </span>
       </button>
@@ -91,9 +91,11 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
   const ready = Boolean(connection?.configured && connection.identityReady)
   const memories = useAgentMemories(agentId, scope, query, ready)
   const personal = useAgentMemories(agentId, scope, query, true, 'local')
+  const procedures = useAgentMemories(agentId, scope, query, true, 'learned')
   const resetSaved = usePagedListReset('saved-')
   const resetLearned = usePagedListReset('learned-')
-  const resetPages = () => { resetSaved(); resetLearned() }
+  const resetProcedures = usePagedListReset('procedures-')
+  const resetPages = () => { resetSaved(); resetLearned(); resetProcedures() }
   const detail = useAgentMemory(agentId, selected)
   const detailRef = useRef<HTMLDivElement>(null)
   const sideBySide = useViewport().atLeast.lg
@@ -119,6 +121,7 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
   const records = memories.items
   const saved = personal.items
   const nothing = personal.query.isSuccess && (!ready || memories.query.isSuccess) && saved.length === 0
+    && procedures.query.isSuccess && procedures.items.length === 0
     && records.length === 0 && !card?.slots.length && !card?.entries.length
 
   return (
@@ -210,6 +213,12 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
                   <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(personal.query.error, t)}</p>
                 ) : null}
                 <RowGroup items={saved} label={t('memories.savedPreferences')} onSelect={select} selected={selected} />
+                {procedures.query.isError ? (
+                  <p className="text-sm text-[color:var(--danger-text)]" role="alert">
+                    {memoryErrorText(procedures.query.error, t)}
+                  </p>
+                ) : null}
+                <RowGroup items={procedures.items} label={t('memories.procedures')} onSelect={select} selected={selected} />
                 {ready && memories.query.isPending ? <p role="status">{t('memories.loading')}</p> : null}
                 {ready && memories.query.isError ? (
                   <p className="text-sm text-[color:var(--danger-text)]" role="alert">{memoryErrorText(memories.query.error, t)}</p>
@@ -260,6 +269,7 @@ export const AgentLearningPane = ({ agentId }: { agentId: string }) => {
         ) : null}
       </div>
       {settings.data ? <div className="shrink-0 px-4">
+        <PaginationFooter compact {...procedures} label={`${t('memories.procedures')} · ${procedures.label}`} />
         {scope === 'personal' ? <PaginationFooter compact {...personal}
           label={`${t('memories.savedPreferences')} · ${personal.label}`} /> : null}
         {ready ? <PaginationFooter compact {...memories}

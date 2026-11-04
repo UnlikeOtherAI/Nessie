@@ -293,5 +293,10 @@
     "matchCount": "Počet shod: {{count}}",
     "openPart": "Číst část {{number}}",
     "partPosition": "Část {{number}} z {{count}}"
-  }
+  },
+  "shareLink": "Sdílet odkaz",
+  "shareLinkCopied": "Odkaz zkopírován. Otevřou ho jen lidé s přístupem.",
+  "shareLinkUpdateApp": "Pro sdílení odkazů aktualizujte aplikaci Nessie nebo otevřete dokument v prohlížeči.",
+  "shareLinkFailed": "Odkaz se nepodařilo sdílet. Zkuste to znovu.",
+  "shareLinkHint": "Sdílet odkaz s lidmi, kteří už mají přístup"
 }

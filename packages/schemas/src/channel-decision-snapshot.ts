@@ -19,6 +19,13 @@ export const ChannelDecisionSnapshotSchema = z.object({
   policyFingerprint: z.string(),
   authorizer: AuthorizedActionContextSchema.nullable(),
   choices: z.array(ChannelDecisionChoiceSchema).optional(),
+  /**
+   * Whether this message corrects the agent reply right before it, as Jev
+   * judged it in this same decision: the `next_turn` outcome of the memories
+   * that reply's run applied. Absent when no agent reply came right before,
+   * the decision did not ask Jev, or Jev was not sure.
+   */
+  correctsPreviousReply: z.boolean().optional(),
   basisScopes: z.array(z.object({ scopeId: z.string().min(1), scopeType: z.string().min(1) })),
   disclosureSources: z.array(z.object({
     sourceAuthorUserId: z.string().min(1).nullable(), sourceChannelId: z.string().min(1),

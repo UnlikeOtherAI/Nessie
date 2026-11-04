@@ -410,6 +410,10 @@ Ordinary long work and an explicitly activated Goal are separate scenarios.
 - [ ] Later agent-setting changes do not silently alter an existing assignment.
 - [ ] Worker outcomes are concise and link to durable archived evidence.
 - [ ] Archived evidence can be retrieved after compaction with exact content and correct scope.
+- [ ] An uncoached follow-up recovers an exact identifier after at least two verified
+      compactions, with the identifier absent from the active input. Use the
+      [context recovery cases](context-recovery-evaluation.md); an unverified
+      compaction or a fact still visible in context is inconclusive.
 - [ ] Advanced settings expose optional managed context, with Standard as the default.
 - [ ] Saving, reopening and running prove the selected context strategy is actually admitted.
 - [ ] Matched Standard/managed cases record quality, latency and cost without assuming improvement.
@@ -451,6 +455,10 @@ different results. Managed context alone is not evidence of background learning.
 - [ ] External memory connection health and required migrations are verified separately from local memory.
 - [ ] When learning is enabled and in scope, inspect candidate, promotion, version and rollback evidence.
 - [ ] Compare fresh before/after tasks for independently verified quality, regressions and total cost.
+
+The machine version of these checks is the [learning evaluation harness](agent-learning-evaluation.md):
+fixture worlds, sealed verifiers and paired arms through the real run pipeline. Its live mode is
+request-only like this checklist; its scripted tier runs in CI.
 
 ## Current-page site agents
 
