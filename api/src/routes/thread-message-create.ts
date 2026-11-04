@@ -115,7 +115,8 @@ export const registerCreateThreadMessageRoute = (
         sendApiError(reply, 400, 'PACKAGE_AUTHORING_CONTEXT_INVALID', 'Send package edits directly in the editor conversation.')
         return reply
       }
-      if (!(await admitWireframeMessageContext(deps, actorContext, thread.id, body.wireframeContext, reply))) return reply
+      const admitted = await admitWireframeMessageContext(deps, actorContext, thread.id, body.wireframeContext, reply)
+      if (!admitted) return reply
     }
     if (body.kelpieDeviceId) {
       try {

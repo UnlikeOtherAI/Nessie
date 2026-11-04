@@ -964,7 +964,7 @@ isolated `DATABASE_URL`. Rendered checks use the local-only
 
 ## Wireframe packages
 
-`pnpm exec turbo run test:wireframe-packages --filter=@nessie/schemas --filter=@nessie/knowledge --filter=@nessie/api --filter=@nessie/worker`
+`pnpm exec turbo run test:wireframe-packages --filter=@nessie/schemas --filter=@nessie/knowledge --filter=@nessie/api --filter=@nessie/worker --filter=@nessie/team-admin --filter=@nessie/admin --concurrency=2`
 checks atomic deltas, package paths, renderer compatibility, ZIP round trips and
 bounded decompression, plus private editor output provenance. Export `DATABASE_URL`
 for the run. Run the browser journey headlessly outside CI: create through

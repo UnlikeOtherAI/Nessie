@@ -23,11 +23,14 @@ export const admitWireframeAuthoring = async (context: BuiltinToolRuntimeContext
   const messageIds = [...new Set([context.run.messageId, ...(context.run.batchMessageIds ?? [])])]
   const messages = await context.prisma.message.findMany({ where: { id: { in: messageIds },
     threadId: context.run.threadId, userId, role: 'user', agentId: null, onBehalfOfUserId: null },
-    select: { id: true, metadata: true, attachments: { select: { id: true } } } })
-  if (messages.length !== messageIds.length || messages.some(message => {
+    select: { id: true, metadata: true } })
+  const attached = await context.prisma.attachment.count({ where: {
+    organizationId: context.channel.organizationId, messageId: { in: messageIds },
+  } })
+  if (attached > 0 || messages.length !== messageIds.length || messages.some(message => {
     const metadata = message.metadata
     if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)
-      || metadata.authorship !== PERSON_MESSAGE_AUTHORSHIP || message.attachments.length > 0) return true
+      || metadata.authorship !== PERSON_MESSAGE_AUTHORSHIP) return true
     const intent = WireframeAuthoringContextSchema.safeParse(metadata.wireframeContext)
     return !intent.success || intent.data.pageId !== pageId
   })) throw new Error('This turn does not authorize shared wireframe edits. Send it from the package editor.')
