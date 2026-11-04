@@ -19,6 +19,7 @@ export type LocalOpenAiConfig = {
     maxOutputTokens: number
     tools: boolean
     thinking: boolean
+    vision?: boolean
   }>
 }
 
@@ -53,17 +54,19 @@ export const parseLocalOpenAiConfig = (input: unknown): LocalOpenAiConfig => {
     || !Array.isArray(input.models) || input.models.length < 1 || input.models.length > 100) return invalid()
   const models = input.models.map((model: unknown) => {
     if (!record(model) || Object.keys(model).some((key) =>
-      !['id', 'revision', 'contextLength', 'maxOutputTokens', 'tools', 'thinking'].includes(key))
+      !['id', 'revision', 'contextLength', 'maxOutputTokens', 'tools', 'thinking', 'vision'].includes(key))
       || typeof model.id !== 'string' || !model.id.trim() || model.id.length > 200
       || typeof model.revision !== 'string' || !model.revision.trim() || model.revision.length > 256
       || !Number.isInteger(model.contextLength) || Number(model.contextLength) < 1
       || Number(model.contextLength) > 1_000_000 || !Number.isInteger(model.maxOutputTokens)
       || Number(model.maxOutputTokens) < 1 || Number(model.maxOutputTokens) >= Number(model.contextLength)
       || Number(model.maxOutputTokens) > 100_000 || typeof model.tools !== 'boolean'
-      || typeof model.thinking !== 'boolean') return invalid()
+      || typeof model.thinking !== 'boolean'
+      || model.vision !== undefined && typeof model.vision !== 'boolean') return invalid()
     return { id: model.id, revision: model.revision, contextLength: Number(model.contextLength),
       maxOutputTokens: Number(model.maxOutputTokens),
-      tools: model.tools, thinking: model.thinking }
+      tools: model.tools, thinking: model.thinking,
+      ...(model.vision === undefined ? {} : { vision: model.vision }) }
   })
   if (new Set(models.map((model) => model.id)).size !== models.length) return invalid()
   return { baseUrl: localOpenAiBaseUrl(input.baseUrl), localServiceConfirmed: true, models,

@@ -1,5 +1,12 @@
 # Focused verification gates
 
+Owner-configured local vision uses `test:local-openai` on `@nessie/executor`
+and `test:local-inference-lifecycle` on `@nessie/worker` through Turbo, with a
+migrated `DATABASE_URL` and `TZ=UTC`. These cover explicit vision consent,
+inline-only image transport, request digest/schema preservation and worker
+preparation. The real Maxis Strata photo check is separate acceptance; see
+[the endpoint contract](../plans/2026-10-09-executor-openai-endpoints.md#images).
+
 Tool-result bounds and retained originals: `pnpm exec turbo run test:tool-results
 --filter=@nessie/worker --concurrency=1` with `DATABASE_URL` and `TZ=UTC` exported.
 This unit gate covers literal truncation notices, complete preview bounds,

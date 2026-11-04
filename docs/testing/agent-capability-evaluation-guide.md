@@ -608,6 +608,9 @@ preview at desktop/phone widths using synthetic data, not a live Linear write.
 - [ ] When testing CRM photo capture, follow [photo and MCP parity](clients-mcp-photo.md):
   attach the original image, let the model interpret it, inspect native MCP
   writes, and compare the stored structured hours through MCP and the regular UI.
+- [ ] For owner-configured local vision, verify the real server has its encoder enabled
+  and reads the photograph directly, then exercise the selected Nessie host route.
+  A multimodal model name alone does not establish either result.
 - [ ] Report passed, partial, failed, blocked, unrun and out-of-scope cases separately.
 - [ ] Separate source fixes, controlled tests, deployment and live acceptance.
 - [ ] Record actual model routes, spend where available and unreconciled costs honestly.

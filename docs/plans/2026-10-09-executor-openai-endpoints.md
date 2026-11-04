@@ -55,7 +55,8 @@ On the executor computer, feed this JSON on stdin to the installed CLI:
     "contextLength": 262144,
     "maxOutputTokens": 8192,
     "tools": true,
-    "thinking": true
+    "thinking": true,
+    "vision": true
   }]
 }
 ```
@@ -80,6 +81,27 @@ When a server reports Strata's meta.n_ctx, discovery refuses an owner window
 larger than that served limit. Servers without this extension still depend on
 the owner's declared effective window. Changing the server configuration
 requires updating the private manifest.
+
+### Images
+
+`vision: true` declares that the configured server has its image encoder loaded.
+It is optional and off when absent. Its value participates in the model manifest
+digest: adding it requires choosing the model again, rather than expanding an
+existing binding silently. An unchanged older text-only manifest keeps its digest.
+The heartbeat advertises `vision`, the selected binding retains it, and the
+worker prepares images only for that exact owner-configured selection.
+
+Admitted runtime image bytes become typed image parts before request hashing,
+schema parsing and encrypted storage. The executor sends these as OpenAI
+`image_url` data URIs, preserving order beside text. It refuses remote URLs,
+local file URLs and undeclared vision before any model POST. Existing request
+size bounds and source/recipient permission checks still apply. Ollama's
+separate transport remains text-only.
+
+A multimodal model name is insufficient: Strata must actually be started with
+its compatible image encoder and projection weights. A text-only Strata process
+returns a named HTTP 400 refusal for image input. Verify the live server with
+an actual photograph; do not infer support from `/v1/models` alone.
 
 The owner-declared served context and output ceiling are pinned at model
 consent and run admission. OpenAI hosts use that effective served window,
