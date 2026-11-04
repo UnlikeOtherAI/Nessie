@@ -118,6 +118,7 @@ export const handshakeFolderSync = async (
     response: {
       status: sync.status as FolderSyncHandshakeResponse['status'],
       teamLabel: team.name?.slice(0, 255) || 'Team',
+      computerLabel: executor.label.trim().slice(0, 255) || 'Computer',
       includeSensitive,
       manageUrl: folderSyncManageUrl(deps.adminOrigin, executor.id),
       limits: {

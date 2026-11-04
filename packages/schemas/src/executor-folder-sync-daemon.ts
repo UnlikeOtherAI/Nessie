@@ -164,6 +164,11 @@ export const FolderSyncHandshakeResponseSchema = z
     status: FolderSyncRecordStatusSchema,
     /** The team's display name; the client maps it to the team folder. */
     teamLabel: z.string().min(1).max(255),
+    /**
+     * This computer's name as Nessie shows it; the client names conflicted
+     * copies and change comments with it, never with the host name.
+     */
+    computerLabel: z.string().min(1).max(255),
     /** Effective: false when the organisation locks sensitive spaces out. */
     includeSensitive: z.boolean(),
     /** The admin's Sync tab for this computer — the console's Open Nessie. */

@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
 
+import { rateLimitKeyHash } from '@nessie/db'
 import { canonicalExecutorPayload } from '@nessie/schemas'
 
 import { reportExecutorHeartbeat } from '../src/executor-daemon.js'
 import { ExecutorError } from '../src/executor-errors.js'
-import { FolderSyncError } from '../src/folder-sync-errors.js'
+import { FOLDER_SYNC_RATE, FolderSyncError } from '../src/folder-sync-errors.js'
 import { folderSyncHealthEventKey } from '../src/folder-sync-health.js'
 import {
   disableFolderSync,
@@ -13,6 +14,8 @@ import {
   reauthorizeFolderSync,
   resumeFolderSync,
 } from '../src/folder-sync-person.js'
+import { readFolderSyncVersionBytes } from '../src/folder-sync-bytes.js'
+import { pullFolderSyncChanges } from '../src/folder-sync-changes.js'
 import { handshakeFolderSync } from '../src/folder-sync-record.js'
 import { snapshotFolderSync } from '../src/folder-sync-snapshot.js'
 import { writeFolderSyncDocument } from '../src/folder-sync-writes.js'
@@ -70,6 +73,8 @@ dbTest('a shared computer is refused; a private one asks once and waits for its 
     assert.equal(first.requested, true)
     assert.equal(first.response.status, 'requested')
     assert.equal(first.response.teamLabel, 'UnlikeOtherAI')
+    // The label Nessie shows, for conflicted copies: never the host name.
+    assert.equal(first.response.computerLabel, 'Ondrej PC')
     assert.equal(first.response.manageUrl, `https://acme.nessie.test/admin/computers/${world.executorId}?tab=sync`)
     assert.equal(first.sync.teamId, world.team.id)
     const again = await handshakeFolderSync(prisma, handshakeDeps,
@@ -83,19 +88,31 @@ dbTest('a shared computer is refused; a private one asks once and waits for its 
   }
 })
 
-dbTest('paused refuses writes but not reads; turned off refuses everything and drops the authority', async () => {
+dbTest('paused refuses reads and writes; turned off refuses everything and drops the authority', async () => {
   const prisma = syncPrisma()
   const world = await seedSyncWorld(prisma)
   try {
     await goLive(prisma, world)
     const doc = await world.page(world.spaces.project.id, { title: 'Plan', body: '<p>One</p>' })
+    const head = (await snapshotFolderSync(prisma, world.deps, snapshotBody(world))).pages
+      .find((page) => page.id === doc.id)!.head!
     await pauseFolderSync(prisma, world.owner, world.executorId)
-    await snapshotFolderSync(prisma, world.deps, snapshotBody(world))
+    // A pause stops downloads too, so the daemon's next pull tells it.
+    await assert.rejects(snapshotFolderSync(prisma, world.deps, snapshotBody(world)), code('EXECUTOR_FOLDER_SYNC_PAUSED'))
+    const sealed = world.envelope('download', { pageId: doc.id, versionId: head.versionId })
+    await assert.rejects(readFolderSyncVersionBytes(prisma, world.deps, {
+      pageId: doc.id, versionId: head.versionId, envelopeHeader: sealed.header, signatureHeader: sealed.signature,
+    }), code('EXECUTOR_FOLDER_SYNC_PAUSED'))
     await assert.rejects(writeFolderSyncDocument(prisma, world.deps, doc.id, world.signed('write_document', {
       operationKey: randomUUID(), pageId: doc.id, baseRevision: doc.revision,
       baseVersionId: doc.latestVersion!.id, markdown: 'Two\n', changeComment: 'Edited here',
     }) as never), code('EXECUTOR_FOLDER_SYNC_PAUSED'))
+    // The handshake still answers, which is how the daemon learns of the resume.
+    const asking = await handshakeFolderSync(prisma, handshakeDeps,
+      world.signed('handshake', { requested: { rootLabel: 'Nessie', includeSensitive: true } }) as never)
+    assert.equal(asking.response.status, 'paused')
     await resumeFolderSync(prisma, world.owner, world.executorId)
+    await snapshotFolderSync(prisma, world.deps, snapshotBody(world))
     await disableFolderSync(prisma, world.colleague, world.executorId)
     const row = await prisma.executorFolderSync.findUniqueOrThrow({ where: { executorId: world.executorId } })
     assert.equal(row.status, 'disabled')
@@ -106,6 +123,89 @@ dbTest('paused refuses writes but not reads; turned off refuses everything and d
       world.signed('handshake', { requested: { rootLabel: 'Nessie', includeSensitive: true } }) as never)
     assert.equal(asked.requested, true)
     assert.equal(asked.response.status, 'requested')
+  } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('downloads spend a window of their own, per executor', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  try {
+    await goLive(prisma, world)
+    const doc = await world.page(world.spaces.project.id, { title: 'Plan', body: '<p>One</p>' })
+    // One instant for every call, so all of them land in the same window.
+    const now = new Date()
+    const head = (await snapshotFolderSync(prisma, world.deps, snapshotBody(world, now), now)).pages
+      .find((page) => page.id === doc.id)!.head!
+    const download = () => {
+      const sealed = world.envelope('download', { pageId: doc.id, versionId: head.versionId }, now)
+      return readFolderSyncVersionBytes(prisma, world.deps, {
+        pageId: doc.id, versionId: head.versionId, envelopeHeader: sealed.header, signatureHeader: sealed.signature,
+      }, now)
+    }
+    const countOf = async (bucket: string) => Number((await prisma.$queryRaw<{ count: number }[]>`
+      SELECT "count" FROM "rate_limit_buckets" WHERE "key_hash" = ${rateLimitKeyHash(bucket, world.executorId)}
+      ORDER BY "window_start" DESC LIMIT 1`)[0]?.count ?? 0)
+    const calls = await countOf(FOLDER_SYNC_RATE.calls.bucket)
+    await download()
+    assert.equal(await countOf(FOLDER_SYNC_RATE.downloads.bucket), 1)
+    assert.equal(await countOf(FOLDER_SYNC_RATE.calls.bucket), calls, 'a download spends no call')
+
+    // A spent download window refuses downloads and nothing else.
+    await prisma.$executeRaw`UPDATE "rate_limit_buckets" SET "count" = ${FOLDER_SYNC_RATE.downloads.max}
+      WHERE "key_hash" = ${rateLimitKeyHash(FOLDER_SYNC_RATE.downloads.bucket, world.executorId)}`
+    await assert.rejects(download(), code('EXECUTOR_FOLDER_SYNC_RATE_LIMITED'))
+    await snapshotFolderSync(prisma, world.deps, snapshotBody(world, now), now)
+  } finally {
+    await prisma.$executeRaw`DELETE FROM "rate_limit_buckets" WHERE "key_hash" IN (
+      ${rateLimitKeyHash(FOLDER_SYNC_RATE.downloads.bucket, world.executorId)},
+      ${rateLimitKeyHash(FOLDER_SYNC_RATE.calls.bucket, world.executorId)})`
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('an idle long-poll answers a pause within one fallback poll', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  try {
+    await goLive(prisma, world)
+    const { cursors } = await snapshotFolderSync(prisma, world.deps, snapshotBody(world))
+    const started = Date.now()
+    // Nothing changes in Nessie, so only the pause can end this wait early.
+    const waiting = pullFolderSyncChanges(prisma, { ...world.deps, fallbackPollMs: 100 },
+      world.signed('changes', { cursors, wait: true }) as never)
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    await pauseFolderSync(prisma, world.owner, world.executorId)
+    await assert.rejects(waiting, code('EXECUTOR_FOLDER_SYNC_PAUSED'))
+    assert.ok(Date.now() - started < 10_000, 'well before the 25 s long-poll ends')
+  } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('a long-poll answers with what the owner may read after the wait, not before it', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  try {
+    await goLive(prisma, world)
+    const secret = await world.page(world.spaces.sensitive.id, { title: 'Salaries', body: '<p>One</p>' })
+    const { cursors } = await snapshotFolderSync(prisma, world.deps, snapshotBody(world))
+    assert.ok(world.spaces.sensitive.id in cursors)
+    const waiting = pullFolderSyncChanges(prisma, { ...world.deps, fallbackPollMs: 100 },
+      world.signed('changes', { cursors, wait: true }) as never)
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    // While it waits, sensitive spaces are left out, then a sensitive page changes.
+    await prisma.executorFolderSync.update({ where: { executorId: world.executorId }, data: { includeSensitive: false } })
+    await world.provider.updatePage(secret.id, {
+      organizationId: world.organizationId, body: '<p>Two</p>', authorType: 'user', authorId: world.colleagueId,
+    })
+    const answer = await waiting
+    assert.equal(answer.pages.some((page) => page.id === secret.id), false, 'the page is not described')
+    assert.equal(answer.spacesChanged, true, 'the daemon is sent to a snapshot')
   } finally {
     await world.teardown()
     await prisma.$disconnect()

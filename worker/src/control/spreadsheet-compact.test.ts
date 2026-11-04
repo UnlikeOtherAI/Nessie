@@ -6,6 +6,7 @@ import { SPREADSHEET_LIMITS } from '@nessie/schemas'
 import {
   SPREADSHEET_COMPACT_TOPIC,
   SpreadsheetCompactJobPayloadSchema,
+  executeSpreadsheetCompactJob,
   spreadsheetCompactJobKey,
 } from './spreadsheet-compact.js'
 import {
@@ -79,6 +80,28 @@ test('an import payload carries everything the worker needs and nothing it shoul
       actorType: 'service',
     }),
   )
+})
+
+test('a compaction with nothing new returns, unless the page has no version yet', async () => {
+  const run = async (head: { batchesSinceSnapshot: number; snapshotVersionId: string | null }) => {
+    let pageRead = false
+    const prisma = {
+      spreadsheetHead: { findFirst: async () => ({ ...head, headSeq: 0n }) },
+      // The page lookup is the first step of actually taking a version; a
+      // missing page ends the job there without an engine.
+      knowledgePage: { findFirst: async () => { pageRead = true; return null } },
+    }
+    const result = await executeSpreadsheetCompactJob({ prisma } as never, {
+      organizationId: '00000000-0000-4000-8000-000000000001',
+      pageId: '00000000-0000-4000-8000-000000000002',
+    })
+    return { result, pageRead }
+  }
+  const saved = await run({ batchesSinceSnapshot: 0, snapshotVersionId: '00000000-0000-4000-8000-000000000003' })
+  assert.deepEqual(saved, { result: { versionId: null }, pageRead: false })
+  // Created and never edited: the first version is what folder sync mirrors.
+  const fresh = await run({ batchesSinceSnapshot: 0, snapshotVersionId: null })
+  assert.equal(fresh.pageRead, true)
 })
 
 test('the topics are the names the api publishes under', () => {

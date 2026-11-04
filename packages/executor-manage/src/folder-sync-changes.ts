@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { ExecutorFolderSync, PrismaClient } from '@prisma/client'
 import {
   KNOWLEDGE_CHANGE_CHANNEL,
   knowledgeChangeCursorExpired,
@@ -6,6 +6,7 @@ import {
   parseKnowledgeChangeNotification,
   readKnowledgeChangeFloor,
   readKnowledgeChanges,
+  type SpaceViewer,
 } from '@nessie/knowledge'
 import type { PgListener } from '@nessie/runtime'
 import {
@@ -18,7 +19,10 @@ import {
   type SyncPage,
 } from '@nessie/schemas'
 
-import { admitFolderSyncRequest, signedPayloadOf } from './folder-sync-authority.js'
+import {
+  admitFolderSyncRequest, assertFolderSyncStatusAdmits, prepareFolderSyncAuthority, signedPayloadOf,
+} from './folder-sync-authority.js'
+import { folderSyncError } from './folder-sync-errors.js'
 import {
   describePage,
   effectiveIncludeSensitive,
@@ -135,7 +139,8 @@ const anyNewer = async (
 
 /**
  * Resolves on the first of: a notification for one of `spaceIds`, a listener
- * reconnect, a fallback poll that finds a newer row, the deadline, or abort.
+ * reconnect, a fallback poll that finds a newer row or finds `stopped` true,
+ * the deadline, or abort.
  */
 export const waitForKnowledgeChange = (
   prisma: PrismaClient,
@@ -146,6 +151,8 @@ export const waitForKnowledgeChange = (
     timeoutMs: number
     fallbackPollMs: number
     signal?: AbortSignal
+    /** Asked at every fallback poll: the wait is no longer worth finishing. */
+    stopped?: () => Promise<boolean>
   },
 ): Promise<void> => new Promise((resolve) => {
   const spaceIds = new Set(Object.keys(input.cursors))
@@ -174,7 +181,8 @@ export const waitForKnowledgeChange = (
     if (checking || settled) return
     checking = true
     void anyNewer(prisma, input.organizationId, input.cursors)
-      .then((newer) => { if (newer) finish() }, () => undefined)
+      .then(async (newer) => newer || (await input.stopped?.()) === true)
+      .then((wake) => { if (wake) finish() }, () => undefined)
       .finally(() => { checking = false })
   }, input.fallbackPollMs)
 })
@@ -185,19 +193,23 @@ export const pullFolderSyncChanges = async (
   body: FolderSyncChangesRequest,
   options: { now?: Date; signal?: AbortSignal } = {},
 ): Promise<FolderSyncChangesResponse> => {
-  const admission = await admitFolderSyncRequest(prisma, deps, { ...body, payload: signedPayloadOf(body) }, 'read',
-    options.now)
+  const admission = await admitFolderSyncRequest(prisma, deps, { ...body, payload: signedPayloadOf(body) }, options.now)
   const organizationId = admission.executor.organizationId
-  const includeSensitive = await effectiveIncludeSensitive(prisma, admission.sync)
-  const mirrored = await listMirroredSpaces(prisma, {
-    organizationId, ownerUserId: admission.sync.ownerUserId, viewer: admission.viewer, includeSensitive,
+  const read = async (sync: ExecutorFolderSync, viewer: SpaceViewer) => readChanges(prisma, deps, {
+    organizationId,
+    viewer,
+    mirrored: await listMirroredSpaces(prisma, {
+      organizationId, ownerUserId: sync.ownerUserId, viewer,
+      includeSensitive: await effectiveIncludeSensitive(prisma, sync),
+    }),
+    cursors: body.cursors,
   })
-  const read = () => readChanges(prisma, deps, {
-    organizationId, viewer: admission.viewer, mirrored, cursors: body.cursors,
-  })
-  const first = await read()
+  const first = await read(admission.sync, admission.viewer)
   const quiet = first.changes.length === 0 && !first.spacesChanged && first.cursorExpired.length === 0
   if (!body.wait || !quiet) return first
+  // A pause or turn-off makes no journal row, so the wait looks for it itself:
+  // an idle daemon learns within one fallback poll, not at its next write.
+  const row = () => prisma.executorFolderSync.findUnique({ where: { executorId: admission.executor.id } })
   await waitForKnowledgeChange(prisma, {
     organizationId,
     cursors: first.cursors,
@@ -205,6 +217,13 @@ export const pullFolderSyncChanges = async (
     timeoutMs: FOLDER_SYNC_TIMING.longPollMs,
     fallbackPollMs: deps.fallbackPollMs ?? FALLBACK_POLL_MS,
     ...(options.signal ? { signal: options.signal } : {}),
+    stopped: async () => (await row())?.status !== 'live',
   })
-  return read()
+  // Up to 25 s passed: the answer is read as the owner may read now — the
+  // row's status, the live authority, the spaces and sensitive setting anew.
+  const sync = await row()
+  if (!sync) throw folderSyncError('NOT_REQUESTED', 'Turn sync on for this computer first.')
+  assertFolderSyncStatusAdmits(sync)
+  const { viewer } = await prepareFolderSyncAuthority(prisma, deps, admission.executor, sync)
+  return read(sync, viewer)
 }

@@ -185,7 +185,7 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
   { method: 'POST', path: /\/handshake$/u, operation: 'handshake', handle: (server, body) => {
     parseSigned(server, FolderSyncHandshakeRequestSchema, body)
     return FolderSyncHandshakeResponseSchema.parse({
-      status: server.status, teamLabel: server.teamLabel, includeSensitive: true,
+      status: server.status, teamLabel: server.teamLabel, computerLabel: server.computerLabel, includeSensitive: true,
       manageUrl: `https://unlikeotherai.nessie.test/team/computers/${server.executorId}?tab=sync`,
       limits: {
         maxUploadBytes: server.maxUploadBytes, partBytes: FOLDER_SYNC_PART_BYTES,
