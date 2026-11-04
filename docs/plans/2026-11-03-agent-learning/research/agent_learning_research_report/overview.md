@@ -1,7 +1,11 @@
 # How agents learn
 
 
-Chapters: [overview](overview.md) · [evaluation catalogue](evaluation-catalogue.md) · [source register](source-register.md)
+## Table of Contents
+
+- [Overview](overview.md): conclusions, mechanisms, architecture, evaluation design, metrics, risks and fixtures
+- [Evaluation catalogue](evaluation-catalogue.md): the 192 tests in 24 categories
+- [Source register](source-register.md): the primary sources and their caveats
 ## Research report and evaluation programme
 
 This package contains a structured review of **58 distinct primary sources**, an implementation plan, **192 evaluation specifications in 24 categories**, and **12 worked synthetic fixtures**. The workbook makes the tests filterable and provides a run plan. The portable research pack preserves complete JSON and CSV definitions, a protocol template, a result schema and the source register.
