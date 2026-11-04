@@ -37,8 +37,9 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
     const otherProject = await prisma.project.create({ data: { name: 'Elsewhere', organizationId } })
     const otherTeam = await prisma.team.create({ data: { name: 'Elsewhere', projectId: otherProject.id } })
     const room = async (input: { teamId: string; projectId: string; visibility: 'public' | 'private'; members: string[] }) => {
+      const label = `room-${randomUUID()}`
       const channel = await prisma.channel.create({ data: {
-        organizationId, projectId: input.projectId, teamId: input.teamId, label: `room-${randomUUID()}`,
+        organizationId, projectId: input.projectId, teamId: input.teamId, label, slug: label,
         type: 'standard', visibility: input.visibility,
         members: { create: input.members.map((userId) => ({ userId })) },
       } })
