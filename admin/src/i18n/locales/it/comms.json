@@ -24,7 +24,12 @@
     "lists": "Elenchi",
     "signupForms": "Moduli di iscrizione",
     "contactForms": "Moduli di contatto",
-    "tasks": "Attività"
+    "tasks": "Attività",
+    "outreach": "Outreach",
+    "outreachRows": {
+      "batches": "Invii",
+      "templates": "Modelli"
+    }
   },
   "accounts": {
     "title": "Canali",

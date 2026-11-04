@@ -280,6 +280,10 @@ export const OutreachBatchResumeSchema = z.object({}).strict()
 
 export const OutreachBatchListQuerySchema = z.object({
   status: OutreachBatchStatusSchema.optional(),
+  /** The batches that opened or carried a message in this conversation: its header's "Sent in" chip. */
+  conversationId: z.string().uuid().optional(),
+  /** The batches that reached this CRM record, under the CRM the team uses: its record page. */
+  recordId: z.string().trim().min(1).max(200).optional(),
   cursor: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 }).strict()

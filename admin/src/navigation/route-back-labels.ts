@@ -14,6 +14,7 @@ const routeBackLabelKeys: Record<string, `navigation.parents.${string}`> = {
   'Back to Clients': 'navigation.parents.backClients',
   'Back to Tasks': 'navigation.parents.backTasks',
   'Back to Newsletter': 'navigation.parents.backNewsletter',
+  'Back to Outreach': 'navigation.parents.backOutreach',
   'Back to campaign': 'navigation.parents.backCampaign',
   'Back to Businesses': 'navigation.parents.backBusinesses',
   'Back to Contacts': 'navigation.parents.backContacts',

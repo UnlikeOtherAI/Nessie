@@ -20,6 +20,7 @@ import { CommsTimeline } from './CommsTimeline'
 import { customerLastActiveAt } from './customer-activity'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { formatWaitShort } from './inbox-format'
+import { OutreachConversationChip } from './outreach/OutreachConversationChip'
 import { customerName, providerName } from './provider-names'
 import { useUpdateConversationTranslation } from '../../../facades/comms/translation'
 
@@ -27,7 +28,8 @@ import { useUpdateConversationTranslation } from '../../../facades/comms/transla
  * The open conversation (docs/plans/2026-09-28-comms/inbox.md §3): one header
  * row — who, where they wrote from, the matter and its state, who holds it,
  * Resolve, the customer's details and the rest — the channel's agent line
- * when an agent answers, then the timeline and the reply card.
+ * when an agent answers, the outreach batch the conversation came from when
+ * one did, then the timeline and the reply card.
  */
 export const CommsReader = ({ id }: { id: string }) => {
   const { t, i18n } = useTranslation('comms')
@@ -160,6 +162,9 @@ export const CommsReader = ({ id }: { id: string }) => {
                 </p>
               ) : null}
               <div className="px-[var(--page-gutter)] empty:hidden"><CommsAgentLine conversation={conversation} /></div>
+              <div className="px-[var(--page-gutter)] empty:hidden">
+                <OutreachConversationChip conversationId={conversation.id} />
+              </div>
             </div>
             <CommsTimeline
               conversation={conversation}

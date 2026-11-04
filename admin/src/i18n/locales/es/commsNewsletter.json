@@ -953,7 +953,7 @@
     "declined_other": "{{count, number}} que rechazaron el marketing"
   },
   "record": {
-    "title": "Boletines",
+    "title": "Marketing y mensajes",
     "loadFailed": "No se pudo cargar lo que los boletines saben de esta persona.",
     "skipped": {
       "list": "{{email}} se dio de baja de {{list}} el {{when}}.",
