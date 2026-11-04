@@ -28,7 +28,9 @@ the latest attempt, so a redelivered or superseded job changes nothing; a job
 that finds a run answering or unchanged history hands the window back. Nothing
 is generated for an unattended homepage; conversation activity makes the next
 read eligible after the cooldown. The open home checks once per minute, and
-checks on returning to it, which is how it shows what the worker saved. A conversation has no
+checks on returning to it. For two minutes after a claim whose questions have
+not landed, the read answers `refreshing: true` and the home checks every three
+seconds instead, which is how it shows what the worker saved. A conversation has no
 explicit finish operation: a terminal agent run and its completed message supply
 the finished activity. No additional settings or status UI are added.
 

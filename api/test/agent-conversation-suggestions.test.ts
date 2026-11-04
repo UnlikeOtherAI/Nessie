@@ -95,9 +95,13 @@ databaseTest('agent home suggestions: durable cadence, concurrent claims and liv
     const reads = await Promise.all(Array.from({ length: 6 }, load))
     assert.equal(calls, 0, 'the read returns without asking the model')
     assert.ok(reads.every((read) => read?.questions.length === 0), 'until the worker answers, the stored state is served')
+    assert.equal(reads.filter((read) => read?.refreshing).length, 1, 'the claiming read tells the home to look again soon')
+    assert.equal((await load())?.refreshing, true, 'and so does every read while the job is pending')
     assert.equal(await drain(), 1, 'simultaneous tabs/replicas claim once and enqueue one job')
     assert.equal(calls, 1)
-    assert.deepEqual((await load())?.questions, questions, 'the next poll shows what the worker saved')
+    const fresh = await load()
+    assert.deepEqual(fresh?.questions, questions, 'the next poll shows what the worker saved')
+    assert.equal(fresh?.refreshing, false)
     const prompt = JSON.stringify(prompts[0])
     assert.ok(prompt.includes(message.content), 'non-English informal history reaches the model unchanged')
     for (const secret of ['OTHER_PERSON_SECRET', 'HIDDEN_TRIGGER', 'DELETED_REPLY', restricted.content]) {
@@ -174,7 +178,11 @@ databaseTest('agent home suggestions: durable cadence, concurrent claims and liv
     await prisma.thread.create({ data: { channelId: home.channel.id, agentId: agent.id } })
     output = { questions: ['duplicate', 'duplicate', 'duplicate'] }
     await refresh()
-    assert.deepEqual((await load())?.questions, questions)
+    const afterFailure = await load()
+    assert.deepEqual(afterFailure?.questions, questions)
+    assert.equal(afterFailure?.refreshing, true, 'a failed attempt is still awaited briefly')
+    now = new Date(now.getTime() + 2 * 60 * 1000)
+    assert.equal((await load())?.refreshing, false, 'and stops asking to be polled after two minutes')
     const failedCalls = calls
     await refresh()
     assert.equal(calls, failedCalls, 'bad output does not create a retry storm')
