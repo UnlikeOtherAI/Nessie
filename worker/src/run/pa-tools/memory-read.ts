@@ -32,8 +32,9 @@ export const runMemoryReadTool = async (
   const db = await capture.pool.connect()
   try {
     await db.query('BEGIN')
-    const applied = await markRecallApplied({ organizationId: run.channel.organizationId, runId: run.run.id, thoughtId: memory.id,
-      learned: linked, channelId: run.channel.id, requesterUserId: run.consumedSources.requester()?.userId ?? null }, db)
+    const applied = await markRecallApplied({ organizationId: run.channel.organizationId,
+      runId: run.run.id, thoughtId: memory.id, learned: linked, channelId: run.channel.id,
+      requesterUserId: run.consumedSources.requester()?.userId ?? null }, db)
     if (!applied) throw new Error('This memory was withdrawn before it could be read.')
     if (linked) {
       const eventId = `memory-use:${applied.recallId}:applied`

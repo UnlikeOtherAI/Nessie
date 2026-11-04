@@ -14,6 +14,7 @@ import { Pool } from 'pg'
 
 import { buildRunMemoryConsolidationJobPayload, executeRunMemoryConsolidationJob } from '../../src/run/memory-consolidation.js'
 import { recordNextTurnOutcome, settleUnsuccessfulRunLearning } from '../../src/run/memory-outcomes.js'
+import { deliverMemoryOutcome } from '../../src/run/memory-outcome-delivery.js'
 import { createRememberStandIn } from './remember-fixture.js'
 import { runDatabaseTest } from './support.js'
 
@@ -334,10 +335,12 @@ runDatabaseTest('a failed run fails only what it applied, reports it as the pers
     assert.deepEqual(await counters(pool, shown), { applied_count: 0, failed_count: 0, passed_count: 0 })
     assert.deepEqual((await ledger(pool, run.id)).map((row) => row.outcome_source), ['terminal', null])
 
-    // The report is fire-and-forget: wait for it to land.
-    for (let i = 0; i < 50 && !remember.requests.some((r) => r.endpoint === 'use'); i += 1) {
-      await new Promise((resolve) => setTimeout(resolve, 50))
-    }
+    // The verdict is committed with a durable report; delivery uses its stable event id.
+    const report = await prisma.queueJob.findFirst({ where: { topic: 'memory.outcome.report',
+      payload: { path: ['runId'], equals: run.id } } })
+    assert.ok(report)
+    assert.equal(remember.requests.filter(request => request.endpoint === 'use').length, 0)
+    await deliverMemoryOutcome({ prisma, learnedMemory: remember.service }, report.payload)
     const used = remember.requests.filter((request) => request.endpoint === 'use')
     assert.equal(used.length, 1)
     assert.equal(used[0]!.body.kind, 'outcome')

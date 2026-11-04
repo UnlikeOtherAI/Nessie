@@ -115,18 +115,24 @@ Two packages install from pinned commits of private repositories: `@deep/agent`
 `@remember-ninja/learning` (`UnlikeOtherAI/remember.ninja`, in `@nessie/worker`
 and `@nessie/memory`). Both build their `dist` in their own `prepare` script
 during the install. Locally your own SSH access fetches them. CI and Docker
-fetch them over HTTPS with one read token per repository:
+fetch them over HTTPS with a separate credential for each repository:
 
-| Repository secret | Token | Reads |
+| Repository secret | Recommended token | Install path |
 | --- | --- | --- |
 | `DEEP_AGENT_READ_TOKEN` | fine-grained, Contents: Read-only | `UnlikeOtherAI/deep.agent` only |
 | `REMEMBER_READ_TOKEN` | fine-grained, Contents: Read-only | `UnlikeOtherAI/remember.ninja` only |
 
-The owner mints each token (resource owner `UnlikeOtherAI`, "Only select
-repositories", 90-day expiry, rotated before it lapses) and stores it with
+For a new read-only credential, select resource owner `UnlikeOtherAI`, "Only select
+repositories" and a 90-day expiry. Rotate it before expiry. Store it with
 `gh secret set <NAME> --repo UnlikeOtherAI/Nessie`, which prompts for the value.
-Never widen one token to the other repository, and never commit, log, persist
+Never widen the deep.agent token, and never commit, log, persist
 in an image layer or expose a token at runtime.
+
+On 4 November 2026, the owner authorized reusing Nessie's existing server GitHub
+credential for `REMEMBER_READ_TOKEN`. That credential has broader permissions
+than the recommended read-only token. The pinned Remember commit was readable
+with it and the CI install succeeded. `DEEP_AGENT_READ_TOKEN` was unchanged.
+Deploy keys are disabled by the organization's GitHub policy.
 
 `scripts/with-private-package-tokens.sh` is the only place either token is
 used. It rewrites each repository's SSH URL to HTTPS and answers Git's password

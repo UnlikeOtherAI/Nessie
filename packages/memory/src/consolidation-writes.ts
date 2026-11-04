@@ -189,7 +189,9 @@ export const sourceNames = async (
      SELECT 'place', NULL, false, p.name FROM channels c JOIN projects p ON p.id = c.project_id WHERE c.id = $2::uuid`,
     [authors, run.channel_id],
   )
-  const rows = result.rows as Array<{ kind: string; name: string | null; person_id?: string; needs_directory?: boolean }>
+  const rows = result.rows as Array<{
+    kind: string; name: string | null; person_id?: string; needs_directory?: boolean
+  }>
   const uoaIds = [...new Set(rows.flatMap(row => row.needs_directory && row.person_id ? [row.person_id] : []))]
   const live = config.personNames ? await config.personNames(uoaIds) : new Map<string, string | null>()
   return {
