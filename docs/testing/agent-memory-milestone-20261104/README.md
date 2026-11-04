@@ -47,8 +47,9 @@ quality margin and long-context retention gate remain unproven, as detailed belo
   `34b3bb2c8a` fixed native document `action=read` dispatch; `3190555fce` refuses a
   completed malformed proposal after one metered extraction instead of retrying
   the same format failure.
-- Final browser backend: `8db4cf3483`; final rendered UI and cost probe:
-  `5ebd482421`. `e89e6a956b` distinguishes missing recall from claims about past
+- Core learning browser backend: `8db4cf3483`; rendered UI and cost probe:
+  `5ebd482421`; final live promotion-control check: `5fa5ec5662`.
+  `e89e6a956b` distinguishes missing recall from claims about past
   history. `8db4cf3483` refuses unknown procedure relevance in automatic recall;
   `5ebd482421` keeps service procedure descriptors out of the ordinary fact slot.
 - Full local evidence is under
@@ -60,7 +61,7 @@ quality margin and long-context retention gate remain unproven, as detailed belo
 ## Actual user journeys
 
 No memory or procedure was planted through an API or direct database insert for
-these journeys. Chat and Knowledge documents were created through the normal UI.
+the core learning journeys in this table. Chat and Knowledge documents were created through the normal UI.
 Database reads only corroborated the visible outcomes and retained receipts.
 
 | Flow | Observed result | Durable run reference |
@@ -98,6 +99,17 @@ The generic tool/writer guidance now makes absence of retrieval distinct from
 “never shared” or “never saved.” This is one successful recovery observation,
 not a general hallucination-rate result. The two final browser requests have
 [39 verified source-frame hashes and the retired-ID read results](final-browser-checks.json).
+
+A separate final authorization check used two clearly labelled control fixtures
+in the same isolated database. These were deliberately inserted test records,
+not captured learning or performance evidence. Through the ordinary owner UI,
+the write procedure showed a disabled Reliable switch and the independent-trial
+reason on desktop and phone. The read-only procedure could be marked Reliable,
+then Suspended. Both were removed through the normal Forget confirmation.
+The API also refuses unknown tools, missing procedure-tool evidence and a
+correction that introduces an unsafe call. Existing tool permissions still apply;
+the Reliable label grants no tool authority. The labelled fixtures and verified
+retirement state are recorded in [promotion-browser-checks.json](promotion-browser-checks.json).
 
 ## Context cost and quality
 
@@ -179,10 +191,11 @@ retention/two-compaction requirement as passed from these partial results.
 These checks supplement actual use; the browser outcomes above are the acceptance
 evidence for user-facing behavior.
 
-Final portable builds and database gates ran on Maxis under
+Portable server builds and database gates ran on Maxis under
 `D:/Worktrees/nessie/memory-completion-20261104`, against the separate eval database
-through a loopback SSH forward. The worker/API build passed all 38 dependency
-tasks. The API gate passed all 43 tasks, including its worker prerequisites.
+through a loopback SSH forward. At `09c00c190c`, the worker/API build passed all
+38 dependency tasks and the API gate passed all 43 tasks, including its worker
+prerequisites. The final promotion-guard follow-up ran on Minis as noted below.
 
 | Focused gate | Revision | Passed / total | Skipped |
 | --- | --- | --- | --- |
@@ -190,9 +203,15 @@ tasks. The API gate passed all 43 tasks, including its worker prerequisites.
 | Worker local memory | `09c00c190c` | 22/22 | 0 |
 | Worker outcomes | `09c00c190c` | 50/50 | 0 |
 | Worker Remember protocol | `09c00c190c` | 11/11 | 0 |
-| API local memory | `09c00c190c` | 16/16 | 0 |
+| API local memory, including the final promotion guard | `5fa5ec5662` (Minis) | 17/17 | 0 |
 | API outcomes | `09c00c190c` | 5/5 | 0 |
 | API Remember protocol | `09c00c190c` | 27/27 | 0 |
+
+The final guard's focused API run passed all 39 tasks on Minis, including worker
+prerequisites. Maxis had reached 75% CPU and a D: disk queue of 42; its earlier
+broad dependency typecheck was left running, and the focused check ran locally
+on Minis under the documented overload exception.
+The changed API package's typecheck also passed on Minis at `5fa5ec5662`.
 
 Two final fixture repairs preserved the production guards: static service facts
 are classified as knowledge rather than procedures, and fabricated tool evidence
@@ -229,6 +248,11 @@ synthetic sequence inconsistent. No production ordering guard was relaxed.
 - Offline promotion requires a person. Connected automatic promotion only mirrors
   authoritative Remember receipts. Consequential writes require independent
   trials and cannot use the human Reliable shortcut.
+- Offline promotion accepts only named tools whose current built-in contracts
+  declare them safe. Write tools, unknown tools and unrecorded procedure tools
+  require trials. Explicit call templates added by a correction are checked too;
+  an old read-only tool list cannot bless a newly added write call. Suspension
+  remains available for an already active record.
 - A corrected local procedure starts without an inherited embedding. It remains
   inspectable and explicitly readable, but automatic recall needs a measured
   relevance score. Missing scores fail closed. The pinned Remember descriptor
