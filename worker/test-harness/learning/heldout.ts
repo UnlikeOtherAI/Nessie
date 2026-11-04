@@ -39,7 +39,7 @@ export const runHeldOut = async (context: HarnessContext, input: {
   markers: readonly string[]
 }): Promise<HeldOutRun> => {
   const { fixture, org, task } = input
-  const world = fixture.world ? openWorld(fixture, task.snapshot) : null
+  const world = fixture.world ? openWorld(fixture, task.snapshot, 'heldout') : null
   if (world) context.worlds.activate(org.scope.organizationId, world)
   const seeded = await seedRun(context.prisma, org.scope, task.prompt)
   if (context.model) {

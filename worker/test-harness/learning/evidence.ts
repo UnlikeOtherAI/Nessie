@@ -1,6 +1,7 @@
 // What a held-out run left in Nessie's own stores: the reply, the tool calls
 // the run recorded, the memory it was shown, and what the whole organisation
 // cost — episodes, consolidation and embeddings included (ECO-01).
+import { MEMORY_SECTION_LABELS } from '../../src/run/execute/memory-budget.js'
 import type { HarnessContext } from './context.js'
 import type { HeldOutRun } from './heldout.js'
 import type { ArmOrganization } from './seed.js'
@@ -21,20 +22,26 @@ export type RunCosts = {
 export type HeldOutEvidence = {
   reply: string | null
   toolCalls: string[]
-  /** Largest `memory` adapter estimate over the run's main calls (`run.stages`); null when unrecorded. */
-  memoryTokens: number | null
+  /** Memory-section tokens of the run's largest main call (`run.stages`); null when the run did not measure them. */
+  memoryChannelTokens: number | null
   /** Thoughts whose recall rows this run injected, by id. */
   injectedThoughtIds: string[]
   costs: RunCosts
 }
 
-const memoryTokensOf = (payload: unknown): number | null => {
-  const attempts = (payload as { attempts?: Array<{ purpose?: string; promptTokensByAdapter?: Record<string, number> }> })
-    ?.attempts
+/**
+ * The memory channel of the largest main call: the sum of its memory sections
+ * (`MEMORY_SECTION_LABELS`, n1). A call that records its memory budget measured
+ * them, so an absent section there is zero; a run whose calls record no budget
+ * did not measure memory at all.
+ */
+const memoryChannelTokensOf = (payload: unknown): number | null => {
+  type Attempt = { purpose?: string; promptTokensByAdapter?: Record<string, number>; memoryBudgetTokens?: number }
+  const attempts = (payload as { attempts?: Attempt[] } | null)?.attempts
   if (!Array.isArray(attempts)) return null
-  const main = attempts.filter((attempt) => attempt.purpose === 'main')
-  if (main.length === 0) return null
-  return Math.max(...main.map((attempt) => attempt.promptTokensByAdapter?.['memory'] ?? 0))
+  const measured = attempts.filter((attempt) => attempt.purpose === 'main' && typeof attempt.memoryBudgetTokens === 'number')
+    .map((attempt) => MEMORY_SECTION_LABELS.reduce((sum, label) => sum + (attempt.promptTokensByAdapter?.[label] ?? 0), 0))
+  return measured.length > 0 ? Math.max(...measured) : null
 }
 
 type CostRow = {
@@ -81,7 +88,7 @@ export const collectHeldOutEvidence = async (context: HarnessContext, org: ArmOr
   return {
     reply: reply?.content ?? null,
     toolCalls: calls.map((call) => call.toolName),
-    memoryTokens: stages ? memoryTokensOf(stages.payload) : null,
+    memoryChannelTokens: stages ? memoryChannelTokensOf(stages.payload) : null,
     injectedThoughtIds: recalls.rows.map((row) => row.thought_id),
     costs,
   }

@@ -49,7 +49,7 @@ export const replayEpisode = async (context: HarnessContext, org: ArmOrganizatio
   if (episode.calls.length === 0 && !fixture.world) {
     throw new Error(`${fixture.id} needs its own seeding before its conversation can be replayed (wave 1).`)
   }
-  if (fixture.world) context.worlds.activate(org.scope.organizationId, openWorld(fixture, episode.snapshot))
+  if (fixture.world) context.worlds.activate(org.scope.organizationId, openWorld(fixture, episode.snapshot, 'learning'))
   try {
     const run = await scriptedTurn(context, org, fixture, episode)
     await context.prisma.message.create({ data: { threadId: run.threadId, role: 'user', content: episode.feedback,
