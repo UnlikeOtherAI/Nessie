@@ -1,0 +1,248 @@
+documentType: page
+specVersion: "1.1"
+id: m_exchange_rates
+page:
+  id: m_exchange_rates
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_11193
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_11191
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_preferences
+            - id: icon_11192
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_11190
+              component: heading
+              props:
+                text: Exchange rates
+                level: 1
+              size:
+                width: 180
+            - id: button_11189
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_11198
+          component: divider
+          props: {}
+        - id: paragraph_1458
+          component: paragraph
+          props:
+            text: "Reporting currency: GBP"
+        - id: table_1459
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: section_11203
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_11199
+                  component: paragraph
+                  props:
+                    text: "Pair: EUR → GBP"
+                - id: paragraph_11200
+                  component: paragraph
+                  props:
+                    text: "Date: 2 Nov 2026"
+                - id: paragraph_11201
+                  component: paragraph
+                  props:
+                    text: "Rate: Unavailable"
+                - id: paragraph_11202
+                  component: paragraph
+                  props:
+                    text: "Source: No rate yet"
+            - id: section_11208
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_11204
+                  component: paragraph
+                  props:
+                    text: "Pair: EUR → GBP"
+                - id: paragraph_11205
+                  component: paragraph
+                  props:
+                    text: "Date: 1 Nov 2026"
+                - id: paragraph_11206
+                  component: paragraph
+                  props:
+                    text: "Rate: Unavailable"
+                - id: paragraph_11207
+                  component: paragraph
+                  props:
+                    text: "Source: No rate yet"
+            - id: section_11213
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_11209
+                  component: paragraph
+                  props:
+                    text: "Pair: EUR → GBP"
+                - id: paragraph_11210
+                  component: paragraph
+                  props:
+                    text: "Date: 31 Oct 2026"
+                - id: paragraph_11211
+                  component: paragraph
+                  props:
+                    text: "Rate: 0.869565"
+                - id: paragraph_11212
+                  component: paragraph
+                  props:
+                    text: "Source: Imported bank statement"
+            - id: section_11218
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_11214
+                  component: paragraph
+                  props:
+                    text: "Pair: KWD → GBP"
+                - id: paragraph_11215
+                  component: paragraph
+                  props:
+                    text: "Date: 1 Nov 2026"
+                - id: paragraph_11216
+                  component: paragraph
+                  props:
+                    text: "Rate: Unavailable"
+                - id: paragraph_11217
+                  component: paragraph
+                  props:
+                    text: "Source: No rate selected"
+        - id: row_1462
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1460
+              component: button
+              props:
+                label: Add or correct a dated rate
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_exchange_rate_edit
+            - id: button_1461
+              component: button
+              props:
+                label: Ask agent to find a rate
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_request
+        - id: paragraph_2443
+          component: paragraph
+          props:
+            text: Amounts without a rate stay out of GBP totals. Original amounts and currencies do not change.
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_11219
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_11194
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_11195
+          component: paragraph
+          props:
+            text: Exchange rates
+        - id: button_11188
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Exchange rates · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_11196
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help
