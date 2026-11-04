@@ -56,7 +56,7 @@
     "displayNameAttribute": "Atributo del nombre visible",
     "displayNameAttributeHelp": "El atributo que contiene el nombre del cliente. La plantilla estándar usa name.",
     "emailAttribute": "Atributo de correo (opcional)",
-    "emailAttributeHelp": "Déjalo vacío salvo que tu objeto de cliente tenga un único atributo de correo.",
+    "emailAttributeHelp": "El atributo de correo electrónico de DeepCRM. La plantilla estándar del CRM usa emails.",
     "deepCrmConnected": "En uso. Todo el equipo accede a las fichas con su propio inicio de sesión.",
     "hubSpotDescription": "Sigue usando tu HubSpot. Pega un token de servicio de un portal dedicado a este equipo.",
     "serviceToken": "Token de aplicación privada de HubSpot",

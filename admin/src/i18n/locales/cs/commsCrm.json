@@ -56,7 +56,7 @@
     "displayNameAttribute": "Atribut zobrazovaného jména",
     "displayNameAttributeHelp": "Atribut se jménem zákazníka. Standardní šablona používá name.",
     "emailAttribute": "E-mailový atribut (volitelné)",
-    "emailAttributeHelp": "Nechte prázdné, pokud váš zákaznický objekt nemá jeden e-mailový atribut.",
+    "emailAttributeHelp": "Atribut e-mailu v DeepCRM. Standardní šablona CRM používá emails.",
     "deepCrmConnected": "Používá se. Každý v tomto týmu se k záznamům dostane svým vlastním přihlášením.",
     "hubSpotDescription": "Používejte dál svůj HubSpot. Vložte servisní token portálu vyhrazeného tomuto týmu.",
     "serviceToken": "Token soukromé aplikace HubSpot",

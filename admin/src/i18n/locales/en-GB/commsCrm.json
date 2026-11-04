@@ -56,7 +56,7 @@
     "displayNameAttribute": "Display name attribute",
     "displayNameAttributeHelp": "The attribute that holds a customer's name. The standard template uses name.",
     "emailAttribute": "Email attribute (optional)",
-    "emailAttributeHelp": "Leave empty unless your customer object has a single email attribute.",
+    "emailAttributeHelp": "The DeepCRM email attribute. The standard CRM template uses emails.",
     "deepCrmConnected": "In use. Everyone in this team reaches the records with their own sign-in.",
     "hubSpotDescription": "Keep using your HubSpot. Paste a service token for a portal dedicated to this team.",
     "serviceToken": "HubSpot private app token",
