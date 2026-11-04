@@ -44,7 +44,7 @@ const assertAbout = async (page, state) => {
   const about = page.getByTestId('app-capabilities')
   await about.waitFor()
   if (state === 'not_selected' || state === 'not_synced') {
-    await about.getByText('DeepCRM\'s tools are listed here once it is this team\'s CRM and its tools have been read.',
+    await about.getByText('DeepCRM\'s tools appear here once it is linked to this team and its tools have been read.',
       { exact: true }).waitFor()
     return
   }
@@ -63,10 +63,12 @@ const EXPECTED = {
     member: { buttons: [], line: /^On for Sales 75 tools in 8 groups · synced .+$/u, link: null },
   },
   not_selected: {
-    owner: { buttons: [], line: /^Not this team's CRM\. Sales has not chosen DeepCRM as its CRM\.$/u,
-      link: ['Choose DeepCRM in Clients › CRM settings', '/comms/crm-settings'] },
-    member: { buttons: [], line: /^Not this team's CRM\. Sales has not chosen DeepCRM as its CRM\.$/u, link: null,
-      note: 'Ask a team owner or admin to choose DeepCRM as the team\'s CRM.' },
+    owner: { buttons: [], line: new RegExp('^DeepCRM could not be linked to this team\\. '
+      + 'DeepCRM connects automatically through Sales’s UnlikeOtherAI identity\\.$', 'u'),
+      link: ['Check DeepCRM connection', '/comms/crm-settings'] },
+    member: { buttons: [], line: new RegExp('^DeepCRM could not be linked to this team\\. '
+      + 'DeepCRM connects automatically through Sales’s UnlikeOtherAI identity\\.$', 'u'), link: null,
+      note: 'Ask a team owner or admin to check the connection.' },
   },
   not_synced: {
     owner: { buttons: ['Sync as me'], line: /^DeepCRM is Sales's CRM, but its tools have not been read yet\.$/u,

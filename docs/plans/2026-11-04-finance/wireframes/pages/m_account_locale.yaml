@@ -1,0 +1,164 @@
+documentType: page
+specVersion: "1.1"
+id: m_account_locale
+page:
+  id: m_account_locale
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_11157
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_11155
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reporting_preferences
+            - id: icon_11156
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_11154
+              component: heading
+              props:
+                text: Your settings · language
+                level: 1
+              size:
+                width: 180
+            - id: button_11153
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_11162
+          component: divider
+          props: {}
+        - id: select_1449
+          component: select
+          props:
+            label: Language
+            options:
+              - English (UK)
+              - English (US)
+              - Čeština
+              - Deutsch
+              - Français
+              - Italiano
+              - Español
+            placeholder: English (UK)
+        - id: paragraph_2436
+          component: paragraph
+          props:
+            text: This is your Nessie language. It changes labels and number formats, not amounts or currencies.
+        - id: row_1453
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1451
+              component: button
+              props:
+                label: Return to Finance
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reporting_preferences
+        - id: divider_11163
+          component: divider
+          props: {}
+        - id: section_11165
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_11164
+              component: button
+              props:
+                label: Czech formatting
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_locale_example
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_11166
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_11158
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_11159
+          component: paragraph
+          props:
+            text: Your settings · language
+        - id: button_11152
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Your settings · language · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_11160
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

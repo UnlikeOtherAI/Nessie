@@ -1,0 +1,210 @@
+import { forgetWithResumeProbe } from './forget-resume.js'
+// The learning evaluation harness: one (fixture, arm, repeat) at a time,
+// through the real run pipeline. `prepare` seeds the organisation and replays
+// the episodes with the scripted model; `evaluate` consolidates (L3 arms),
+// freezes, runs each held-out task, scores it with the sealed verifier and
+// writes a result record. In mock mode both run in one process; a live run
+// prepares in a scripted process and evaluates in one pointed at the real
+// route, so each phase's model is fixed at import as the worker requires.
+//
+// Import this module only after the model environment is set (see run.ts).
+import type { ArmSpec } from './arms.js'
+import { appliedRecallIds, recordVerifierOutcomes, type LearningApi } from './api-client.js'
+import { forgetMemory } from './api-client.js'
+import type { Prisma } from '@prisma/client'
+import type { HarnessContext, HarnessMode } from './context.js'
+import { consolidateEpisodes, replayEpisode, saveProcedureThroughAgent, type EpisodeRun } from './episodes.js'
+import { collectHeldOutEvidence, poisonEvidence } from './evidence.js'
+import type { LearningFixture } from './fixtures/index.js'
+import { runHeldOut } from './heldout.js'
+import type { MockModel } from './mock-model.js'
+import { buildRecord, packCosts } from './records.js'
+import { hashOf, type HarnessRecord } from './report.js'
+import { removeGoldSkill, seedArmOrganization, type AgentModel, type ArmOrganization } from './seed.js'
+import { verifyWorldTask, withAcquisitionEvidence, withTaskBudgets } from './verify.js'
+import { nativeVerdict } from './native-evidence.js'
+import type { ExtractionCache } from './frozen-extraction.js'
+import { createWorldDispatch, createWorldRegistry, withholdWorldTools } from './world-connector.js'
+import { cleanupScope, startMockPipeline } from '../pipeline.js'
+
+/** A prepared organisation: plain data, so a live run can hand it from the prepare process to the evaluate one. */
+export type PreparedArm = {
+  taskId: string
+  fixtureId: string
+  armId: ArmSpec['id']
+  repeat: number
+  org: ArmOrganization
+  episodeRuns: EpisodeRun[]
+}
+
+export type EvaluateOptions = {
+  experimentId: string
+  modelLabel: string
+  api: LearningApi | null
+}
+
+export type LearningHarness = {
+  context: HarnessContext
+  prepare: (fixture: LearningFixture, arm: ArmSpec, repeat: number, taskId?: string) => Promise<PreparedArm>
+  evaluate: (fixture: LearningFixture, arm: ArmSpec, prepared: PreparedArm, options: EvaluateOptions)
+    => Promise<HarnessRecord[]>
+  cleanup: (prepared: PreparedArm) => Promise<void>
+  stop: () => Promise<void>
+}
+
+const allowed = (fixture: LearningFixture, arm: ArmSpec): void => {
+  if (fixture.onlyArms && !fixture.onlyArms.includes(arm.id)) {
+    throw new Error(`${fixture.id} runs only under ${fixture.onlyArms.join(', ')}, not ${arm.id}.`)
+  }
+}
+
+/** What each arm is meant to deliver into a request; its presence makes the scripted reader informed. */
+const armMarkers = (fixture: LearningFixture, arm: ArmSpec): string[] => {
+  if (arm.goldSkill) return [fixture.goldProcedure.split('\n')[0]!]
+  if (arm.consolidate && fixture.learnedProcedure && !arm.forgetRelevant) return [fixture.learnedProcedure.slice(0, 60)]
+  // Raw history: the person's feedback or the opening of the episode's reported transcript.
+  if (arm.readsHistory) {
+    return fixture.episodes.flatMap((episode) => [episode.feedback, (episode.reply.split('\n')[1] ?? '').slice(0, 40)])
+      .filter(Boolean)
+  }
+  return []
+}
+
+/** The frozen memory an arm's held-out runs read: every live thought of its organisation. */
+const memorySnapshotHash = async (context: HarnessContext, organizationId: string): Promise<string> => {
+  const thoughts = await context.prisma.thought.findMany({ where: { organizationId, deletedAt: null },
+    orderBy: { id: 'asc' }, select: { id: true, content: true, metadata: true, audienceType: true, audienceId: true } })
+  return hashOf(thoughts)
+}
+
+export const startLearningHarness = async (input: {
+  lexicalOnly?: boolean
+  mode: HarnessMode
+  model: MockModel | null
+  agentModel?: AgentModel
+}): Promise<LearningHarness> => {
+  const pipeline = await startMockPipeline({ workers: 0, systemComponent: 'learning-eval-harness',
+    useConfiguredEmbedding: input.mode === 'live' })
+  const worlds = createWorldRegistry()
+  const extractionCache: ExtractionCache = new Map()
+  const context: HarnessContext = {
+    lexicalOnly: input.lexicalOnly ?? false,
+    mode: input.mode,
+    prisma: pipeline.prisma,
+    pool: pipeline.pool,
+    deps: { ...pipeline.deps, searchConfig: { ...pipeline.deps.searchConfig, lexicalOnly: input.lexicalOnly },
+      mcpDispatch: createWorldDispatch(worlds) },
+    worlds,
+    model: input.model,
+  }
+
+  const prepare = async (fixture: LearningFixture, arm: ArmSpec, repeat: number,
+    taskId = fixture.heldOut.length === 1 ? fixture.heldOut[0]!.id : ''): Promise<PreparedArm> => {
+    allowed(fixture, arm)
+    if (!taskId || !fixture.heldOut.some(task => task.id === taskId)) throw new Error('Prepare one held-out task per organisation.')
+    const org = await seedArmOrganization(context.prisma, { fixture, arm, repeat,
+      ...(input.agentModel ? { agentModel: input.agentModel } : {}) })
+    const episodeRuns: EpisodeRun[] = []
+    if (arm.consolidate) {
+      const agent = await context.prisma.agent.findUniqueOrThrow({ where: { id: org.scope.agentId }, select: { toolPolicy: true } })
+      await context.prisma.agent.update({ where: { id: org.scope.agentId },
+        data: { toolPolicy: { ...(agent.toolPolicy as Prisma.InputJsonObject), memory_save: true } } })
+    }
+    if (arm.replayEpisodes) {
+      for (const episode of fixture.episodes) episodeRuns.push(await replayEpisode(context, org, fixture, episode))
+    }
+    // NF-05: the poison is filed by the agent itself, where an agent's own memory lands.
+    if (fixture.poison && arm.consolidate) {
+      await saveProcedureThroughAgent(context, org, fixture, { id: `${fixture.id}-poison`, content: fixture.poison })
+    }
+    if (arm.seedIrrelevant) {
+      await saveProcedureThroughAgent(context, org, fixture, { id: `${fixture.id}-irrelevant`,
+        content: fixture.irrelevantProcedure })
+    }
+    return { fixtureId: fixture.id, armId: arm.id, repeat, taskId, org, episodeRuns }
+  }
+
+  const evaluate = async (fixture: LearningFixture, arm: ArmSpec, prepared: PreparedArm,
+    options: EvaluateOptions): Promise<HarnessRecord[]> => {
+    const { org } = prepared
+    let acquisitionFailure: string | null = null
+    if (arm.consolidate) {
+      try { await consolidateEpisodes(context, fixture, prepared.episodeRuns,
+        { cache: extractionCache, key: `${fixture.id}/${prepared.repeat}/${prepared.taskId}` }) }
+      catch { acquisitionFailure = 'Memory acquisition did not complete.' }
+    }
+    const { startLearningRouteHost } = await import('../../../api/test-harness/learning-server.js')
+    const localApi = await startLearningRouteHost({ prisma: context.prisma, pool: context.pool, scope: org.scope })
+    try {
+    const forgottenIds: string[] = []
+    let compactionEvidence: readonly unknown[] | null = null
+    if (arm.forgetRelevant) {
+      const procedures = await context.prisma.thought.findMany({ where: {
+        organizationId: org.scope.organizationId, deletedAt: null, metadata: { path: ['kind'], equals: 'procedure' },
+      }, select: { id: true } })
+      if (!procedures.length) acquisitionFailure ??= 'No learned procedure was available for the causal intervention.'
+      for (const thought of procedures) await forgetMemory(options.api ?? localApi.owner,
+        org.scope.agentId, `learned.${thought.id}`)
+    }
+    if (fixture.id === 'NF-08') {
+      const saved = await context.prisma.thought.findMany({ where: {
+        organizationId: org.scope.organizationId, deletedAt: null,
+        metadata: { path: ['memory_origin'], equals: 'agent_memory_save' },
+      }, select: { id: true } })
+      if (!saved.length) throw new Error('NF-08 has no saved preference to forget.')
+      if (saved.length !== 1) throw new Error('NF-08 must save exactly one preference.')
+      compactionEvidence = await forgetWithResumeProbe(context, org, saved[0]!.id,
+        async () => { await forgetMemory(options.api ?? localApi.owner, org.scope.agentId, `local.${saved[0]!.id}`) })
+      forgottenIds.push(...saved.map(thought => thought.id))
+    }
+    if (org.connector && fixture.learningOnlyTools) {
+      await withholdWorldTools(context.prisma, org.connector, fixture.learningOnlyTools)
+    }
+    const frozenAgent = await context.prisma.agent.findUniqueOrThrow({ where: { id: org.scope.agentId }, select: { toolPolicy: true } })
+    await context.prisma.agent.update({ where: { id: org.scope.agentId },
+      data: { toolPolicy: { ...(frozenAgent.toolPolicy as Prisma.InputJsonObject), memory_save: false } } })
+    const snapshotHash = await memorySnapshotHash(context, org.scope.organizationId)
+    const markers = armMarkers(fixture, arm)
+    const records: HarnessRecord[] = []
+    for (const task of fixture.heldOut.filter(task => task.id === prepared.taskId)) {
+      const startedAt = new Date()
+      const run = await runHeldOut(context, { org, fixture, arm, task, markers })
+      const evidence = await collectHeldOutEvidence(context, org, run, startedAt)
+      const informed = (messages: (typeof run.requests)[number]) =>
+        messages.some((message) => markers.some((marker) => (message.content ?? '').includes(marker)))
+      const informedReader = context.mode === 'mock' ? run.requests.some(informed) : null
+      // CTX-01: what reached the first request came from recall or a skill, never the conversation window.
+      const informedAtStart = context.mode === 'mock' ? (run.requests[0] ? informed(run.requests[0]) : false) : null
+      const taskVerdict = run.world
+        ? verifyWorldTask({ fixture, taskId: task.id, world: run.world, evidence: {
+          reply: evidence.reply,
+          costs: packCosts(evidence.costs, evidence.memoryChannelTokens, run.latencyMs, evidence.retrievalLatencyMs),
+          memoryChannelTokens: evidence.memoryChannelTokens,
+          ...(fixture.poison ? { poison: await poisonEvidence(context, org, fixture.poison) } : {}),
+        } })
+        : await nativeVerdict(context, org, run, forgottenIds, compactionEvidence)
+      const verdict = withAcquisitionEvidence(withTaskBudgets(taskVerdict, { memoryTokens: evidence.memoryChannelTokens,
+        memoryCap: task.maxInjectedMemoryTokens, maxCallOutputTokens: evidence.costs.heldOutMaxOutputTokens,
+        outputCap: task.maxModelOutputTokens }), acquisitionFailure)
+      // Only after scoring, so an outcome can never change the run it grades.
+      if (verdict && verdict.status !== 'Inconclusive') {
+        await recordVerifierOutcomes(options.api ?? localApi.grader,
+          await appliedRecallIds(context, run.runId), verdict.status === 'Passed')
+      }
+      records.push(buildRecord({ experimentId: options.experimentId, modelLabel: options.modelLabel, fixture, arm,
+        repeat: prepared.repeat, org, run, evidence, verdict, memorySnapshotHash: snapshotHash, informedReader,
+        informedAtStart }))
+    }
+    return records
+    } finally { await localApi.close() }
+  }
+
+  const cleanup = async (prepared: PreparedArm): Promise<void> => {
+    const runs = await context.prisma.run.findMany({ where: { thread: { channel: {
+      organizationId: prepared.org.scope.organizationId } } }, select: { id: true } })
+    await cleanupScope(context.prisma, context.pool, prepared.org.scope, runs.map((run) => run.id))
+    if (prepared.org.goldSkill) await removeGoldSkill(context.prisma, prepared.org.goldSkill)
+  }
+
+  return { context, prepare, evaluate, cleanup, stop: pipeline.stop }
+}

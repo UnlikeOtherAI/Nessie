@@ -8,7 +8,8 @@ import { Pill } from '../../primitives/Pill'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { LearningRevisionEditor } from './LearningRevisionEditor'
-import { memoryErrorText, memorySourceLabel } from './memory-labels'
+import { memoryErrorText, memorySourceLabel, memoryStateLabel } from './memory-labels'
+import { Switch } from '../../primitives/Switch'
 
 /**
  * One memory, whole: its text, what kind it is and whether it is in use or a
@@ -26,6 +27,10 @@ export const AgentMemoryDetail = ({ agentId, memory, onChanged }: {
   const [editing, setEditing] = useState(false)
   const [forgetting, setForgetting] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
+  // Empty section anchors belong to the learned-document format, not its reading view.
+  const markdown = memory.learning
+    ? memory.markdown.replace(/^<a id="[a-z-]+"><\/a>[ \t]*\r?$/gmu, '')
+    : memory.markdown
 
   const forget = async () => {
     setFailure(null)
@@ -45,12 +50,39 @@ export const AgentMemoryDetail = ({ agentId, memory, onChanged }: {
         {memory.slot ? <Pill size="sm" tone="accent">{t(`memories.slots.${memory.slot}`)}</Pill> : null}
         <Pill size="sm" tone="outline">{t(`memories.roles.${memory.role}`)}</Pill>
         <Pill size="sm" tone={memory.state === 'active' ? 'success' : memory.state === 'candidate' ? 'warning' : 'muted'}>
-          {t(`memories.states.${memory.state}`)}
+          {memoryStateLabel(memory, t)}
         </Pill>
         <Pill size="sm" tone="muted">{t(memory.scope === 'shared' ? 'memories.shared' : 'memories.personal')}</Pill>
       </div>
+      {memory.learning ? (
+        <section className="grid gap-2">
+          {['candidate', 'provisional'].includes(memory.state) ? <Notice size="sm" tone="warning">
+            {t('memories.unverifiedProcedure')}
+          </Notice> : null}
+          <p className="text-sm text-[color:var(--tx2)]">{t('memories.evidence', memory.learning)}</p>
+          <p className="text-xs text-[color:var(--tx3)]">{t('memories.reliableHelp')}</p>
+          {memory.learning.lastSuccessfulRunHref ? <Link className="text-sm text-[color:var(--lnk)] hover:underline"
+            to={memory.learning.lastSuccessfulRunHref}>{t('memories.lastSuccessfulRun')}</Link> : null}
+          {memory.learning.stateReason ? <p className="text-xs text-[color:var(--tx3)]">
+            {t(`memories.stateReasons.${memory.learning.stateReason}`)}
+          </p> : null}
+          <div className="flex items-center gap-2">
+            <Switch checked={memory.state === 'active'} label={t('memories.reliable')}
+            disabled={!memory.learning.canSetReliable || actions.reliable.isPending}
+            onChange={(reliable) => {
+              setFailure(null)
+              void actions.reliable.mutateAsync({ revisionId: memory.revisionId, reliable })
+                .catch(error => setFailure(memoryErrorText(error, t)))
+            }} />
+            <span className="text-sm text-[color:var(--tx)]">{t('memories.reliable')}</span>
+          </div>
+          {!memory.learning.canSetReliable ? <p className="text-xs text-[color:var(--tx3)]">
+            {t(`memories.reliableBlocked.${memory.learning.reliableRefusal ?? 'write_denied'}`)}
+          </p> : null}
+        </section>
+      ) : null}
       <div className="min-w-0 break-words text-sm leading-6 text-[color:var(--tx)]">
-        <MessageMarkdown allowRemoteImages={false} renderInlineText={(text) => text}>{memory.markdown}</MessageMarkdown>
+        <MessageMarkdown allowRemoteImages={false} renderInlineText={(text) => text}>{markdown}</MessageMarkdown>
       </div>
       <section aria-labelledby={`memory-sources-${memory.revisionId}`} className="grid gap-1.5">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-[color:var(--tx3)]" id={`memory-sources-${memory.revisionId}`}>
@@ -86,6 +118,7 @@ export const AgentMemoryDetail = ({ agentId, memory, onChanged }: {
         <LearningRevisionEditor
           close={() => setEditing(false)}
           local={memory.store === 'local' && memory.correctionState === 'active'}
+          localCandidate={memory.store === 'local' && memory.revisionId.startsWith('learned.')}
           markdown={memory.markdown}
           save={async (markdown) => {
             const result = await actions.edit.mutateAsync({ markdown, revisionId: memory.revisionId })

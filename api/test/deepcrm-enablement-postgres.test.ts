@@ -5,7 +5,7 @@ import { DeepCrmSyncStateSchema, type IntegratedProductResponse } from '@nessie/
 import { registerCommsCustomerAuthorityRoutes } from '../src/routes/comms/customer-authorities.js'
 import { registerIntegrationProductRoutes } from '../src/routes/integrations/products.js'
 import { deepCrmSyncNeedingReauthorization } from '../src/services/admin-overview.js'
-import type { CustomerProvider } from '@nessie/team-admin'
+import { DeepCrmMappingError, type CustomerProvider } from '@nessie/team-admin'
 import { DeepCrmSyncFailure } from '../src/services/deepcrm-sync.js'
 import {
   actorFor,
@@ -62,14 +62,15 @@ const deepCrmEntry = async (app: Awaited<ReturnType<typeof routeApp>>['app']): P
   return entry
 }
 
-withDeepCrmSeed('choosing DeepCRM provisions, projects and enables in one save; HubSpot turns it off', async (s) => {
+withDeepCrmSeed('DeepCRM stays enabled when a legacy client tries to select HubSpot', async (s) => {
   const owner = (await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }))
   const { app, deps, as } = routeApp(s, owner)
   const probe = scriptedProbe(async () => freshList())
-  registerCommsCustomerAuthorityRoutes(app, deps, async () => '123456', {
+  registerCommsCustomerAuthorityRoutes(app, deps, {
     resolveProvider: preparedProvider, readTools: probe,
   })
-  registerIntegrationProductRoutes(app, deps)
+  registerIntegrationProductRoutes(app, deps, undefined, { resolveProvider: preparedProvider,
+    readTools: scriptedProbe(async () => freshList()) })
 
   const saved = await app.inject({
     method: 'PUT', url: `/api/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN }, payload: deepCrmBody,
@@ -120,26 +121,20 @@ withDeepCrmSeed('choosing DeepCRM provisions, projects and enables in one save; 
     method: 'PUT', url: `/api/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN },
     payload: { provider: 'hubspot', accessToken: 'a-hubspot-token-long-enough', dedicatedScopeConfirmed: true },
   })
-  assert.equal(hubspot.statusCode, 200, hubspot.body)
-  assert.equal(await instanceOf(s), null, 'HubSpot removes the managed instance')
-  assert.equal(await s.prisma.toolRegistryEntry.count({ where: { id: { in: rows.map((row) => row.id) } } }), 0)
-  assert.equal((await syncStateOf(s)).enabled, false)
+  assert.equal(hubspot.statusCode, 400, hubspot.body)
+  assert.equal((await instanceOf(s))?.id, instance.id, 'a refused HubSpot choice preserves DeepCRM')
+  assert.equal(await s.prisma.toolRegistryEntry.count({ where: { id: { in: rows.map((row) => row.id) } } }), rows.length)
+  assert.equal((await syncStateOf(s)).enabled, true)
   const policy = (await s.prisma.agent.findUniqueOrThrow({ where: { id: s.sharedAgentId } })).toolPolicy
-  assert.deepEqual(policy, {}, 'the removed rows leave no policy key behind')
-  const closed = await s.prisma.approvalRequest.findUniqueOrThrow({ where: { id: parked.approval.id } })
-  assert.equal(closed.status, 'expired')
-  assert.equal(closed.resolutionNote, 'team_off')
-  assert.equal((await s.prisma.run.findUniqueOrThrow({ where: { id: parked.run.id } })).status, 'failed')
-  const notice = await s.prisma.message.findFirst({
-    where: { threadId: parked.thread.id, role: 'assistant' }, orderBy: { createdAt: 'desc' },
-  })
-  assert.equal(notice?.content, 'DeepCRM was turned off for this team before anyone decided.')
-  assert.equal((await deepCrmEntry(app)).crm?.state, 'not_selected')
+  assert.deepEqual(policy, { [explicitRow.id]: true })
+  const pending = await s.prisma.approvalRequest.findUniqueOrThrow({ where: { id: parked.approval.id } })
+  assert.equal(pending.status, 'pending', 'retiring HubSpot never cancels a DeepCRM approval')
+  assert.equal((await deepCrmEntry(app)).crm?.state, 'ready')
 })
 
 withDeepCrmSeed('a DeepCRM probe that fails leaves no authority and no instance', async (s) => {
   const { app, deps } = routeApp(s, (await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })))
-  registerCommsCustomerAuthorityRoutes(app, deps, async () => '123456', {
+  registerCommsCustomerAuthorityRoutes(app, deps, {
     resolveProvider: preparedProvider,
     readTools: scriptedProbe(async () => {
       throw new DeepCrmSyncFailure('deepcrm_unreachable', 'DeepCRM could not be reached.')
@@ -272,10 +267,11 @@ withDeepCrmSeed('Refresh and Sync as me: the status matrix, the etag, and the pr
 withDeepCrmSeed('the products entry: crm only in a team, the live role, and no second switch', async (s) => {
   const member = (await actorFor(s, s.member, { orgRole: 'member', teamRole: 'member' }))
   const { app, deps, as } = routeApp(s, member)
-  registerIntegrationProductRoutes(app, deps)
+  registerIntegrationProductRoutes(app, deps, undefined, { resolveProvider: preparedProvider,
+    readTools: scriptedProbe(async () => freshList()) })
 
   const notSelected = await deepCrmEntry(app)
-  assert.equal(notSelected.crm?.state, 'not_selected')
+  assert.equal(notSelected.crm?.state, 'not_synced')
   assert.deepEqual(notSelected.crm?.viewer, { canConfigure: false, role: 'member', signedIn: true })
 
   as({ ...member, tenant: { organizationId: s.organizationId } } as typeof member)
@@ -292,13 +288,6 @@ withDeepCrmSeed('the products entry: crm only in a team, the live role, and no s
   assert.equal(toggle.statusCode, 409)
   assert.equal(toggle.json().error.code, 'DEEP_CRM_ENABLED_THROUGH_CRM_SETTINGS')
 
-  await s.prisma.commsCrmAuthority.create({
-    data: {
-      organizationId: s.organizationId, teamId: s.teamId, externalOrgId: s.externalOrgId,
-      externalTeamId: s.externalTeamId, provider: 'deepcrm', connectionRef: 'deep-crm',
-      objectType: 'person', displayNameAttribute: 'full_name',
-    },
-  })
   const unconfigured = routeApp(s, (await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })), {
     deepCrmMcpIdentity: null,
   })
@@ -306,4 +295,91 @@ withDeepCrmSeed('the products entry: crm only in a team, the live role, and no s
   const missingKey = await deepCrmEntry(unconfigured.app)
   assert.equal(missingKey.crm?.state, 'unavailable')
   assert.equal(missingKey.crm?.health.reason, 'not_configured')
+})
+
+withDeepCrmSeed('the first Clients read links DeepCRM and prepares tools without a setup mutation', async (s) => {
+  const owner = await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })
+  const { app, deps } = routeApp(s, owner)
+  const probe = scriptedProbe(async () => freshList())
+  let prepared = 0
+  registerCommsCustomerAuthorityRoutes(app, deps, {
+    readTools: probe,
+    resolveProvider: async () => ({ ...await preparedProvider(), prepare: async () => { prepared += 1 } }),
+  })
+  const read = () => app.inject({ method: 'GET', url: '/api/comms/crm-authorities' })
+  const first = await read()
+  assert.equal(first.statusCode, 200, first.body)
+  const authority = first.json().data.authorities[0]
+  assert.equal(authority.provider, 'deepcrm')
+  assert.equal(authority.objectType, 'person')
+  assert.equal(authority.emailAttribute, 'emails')
+  assert.equal(authority.phoneAttribute, 'phones')
+  assert.equal(authority.externalTeamId, s.externalTeamId)
+  assert.equal(first.json().data.teams[0]?.name, s.teamName, 'the team name is read from UOA')
+  assert.equal((await s.prisma.team.findUniqueOrThrow({ where: { id: s.teamId } })).name, null)
+  assert.equal((await syncStateOf(s)).enabled, true)
+  assert.equal((await read()).statusCode, 200)
+  assert.equal(prepared, 1, 'a second read does not apply templates again')
+  assert.equal(probe.calls.length, 1)
+})
+
+withDeepCrmSeed('automatic CRM setup retries an outage without replacing the team binding', async (s) => {
+  const { app, deps } = routeApp(s, await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }))
+  let unavailable = true
+  registerCommsCustomerAuthorityRoutes(app, deps, {
+    resolveProvider: preparedProvider,
+    readTools: scriptedProbe(async () => {
+      if (unavailable) throw new DeepCrmSyncFailure('deepcrm_unreachable', 'Try later')
+      return freshList()
+    }),
+  })
+  const read = () => app.inject({ method: 'GET', url: '/api/comms/crm-authorities' })
+  assert.equal((await read()).statusCode, 503)
+  const binding = await s.prisma.commsCrmAuthority.findFirstOrThrow({ where: { teamId: s.teamId } })
+  assert.equal(await instanceOf(s), null)
+  unavailable = false
+  assert.equal((await read()).statusCode, 200)
+  assert.equal((await s.prisma.commsCrmAuthority.findFirstOrThrow({ where: { teamId: s.teamId } })).id, binding.id)
+  assert.equal((await syncStateOf(s)).enabled, true)
+})
+
+withDeepCrmSeed('automatic linking never borrows an administrator or binds another UOA team', async (s) => {
+  const member = await actorFor(s, s.member, { orgRole: 'member', teamRole: 'member' })
+  const { app, deps, as } = routeApp(s, member)
+  const probe = scriptedProbe(async () => { throw new Error('A member cannot provision agent tools') })
+  registerCommsCustomerAuthorityRoutes(app, deps, {
+    readTools: probe, resolveProvider: async () => { throw new Error('A member cannot provision the CRM schema') },
+  })
+  const read = () => app.inject({ method: 'GET', url: '/api/comms/crm-authorities' })
+  const response = await read()
+  assert.equal(response.statusCode, 200, response.body)
+  assert.equal(response.json().data.authorities[0]?.provider, 'deepcrm')
+  assert.equal(await instanceOf(s), null)
+  assert.equal(probe.calls.length, 0)
+  await s.prisma.commsCrmAuthority.deleteMany({ where: { teamId: s.teamId } })
+  as({ ...member, actionContext: { ...member.actionContext,
+    uoaIdentity: { ...member.actionContext.uoaIdentity!, teamId: 'another-uoa-team' } } })
+  const mismatched = await read()
+  assert.equal(mismatched.statusCode, 403, mismatched.body)
+  assert.equal(await s.prisma.commsCrmAuthority.count({ where: { teamId: s.teamId } }), 0)
+})
+
+withDeepCrmSeed('a mapping failure keeps the saved fields readable for correction', async (s) => {
+  const { app, deps } = routeApp(s, await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }))
+  const authority = await s.prisma.commsCrmAuthority.create({ data: {
+    organizationId: s.organizationId, teamId: s.teamId, externalOrgId: s.externalOrgId,
+    externalTeamId: s.externalTeamId, provider: 'deepcrm', connectionRef: 'deep-crm',
+    objectType: 'person', displayNameAttribute: 'missing_name',
+  } })
+  registerCommsCustomerAuthorityRoutes(app, deps, {
+    resolveProvider: async () => ({ ...await preparedProvider(), prepare: async () => {
+      throw new DeepCrmMappingError(['displayNameAttribute'], 'The mapped name attribute is missing')
+    } }),
+    readTools: scriptedProbe(async () => { throw new Error('Invalid mappings cannot project tools') }),
+  })
+  const response = await app.inject({ method: 'GET', url: '/api/comms/crm-authorities' })
+  assert.equal(response.statusCode, 200, response.body)
+  assert.equal(response.json().data.authorities[0]?.displayNameAttribute, 'missing_name')
+  assert.equal((await s.prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: authority.id } })).provider, 'deepcrm')
+  assert.equal(await instanceOf(s), null)
 })

@@ -1,0 +1,168 @@
+documentType: page
+specVersion: "1.1"
+id: m_bulk_result
+page:
+  id: m_bulk_result
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_9788
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_9786
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts
+            - id: icon_9787
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_9785
+              component: heading
+              props:
+                text: 2 receipts updated
+                level: 1
+              size:
+                width: 180
+            - id: button_9784
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_9800
+          component: divider
+          props: {}
+        - id: alert_555
+          component: alert
+          props:
+            text: 2 receipts were updated. Eurotrain changed since you selected it and was left unchanged.
+            variant: warning
+        - id: row_558
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_556
+              component: button
+              props:
+                label: Review unchanged receipt
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_conflict
+            - id: button_557
+              component: button
+              props:
+                label: Return to receipts
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_9801
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_9789
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_9790
+          component: paragraph
+          props:
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_9791
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_9792
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_9793
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_9794
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_9795
+          component: divider
+          props: {}
+        - id: heading_9796
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9797
+          component: paragraph
+          props:
+            text: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe
+        - id: button_9783
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9798
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

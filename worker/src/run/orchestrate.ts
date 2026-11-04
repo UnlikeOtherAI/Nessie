@@ -23,6 +23,7 @@ import {
 import type { PrismaClient } from '@prisma/client'
 import { dispatchOrchestratorDecisions } from './orchestrate-dispatch.js'
 import { isDelegatedSystemDmChannelType } from './delegated-identity.js'
+import type { LearnedMemoryService } from './learned-memory.js'
 import { loadOrchestrationContext } from './orchestrate-context.js'
 import { answerInMainChat, decideOneOnOneTurn } from './orchestrate-one-on-one.js'
 import { evaluateChannelPolicy } from './orchestrate-policy.js'
@@ -38,6 +39,8 @@ export { runActorContextForCandidate } from './orchestrate-candidates.js'
 export type OrchestrateDecideDeps = {
   modelClient: ModelClient
   decisionClient?: DecisionModelClient
+  /** The memory service, built once per process; none when absent. */
+  learnedMemory?: LearnedMemoryService | null
   prisma: PrismaClient
   realtimeTransport: PgRealtimeTransport
 }
@@ -393,6 +396,7 @@ export const executeOrchestrateDecideJob = async (
           snapshot: triggerMessage?.channelDecision,
           structuralDecisions, context: decisionContext,
           restrictedTrigger: (triggerMessage?.basisScopes?.length ?? 0) > 0,
+          ...(triggerMessage ? { triggerCreatedAt: triggerMessage.createdAt } : {}),
         })
         decisions = evaluated.decisions
         policyAuthorizer = evaluated.authorizer

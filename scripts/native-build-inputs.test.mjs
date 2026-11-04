@@ -7,7 +7,8 @@ import { filterNativeInputs, nativeConfigurationChanged, nativeLockfileChanged }
 
 const root = new URL('../', import.meta.url);
 const browserContracts = ['packages/schemas/src/site-agent-routes.ts',
-  'packages/schemas/src/site-agent-chat.ts', 'packages/schemas/src/landing-teams.ts'];
+  'packages/schemas/src/site-agent-chat.ts', 'packages/schemas/src/landing-teams.ts',
+  'packages/schemas/src/clients-profile-model.ts', 'packages/schemas/src/crm-journal.ts'];
 const contractNames = browserContracts.flatMap(file => {
   const source = readFileSync(new URL(file, root), 'utf8');
   const names = [...source.matchAll(/^export (?:const|type|function|interface|enum|class) (\w+)/gm)]
@@ -19,7 +20,7 @@ const contractNames = browserContracts.flatMap(file => {
 // Inspect the actual excluded contracts, rather than treating every server
 // helper containing "SiteAgent" as a dependency on browser schemas.
 const browserContractUse = new RegExp(`\\b(?:${contractNames.join('|')})\\b`
-  + `|['"][^'"]*(?:site-agent-(?:routes|chat)|landing-teams)(?:\\.[jt]s)?['"]`);
+  + `|['"][^'"]*(?:site-agent-(?:routes|chat)|landing-teams|clients-profile-model|crm-journal)(?:\\.[jt]s)?['"]`);
 
 test('server/browser contracts never select native packaging or releases', () => {
   for (const platform of ['linux', 'windows']) for (const release of [false, true]) {
@@ -225,4 +226,17 @@ test('the repository lockfile follows native dependency records without unrelate
   const native = `${before.slice(0, sdkStart)}${before.slice(sdkStart).replace('integrity:', 'nativeIntegrity:')}`;
   assert.equal(nativeLockfileChanged(before, native), true);
   assert.equal(nativeLockfileChanged(before, native, 'linux'), false);
+});
+
+
+test('schema barrel changes skip only audited browser exports, retaining unknown and native changes', () => {
+  const file = 'packages/schemas/src/index.ts';
+  const native = "export * from './executor.js'\n";
+  const browser = "export * from './crm-journal.js'\n";
+  for (const platform of ['linux', 'windows']) {
+    assert.deepEqual(filterNativeInputs([file], () => native, () => native + browser, platform), []);
+    assert.deepEqual(filterNativeInputs([file], () => native + browser, () => native, platform), []);
+    assert.deepEqual(filterNativeInputs([file], () => native, () => browser, platform), [file]);
+    assert.deepEqual(filterNativeInputs([file], () => null, () => browser, platform), [file]);
+  }
 });

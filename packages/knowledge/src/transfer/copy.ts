@@ -1,6 +1,9 @@
-import { Prisma } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 
 import { indexVersionChunks } from '../native-version-writer.js'
+import {
+  knowledgeChangeAuthor, recordKnowledgeChanges, SYSTEM_KNOWLEDGE_CHANGE_ACTOR, type KnowledgeChangeInput,
+} from '../change-journal.js'
 import type { NativeKnowledgeProviderOptions } from '../native-version-writer.js'
 import type { TransferSpaceScope, TransferSubtreeNode } from './collect.js'
 
@@ -113,6 +116,9 @@ export const planTransferCopy = async (
   const idMap: TransferCopyPlan['idMap'] = []
   const newIdBySourceId = new Map<string, string>()
   const attachmentWork: TransferCopyAttachmentWork[] = []
+  // A copy is a new page each: a sync client learns every one of them.
+  const changes: KnowledgeChangeInput[] = []
+  const actor = knowledgeChangeAuthor(input.actor.actorType, input.actor.actorId)
   let rootPosition = input.startPosition
 
   // `nodes` is already parent-before-child (`ORDER BY depth`), which is what
@@ -159,8 +165,13 @@ export const planTransferCopy = async (
         taskId: null,
         createdBy: input.actor.actorId,
       },
-      select: { id: true },
+      select: { id: true, revision: true },
     })
+    const change: KnowledgeChangeInput = {
+      organizationId: input.organizationId, spaceId: space.id, kind: 'page_created', pageId: created.id,
+      revision: created.revision, parentPageId, title: source.title, actor,
+    }
+    changes.push(change)
     newIdBySourceId.set(node.id, created.id)
     idMap.push({ sourcePageId: node.id, pageId: created.id })
 
@@ -197,6 +208,7 @@ export const planTransferCopy = async (
       },
       select: { id: true },
     })
+    change.versionId = copiedVersion.id
 
     // Provenance travels with content: §4.1 has already judged the destination
     // able to satisfy these, but the rows must exist so a later move of the
@@ -268,6 +280,7 @@ export const planTransferCopy = async (
     }
   }
 
+  await recordKnowledgeChanges(tx, changes)
   return { idMap, attachmentWork }
 }
 
@@ -282,16 +295,29 @@ export const planTransferCopy = async (
  * are freed by `applyTransferCopyAttachments`' own failure path.
  */
 export const rollbackTransferCopy = async (
-  tx: Pick<Prisma.TransactionClient, 'knowledgePage'>,
+  prisma: PrismaClient,
   input: { organizationId: string; pageIds: readonly string[] },
 ): Promise<number> => {
   if (input.pageIds.length === 0) return 0
-  // Children first is not needed — `parent_page_id` is ON DELETE SET NULL and
-  // every id in the map is deleted in the same statement.
-  const deleted = await tx.knowledgePage.deleteMany({
-    where: { id: { in: [...input.pageIds] }, organizationId: input.organizationId },
+  return prisma.$transaction(async (tx) => {
+    const pages = await tx.knowledgePage.findMany({
+      where: { id: { in: [...input.pageIds] }, organizationId: input.organizationId },
+      select: { id: true, spaceId: true, title: true, revision: true, parentPageId: true },
+    })
+    // Children first is not needed — `parent_page_id` is ON DELETE SET NULL and
+    // every id in the map is deleted in the same statement.
+    const deleted = await tx.knowledgePage.deleteMany({
+      where: { id: { in: pages.map((page) => page.id) }, organizationId: input.organizationId },
+    })
+    // The copy's `page_created` rows may already have been read; each page
+    // that goes is journalled as gone.
+    await recordKnowledgeChanges(tx, pages.map((page) => ({
+      organizationId: input.organizationId, spaceId: page.spaceId, kind: 'page_archived' as const,
+      pageId: page.id, revision: page.revision, parentPageId: page.parentPageId, title: page.title,
+      actor: SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
+    })))
+    return deleted.count
   })
-  return deleted.count
 }
 
 /**

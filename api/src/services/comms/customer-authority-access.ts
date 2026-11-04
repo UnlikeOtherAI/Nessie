@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { visibleCommsTeamIds } from './access.js'
+import { ensureDeepCrmTeamLink } from './deepcrm-team-link.js'
 
 /** Resolve CRM authority from live team entitlement, not session team claims. */
 export const listVisibleCustomerAuthorities = async (
@@ -10,6 +11,7 @@ export const listVisibleCustomerAuthorities = async (
 ) => {
   const teamIds = await visibleCommsTeamIds(prisma, actor)
   if (teamIds.length === 0) return []
+  await Promise.all(teamIds.map((teamId) => ensureDeepCrmTeamLink(prisma, actor, teamId)))
   return prisma.commsCrmAuthority.findMany({
     where: {
       organizationId: actor.tenant.organizationId,
@@ -26,12 +28,5 @@ export const loadVisibleCustomerAuthority = async (
 ) => {
   const teamIds = await visibleCommsTeamIds(prisma, actor)
   if (!teamIds.includes(teamId)) return null
-  return prisma.commsCrmAuthority.findUnique({
-    where: {
-      organizationId_teamId: {
-        organizationId: actor.tenant.organizationId,
-        teamId,
-      },
-    },
-  })
+  return ensureDeepCrmTeamLink(prisma, actor, teamId)
 }

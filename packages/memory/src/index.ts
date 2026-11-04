@@ -87,6 +87,17 @@ export {
   recordRecallSignal,
   markRecallsInjected,
   markRecallsReferenced,
+  markRecallApplied,
+  recordRecallOutcome,
+  recallLedgerDbOf,
+  RECALL_OUTCOMES,
+  RECALL_OUTCOME_SOURCES,
+  type MarkRecallAppliedInput,
+  type RecallLedgerDb,
+  type RecallOutcome,
+  type RecallOutcomeSource,
+  type RecordRecallOutcomeInput,
+  type RecordedRecallOutcome,
   type RecallLogEntry,
   type LoggedRecall,
   type RecordRecallSignalInput,
@@ -103,3 +114,8 @@ export {
 } from './lifecycle.js'
 export { withTransaction } from './transaction.js'
 export * from './remember/index.js'
+export { isLearnedRole, learningMetadataOf, learningManifest,
+  type LearningMetadata, type LearningCaptureEvidence } from './learning-record.js'
+export { applyLocalLearningEvent } from './learning-lifecycle.js'
+export { mirrorRememberLearningState } from './learning-mirror.js'
+export { retireMemoryDerivations } from './forget-derivations.js'

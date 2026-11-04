@@ -7,6 +7,7 @@ import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-con
 import { settleDirectoryReads } from '../realtime/settle-reads'
 import { knowledgeKeys } from './keys'
 import { cacheKnowledgePage, cacheKnowledgeSpace, loadedKnowledgePages } from './directory-cache'
+import type { KnowledgePageRecord } from './hooks'
 
 type KnowledgeEvent = Extract<DirectoryUpdatedEvent, { kind: 'knowledge-page' | 'knowledge-space' }>
 const pending = new WeakMap<QueryClient, Map<string, { event: object; dirty: boolean; promise: Promise<void> }>>()
@@ -48,7 +49,19 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
             await settleDirectoryReads(cache, [{ queryKey: knowledgeKeys.pages(row.page.spaceId) }])
             if (!isCurrentTeamContent(content)) return
           }
+          const previous = cache.getQueryData<KnowledgePageRecord | null>(knowledgeKeys.page(event.id))
+          const contentChanged = previous && (
+            (previous.latestVersion?.id ?? null) !== (row.page.latestVersion?.id ?? null)
+            || previous.publishedVersionId !== row.page.publishedVersionId
+            || (previous.publishedReadOnly === true) !== (row.page.publishedReadOnly === true)
+          )
           cacheKnowledgePage(cache, event.id, row)
+          if (contentChanged) {
+            await Promise.all([
+              cache.invalidateQueries({ queryKey: knowledgeKeys.page(event.id), exact: true }),
+              cache.invalidateQueries({ queryKey: knowledgeKeys.versions(event.id), exact: true }),
+            ])
+          }
           // Restored access needs the exact mounted view, whose body/info was retired.
           for (const queryKey of [knowledgeKeys.page(event.id), knowledgeKeys.pageInfo(event.id)]) {
             if (cache.getQueryData(queryKey) === null) await cache.invalidateQueries({ queryKey, exact: true })

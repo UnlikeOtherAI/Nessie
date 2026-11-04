@@ -1,0 +1,306 @@
+documentType: page
+specVersion: "1.1"
+id: m_report_activity
+page:
+  id: m_report_activity
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_12162
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_12160
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reports
+            - id: icon_12161
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_12159
+              component: heading
+              props:
+                text: Transaction activity
+                level: 1
+              size:
+                width: 180
+            - id: button_12158
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_12167
+          component: divider
+          props: {}
+        - id: paragraph_2864
+          component: paragraph
+          props:
+            text: November 2026 · recorded to 4 November · transaction count by day
+        - id: table_2865
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: section_12169
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_12168
+                  component: paragraph
+                  props:
+                    text: "Sun: 1 · 4 entries"
+            - id: section_12177
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_12170
+                  component: paragraph
+                  props:
+                    text: "Mon: 2 · 2 entries"
+                - id: paragraph_12171
+                  component: paragraph
+                  props:
+                    text: "Tue: 3 · 2 entries"
+                - id: paragraph_12172
+                  component: paragraph
+                  props:
+                    text: "Wed: 4 · 0 entries"
+                - id: paragraph_12173
+                  component: paragraph
+                  props:
+                    text: "Thu: 5"
+                - id: paragraph_12174
+                  component: paragraph
+                  props:
+                    text: "Fri: 6"
+                - id: paragraph_12175
+                  component: paragraph
+                  props:
+                    text: "Sat: 7"
+                - id: paragraph_12176
+                  component: paragraph
+                  props:
+                    text: "Sun: 8"
+            - id: section_12185
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_12178
+                  component: paragraph
+                  props:
+                    text: "Mon: 9"
+                - id: paragraph_12179
+                  component: paragraph
+                  props:
+                    text: "Tue: 10"
+                - id: paragraph_12180
+                  component: paragraph
+                  props:
+                    text: "Wed: 11"
+                - id: paragraph_12181
+                  component: paragraph
+                  props:
+                    text: "Thu: 12"
+                - id: paragraph_12182
+                  component: paragraph
+                  props:
+                    text: "Fri: 13"
+                - id: paragraph_12183
+                  component: paragraph
+                  props:
+                    text: "Sat: 14"
+                - id: paragraph_12184
+                  component: paragraph
+                  props:
+                    text: "Sun: 15"
+            - id: section_12193
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_12186
+                  component: paragraph
+                  props:
+                    text: "Mon: 16"
+                - id: paragraph_12187
+                  component: paragraph
+                  props:
+                    text: "Tue: 17"
+                - id: paragraph_12188
+                  component: paragraph
+                  props:
+                    text: "Wed: 18"
+                - id: paragraph_12189
+                  component: paragraph
+                  props:
+                    text: "Thu: 19"
+                - id: paragraph_12190
+                  component: paragraph
+                  props:
+                    text: "Fri: 20"
+                - id: paragraph_12191
+                  component: paragraph
+                  props:
+                    text: "Sat: 21"
+                - id: paragraph_12192
+                  component: paragraph
+                  props:
+                    text: "Sun: 22"
+            - id: section_12201
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_12194
+                  component: paragraph
+                  props:
+                    text: "Mon: 23"
+                - id: paragraph_12195
+                  component: paragraph
+                  props:
+                    text: "Tue: 24"
+                - id: paragraph_12196
+                  component: paragraph
+                  props:
+                    text: "Wed: 25"
+                - id: paragraph_12197
+                  component: paragraph
+                  props:
+                    text: "Thu: 26"
+                - id: paragraph_12198
+                  component: paragraph
+                  props:
+                    text: "Fri: 27"
+                - id: paragraph_12199
+                  component: paragraph
+                  props:
+                    text: "Sat: 28"
+                - id: paragraph_12200
+                  component: paragraph
+                  props:
+                    text: "Sun: 29"
+            - id: section_12203
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_12202
+                  component: paragraph
+                  props:
+                    text: "Mon: 30"
+        - id: paragraph_2866
+          component: paragraph
+          props:
+            text: Future days have no recorded count.
+        - id: button_2867
+          component: button
+          props:
+            label: Inspect transactions
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_transactions
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_12204
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_12163
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_12164
+          component: paragraph
+          props:
+            text: Transaction activity
+        - id: button_12157
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Transaction activity · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_12165
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

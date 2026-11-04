@@ -12,7 +12,6 @@ import { KnowledgePageRedirect } from './navigation/KnowledgePageRedirect'
 import { Skeleton, type SkeletonVariant } from './components/primitives/Skeleton'
 import { BootstrapPage } from './pages/BootstrapPage'
 import { ChannelsPage } from './pages/ChannelsPage'
-import { ExternalAuthCompletionPage } from './pages/ExternalAuthCompletionPage'
 import { LoginRoute } from './pages/LoginRoute'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RouteErrorPage } from './pages/RouteErrorPage'
@@ -55,7 +54,6 @@ import {
   ContactFormPublicPage,
   NewsletterUnsubscribePage,
   ConnectionsPage,
-  HubSpotSyncPage,
   DocumentWindowPage,
   ComputerDetailPage,
   ExecutorSessionPage,
@@ -114,9 +112,9 @@ import {
   YourComputersPage,
 } from './router-lazy-pages'
 
-// Every route below is imported eagerly except the eight eager names above:
-// the shell/layout roots, the auth gate (`LoginRoute`, `BootstrapPage`,
-// `ExternalAuthCompletionPage`), the catch-all, the error screen
+// Every route below is imported eagerly except the seven eager names above:
+// the shell/layout roots, the auth gate (`LoginRoute`, `BootstrapPage`; the
+// provider callback completes on `LoginRoute` itself), the catch-all, the error screen
 // (`RouteErrorPage`), and `ChannelsPage` — the
 // first screen almost every session lands on. Everything else is behind
 // `React.lazy` in `router-lazy-pages.ts`, so the entry chunk stops shipping
@@ -184,10 +182,6 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
   {
     path: '/login',
     element: <LoginRoute />,
-  },
-  {
-    path: '/login/completing',
-    element: <ExternalAuthCompletionPage />,
   },
   { path: '/site-agent/embed/:publicId', element: lazyElement(SiteAgentEmbedPage, 'detail') },
   { path: '/site-agent/sign-in/:publicId', element: lazyElement(SiteAgentSignInPage, 'detail') },
@@ -465,7 +459,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/admin/personal/status/:statusId', element: lazyElement(StatusDetailPage, 'detail') },
       { path: '/admin/personal/google', element: lazyElement(GooglePage, 'detail') },
       { path: '/admin/personal/google/:accountId', element: lazyElement(GoogleAccountPage, 'detail') },
-      { path: '/admin/personal/hubspot', element: lazyElement(HubSpotSyncPage, 'detail') },
+      { path: '/admin/personal/hubspot', element: <RedirectRoute to="/admin/apps" /> },
       { path: '/admin/personal/accounts', element: lazyElement(ConnectionsPage, 'list') },
       { path: '/admin/personal/accounts/:accountId', element: lazyElement(PersonalAccountPage, 'detail') },
       { path: '/admin/personal/computers', element: lazyElement(YourComputersPage, 'list') },
@@ -485,7 +479,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/settings/status/:statusId', element: lazyElement(StatusDetailPage, 'detail') },
       { path: '/settings/google', element: lazyElement(GooglePage, 'detail') },
       { path: '/settings/google/:accountId', element: lazyElement(GoogleAccountPage, 'detail') },
-      { path: '/settings/hubspot', element: lazyElement(HubSpotSyncPage, 'detail') },
+      { path: '/settings/hubspot', element: <RedirectRoute to="/admin/apps" /> },
       { path: '/settings/accounts', element: lazyElement(ConnectionsPage, 'list') },
       { path: '/settings/accounts/:accountId', element: lazyElement(PersonalAccountPage, 'detail') },
       { path: '/settings/computers', element: lazyElement(YourComputersPage, 'list') },

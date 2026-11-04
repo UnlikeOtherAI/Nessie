@@ -41,6 +41,7 @@ import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { refreshDashboardDataSource } from './control/dashboard-refresh.js'
 import { runDeepSignalInsightFanout } from './control/deepsignal-insight.js'
 import { MEMORY_CONSOLIDATION_TOPIC } from './run/memory-consolidation.js'
+import { deliverMemoryOutcome } from './run/memory-outcome-delivery.js'
 import { allocateExecutionEnvironmentInstance, terminateExecutionEnvironmentInstance } from './control/execution.js'
 import { executeAutomaticMembershipProvisionJob } from './control/automatic-membership/provision.js'
 import { executeAutomaticMembershipReconcileJob } from './control/automatic-membership/reconcile.js'
@@ -106,6 +107,8 @@ export const registerWorkerCoreSubscriptions = (deps: WorkerCoreSubscriptionDeps
     : undefined
   // The memory service for learned recall and admission; null without NESSIE_REMEMBER_URL.
   const learnedMemory = loadLearnedMemoryService(prisma, { assuranceResolver: deps.uoaAssuranceResolver })
+  subscribe('memory.outcome.report', async job => deliverMemoryOutcome({ prisma, learnedMemory }, job.payload),
+    { signal: abortSignal })
 subscribe(
   'call.ring-timeout',
   async (job) => {
@@ -219,7 +222,9 @@ subscribe(
   'orchestrate.decide',
   async (job) => {
     const payload = OrchestrateDecideJobPayloadSchema.parse(job.payload)
-    await executeOrchestrateDecideJob({ modelClient, decisionClient, prisma, realtimeTransport }, payload)
+    await executeOrchestrateDecideJob(
+      { modelClient, decisionClient, learnedMemory, prisma, realtimeTransport }, payload,
+    )
   },
   { concurrency: runConcurrency, signal: abortSignal },
 )
@@ -345,6 +350,7 @@ subscribe(
         learnedMemory,
         ledgerIdentity,
         prisma,
+          personDisplays: deps.personDisplays,
       },
       job.payload,
     )

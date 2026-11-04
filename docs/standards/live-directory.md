@@ -75,8 +75,11 @@ including their direct storage writes. Notifications contain only resource ids;
 titles, bodies and access lists never cross the team notification lane. The team
 comes from the space owner's agent, or the non-root owning project, matching
 `knowledgeSpaceInTeamWhere`. A cross-team transfer notifies both owning teams.
-A rollback delivers nothing. Autosaves that only advance version pointers do
-not notify the directory.
+A rollback delivers nothing. Inserting a new document/file version or changing
+the published version publishes the same id-only hint. A changed autosave replaces
+its open version with a new id even when the version number stays the same, so it
+also announces that content identity. Unchanged autosaves and open-version marker
+changes stay quiet.
 
 The shared team-query activity bridge coalesces listeners into one exact
 `GET /api/knowledge-base/directory/pages/:id` or `spaces/:id` metadata read.
@@ -84,6 +87,11 @@ These presenters retain selected-team, live space/share access and retained
 version-source checks. Page responses reuse the body-free summary projection;
 space responses provide one viewer-specific Finder root row. No full tree,
 space catalogue or database reload is used.
+
+A changed latest-version id, published-version id or published-only projection
+invalidates that document's cached body and history. An open view reads the
+new content; a cached inactive view is stale before its next opening.
+Metadata-only changes retain the body and do not reset an editor's contents.
 
 The adapter repairs loaded Finder trees, parent child ids, the project Docs
 projection, space/root rows, Get Info titles, project Recent documents and
@@ -149,9 +157,9 @@ Creating or renaming a contact list uses the same precise row reader in the
 saving view. A delayed mutation response cannot restore an older name/count
 after another viewer has changed it. Contact-list polling is removed.
 
-Changes made directly in HubSpot or DeepCRM require a notification from that
-provider. Nessie-owned stage edits advance the authority revision and emit the
-hint; this checkout contains no authenticated inbound HubSpot/DeepCRM schema
+Changes made directly in DeepCRM require a notification from that provider.
+Nessie-owned stage edits advance the authority revision and emit the
+hint; this checkout contains no authenticated inbound DeepCRM schema
 change producer. The precise remaining dependency is a provider callback that
 validates the bound authority and advances that authority's metadata revision.
 The existing id-only `crm-stages` consumer then reads fresh definitions for each
@@ -165,9 +173,9 @@ protocol; `worker/src/deliver/targets/webhook.ts` owns delivery. Nessie still
 needs an authenticated subscription/callback binding for that provider contract.
 The callback must validate the configured authority's exact organisation/team,
 deduplicate provider revisions and advance only that authority's revision.
-HubSpot schema changes require the equivalent provider-specific authenticated
-notification. Neither integration may send provider profile/schema contents on
-the directory WebSocket or read CRM records as a refresh mechanism.
+The integration may not send provider profile/schema contents on the directory
+WebSocket or read CRM records as a refresh mechanism. HubSpot is an agent
+connector and does not supply the Clients directory's CRM schema.
 
 A changed mailbox's exact directory presenter also returns the current
 administrator's optional Add channel choice. The Clients endpoint cache patches

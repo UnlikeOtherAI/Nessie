@@ -45,7 +45,7 @@ runDatabaseTest('the retired preparation endpoint cannot create a second machine
   let actorId = s.colleagueId
   const deps = {
     buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes,
-    config: { api: { rateLimit: {} } },
+    config: { api: { rateLimit: {} }, storage: { maxUploadBytes: 5 * 1024 ** 3 } },
     encryptionKeyRing: `standing-routes-${suffix}`,
     prisma,
     personDisplays: createLivePersonDisplayResolver(),
@@ -101,7 +101,7 @@ runDatabaseTest('historical policies and sessions retain scoped read access and 
   let roles = ['member']
   const deps = {
     buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes,
-    config: { api: { rateLimit: {} } },
+    config: { api: { rateLimit: {} }, storage: { maxUploadBytes: 5 * 1024 ** 3 } },
     encryptionKeyRing: `standing-views-${suffix}`,
     prisma,
     personDisplays: createLivePersonDisplayResolver(),

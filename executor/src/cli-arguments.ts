@@ -1,5 +1,6 @@
 import { parseExecutorMcpServerArguments } from './mcp-server-arguments.js'
 import type { ExecutorLocalMcpServer } from './mcp-servers.js'
+import { parseSyncArguments, type SyncCliCommand } from './folder-sync/sync-cli.js'
 import { secureApiUrl } from './pairing-origin.js'
 import { parseExecutorWorkspaceFolderArguments, type ExecutorWorkspaceFolder } from './workspace-folder-arguments.js'
 
@@ -72,6 +73,7 @@ export type ParsedCommand =
   | { assumeYes: boolean; executorId: string; kind: 'enable'; stateDir?: string }
   | { executorId: string; kind: 'disable' }
   | { executorId?: string; kind: 'status'; stateRoot?: string }
+  | SyncCliCommand
 
 const usage = (): never => {
   throw new Error(
@@ -129,7 +131,11 @@ const usage = (): never => {
     + '       nessie-executor enable <executorId> [--state-dir <owner-only-path>] [--yes]\n'
     + '       nessie-executor disable <executorId>\n'
     + '       nessie-executor autorestart <executorId> [on|off]\n'
-    + '       nessie-executor status [<executorId>] [--state-root <owner-only-path>]',
+    + '       nessie-executor status [<executorId>] [--state-root <owner-only-path>]\n'
+    + '       nessie-executor sync (--executor <uuid>|--state-dir <owner-only-path>) [--root <absolute-folder>] '
+    + '[on|off|pause|resume|status|verify|trash|resolve|confirm-held|restore-held] [--json] [--accept-existing-files] '
+    + '[--conflict <id> --resolution keep_mine|keep_nessie|dismiss] [--batch <id>]\n'
+    + '       nessie-executor sync (--executor <uuid>|--state-dir <owner-only-path>) --input-stdin',
   )
 }
 
@@ -312,6 +318,7 @@ export const parseCommand = (args: string[]): ParsedCommand => {
       ...(args.includes('--state-root') ? { stateRoot: option(args, '--state-root') } : {}),
     }
   }
+  if (command === 'sync') return parseSyncArguments(args, usage)
   if (command === 'serve') {
     return {
       kind: 'serve',

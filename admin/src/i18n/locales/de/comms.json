@@ -723,14 +723,14 @@
       },
       "records": {
         "title": "Mit wem Sie sprechen",
-        "body": "Kontakte, Unternehmen und die Phase, in der jeder steht, gespeichert in Nessie oder in Ihrem HubSpot."
+        "body": "Kontakte, Unternehmen und Pipeline-Phasen, in DeepCRM gespeichert und automatisch mit Ihrem Team verknüpft."
       },
       "trial": "Kunden einen Monat kostenlos testen",
       "back": "Zurück",
       "trialNote": "Der erste Monat ist kostenlos. Es wird nichts berechnet, bis Sie einen Plan wählen."
     },
     "guide": {
-      "lead": "Drei Schritte, und Kunden ist einsatzbereit.",
+      "lead": "Verbinden Sie einen Kanal und legen Sie fest, wer antwortet.",
       "channel": {
         "title": "Kanal verbinden",
         "body": "Ein Kanal ist eine Adresse, an die Kunden schreiben: ein geteiltes Postfach, Ihre Facebook-Seite und Ihr Instagram-Konto, eine SMS-Nummer oder eine WhatsApp-Nummer. Seine Nachrichten landen im Posteingang.",
@@ -748,21 +748,6 @@
         "docs": "Aufschreiben, was Agenten wissen sollen",
         "replies": "Gespeicherte Antworten",
         "perChannel": "Das wählen Sie auf jedem Kanal, sobald er verbunden ist."
-      },
-      "records": {
-        "title": "Kundendaten führen",
-        "body": "Nessie führt Kontakte, Unternehmen und Lebenszyklusphasen für Sie. Schon bei HubSpot? Dann verbinden Sie stattdessen das.",
-        "useNessie": "Nessie-Daten verwenden",
-        "useHubSpot": "HubSpot verbinden",
-        "saving": "Wird eingerichtet…",
-        "ready": "Daten: {{provider}}",
-        "providers": {
-          "nessie": "Nessie",
-          "hubspot": "HubSpot"
-        },
-        "open": "Kundendaten",
-        "failed": "Die Kundendaten konnten nicht eingerichtet werden.",
-        "askAdmin": "Wo die Daten geführt werden, wählt die Teaminhaberin, der Teaminhaber oder ein Admin."
       }
     },
     "help": {
@@ -772,7 +757,7 @@
       },
       "who": {
         "title": "Wer was tut",
-        "body": "Administratoren verbinden Kanäle und wählen, wo die Daten geführt werden. Jedes Teammitglied antwortet, weist zu und löst Unterhaltungen. Ein Agent handelt in der Rolle, die auf jedem Kanal festgelegt ist."
+        "body": "Administratoren verbinden Kanäle. DeepCRM speichert die Kundendaten des Teams. Teammitglieder beantworten Gespräche, weisen sie zu und schließen sie ab; Agenten nutzen die Berechtigungen des jeweiligen Kanals."
       },
       "terms": {
         "title": "Was die Wörter bedeuten",

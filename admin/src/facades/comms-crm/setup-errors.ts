@@ -24,8 +24,8 @@ export const DEEPCRM_KEY_PATTERN = /^[a-z][a-z0-9_]*$/
 export const DEEPCRM_DEFAULT_MAPPING: Record<DeepCrmMappingField, string> = {
   objectType: 'person',
   displayNameAttribute: 'name',
-  emailAttribute: '',
-  phoneAttribute: '',
+  emailAttribute: 'emails',
+  phoneAttribute: 'phones',
 }
 
 export type CrmSetupFailure = {

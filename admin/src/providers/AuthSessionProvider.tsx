@@ -49,7 +49,9 @@ import {
   createLiveMeResponseApplier,
   clearPrivateSessionQueries,
 } from './auth-session-query-reset'
-import { readStartupSession } from './session-startup'
+import { activateStartupSession, readStartupSession } from './session-startup'
+import { forgetSessionSnapshot } from '../lib/session-snapshot-storage'
+import { useSessionSnapshotPersistence } from './useSessionSnapshotPersistence'
 import { useAccessTokenRenewal } from './useAccessTokenRenewal'
 import { useAdmissionRecovery } from './useAdmissionRecovery'
 import { useAccountSessions } from './useAccountSessions'
@@ -66,8 +68,9 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
 }>) => {
   const queryClient = useQueryClient()
   // Decided once, before the first render: a mount behind the terminal fence
-  // starts signed out instead of waiting on a restore the fence refuses.
-  const [startup] = useState(readStartupSession)
+  // starts signed out instead of waiting on a restore the fence refuses, and
+  // a return visit with a fresh bearer paints from its session snapshot.
+  const [startup] = useState(() => activateStartupSession(readStartupSession()))
   const [sessionState, setSessionState] = useState<AuthSessionState>(startup.sessionState)
   const [signedOutReason, setSignedOutReason] = useState(startup.signedOutReason)
   const [token, setToken] = useState<string | null>(startup.token)
@@ -95,7 +98,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   const sessionMode: StoredTokenMode = token && importedSessionTokenRef.current === token
     ? 'imported'
     : 'renewable'
-  const [me, setMe] = useState<MeResponse | null>(null)
+  const [me, setMe] = useState<MeResponse | null>(startup.me)
   const meRef = useRef(me)
   meRef.current = me
   const [bootstrapState, setBootstrapState] = useState<BootstrapModeResponse | null>(null)
@@ -248,8 +251,15 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     [ambientRefreshGate, applySession, authApi, clearSession, coordinatorGeneration, sessionQueryBoundary],
   )
   const incomingSession = useTenantHandoffRestoration({
-    ambientRefreshGate, clearSession, onConsumed: onHandoffConsumed, sessionMutations,
+    ambientRefreshGate, clearSession, onConsumed: onHandoffConsumed, queryClient, sessionMutations,
   })
+  // The address is cleaned before the router and its tenant gate mount, so
+  // they learn about an incoming entry from here rather than from the URL.
+  const incomingSessionPending = incomingSession?.isPending
+  const incomingEntry = useMemo(
+    () => incomingSessionPending ? { isPending: incomingSessionPending } : undefined,
+    [incomingSessionPending],
+  )
   useCrossTabSessionRecovery({ accountSlotRef, ambientRefreshGate, applySession, authApi,
     clearTenantQueries: sessionQueryBoundary.clear, importedApplyTracker,
     importedSessionTokenRef, invalidate: sessionMutations.invalidate,
@@ -309,6 +319,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     retireSessionReadSnapshot(
       () => window.localStorage, getBaseUrl() || window.location.origin, expectedToken, tokenRef.current,
     )
+    forgetSessionSnapshot()
     meRef.current = null
     setMe(null)
     setSessionState('loading')
@@ -339,12 +350,8 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   useSessionRestoration({ ambientRefreshGate, readSessionCredential, refreshSessionFor,
     startupRestore: incomingSession?.restore })
 
-  useAccessTokenRenewal({
-    clearImportedSession,
-    refreshAccessToken,
-    sessionMode,
-    token,
-  })
+  useAccessTokenRenewal({ clearImportedSession, refreshAccessToken, sessionMode, token })
+  useSessionSnapshotPersistence({ accountSlotRef, me, sessionMode, sessionState, token })
 
   const applyMeResponse = useMemo(() => createLiveMeResponseApplier({
     readCurrentMe: () => meRef.current,
@@ -371,7 +378,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     sessionMutations,
   })
 
-  const login = useCallback(async (input: LoginInput): Promise<void> => {
+  const login = useCallback(async (input: LoginInput): Promise<SessionPayload> => {
     const stagedLanguage = readPendingLanguage()
     const request = 'providerId' in input && input.providerId === 'uoa' && stagedLanguage
       ? { ...input, locale: stagedLanguage }
@@ -381,6 +388,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
       && !payload.localeWriteFailed && readPendingLanguage() === stagedLanguage) {
       clearPendingLanguage()
     }
+    return payload
   }, [signInToNewSlot])
 
   const addAccount = useCallback(async (input: LoginInput): Promise<void> => {
@@ -435,6 +443,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
       login,
       logout,
       me,
+      incomingEntry,
       readCurrentAccountSlot,
       readCurrentUserId,
       readCurrentToken,
@@ -463,6 +472,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
       login,
       logout,
       me,
+      incomingEntry,
       readCurrentAccountSlot,
       readCurrentUserId,
       readCurrentToken,

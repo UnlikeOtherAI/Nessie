@@ -109,6 +109,15 @@
       "unknown": "Team billing needs attention"
     },
     "billingFundingRequest": "A team member asked the billing manager to review billing",
-    "taskDue": "A task reminder is due"
+    "taskDue": "A task reminder is due",
+    "folderSyncConflict": "A synced file changed in two places and needs your decision.",
+    "folderSyncAttention": "Document sync on one of your computers needs a look.",
+    "folderSyncHealth": {
+      "needs_reauthorization": "Document sync on one of your computers stopped. Allow it again.",
+      "root_missing": "One of your computers can no longer find its sync folder.",
+      "disk_full": "One of your computers ran out of disk space for synced documents.",
+      "held_deletes": "One of your computers is holding deletions until you decide.",
+      "engine_error": "Document sync on one of your computers hit a problem."
+    }
   }
 }
