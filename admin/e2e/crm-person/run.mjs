@@ -88,7 +88,7 @@ try {
     await page.getByRole('heading', { name: 'Send Casey the agenda', exact: true }).waitFor()
     assert.equal(fixture.items.at(-1).task.remindAt, fixture.items.at(-1).task.dueDate)
     await page.getByRole('button', { name: 'Mark done', exact: true }).click()
-    await page.getByText('Done', { exact: true }).first().waitFor()
+    await page.getByText('Completed', { exact: true }).first().waitFor()
     await page.goto(person)
     await page.getByRole('heading', { name: 'Follow-ups', exact: true }).waitFor()
     assert.equal(await page.getByRole('link', { name: /Send Casey the agenda/ }).count(), 0)

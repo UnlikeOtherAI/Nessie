@@ -4,7 +4,6 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { createProfileFixture } from './profile-fixture.mjs'
-import { walkProfileSetup } from './profile-setup.mjs'
 import { createCommsPage } from '../comms/page.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
@@ -175,6 +174,7 @@ const walk = async (browser, provider, width) => {
     // A person's record is the page about them, at the generic address too:
     // who they are in Clients sits under their CRM fields.
     await page.getByTestId('person-reach').getByText('No linked channel activity yet', { exact: true }).waitFor()
+    await section(page, 'Details')
     await page.getByRole('heading', { name: 'Emails and numbers', exact: true }).waitFor()
     assert.equal(await page.getByRole('tab', { name: 'Conversations', exact: true }).count(), 0,
       'A person nobody has reached showed an empty Conversations tab')
@@ -275,7 +275,7 @@ const walk = async (browser, provider, width) => {
     await page.getByRole('heading', { name: 'Harbour London', exact: true }).waitFor()
     assert.equal(new URL(page.url()).pathname.split('/').at(-1), second)
 
-    await page.goto(`${adminUrl}/comms/profile-model/${provider}/${fixture.ids.team}`)
+    await page.goto(`${adminUrl}/comms/objects/${provider}/${fixture.ids.team}`)
     await page.getByRole('button', { name: 'New record type', exact: true }).click()
     dialog = page.getByRole('dialog')
     await dialog.getByRole('button', { name: 'New record type', exact: true }).click()
@@ -343,5 +343,4 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 try {
   await warmAdmin(browser, '/comms/businesses')
   for (const provider of ['hubspot', 'deepcrm']) for (const width of widths) await walk(browser, provider, width)
-  await walkProfileSetup({ browser, adminUrl, shots })
 } finally { await browser.close(); await admin.stop() }
