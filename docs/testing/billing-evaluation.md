@@ -15,6 +15,10 @@ budget-admission` to rerun only failed or changed suites in a new evidence
 directory. Native purchase recovery uses the Android bridge fixture; separate
 App Store cases verify the deliberately hidden purchase controls. Neither is
 an installed native-app test.
+Designer recovery returns from manual configuration to the Create tab before
+checking the persisted conversation. Budget editing is exercised on Usage;
+new-message composers intentionally omit credit-cap inputs, as specified in
+the [budget standard](../standards/tech-and-run-budgets.md).
 Set this worktree's unused `NESSIE_API_PORT` / `NESSIE_ADMIN_PORT` pair and,
 if needed, `CHROMIUM_PATH`. Prepare the admin's workspace dependencies first;
 use Vite's dev server rather than building the admin bundle. The evidence

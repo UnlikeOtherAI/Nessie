@@ -268,6 +268,15 @@ own schema. No native application was built.
   Five prior actor-test failures came from an outdated fixture reaching the
   real assurance authority. The corrected fixture also verifies refusal when
   that authority is unavailable or the organisation requires SSO.
+- UOA `88cf9ce0`: the complete corrected run passed **778 unit tests in 134
+  files and 246 database tests in 59 files, zero skipped**. Month discovery,
+  exact invoice retry leases and per-worker queue ordering now pass alongside
+  the wallet and budget timezone regressions. Provider boundaries in these
+  suites are doubles; they do not establish hosted payment readiness.
+- UOA `a46e25b0` adds eight organisation/team commercial-exception cases;
+  its focused entitlement file passed all 15 tests. Standard, waived and
+  custom seat prices preserve paid AI usage; an explicit FREE tariff zeros
+  both. Paid seats with free AI are not represented by that existing mode.
 - Real database probes showed incorrect wallet boundaries and budget hold totals
   under offset timezones. `6a0b0d89` fixes these UTC comparisons; the focused
   wallet and credit-budget cases pass for UTC, London, New York and Kathmandu.
@@ -281,8 +290,8 @@ own schema. No native application was built.
 
 The broader Maxis baseline also failed: 760 passed and seven assertions failed,
 with one collection failure. It is not counted as a passing check. The complete
-local rerun above is the successful unit evidence; database corrections and
-their expanded timezone/concurrency reruns are still being completed.
+local reruns above are the successful unit and database evidence. Failed
+baseline reports remain available beside the corrected results.
 
 The staging Nessie database was inspected inside a verified read-only
 transaction through root SSH. No existing financial dates or records were

@@ -118,19 +118,12 @@ try {
       await page.goto(`${ADMIN_URL}/channels/new`)
       const editor = page.locator('[contenteditable="true"][data-placeholder="Message"]')
       await editor.fill('Plan the next run')
-      const capInput = page.getByRole('textbox', { name: 'Run credit cap (optional)' })
-      try {
-        await capInput.fill('12.125')
-      } catch (error) {
-        await writeFile(resolve(proofDir, `${viewport.name}-${label}-composer-diagnostic.txt`),
-          `${page.url()}\n${await page.locator('body').innerText()}\n${pageErrors.join('\n')}`)
-        await page.screenshot({ fullPage: true,
-          path: resolve(proofDir, `${viewport.name}-${label}-composer-diagnostic.png`) })
-        throw error
-      }
-      assert.equal(await capInput.inputValue(), '12.125')
+      // tech-and-run-budgets.md places budget editing in Usage. New composers
+      // intentionally omit a cap; legacy retry intent has its own recovery eval.
+      assert.equal(await page.getByRole('textbox', { name: 'Run credit cap (optional)' }).count(), 0)
+      assert.equal(await editor.innerText(), 'Plan the next run')
       await page.screenshot({ fullPage: true,
-        path: resolve(proofDir, `${viewport.name}-${label}-composer-cap.png`) })
+        path: resolve(proofDir, `${viewport.name}-${label}-composer.png`) })
       await context.close()
     }
   }
