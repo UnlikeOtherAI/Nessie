@@ -91,7 +91,7 @@ export const VariantTable = ({ canWrite, cells, channel, onAction, sourceLanguag
       ]}
       expandable={false}
       label={t('grid.label', { channel: t(`channels.${channel}`) })}
-      onRowClick={canWrite ? (cell) => onAction({ cell, kind: 'edit' }) : undefined}
+      onRowClick={(cell) => onAction({ cell, kind: 'edit' })}
       rowActionLabel={(cell) => t('grid.open', { language: languageName(cell.language, i18n.language) })}
       rowKey={(cell) => cell.current.id}
       rows={cells}

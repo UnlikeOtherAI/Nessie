@@ -189,7 +189,7 @@ export type ClientsBatchProposeInput = z.infer<typeof ClientsBatchProposeInputSc
 export const ClientsBatchProposeResultSchema = z.object({
   batchId: z.string().uuid(),
   status: OutreachBatchStatusSchema,
-  /** Null when no person was live to read the audience: the approver's press reads it. */
+  /** Null when no person was live to read the audience: the approval card reviews it before Send. */
   recipients: z.number().int().nonnegative().nullable(),
 }).strict()
 export type ClientsBatchProposeResult = z.infer<typeof ClientsBatchProposeResultSchema>

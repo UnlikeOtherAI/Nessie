@@ -61,8 +61,8 @@ requests never count a person twice.
 - **An audience belongs to whoever read it.** `audienceProgress.byUserId` names
   the reader, and `admitOutreachBatch` accepts only an audience its presser
   read, of a list that has not changed since (`outreachAudienceIsCurrent`).
-  An agent run with no live person stores only the definition. The approver's
-  press reads it as them.
+  An agent run with no live person stores only the definition. Opening the
+  approval card reviews it as the approver before Send becomes available.
 - **Who is left out, and why**, counted in `audienceProgress.skipped`
   (`OutreachSkippedSchema`): no usable number or address, a duplicate, a
   record the reader cannot see (`restricted`), consent (below), a hard stop,
@@ -353,15 +353,15 @@ ask, never a customer's.
   the card shows what will go out. A contact list or CRM records are the CRM's
   answer to a person and only the API reads it as one; a language that needs
   translating needs the API's translation. In those cases, and on any run
-  nobody is live in, only the definition is stored and the approver's press
-  reads the audience as them.
+  nobody is live in, only the definition is stored. The approval card reads
+  and renders it as the viewer before offering Send.
 - **Translating needs the team's translation.** A proposal with `translate`
   on a team whose `CommsTranslationPolicy` is not enabled with a provider and
   model is refused before anything is written.
 - **What the card carries.** `ApprovalRequest.context` holds `batchId` and
   `teamId` (`OutreachBatchApprovalContextSchema`), which the press admits
   (see "The approval effect" under API), `preview` (an `OutreachBatchPreview` at
-  proposal time, null when the audience is read at the press) for a renderer
+  proposal time, null when the audience still needs review) for a renderer
   to draw with `outreachBatchCardBlocks`, and `headline` and `audience`,
   written in the approver's UI language from `OUTREACH_CARD_WORDS`, which the
   generic approval card shows. The message itself carries the title and the
@@ -552,21 +552,30 @@ refusal is the core's `OutreachError` code with its status.
   country as the caller (`createOutreachQuoter`). A price that cannot be had
   shows as "priced when sent".
 - **The approval effect.** `clients.batch.send` carries
-  `OutreachBatchApprovalContextSchema` (`{ batchId, teamId }`). Its effect
-  (`runOutreachBatchSendEffect`) runs as the person who pressed Send. It reads
-  the audience as them for up to 20 seconds, renders and estimates the batch,
-  and admits it under their authority. When the list changed meanwhile, it
-  reads the audience again once.
+  `OutreachBatchApprovalContextSchema` (`{ batchId, teamId, reviewedRevision? }`).
+  `OutreachApprovalCard` performs the same review as the batch dialog through
+  `useOutreachReview` and draws `OutreachPreviewBlocks`; Send stays disabled
+  while that review is incomplete or nobody can be sent the message.
+  `POST /api/approvals/:id/resolve` requires
+  `outreachReview: { expectedRevision }` when approving a batch. The current
+  channel manager must have read its audience. The resolution records the
+  reviewed revision and the server's preview on the approval context.
+  `runOutreachBatchSendEffect` admits exactly that revision as the presser;
+  admission rechecks the manager grant under the batch lock. It never starts
+  a new audience read or translation after approval.
   - A press made with another team selected admits nothing.
-  - An audience still being read, or a CRM or translation that did not answer,
-    is retried by the effect sweep.
-  - Any other refusal is written on the approval's note.
+  - A missing review or a changed revision leaves the approval pending, with
+    `OUTREACH_RENDERING_STALE` or `OUTREACH_REVISION_CONFLICT` respectively.
+    A lost manager grant is `OUTREACH_NOT_AUTHORIZED`.
+  - A revision, audience or authority change after resolution sends nothing
+    and is recorded on the approval's note. The batch remains available for
+    a new review on its own page.
   - Only a person answers the card. A paired program is refused
     `APPROVER_REQUIRED`.
   - Cancel on the card, or expiry, rejects a proposed batch
     (`rejectOutreachBatchForApproval`).
-  - The approval routes and the maintenance sweep hold no SMS runtime. A press
-    prices nothing new, so an agent's batch shows its texts as priced when sent.
+  - A process without outreach services leaves its effect for another process
+    to retry with the same reviewed revision. A retry never reviews new text.
 
 ## Verification
 

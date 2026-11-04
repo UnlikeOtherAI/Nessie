@@ -85,7 +85,7 @@ export const admitOutreachBatch = async (
   }
   const epoch = await createOutreachSendAuthority(tx, scope, { actor: input.actorContext, batchId: batch.id,
     contentRevision: batch.revision, endpointId: batch.endpointId, kind: 'initial',
-    previousEpochId: batch.currentAuthorityId }, deps.capture)
+    previousEpochId: batch.currentAuthorityId, managersOnly: Boolean(input.approvalId) }, deps.capture)
   const startNow = !batch.scheduledFor || batch.scheduledFor <= now
   await tx.outreachBatch.update({ where: { id: batch.id }, data: {
     approvalId: input.approvalId ?? null, approvedByUserId: scope.userId, currentAuthorityId: epoch.id,

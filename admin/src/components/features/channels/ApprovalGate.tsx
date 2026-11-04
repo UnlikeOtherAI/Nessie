@@ -139,7 +139,8 @@ export const ApprovalGate = ({
   }
 
   if (gate.action === APPROVAL_ACTIONS.clientsBatchSend) {
-    return <>{messageContent}<OutreachApprovalCard active={Boolean(active)} approval={approval.data} /></>
+    return <>{messageContent}<OutreachApprovalCard active={Boolean(active)} approval={approval.data}
+      failed={approval.isError} onRetry={() => { void approval.refetch() }} /></>
   }
 
   const context = approval.data?.context ?? null

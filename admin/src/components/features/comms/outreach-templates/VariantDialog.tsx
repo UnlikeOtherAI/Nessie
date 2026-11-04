@@ -24,7 +24,8 @@ import { missingLanguages, variantCells, type VariantCell } from './template-mod
  * dialog says what saving means once Meta has the wording: a new draft that
  * needs approval again, while the approved words keep going out.
  */
-export const VariantDialog = ({ cell, channel, onClose, template }: {
+export const VariantDialog = ({ canWrite, cell, channel, onClose, template }: {
+  canWrite: boolean
   /** The wording being changed; absent, a new language is being written for `channel`. */
   cell: VariantCell | null
   channel: OutreachChannel
@@ -48,7 +49,7 @@ export const VariantDialog = ({ cell, channel, onClose, template }: {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (!ready) return
+    if (!canWrite || !ready) return
     setError('')
     write.mutateAsync({ id: template.id, variant: { body: body.trim(), channel, language,
       ...(channel === 'email' ? { subject: subject.trim() } : {}) } })
@@ -58,25 +59,25 @@ export const VariantDialog = ({ cell, channel, onClose, template }: {
 
   return (
     <Dialog
-      description={t('variant.lead', { channel: t(`channels.${channel}`) })}
+      description={canWrite ? t('variant.lead', { channel: t(`channels.${channel}`) }) : undefined}
       dismissDisabled={write.isPending}
-      footer={(
+      footer={canWrite ? (
         <FormActions>
           <button className="admin-button admin-button-secondary" disabled={write.isPending} onClick={onClose}
             type="button">{t('actions.cancel')}</button>
           <button className="admin-button admin-button-primary" disabled={write.isPending || !ready} form={formId}
             type="submit">{withMeta ? t('variant.saveNewDraft') : t('variant.save')}</button>
         </FormActions>
-      )}
+      ) : undefined}
       onClose={onClose}
       open
       size="lg"
-      title={cell
+      title={!canWrite && cell ? `${t(`channels.${channel}`)} · ${languageName(cell.language, i18n.language)}` : cell
         ? t('variant.editTitle', { channel: t(`channels.${channel}`), language: languageName(cell.language, i18n.language) })
         : t('variant.newTitle', { channel: t(`channels.${channel}`) })}
     >
       <form className="grid gap-4 pt-3" id={formId} noValidate onSubmit={submit}>
-        {withMeta ? <Notice tone="info">{t('variant.newRevision')}</Notice> : null}
+        {canWrite && withMeta ? <Notice tone="info">{t('variant.newRevision')}</Notice> : null}
         {cell?.current.approvalState === 'rejected' && cell.current.rejectionReason ? (
           <Notice tone="warning">
             {t('variant.rejectedBecause', { reason: cell.current.rejectionReason })}
@@ -90,16 +91,16 @@ export const VariantDialog = ({ cell, channel, onClose, template }: {
           </FormField>
         )}
         {channel === 'email' ? (
-          <FormField label={t('variant.subject')} required>
+          <FormField label={t('variant.subject')} required={canWrite}>
             <Input maxLength={OUTREACH_LIMITS.subjectCharacters} onChange={(event) => setSubject(event.target.value)}
-              value={subject} />
+              readOnly={!canWrite} value={subject} />
           </FormField>
         ) : null}
         <FormField error={body.length > limit ? t('variant.tooLong', { max: limit }) : undefined}
-          help={t('variant.fieldsHelp', { fields: fields.map((key) => `{{${key}}}`).join(', ') })}
-          label={t('variant.body')} required>
+          help={canWrite ? t('variant.fieldsHelp', { fields: fields.map((key) => `{{${key}}}`).join(', ') }) : undefined}
+          label={t('variant.body')} required={canWrite}>
           <Textarea autoFocus onChange={(event) => setBody(event.target.value)} rows={channel === 'email' ? 10 : 5}
-            value={body} />
+            readOnly={!canWrite} value={body} />
         </FormField>
         {channel === 'sms' ? <SmsSegmentEstimate body={body} /> : null}
         <FormError>{error}</FormError>

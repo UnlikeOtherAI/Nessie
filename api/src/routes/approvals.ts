@@ -26,6 +26,7 @@ type ApprovalResolveErrorCode = Extract<
 >['error']
 
 const APPROVAL_RESOLVE_ERROR_MAP: Record<ApprovalResolveErrorCode, { code: number; message: string }> = {
+  OUTREACH_NOT_AUTHORIZED: { code: 403, message: 'A current channel manager must approve this batch.' },
   OUTREACH_RENDERING_STALE: { code: 409, message: 'Review the batch before sending it.' },
   OUTREACH_REVISION_CONFLICT: { code: 409, message: 'The batch changed; review it again.' },
   PUBLICATION_CHANGED: { code: 409, message: 'This ticket draft changed or its work access ended. Prepare a new draft.' },

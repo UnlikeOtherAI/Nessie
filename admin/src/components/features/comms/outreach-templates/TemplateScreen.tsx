@@ -81,7 +81,7 @@ const TemplateBody = ({ canWrite, onBack, template }: {
         <FieldsSection canWrite={canWrite} template={template} />
       </PageBody>
       {open?.kind === 'new' || open?.kind === 'edit' ? (
-        <VariantDialog cell={cellFor(open)} channel={open.kind === 'new' ? open.channel : open.cell.channel}
+        <VariantDialog canWrite={canWrite} cell={cellFor(open)} channel={open.kind === 'new' ? open.channel : open.cell.channel}
           onClose={() => setOpen(null)} template={template} />
       ) : null}
       {open?.kind === 'translate' ? (

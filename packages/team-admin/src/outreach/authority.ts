@@ -25,13 +25,15 @@ export const outreachSenderBinding = (endpoint: {
  * selected team, on a channel batches use, on which they hold a responder or
  * manager grant — the rule every first message to a customer follows.
  */
-export const outreachSenderUsable = async (db: OutreachDb, scope: OutreachScope, endpointId: string) => {
+export const outreachSenderUsable = async (
+  db: OutreachDb, scope: OutreachScope, endpointId: string, options: { managersOnly?: boolean } = {},
+) => {
   const endpoint = await db.commsEndpoint.findFirst({ where: { id: endpointId, organizationId: scope.organizationId,
     status: 'active', teamId: scope.teamId, provider: { in: [...OUTREACH_CHANNELS] } },
   select: { address: true, externalAccountId: true, id: true, organizationId: true, provider: true, teamId: true } })
   const grant = endpoint ? await db.commsEndpointGrant.findUnique({ where: { endpointId_userId: {
     endpointId: endpoint.id, userId: scope.userId } }, select: { role: true } }) : null
-  if (!endpoint || (grant?.role !== 'responder' && grant?.role !== 'manager')) {
+  if (!endpoint || (grant?.role !== 'manager' && (options.managersOnly || grant?.role !== 'responder'))) {
     throw new OutreachError('OUTREACH_SENDER_UNAVAILABLE', 'You cannot send from this channel')
   }
   return endpoint
@@ -42,10 +44,10 @@ export const createOutreachSendAuthority = async (
   tx: Prisma.TransactionClient,
   scope: OutreachScope,
   input: { actor: AuthorizedActionContext; batchId: string; contentRevision: number; endpointId: string;
-    kind: 'initial' | 'resume'; previousEpochId: string | null },
+    kind: 'initial' | 'resume'; previousEpochId: string | null; managersOnly?: boolean },
   capture: OutreachAuthorityCapture = captureSavedActorAuthority,
 ) => {
-  const endpoint = await outreachSenderUsable(tx, scope, input.endpointId)
+  const endpoint = await outreachSenderUsable(tx, scope, input.endpointId, { managersOnly: input.managersOnly })
   const captured = await capture(tx, scope, input.actor)
   if (captured.decision.status !== 'allowed' || !captured.origin) {
     throw new OutreachError('OUTREACH_NOT_AUTHORIZED', 'Your current sign-in could not authorize this send')
