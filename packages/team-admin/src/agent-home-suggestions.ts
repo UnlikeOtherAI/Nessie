@@ -20,12 +20,14 @@ import { buildAgentConversationWhere } from './agent-conversation-access.js'
  * polls, so the next read shows the result.
  */
 export const SUGGESTION_COOLDOWN_MS = 60 * 60 * 1000
+/** How long after a claim the home is told to look again soon. */
+const REFRESHING_WINDOW_MS = 2 * 60 * 1000
 const SourceSchema = z.object({ id: z.string().uuid(), hash: z.string() })
 const QuestionsSchema = z.object({
   questions: z.array(z.string().trim().min(1).max(180)).length(3)
     .refine((questions) => new Set(questions).size === 3),
 })
-const empty: AgentConversationSuggestions = { questions: [], generatedAt: null }
+const empty: AgentConversationSuggestions = { questions: [], generatedAt: null, refreshing: false }
 const hash = (value: unknown): string => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 const messageSelect = {
   id: true, threadId: true, content: true, role: true, userId: true, agentId: true, editedAt: true,
@@ -154,11 +156,17 @@ export const loadAgentConversationSuggestions = async (
   const previousQuestions = QuestionsSchema.safeParse({ questions: previous?.questions })
   const cached = previous && previousSources.success && previousQuestions.success
     && await sourcesStillReadable(prisma, input, previousSources.data)
-    ? { questions: previous.questions, generatedAt: previous.generatedAt?.toISOString() ?? null }
+    ? { questions: previous.questions, generatedAt: previous.generatedAt?.toISOString() ?? null, refreshing: false }
     : empty
   const now = deps.now?.() ?? new Date()
-  if (!deps.generationAvailable || (previous?.attemptedAt
-    && now.getTime() - previous.attemptedAt.getTime() < SUGGESTION_COOLDOWN_MS)) return cached
+  if (!deps.generationAvailable) return cached
+  if (previous?.attemptedAt && now.getTime() - previous.attemptedAt.getTime() < SUGGESTION_COOLDOWN_MS) {
+    // A claim whose questions have not landed yet, for a short while only: a
+    // failed attempt keeps its window spent but stops asking to be polled.
+    const refreshing = now.getTime() - previous.attemptedAt.getTime() < REFRESHING_WINDOW_MS
+      && (!previous.generatedAt || previous.generatedAt < previous.attemptedAt)
+    return { ...cached, refreshing }
+  }
 
   const activity = await readSuggestionActivity(prisma, input)
   if (!activity || previous?.activityHash === activity.activityHash) return cached
@@ -167,7 +175,7 @@ export const loadAgentConversationSuggestions = async (
   // cooldown survives crashes and every API replica competes for one claim.
   // The job is enqueued in the claim's transaction, so a claim always has
   // exactly one job to spend it.
-  await prisma.$transaction(async (tx) => {
+  const refreshing = await prisma.$transaction(async (tx) => {
     await tx.agentConversationSuggestions.createMany({ data: [key], skipDuplicates: true })
     const claimed = await tx.agentConversationSuggestions.updateMany({
       where: {
@@ -178,7 +186,7 @@ export const loadAgentConversationSuggestions = async (
       },
       data: { attemptedAt: now },
     })
-    if (claimed.count !== 1) return
+    if (claimed.count !== 1) return false
     const payload: AgentHomeSuggestionsJobPayload = {
       organizationId: input.organizationId, teamId: input.teamId, projectId: input.projectId,
       userId: input.userId, agentId: input.agentId, channelId: input.channelId,
@@ -189,8 +197,9 @@ export const loadAgentConversationSuggestions = async (
     await enqueueQueueJob(tx, {
       topic: AGENT_HOME_SUGGESTIONS_TOPIC, idempotencyKey: agentHomeSuggestionsJobKey(payload), payload,
     })
+    return true
   })
-  return cached
+  return { ...cached, refreshing }
 }
 
 const SUGGESTIONS_PROMPT = [
@@ -274,7 +283,10 @@ export const generateAgentConversationSuggestions = async (
     where: owned,
     data: {
       questions: parsed.data.questions, sources: activity.sources,
-      activityHash: activity.activityHash, generatedAt: deps.now?.() ?? new Date(),
+      // Never before its own claim, whatever this host's clock says: the read
+      // and the redelivery guard both order the two instants.
+      activityHash: activity.activityHash,
+      generatedAt: new Date(Math.max((deps.now?.() ?? new Date()).getTime(), claimedAt.getTime())),
     },
   })
 }
