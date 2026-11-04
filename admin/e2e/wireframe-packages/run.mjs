@@ -42,6 +42,12 @@ try {
     }
     const preview = tab => tab.frameLocator('[data-testid="wireframe-preview"]')
     const expectText = (tab, text) => preview(tab).getByText(text, { exact: true }).first().waitFor()
+    const openChat = async () => {
+      if (width < 1024) {
+        await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+        await page.getByRole('menuitem', { name: 'Edit with agent', exact: true }).click()
+      } else await page.getByRole('button', { name: 'Edit with agent', exact: true }).click()
+    }
     try {
       await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=${width < 1024 ? 'columns' : 'tree'}`)
       await page.getByRole('button', { name: /New document/ }).first().waitFor()
@@ -99,12 +105,13 @@ try {
       state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
       await page.evaluate(() => { window.__collab.down = false })
       await expectText(page, 'Recovered after reconnect')
-      await page.getByRole('button', { name: 'Edit with agent', exact: true }).click()
+      await openChat()
       const drawer = page.locator('[data-testid="workspace-drawer"]:visible')
       await drawer.getByText('Your chat is private.', { exact: false }).waitFor()
       await drawer.getByRole('button', { name: 'Send message', exact: true }).waitFor()
       await capture('private-chat')
       assert.equal(await drawer.getByRole('button', { name: 'Attach files', exact: true }).count(), 0)
+      assert.equal(await drawer.getByRole('tab').count(), 0)
       await drawer.getByRole('textbox').fill('Change the shared footer')
       const sent = page.waitForResponse(response => response.url().endsWith('/messages')
         && response.request().method() === 'POST')
@@ -114,7 +121,7 @@ try {
         { pageId: documentId, path: 'content/pages/about.yaml', shareEdits: true })
       await page.reload()
       await expectText(page, 'Recovered after reconnect')
-      await page.getByRole('button', { name: 'Edit with agent', exact: true }).click()
+      await openChat()
       await page.locator('[data-testid="workspace-drawer"]:visible').getByText('Change the shared footer',
         { exact: true }).waitFor()
 

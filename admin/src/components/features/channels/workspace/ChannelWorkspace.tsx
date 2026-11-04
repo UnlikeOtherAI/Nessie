@@ -155,6 +155,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     todosTabAvailable,
     visibleActiveTab,
   } = useChannelTab({
+    messagesOnly: Boolean(scope?.wireframeContext),
     activeChannel,
     boundAgents,
     conversationsColumnFits: conversationsColumn.fits,

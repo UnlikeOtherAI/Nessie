@@ -311,7 +311,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
           />
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <ChannelTabBar
+          {!props.packageEditor ? <ChannelTabBar
             showAgentTab={agentTabAvailable}
             showConversationsTab={conversationsTab !== null}
             showAgentsTab={agentsTabAvailable}
@@ -320,7 +320,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
             showTodosTab={todosTabAvailable}
             visibleActiveTab={visibleActiveTab}
             onSelectTab={setActiveTab}
-          />
+          /> : null}
 
           <div
             className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
