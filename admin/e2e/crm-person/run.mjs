@@ -15,6 +15,7 @@ const before = process.env.CRM_PERSON_BEFORE === '1'
 const shots = resolve(process.env.CRM_PERSON_SHOTS_DIR ?? '../tmp/crm-person/screenshots')
 const section = async (page, name) => {
   const tab = page.getByRole('tab', { name, exact: true })
+  await tab.or(page.getByRole('button', { name: 'Record sections', exact: true })).waitFor()
   if (await tab.isVisible()) return tab.click()
   await page.getByRole('button', { name: 'Record sections', exact: true }).click()
   await page.getByRole('option', { name, exact: true }).click()
