@@ -78,6 +78,7 @@
     "admin/src/i18n/locales/cs/commsOutreach.json": "de80e81a1fa6ed2672315fdfa38514710b930f1ac5a91ead17584880fb0e218c",
     "admin/src/i18n/locales/cs/inbox.json": "e3bb25ebbf4f430b03035b86c9c1a8a2439c74a99e9e31e3b2f3fd205fa1581b",
     "admin/src/i18n/locales/cs/outreachTemplates.json": "3246ebce5c7ae323f93eff494b33f0cd01d9bd50c8a691408645ff3e9ea08f01",
+    "admin/src/i18n/locales/cs/settings.json": "19554f1ee11e491963c5d607517a47a137bbdc9fabde39bf93cabbd8931e972b",
     "admin/src/i18n/locales/cs/shell.json": "2c9380e60be445fe3e7e1c5b87ce6862c55acf9e9eaa5e44c522783627fcd899",
     "admin/src/i18n/locales/de/agents.json": "8868c084127a5b7838fb7b9c28a33f0917e650a004cd0746345debda74dea5f0",
     "admin/src/i18n/locales/de/catalog.ts": "fbc3ee9731b79fd0ae01e4227082cb47831e5660a6ccd8e75edba4b9d81c448d",
@@ -86,6 +87,7 @@
     "admin/src/i18n/locales/de/commsOutreach.json": "94254a0963e77b9c97af3aa42703a1d11394ed70c97370f4950af6c675a6d96d",
     "admin/src/i18n/locales/de/inbox.json": "86a8580922110937ebc07adee00d0ca58f6ef3f48b2ba178037ff222fe2ffce7",
     "admin/src/i18n/locales/de/outreachTemplates.json": "604586b3132937135d73c81074dff7d01b67345180593e6df0e5b50e6ca83a98",
+    "admin/src/i18n/locales/de/settings.json": "ef1cb7fbe1187a7dd25ef1afa34ce37cfe51477dc60fb3506849abd6f903370c",
     "admin/src/i18n/locales/de/shell.json": "961ea8fc037e684946b28e6012f73125ee0c178dcadddc7ef211745f9642d7e3",
     "admin/src/i18n/locales/en-GB/agents.json": "078087c624852ff29715f391e7656e7cf85e9bf9b7218ff45c20e7d4d98f75eb",
     "admin/src/i18n/locales/en-GB/catalog.ts": "fbc3ee9731b79fd0ae01e4227082cb47831e5660a6ccd8e75edba4b9d81c448d",
@@ -94,6 +96,7 @@
     "admin/src/i18n/locales/en-GB/commsOutreach.json": "11b20eee6cde72fe63a62998df99cdaadf4698226702f076fe86ef1c563fdb85",
     "admin/src/i18n/locales/en-GB/inbox.json": "1b6df194ab091fa992f71323fc12b04c992a761dc8c620c6471ad96421eaa297",
     "admin/src/i18n/locales/en-GB/outreachTemplates.json": "1d44adcb331801c25daade689fc8001c98bbb9c02a82b78c69fb15c36968c97d",
+    "admin/src/i18n/locales/en-GB/settings.json": "e9af0fbd26807fe29874a180215bbb622fa14d068eeb85892507592bdbf7b407",
     "admin/src/i18n/locales/en-GB/shell.json": "8db49a40d3b31406ee2a12421d226a8743a10d576011fc30e567fd52b9e43249",
     "admin/src/i18n/locales/en-US/agents.json": "3f20a2c9ced6f1cb670ece38f8c0bf04f97bb99ab312fb199f27b74866799a03",
     "admin/src/i18n/locales/en-US/catalog.ts": "fbc3ee9731b79fd0ae01e4227082cb47831e5660a6ccd8e75edba4b9d81c448d",
@@ -102,6 +105,7 @@
     "admin/src/i18n/locales/en-US/commsOutreach.json": "4d152283a34db0618b250fe1481d7bf361b349352ae143eeeecc9c45419b0488",
     "admin/src/i18n/locales/en-US/inbox.json": "f3721e59c75b2b83b714c21b4ffb02ac792f3f0024578eb541f46346a20a00a5",
     "admin/src/i18n/locales/en-US/outreachTemplates.json": "c58d00c757fe8889036f55ccdba36fa632ef853c3120c549754498bbbdbaa3aa",
+    "admin/src/i18n/locales/en-US/settings.json": "ade6d8097bb179ce54ec1823623210fd7359cee4d1cc8b7dd658a7d3357e5eef",
     "admin/src/i18n/locales/en-US/shell.json": "25723ad1f83e838d1528a4aa243c8c91e435e2298ad98b4c91019f5fb75a886e",
     "admin/src/i18n/locales/es/agents.json": "f4574260c86a45b66e395c2fb727463cca932a927475cd7cab11bdaf7f8b356f",
     "admin/src/i18n/locales/es/catalog.ts": "fbc3ee9731b79fd0ae01e4227082cb47831e5660a6ccd8e75edba4b9d81c448d",
@@ -110,6 +114,7 @@
     "admin/src/i18n/locales/es/commsOutreach.json": "3c98c855cea78baeee96b12406faac34d7e455ab0df26b90eda528703f518e56",
     "admin/src/i18n/locales/es/inbox.json": "423d6250cfb6b78ef0794ed3ca825f429f59442879c7a7eb4782d27cc2a85db2",
     "admin/src/i18n/locales/es/outreachTemplates.json": "093eda6f73e7311272bb8e9e1bba5c990423ff79eefa3f6ddf8c8e5f315036f4",
+    "admin/src/i18n/locales/es/settings.json": "c64a769492fab208b70cd4091ad6b636939b53e05a76fb333c01fac4c81e3dd6",
     "admin/src/i18n/locales/es/shell.json": "1f4a02afb0776e5af973f3ddd5c854cf6c64b31f78e29434e7aa170c8d40fb9b",
     "admin/src/i18n/locales/fr/agents.json": "cbe16f8acccff8da40682d5157b0057626c20bf3c3357035c10eff260ececfa1",
     "admin/src/i18n/locales/fr/catalog.ts": "fbc3ee9731b79fd0ae01e4227082cb47831e5660a6ccd8e75edba4b9d81c448d",
@@ -118,6 +123,7 @@
     "admin/src/i18n/locales/fr/commsOutreach.json": "fc74b734bd773d78d7b0a45e5245a1f5a48638c818c0ef21ed62dff133f3ec4c",
     "admin/src/i18n/locales/fr/inbox.json": "8566399ad9282919f4f98c1cdac0489a664923b35d23a9b6c8f1a53f52f267b7",
     "admin/src/i18n/locales/fr/outreachTemplates.json": "06aa21d2fab11785d1ec9fe436803ef6635a923d66ca9c3a6a64dab33d45fca0",
+    "admin/src/i18n/locales/fr/settings.json": "34196b1b7618249d338d20ece0507a5ad988c779a2e3c20450ca93384b0ea309",
     "admin/src/i18n/locales/fr/shell.json": "f4e17c588eec48884b89ee049f8e6aa042c33a11a39ed848185c850a5e67659d",
     "admin/src/i18n/locales/it/agents.json": "cbec34a36c9ad58ae110f4c81730d793c1493e9c048640bb578f4758c3a5683a",
     "admin/src/i18n/locales/it/catalog.ts": "fbc3ee9731b79fd0ae01e4227082cb47831e5660a6ccd8e75edba4b9d81c448d",
@@ -126,6 +132,7 @@
     "admin/src/i18n/locales/it/commsOutreach.json": "0167f5c9dde6dd619ef9eb4f61eca5882ea903d0677dafe69abb1822dfd30d5b",
     "admin/src/i18n/locales/it/inbox.json": "0cad3c24a90d5d1385297391b146a248a5a36137d0efa134d8bf79c3c2726fa6",
     "admin/src/i18n/locales/it/outreachTemplates.json": "939c2182e22f6ed5a02ff83a973501577b43a01a0abfbd5cd70c5507e7f210a9",
+    "admin/src/i18n/locales/it/settings.json": "3dc98967dbe45be77feb61f4f35c083dfc6078a51426648a07dc89a4c2f4c4b8",
     "admin/src/i18n/locales/it/shell.json": "a4a19d1ef0d65f164f8b4680e15cc9c92de3203c83a820d4d7e796554dd288ff",
     "admin/src/i18n/namespaces.ts": "fa4eeb9e339d1e8e1b5bcd87a5e74b2fe26a4a9d7453800fa74b26595c067d50",
     "admin/src/layouts/admin-shell/clients-menu/buildClientsMenuModel.tsx": "5d8eacc75cf7c1d331ee62af436bfcffe339afa4c5c2de69adc28f25bd00e4ec",
@@ -1783,6 +1790,78 @@
         "sha256": "c12f56914e2c2a482c061f7d337396cd7b1b245094ed04f0fbab32cd73104365",
         "width": 390,
         "height": 844
+      }
+    },
+    {
+      "category": "MCP permissions",
+      "state": "consent",
+      "device": "desktop",
+      "before": {
+        "file": "before/mcp/desktop-consent.png",
+        "sha256": "af13f3756091ab4a70bd76ca378ee060a85403ab6bd081951955d58e6a294af4",
+        "width": 1280,
+        "height": 900
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/mcp/desktop-consent.png",
+        "sha256": "ce6d7781f6db3b8565a2ea7152a8322b23c8b8b7648e7447107e93b13f15a521",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "MCP permissions",
+      "state": "consent",
+      "device": "phone",
+      "before": {
+        "file": "before/mcp/phone-consent.png",
+        "sha256": "8b11e6c4902f0d6ae780a25f8e2b38f0ab8deb2f82df0a8ba46078ffba57ef9e",
+        "width": 390,
+        "height": 900
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/mcp/phone-consent.png",
+        "sha256": "ae413c161a1fdb84c8cf777a6e64dbfdea2f72397e05708ab1fbbd755f51b603",
+        "width": 390,
+        "height": 900
+      }
+    },
+    {
+      "category": "MCP permissions",
+      "state": "program-detail",
+      "device": "desktop",
+      "before": {
+        "file": "before/mcp/desktop-program-detail.png",
+        "sha256": "cb928205692fa80d06b9199c4de3f37469971ff2e1cb01a66d4d828dede25f4f",
+        "width": 1280,
+        "height": 900
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/mcp/desktop-program-detail.png",
+        "sha256": "7d567834fc7e923f0b79485ba8b9e030d25a4c80cac76f5b9cae6229adfd10a7",
+        "width": 1280,
+        "height": 900
+      }
+    },
+    {
+      "category": "MCP permissions",
+      "state": "program-detail",
+      "device": "phone",
+      "before": {
+        "file": "before/mcp/phone-program-detail.png",
+        "sha256": "14484a29f35c07741df971900e0978af58544f853aaef42f4a8de8c5721a4608",
+        "width": 390,
+        "height": 900
+      },
+      "beforeNote": null,
+      "after": {
+        "file": "after/mcp/phone-program-detail.png",
+        "sha256": "891d9872c8853b6ee176415757940fa2350a67460a425e6e42f97128bec7e9e2",
+        "width": 390,
+        "height": 900
       }
     }
   ]

@@ -758,15 +758,15 @@
       },
       "clients_read": {
         "label": "Leggere Clienti",
-        "detail": "Vedere le conversazioni con i clienti, i contatti, le liste di contatti, le newsletter e gli invii dei moduli che vedi tu."
+        "detail": "Leggere conversazioni con i clienti, contatti, elenchi, newsletter e moduli accessibili, oltre a invii collettivi, modelli di messaggi e servizi dei canali."
       },
       "clients_write": {
         "label": "Lavorare in Clienti",
-        "detail": "Aggiungere note, prendere, assegnare e chiudere conversazioni, gestire le liste di contatti e preparare le newsletter. Ogni newsletter la invia comunque una persona."
+        "detail": "Gestire conversazioni ed elenchi di contatti, preparare newsletter e invii collettivi e gestire modelli di messaggi e servizi dei canali. Ogni newsletter viene comunque inviata da una persona."
       },
       "clients_send": {
         "label": "Scrivere ai clienti",
-        "detail": "Rispondere ai clienti e avviare conversazioni via email o SMS a tuo nome. I clienti le ricevono. Disattivato finché non lo attivi."
+        "detail": "Rispondere o avviare conversazioni via e-mail/SMS e inviare o riprendere invii collettivi verificati a tuo nome. I clienti li ricevono. Disattivato finché non lo attivi."
       },
       "website_tools": {
         "label": "Usare gli strumenti dei siti web",

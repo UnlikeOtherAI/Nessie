@@ -1,7 +1,7 @@
 # Customer services and outreach evidence
 
-The [manifest](manifest.json) enumerates 120 visibly changed page/state/device
-pairs and the 134 PNG files they use. It records the image dimensions, SHA-256
+The [manifest](manifest.json) enumerates 124 visibly changed page/state/device
+pairs and the 142 PNG files they use. It records the image dimensions, SHA-256
 checksums and checksums of the final changed admin source. The PR embeds each
 pair directly, with Before on the left and After on the right.
 
@@ -12,7 +12,7 @@ pair directly, with Before on the left and After on the right.
 - Final is the implementation in the commit containing this manifest. The
   screenshots use the Nessie theme, English (UK), London timezone and headless Chrome.
 - Services and existing entry-point comparisons use 1280 × 800 and 390 × 844.
-  The new outreach fixture uses 1280 × 900 and 390 × 900. Every actual Before/After
+  The outreach and MCP permission fixtures use 1280 × 900 and 390 × 900. Every actual Before/After
   image pair has identical dimensions, controlled data, clock and theme.
 - Channel, website chat, Inbox and contact-list comparisons load the actual
   application. Setup-guide and CRM-history comparisons mount the actual base
@@ -29,6 +29,10 @@ Only changed UI is included. Separate captures of unchanged navigation and
 duplicate setup/history fixtures are omitted from the manifest.
 
 ## Acceptance and verification
+
+The [MCP and photo report](mcp-and-photo.md) records the normally paired HTTP
+client, ordinary UI readback and the live Full Send source-disclosure refusal.
+The photo-to-CRM criterion remains open.
 
 The separate [hands-on report](hands-on.md) records ordinary UI use against the
 real API, PostgreSQL, embedded worker and TLS mail server: two personalized
@@ -64,6 +68,9 @@ fixed the aggregate-field restore limit and the missing document-hide flush.
 An independent visual reviewer inspected every captured state and the final
 replacement images. The review led to phone field/table fixes, expanded review
 wording, explicit resolved-approval status and guarded template insertion.
+The four MCP permission comparisons also passed review: preparing templates,
+services and batches is distinct from sending reviewed batches; customer sending
+remains unchecked in consent and ungranted on the program detail page.
 
 The browser/database runs used Minis and its prepared isolated database.
 Initial compilation used the permitted Minis fallback while Maxis was occupied
