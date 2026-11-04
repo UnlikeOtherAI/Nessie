@@ -1,6 +1,5 @@
 // Real admin screens with HTTP fixtures. Never connects a CRM or sends customer data.
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
@@ -11,7 +10,7 @@ import { openAdd, words } from '../comms/client-import-steps.mjs'
 import { createSyncFixture } from '../hubspot-sync/fixtures.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
-const sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+const sourceRevision = process.env.CRM_STORAGE_SOURCE_REVISION ?? 'not-recorded'
 const before = process.env.CRM_STORAGE_REVISION === 'before'
 const output = resolve(process.env.CRM_STORAGE_SHOTS_DIR ?? '../artifacts/crm-storage')
 const json = (route, data) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data }) })
@@ -38,6 +37,7 @@ const fixture = (empty = false) => {
 }
 
 await mkdir(output, { recursive: true })
+console.log(`CRM storage: starting ${before ? 'base' : 'final'} at ${sourceRevision}`)
 const server = await startAdmin()
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 const evidence = []
@@ -51,6 +51,7 @@ try {
     const shot = async (name, target = page) => {
       await target.screenshot({ path: resolve(output, `${name}-${device}.png`), fullPage: true })
       evidence.push({ name, device, width, height, sourceRevision, revision: before ? 'before' : 'after' })
+      console.log(`Captured ${name} ${device}`)
     }
     try {
       await page.goto(`${adminUrl}/comms/crm-settings`)
