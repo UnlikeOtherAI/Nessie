@@ -5,7 +5,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { Pool } from 'pg'
-import { computeFingerprint, markRecallApplied, recordRecallOutcome } from '@nessie/memory'
+import { computeFingerprint, markRecallApplied, recordRecallOutcome, retireMemoryDerivations } from '@nessie/memory'
 import { isAgentAccessibleToActor } from '@nessie/runtime'
 import { registerAgentMemoryRoutes } from '../src/routes/agent-memories.js'
 import { cleanLocalMemory, seedLocalMemory, seedOtherAgentPreferences, type LocalMemoryFixture } from '../../packages/runtime/test/explicit-personal-thought-fixture.js'
@@ -78,6 +78,16 @@ dbTest('a fact saved in a private chat can be reviewed and corrected without ret
     ownerType: 'user', ownerId: f.user.id, userId: f.user.id, audienceType: 'user', audienceId: f.user.id,
     content: 'Please remember Lantern reference KRM-0083', contentHash: randomUUID(),
     metadata: { memory_origin: 'user_authored_team_message', source_message_id: f.message.id } } })
+  const automaticCopy = await d.prisma.thought.create({ data: { organizationId: f.org.id, teamId: f.a.id,
+    ownerType: 'agent', ownerId: f.agent.id, audienceType: 'channel', audienceId: f.channel.id,
+    content: 'Consolidated release reference KRM-0083', contentHash: randomUUID(),
+    memoryType: 'semantic', memoryCategory: 'fact', metadata: { memory_origin: 'post_run_consolidation',
+      source_run_id: f.run.id, source_message_ids: [f.message.id] } } })
+  const sibling = await d.prisma.thought.create({ data: { organizationId: f.org.id, teamId: f.a.id,
+    ownerType: 'agent', ownerId: f.agent.id, audienceType: 'channel', audienceId: f.channel.id,
+    content: 'An independent procedure from the same experience', contentHash: randomUUID(),
+    memoryType: 'procedural', memoryCategory: 'fact', metadata: { memory_origin: 'post_run_consolidation',
+      source_run_id: f.run.id, source_message_ids: [f.message.id] } } })
   const reader = await d.prisma.run.create({ data: { agentId: f.agent.id, threadId: f.thread.id, status: 'completed' } })
   await markRecallApplied({ organizationId: f.org.id, runId: reader.id, thoughtId: saved.id }, d.pool)
   const derivative = await d.prisma.thought.create({ data: { organizationId: f.org.id, teamId: f.a.id,
@@ -91,12 +101,15 @@ dbTest('a fact saved in a private chat can be reviewed and corrected without ret
   assert.equal((await d.call('GET', `/${id}`)).json().data.canEdit, true)
   const edit = await d.call('POST', `/${id}/revisions`, { markdown: 'Lantern reference KRM-0091', requestId: randomUUID() })
   assert.equal(edit.statusCode, 200, edit.body)
-  for (const retiredId of [saved.id, sourceCopy.id, derivative.id]) {
+  for (const retiredId of [saved.id, sourceCopy.id, automaticCopy.id, derivative.id]) {
     assert.ok((await d.prisma.thought.findUniqueOrThrow({ where: { id: retiredId } })).deletedAt)
   }
+  assert.equal((await d.prisma.thought.findUniqueOrThrow({ where: { id: sibling.id } })).deletedAt, null,
+    'an independent procedure is not an automatic copy of the forgotten fact')
+  await retireMemoryDerivations(d.pool, saved.id)
   const retired = await d.prisma.thought.findUniqueOrThrow({ where: { id: saved.id } })
   assert.ok((retired.metadata as { memory_forgotten_run_ids: string[] }).memory_forgotten_run_ids.includes(reader.id),
-    'a queued reader episode remains blocked after its recall ledger is cleared')
+    'a retry preserves the delayed reader tombstone after its recall ledger is cleared')
   const nextId = edit.json().data.revisionId as string
   assert.equal((await d.call('GET', `/${nextId}`)).json().data.markdown, 'Lantern reference KRM-0091')
   assert.equal((await d.call('POST', `/${nextId}/forget`)).statusCode, 200)
