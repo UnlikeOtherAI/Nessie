@@ -47,7 +47,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
     try { return wireframePreviewHtml(project, pageId) } catch { return '' }
   }, [project, pageId])
   const presence = useCollaborationPresence({ resourceId: present ? page.id : undefined, surface: 'wireframe',
-    canWrite, location: { mode: 'viewing', anchor: path ? { kind: 'file', path } : null }, lane: 'external', laneStatus })
+    canWrite, location: { mode: chatOpen ? 'editing' : 'viewing', anchor: path ? { kind: 'file', path } : null }, lane: 'external', laneStatus })
   useDocumentLiveLane({ clientId: presence.clientId, enabled: present, pageId: page.id,
     onClose: () => setLaneStatus('offline'),
     onOpen: () => { setLaneStatus('live'); presence.rejoin(); void cache.invalidateQueries({ queryKey: knowledgeKeys.page(page.id) }) },
@@ -59,7 +59,8 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   const registerScrollTo = presence.registerScrollTo
   useEffect(() => registerScrollTo(location => {
     if (location.anchor?.kind !== 'file') return
-    const target = [...(project?.paths ?? [])].find(([, value]) => value === location.anchor?.path)?.[0]
+    const targetPath = location.anchor.path
+    const target = [...(project?.paths ?? [])].find(([, value]) => value === targetPath)?.[0]
     if (target) setSelected(target)
   }), [registerScrollTo, project])
   useEffect(() => {
