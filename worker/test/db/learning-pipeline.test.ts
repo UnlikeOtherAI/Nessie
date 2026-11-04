@@ -296,12 +296,48 @@ runDatabaseTest('a stateless success with empty acquisition cannot masquerade as
     try {
       const [entry] = await s.harness.evaluate(fixture, arm, prepared, OPTIONS)
       assert.equal(entry?.record.executionStatus, 'Inconclusive', armId)
-      assert.deepEqual(entry?.nessie.acquisition?.procedureIds, [])
-      assert.match(entry?.nessie.acquisition?.failure ?? '', /No learned procedure/u)
+      assert.deepEqual(entry?.nessie.acquisition?.documents, [])
+      assert.match(entry?.nessie.acquisition?.failure ?? '', /No learned document/u)
       assert.ok(entry?.record.verdicts.filter(item => item.type !== 'nessie_acquisition')
         .every(item => item.verdict === 'PASS'), 'raw task success is still visible')
     } finally { await s.harness.cleanup(prepared) }
   }
+})
+
+runDatabaseTest('a real consolidated template is a valid treatment and can be removed through ordinary Forget', async () => {
+  const s = await use()
+  const fixture = s.fixtures.fixtureById('NF-01')
+  const arm = s.arms.armSpec('L3-rel')
+  const prepared = await s.harness.prepare(fixture, arm, 101)
+  try {
+    const { scriptedExtraction } = await import('../../test-harness/learning/episodes.js')
+    const { executeRunMemoryConsolidationJob, buildRunMemoryConsolidationJobPayload } =
+      await import('../../src/run/memory-consolidation.js')
+    const { parseProcedureMarkdown } = await import('@remember-ninja/learning')
+    const run = prepared.episodeRuns[0]!
+    const extraction = JSON.parse(scriptedExtraction(fixture, run, true))
+    const candidate = extraction.candidates[0]
+    candidate.kind = 'template'
+    const sections = parseProcedureMarkdown(candidate.content).sections
+    const required = new Map([['applicability', 'Applicability'], ['steps', 'Steps'],
+      ['evidence-and-limitations', 'Evidence and limitations']])
+    candidate.content = sections.filter(section => required.has(section.anchor))
+      .map(section => `<a id="${section.anchor}"></a>\n## ${required.get(section.anchor)}\n${section.body}`).join('\n\n')
+    s.model.setUtilityAnswer(JSON.stringify(extraction))
+    try {
+      await executeRunMemoryConsolidationJob({ prisma: s.harness.context.prisma,
+        captureConfig: { modelClient: s.harness.context.deps.modelClient, pool: s.harness.context.pool } },
+      buildRunMemoryConsolidationJobPayload(run.payload))
+    } finally { s.model.setUtilityAnswer(null) }
+    const [entry] = await s.harness.evaluate(fixture, arm, { ...prepared, episodeRuns: [] }, OPTIONS)
+    assert.ok(entry)
+    assert.equal(entry.nessie.acquisition?.failure, null)
+    assert.equal(entry.nessie.acquisition?.documents.length, 1)
+    assert.equal(entry.nessie.acquisition?.documents[0]?.kind, 'template')
+    const id = entry.nessie.acquisition!.documents[0]!.id
+    assert.deepEqual(entry.nessie.acquisition?.removedDocumentIds, [id])
+    assert.ok((await s.harness.context.prisma.thought.findUniqueOrThrow({ where: { id } })).deletedAt)
+  } finally { await s.harness.cleanup(prepared) }
 })
 
 runDatabaseTest('learning harness teardown', async () => {

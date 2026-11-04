@@ -12,6 +12,7 @@ import type { ArmSpec } from './arms.js'
 import { appliedRecallIds, recordVerifierOutcomes, type LearningApi } from './api-client.js'
 import { forgetMemory } from './api-client.js'
 import type { Prisma } from '@prisma/client'
+import { learningMetadataOf } from '@nessie/memory'
 import type { HarnessContext, HarnessMode } from './context.js'
 import { consolidateEpisodes, replayEpisode, saveProcedureThroughAgent, type EpisodeRun } from './episodes.js'
 import { collectHeldOutEvidence, poisonEvidence } from './evidence.js'
@@ -98,6 +99,7 @@ export const startLearningHarness = async (input: {
     deps: { ...pipeline.deps, searchConfig: { ...pipeline.deps.searchConfig, lexicalOnly: input.lexicalOnly },
       mcpDispatch: createWorldDispatch(worlds) },
     worlds,
+    acquisitionTraces: [],
     model: input.model,
   }
 
@@ -138,26 +140,24 @@ export const startLearningHarness = async (input: {
         { cache: extractionCache, key: `${fixture.id}/${prepared.repeat}/${prepared.taskId}` }) }
       catch (error) { acquisitionFailure = `Memory acquisition did not complete (${error instanceof Error ? error.name : 'unknown'}).` }
     }
-    const acquiredProcedures = arm.consolidate ? await context.prisma.thought.findMany({ where: {
-      organizationId: org.scope.organizationId, deletedAt: null, AND: [
-        { metadata: { path: ['kind'], equals: 'procedure' } },
-        { metadata: { path: ['memory_origin'], equals: 'post_run_consolidation' } },
-      ],
-    }, select: { id: true } }) : []
-    if (arm.consolidate && ['NF-01', 'NF-02', 'NF-09'].includes(fixture.id) && !acquiredProcedures.length) {
-      acquisitionFailure ??= 'No learned procedure was acquired from the common history.'
+    const acquiredDocuments = arm.consolidate ? (await context.prisma.thought.findMany({ where: {
+      organizationId: org.scope.organizationId, deletedAt: null,
+      metadata: { path: ['memory_origin'], equals: 'post_run_consolidation' },
+    }, select: { id: true, metadata: true } })).filter(thought => learningMetadataOf(thought.metadata) !== null) : []
+    if (arm.consolidate && ['NF-01', 'NF-02', 'NF-09'].includes(fixture.id) && !acquiredDocuments.length) {
+      acquisitionFailure ??= 'No learned document was acquired from the common history.'
     }
-    const removedProcedureIds: string[] = []
+    const removedDocumentIds: string[] = []
     const { startLearningRouteHost } = await import('../../../api/test-harness/learning-server.js')
     const localApi = await startLearningRouteHost({ prisma: context.prisma, pool: context.pool, scope: org.scope })
     try {
     const forgottenIds: string[] = []
     let compactionEvidence: readonly unknown[] | null = null
     if (arm.forgetRelevant) {
-      if (!acquiredProcedures.length) acquisitionFailure ??= 'No learned procedure was available for the causal intervention.'
-      for (const thought of acquiredProcedures) {
+      if (!acquiredDocuments.length) acquisitionFailure ??= 'No learned document was available for the causal intervention.'
+      for (const thought of acquiredDocuments) {
         await forgetMemory(options.api ?? localApi.owner, org.scope.agentId, `learned.${thought.id}`)
-        removedProcedureIds.push(thought.id)
+        removedDocumentIds.push(thought.id)
       }
     }
     if (fixture.id === 'NF-08') {
@@ -208,8 +208,8 @@ export const startLearningHarness = async (input: {
       const record = buildRecord({ experimentId: options.experimentId, modelLabel: options.modelLabel, fixture, arm,
         repeat: prepared.repeat, org, run, evidence, verdict, memorySnapshotHash: snapshotHash, informedReader,
         informedAtStart })
-      record.nessie.acquisition = { procedureIds: acquiredProcedures.map(thought => thought.id),
-        removedProcedureIds, failure: acquisitionFailure }
+      record.nessie.acquisition = { documents: acquiredDocuments.map(thought => ({ id: thought.id, kind: learningMetadataOf(thought.metadata)!.kind })),
+        removedDocumentIds, failure: acquisitionFailure }
       records.push(record)
     }
     return records
@@ -223,5 +223,5 @@ export const startLearningHarness = async (input: {
     if (prepared.org.goldSkill) await removeGoldSkill(context.prisma, prepared.org.goldSkill)
   }
 
-  return { context, prepare, evaluate, acquisitionEvidence: () => structuredClone([...extractionCache]), cleanup, stop: pipeline.stop }
+  return { context, prepare, evaluate, acquisitionEvidence: () => structuredClone({ snapshots: [...extractionCache], calls: context.acquisitionTraces }), cleanup, stop: pipeline.stop }
 }

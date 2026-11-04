@@ -132,3 +132,18 @@ only for an offered procedure index. Record actual successful search calls,
 including a prior-context request with no matching automatic index, and check
 NF-06 for unnecessary searches. Include the extra prompt/schema tokens in costs.
 The ordinary browser reference and held-out requests must not name memory tools.
+
+## Learned roles and writer audit
+
+The ordinary browser trial captured a Candidate template for the dossier,
+alongside an agent-format preference. A valid learned treatment may therefore
+be a procedure, template or example accepted by the shared validator. Require
+one of these documents for the primary learned-document claim; an episode or
+agent preference alone is insufficient. The removal arm forgets every acquired
+learned document through the normal endpoint, including templates and examples.
+Keep any residual core preference visible; persistence of its gain is not proof
+that the removed document caused the outcome.
+
+The isolated fixture harness retains completed writer answers in acquisition.json
+beside the frozen parsed snapshot. This permits diagnosing empty/invalid capture
+without altering a model response or logging production data.

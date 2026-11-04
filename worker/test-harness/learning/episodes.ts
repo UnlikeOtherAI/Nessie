@@ -17,6 +17,7 @@ import { seedRun } from '../pipeline.js'
 import { prepareNativeEpisode } from './native-episodes.js'
 import { createMemoryCandidateExtractor } from '../../src/run/memory-candidate-extraction.js'
 import { frozenExtractor, type ExtractionCache } from './frozen-extraction.js'
+import { runInferenceGraph } from '../../src/run/inference.js'
 
 export type EpisodeRun = {
   toolNames: string[]
@@ -123,7 +124,13 @@ export const consolidateEpisodes = async (context: HarnessContext, fixture: Lear
       const payload = buildRunMemoryConsolidationJobPayload(run.payload)
       await executeRunMemoryConsolidationJob({
         ...(freeze ? { candidateExtractor: frozenExtractor(freeze.cache, `${freeze.key}/${index}`,
-          createMemoryCandidateExtractor({ prisma: context.prisma, ledgerIdentity: context.deps.ledgerIdentity },
+          createMemoryCandidateExtractor({ prisma: context.prisma, ledgerIdentity: context.deps.ledgerIdentity,
+            runInference: async (...args: Parameters<typeof runInferenceGraph>) => {
+              const result = await runInferenceGraph(...args)
+              context.acquisitionTraces?.push({ key: `${freeze.key}/${index}`, status: result.status,
+                output: typeof result.finalAnswer === 'string' ? result.finalAnswer : null })
+              return result
+            } },
             { origin: payload.origin, sourceRunId: payload.runId })) } : {}),
         captureConfig: { modelClient: context.deps.modelClient, pool: context.pool, lexicalOnly: context.lexicalOnly },
         ...(context.deps.ledgerIdentity ? { ledgerIdentity: context.deps.ledgerIdentity } : {}),

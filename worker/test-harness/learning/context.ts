@@ -10,6 +10,8 @@ import type { WorldRegistry } from './world-connector.js'
 export type HarnessMode = 'mock' | 'live'
 
 export type HarnessContext = {
+  /** Fixture-only completed writer answers; never product telemetry. */
+  acquisitionTraces?: Array<{ key: string; status: string; output: string | null }>
   contextWindowTokens?: number
   lexicalOnly: boolean
   mode: HarnessMode
