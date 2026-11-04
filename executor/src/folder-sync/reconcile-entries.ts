@@ -271,6 +271,7 @@ export class EntryPlanner {
 
     // R1: a read-only page's local edit or rename is never sent.
     if (readOnly && (local.contentChanged || ownLocal)) {
+      if (local.contentChanged && local.item && this.ctx.stillCarried(local.item, cur)) return
       if (local.contentChanged) {
         const slash = cur.lastIndexOf('/')
         const copy = this.ctx.reserve(`${cur.slice(0, slash + 1)}${quarantineCopyName(cur.slice(slash + 1), this.ctx.stamp)}`)

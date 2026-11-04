@@ -240,6 +240,16 @@ export class ReconcileContext {
     return L.item ? this.expectItem(L.item, L.contentHash) : this.expectEntryLocal(entry)
   }
 
+  /**
+   * True while a folder's local move in this plan has still to bring `item`
+   * to `currentPath` (space renames run first). Moving it aside — a C1 or C6
+   * copy, an R1 quarantine — runs before local moves, so it waits a pass.
+   */
+  stillCarried(item: LocalScanItem, currentPath: string): boolean {
+    const inSpace = (relPath: string) => relPath.slice(relPath.indexOf('/'))
+    return inSpace(item.relPath) !== inSpace(currentPath)
+  }
+
   /** Over the server's limit (C15): the entry rests in error and the row says so. */
   tooLarge(entry: SyncEntry, L: LocalState, cur: string): boolean {
     if (!L.item || L.item.size <= this.input.maxUploadBytes) return false
@@ -313,11 +323,8 @@ export class ReconcileContext {
       }
       return 'adopted'
     }
-    // An item a folder's local move is still carrying here (space renames run
-    // first): moving it aside now would run before it arrives. Next pass, as
-    // the C6 it is — not a new page of its own meanwhile.
-    const inSpace = (relPath: string) => relPath.slice(relPath.indexOf('/'))
-    if (inSpace(occupant.relPath) !== inSpace(path)) {
+    // Moved aside next pass, as the C6 it is — not a new page of its own meanwhile.
+    if (this.stillCarried(occupant, path)) {
       this.consume(occupant)
       return 'wait'
     }
