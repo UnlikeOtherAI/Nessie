@@ -15,7 +15,7 @@ test('an injected procedure index loads only an already authorized reader', () =
   const loaded = createRunToolCatalog({ ...input, hasProcedureIndex: true })
   assert.equal(loaded.isActive('memory_read'), true)
   assert.equal(loaded.isActive('memory_save'), false)
-  assert.equal(loaded.isActive('memory_search'), false)
+  assert.equal(loaded.isActive('memory_search'), true)
   const withheld = createRunToolCatalog({ ...input, hasProcedureIndex: true,
     builtins: input.builtins.filter(tool => tool.id !== 'memory_read') })
   assert.equal(withheld.hasOperation('memory_read'), false)
@@ -23,6 +23,23 @@ test('an injected procedure index loads only an already authorized reader', () =
   const selected = createRunToolCatalog({ ...input, hasProcedureIndex: true,
     selectedOperationIds: new Set(['memory_search']) })
   assert.equal(selected.hasOperation('memory_read'), false)
+})
+
+test('a run can search on its first turn without an index, while withheld and unselected search stays unavailable', () => {
+  const input = { builtins: BUILTIN_TOOL_DEFINITIONS, executorDescriptors: [],
+    mcpToolset: { entries: [] } as never }
+  const catalog = createRunToolCatalog(input)
+  assert.equal(catalog.isActive('memory_search'), true)
+  assert.equal(catalog.isActive('memory_read'), false, 'reading still needs an index or deliberate loading')
+  assert.equal(catalog.isActive('memory_save'), false, 'recall does not preload writes')
+  assert.ok(catalog.snapshot().descriptors.some(tool => tool.toolName === 'memory_search'))
+  const withheld = createRunToolCatalog({ ...input,
+    builtins: input.builtins.filter(tool => tool.id !== 'memory_search') })
+  assert.equal(withheld.hasOperation('memory_search'), false)
+  assert.equal(withheld.isActive('memory_search'), false)
+  const selected = createRunToolCatalog({ ...input, selectedOperationIds: new Set(['web_search']) })
+  assert.equal(selected.hasOperation('memory_search'), false)
+  assert.equal(selected.isActive('memory_search'), false)
 })
 
 test('every builtin has one complete capability membership and guide', () => {
