@@ -25,6 +25,18 @@ const ACCOUNT = '44444444-4444-4444-8444-444444444444'
 const OTHER_ACCOUNT = '55555555-5555-4555-8555-555555555555'
 const CALENDAR = 'bookings@example.com'
 const RING = { activeVersion: 'ci-test', keys: { 'ci-test': 'ci-test-dedicated-encryption-root-material' } }
+const previousRing = process.env.NESSIE_ENCRYPTION_KEY_RING
+const previousVersion = process.env.NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION
+test.before(() => {
+  process.env.NESSIE_ENCRYPTION_KEY_RING = JSON.stringify(RING.keys)
+  process.env.NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = RING.activeVersion
+})
+test.after(() => {
+  if (previousRing === undefined) delete process.env.NESSIE_ENCRYPTION_KEY_RING
+  else process.env.NESSIE_ENCRYPTION_KEY_RING = previousRing
+  if (previousVersion === undefined) delete process.env.NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION
+  else process.env.NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = previousVersion
+})
 
 const fixture = (options: { missing?: boolean; scopes?: readonly string[]; changed?: boolean } = {}) => {
   const requests: Array<{ url: string; init: { body?: string; headers?: Record<string, string> } }> = []
