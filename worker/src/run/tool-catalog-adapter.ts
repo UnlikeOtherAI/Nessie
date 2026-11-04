@@ -153,8 +153,8 @@ export type RunCatalogInput = {
   additionalGuides?: readonly CatalogGuide[]
   selectedOperationIds?: ReadonlySet<string> | null
   capabilityIds?: ReadonlySet<string> | null
-  /** The prompt carries admitted memory references the agent can open. */
-  hasIndexedMemory?: boolean
+  /** An admitted procedure index requires a full read before use. Complete facts do not. */
+  hasProcedureIndex?: boolean
 }
 
 /** Every operation and guide a run's catalog holds, before any of it is projected. */
@@ -217,9 +217,9 @@ export const runCatalogMembers = (input: RunCatalogInput): {
 export const createRunToolCatalog = (input: RunCatalogInput): ToolCatalog => {
   const { operations, guides } = runCatalogMembers(input)
   const catalog = new ToolCatalog(operations, undefined, guides)
-  // An admitted reference should cost one read, not a model-led discovery walk.
+  // An admitted procedure should cost one read, not a model-led discovery walk.
   // Membership and the schema budget still apply; dispatch rechecks the source.
-  if (input.hasIndexedMemory && catalog.hasOperation('memory_read')) {
+  if (input.hasProcedureIndex && catalog.hasOperation('memory_read')) {
     catalog.execute({ action: 'load', operationIds: ['memory_read'] })
   }
   return catalog
