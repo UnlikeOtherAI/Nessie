@@ -480,6 +480,12 @@ when they touch different pages and paths.
   `.nessie-sync-move-<tag>` name beside it, the folder moves out to its place,
   and the parked one moves in. All three legs are journaled before the first
   runs, so a crash finishes them.
+- **Rename dependencies.** A conflicted copy or quarantined edit inside a
+  moving folder waits until the folder reaches its new path. Cycles of two
+  or more tracked names park their physical owners before installing their
+  final names. A longer folder cycle moves its roots first and plans their
+  children from the next scan. Every carried entry counts as touched, so an
+  earlier scan cannot replace its identity with another folder's child.
 - **Stopping.** Any stop code from any call of a pass (`DISABLED`, `PAUSED`,
   `REAUTHORIZE`, …) ends the pass with the server's status. When Nessie says
   the sync was turned off, the engine also turns its own switch off, so it
@@ -901,8 +907,6 @@ once and is unchanged.
   downloaded lines; it uploads as the next version. Nessie's earlier version
   keeps them, but no copy or row is made. Sync cannot tell this from a person
   deleting those lines on purpose.
-- **Simulator seeds 10086, 5780 and 12604 still fail.** Exploration runs
-  found them; they are not fixed and not yet in `known-seeds.json`.
 - **A stale marker blocks a folder.** A `.nessie-sync-<executorId>` marker
   left by a sync that no longer exists still makes the scanner skip its
   directory and still counts for `root_inside_other_sync`; nothing removes it.

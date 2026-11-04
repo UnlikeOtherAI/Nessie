@@ -21,6 +21,7 @@ Without the URL, Postgres suites skip and provide no database coverage.
   conflict matrix C1–C36, A1 and R1–R7, and the simulator in four shards.
   Windows-specific cases run on Windows. Every seed in
   `executor/test/support/folder-sync-sim/known-seeds.json` is replayed too.
+  Test-file concurrency is capped at four, as in the ordinary executor suite.
 - `@nessie/knowledge`: change-journal writes, rollback, concurrent commit
   order, pruning and floor against Postgres; document/Markdown fidelity,
   renditions and stable hashes.

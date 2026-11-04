@@ -369,7 +369,10 @@ export class ActionRunner {
     await this.move(action.fromRelPath, action.toRelPath, action.expect.local)
     const carried = ctx.store.entriesWithin(action.fromRelPath).filter((entry) => entry.relPath !== action.fromRelPath
       || entry.pageId === action.pageId || (entry.kind === 'folder') === (moved?.type === 'directory'))
-    for (const entry of rewritePaths(carried, action.fromRelPath, action.toRelPath)) await ctx.store.put(entry)
+    for (const entry of rewritePaths(carried, action.fromRelPath, action.toRelPath)) {
+      await ctx.store.put(entry)
+      this.touched.add(entry.pageId)
+    }
     // The page's own item is at the target now, wherever its entry last saw it
     // (a person may have moved it first): a stale path would be planned again forever.
     const own = action.pageId ? ctx.store.entry(action.pageId) : undefined

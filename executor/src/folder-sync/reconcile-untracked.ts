@@ -39,6 +39,7 @@ export const planRemoteOnly = (ctx: ReconcileContext, tracked: ReadonlySet<strin
     }
     if (page.kind !== 'folder' && page.head === null) continue
     const want = ctx.wanted(mapped)
+    if (ctx.belowMovingCycle(want)) continue
     // A page lands only inside its own parent folder: writing it while the
     // parent waits would make that directory on disk for whoever holds the path.
     if (!ctx.parentPlaced(page, want)) continue
@@ -58,6 +59,7 @@ export const planLocalOnly = (ctx: ReconcileContext, lostSpaceDirs: readonly str
     .map(({ item }) => ({ item, cur: ctx.current(item.relPath) }))
     .sort((a, b) => depth(a.cur) - depth(b.cur))
   for (const { item, cur } of items) {
+    if (ctx.belowMovingCycle(item.relPath)) continue
     if (lostSpaceDirs.some((dir) => isWithin(cur, dir))) continue
     if (ctx.spaceOfDir(cur) !== null && !cur.includes('/')) continue
     planLocalItem(ctx, item, cur)
