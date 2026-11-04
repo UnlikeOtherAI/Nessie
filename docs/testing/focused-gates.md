@@ -22,6 +22,12 @@ evidence, UOA database tests, Nessie's funding lanes and hosted user journeys.
 the source revision and every case, enables the funding database gates and fails
 on skipped tests or incomplete reports. It never runs in CI or against hosted data.
 
+`test:billing-funding` on `@nessie/worker` exercises Ledger refusal followed by
+personal-subscription success, disconnect without paid fallback, local inference
+and funding pins. Pair it with runtime's `test:provider-admission`; both run
+through Turbo with `DATABASE_URL` exported. Their provider/DB doubles do not
+establish a hosted credit-reservation or card-payment pass.
+
 `test:web-gathering`: [public web gathering](web-gathering.md#verification-and-cost).
 `test:tool-results`: [tool-result bounds and retained originals](context-recovery-evaluation.md#deterministic-tool-result-gate).
 
