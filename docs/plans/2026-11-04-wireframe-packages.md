@@ -108,6 +108,8 @@ has a dedicated headless journey; its desktop and phone results are recorded bel
 
 The editing drawer is a browser capability for this release; native shells keep
 the package preview and download without offering the new chat action.
+Native folder sync excludes packages until it has a package rendition contract;
+creating one must not interrupt synchronization of ordinary documents.
 
 The opaque preview iframe loads only the bundled upstream interaction runtime
 from the app's own origin. Page state travels as inert JSON. Package scripts and
