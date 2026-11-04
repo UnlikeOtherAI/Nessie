@@ -454,9 +454,17 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 Outreach batches and message templates follow [outreach](../standards/outreach.md#verification):
 `test:outreach` through Turbo on `@nessie/schemas`, `@nessie/team-admin`, `@nessie/api`,
 `@nessie/worker` and `@nessie/admin` with `DATABASE_URL` exported. The API gate covers
-review-before-Send, loss of the manager grant, and a revision changing before a delayed approval effect.
+review-before-Send, loss of the manager grant, same-manager replacement reviews
+(including a newly observed contact language), and changes before a delayed approval effect.
+The team-admin gate rechecks exact approved WhatsApp revisions at admission.
+The worker gate includes two OS sender processes overlapping on one batch; the
+same fixture runs before the full worker replicas start in `test:smoke:multi`.
 The local headless admin journey is `test:e2e:outreach`; customer services uses
 `test:e2e:clients-services`. Browser checks never run in CI.
+For the shared disclosure renderer, run `node scripts/run-tests.mjs ui
+test/agent-card-details-block.test.ts` from `admin/` locally. The outreach browser
+journey checks expanded wording, replacement reviews, phone action bounds and
+resolved approvals; the services journey checks inserted fields and draft reload.
 
 ## Documents and knowledge
 

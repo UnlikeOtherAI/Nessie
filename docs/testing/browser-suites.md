@@ -61,6 +61,17 @@ They run locally on request, never in GitHub Actions; the rules are in
   Activation, artifacts and documented Twilio boundaries are in the
   [provider contract](clients-sms-provider-contract.md#running-the-review).
 - **Website chat in Clients browser coverage:** run
+- **Customer services and outreach:** run `pnpm --filter @nessie/admin test:e2e:clients-services`
+  and `pnpm --filter @nessie/admin test:e2e:outreach` on this worktree's fixed ports.
+  Both use headless Playwright over mocked API responses, at desktop and phone widths.
+  Services covers channel and website configuration, validation, pause, Inbox
+  request links and template insertion, including unresolved fields after reload.
+  Outreach covers batch lifecycle pages, audience reading, stale Send recovery,
+  approval reading/resolution, template reading/editing/translation and WhatsApp
+  submission with and without a connected number. Phone row actions must fit
+  without horizontal scrolling. These prove rendering and client/API contracts;
+  the PostgreSQL gates in [focused gates](focused-gates.md) prove server behavior.
+- **Website chat in Clients browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:website-chat` manually. It walks the
   Channels list with a website chat, the Add channel card and its form, and the
   widget's page in every state — first time, live, a refused origin, automatic
