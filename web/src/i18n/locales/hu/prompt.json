@@ -1,0 +1,7 @@
+{
+  "label": "Nyelvi javaslat",
+  "question": "Szeretnéd ezt a weboldalt a következő nyelven olvasni: {{language}}?",
+  "hint": "A nyelvet bármikor megváltoztathatod az oldal tetején lévő menüben.",
+  "accept": "Igen, váltás: {{language}}",
+  "decline": "Nem, maradok: {{language}}"
+}

@@ -1,0 +1,47 @@
+{
+  "intro": "Executor ühendab teie juhitava arvuti Nessiega. Installige see selle OS-konto all, kelle failide ja programmide peal see peaks töötama. Node.js-i ega lähtekoodi ei ole vaja.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "CLI nõuab macOS 15 või uuemat Apple Siliconil:",
+    "apps": "Täieliku Nessie töölauarakenduse või eraldiseisva executori jaoks, koos selle kohaliku lubade aknaga:",
+    "choose": "Valige liides, mida soovite kasutada. Iga sidumise jaoks käivitage üks supervisor. Executori rakenduses kontrollib <strong>Seaded → Ava Nessie Executor sisselogimisel</strong> automaatset käivitamist."
+  },
+  "debian": {
+    "heading": "Debian ja Ubuntu",
+    "intro": "Kasutage allkirjastatud APT-hoidlat x86_64 Debian 12+ või Ubuntu 22.04+ peal:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux ja AlmaLinux",
+    "intro": "Kasutage allkirjastatud RPM-hoidlat x86_64 Fedora või Rocky Linux / AlmaLinux 9+ peal:",
+    "services": "Linuxi taustateenused nõuavad systemd-d. Paketid sisaldavad käitusaega; APT või DNF paigaldab sõltuvustena Git-i ja tmux-i."
+  },
+  "windows": {
+    "heading": "Windowsi executor",
+    "intro": "Installige allkirjastatud iseseisev executor WinGeti abil:",
+    "open": "Avage <strong>Nessie Executor</strong> Start-menüüst või süsteemisalvest. Uued meeskonnaühendused töötavad teie sisseloginud Windowsi kontoga. Installer pakub ka sõltumatut teenusekonto supervisorit. Interaktiivsed terminaliprogrammid töötavad ainult kasutajaseansi ühenduses, kus nende sisselogimisandmed on saadaval."
+  },
+  "pair": {
+    "heading": "Meeskonna sidumine",
+    "intro": "Käivitage CLI oma tavalise kontoga, ilma sudo-ta:",
+    "ownServer": "Oma Nessie-serveri jaoks asendage <code>nessie</code> selle HTTPS API URL-iga. Desktop-executori <strong>Lisa meeskond</strong> alustab sama voogu.",
+    "steps": [
+      "Kopeerige arvutis kuvatud kaheksakohaline kood.",
+      "Nessies avage <strong>Admin › Arvutid › Lisa arvuti</strong>. Kleepige kood, valige organisatsioon, meeskond ja juurdepääsuulatus ning kontrollige sõrmejälge.",
+      "Kinnitage arvutis nõutud organisatsioon ja meeskond.",
+      "Kontrollige, et executor on võrgus, vaadake selle võimeid Nessies ja andke soovitud agentidele juurdepääs."
+    ],
+    "another": "Koodid aeguvad kümne minuti pärast ja töötavad üks kord. Teise meeskonna sidumiseks korrake <code>login</code>-i või <strong>Lisa meeskond</strong>-i. Igal ühendusel on oma masinavõti, kaustad, käsureeglid ja käivitusteenus.",
+    "permissions": "Kõik käsud on vaikimisi lubatud, olenevalt struktuursetest ohutuskontrollidest; kohalik keelunimekiri tühistab lubatud nimekirja. Kausta- ja käsuõigused salvestatakse ainult sellesse arvutisse ega saa muutuda Nessie kaudu. Nessie juhib seda, millised inimesed ja agendid võivad ühendust oma meeskonnas kasutada. Peatage kohalik deemon enne õiguste muutmist ja käivitage see siis uuesti.",
+    "terminal": "Agendid saavad selles arvutis käivitada ka Codexi, Gemini, Claude’i, shelli või mis tahes muu paigaldatud programmi interaktiivses terminalis, niivõrd kui need käsureeglid lubavad; muud ei ole seadistatud. Need programmid peavad olema juba paigaldatud ja samas OS-kontos sisse logitud ning macOS ja Linux vajavad tmux-i. Terminaliprogrammil on OS-konto juurdepääs ja selle kaust ei ole liivakast. Liivakastis <code>command.run</code> nõuab eraldi <executors>külaliskäituskeskkonda</executors>."
+  },
+  "startup": {
+    "heading": "Käivitus, olek ja uuendused",
+    "autostart": "Interaktiivne <code>login</code> lubab automaatse käivituse pärast sidumise kinnitamist. macOS-is käivitab launchd-agent selle meeskonna, kui te sisse logite. Linuxis hoiab systemd-kasutajateenus ja lingering ühenduse püsti üle väljalogimise ja taaskäivituse.",
+    "foreground": "<code>disable</code> peatab teenuse, kustutamata selle sidumist ega õigusi. Esiplaani seansi puhul keelake enne teenus ja seejärel kasutage <daemonCommand/>. Sidumised, mis on loodud selgesõnalise <code>--state-dir</code>-iga, kasutavad esiplaani järelevalvet.",
+    "logs": "macOS-i CLI logid asuvad <macLog/>. Linuxi logid on kättesaadavad käsuga <linuxLog/>.",
+    "upgrade": "Uuendage oma paketihalduriga:",
+    "windowsUpgrade": "Windowsis kasutage <wingetUpgrade/>. Taaskäivitage iga CLI teenus pärast uuendamist käsuga <code>disable</code>, millele järgneb <code>enable</code>. CLI sidumisvõtmed ja kohalikud õigused asuvad kohas <stateDir/>. Töölauarakendused hoiavad oma olekut konto rakenduste andmekaustas. Mõlemad asuvad paigaldatud paketist väljaspool, seega uuendused neid säilitavad.",
+    "remove": "Tarkvara eemaldamiseks keelake iga CLI teenus või lülitage rakenduse sisselogimisseade välja ja sulgege rakendus, seejärel desinstallige sama paketihalduriga. Desinstallimine säilitab sidumise oleku. <strong>Katkestage</strong> või <strong>Kustutage</strong> executor Nessies, et tühistada juurdepääs; kohalike failide kustutamine üksi ei tühista serveri kirjet.",
+    "details": "Kohalike seadete üksikasjad leiate jaotisest <executors>kohalikud juhtimised</executors>."
+  }
+}

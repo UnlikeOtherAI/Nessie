@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Grow your team with AI employees",
+    "homeDescription": "Nessie gives your team AI employees with their own email addresses and phone numbers: a sales department that does the legwork, a CRM with every customer channel, campaigns, support in every language, and digital employees inside the software you already run. A self-hostable European Slack alternative.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Main",
+    "team": {
+      "label": "Your team",
+      "items": {
+        "employees": {
+          "label": "AI employees",
+          "summary": "Watch them research, reply and report back."
+        },
+        "teamwork": {
+          "label": "Teamwork",
+          "summary": "A team of agents that works like a team."
+        },
+        "people": {
+          "label": "Your people",
+          "summary": "More time for customers, focus and creative work."
+        },
+        "control": {
+          "label": "Control",
+          "summary": "A bigger team. Full control."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Solutions",
+      "items": {
+        "sales": {
+          "label": "Sales department",
+          "summary": "Lead lists, first contact and follow-ups by agents; warm leads to your people."
+        },
+        "crm": {
+          "label": "CRM and customer channels",
+          "summary": "Phone numbers, WhatsApp, text, shared mailboxes, newsletters, social."
+        },
+        "employees": {
+          "label": "Digital employees",
+          "summary": "One snippet puts an agent inside the software you already use."
+        },
+        "browsers": {
+          "label": "Agents with browsers",
+          "summary": "Sign an account in once; agents work in any website, connector or not."
+        },
+        "industries": {
+          "label": "Industries",
+          "summary": "Escape rooms, restaurants, architects, builders, breweries and more."
+        }
+      }
+    },
+    "pricing": "Pricing",
+    "docs": "Docs",
+    "why": "Why Nessie"
+  },
+  "header": {
+    "search": "Search",
+    "menu": "Menu",
+    "signIn": "Sign in",
+    "account": "Your account"
+  },
+  "language": {
+    "button": "Language: {{language}}",
+    "search": "Search languages",
+    "list": "Languages",
+    "noMatch": "No language matches that search."
+  },
+  "cookie": {
+    "label": "Cookie consent",
+    "text": "We use essential cookies to run this site. With your permission we also use analytics cookies to learn which pages help people.",
+    "policy": "Cookie policy",
+    "essential": "<strong>Essential</strong> Needed for sign-in and security. Always on.",
+    "analytics": "<strong>Analytics</strong> Helps us understand which pages are useful.",
+    "save": "Save choices",
+    "preferences": "Preferences",
+    "reject": "Reject non-essential",
+    "accept": "Accept all"
+  },
+  "footer": {
+    "product": {
+      "title": "Product",
+      "employees": "AI employees",
+      "teamwork": "Teamwork",
+      "people": "Your people",
+      "control": "Control",
+      "pricing": "Pricing",
+      "android": "Android app"
+    },
+    "solutions": {
+      "title": "Solutions",
+      "sales": "Sales department",
+      "crm": "CRM and customer channels",
+      "employees": "Digital employees",
+      "browsers": "Agents with browsers",
+      "industries": "Industries"
+    },
+    "documentation": {
+      "title": "Documentation",
+      "installation": "Installation",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Remote executors"
+    },
+    "why": {
+      "title": "Why Nessie",
+      "eu": "EU made and data residency",
+      "contact": "Contact"
+    },
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "cookiePreferences": "Cookie preferences",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Documentation"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Sales department",
+      "title": "Your sales department, with agents doing the legwork",
+      "summary": "Agents do the lead lists, the first contact and every follow-up. Your salespeople talk to the warm ones."
+    },
+    "crm": {
+      "navLabel": "CRM and customer channels",
+      "title": "CRM, phone numbers and every customer channel",
+      "summary": "One CRM for people and agents, with phone numbers, WhatsApp, text, shared mailboxes, newsletters and social media."
+    },
+    "employees": {
+      "navLabel": "Digital employees",
+      "title": "Digital employees, inside your own software",
+      "summary": "One snippet puts a Nessie agent inside the web application or admin panel your team already uses."
+    },
+    "browsers": {
+      "navLabel": "Agents with browsers",
+      "title": "Agents that use a browser like anyone else",
+      "summary": "Sign an account in once, and agents work in any website your business uses, connector or not."
+    },
+    "siteAgents": {
+      "navLabel": "Site agent setup",
+      "title": "Site Agent Toolbox",
+      "summary": "How a digital employee is installed: the origin, the script, what it may do and who pays for its AI usage."
+    },
+    "installation": {
+      "navLabel": "Installation",
+      "title": "Installing Nessie",
+      "summary": "Run Nessie on infrastructure you choose, from a single machine to a managed cloud."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "The HTTP API behind every Nessie client, and how to authenticate against it."
+    },
+    "connect": {
+      "navLabel": "Connect ChatGPT and Claude",
+      "title": "Connect ChatGPT, Claude and other AI apps",
+      "summary": "Add Nessie to ChatGPT, Claude, Claude Code or any MCP client, and choose what it may do as you."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP and connected tools",
+      "summary": "Connect Nessie to MCP servers, and pair an outside agent so it can work in Nessie as you."
+    },
+    "executors": {
+      "navLabel": "Remote executors",
+      "title": "Remote executors",
+      "summary": "Give an agent a real computer to work on — on Linux, macOS or Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Install an executor",
+      "title": "Set up a remote executor",
+      "summary": "Install, pair and manage a computer that works with Nessie agents."
+    },
+    "eu": {
+      "navLabel": "EU made and data residency",
+      "title": "EU made, and where your data lives",
+      "summary": "Where Nessie is built, where your data lives, and what you control when you host it yourself."
+    },
+    "contact": {
+      "navLabel": "Contact",
+      "title": "Contact us",
+      "summary": "Ask us anything about Nessie, from a first look to running it for your whole company."
+    },
+    "terms": {
+      "navLabel": "Terms",
+      "title": "Terms and conditions",
+      "summary": "The terms you agree to when you use Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Privacy",
+      "title": "Privacy policy",
+      "summary": "What personal data Nessie processes, why, and what you can ask us to do with it."
+    }
+  },
+  "legal": {
+    "translationNotice": "This page is in American English. If it differs from the British English version, the British English version applies."
+  },
+  "notFound": {
+    "title": "That page is not here.",
+    "lede": "The address may have changed, or it may never have existed. These are the pages that do.",
+    "home": "The homepage"
+  }
+}

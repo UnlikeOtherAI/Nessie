@@ -1,0 +1,14 @@
+{
+  "label": "Pendaftaran newsletter",
+  "title": "Dapatkan kabar terbaru Nessie",
+  "description": "Berita produk dan pembaruan dari Nessie.",
+  "requiredNote": "menandakan wajib diisi",
+  "emailLabel": "Alamat email",
+  "submit": "Berlangganan newsletter",
+  "success": "Hampir selesai. Kami sudah mengirim email kepada Anda. Mohon konfirmasi alamat Anda dengan menekan tautan di dalamnya.",
+  "errors": {
+    "email": "Masukkan alamat email yang valid.",
+    "failed": "Terjadi kesalahan. Silakan coba lagi.",
+    "required": "Kolom ini wajib diisi."
+  }
+}

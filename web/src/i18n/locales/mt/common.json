@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Ikbar it-tim tiegħek b’impjegati tal-AI",
+    "homeDescription": "Nessie tagħti lit-tim tiegħek impjegati tal-AI b’indirizzi tal-email u numri tat-telefon tagħhom stess: dipartiment tal-bejgħ li jagħmel il-ħidma preparatorja, CRM b’kull kanal tal-klijenti, kampanji, appoġġ f’kull lingwa, u impjegati diġitali ġewwa s-softwer li diġà tuża. Alternattiva Ewropea għal Slack, li tista’ tospita int innifsek.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Prinċipali",
+    "team": {
+      "label": "It-tim tiegħek",
+      "items": {
+        "employees": {
+          "label": "Impjegati tal-AI",
+          "summary": "Ara kif jagħmlu r-riċerka, iwieġbu u jirrapportaw lura."
+        },
+        "teamwork": {
+          "label": "Ħidma bi tim",
+          "summary": "Tim ta’ aġenti li jaħdem bħal tim."
+        },
+        "people": {
+          "label": "In-nies tiegħek",
+          "summary": "Aktar ħin għall-klijenti, għall-konċentrazzjoni u għax-xogħol kreattiv."
+        },
+        "control": {
+          "label": "Kontroll",
+          "summary": "Tim akbar. Kontroll sħiħ."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Soluzzjonijiet",
+      "items": {
+        "sales": {
+          "label": "Dipartiment tal-bejgħ",
+          "summary": "Listi ta’ leads, l-ewwel kuntatt u s-segwiment mill-aġenti; il-leads sħan jgħaddu lin-nies tiegħek."
+        },
+        "crm": {
+          "label": "CRM u kanali tal-klijenti",
+          "summary": "Numri tat-telefon, WhatsApp, SMS, kaxxi tal-posta kondiviżi, newsletters, midja soċjali."
+        },
+        "employees": {
+          "label": "Impjegati diġitali",
+          "summary": "Snippet wieħed iqiegħed aġent ġewwa s-softwer li diġà tuża."
+        },
+        "browsers": {
+          "label": "Aġenti bil-browsers",
+          "summary": "Idħol f’kont darba biss; l-aġenti jaħdmu f’kull sit, ikollu konnettur jew le."
+        },
+        "industries": {
+          "label": "Setturi",
+          "summary": "Kmamar tal-ħarba, ristoranti, arkitetti, bennejja, birreriji u oħrajn."
+        }
+      }
+    },
+    "pricing": "Prezzijiet",
+    "docs": "Dokumentazzjoni",
+    "why": "Għaliex Nessie"
+  },
+  "header": {
+    "search": "Fittex",
+    "menu": "Menu",
+    "signIn": "Idħol",
+    "account": "Il-kont tiegħek"
+  },
+  "language": {
+    "button": "Lingwa: {{language}}",
+    "search": "Fittex lingwi",
+    "list": "Lingwi",
+    "noMatch": "Ebda lingwa ma taqbel ma’ dik it-tfittxija."
+  },
+  "cookie": {
+    "label": "Kunsens għall-cookies",
+    "text": "Nużaw cookies essenzjali biex inħaddmu dan is-sit. Bil-permess tiegħek nużaw ukoll cookies tal-analitika biex nitgħallmu liema paġni jgħinu lin-nies.",
+    "policy": "Politika tal-cookies",
+    "essential": "<strong>Essenzjali</strong> Meħtieġa għall-idħol u s-sigurtà. Dejjem attiva.",
+    "analytics": "<strong>Analitika</strong> Tgħinna nifhmu liema paġni huma ta’ użu.",
+    "save": "Issejvja l-għażliet",
+    "preferences": "Preferenzi",
+    "reject": "Iċħad dawk mhux essenzjali",
+    "accept": "Aċċetta kollox"
+  },
+  "footer": {
+    "product": {
+      "title": "Prodott",
+      "employees": "Impjegati tal-AI",
+      "teamwork": "Ħidma bi tim",
+      "people": "In-nies tiegħek",
+      "control": "Kontroll",
+      "pricing": "Prezzijiet",
+      "android": "App għal Android"
+    },
+    "solutions": {
+      "title": "Soluzzjonijiet",
+      "sales": "Dipartiment tal-bejgħ",
+      "crm": "CRM u kanali tal-klijenti",
+      "employees": "Impjegati diġitali",
+      "browsers": "Aġenti bil-browsers",
+      "industries": "Setturi"
+    },
+    "documentation": {
+      "title": "Dokumentazzjoni",
+      "installation": "Installazzjoni",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Eżekuturi remoti"
+    },
+    "why": {
+      "title": "Għaliex Nessie",
+      "eu": "Magħmul fl-UE u fejn tinsab id-dejta",
+      "contact": "Kuntatt"
+    },
+    "privacy": "Privatezza",
+    "terms": "Termini",
+    "cookiePreferences": "Preferenzi tal-cookies",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Dokumentazzjoni"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Dipartiment tal-bejgħ",
+      "title": "Id-dipartiment tal-bejgħ tiegħek, bl-aġenti li jagħmlu l-ħidma preparatorja",
+      "summary": "L-aġenti jagħmlu l-listi tal-leads, l-ewwel kuntatt u kull segwiment. In-nies tal-bejgħ tiegħek jitkellmu mal-leads sħan."
+    },
+    "crm": {
+      "navLabel": "CRM u kanali tal-klijenti",
+      "title": "CRM, numri tat-telefon u kull kanal tal-klijenti",
+      "summary": "CRM wieħed għall-persuni u għall-aġenti, b’numri tat-telefon, WhatsApp, SMS, kaxxi tal-posta kondiviżi, newsletters u midja soċjali."
+    },
+    "employees": {
+      "navLabel": "Impjegati diġitali",
+      "title": "Impjegati diġitali, ġewwa s-softwer tiegħek stess",
+      "summary": "Snippet wieħed iqiegħed aġent ta’ Nessie ġewwa l-applikazzjoni web jew il-pannell tal-amministrazzjoni li t-tim tiegħek diġà juża."
+    },
+    "browsers": {
+      "navLabel": "Aġenti bil-browsers",
+      "title": "Aġenti li jużaw browser bħal kull persuna oħra",
+      "summary": "Idħol f’kont darba biss, u l-aġenti jaħdmu f’kull sit li juża n-negozju tiegħek, ikollu konnettur jew le."
+    },
+    "siteAgents": {
+      "navLabel": "Setup tal-aġent tas-sit",
+      "title": "Kaxxa tal-għodod tal-aġent tas-sit",
+      "summary": "Kif jiġi installat impjegat diġitali: l-oriġini, l-iskript, x’jista’ jagħmel u min iħallas għall-użu tal-AI tiegħu."
+    },
+    "installation": {
+      "navLabel": "Installazzjoni",
+      "title": "L-installazzjoni ta’ Nessie",
+      "summary": "Tħaddem Nessie fuq infrastruttura li tagħżel int, minn magna waħda sa cloud immaniġġjat."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "L-API tal-HTTP li hemm wara kull klijent ta’ Nessie, u kif tawtentika ruħek magħha."
+    },
+    "connect": {
+      "navLabel": "Konnettja ChatGPT u Claude",
+      "title": "Konnettja ChatGPT, Claude u applikazzjonijiet oħra tal-AI",
+      "summary": "Żid lil Nessie ma’ ChatGPT, Claude, Claude Code jew kwalunkwe klijent tal-MCP, u agħżel x’jista’ jagħmel f’isimek."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP u għodod konnessi",
+      "summary": "Konnettja lil Nessie ma’ servers tal-MCP, u ipparja aġent ta’ barra biex jaħdem f’Nessie f’isimek."
+    },
+    "executors": {
+      "navLabel": "Eżekuturi remoti",
+      "title": "Eżekuturi remoti",
+      "summary": "Agħti lill-aġent kompjuter reali biex jaħdem fuqu, fuq Linux, macOS jew Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Installa eżekutur",
+      "title": "Issettja eżekutur remot",
+      "summary": "Installa, ipparja u immaniġġja kompjuter li jaħdem ma’ aġenti ta’ Nessie."
+    },
+    "eu": {
+      "navLabel": "Magħmul fl-UE u fejn tinsab id-dejta",
+      "title": "Magħmul fl-UE, u fejn tinsab id-dejta tiegħek",
+      "summary": "Fejn tinbena Nessie, fejn tinsab id-dejta tiegħek, u x’tikkontrolla int meta tospitaha int innifsek."
+    },
+    "contact": {
+      "navLabel": "Kuntatt",
+      "title": "Ikkuntattjana",
+      "summary": "Staqsina kull ma tixtieq dwar Nessie, mill-ewwel ħarsa sa t-tħaddim għall-kumpanija kollha tiegħek."
+    },
+    "terms": {
+      "navLabel": "Termini",
+      "title": "Termini u kundizzjonijiet",
+      "summary": "It-termini li taqbel magħhom meta tuża Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Privatezza",
+      "title": "Politika tal-privatezza",
+      "summary": "Liema dejta personali tipproċessa Nessie, għala, u x’tista’ titlobna nagħmlu magħha."
+    }
+  },
+  "legal": {
+    "translationNotice": "Din il-paġna hija traduzzjoni, ipprovduta biex tkun tista’ taqraha fil-lingwa tiegħek. Jekk tvarja mill-verżjoni bl-Ingliż, tapplika l-verżjoni bl-Ingliż."
+  },
+  "notFound": {
+    "title": "Dik il-paġna mhix hawn.",
+    "lede": "L-indirizz setgħa nbidel, jew forsi qatt ma kien eżistenti. Dawn huma l-paġni li jeżistu.",
+    "home": "Il-paġna ewlenija"
+  }
+}

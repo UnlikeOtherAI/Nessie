@@ -1,45 +1,32 @@
 import { faArrowRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { ComponentType } from 'react'
-import { Link } from 'react-router-dom'
 import { Demo } from '../demos'
 import { contactUrl } from '../home/content'
 import { Streaks } from '../home/streaks'
 import { Button } from '../home/ui'
 import { Wave } from '../home/wave'
 import { WorkLine } from '../home/work-line'
+import { fill, useCopy } from '../i18n/catalog'
+import { LocalLink } from '../i18n/paths'
+import { useIndustry } from './copy'
 import { IndustryGrid } from './grid'
-import { industriesHome, industryIcon, suite, type Industry } from './index'
+import { industryIcon, suiteHref, type IndustryStructure } from './index'
 
 // Every industry page, rendered from its data: the icon and the promise, the
 // situation, the day's lines of work, what the agents do next on their own,
 // who decides what, the parts of the suite it stands on, and the way to the
 // other industries. The words are the industry's; the page is this one.
 
-const copy = {
-  kicker: 'Industry',
-  cta: 'Request an invitation',
-  intro: 'The situation',
-  day: 'A day’s work',
-  tabs: 'Lines of work',
-  next: {
-    kicker: 'On its own',
-    title: 'What it does next, without being asked.',
-    text: 'Each card replays one thing the agents do unprompted in this line of work. The words are the trade’s; the mechanism is the same one every Nessie team gets.',
-  },
-  together: {
-    kicker: 'Still a communication platform',
-    text: 'Nessie is a chat platform first: channels, threads, direct messages and calls. Your people and your agents plan in the same rooms, decide strategy together, and see each other’s work. Nobody is outside the loop.',
-  },
-  suite: { title: 'What this stands on', text: 'The parts of Nessie this page relies on, each explained on its own page.' },
-}
-
-export function UseCasePage({ industry }: { industry: Industry }) {
+export function UseCasePage({ structure }: { structure: IndustryStructure }) {
+  const industry = useIndustry(structure)
+  const copy = useCopy('industries').page
+  const { home: { other }, suite: chips } = useCopy('industryIndex')
   return (
     <>
       <section className="n-case-head">
         <img alt="" className="n-case-icon" height={120} src={industryIcon(industry)} width={120} />
-        <p className="n-kicker">{copy.kicker} · {industry.label}</p>
+        <p className="n-kicker">{fill(copy.kicker, { label: industry.label })}</p>
         <h1>{industry.title}</h1>
         <p className="n-lede">{industry.summary}</p>
         <div className="n-actions">
@@ -93,9 +80,9 @@ export function UseCasePage({ industry }: { industry: Industry }) {
           <p>{copy.suite.text}</p>
           <div className="n-suite-chips">
             {industry.suite.map((key) => (
-              <Link className="n-suite-chip" key={key} to={suite[key].href}>
-                {suite[key].label} <FontAwesomeIcon icon={faArrowRight} />
-              </Link>
+              <LocalLink className="n-suite-chip" key={key} to={suiteHref[key]}>
+                {chips[key]} <FontAwesomeIcon icon={faArrowRight} />
+              </LocalLink>
             ))}
           </div>
         </div>
@@ -103,7 +90,7 @@ export function UseCasePage({ industry }: { industry: Industry }) {
 
       <section className="n-section n-ind">
         <div className="n-container">
-          <h2 className="n-h2">{industriesHome.other}</h2>
+          <h2 className="n-h2">{other}</h2>
           <IndustryGrid except={industry.id} />
         </div>
       </section>
@@ -112,8 +99,8 @@ export function UseCasePage({ industry }: { industry: Industry }) {
 }
 
 /** The page component the registry mounts for one industry. */
-export const industryComponent = (industry: Industry): ComponentType => {
-  const Page = () => <UseCasePage industry={industry} />
-  Page.displayName = `IndustryPage(${industry.id})`
+export const industryComponent = (structure: IndustryStructure): ComponentType => {
+  const Page = () => <UseCasePage structure={structure} />
+  Page.displayName = `IndustryPage(${structure.id})`
   return Page
 }

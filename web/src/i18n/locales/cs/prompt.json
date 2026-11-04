@@ -1,0 +1,7 @@
+{
+  "label": "Návrh jazyka",
+  "question": "Chcete si tento web přečíst v jazyce {{language}}?",
+  "hint": "Jazyk můžete kdykoli změnit v nabídce v horní části stránky.",
+  "accept": "Ano, přepnout do jazyka {{language}}",
+  "decline": "Ne, zůstat v jazyce {{language}}"
+}

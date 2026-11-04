@@ -1,0 +1,47 @@
+{
+  "intro": "Izpildītājs savieno ar Nessie datoru, ko jūs kontrolējat. Uzstādiet to zem operētājsistēmas konta, kura faili un programmas tam jāizmanto. Node.js vai pirmkoda kopija nav vajadzīga.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "CLI prasa macOS 15 vai jaunāku versiju Apple Silicon:",
+    "apps": "Pilnai Nessie darbvirsmas lietotnei vai patstāvīgajam izpildītājam ar tā vietējo atļauju logu:",
+    "choose": "Izvēlieties saskarni, ko vēlaties lietot. Katrai savienošanai palaidiet vienu uzraugu. Izpildītāja lietotnē <strong>Iestatījumi → Atvērt Nessie Executor, kad es pieteicos</strong> pārvalda automātisko palaišanu."
+  },
+  "debian": {
+    "heading": "Debian un Ubuntu",
+    "intro": "Izmantojiet parakstīto APT repozitoriju x86_64 Debian 12+ vai Ubuntu 22.04+ sistēmās:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux un AlmaLinux",
+    "intro": "Izmantojiet parakstīto RPM repozitoriju x86_64 Fedora vai Rocky Linux / AlmaLinux 9+ sistēmās:",
+    "services": "Linux fona pakalpojumiem nepieciešams systemd. Pakotnēs ir iekļauts izpildlaiks; APT vai DNF uzstāda Git un tmux kā atkarības."
+  },
+  "windows": {
+    "heading": "Windows izpildītājs",
+    "intro": "Uzstādiet parakstīto patstāvīgo izpildītāju, izmantojot WinGet:",
+    "open": "Atveriet <strong>Nessie Executor</strong> no izvēlnes Sākt vai paziņojumu apgabala. Jaunie komandu savienojumi darbojas kā Windows konts, ar kuru esat pieteicies. Uzstādītājs nodrošina arī neatkarīgo pakalpojuma konta uzraugu. Interaktīvas termināļa programmas darbojas tikai lietotāja sesijas savienojumā, kur ir pieejami to pieteikšanās dati."
+  },
+  "pair": {
+    "heading": "Savienot komandu",
+    "intro": "Palaidiet CLI ar parasto kontu, bez sudo:",
+    "ownServer": "Savam Nessie serverim aizstājiet <code>nessie</code> ar tā HTTPS API URL. Darbvirsmas izpildītāja poga <strong>Pievienot komandu</strong> sāk to pašu plūsmu.",
+    "steps": [
+      "Nokopējiet datorā redzamo astoņciparu kodu.",
+      "Nessie atveriet <strong>Administrators › Datori › Pievienot datoru</strong>. Ievietojiet kodu, izvēlieties organizāciju, komandu un piekļuves apjomu un pārskatiet pirkstu nospiedumu.",
+      "Datorā apstipriniet norādīto organizāciju un komandu.",
+      "Pārbaudiet, vai izpildītājs ir tiešsaistē, pārskatiet tā iespējas Nessie un piešķiriet piekļuvi paredzētajiem aģentiem."
+    ],
+    "another": "Kodi beidzas pēc desmit minūtēm un darbojas tikai vienreiz. Lai savienotu citu komandu, atkārtojiet <code>login</code> vai <strong>Pievienot komandu</strong>. Katram savienojumam ir sava mašīnas atslēga, mapes, komandu noteikumi un palaišanas pakalpojums.",
+    "permissions": "Pēc noklusējuma visas komandas ir atļautas, ņemot vērā strukturālās drošības pārbaudes; vietējais aizliegumu saraksts ir svarīgāks par atļauju sarakstu. Mapju un komandu atļaujas tiek glabātas tikai šajā datorā, un tās nevar mainīt caur Nessie. Nessie kontrolē, kuri cilvēki un aģenti var izmantot savienojumu savā komandā. Pirms atļauju maiņas apturiet vietējo fona procesu un pēc tam to atkal palaidiet.",
+    "terminal": "Aģenti var arī palaist Codex, Gemini, Claude, čaulu vai jebkuru citu instalētu programmu interaktīvā terminālī šajā datorā, ciktāl to atļauj šie komandu noteikumi; nekas cits nav konfigurēts. Šādām programmām jau jābūt uzstādītām un jāpiesakās tajā pašā kontā, un macOS un Linux nepieciešams tmux. Terminālprogrammai ir operētājsistēmas konta piekļuve, un tās mape nav izolēta vide. Izolētai <code>command.run</code> atsevišķi nepieciešams <executors>viesa izpildlaiks</executors>."
+  },
+  "startup": {
+    "heading": "Palaišana, statuss un atjauninājumi",
+    "autostart": "Interaktīvā <code>login</code> ieslēdz automātisko palaišanu pēc savienošanas apstiprināšanas. macOS launchd aģents palaiž šo komandas savienojumu, kad jūs piesakāties. Linux systemd lietotāja pakalpojums un lingering to uztur savienotu arī pēc izrakstīšanās un restartēšanas.",
+    "foreground": "<code>disable</code> aptur pakalpojumu, neizdzēšot tā savienojumu vai atļaujas. Priekšplāna sesijai vispirms atspējojiet tā pakalpojumu un pēc tam izmantojiet <daemonCommand/>. Savienojumi, kas izveidoti ar skaidru <code>--state-dir</code>, izmanto priekšplāna uzraudzību.",
+    "logs": "Mac CLI žurnāli atrodas <macLog/>. Linux žurnāli ir pieejami ar <linuxLog/>.",
+    "upgrade": "Jauniniet, izmantojot pakotņu pārvaldnieku:",
+    "windowsUpgrade": "Operētājsistēmā Windows izmantojiet <wingetUpgrade/>. Pēc jaunināšanas katru CLI pakalpojumu restartējiet ar <code>disable</code>, kam seko <code>enable</code>. CLI savienošanas atslēgas un vietējās atļaujas atrodas <stateDir/>. Darbvirsmas lietotnes savu stāvokli glabā konta lietojumprogrammu datu mapē. Abas vietas atrodas ārpus instalētās pakotnes, tāpēc jaunināšana tās saglabā.",
+    "remove": "Lai noņemtu programmatūru, atspējojiet katru CLI pakalpojumu vai izslēdziet lietotnes pieteikšanās iestatījumu un aizveriet to, pēc tam atinstalējiet ar to pašu pakotņu pārvaldnieku. Atinstalēšana saglabā savienošanas stāvokli. Lai atsauktu piekļuvi, Nessie <strong>Atvienojiet</strong> vai <strong>Dzēsiet</strong> izpildītāju; vienīgi vietējo failu dzēšana neatsauc servera ierakstu.",
+    "details": "Vietējās konfigurācijas informāciju skatiet <executors>vietējās vadības</executors>."
+  }
+}

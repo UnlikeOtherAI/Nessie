@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import i18n from '../src/i18n/i18n'
-import { catalogs } from '../src/i18n/catalogs'
+import { catalogs } from './support/catalogs'
 import type { CollabAnchor, CollabLocation, CollabMode } from '@nessie/schemas'
 import { COLLAB_MODES } from '@nessie/schemas'
 import { cellsLabel, locationText } from '../src/lib/collaboration-presence/location-text'

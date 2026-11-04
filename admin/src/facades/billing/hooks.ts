@@ -98,6 +98,8 @@ export const billingPurchaseStatusKey = (
   purchaseId,
 ] as const
 
+export const BILLING_CAPABILITY_STALE_MS = 60_000
+
 /**
  * Fetches UOA's role projection before any billing data. Its result is part of
  * every billing cache key, preventing one team's manager projection from being
@@ -120,11 +122,14 @@ export const useUoaBillingCapability = (options: {
       : false,
     refetchIntervalInBackground: false,
     retry: false,
-    staleTime: 0,
+    // About fifteen surfaces observe this one projection; with no stale window
+    // every late mounter refetched it. A team switch or token rotation is a new
+    // key, so the window never carries one scope's answer into another.
+    staleTime: BILLING_CAPABILITY_STALE_MS,
   })
 }
 
-export const useUoaBillingCredits = (options: { pollForAttention?: boolean } = {}) => {
+export const useUoaBillingCredits =(options: { pollForAttention?: boolean } = {}) => {
   const apiClient = useApiClient()
   const session = useOptionalAuthSession()
   const pollForAttention = options.pollForAttention === true

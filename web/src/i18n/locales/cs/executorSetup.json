@@ -1,0 +1,47 @@
+{
+  "intro": "Executor připojuje počítač, který ovládáte, k Nessie. Nainstalujte jej pod účtem operačního systému, jehož soubory a programy má používat. Nepotřebujete Node.js ani zdrojový kód.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "CLI vyžaduje macOS 15 nebo novější na Apple Silicon:",
+    "apps": "Pro celou desktopovou aplikaci Nessie, nebo pro samostatný executor s jeho místním oknem oprávnění:",
+    "choose": "Zvolte rozhraní, které chcete používat. Pro každé párování spusťte jeden supervizor. V aplikaci executoru řídí automatické spouštění při přihlášení volba <strong>Nastavení → Otevřít Nessie Executor při mém přihlášení</strong>."
+  },
+  "debian": {
+    "heading": "Debian a Ubuntu",
+    "intro": "Použijte podepsaný repozitář APT na x86_64 Debian 12+ nebo Ubuntu 22.04+:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux a AlmaLinux",
+    "intro": "Použijte podepsaný repozitář RPM na x86_64 Fedora nebo Rocky Linux / AlmaLinux 9+:",
+    "services": "Linuxové služby na pozadí vyžadují systemd. Balíčky obsahují běhové prostředí; APT nebo DNF nainstaluje Git a tmux jako závislosti."
+  },
+  "windows": {
+    "heading": "Executor pro Windows",
+    "intro": "Nainstalujte podepsaný samostatný executor pomocí WinGet:",
+    "open": "Otevřete <strong>Nessie Executor</strong> z nabídky Start nebo z oblasti oznámení. Nová připojení týmů běží pod vaším přihlášeným účtem Windows. Instalátor dodává také nezávislý supervizor služby s vlastním účtem služby. Interaktivní terminálové programy běží jen v připojení v uživatelské relaci, kde jsou k dispozici jejich přihlašovací údaje."
+  },
+  "pair": {
+    "heading": "Spárování týmu",
+    "intro": "Spusťte CLI pod svým běžným účtem, bez sudo:",
+    "ownServer": "Pro vlastní server Nessie nahraďte <code>nessie</code> jeho HTTPS adresou API. Tlačítko <strong>Přidat tým</strong> v desktopovém executoru spustí stejný postup.",
+    "steps": [
+      "Zkopírujte osmimístný kód zobrazený na počítači.",
+      "V Nessie otevřete <strong>Správa › Počítače › Přidat počítač</strong>. Vložte kód, vyberte organizaci, tým a rozsah přístupu a zkontrolujte otisk.",
+      "Na počítači potvrďte uvedenou organizaci a tým.",
+      "Zkontrolujte, že je executor online, prohlédněte si jeho schopnosti v Nessie a udělte záměrným agentům přístup."
+    ],
+    "another": "Kódy platí deset minut a fungují jen jednou. Pro spárování dalšího týmu opakujte <code>login</code> nebo <strong>Přidat tým</strong>. Každé připojení má vlastní strojový klíč, složky, pravidla příkazů a spouštěcí službu.",
+    "permissions": "Všechny příkazy jsou ve výchozím nastavení povoleny, s výhradou strukturálních bezpečnostních kontrol; místní seznam zakázaných má přednost před seznamem povolených. Oprávnění ke složkám a příkazům jsou uložena pouze na tomto počítači a nelze je měnit přes Nessie. Nessie řídí, které osoby a agenti smějí připojení v rámci svého týmu používat. Před změnou oprávnění zastavte místní démon a pak jej spusťte znovu.",
+    "terminal": "Agenti mohou také spustit Codex, Gemini, Claude, shell nebo jakýkoli jiný nainstalovaný program v interaktivním terminálu na tomto počítači, pokud to dovolují tato pravidla příkazů; nic dalšího nastaveno není. Takové programy musí být už nainstalované a přihlášené pod stejným účtem a macOS a Linux potřebují tmux. Terminálový program má přístup účtu operačního systému a jeho složka není sandbox. Sandboxovaný <code>command.run</code> navíc vyžaduje <executors>běhové prostředí hosta</executors>."
+  },
+  "startup": {
+    "heading": "Spuštění, stav a aktualizace",
+    "autostart": "Interaktivní <code>login</code> zapne automatické spouštění, jakmile potvrdíte párování. Na macOS agent launchd spustí daný tým při vašem přihlášení. Na Linuxu služba systemd pro uživatele a funkce lingering udrží připojení i přes odhlášení a restart.",
+    "foreground": "<code>disable</code> zastaví službu, aniž by smazal její párování a oprávnění. U relace na popředí nejdřív vypněte její službu a pak použijte <daemonCommand/>. Párování vytvořená s explicitním <code>--state-dir</code> běží pod dohledem na popředí.",
+    "logs": "Logy CLI na macOS jsou v <macLog/>. Logy Linuxu jsou dostupné přes <linuxLog/>.",
+    "upgrade": "Aktualizujte pomocí svého správce balíčků:",
+    "windowsUpgrade": "Na Windows použijte <wingetUpgrade/>. Po aktualizaci restartujte každou službu CLI příkazem <code>disable</code> a poté <code>enable</code>. Klíče párování CLI a místní oprávnění jsou uloženy v <stateDir/>. Desktopové aplikace si drží stav v adresáři dat aplikací daného účtu. Obojí je mimo nainstalovaný balíček, takže aktualizace je zachovají.",
+    "remove": "Software odstraníte tak, že vypnete každou službu CLI nebo v aplikaci vypnete nastavení přihlášení a aplikaci ukončíte, a pak ji odinstalujete stejným správcem balíčků. Odinstalace zachová stav párování. Chcete-li přístup zrušit, v Nessie <strong>Odpojte</strong> nebo <strong>Smažte</strong> executor; samotné smazání místních souborů serverový záznam nezruší.",
+    "details": "Podrobnosti o místní konfiguraci najdete v <executors>místních ovládacích prvcích</executors>."
+  }
+}

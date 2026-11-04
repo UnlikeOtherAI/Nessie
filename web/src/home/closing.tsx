@@ -1,16 +1,15 @@
-import { Link } from 'react-router-dom'
 import { faAndroid } from '@fortawesome/free-brands-svg-icons'
 import { faPlay } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   androidDownloadUrl,
-  finalCta,
   footerColumns,
   legalLinks,
   contactUrl,
-  statsBand,
   stories,
 } from './content'
+import { fill, useCopy } from '../i18n/catalog'
+import { LocalLink } from '../i18n/paths'
 import { Button, openCookieEvent } from './ui'
 
 export function Stories() {
@@ -35,6 +34,7 @@ export function Stories() {
 }
 
 export function StatsBand() {
+  const statsBand = useCopy('home').statsBand
   return (
     <section className="n-stats">
       <div className="n-container">
@@ -53,57 +53,54 @@ export function StatsBand() {
 }
 
 export function FinalCta() {
+  const finalCta = useCopy('home').finalCta
   return (
     <section className="n-final" id="final">
       <h2 className="n-h2">{finalCta.title}</h2>
       <div className="n-actions">
-        <Button href={contactUrl} light>Request an invitation</Button>
-        <Button ghost href={androidDownloadUrl} icon={faAndroid} light>Download Android</Button>
+        <Button href={contactUrl} light>{finalCta.request}</Button>
+        <Button ghost href={androidDownloadUrl} icon={faAndroid} light>{finalCta.android}</Button>
       </div>
     </section>
   )
 }
 
-/** Same rule as the header: an anchor still works from a page that has none. */
-const FooterLink = ({ children, href }: { children: React.ReactNode; href: string }) => {
-  if (href.startsWith('http') || href.startsWith('mailto:')) {
-    return <a href={href} rel="noreferrer" target="_blank">{children}</a>
-  }
-  return <Link to={href.startsWith('#') ? `/${href}` : href}>{children}</Link>
-}
-
 export function Footer() {
+  const copy = useCopy('common').footer
   return (
     <footer className="n-footer">
       <div className="n-container">
         <div className="n-footer-grid">
-          <Link className="n-brand" to="/">
+          <LocalLink className="n-brand" to="/">
             <img alt="" src="/nessie-mark.svg" />
             nessie
-          </Link>
-          {footerColumns.map((column) => (
-            <div key={column.title}>
-              <h4>{column.title}</h4>
-              <ul>
-                {column.links.map((link) => (
-                  <li key={link.label}>
-                    <FooterLink href={link.href}>{link.label}</FooterLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          </LocalLink>
+          {footerColumns.map((column) => {
+            const labels: Record<string, string> = copy[column.key]
+            return (
+              <div key={column.key}>
+                <h4>{labels.title}</h4>
+                <ul>
+                  {column.links.map((link) => (
+                    <li key={link.key}>
+                      <LocalLink newTab to={link.href}>{labels[link.key]}</LocalLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
         </div>
         <div className="n-footer-legal">
-          <span>© {new Date().getFullYear()} UnlikeOtherAI.</span>
+          <span>{fill(copy.copyright, { year: new Date().getFullYear() })}</span>
           <div>
             {legalLinks.map((link) => (
-              <FooterLink href={link.href} key={link.label}>
-                {link.label}
-              </FooterLink>
+              <LocalLink key={link.key} to={link.href}>
+                {copy[link.key]}
+              </LocalLink>
             ))}
             <button onClick={() => window.dispatchEvent(new Event(openCookieEvent))} type="button">
-              Cookie preferences
+              {copy.cookiePreferences}
             </button>
           </div>
         </div>

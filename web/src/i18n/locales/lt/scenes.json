@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Agentas",
+    "agentNames": {
+      "assistant": "Asistentas",
+      "compliance": "Atitiktis",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Tyrėjas",
+      "sales": "Pardavimai",
+      "tester": "Testuotojas"
+    },
+    "handoff": "{{from}} perdavė: {{to}} · {{what}}",
+    "rail": {
+      "admin": "Admin",
+      "channels": "Kanalai",
+      "clients": "Klientai",
+      "docs": "Dokumentai",
+      "projects": "Projektai"
+    },
+    "search": "Ieškoti UnlikeOtherAI",
+    "sidebar": {
+      "projects": "Projektai",
+      "starred": "Pažymėta",
+      "threads": "Pokalbiai",
+      "unread": "Neperskaitytos žinutės"
+    },
+    "tabs": {
+      "agent": "Agentas",
+      "board": "Lenta",
+      "docs": "Dokumentai",
+      "files": "Failai",
+      "messages": "Žinutės",
+      "triggers": "Paleidikliai"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Agentas naršo",
+    "approval": {
+      "approve": "Patvirtinti",
+      "approved": "Patvirtino {{name}}",
+      "askForChanges": "Prašyti pakeitimų",
+      "waiting": "Laukiama: {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Atlikta",
+        "progress": "Vykdoma",
+        "testing": "Testuojama",
+        "todo": "Reikia atlikti"
+      },
+      "name": "Pagrindinė lenta",
+      "summary": "{{name}} · užduočių: {{count}}",
+      "ticketPill": "Pagrindinė lenta · Reikia atlikti"
+    },
+    "draft": {
+      "approveAndSend": "Patvirtinti ir siųsti",
+      "approveAndSendAll": "Patvirtinti ir siųsti visus",
+      "draft": "Juodraštis",
+      "edit": "Redaguoti",
+      "sent": "Išsiųsta"
+    },
+    "mailTo": "Kam",
+    "research": {
+      "done": "Baigta · šaltinių: {{sources}}",
+      "reading": "Skaitoma šaltinių: {{sources}}",
+      "title": "DeepWater tyrimas"
+    },
+    "severity": {
+      "high": "Aukšta",
+      "low": "Žema",
+      "medium": "Vidutinė"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · paruošta peržiūrai",
+    "composer": "Rašyti CTO",
+    "hint": "Paprašykite bet ko — dirbs fone ir praneš, kai baigs.",
+    "history": [
+      "Paleiskite naktinius testus biuro Mac kompiuteryje",
+      "Peržiūrėkite „Smart Gate“ PR",
+      "Kurios užduotys liko šiame sprinte?"
+    ],
+    "loadMore": "Rodyti daugiau",
+    "newConversation": "Naujas pokalbis",
+    "newConversationWith": "Naujas pokalbis su CTO",
+    "reply": "Atlikta. Antradienio refaktorinime PVM buvo apvalinamas pagal eilutę, o ne pagal užsakymą. Ištaisiau, pridėjau regresijos testą ir atidariau PR #128 jūsų peržiūrai.",
+    "request": "Kasos testai nepraeina main šakoje. Ar galite išsiaiškinti kodėl, ištaisyti ir atidaryti PR?",
+    "status": "dirba",
+    "toast": "Baigta — PR #128 paruoštas peržiūrai",
+    "toastTitle": "CTO · Pranešimas",
+    "work": [
+      "Perskaitė paskutinius 12 commit'ų main šakoje",
+      "Paleido checkout testų rinkinį — nepraeina 3 testai",
+      "Ištaisė PVM apvalinimą faile cart/total.ts",
+      "Visi 214 testų praeina · atidarė PR #128"
+    ]
+  },
+  "compliance": {
+    "ask": "Ar atitinkame ES dirbtinio intelekto aktą? Patikrinkite svetainę, dokumentus ir kodą.",
+    "composer": "Rašyti Atitikčiai",
+    "findings": [
+      "Aiškiai nurodykite, kai kliento el. laišką parašė agentas",
+      "Įrašykite, kokį modelį ir kokius duomenis naudoja kiekvienas agentas",
+      "Pridėkite DI pranešimą svetainės pokalbiui"
+    ],
+    "pageTitles": [
+      "Nessie — DI darbuotojai jūsų komandai",
+      "Privatumas ir DI atskleidimas",
+      "Reglamentas (ES) 2024/1689 — skaidrumo reikalavimai"
+    ],
+    "reading": [
+      "Perskaitė 23 puslapius svetainėje unlikeotherai.com",
+      "Perskaitė dirbtinio intelekto akto skaidrumo taisykles",
+      "Perskaitė 14 dokumentų skiltyje Dokumentai",
+      "Nuskaitė 1 284 failus nessie repozitorijoje"
+    ],
+    "saved": "Įrašyta į Dokumentus · DI akto peržiūra",
+    "status": "peržiūri",
+    "sub": "Politikos, sutartys ir reglamentai",
+    "summary": "Daugiausia jau viskas tvarkoje. Reikia ištaisyti tris dalykus, svarbiausią — pirmą:",
+    "toast": "DI akto peržiūra baigta — 3 rekomendacijos",
+    "toastTitle": "Atitiktis · Pranešimas"
+  },
+  "grants": {
+    "ack": "Nieko tokio — pasižiūrėsiu ir pranešiu.",
+    "applications": [
+      "ZIM bendradarbiavimo projektas · paraiška",
+      "KMU-innovativ aprašas · Smart Gate",
+      "EIC Accelerator trumpa paraiška",
+      "Ketinimų raštas · mokslinis partneris",
+      "Bendrafinansavimo patvirtinimo prašymas"
+    ],
+    "ask": "Ar Vokietijoje yra dotacijų, kurių galėtume pasinaudoti?",
+    "clock": "Antr. 08:30",
+    "composer": "Rašyti Asistentui",
+    "day": "Antradienis",
+    "found": [
+      "ZIM — Centrinė inovacijų programa MVĮ",
+      "KMU-innovativ: informacijos ir ryšių technologijos",
+      "EIC Accelerator — Horizontas Europa"
+    ],
+    "no": "Ne dabar",
+    "question": "Ar kas dvi savaites ieškoti naujų dotacijų?",
+    "ready": "Penkios paraiškos paruoštos pagal projekto dokumentus. Patvirtinkite jas, ir aš jas išsiųsiu.",
+    "researchQuestion": "Dotacijos DI programinės įrangos įmonei Vokietijoje ir kaip laimėti geriausiai tinkančias",
+    "researching": "tiria",
+    "sub": "Jūsų asmeninis asistentas",
+    "toast": "Išsiųsta paraiškų: 5 — patikrinsiu dar kartą po dviejų savaičių",
+    "toastTitle": "Asistentas · Pranešimas",
+    "trigger": "Paleidiklis sukurtas · kas antrą pirmadienį, 08:00",
+    "writing": [
+      "Perskaitė trijų geriausių programų finansavimo taisykles",
+      "Iš Dokumentų paėmė plėtros planą ir biudžetą",
+      "Rašo penkias paraiškas"
+    ],
+    "writingStatus": "rašo paraiškas",
+    "yes": "Taip, kas dvi savaites"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Visos penkios užduotys baigtos. Perduodu GATE-5 testuotojui.",
+      "machine": "Biuro Mac · Android emuliatorius",
+      "released": "1.0.0 išleista į Play Store",
+      "releaseDetail": "Smart Gate 1.0.0 išlaikė visus testus biuro Mac kompiuteryje. Ar išleisti į Play Store?",
+      "releaseTitle": "Išleidimas patvirtinimui",
+      "testLines": [
+        "Prisijungta prie biuro Mac · macOS 15",
+        "Paleistas Android Automotive emuliatorius",
+        "Įdiegta Smart Gate 1.0.0 (build 42)",
+        "Paleisti 18 UI testų · vartai atsidarė per 1,4 s"
+      ],
+      "testing": "testuoja",
+      "toast": "Smart Gate 1.0.0 jau veikia",
+      "toastTitle": "CTO · Pranešimas"
+    },
+    "composer": "Rašyti #general",
+    "plan": {
+      "approvalDetail": "Penkios užduotys, maždaug dvi savaitės. CTO kuria, testuotojas tikrina tikrame Mac kompiuteryje.",
+      "approvalTitle": "Planas patvirtinimui",
+      "ask": "@Tyrėjas @PM mums reikia, kad vartai automatiškai atsidarytų iš automobilio multimedijos sistemos, kai įvažiuojame.",
+      "findings": [
+        "Came, Nice ir FAAC valdikliais galima valdyti per Wi-Fi modulį",
+        "Android Automotive leidžia vienu palietimu įvykdyti veiksmą, kai automobilis įvažiuoja į geografinę zoną"
+      ],
+      "handoff": "parašyti užduotis",
+      "researchQuestion": "Kokios vartų sistemos labiausiai paplitusios ir kaip automobilis gali jas atidaryti?",
+      "researching": "tiria",
+      "toast": "Planas patvirtintas — 5 užduotys Pagrindinėje lentoje",
+      "toastTitle": "PM · Pranešimas",
+      "wroteOne": "Į Pagrindinę lentą įrašyta {{count}} užduotis.",
+      "wroteOther": "Į Pagrindinę lentą įrašyta užduočių: {{count}}."
+    },
+    "sub": "Smart Gate · 3 nariai · 4 agentai",
+    "tickets": [
+      "Įvažiavimo geografinė zona",
+      "Vartų valdiklio tiltas",
+      "Vartų ekranas automobilyje",
+      "Automobilio ir vartų susiejimas",
+      "Multimedijos bloko testas"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Tinkamumas",
+      "fitValue": "Aukštas",
+      "need": "Poreikis",
+      "needValue": "Vežėjų el. laiškai ir siuntimų planavimas",
+      "next": "Kitas žingsnis",
+      "nextValue": "Demonstracinis skambutis šią savaitę",
+      "plan": "Planas",
+      "planValue": "Nessie Cloud · 40 vietų · 120 € per mėnesį"
+    },
+    "composer": "Rašyti #sales",
+    "draftSubject": "Atsakymas: DI agentai mūsų siuntimo komandai? · du laikai demonstracijai",
+    "lookups": [
+      "Patikrinta Nordlicht Logistics: 320 žmonių, trys sandėliai, Hamburgas",
+      "Perskaitytas jų karjeros puslapis: ieško šešių dispečerių",
+      "Patikrinta CRM: ankstesnių kontaktų nėra"
+    ],
+    "mailSnippet": "Turime 40 dispečerių trijuose sandėliuose ir pusę dienos atsakinėjame į tuos pačius vežėjų laiškus. Ar jūsų agentai galėtų padėti?",
+    "mailSubject": "DI agentai mūsų dispečerių komandai?",
+    "morning": "Ryto pardavimų eiga: 12 atvirų sandorių, 2 laukia mūsų atsakymo.",
+    "replied": "Atsakyta · potencialus klientas įtrauktas į CRM",
+    "status": "analizuoja",
+    "sub": "4 nariai · 1 agentas · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: DI agentai mūsų dispečerių komandai?",
+      "ping": "Nordlicht Logistics atsakė — pasiūlyti demonstraciniai laikai",
+      "pingTitle": "Pardavimai · Pranešimas"
+    },
+    "verdict": "Stiprus potencialus klientas. Štai apžvalga ir atsakymas, kurį patvirtinsite."
+  }
+}

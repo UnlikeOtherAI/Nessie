@@ -1,0 +1,7 @@
+{
+  "label": "言語のご案内",
+  "question": "このWebサイトを{{language}}でご覧になりますか？",
+  "hint": "言語は、ページ上部のメニューからいつでも変更できます。",
+  "accept": "はい、{{language}}に切り替える",
+  "decline": "いいえ、{{language}}のままにする"
+}

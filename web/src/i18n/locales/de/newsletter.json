@@ -1,0 +1,14 @@
+{
+  "label": "Newsletter-Anmeldung",
+  "title": "Neuigkeiten von Nessie erhalten",
+  "description": "Produktneuigkeiten und Updates von Nessie.",
+  "requiredNote": "kennzeichnet Pflichtfelder",
+  "emailLabel": "E-Mail-Adresse",
+  "submit": "Newsletter abonnieren",
+  "success": "Fast geschafft. Wir haben Ihnen eine E-Mail geschickt – bitte bestätigen Sie Ihre Adresse über den Link darin.",
+  "errors": {
+    "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+    "failed": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+    "required": "Dieses Feld ist erforderlich."
+  }
+}

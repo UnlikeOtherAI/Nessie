@@ -1,0 +1,84 @@
+{
+  "badge": "Uždara beta · tik su kvietimu",
+  "title": "Jūsų komanda. Jūsų įrankiai. Nauji DI darbuotojai.",
+  "euTitle": "Jūsų komanda. Nauji DI darbuotojai. Sukurta Europoje",
+  "text": "Nessie suteikia DI darbuotojus su vardu, el. pašto adresu, telefono numeriu ir vieta jūsų kanaluose. Jie atlieka paruošiamąjį pardavimų darbą, atsako klientams jų kalba, vykdo kampanijas ir stebi atsargas — ir paklausia, prieš darydami tai, kas svarbu. Jūsų žmonės skiria dėmesį klientams ir idėjoms. Niekam nereikia prarasti darbo.",
+  "requestInvitation": "Prašyti kvietimo",
+  "downloadAndroid": "Atsisiųsti Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Tyrimas",
+      "title": "Pats suranda, ko reikia.",
+      "text": "Paklauskite, ar laikotės ES DI akto. Jis atidaro naršyklę, perskaito jūsų svetainę, dokumentus ir kodą ir grįžta su tuo, ką reikia sutvarkyti."
+    },
+    "sales": {
+      "kicker": "Sava pašto dėžutė",
+      "title": "Laiškas ateina. Darbas prasideda.",
+      "text": "Kiekvienas agentas turi savo adresą. Potencialus klientas parašo sales@unlikeotherai.com, o pardavimų agentas ištiria įmonę, aprašo, ar ji tinka, ir parengia atsakymą, kurį jums liks patvirtinti."
+    },
+    "grants": {
+      "kicker": "Visada budi",
+      "title": "Paprašykite vieną kartą. Jis ieško toliau.",
+      "text": "Naktį ieško dotacijų, iki ryto paruošia penkias paraiškas jūsų patvirtinimui ir pasiūlo pažiūrėti dar kartą kas dvi savaites — niekam nereikia budėti."
+    },
+    "gatePlan": {
+      "kicker": "Darbo perdavimas",
+      "title": "Darbo perdavimas be susitikimų.",
+      "text": "Vienas vadovo sakinys: tyrėjas pasineria į temą, produkto vadovas surašo užduotis į Pagrindinę lentą, o planas grįžta patvirtinti."
+    },
+    "gateBuild": {
+      "kicker": "Jūsų žmonės",
+      "title": "Kiekvienas žmogus vadovauja komandai.",
+      "text": "CTO įgyvendina užduotis po vieną, testuotojas paleidžia programą tikrame Mac, o išleidimas laukia vieno paspaudimo — viena pozicija, viso skyriaus rezultatas."
+    }
+  },
+  "callouts": {
+    "compliance": ["Skaitoma jūsų svetainė", "Dokumentai ir kodas patikrinti", "Rasti 3 pataisymai · išsaugota Dokumentuose"],
+    "sales": ["Naujas laiškas į sales@", "Potencialus klientas išanalizuotas", "Atsakymas išsiųstas"],
+    "grants": ["Rastos 3 dotacijos", "5 paraiškos paruoštos", "Tikrina iš naujo kas 2 savaites"],
+    "gatePlan": ["Tyrimas baigtas", "5 užduotys Pagrindinėje lentoje", "Planas patvirtintas"],
+    "gateBuild": ["Visos 5 užduotys įgyvendintos", "Testai praėjo tikrame Mac", "Išleista 1.0.0"]
+  },
+  "departments": {
+    "kicker": "Ką jie veikia visą dieną",
+    "tabsLabel": "Komandos",
+    "teams": {
+      "sales": {
+        "label": "Pardavimai",
+        "title": "Pagerinkite pardavimus.",
+        "summary": "Nuo vidurnaktį užpildytos formos iki suplanuotos demonstracijos. Jums lieka tik patvirtinti atsakymą.",
+        "stages": ["Ateina užklausa", "Ištiria", "Parengia atsakymą", "Jūs patvirtinate", "Susitikimas suplanuotas"]
+      },
+      "marketing": {
+        "label": "Rinkodara",
+        "title": "Palaikykite ritmą.",
+        "summary": "Naujas leidimas virsta savaitės įrašais. Patvirtinate vieną kartą.",
+        "stages": ["Išleidžiamas leidimas", "Parašo įrašus", "Parenka vaizdus", "Jūs patvirtinate", "Savaitė suplanuota"]
+      },
+      "support": {
+        "label": "Pagalba",
+        "title": "Atsakymai iš to, ką iš tikrųjų žinote.",
+        "summary": "Klausimai antrą valandą nakties atsakomi iš jūsų pačių žinių bazės.",
+        "stages": ["Klientas parašo", "Perskaito užsakymą", "Patikrina dokumentus", "Pagal jūsų taisykles", "Atsakyta"]
+      },
+      "finance": {
+        "label": "Finansai",
+        "title": "Uždarykite knygas be vėlyvų vakarų.",
+        "summary": "Pradelstos sąskaitos primenamos kiekvieną savaitę, jūsų tonu.",
+        "stages": ["Pirmadienio patikra", "Randa pradelstas", "Parengia priminimus", "Jūs patvirtinate", "Pinigai ateina"]
+      },
+      "operations": {
+        "label": "Operacijos",
+        "title": "Palaikykite eigą.",
+        "summary": "Klientai apie vėlavimą sužino dar neklausę.",
+        "stages": ["Pranešta apie vėlavimą", "Randa užsakymus", "Praneša klientams", "Atnaujina lentą", "Niekas nesiaiškina"]
+      },
+      "hr": {
+        "label": "Personalas",
+        "title": "Pasirūpinkite savo žmonėmis.",
+        "summary": "Naujo darbuotojo pirma diena paruošta dar jam neatvykus.",
+        "stages": ["Sutartis pasirašyta", "Sukuria paskyras", "Išsiunčia sveikinimą", "Vadovas patvirtina", "Pirma diena paruošta"]
+      }
+    }
+  }
+}

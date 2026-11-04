@@ -1,0 +1,25 @@
+{
+  "formLabel": "Kontakt formular",
+  "writeTo": "Pišite na <mail>{{email}}</mail> i odgovorićemo u roku od jednog radnog dana.",
+  "next": {
+    "title": "Šta se dalje događa",
+    "text": "Svaku poruku čita osoba iz Nessie tima i odgovara imejlom. Ako zatražite novosti, prvo dobijate jedan imejl za potvrdu adrese i ništa više dok je ne potvrdite.",
+    "direct": "Možete nam pisati i direktno na <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Kontaktirajte nas",
+    "description": "Recite nam kako možemo da pomognemo. Odgovorićemo imejlom.",
+    "required": "označava obavezno polje",
+    "email": "Imejl adresa",
+    "firstName": "Ime",
+    "lastName": "Prezime",
+    "message": "Poruka",
+    "marketing": "Želim da primam novosti i ponude imejlom. Mogu da se odjavim u bilo kom trenutku.",
+    "send": "Pošalji poruku",
+    "success": "Hvala! Vaša poruka je poslata.",
+    "invalidEmail": "Unesite ispravnu imejl adresu.",
+    "failed": "Vašu poruku nije bilo moguće poslati. Pokušajte ponovo za trenutak.",
+    "requiredField": "Ovo polje je obavezno.",
+    "tooLong": "Ovo je predugačko."
+  }
+}

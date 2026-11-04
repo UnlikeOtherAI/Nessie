@@ -1,0 +1,231 @@
+{
+  "what": {
+    "heading": "Uzak executor nedir?",
+    "agentHasNoComputer": "Nessie’deki bir ajanın bilgisayarı yoktur. Nessie’nin içindeki bilgileri okuyabilir, insanlarla konuşabilir ve ağ üzerinden bağlı araçları çağırabilir; ancak bir dizüstü bilgisayardaki bir dosyayı açamaz, bir komut çalıştıramaz ya da yalnızca birinin oturumunun ardında duran bir sayfaya bakamaz. Uzak executor, ajana üzerinde çalışabileceği bir makine verme yoludur.",
+    "daemon": "Executor, kontrol ettiğiniz bir bilgisayara kurduğunuz küçük bir daemon’dur. Nessie örneğinizle dışarıya doğru eşleşir, hangi makine olduğunu yalnızca host’ta kalan bir anahtarla kanıtlar, ardından sabit ve adlandırılmış bir işlem kümesi sunar; bunun dışında hiçbir şey sunmaz. İşler tek tek imzalı komutlar olarak gelir; sonuçlar sınırlı, yapılandırılmış makbuzlar olarak geri döner. Makine, Nessie’den gelen hiçbir bağlantıyı kabul etmez.",
+    "isNot": "Executor’un ne <strong>olmadığını</strong> açıkça belirtmek önemlidir; çünkü uzaktan erişim araçlarının çoğu bunlardan biridir ve executor bilerek bunların hiçbiri değildir. SSH yoktur, genel bir uzak kabuk yoktur, zaten açık olan bir terminal oturumuna bağlanma yoktur, bulut tarafında standart girdi yoktur ve genel bir yerel ağ proxy’si de yoktur. MCP sunucusu değildir; konteyner ya da bulut çalıştırma ortamı da değildir. Nessie bunları zaten sunar ve bunlar başka şeylerdir. Executor, kapalı bir işlem listesine sahip, yetenek taşıyan bir uç noktadır ve bu liste yüzeyin tamamıdır.",
+    "owner": {
+      "heading": "Bir executor kime aittir?",
+      "intro": "Her executor tam olarak bir kapsamla oluşturulur ve bu kapsam sonradan değiştirilemez. Kapsam, executor’u kimin çağırabileceğini ve kimin yönetebileceğini belirler.",
+      "headers": {
+        "scope": "Kapsam",
+        "invoke": "Kim çağırabilir",
+        "manage": "Erişimi kim yönetir"
+      },
+      "rows": [
+        {
+          "scope": "Özel",
+          "invoke": "İsteyen kişi ve çağrılan tam ajan, <em>ikisi birden</em> atanmış kullanıcılar olarak adlandırılmış olmalıdır. Yalnızca biri yetmez.",
+          "manage": "Atanmış bir insan yöneticisi. Ajanlar özel bir executor’u yalnızca kullanabilir, asla yönetemez."
+        },
+        {
+          "scope": "Proje",
+          "invoke": "Tam olarak o projeye yetkisi olan bir kişi ve yalnızca o projedeki bir çalışmadan.",
+          "manage": "Bir kuruluş yöneticisi ya da proje sahibi veya admin."
+        },
+        {
+          "scope": "Kuruluş",
+          "invoke": "Kuruluş yetkisi olan bir kişi.",
+          "manage": "Bir kuruluş yöneticisi."
+        }
+      ],
+      "lastAdmin": "Özel bir executor’un her zaman en az bir aktif insan yöneticisi olmalıdır. Son yöneticiyi doğrudan kaldırma işlemi başarısız olur; bir ayrılma işlemi hiç yönetici bırakmayacaksa executor yeni iş kabul etmeyi durdurur, elindeki işi bitirir ve kendini iptal eder. Bir kuruluş sahibinin, yönetmediği bir executor’u sonlandırabilmesi için yalnızca iptal yetkisi içeren bir acil durum yolu vardır; bu yol executor’un özel listesini, oturumlarını ya da içeriğini göstermez. Özel erişim asla sessizce başka birine devredilmez."
+    }
+  },
+  "operations": {
+    "heading": "Bir ajan onunla gerçekte ne yapabilir?",
+    "intro": "İşlem sözcük dağarcığı kodda sabittir, dağıtım bazında yapılandırılmaz. Bu dağarcık ikiye ayrılır ve neyi kurmanız gerektiğini bu ayrım belirler: bazı işlemleri daemon, kendi geçici dizininden, hiçbir sanal makine olmadan sunar; geri kalanı ise host makinede oturum başına bir konuk VM gerektirir.",
+    "headers": {
+      "operation": "İşlem",
+      "does": "Ne yapar",
+      "guest": "Konuk VM"
+    },
+    "yes": "Evet",
+    "no": "Hayır",
+    "rows": {
+      "fileRead": "Eşleştirme sırasında seçilen tek çalışma alanı kökünün altındaki dosyaları listeler ve okur.",
+      "fileWrite": "Çalışma alanının copy-on-write taslağına yazar. Gerçek kökü yazma için hiçbir zaman açmaz.",
+      "review": "Taslağın neyi değiştirdiğini bildirir: göreli yollardan en fazla 100 tanesini, türü ve bayt sayısıyla birlikte, ayrıca bir manifest özeti. Dosya içeriği taşımaz.",
+      "stop": "Bu çalışmaya ait oturumu sonlandırır.",
+      "run": "Bir konuk ortamda, hiçbir ağ çıkışı olmayan, kabuksuz bir argüman vektörü olarak tek bir komut çalıştırır. Bu yolda hiçbir yerde kabuk dizgisi yoktur.",
+      "browser": "Makinede yapılandırılmış bir origin listesine karşı konuk ortamın içinde bir tarayıcıyı sürer. Gözlem, sınırlı bir erişilebilirlik ağacı ve isteğe bağlı küçültülmüş bir görüntü döndürür. Eylemler gezinme, tıklama, yazma, tuşa basma ve kaydırmadır; ajanın az önce gözlemlediği bir düğüme karşı yapılır. Hiçbir zaman bir seçici, koordinat ya da betik değildir.",
+      "coding": "Konuk ortamda yönetilen bir Codex oturumu başlatır ve tipli yaşam döngüsü durumunu geri okur. Terminale bağlanma ya da komut kanalı yoktur: ajan oturumun çalışıp çalışmadığını öğrenir, ekranında ne olduğunu değil.",
+      "promote": "Gözden geçirilmiş bir taslağı gerçek çalışma alanına uygular. Bu, host’a yazan tek işlemdir ve modellere bilerek hiç sunulmaz."
+    },
+    "bundle": "Konuk gerektirmeyen işlemler <strong>çalışma alanı paketini</strong> oluşturur. Konuk başlatamayan bir host bozuk bir executor değildir: normal şekilde eşleşir, sandbox arka ucunu <code>none</code> olarak bildirir ve yalnızca çalışma alanı paketini sunar. Hyper-V’si olmayan bir Windows sürümü ya da kullanıcısı <code>/dev/kvm</code> dosyasını kullanamayan bir Linux makinesi bu duruma düşer; arayüz bunu anlaşılmaz bir hatayla başarısız olmak yerine açıkça adlandırır.",
+    "browserNote": "Tarayıcı çalışması hiçbir zaman bir ajanın kendi inisiyatifiyle başlattığı bir şey değildir. Tek işlemlik olağan bağlama yolu <code>browser.open</code> ve <code>browser.observe</code> işlemlerini doğrudan reddeder; bir tarayıcı çalışması, bir kişi tarafından bir kanaldan, yeni bir çalışmada dört işlemlik tek bir paket olarak başlatılır ve sonradan ona başka bağlama eklenemez. Yönetilen kodlama oturumları da aynı şekilde çalışır.",
+    "unavailable": "Kodda bulunan ama bilerek kullanılamayan iki grup daha vardır. Zaten oturum açmış olduğunuz bir Chrome sekmesini sürmeye yönelik işlemlerin eksiksiz bir yerel uygulaması ve bir native-messaging eklentisi vardır; ancak kontrol düzlemi, ilgili konuşmanın özel olduğunu ve kimin neyi açıkladığını sunucunun kanıtlayabileceği noktaya kadar bunları ilan etmez. Temel bilinçli olarak etkisizdir ve eklenti hiçbir yükleyiciyle gönderilmez. Ayrıca attach, prompt, interrupt ve close gibi bazı kodlama işlemleri şemada adlandırılmış olsa da bir uygulamaları yoktur, dolayısıyla verilemezler."
+  },
+  "how": {
+    "heading": "Nasıl çalışır",
+    "outbound": {
+      "heading": "Bağlantı her zaman dışa doğrudur",
+      "body": "Daemon, yalnızca Nessie API’nize giden HTTPS ve WSS bağlantıları kurar, başka hiçbir yere bağlanmaz. Nessie hiçbir zaman bir dizüstü bilgisayara bağlanmaz, adresini tutmaz ve hiçbir katalog uç noktasını makine taşıyıcısı olarak kabul etmez. Bu yüzden bir executor ev ağından, NAT arkasından, kurumsal VPN’de, port yönlendirmesi ve gelen güvenlik duvarı kuralı olmadan çalışır. Daemon’u durdurmak ise tam ve anında bağlantıyı kesmek anlamına gelir.",
+      "https": "API origin’i HTTPS olmalıdır. Tek istisna, Nessie’yi kendi makinesinde çalıştıran kişiler için olan loopback adresidir; bu adres kendi ortam değişkeni arkasında yer alır. Hiçbir olağan bayrak bir üretim origin’ini düz HTTP’ye çeviremez."
+    },
+    "pairing": {
+      "heading": "Eşleştirme bir makineyi kanıtlar, bir kişi onaylar",
+      "twoSided": "Eşleştirme iki taraflı bir kanıttır. Yetkili bir kişi executor’u kapsamıyla birlikte Nessie’de oluşturur ve Nessie bir kayıt verir: 256 bitlik rastgele bir challenge. Nessie bunun yalnızca bir SHA-256 doğrulayıcısını saklar; challenge on dakika geçerlidir ve yalnızca bir kez kullanılabilir.",
+      "machine": "Makinede daemon bir Ed25519 anahtar çifti üretir, bunu yalnızca sahibinin erişebildiği, işletim sistemince korunan bir depolamada saklar ve herhangi bir ağ çağrısı yapmadan <em>önce</em> tam imzalı isteği diske yazar. Böylece kaybolan bir yanıt, sessizce iki kez eşleşmek yerine aynı hazırlanmış anahtarla yeniden denenebilir. Ardından kayıt kimliğini, challenge’ı, ortak anahtarını ve bir kanıt imzasını gönderir. Nessie ortak anahtarı ve parmak izini saklar; özel anahtarı hiçbir zaman saklamaz.",
+      "confirm": "Nessie bu parmak izini bir kişiye gösterir ve kişi onaylar. Bu onay ve ardından gelen sahiplik kanıtı olana kadar executor çevrimdışı kalır. Eşleştirme hiçbir zaman sohbet metninden ya da bir terminal dökümünden tamamlanamaz; web ya da masaüstü arayüzünde kasıtlı bir insan eylemi gerektirir.",
+      "lostKey": "Anahtarını kaybeden bir makine kendi executor kaydını geri alamaz. Kayıt iptal edilir ve yeni bir executor olarak yeniden kaydolur. Anahtar rotasyonu ise tek bir işlemdir ve hem eski hem yeni anahtarla imzalanır."
+    },
+    "descriptor": {
+      "heading": "Tanımlayıcı, makinenin kendisi hakkındaki imzalı beyanıdır",
+      "claim": "Eşleşmiş bir daemon bir <strong>tanımlayıcı</strong> yayımlar: yalnızca yapısal gerçekleri içeren, imzalı ve sürekli artan bir revizyon numarasıyla güncellenen bir beyan. Hangi işlem şemalarını desteklediğini, kaynak ve ağ sınırlarını, platformunu ve yerel politikasının bir özetini içerir. Ana makine yollarını taşımaz ve bulutta hiçbir yetki oluşturmaz.",
+      "review": "Yeni bir revizyon geldiğinde hiçbir zaman hemen etkinleşmez. Beklemeye alınır ve yetkili bir kişinin bunu görüp onaylaması gerekir; bu olana kadar kullanılabilir olanı etkilemez. Böylece bir yetenek yenilemesinin sessizce yeni güç vermesi önlenir: yeni ilan edilen bir işlem reddedilmiş olarak başlar.",
+      "signature": "İmzanın neyi kanıtladığı konusunda net olun. Eşleşmiş bir executor anahtarının imzaladığı bir tanımlayıcı, o anahtarın iddiayı yaptığını kanıtlar. Host’un güvenli olduğunu kanıtlamaz; arayüzün bunu açıkça söylemesi gerekir."
+    },
+    "dispatch": {
+      "heading": "Yönlendirme: aday, bağlama, komut, makbuz",
+      "candidate": "Bir ajan hiçbir zaman bir executor adlandırmaz. Bir çalışmanın bunu kullanabilmesinden önce Nessie, mantıksal işlemi opak ve kısa ömürlü bir <em>kullanılabilirlik adayına</em> çözümler. Yanıt bir executor kimliği içermez; veritabanı yalnızca tutamacın bir özetini, kimin ve neyin için çözümlendiğiyle birlikte saklar. Modeller ve istemciler seçilebilir bir makine değil, bir tutamaç alır.",
+      "resolver": "Kullanılabilirlik tek bir çözümleyicidir ve API, worker, arayüz ve asistan tarafından aynı şekilde kullanılır:",
+      "binding": "Adayın tüketilmesi, bu kapıların her birini ikinci kez kontrol eden ve monoton bir fence’i ilerleten bir veritabanı kilidi altında bir <strong>bağlama</strong> oluşturur. Yönlendirme bunları yeniden kontrol eder. Sonuç şudur: iki adım arasında geri alınan bir izin, daraltılan bir politika ya da iptal edilen bir executor işi durdurur; sonradan fark edilmez. Bir yeniden deneme de çalışmanın bağlı olduğu makineden farklı bir makineye asla düşemez.",
+      "queue": "Komut, kendi ikinci kuyruğunu oluşturmak yerine Nessie’nin olağan iş kuyruğu ve araç çağrısı yaşam döngüsü üzerinden ilerler. Daemon, kimlik doğrulamalı kontrol kanalı üzerinden iş için yoklar; ona hiçbir zaman itilmez. Bir komut yalnızca bu dört makbuzdan geçer, başka hiçbirinden geçmez:",
+      "frames": "Her çerçeve komut kimliğini, çalışma kaynağını, bağlama fence’ini, yetenek revizyonunu, bir son kullanma tarihini, bir idempotency anahtarını ve hem argümanların hem yükün özetlerini bağlar. Daemon bir uyumsuzluğu, bayat bir politikayı, bir tekrarı ya da zaten tamamlanmış bir komut için ikinci bir sonucu reddeder. Argümanlar ve nihai sonuçlar dinlenmede AES-256-GCM ile şifrelenir; veritabanı içerik yerine sınırlı şifreli metin ve kanonik özetler saklar.",
+      "unknown": "Bir teslim onayı kaybolursa Nessie başarıyı <em>varsaymaz</em>. Komut bilinmeyen bir sonuç olarak kaydedilir ve çalışma olağan kurtarma yolunu izler. Daemon, işe başlamadan önce teslim edilen her komutu yerel olarak günlüğe kaydettiği için yan etkiyi tekrarlamaz. Geç gelen bir makbuz yine de belirsizliği dürüstçe çözebilir."
+    },
+    "trust": {
+      "heading": "Güven sınırı",
+      "headers": {
+        "principal": "Taraf",
+        "can": "Yapabilir",
+        "cannot": "Yapamaz"
+      },
+      "rows": [
+        {
+          "principal": "Kişi",
+          "can": "Bir executor eşleştirir, yetkisi olduğunda yönetir, erişim ve politika değişikliklerini onaylar.",
+          "cannot": "Makinenin kendisinin reddettiği bir politikayı genişletemez veya güncel yetkisi olmadan hareket edemez."
+        },
+        {
+          "principal": "Kişisel asistan dahil ajan",
+          "can": "Zaten kendisine verilmiş bir işlemi çağırabilir; isteyen kişi için hazırlanmış bir erişim değişikliğini önerebilir.",
+          "cannot": "Erişimi yönetemez, kendini onaylayamaz, bir makine seçemez, yerel politikayı değiştiremez ya da kendi hazırladığı bir değişikliği uygulayamaz."
+        },
+        {
+          "principal": "Nessie kontrol düzlemi",
+          "can": "Kullanılabilirliği çözer, bir çalışmayı bağlar, komutları dağıtır ve gizlenmiş denetim kayıtlarını tutar.",
+          "cannot": "Makineye bağlanamaz, yerel politikayı genişletemez, host kimlik bilgilerine ulaşamaz ya da terminal metnini bir yetkilendirme veya sonuç olarak kabul edemez."
+        },
+        {
+          "principal": "Executor daemon’u",
+          "can": "Yerel politikayı uygular, dışarıya doğru eşleşir, konuk ortamı ve ağ geçidini çalıştırır, komutları onaylar.",
+          "cannot": "Kendi kapsamını genişletemez, bayat ya da tekrarlanmış işi kabul edemez, host çalışma alanını ya da kimlik bilgilerini doğrudan açamaz ya da ham yerel veriyi denetim kaydına gönderemez."
+        },
+        {
+          "principal": "Konuk VM ve içindeki araçlar",
+          "can": "Copy-on-write bir sandbox’ta çalışır ve ağa yalnızca ağ geçidi üzerinden erişir.",
+          "cannot": "Host dosyalarına, host kimlik bilgilerine, doğrudan ağa ya da DNS’e ulaşamaz ve bir host değişikliğini uygulayamaz."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Bir executor’u kurmak ve eşleştirmek",
+    "summary": "Mac CLI aracını Homebrew ile, Mac uygulamalarını Homebrew cask’leriyle, Linux CLI aracını APT ya da DNF ile, Windows executor’unu ise WinGet ile kurun. Eşleşmiş her ekibin izinleri bilgisayarda ayrı ayrı saklanır. Nessie ekip içindeki erişimi denetler; yerel kaynakları değiştiremez.",
+    "guide": "<setup>Kurulum ve eşleştirme kılavuzu</setup>; tam komutları, iki taraflı sekiz haneli kod akışını, yerel ayarları, başlatmayı, güncellemeleri ve kaldırmayı açıklar.",
+    "proven": {
+      "heading": "Her platformda gerçekten neyin kanıtlandığı",
+      "body": "Üç konuk sandbox’ının durumu farklıdır ve bu fark önemlidir. macOS, çalışan ve test edilmiş bir konuk yoluna sahip arka uçtur. Linux’taki Firecracker arka ucu ve Windows’taki Hyper-V arka ucu uygulanmıştır ve ana makine tarafı testleriyle kapsanmıştır: başlatma dizisi, disk imajları, kontrol ve çıkış taşıyıcıları, taslak protokolü. Ancak bu projenin sürekli entegrasyonunda henüz hiçbir konuk gerçek donanımda açılmadı, çünkü bunu kanıtlayacak işlerin KVM ya da Hyper-V’li bir makinesi hiç olmadı. Konuk gerektirmeyen çalışma alanı paketi ise Windows üzerinde gerçek bir kontrol döngüsüne karşı uçtan uca test edilmiştir. Linux ve Windows’taki konuk destekli işlemleri, kendi donanımınızda kanıtlayana kadar kanıtlanmamış sayın. Nessie’deki eşleştirme ekranı aynı şeyi kendi sözcükleriyle söyler."
+    }
+  },
+  "security": {
+    "heading": "Güvenlik ve sınırlama",
+    "root": {
+      "heading": "Tek bir çalışma alanı kökü ve yolu makinede kalır",
+      "selection": "Eşleştirme tam olarak bir kanonik çalışma alanı kökü seçer: bir dizin, bir klasörler kümesi değil ve asla en yakın ortak üst dizin değil. Nessie’ye kökün temel adı bildirilir, böylece kişi arayüzde sınırı tanıyabilir. Tam yol ise yalnızca sahibinin erişebildiği makine durumunda kalır ve hiçbir zaman yüklenmez. Kökü değiştirmek mümkündür, ancak yalnızca her yerel taslak ve sandbox kaldırıldıktan sonra yapılabilir; bu da herhangi bir politika değişikliğiyle aynı insan incelemesinden geçen yeni bir tanımlayıcı revizyonu üretir. Sessizce bir üst dizine genişleyemez.",
+      "paths": "Dosya işlemleri yalnızca göreli yolları kabul eder. Yol geçişlerini ve her sembolik bağlantı bileşenini reddeder, yapılandırılmış kökün hâlâ sıradan bir dizin olduğunu yeniden kontrol eder ve host yolu içermeyen sınırlı, yapılandırılmış sonuçlar döndürür."
+    },
+    "writes": {
+      "heading": "Yazmalar bir kopyaya gider ve yalnızca bir kişi uygular",
+      "draft": "Bir ajan dosyalarınıza asla yazmaz. <code>file.write</code>, daemon’un kendi durum dizini altında, çalışmaya bağlı sınırlı bir copy-on-write ağacı oluşturur; o çalışma için sonraki okumalar ve listelemeler taslağı görür. Konuk içindeki çalışma, kodlama oturumları dahil, aynı copy-on-write geçici alanını kullanır.",
+      "promote": "Taslağın gerçek çalışma alanına uygulanması tek bir işlemdir (<code>workspace.promote</code>) ve sistemdeki tek host yazımıdır. Modellere sunulan hiçbir şeması yoktur: hiçbir ajan, asistan ya da çağıran tarafından verilen bir yol, taslağı host yazımına dönüştüremez. Bunun yerine bir kişi <strong>Gözden geçirdiğiniz taslaklar</strong> bölümünü açar, <strong>Uygulamayı gözden geçir</strong> düğmesine basar ve güncel şifresiyle onaylar. Sunucu, komutu oluşturmadan önce onaylanmış inceleme özetini, manifest özetini, kaynak çalışmayı, kullanıcıyı ve ajanı, yetkilendirme revizyonunu, işlem iznini ve etkin yerel politikayı yeniden kontrol eder. Makinede daemon manifesti kendisi yeniden oluşturur ve değişmiş bir özeti reddeder; böylece inceleme sonrasında yapılan bir düzenleme, incelemenin onayına eklenemez.",
+      "apply": "Uygulamanın kendisi tanımlayıcı tabanlıdır ve günlüğe kaydedilir. Yerel yardımcı, çalışma alanı kökünü ve taslağı yol olarak değil, zaten açık dizin tanımlayıcıları olarak alır; her bileşeni bağlantıyı takip etmeyen işlemlerle doğrular, sembolik bağlantıları, sabit bağlantıları, özel dosyaları ve bağlama noktası geçişlerini reddeder. Hep-ya-da-hiç nitelikte bir günlük tutar: ya doğrulanmış manifesti tamamlar ya da başka hiçbir şey çalışmadan orijinali geri yükler."
+    },
+    "guest": {
+      "heading": "Konuğun ağı yoktur ve çıkış zorunlu olarak yönlendirilir",
+      "isolation": "Bir işlem konuk gerektirdiğinde, bu oturum başına çalışan bir Linux mikro VM’dir: host ana dizini yok, Docker soketi yok, SSH agent yok, devralınmış ortam yok ve çalışma alanı paylaşımı dışında host bağlaması yok. Çalıştırılabilir çalışma zamanı bağlaması salt okunurdur; yazılabilir çalışma alanı bağlaması yürütmeyi yasaklar. Böylece çalışan her şey bir ajanın yazdığı bir şeyden değil, doğrulanmış çalışma zamanı yükünden gelir. Konuk herhangi bir soket açmadan önce ayrıcalıksız bir kimliğe geçer ve root’a ait bir paylaşım, ayrıcalıklı bir iş yükünü çalışır durumda bırakmak yerine açılışı başarısız kılar.",
+      "noNetwork": "En önemlisi, konuğun ağ arayüzü yoktur. Linux’ta başlatma dizisi bilerek hiçbir ağ yapılandırmaz ve TAP aygıtı oluşturulmaz; Windows’ta Hyper-V’nin varsayılan olarak eklediği sanal ağ bağdaştırıcısı kurulum sırasında kaldırılır. Konuğun makineden çıkabildiği tek yol, içindeki bir loopback proxy’dir. Bu proxy, host’taki bir köprüye sanal soket üzerinden tünellenir ve köprü baytları daemon’un kendi ağ geçidine iletir. Bu ağ geçidi yalnızca sahibinin erişebildiği yerel bir soket dinleyicisidir; TCP dinleyicisi ve genel yönlendirme modu yoktur. Ağ geçidi HTTP, CONNECT, WebSocket, yönlendirme, origin, indirme ve yükleme politikasını uygular; aynı kuralların ikinci bir uygulamasını yazmak yerine Nessie’nin mevcut sabitlenmiş getirme (pinned-fetch) mekanizmasını kullanır. NAT köprüsü ve doğrudan DNS çözümleyicisi yoktur: alternatif DNS, ham TCP, QUIC ve proxy atlatma hepsi reddedilir.",
+      "origins": "Ağ geçidinin uyguladığı origin listesi makinede sahibi tarafından yapılandırılır ve bilerek hiçbir zaman yüklenmez. Arayüz bu eksikliği, Nessie’nin bir origin politikası düzenleyicisiymiş gibi davranmak yerine açıkça belirtir: bir tarayıcı executor’un neye erişebileceğini bilmek için makinenin sahibine sorun."
+    },
+    "credentials": {
+      "heading": "Kimlik bilgileri",
+      "store": "Hiçbir host kimlik bilgisi deposu bir konuğa bağlanmaz. Anahtarlık da, <code>~/.codex</code> ya da <code>~/.claude</code> de, genel CLI belirteci de, API anahtarı taşıyan bir ortam değişkeni de bağlanmaz. Yönetilen bir kodlama oturumu için desteklenen tek giriş, içeriği yalnızca sahibin denetlediği initrd oluşturucu tarafından okunan, sahibine özel bir kimlik doğrulama dosyasıdır. Bu dosya hiçbir zaman Nessie, tanımlayıcı, bir günlük ya da komut argümanı tarafından okunmaz; konuk içindeki özel bir ana dizine bir kez taşınır ve bu dizin VM ile birlikte yok edilir. Bu konuk yalnızca tek bir origin’e ulaşabilir.",
+      "browser": "Tarayıcı executor’u daha katıdır: her oturum yeni ve özel bir tarayıcı profili alır ve çalışma alanı tarafından hazırlanmış bir profili reddeder. Bu yüzden hiçbir çerez, eklenti ya da ortamda açık bir oturum olmadan başlar.",
+      "persisted": "Ham yerel veriler yalnızca açık ve sınırlı bir çalışma içinde bir model sağlayıcısına ulaşabilir. Nessie’nin kalıcı olarak sakladığı şeyler gizlenmiş manifestler, argüman ve politika özetleri, sonuç özetleri ve yapılandırılmış durumdur. Dosya içerikleri, terminal çıktısı, tarayıcı DOM’u, kimlik bilgileri ve kimlik doğrulama faktörleri veritabanı kayıtlarından, denetim girişlerinden, günlüklerden, gerçek zamanlı olaylardan ve hata raporlarından yasaktır."
+    },
+    "grants": {
+      "heading": "Bir operatörün ne verdiği ve bunu nasıl geri aldığı",
+      "exact": "Bir executor’u kullanma izni tek bir anahtar değildir. Bir ajan bir işlemi yalnızca o <em>tam</em> executor için ve o <em>tam</em> işlem için bir izne sahipse, <em>ve</em> olağan mantıksal araç politikası buna izin veriyorsa, <em>ve</em> çalışmanın kapsamı eşleşiyorsa, <em>ve</em> makinenin kendi yerel politikası izin veriyorsa çağırabilir. Bir executor’a bir işlem vermek bu yüzden başka bir executor’da hiçbir şeyi yetkilendirmez. Yeni işlemler reddedilmiş olarak geldiği için bir yetenek yenilemesi de hiçbir şeyi genişletemez.",
+      "immediate": "Ajan erişimi ve paylaşım, onay devamı, şifre istemi ya da yeniden kimlik doğrulama adımı olmadan doğrudan sayfanın üzerinde hemen etkili olur. Executor’un <strong>Ajanlar</strong> sekmesinde bir yönetici, bir ajanın makineye erişimini doğrudan açıp kapatır. <strong>Paylaşım</strong> sekmesinde ise bir kişiye Kullanabilir ya da Admin yetkisi verir, ya da kullanımı bir projeye veya mevcut ekipteki herkese aynı şekilde genişletir. Yalnızca kendi asistan konuşmanızda (asla paylaşılan bir kanalda, zamanlanmış bir işte ya da başka bir ajanın çalışmasında değil) asistan bunun yerine bir ajan erişimi ya da atama değişikliği hazırlayabilir. Bu, o konuşmada bir onay kartı yayımlar ve siz o kartta Erişime izin ver düğmesine basana kadar hiçbir şey değişmez. Sohbet metni asla onay sayılmaz.",
+      "password": "Üç değişiklik, onay anında güncel şifrenizi yeniden girmenizi hâlâ gerektirir: bir tanımlayıcı revizyonunu etkinleştirmek; asistanın hazırladığı ve makineyi bir ajan yerine bir kişiye veren bir atama; ve meslektaşların makineyi sahibi adına komut başlatmasına izin veren kalıcı bir politika, yani gözetimsiz ticket-work politikası. Bir makineyi bağlantıdan kesmek ya da silmek bilerek ikisini de istemez, çünkü bir acil durum kapatma düğmesi, durduracağı şeyden daha zor erişilir olmamalıdır. Gözden geçirilmiş bir taslağın uygulanması her zaman şifre ister. Denetim izi, eylemi yapan kişiyi ve asistanın katılımını ayrı ayrı kaydeder.",
+      "states": "Bir executor küçük ve açık bir durumlar kümesinde ilerler:",
+      "lifecycle": "Sayfa başlığındaki <strong>Bilgisayar</strong> menüsü, bir yöneticinin her yaşam döngüsü değişikliğini hazırladığı yerdir: duraklatmak, duraklatılmışsa devam ettirmek, bağlantısını kesmek ya da silmek. Duraklatmak executor’u çevrimiçi bırakır ama komut kabul etmesini durdurur. Bağlantıyı kesmek istemci sertifikalarını ve bekleyen bütün aday tutamaçlarını geçersiz kılar ve geri alınamaz; bağlantısı kesilmiş bir executor yeni bir executor olarak yeniden eşleştirilir. Silme aynısını yapar ve executor’u listeden de kaldırır. Bağlantıyı kesmenin aksine, executor’un durumu ne olursa olsun sunulur (eşleştirmesi bekleyenler ve zaten bağlantısı kesilmiş olanlar dahil), çünkü listeden çıkmanın tek yoludur. Boşaltma, yani zaten sahip olduğu işi bitirip daha fazla kabul etmeden durmak, protokolde gerçek bir üçüncü durumdur ve arayüz bir bilgisayarı bu durumda gösterebilir. Ancak burada hiçbir şey bunu başlatmaz; yalnızca doğrudan bir API çağrısı başlatır. Onaylanan her erişim değişikliği, tanımlayıcı incelemesi ve yaşam döngüsü geçişi (boşaltma dahil) daemon’un bağlantı dönemini de ilerletir. Böylece bir sonraki kontrol yoklaması, en fazla bir saniye sonra, başarısız olarak kapanır ve yeniden bağlanmadan önce her canlı konuğu durdurur. İptal, makinenin yok sayabileceği bir istek değildir."
+    }
+  },
+  "operating": {
+    "heading": "Bir executor’u işletmek",
+    "health": {
+      "heading": "Sağlıklı olduğunu kontrol etmek",
+      "liveness": "Nessie’nin kendi yanıtı canlılıktır. Daemon bir heartbeat imzalar; son kimlik doğrulamalı etkinliği altmış saniyeden eski olan bir executor, listelenmeden, seçilmeden ya da kendisine iş yönlendirilmeden önce kalıcı olarak çevrimdışı işaretlenir. Çevrimiçi görünen bir executor son bir dakika içinde kendini kanıtlamıştır.",
+      "noEndpoint": "Makinede bir sağlık uç noktası yoktur; daemon tasarım gereği hiçbir operatöre dönük porta dinlemez. macOS ve Linux’ta doğrudan CLI aracına sorun:",
+      "where": "macOS’ta durum komutu her ekibin launchd ajanını bildirir. systemctl komutu yalnızca Linux’a özgüdür. Windows’ta tepsi simgesi bir bakışta yanıt verir, menüsü nedeni adlandırır ve hizmet günlüğü ayrıntıyı taşır. Her iki platformda da Nessie’deki executor’un <strong>Genel Bakış</strong> sekmesi onaylı profillerini, veri sınırını, en son ne zaman görüldüğünü ve incelemeyi bekleyen yerel politika önerisini gösterir."
+    },
+    "logs": {
+      "heading": "Günlükler",
+      "headers": {
+        "platform": "Platform",
+        "where": "Konum"
+      },
+      "linux": "<linuxLog/>; daemon kendi günlük dosyasını tutmaz",
+      "windows": "<windowsLog/>, tepsinin <strong>Günlük klasörünü aç</strong> seçeneğiyle açılır",
+      "refusals": "Bir kişinin müdahale edebileceği her reddetme buraya düşer: imzasız ya da kurcalanmış bir çalışma zamanı, güvenli hale getirilemeyen bir durum dizini, başlangıçta açılamayan bir executor. Buraya asla bir eşleştirme challenge’ı, bir anahtar ya da bir alt sürecin çıktısı düşmez. Artırılacak bir ayrıntı düzeyi ayarı yoktur, çünkü açılacak daha ayrıntılı bir şey yoktur.",
+      "mac": "Mac CLI her ekibin hizmet günlüğünü <macLog/> konumuna yazar."
+    },
+    "upgrading": {
+      "heading": "Güncelleme",
+      "body": "CLI aracını Homebrew, APT ya da DNF ile güncelleyin, ardından her ekibin hizmetini <code>disable</code> ve ardından <code>enable</code> ile yeniden başlatın. WinGet, Windows executor’u günceller. Doğrudan Nessie Desktop yükleyicileri uygulama içi imzalı güncellemeler sunar; MSI ve Debian kurulumları ise paket yöneticilerini kullanır. Eşleştirmeler ve yerel izinler güncellemelerde korunur."
+    },
+    "removing": {
+      "heading": "Durdurma ve kaldırma",
+      "stopping": "Durdurma, daemon’un sahip olduğu zarif bir yoldur, öldürme değildir. Daemon bir sonlandırma sinyali alır, her konuk oturumunu durdurur, lease’ini bırakır ve çıkar. Linux’ta birim, on saniyelik bir temizleme bütçesi için on beş saniye bekler ve kesinlikle yakalanamayan bir öldürme sinyaline asla başvurmaz. Çünkü temizleme sırasında öldürülen bir daemon, hiçbir süreç onları temizleyemeyeceği için bir mikro VM’i ve bir çalışma alanı üst katmanını yetim bırakır. Takılan bir durdurma bu yüzden sessiz kalmaz; <code>systemctl --user status</code> içinde görünür ve buna başvurmak açık bir insan kararıdır.",
+      "linux": "Linux paketini kaldırmak için:",
+      "windows": "Windows’ta <code>msiexec /x</code> hizmeti, onun kayıt defteri girdilerini ve tepsinin başlangıç girdisini durdurur ve kaldırır. Her iki platformda da eşleştirilmiş durum bilerek geride bırakılır: Linux’ta <linuxState/>, Windows’ta <windowsState/>. Bir eşleştirme bir makine anahtarı ve imzalı bir politika revizyonudur. Bir programı kaldırmak onları yok etme isteği değildir ve yeniden kurulum onları bulunduğu yerde bulur. Bir eşleştirmeyi unutmak için dizini elle silin, diğer taraftan bitirmek için de Nessie’de executor’u iptal edin.",
+      "forget": "Windows tepsisi ve masaüstü yardımcı uygulaması, ikisi de birinci sınıf bir eylem olarak <strong>Bu bilgisayardaki eşleştirmeyi unut</strong> seçeneğini sunar: yerel daemon’u durdurur, makine anahtarını ve klasör seçimini kaldırır ve tek bir yerel onayla yerel taslak kopyalarını kalıcı olarak siler. Sunucu tarafındaki executor’u ve denetim geçmişini ise bir sahibin tutması ya da iptal etmesi için bırakır."
+    },
+    "failures": {
+      "heading": "Sık görülen hatalar",
+      "headers": {
+        "symptom": "Belirti",
+        "meaning": "Anlamı"
+      },
+      "rows": [
+        {
+          "symptom": "Executor eşleşir ama yalnızca dosya işlemleri sunar",
+          "meaning": "Host kullanılabilir bir sandbox arka ucu bildirmedi. Linux’ta <code>/dev/kvm</code> dosyasını okuyup yazıp yazamadığınıza ve <code>kvm</code> grubunda olup olmadığınıza bakın; kendinizi gruba eklediyseniz çıkış yapıp yeniden girin. Windows’ta sürümde Hyper-V yoktur; bu bir ayar değil, bir sürüm farkıdır."
+        },
+        {
+          "symptom": "Executor denetimleri tamamen yok",
+          "meaning": "Derleme, beklenen yayımcıdan doğrulanabilir biçimde gelmiyor. Linux’ta çalışma zamanı kök sahipli olmalı ve grup ya da herkes yazma bitine sahip olmamalıdır; Windows ve macOS’ta imza, derlemeye sabitlenmiş yayımcı ya da ekiple eşleşmelidir. Bunların her biri nedenini sözcüklerle açıklar ve denetimleri gizlemek yerine çözümü adlandırır."
+        },
+        {
+          "symptom": "Hizmet çalışıyor ama hiçbir daemon başlatmıyor ve her komutu reddediyor",
+          "meaning": "Paketlemeden sonra kurulumdaki bir şey değiştirildi. Bu amaçlanan davranıştır: kurcalanmış bir kurulum nedeni yanıtlar, çünkü durmuş bir hizmet tepsinin yanlış bir çözümü adlandırmasına yol açardı."
+        },
+        {
+          "symptom": "Bir çalışma bilinmeyen bir sonuçla bitiyor",
+          "meaning": "Son bir teslim onayı kayboldu. Nessie aldığı sonucu bildirmez: komut bilinmeyen olarak işaretlenir, çalışma kurtarma yoluna girer ve yan etki tekrarlanmaz. Daemon’dan geç gelen bir makbuz yine de bunu çözebilir."
+        },
+        {
+          "symptom": "Dün çalışan bir işlem bugün reddediliyor",
+          "meaning": "Bağlama ile yönlendirme arasında bir kapı değişti ve kontroller her adımda tekrarlanır: geri alınmış bir izin, incelemeyi bekleyen bir tanımlayıcı revizyonu, daraltılmış yerel bir politika, çalışmayla artık eşleşmeyen bir kapsam ya da bir iptal. Ret, hangisi olduğunu adlandırır."
+        },
+        {
+          "symptom": "Bir ajan tarayıcı ister ve yapamayacağı söylenir",
+          "meaning": "Tarayıcı ve kodlama çalışmaları, bir kişi tarafından bir kanaldan, yeni bir çalışmada tek bir paket olarak başlatılır. Olağan bağlama yolu bunları tasarım gereği reddeder ve zaten başka bir iş yapan bir çalışmaya hiçbir tarayıcı işlemi eklenemez."
+        }
+      ]
+    }
+  }
+}

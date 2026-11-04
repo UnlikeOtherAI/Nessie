@@ -1,0 +1,231 @@
+{
+  "what": {
+    "heading": "Czym jest zdalny executor",
+    "agentHasNoComputer": "Agent w Nessie nie ma własnego komputera. Może odczytać to, co znajduje się w Nessie, rozmawiać z ludźmi i wywoływać podłączone narzędzia przez sieć, ale nie może otworzyć pliku na laptopie, uruchomić polecenia ani zajrzeć na stronę, która istnieje tylko za czyimś logowaniem. Zdalny executor to sposób, w jaki dajesz mu maszynę, na której może pracować.",
+    "daemon": "Executor to mały demon, który instalujesz na komputerze, nad którym masz kontrolę. Paruje się na zewnątrz z twoją instancją Nessie, potwierdza swoją tożsamość kluczem, który nigdy nie opuszcza hosta, a potem oferuje stały, nazwany zestaw operacji — i nic poza nim. Zadania przychodzą jako pojedyncze podpisane polecenia; wyniki wracają jako ograniczone, ustrukturyzowane potwierdzenia. Maszyna nigdy nie przyjmuje połączeń przychodzących z Nessie.",
+    "isNot": "Warto precyzyjnie określić, czym executor <strong>nie</strong> jest, bo większość narzędzi do zdalnego dostępu to jedna z tych rzeczy, a executor celowo nie jest żadną z nich. Nie ma tu SSH, nie ma zdalnej powłoki działającej w tle, nie ma podłączania się do multipleksera terminala, który już masz otwarty, nie ma standardowego wejścia po stronie chmury ani ogólnego proxy sieci lokalnej. Nie jest serwerem MCP ani kontenerem czy chmurowym środowiskiem wykonawczym — Nessie ma już takie rzeczy, a to coś innego. Executor to punkt końcowy oparty na uprawnieniach, z zamkniętą listą operacji, i ta lista stanowi całą jego powierzchnię.",
+    "owner": {
+      "heading": "Do kogo należy executor",
+      "intro": "Każdy executor tworzy się z dokładnie jednym zakresem, którego nie da się później zmienić. Zakres decyduje, kto może uruchamiać executor, a kto może nim administrować.",
+      "headers": {
+        "scope": "Zakres",
+        "invoke": "Kto może go uruchamiać",
+        "manage": "Kto zarządza dostępem"
+      },
+      "rows": [
+        {
+          "scope": "Prywatny",
+          "invoke": "Osoba składająca żądanie i dokładnie ten agent, który jest uruchamiany, muszą <em>oboje</em> być wskazani jako przypisani. Samo jedno z nich nie wystarcza.",
+          "manage": "Przypisany administrator-człowiek. Agenci mogą jedynie korzystać z prywatnego executora, nigdy nim nie administrować."
+        },
+        {
+          "scope": "Projektowy",
+          "invoke": "Osoba uprawniona do tego konkretnego projektu, i to wyłącznie z uruchomienia w tym projekcie.",
+          "manage": "Menedżer organizacji albo właściciel lub administrator projektu."
+        },
+        {
+          "scope": "Organizacyjny",
+          "invoke": "Osoba z uprawnieniami w organizacji.",
+          "manage": "Menedżer organizacji."
+        }
+      ],
+      "lastAdmin": "Prywatny executor musi zawsze mieć co najmniej jednego aktywnego administratora-człowieka. Usunięcie ostatniego wprost się nie powiedzie; jeśli transakcja odłączenia pracownika zostawiłaby zero administratorów, executor przestaje przyjmować nowe zadania, dokańcza to, co ma w toku, i sam cofa swoją rejestrację. Właściciel organizacji ma awaryjną ścieżkę break-glass, która wyłącznie odwołuje dostęp i kończy executor, którym inaczej nie zarządza — bez pokazywania mu prywatnej listy osób, sesji ani treści. Dostęp prywatny nigdy po cichu nie przechodzi na kogoś innego."
+    }
+  },
+  "operations": {
+    "heading": "Co agent faktycznie może z nim zrobić",
+    "intro": "Słownik operacji jest zapisany w kodzie, a nie konfigurowany dla każdego wdrożenia. Dzieli się na dwie grupy, a podział decyduje o tym, co trzeba zainstalować: niektóre operacje demon obsługuje ze swojego katalogu roboczego bez żadnej maszyny wirtualnej, a reszta wymaga osobnej maszyny wirtualnej gościa na hoście, uruchamianej dla każdej sesji.",
+    "headers": {
+      "operation": "Operacja",
+      "does": "Co robi",
+      "guest": "Maszyna wirtualna gościa"
+    },
+    "yes": "Tak",
+    "no": "Nie",
+    "rows": {
+      "fileRead": "Wyświetla listę i odczytuje pliki w obrębie jednego katalogu głównego przestrzeni roboczej, wybranego podczas parowania.",
+      "fileWrite": "Zapisuje do kopii roboczej tej przestrzeni (copy-on-write). Nigdy nie otwiera prawdziwego katalogu głównego do zapisu.",
+      "review": "Raportuje, co zmieniła wersja robocza: do 100 ścieżek względnych z rodzajem i rozmiarem w bajtach oraz skrót manifestu. Nie zawiera treści plików.",
+      "stop": "Zamyka sesję należącą do tego uruchomienia.",
+      "run": "Uruchamia jedno polecenie jako wektor argumentów bez powłoki, w gościu bez ruchu wychodzącego. Na tej ścieżce nigdzie nie ma łańcucha powłoki.",
+      "browser": "Steruje przeglądarką wewnątrz gościa, na podstawie listy źródeł skonfigurowanej na maszynie. Obserwacja zwraca ograniczone drzewo dostępności i opcjonalnie obraz w zmniejszonej rozdzielczości; działania to nawigacja, kliknięcie, wpisywanie, naciśnięcie klawisza i przewijanie, wykonywane na węźle, który agent właśnie zaobserwował — nigdy na selektorze, współrzędnych ani skrypcie.",
+      "coding": "Uruchamia zarządzaną sesję Codex w gościu i odczytuje z powrotem typowany stan cyklu życia. Nie ma podłączania terminala ani kanału promptów: agent dowiaduje się, czy sesja działa, ale nie tego, co wyświetla się na jej ekranie.",
+      "promote": "Zastosowuje sprawdzoną wersję roboczą w prawdziwej przestrzeni roboczej. To jedyna operacja zapisująca na hoście i celowo nie jest w ogóle udostępniana modelom."
+    },
+    "bundle": "Operacje, które nie potrzebują gościa, tworzą <strong>pakiet przestrzeni roboczej</strong>. Host, który nie może uruchomić gościa, nie jest uszkodzonym executorem: paruje się normalnie, zgłasza swój backend piaskownicy jako <code>none</code> i ogłasza wyłącznie pakiet przestrzeni roboczej. W tym stanie znajduje się wydanie Windows bez Hyper-V albo maszyna z Linuksem, której użytkownik nie może korzystać z <code>/dev/kvm</code>. Interfejs nazywa ten stan wprost, zamiast zawieść w niejasny sposób.",
+    "browserNote": "Praca w przeglądarce nigdy nie zaczyna się z inicjatywy agenta. Zwykła trasa powiązania pojedynczej operacji całkowicie odrzuca <code>browser.open</code> i <code>browser.observe</code>. Uruchomienie przeglądarki zaczyna człowiek z kanału, jako jeden pakiet czterech operacji w nowym uruchomieniu, i nie da się do niego potem dodać kolejnych powiązań. Zarządzane sesje kodowania działają tak samo.",
+    "unavailable": "W kodzie istnieją jeszcze dwie grupy operacji, które są celowo niedostępne. Operacje sterowania kartą Chrome, w której jest już aktywna sesja logowania, mają kompletną implementację lokalną i rozszerzenie native-messaging, ale płaszczyzna sterowania ich nie ogłasza, dopóki serwer nie potrafi udowodnić, że rozmowa, z której pochodzi żądanie, była prywatna, i zapisać, kto co ujawnił. Fundament jest celowo nieaktywny, a rozszerzenie nie jest dołączone do żadnego z instalatorów. Kilka operacji kodowania — podłączenie, prompt, przerwanie i zamknięcie — jest wymienionych w schemacie, ale nie ma ich implementacji, więc nie da się ich przyznać."
+  },
+  "how": {
+    "heading": "Jak to działa",
+    "outbound": {
+      "heading": "Połączenie zawsze jest wychodzące",
+      "body": "Demon nawiązuje wychodzące połączenia HTTPS i WSS wyłącznie z twoim API Nessie i z niczym innym. Nessie nigdy nie łączy się z laptopem, nie przechowuje jego adresu i nigdy nie traktuje żadnego punktu końcowego z katalogu jako transportu do maszyny. Dzięki temu executor działa z domowej sieci, za NAT, w firmowym VPN, bez przekierowania portów i bez reguły przychodzącej w zaporze — a zatrzymanie demona oznacza pełne i natychmiastowe rozłączenie.",
+      "https": "Origin API musi działać przez HTTPS. Jedynym wyjątkiem jest adres loopback dla osób, które uruchamiają Nessie na własnym komputerze, włączany osobną zmienną środowiskową; żadna zwykła flaga nie zmienia produkcyjnego originu w zwykły HTTP."
+    },
+    "pairing": {
+      "heading": "Parowanie potwierdza maszynę, a człowiek ją zatwierdza",
+      "twoSided": "Parowanie to dowód dwustronny. Uprawniona osoba tworzy executor w Nessie wraz z jego zakresem, a Nessie wystawia rejestrację: losowe wyzwanie 256-bitowe, z którego przechowuje tylko weryfikator SHA-256. Rejestracja jest ważna dziesięć minut i można jej użyć tylko raz.",
+      "machine": "Na maszynie demon generuje parę kluczy Ed25519, zapisuje ją w magazynie chronionym przez system, dostępnym wyłącznie dla właściciela, i zapisuje na dysku dokładnie podpisane żądanie <em>zanim</em> wykona jakiekolwiek połączenie sieciowe. Dzięki temu zgubioną odpowiedź można ponowić tym samym przygotowanym kluczem, zamiast po cichu sparować się dwa razy. Następnie wysyła identyfikator rejestracji, wyzwanie, swój klucz publiczny i podpis dowodowy. Nessie zapisuje klucz publiczny i jego odcisk. Klucza prywatnego nigdy nie zapisuje.",
+      "confirm": "Nessie pokazuje ten odcisk osobie, która go potwierdza. Dopóki nie nastąpi to potwierdzenie i późniejszy dowód posiadania klucza, executor pozostaje offline. Parowania nigdy nie da się dokończyć z tekstu czatu ani z zapisu terminala: wymaga celowego działania człowieka w interfejsie webowym lub desktopowym.",
+      "lostKey": "Maszyna, która zgubi klucz, nie może odzyskać swojego rekordu executora. Jest odwoływana i rejestrowana ponownie jako nowy executor. Rotacja klucza natomiast to jedna transakcja podpisana zarówno starym, jak i nowym kluczem."
+    },
+    "descriptor": {
+      "heading": "Deskryptor to podpisane oświadczenie maszyny o samej sobie",
+      "claim": "Sparowany demon publikuje <strong>deskryptor</strong>: podpisane, monotonicznie rewidowane oświadczenie wyłącznie o faktach strukturalnych — jakie schematy operacji obsługuje, jakie ma limity zasobów i sieci, na jakiej platformie działa oraz jaki jest skrót jego lokalnej polityki. Nie zawiera ścieżek hosta i nie tworzy żadnych uprawnień w chmurze.",
+      "review": "Nowa rewizja nigdy nie jest aktywowana od razu po dotarciu. Zapisuje się jako oczekująca na przegląd, a uprawniona osoba musi ją zobaczyć i potwierdzić, zanim zacznie wpływać na to, co jest dostępne. Dzięki temu odświeżenie możliwości nie nada po cichu nowych uprawnień: nowo ogłoszona operacja zaczyna jako odmówiona.",
+      "signature": "Warto wiedzieć, co dowodzi podpis. Deskryptor podpisany kluczem sparowanego executora dowodzi, że to ten klucz złożył oświadczenie. Nie dowodzi, że host jest nienaruszony, a interfejs musi to mówić wprost."
+    },
+    "dispatch": {
+      "heading": "Wysłanie zadania: kandydat, powiązanie, polecenie, potwierdzenie",
+      "candidate": "Agent nigdy nie wskazuje executora. Zanim uruchomienie może z niego skorzystać, Nessie zamienia logiczną operację w nieprzejrzysty, krótkotrwały <em>kandydat dostępności</em>. Odpowiedź nie zawiera identyfikatora executora; baza przechowuje tylko skrót uchwytu wraz z tym, kto i do czego go rozwiązał. Modele i klienci dostają uchwyt, a nie maszynę do wyboru.",
+      "resolver": "Dostępność rozstrzyga jeden resolver, używany tak samo przez API, workera, interfejs i asystenta:",
+      "binding": "Wykorzystanie kandydata tworzy <strong>powiązanie</strong> pod blokadą bazy danych, która po raz drugi sprawdza wszystkie te warunki i przesuwa monotoniczny licznik (fence). Wysłanie sprawdza je jeszcze raz. W efekcie uprawnienie cofnięte, polityka zawężona lub executor odwołany między dwoma krokami zatrzymuje pracę, zamiast zostać zauważone dopiero później — a ponowienie nigdy nie trafi na inną maszynę niż ta, z którą powiązano uruchomienie.",
+      "queue": "Samo polecenie korzysta ze zwykłego zadania w kolejce Nessie i z cyklu życia wywołania narzędzia, a nie z własnego, drugiego mechanizmu. Demon odpytuje o pracę przez uwierzytelniony kanał sterowania; nigdy nie jest do niego wypychana. Polecenie przechodzi przez cztery potwierdzenia i żadne inne:",
+      "frames": "Każda ramka wiąże identyfikator polecenia, pochodzenie uruchomienia, licznik powiązania, rewizję możliwości, termin ważności, klucz idempotentności oraz skróty argumentów i ładunku. Demon odrzuca niezgodność, nieaktualną politykę, powtórkę albo drugi wynik dla polecenia, które już zakończył. Argumenty i wyniki końcowe są szyfrowane w spoczynku algorytmem AES-256-GCM; baza przechowuje ograniczony szyfrogram i kanoniczne skróty, a nie treść.",
+      "unknown": "Jeśli potwierdzenie zginie, Nessie <em>nie</em> zakłada sukcesu. Polecenie zapisuje się jako wynik nieznany, a uruchomienie idzie normalną ścieżką odzyskiwania. Demon zapisuje każde dostarczone polecenie w lokalnym dzienniku, zanim zacznie pracę, więc nie powtórzy skutku ubocznego. Późne potwierdzenie nadal może uczciwie rozstrzygnąć tę niejednoznaczność."
+    },
+    "trust": {
+      "heading": "Granice zaufania",
+      "headers": {
+        "principal": "Podmiot",
+        "can": "Może",
+        "cannot": "Nie może"
+      },
+      "rows": [
+        {
+          "principal": "Osoba",
+          "can": "Sparować executor, zarządzać nim, gdy ma uprawnienia, potwierdzać zmiany dostępu i polityki.",
+          "cannot": "Poszerzyć politykę, którą sama maszyna odrzuca, ani działać bez aktualnych uprawnień."
+        },
+        {
+          "principal": "Agent, w tym osobisty asystent",
+          "can": "Wywołać operację, która jest już dla niego dostępna; przygotować proponowaną zmianę dostępu dla osoby, która o nią poprosiła.",
+          "cannot": "Administrować dostępem, samodzielnie się zatwierdzić, wybrać maszynę, zmienić lokalną politykę ani zastosować zmianę, którą sam przygotował."
+        },
+        {
+          "principal": "Płaszczyzna sterowania Nessie",
+          "can": "Rozstrzygać dostępność, powiązać uruchomienie, dzierżawić polecenia, przechowywać zanonimizowane fakty audytu.",
+          "cannot": "Łączyć się z maszyną, poszerzać lokalną politykę, docierać do poświadczeń hosta ani traktować tekstu terminala jako autoryzacji czy wyniku."
+        },
+        {
+          "principal": "Demon executora",
+          "can": "Egzekwować lokalną politykę, parować się na zewnątrz, uruchamiać gościa i bramę, potwierdzać polecenia.",
+          "cannot": "Poszerzać własnego zakresu, przyjmować nieaktualną lub powtórzoną pracę, bezpośrednio ujawniać przestrzeń roboczą hosta lub poświadczenia ani wysyłać surowych danych lokalnych do dziennika audytu."
+        },
+        {
+          "principal": "Maszyna wirtualna gościa i narzędzia w niej",
+          "can": "Pracować w piaskownicy copy-on-write, a do sieci docierać wyłącznie przez bramę.",
+          "cannot": "Docierać do plików hosta, poświadczeń hosta, bezpośredniej sieci lub DNS ani zastosować zmiany na hoście."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Instalacja i parowanie executora",
+    "summary": "Zainstaluj CLI dla Maca przez Homebrew, aplikacje dla Maca przez Homebrew cask, CLI dla Linuksa przez APT lub DNF, a executor dla Windows przez WinGet. Każdy sparowany zespół ma osobne uprawnienia zapisane na komputerze. Nessie kontroluje dostęp w obrębie zespołu, ale nie może zmieniać lokalnych zasobów.",
+    "guide": "<setup>Przewodnik instalacji i parowania</setup> zawiera dokładne polecenia, dwustronny przepływ z ośmiocyfrowym kodem, ustawienia lokalne, uruchamianie, aktualizacje i usuwanie.",
+    "proven": {
+      "heading": "Na ile sprawdzono każdą platformę",
+      "body": "Stan trzech piaskownic dla gości różni się, a różnica jest istotna. macOS to backend z działającą, przetestowaną ścieżką gościa. Backend Firecracker na Linuksie i backend Hyper-V na Windows są zaimplementowane i objęte testami po stronie hosta — sekwencją uruchamiania, obrazami dysków, transportami sterowania i ruchu wychodzącego, protokołem wersji roboczych — ale w ciągłej integracji tego projektu żaden gość jeszcze nie uruchomił się na prawdziwym sprzęcie. Wymaga to maszyny z KVM lub Hyper-V, a zadania, które miałyby to potwierdzić, nigdy takiej maszyny nie miały. Pakiet przestrzeni roboczej, który nie wymaga gościa, jest sprawdzany od początku do końca na Windows w działającej pętli sterowania. Operacje z gościem na Linuksie i Windows traktuj jako niepotwierdzone, dopóki nie sprawdzisz ich na własnym sprzęcie. Ekran parowania w Nessie mówi to samo własnymi słowami."
+    }
+  },
+  "security": {
+    "heading": "Bezpieczeństwo i izolacja",
+    "root": {
+      "heading": "Jeden katalog główny przestrzeni roboczej, a jego ścieżka zostaje na maszynie",
+      "selection": "Parowanie wybiera dokładnie jeden kanoniczny katalog główny przestrzeni roboczej: jeden katalog, a nie zbiór folderów i nigdy ich najbliższy wspólny katalog nadrzędny. Nessie dostaje nazwę końcową tego katalogu, aby osoba mogła rozpoznać granicę w interfejsie; pełna ścieżka pozostaje w stanie maszyny dostępnym tylko dla właściciela i nigdy nie jest wysyłana. Zmiana katalogu głównego jest możliwa, ale dopiero po usunięciu wszystkich lokalnych wersji roboczych i piaskownic. Tworzy ona nową rewizję deskryptora, która przechodzi ten sam ludzki przegląd co każda inna zmiana polityki. Nigdy nie poszerza się po cichu do katalogu nadrzędnego.",
+      "paths": "Operacje na plikach przyjmują wyłącznie ścieżki względne. Odrzucają przechodzenie katalogów oraz każdy składnik będący dowiązaniem symbolicznym, ponownie sprawdzają, czy skonfigurowany katalog główny nadal jest zwykłym katalogiem, i zwracają ograniczone, ustrukturyzowane wyniki bez ścieżki hosta."
+    },
+    "writes": {
+      "heading": "Zapisy trafiają do kopii, a zastosować je może tylko człowiek",
+      "draft": "Agent nigdy nie zapisuje w twoich plikach. <code>file.write</code> tworzy ograniczone drzewo copy-on-write w katalogu stanu samego demona, powiązane z uruchomieniem, a późniejsze odczyty i listowania dla tego uruchomienia widzą wersję roboczą. Praca w gościu, w tym sesje kodowania, korzysta z tego samego tymczasowego obszaru copy-on-write.",
+      "promote": "Zastosowanie wersji roboczej w prawdziwej przestrzeni roboczej to jedna operacja — <code>workspace.promote</code> — i jedyny zapis na hoście w całym systemie. Nie ma dla niej żadnego schematu dla modeli: żaden agent, asystent ani ścieżka podana przez wywołującego nie może zamienić wersji roboczej w zapis na hoście. Zamiast tego osoba otwiera <strong>Twoje sprawdzone wersje robocze</strong>, naciska <strong>Sprawdź zastosowanie</strong> i potwierdza aktualnym hasłem. Serwer następnie ponownie sprawdza zatwierdzony skrót przeglądu, skrót manifestu, uruchomienie źródłowe, użytkownika i agenta, rewizję autoryzacji, uprawnienie do operacji oraz aktywną lokalną politykę, zanim utworzy polecenie. Na maszynie demon sam odbudowuje manifest i odrzuca skrót, który się zmienił — dzięki temu zmiana wprowadzona po przeglądzie nie może przejść na zatwierdzenie tego przeglądu.",
+      "apply": "Samo zastosowanie opiera się na deskryptorach i jest zapisywane w dzienniku. Natywny pomocnik dostaje katalog główny przestrzeni roboczej i wersję roboczą jako już otwarte deskryptory katalogów, nigdy jako ścieżki. Sprawdza każdy składnik operacjami bez podążania za dowiązaniami, odrzuca dowiązania symboliczne, dowiązania twarde, pliki specjalne i przekroczenia punktów montowania, i prowadzi dziennik typu wszystko-albo-odtworzenie, tak aby awaria albo dokończyła zweryfikowany manifest, albo przywróciła oryginał, zanim zacznie się cokolwiek innego."
+    },
+    "guest": {
+      "heading": "Gość nie ma sieci, a ruch wychodzący jest wymuszany",
+      "isolation": "Gdy operacja naprawdę wymaga gościa, jest to mikromaszyna wirtualna Linux, uruchamiana dla każdej sesji, bez katalogu domowego hosta, bez gniazda Dockera, bez agenta SSH, bez dziedziczonego środowiska i bez punktu montowania hosta innego niż udział przestrzeni roboczej. Montowanie środowiska wykonawczego jest tylko do odczytu; zapisywalne montowanie przestrzeni roboczej zabrania wykonywania, więc wszystko, co się uruchamia, pochodzi ze zweryfikowanego ładunku środowiska wykonawczego, a nie z czegoś, co zapisał agent. Gość przechodzi na nieuprzywilejowaną tożsamość, zanim otworzy jakikolwiek gniazdo, a udział należący do roota powoduje błąd uruchamiania zamiast pozostawienia działającego uprzywilejowanego procesu.",
+      "noNetwork": "Najważniejsze: gość nie ma interfejsu sieciowego. Na Linuksie sekwencja uruchamiania celowo nigdy go nie konfiguruje i nie powstaje żadne urządzenie TAP; na Windows wirtualna karta sieciowa, którą Hyper-V dodaje domyślnie, jest usuwana podczas instalacji. Jedyna trasa gościa poza maszynę to lokalny proxy loopback wewnątrz niego, tunelowany przez gniazdo wirtualne do mostka na hoście, który przekazuje bajty do własnej bramy demona — lokalnego nasłuchu gniazda dostępnego tylko dla właściciela, bez nasłuchu TCP i bez ogólnego trybu przekazywania. To właśnie tam egzekwuje się politykę HTTP, CONNECT, WebSocket, przekierowań, źródeł, pobierania i wysyłania, korzystając z istniejącego w Nessie mechanizmu pinned-fetch, a nie z drugiej implementacji tych samych reguł. Nie ma mostu NAT ani bezpośredniego resolvera DNS: alternatywny DNS, surowe TCP, QUIC i omijanie proxy są wszystkie zablokowane.",
+      "origins": "Listę originów, którą egzekwuje brama, konfiguruje na maszynie jej właściciel i celowo nigdy nie jest ona wysyłana. Interfejs mówi o tym braku wprost, zamiast udawać, że Nessie jest edytorem polityki originów: aby sprawdzić, do czego może sięgać executor przeglądarki, zapytaj osobę, która jest właścicielem maszyny."
+    },
+    "credentials": {
+      "heading": "Poświadczenia",
+      "store": "Żaden magazyn poświadczeń hosta nigdy nie jest montowany w gościu. Ani pęk kluczy, ani <code>~/.codex</code> czy <code>~/.claude</code>, ani globalny token CLI, ani zmienna środowiskowa z kluczem API. Jedyne obsługiwane logowanie do zarządzanej sesji kodowania to plik uwierzytelniający prywatny dla właściciela, którego treść odczytuje wyłącznie zarządzany przez właściciela budowniczy initrd — nigdy Nessie, nigdy deskryptor, nigdy dziennik ani argument polecenia — i który raz przenosi się do prywatnego katalogu domowego wewnątrz gościa, niszczonego razem z maszyną wirtualną. Taki gość może dotrzeć dokładnie do jednego originu.",
+      "browser": "Executor przeglądarki jest jeszcze ściślejszy: każda sesja dostaje świeży, prywatny profil przeglądarki i odrzuca profil przygotowany przez przestrzeń roboczą, więc startuje bez ciasteczek, bez rozszerzeń i bez żadnego zalogowania w tle.",
+      "persisted": "Surowe dane lokalne mogą trafić do dostawcy modelu wyłącznie w jawnym, ograniczonym uruchomieniu. Nessie zapisuje trwale zanonimizowane manifesty, skróty argumentów i polityk, skróty wyników oraz ustrukturyzowany status. Treści plików, wyjście terminala, DOM przeglądarki, poświadczenia i czynniki uwierzytelniania są zabronione w rekordach bazy danych, wpisach audytu, dziennikach, zdarzeniach w czasie rzeczywistym i raportach błędów."
+    },
+    "grants": {
+      "heading": "Co operator przyznaje i jak to cofa",
+      "exact": "Uprawnienie do korzystania z executora nie jest jednym przełącznikiem. Agent może wywołać operację tylko wtedy, gdy ma przyznanie dla <em>dokładnie</em> tego executora i <em>dokładnie</em> tej operacji, <em>oraz</em> pozwala na to ogólna polityka narzędzi, <em>oraz</em> zakres uruchomienia pasuje, <em>oraz</em> własna lokalna polityka maszyny na to zezwala. Przyznanie jednemu executorowi operacji nie daje więc nic na innym, a odświeżenie możliwości niczego nie poszerza, bo nowe operacje przychodzą jako odmówione.",
+      "immediate": "Dostęp agenta i udostępnianie działają od razu na samej stronie, bez kroku zatwierdzenia, bez monitu o hasło i bez ponownego uwierzytelniania. Na zakładce <strong>Agenci</strong> executora menedżer włącza lub wyłącza dostęp agenta do maszyny bezpośrednio; na <strong>Udostępnianiu</strong> nadaje osobie uprawnienie Może używać albo Administrator, albo rozszerza używanie na projekt lub na wszystkich w bieżącym zespole, w ten sam sposób. W twojej własnej rozmowie z asystentem — tylko tam, nigdy we wspólnym kanale, w zaplanowanym zadaniu ani w uruchomieniu innego agenta — asystent może zamiast tego przygotować zmianę dostępu agenta lub przypisania. Publikuje ona kartę potwierdzenia w tej rozmowie; nic się nie zmienia, dopóki nie naciśniesz na niej Zezwól na dostęp, a tekst czatu nigdy nie jest potwierdzeniem.",
+      "password": "Trzy zmiany nadal wymagają ponownego wpisania aktualnego hasła w chwili potwierdzenia: aktywacja rewizji deskryptora; przypisanie przygotowane przez asystenta, które daje maszynę osobie, a nie agentowi; oraz stała polityka pozwalająca współpracownikom uruchamiać na niej polecenia w imieniu jej właściciela — polityka pracy nad zgłoszeniami bez nadzoru. Odłączenie lub usunięcie maszyny celowo o nic nie pyta, bo wyłącznik awaryjny nigdy nie może być trudniejszy do uruchomienia niż to, co zatrzymuje. Zastosowanie sprawdzonej wersji roboczej zawsze wymaga hasła. Dziennik audytu zapisuje osobno osobę działającą i udział asystenta.",
+      "states": "Executor przechodzi przez niewielki, jawny zestaw stanów:",
+      "lifecycle": "W menu <strong>Komputer</strong> w nagłówku menedżer przygotowuje każdą zmianę cyklu życia: wstrzymanie, wznowienie po wstrzymaniu, odłączenie albo usunięcie. Wstrzymanie zostawia executor online, ale zatrzymuje przyjmowanie poleceń. Odłączenie unieważnia jego certyfikaty klienta i każdy wydany uchwyt kandydata i nie da się go cofnąć — odłączony executor paruje się ponownie jako nowy. Usunięcie robi to samo i dodatkowo usuwa executor z listy; w przeciwieństwie do odłączenia jest dostępne niezależnie od stanu executora, także gdy parowanie wciąż trwa lub executor jest już odłączony, bo to jedyny sposób, by zniknął z listy. Opróżnianie — dokończenie pracy, którą już ma, zanim przestanie przyjmować kolejną — jest w protokole prawdziwym trzecim stanem, a interfejs może pokazać w nim komputer, ale nic tutaj go nie uruchamia: robi to wyłącznie bezpośrednie wywołanie API. Każda potwierdzona zmiana dostępu, przegląd deskryptora i przejście cyklu życia, łącznie z opróżnianiem, podnosi też epokę połączenia demona. Jego następne odpytanie o sterowanie, najpóźniej po upływie sekundy, kończy się więc w trybie odmowy i zatrzymuje każdego działającego gościa, zanim demon zdąży się połączyć ponownie. Odwołanie to nie jest prośba, którą maszyna może zignorować."
+    }
+  },
+  "operating": {
+    "heading": "Obsługa executora",
+    "health": {
+      "heading": "Sprawdzanie, czy działa prawidłowo",
+      "liveness": "Odpowiedzią Nessie jest sprawdzenie żywotności (liveness). Demon podpisuje sygnał życia (heartbeat), a executor, którego ostatnia uwierzytelniona aktywność jest starsza niż sześćdziesiąt sekund, zostaje trwale oznaczony jako offline, zanim da się go wyświetlić, wybrać lub do niego wysłać zadanie. Executor pokazany jako online potwierdził swoją obecność w ciągu ostatniej minuty.",
+      "noEndpoint": "Na maszynie nie ma punktu końcowego kondycji — demon celowo nie nasłuchuje na żadnym porcie dla operatora. Na macOS i Linuksie zapytaj bezpośrednio CLI:",
+      "where": "Na macOS status pokazuje agenta launchd każdego zespołu. Polecenie systemctl działa tylko na Linuksie. Na Windows ikona w zasobniku daje odpowiedź od razu, jej menu podaje powód, a dziennik usługi zawiera szczegóły. Na obu platformach zakładka <strong>Przegląd</strong> executora w Nessie pokazuje zatwierdzone profile, granicę danych, czas ostatniego kontaktu i każdą oczekującą lokalną propozycję polityki czekającą na przegląd."
+    },
+    "logs": {
+      "heading": "Dzienniki",
+      "headers": {
+        "platform": "Platforma",
+        "where": "Gdzie"
+      },
+      "linux": "<linuxLog/>; demon nie prowadzi własnego pliku dziennika",
+      "windows": "<windowsLog/>, który otwiera przycisk <strong>Otwórz folder dzienników</strong> w zasobniku",
+      "refusals": "Tam trafia każda odmowa, na którą człowiek może zareagować: niepodpisane lub zmodyfikowane środowisko wykonawcze, katalog stanu, którego nie da się zabezpieczyć, executor, który nie uruchomił się przy starcie systemu. Nigdy tam nie trafia wyzwanie parowania, klucz ani wyjście procesu potomnego. Nie ma poziomu logowania do podniesienia, bo nie ma nic bardziej szczegółowego do włączenia.",
+      "mac": "CLI dla Maca zapisuje dziennik usługi każdego zespołu w <macLog/>."
+    },
+    "upgrading": {
+      "heading": "Aktualizacja",
+      "body": "Zaktualizuj CLI przez Homebrew, APT lub DNF, a następnie uruchom ponownie usługę każdego zespołu, najpierw poleceniem <code>disable</code>, a potem <code>enable</code>. WinGet aktualizuje executor dla Windows. Bezpośrednie instalatory Nessie Desktop oferują podpisane aktualizacje w aplikacji; instalacje MSI i Debian korzystają ze swojego menedżera pakietów. Parowania i lokalne uprawnienia przetrwają aktualizację."
+    },
+    "removing": {
+      "heading": "Zatrzymywanie i usuwanie",
+      "stopping": "Zatrzymanie to łagodna ścieżka, którą zarządza demon, a nie zabicie procesu. Demon dostaje sygnał zakończenia, zatrzymuje każdą sesję gościa, zwalnia dzierżawę i kończy działanie. Na Linuksie jednostka czeka piętnaście sekund na budżet zamknięcia wynoszący dziesięć sekund i celowo nigdy nie eskaluje do niezłapanego zabicia — bo demon zabity w trakcie zamykania zostawia mikromaszynę wirtualną i nakładkę przestrzeni roboczej bez żadnego procesu, który by je posprzątał. Zawieszone zatrzymanie jest więc widoczne w <code>systemctl --user status</code>, a nie ciche, a eskalacja to jawna decyzja człowieka.",
+      "linux": "Aby usunąć pakiet dla Linuksa:",
+      "windows": "Na Windows <code>msiexec /x</code> zatrzymuje i usuwa usługę, jej wpisy w rejestrze oraz wpis autostartu zasobnika. Na obu platformach stan parowania celowo zostaje — <linuxState/> na Linuksie i <windowsState/> na Windows. Parowanie to klucz maszyny i podpisana rewizja polityki, a odinstalowanie programu nie jest prośbą o ich zniszczenie; ponowna instalacja znajdzie je tam, gdzie były. Aby zapomnieć parowanie, usuń katalog ręcznie, a aby zakończyć je od drugiej strony, odwołaj executor w Nessie.",
+      "forget": "Zasobnik Windows i aplikacja towarzysząca na pulpicie oferują <strong>Zapomnij parowanie na tym komputerze</strong> jako pełnoprawne działanie: zatrzymuje lokalnego demona, usuwa klucz maszyny i wybór folderu oraz trwale kasuje lokalne kopie wersji roboczych po jednym natywnym potwierdzeniu. Executor po stronie serwera i jego historia audytu zostają dla właściciela, który może je zachować albo odwołać."
+    },
+    "failures": {
+      "heading": "Typowe błędy",
+      "headers": {
+        "symptom": "Objaw",
+        "meaning": "Co to oznacza"
+      },
+      "rows": [
+        {
+          "symptom": "Executor paruje się, ale oferuje tylko operacje na plikach",
+          "meaning": "Host nie zgłosił użytecznego backendu piaskownicy. Na Linuksie sprawdź, czy możesz czytać i zapisywać w <code>/dev/kvm</code> oraz czy jesteś w grupie <code>kvm</code> — po dodaniu siebie do grupy wyloguj się i zaloguj ponownie. Na Windows wydanie nie ma Hyper-V; to kwestia wydania, a nie ustawienia."
+        },
+        {
+          "symptom": "Elementy sterowania executorem w ogóle nie są widoczne",
+          "meaning": "Kompilacja nie pochodzi w sposób możliwy do sprawdzenia od oczekiwanego wydawcy. Na Linuksie środowisko wykonawcze musi należeć do roota i nie może mieć uprawnienia zapisu dla grupy ani dla wszystkich; na Windows i macOS podpis musi odpowiadać wydawcy lub zespołowi przypiętemu w kompilacji. Każdy z tych przypadków odmawia słowami i podaje sposób naprawy, zamiast ukrywać elementy sterowania."
+        },
+        {
+          "symptom": "Usługa działa, ale nie uruchamia demona i odrzuca każde polecenie",
+          "meaning": "Coś w instalacji zostało podmienione po zapakowaniu. To zamierzone zachowanie: zmodyfikowana instalacja odpowiada podaniem przyczyny zamiast znikać, bo zatrzymana usługa sprawiłaby, że zasobnik podawałby błędny sposób naprawy."
+        },
+        {
+          "symptom": "Uruchomienie kończy się nieznanym wynikiem",
+          "meaning": "Zginęło końcowe potwierdzenie. Nessie nie zgłosi wyniku, którego nie otrzymało: polecenie zostaje oznaczone jako nieznane, uruchomienie idzie ścieżką odzyskiwania, a skutek uboczny nie jest powtarzany. Późne potwierdzenie od demona nadal może to rozstrzygnąć."
+        },
+        {
+          "symptom": "Operacja, która działała wczoraj, dziś jest odrzucana",
+          "meaning": "Warunek zmienił się między powiązaniem a wysłaniem, a sprawdzenia powtarza się na każdym kroku: cofnięte przyznanie, rewizja deskryptora czekająca na przegląd, zawężona lokalna polityka, zakres niepasujący do uruchomienia albo odwołanie. Odmowa wskazuje, które."
+        },
+        {
+          "symptom": "Agent prosi o przeglądarkę i słyszy, że nie może jej użyć",
+          "meaning": "Pracę w przeglądarce i kodowanie uruchamia człowiek z kanału jako cały pakiet w nowym uruchomieniu. Zwykła trasa powiązania odrzuca je celowo, a do uruchomienia, które już coś robi, nie da się dodać operacji przeglądarki."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1155 @@
+{
+  "page": {
+    "kicker": "Industrie · {{label}}",
+    "cta": "Cereți o invitație",
+    "intro": "Situația",
+    "day": "O zi de lucru",
+    "tabs": "Activități",
+    "next": {
+      "kicker": "Din proprie inițiativă",
+      "title": "Ce face mai departe, fără să i se ceară.",
+      "text": "Fiecare card redă un lucru pe care agenții îl fac din proprie inițiativă în acest domeniu. Cuvintele sunt ale meseriei; mecanismul este același pe care îl primește fiecare echipă Nessie."
+    },
+    "together": {
+      "kicker": "Tot o platformă de comunicare",
+      "text": "Nessie este, înainte de toate, o platformă de chat: canale, fire de discuție, mesaje directe și apeluri. Oamenii și agenții dvs. plănuiesc în aceleași camere, decid strategia împreună și văd munca fiecăruia. Nimeni nu rămâne în afara discuției."
+    },
+    "suite": {
+      "title": "Pe ce se sprijină",
+      "text": "Părțile din Nessie pe care se sprijină această pagină, fiecare explicată pe pagina ei."
+    }
+  },
+  "items": {
+    "breweries": {
+      "intro": [
+        "Problema de vânzări a unei fabrici de bere nu este berea; este munca de pregătire. Sunt mii de pub-uri, fiecare are nevoie de un prim mesaj, de un follow-up, de o mostră și de un apel, iar oamenii care ar trebui să servească la degustări scriu e-mailuri la care nu răspunde nimeni.",
+        "Agenții Nessie cercetează fiecare pub cu bere artizanală din țară, stabilesc care se potrivesc și deschid conversația așa cum aleg vânzătorii dvs. — mai întâi un SMS, apoi un e-mail cu oferta, când pub-ul răspunde. Fiecare follow-up se face la timp. Înainte ca vreo ofertă să plece, agentul verifică stocul, ca oferta să nu promită un butoi pe care nu îl mai aveți."
+      ],
+      "lines": {
+        "leads": {
+          "label": "Găsirea pub-urilor",
+          "title": "Fiecare pub din țară, pe o listă până luni.",
+          "summary": "Agentul citește cataloage, hărți și site-urile și paginile de social media ale pub-urilor și întocmește lista cu berile pe care le servesc deja.",
+          "stages": [
+            "Indicați regiunea",
+            "Cercetează pub-urile",
+            "Evaluează potrivirea",
+            "În CRM",
+            "Lista este gata"
+          ]
+        },
+        "outreach": {
+          "label": "Contactare",
+          "title": "Mai întâi un SMS, apoi oferta, apoi follow-up-ul. Nimic uitat.",
+          "summary": "Vânzătorul dvs. aprobă strategia o singură dată. Agentul trimite primul SMS, iar când patronul răspunde „sigur, trimiteți-o”, urmează e-mailul cu oferta.",
+          "stages": [
+            "Strategie aprobată",
+            "Trimite SMS-ul",
+            "Patronul răspunde",
+            "Trimite oferta pe e-mail",
+            "Follow-up programat"
+          ]
+        },
+        "stock": {
+          "label": "Stoc",
+          "title": "Oferă doar ce există în depozitul frigorific.",
+          "summary": "Înainte de fiecare ofertă agentul verifică stocul. IPA-ul epuizat săptămâna trecută nu apare pe listă; noua pale ale sosită ieri, da.",
+          "stages": [
+            "Ofertă solicitată",
+            "Verifică stocul",
+            "Întocmește oferta",
+            "În regulile dvs.",
+            "Trimisă, corectă"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Întocmește lista cât timp fierbeți berea",
+          "text": "În fiecare săptămână rulează o verificare pentru regiunea indicată. Pub-urile și proprietarii noi apar pe listă, împreună cu berile pe care le servesc.",
+          "demo": {
+            "source": "Pub-uri · Yorkshire",
+            "query": "pub-uri cu bere artizanală",
+            "found": [
+              "The Grey Horse, Leeds · 8 robinete cu bere artizanală",
+              "Alternativa Brewdog: Northern Monk Refectory",
+              "The Fox, Harrogate · proprietar nou"
+            ],
+            "chip": "142 de pub-uri pe listă · 19 noi săptămâna aceasta"
+          }
+        },
+        {
+          "title": "Începe cu un SMS, cum ați convenit",
+          "text": "Primul mesaj este scurt și se trimite prin SMS. Vânzătorul dvs. aprobă lotul în #vânzări; un răspuns mută conversația pe e-mail, unde se află oferta.",
+          "demo": {
+            "channel": "vânzări",
+            "members": "2 persoane · 1 agent",
+            "person": "Priya Shah",
+            "agent": "Scout",
+            "ask": "Lotul 3 arată bine — trimiteți SMS-urile.",
+            "reply": "Trimise 40 de SMS-uri. 11 au răspuns da; ofertele lor au fost trimise pe e-mail, iar follow-up-urile sunt programate.",
+            "chip": "11 clienți potențiali interesați, predați Priyei"
+          }
+        },
+        {
+          "title": "Verifică stocul înainte să promită",
+          "text": "Oferta primită de pub corespunde depozitului frigorific. Dacă o bere se termină, agentul o înlocuiește cu una pe care o aveți.",
+          "demo": {
+            "system": "Stocuri · Depozit frigorific",
+            "ask": "IPA a rămas la 4 butoaie — ofer în schimb pale ale?",
+            "chip": "Ofertă trimisă cu pale ale · IPA reținută",
+            "items": [
+              "Pale ale (cask)",
+              "IPA (keg)",
+              "Stout (cask)"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Vânzătorii decid strategia; agenții fac munca de pregătire",
+        "text": "Strategia — mai întâi SMS, cui să sunați, ce să oferiți — se stabilește între vânzătorii dvs. și agenți, în #vânzări, iar fiecare lot pleacă doar după ce îl aprobă o persoană. Când un pub spune da, agentul îl predă vânzătorului cu tot istoricul. Echipa dvs. își petrece ziua cu clienții interesați și cu degustările, nu cu primele mesaje.",
+        "points": [
+          "Un vânzător aprobă fiecare lot de contactare și fiecare ofertă.",
+          "Un răspuns interesat ajunge la o persoană, cu tot firul conversației.",
+          "Stocul se citește în timp real; un agent nu promite niciodată mai mult decât există."
+        ]
+      }
+    },
+    "escapeRooms": {
+      "intro": [
+        "O locație mică trăiește din rezervări. Formularul de contact se umple noaptea, calendarul de rezervări are goluri pe care nu are nimeni timp să le umple, iar newsletterul pleacă atunci când cineva ajunge în sfârșit la el. Turiștii scriu în japoneză, spaniolă și germană, iar răspunsul pe care îl primesc vine târziu sau în altă limbă.",
+        "Cu Nessie, agenții locației citesc fiecare formular și fiecare e-mail, răspund pe baza a ceea ce le-ați spus despre camerele dvs., țin calendarul și trimit newsletterul fiecărui om în limba în care a scris. Când o cameră se inundă și sâmbăta trebuie mutată, agentul găsește pe toți cei rezervați și îi anunță înainte să plece de acasă."
+      ],
+      "lines": {
+        "bookings": {
+          "label": "Rezervări",
+          "title": "Fiecare solicitare devine o rezervare sau un răspuns clar.",
+          "summary": "O familie japoneză întreabă despre sâmbătă la miezul nopții. Când vă treziți, ei sunt deja rezervați și au indicațiile.",
+          "stages": [
+            "Formular la miezul nopții",
+            "Îl citește în japoneză",
+            "Verifică calendarul",
+            "În regulile dvs.",
+            "Rezervat și confirmat"
+          ]
+        },
+        "incident": {
+          "label": "Un incident",
+          "title": "Când sâmbăta trebuie mutată, toți află înainte să plece de acasă.",
+          "summary": "Un mesaj de la dvs.: „Camera Faraonului este închisă în weekendul acesta.” Agentul găsește toate rezervările, pregătește oferta de reprogramare și o trimite când îi spuneți.",
+          "stages": [
+            "Îl raportați",
+            "Găsește rezervările",
+            "Pregătește ofertele",
+            "Aprobați",
+            "Toți sunt anunțați"
+          ]
+        },
+        "newsletter": {
+          "label": "Newsletter",
+          "title": "Un newsletter, scris o dată, citit în douăsprezece limbi.",
+          "summary": "Scrieți noutățile despre noua cameră. Fiecare abonat o primește în limba în care s-a înscris, iar agentul urmărește cu persoanele care l-au deschis.",
+          "stages": [
+            "Scrieți noutățile",
+            "Traduce pentru fiecare cititor",
+            "Aprobați",
+            "Trimite pe lista de abonați",
+            "Urmărește pe cei care l-au deschis"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Răspunde la formular înainte să vă treziți",
+          "text": "Fiecare formular de contact este citit, primește răspuns din notele dvs. despre camere și este rezervat dacă vizitatorul cere un interval.",
+          "demo": {
+            "from": "Yuki Tanaka",
+            "ask": "土曜日の午後、4人で予約できますか？",
+            "slots": [
+              "Sâm 13:00",
+              "Sâm 14:30",
+              "Sâm 16:00",
+              "Sâm 17:30"
+            ],
+            "chip": "Rezervat sâm 16:00 · confirmat în japoneză"
+          }
+        },
+        {
+          "title": "Anunță vizitatorii rezervați despre o schimbare",
+          "text": "Un incident, o închidere sau o deschidere mai târzie: agentul găsește cine este afectat și trimite fiecăruia un singur mesaj în limba lui.",
+          "demo": {
+            "channel": "E-mail · 14 rezervări sâmbătă",
+            "message": "Camera Faraonului este închisă sâmbătă. Iată două intervale noi sau o rambursare integrală.",
+            "languages": [
+              "japoneză",
+              "spaniolă",
+              "germană"
+            ],
+            "chip": "14 trimise · 9 reprogramate · 2 rambursate"
+          }
+        },
+        {
+          "title": "Menține newsletterul în mișcare",
+          "text": "Lista crește din formularul de înscriere de pe site-ul dvs. Agentul pregătește e-mailul lunii; dvs. îl aprobați; pleacă, iar agentul raportează cine l-a deschis.",
+          "demo": {
+            "when": "Prima luni · 09:00",
+            "chores": [
+              "Redactează newsletterul lunii",
+              "Traduce în 12 limbi",
+              "Raportează cine l-a deschis luna trecută"
+            ],
+            "chip": "Ciornă gata pentru aprobarea dvs."
+          }
+        }
+      ],
+      "together": {
+        "title": "Încă locația dvs., încă vocea dvs.",
+        "text": "Agenții lucrează în aceleași canale ca personalul dvs. O întrebare despre un grup de douăzeci se ridică în #rezervări, iar persoana de tură răspunde; agentul face restul. Nimic nu pleacă spre vizitatori fără aprobarea dvs., iar când corectați un răspuns o dată, nu mai revine.",
+        "points": [
+          "Aprobați fiecare mesaj despre o schimbare a unei rezervări.",
+          "Personalul și agenții plănuiesc weekendul într-un singur canal.",
+          "Un vizitator care preferă un om primește unul: agentul predă conversația."
+        ]
+      }
+    },
+    "hotels": {
+      "intro": [
+        "Oaspeții întreabă aceleași lucruri la orice oră: pot face check-in devreme, există parcare, cât e până la gară, puteți trimite factura. Persoana de la recepție răspunde la ce poate, iar restul așteaptă dimineața.",
+        "Agenții Nessie cunosc tot ce știți despre proprietate și răspund din aceste informații, în limba oaspetelui, pe canalul pe care l-a folosit. Preiau solicitările de rezervare, trimit detaliile sosirii și semnalează orice neobișnuit echipei dvs., în canalul în care lucrați deja."
+      ],
+      "lines": {
+        "enquiry": {
+          "label": "Solicitări",
+          "title": "O solicitare la 2 dimineața este o rezervare până la 2:05.",
+          "summary": "Oaspetele scrie în germană, agentul verifică disponibilitatea și tarifele dvs. și răspunde în germană, cu linkul de rezervare.",
+          "stages": [
+            "Oaspetele scrie",
+            "Verifică disponibilitatea",
+            "Indică tariful dvs.",
+            "În regulile dvs.",
+            "Rezervat"
+          ]
+        },
+        "arrival": {
+          "label": "Sosiri",
+          "title": "Fiecare oaspete are ce îi trebuie înainte să sosească.",
+          "summary": "Cu trei zile înainte, fiecare oaspete primește indicațiile, codul ușii și recomandările locale, în limba lui, iar agentul răspunde la mesaje.",
+          "stages": [
+            "Cu trei zile înainte",
+            "Redactează mesajul de bun venit",
+            "Traduce pentru fiecare oaspete",
+            "Trimite pe WhatsApp",
+            "Răspunde la mesaje"
+          ]
+        },
+        "phone": {
+          "label": "Telefonul",
+          "title": "Telefonul este luat atunci când nu e nimeni la recepție.",
+          "summary": "Agentul preia apelul, răspunde la ce poate din notele dvs. și lasă un rezumat pentru tura de dimineață cu ce nu a putut rezolva.",
+          "stages": [
+            "Sună telefonul",
+            "Agentul răspunde",
+            "Verifică notele dvs.",
+            "Rezumat către #recepție",
+            "Dimineața se face follow-up"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Răspunde oaspetelui în limba lui",
+          "text": "Oaspetele scrie în germană; agentul răspunde în germană, pe baza descrierii dvs. a camerelor și a regulamentului casei.",
+          "demo": {
+            "from": "Lena Fischer",
+            "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
+            "working": "Verific plecările de vineri…",
+            "checked": "Camera 4 este liberă de la 10:00 vineri",
+            "agent": "Recepție",
+            "subject": "Früher Check-in",
+            "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
+            "chip": "Răspuns în germană în 2 minute"
+          }
+        },
+        {
+          "title": "Trimite detaliile sosirii tuturor",
+          "text": "Un mesaj de bun venit, scris o dată de dvs., ajunge la fiecare oaspete care sosește, în limba lui, cu trei zile înainte de călătorie.",
+          "demo": {
+            "channel": "WhatsApp · sosiri vineri",
+            "message": "Camera dvs. este pregătită de la 15:00. Codul ușii și indicațiile sunt mai jos.",
+            "languages": [
+              "germană",
+              "franceză",
+              "italiană"
+            ],
+            "chip": "11 trimise · 3 întrebări răspunse"
+          }
+        },
+        {
+          "title": "Ridică ce nu poate rezolva",
+          "text": "Un oaspete vrea check-out târziu într-o zi plină. Agentul întreabă în #recepție, iar persoana de tură decide dintr-un clic.",
+          "demo": {
+            "channel": "recepție",
+            "members": "3 persoane · 1 agent",
+            "person": "Recepția",
+            "agent": "Sam",
+            "ask": "Camera 7 cere check-out la 14:00 duminică — camera se pregătește la 15:00. Permitem?",
+            "reply": "Da, permiteți. Spuneți-le că 14:00 este în regulă.",
+            "chip": "Oaspetele informat în 1 minut"
+          }
+        }
+      ],
+      "together": {
+        "title": "Echipa stabilește regulile; agenții le respectă",
+        "text": "Regulamentul casei, tarifele și excepțiile sunt ale dvs. Agenții lucrează în limitele lor și întreabă când ceva iese din tipar. Recepția, serviciul de curățenie și agenții împart aceleași canale, astfel încât o sosire târzie sau un boiler defect este un singur fir de discuție pe care îl vede toată lumea.",
+        "points": [
+          "Tarifele și rambursările se schimbă doar cu aprobarea unei persoane.",
+          "O reclamație a unui oaspete ajunge întotdeauna la o persoană.",
+          "Serviciul de curățenie vede lista de sosiri a agentului în același canal."
+        ]
+      }
+    },
+    "restaurants": {
+      "intro": [
+        "Un restaurant funcționează cu zeci de decizii mici pe zi, pentru care nimeni nu are timp în timpul serviciului: comanda de la furnizor, masa rezervată de două ori, recenzia care cere un răspuns, clienții fideli care ar trebui să afle de specialul de vineri.",
+        "Agenții Nessie se conectează la sistemul de stocuri, la registrul de rezervări și la conturile de social media. Urmăresc stocul și observă că chiftelele pentru burger, crustaceele și unele legume se vor termina înainte de sâmbătă. Miercuri vă întreabă: „Doriți să plasez comanda, ca să nu rămânem fără produse în weekend?” Spuneți da, și e gata."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Stoc",
+          "title": "Comanda pleacă miercuri, nu sâmbătă dimineața.",
+          "summary": "Agentul citește sistemul de stocuri în fiecare zi. Când vede că weekendul va fi insuficient, pregătește comanda de la furnizor și vă întreabă o dată.",
+          "stages": [
+            "Citește stocul",
+            "Vede lipsa",
+            "Pregătește comanda",
+            "Aprobați",
+            "Livrată vineri"
+          ]
+        },
+        "reviews": {
+          "label": "Recenzii",
+          "title": "Fiecare recenzie primește răspuns, pe tonul dvs.",
+          "summary": "O recenzie apare pe Google sau Instagram. Agentul răspunde așa cum l-ați învățat; o reclamație așteaptă o persoană.",
+          "stages": [
+            "Recenzie publicată",
+            "Citește rezervarea",
+            "Pregătește răspunsul",
+            "În regulile dvs.",
+            "Răspuns trimis"
+          ]
+        },
+        "regulars": {
+          "label": "Clienții fideli",
+          "title": "Clienții fideli află de specialul de vineri prin SMS.",
+          "summary": "Bucătarul scrie specialul în #bucătărie. Agentul îl transformă într-un mesaj WhatsApp sau SMS pentru clienții care au spus că vor să afle, și notează răspunsurile.",
+          "stages": [
+            "Bucătarul postează specialul",
+            "Pregătește mesajul",
+            "Aprobați",
+            "Trimis clienților fideli",
+            "Răspunsurile notate"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Urmărește stocul pentru dvs.",
+          "text": "Conectat la sistemul dvs. de gestiune a stocurilor, agentul vede ce se termină și ce vor cere rezervările din weekend.",
+          "demo": {
+            "system": "Stocuri · Bucătărie",
+            "ask": "Doriți să plasez comanda miercuri, ca să nu rămânem fără produse în weekend?",
+            "chip": "Comandă aprobată · livrare vineri la 07:00",
+            "items": [
+              "Chiftele pentru burger",
+              "Crustacee",
+              "Legume"
+            ]
+          }
+        },
+        {
+          "title": "Răspunde la o recenzie cum ați răspunde dvs.",
+          "text": "Agentul a citit răspunsurile dvs. anterioare și rezervarea la care se referă recenzia. Un mulțumesc pleacă direct; o reclamație este pregătită pentru dvs.",
+          "demo": {
+            "network": "Instagram · @thecornerbistro",
+            "post": "Specialul de vineri: tagliatelle cu ciuperci de pădure. Rezervați o masă prin link.",
+            "person": "Marta Ruiz",
+            "comment": "Este vegetarian? Vin vineri cu sora mea!",
+            "reply": "Da, este — și avem o masă pentru doi la 19:30, dacă vă convine. Vă rețin masa?",
+            "chip": "Răspuns în 3 minute · masă rezervată"
+          }
+        },
+        {
+          "title": "Preia rezervarea dintr-un SMS",
+          "text": "Un client obișnuit scrie la numărul restaurantului. Agentul verifică registrul, oferă mesele libere și confirmă pe cea aleasă.",
+          "demo": {
+            "from": "Daniel Kowalski",
+            "ask": "Masă pentru 6, sâmbătă seara?",
+            "slots": [
+              "Sâm 18:00",
+              "Sâm 18:30",
+              "Sâm 20:00",
+              "Sâm 21:00"
+            ],
+            "chip": "Rezervat sâm 20:00 · confirmat prin SMS"
+          }
+        }
+      ],
+      "together": {
+        "title": "Bucătăria, sala și agenții într-o singură cameră",
+        "text": "Bucătarul, managerul și agenții împart aceleași canale. Specialul este postat în #bucătărie de o persoană; agentul îl transformă în mesaj pentru clienții fideli. O comandă de la furnizor așteaptă aprobarea patronului. Dacă agentul greșește un răspuns o dată, îi spuneți, și nu se mai întâmplă.",
+        "points": [
+          "Patronul aprobă fiecare comandă de la furnizor și fiecare rambursare.",
+          "O reclamație nu primește niciodată răspuns doar de la un agent.",
+          "Personalul vede ce a trimis agentul și cui, în același fir."
+        ]
+      }
+    },
+    "accountants": {
+      "intro": [
+        "Timpul unui cabinet de contabilitate dispare în urmărirea documentelor: extrasele de cont care nu au sosit, chitanțele pe care clienții le uită mereu, declarația de TVA care trebuie depusă peste nouă zile și încă nu are cifre. Partenerul care ar trebui să consilieze trimite e-mailuri de reamintire.",
+        "Agenții Nessie cunosc termenele fiecărui client și ce lipsește pentru fiecare. Cer politicos, pe tonul dvs., pe canalul la care răspunde clientul, și vă spun cine este încă în urmă. Un client nou este preluat de agent: scrisoarea de angajament, chestionarul, accesul la sistemul de contabilitate. Oamenii dvs. consiliază."
+      ],
+      "lines": {
+        "chase": {
+          "label": "Urmărire",
+          "title": "Documentele lipsă sunt cerute în fiecare săptămână, pe tonul dvs.",
+          "summary": "Agentul știe ce lipsește pentru fiecare client și îl cere. Când sosește, îl arhivează și bifează lista. Vedeți cine este încă în urmă.",
+          "stages": [
+            "Verificare de luni",
+            "Găsește ce lipsește",
+            "Cere de la fiecare client",
+            "Arhivează ce sosește",
+            "Vedeți cine este în urmă"
+          ]
+        },
+        "deadlines": {
+          "label": "Termene",
+          "title": "Fiecare depunere este pe tablă, cu data ei.",
+          "summary": "TVA, încheierea exercițiului, declarațiile de confirmare: agentul le ține pe tablă, le mută pe măsură ce lucrarea avansează și vă avertizează cu două săptămâni înainte.",
+          "stages": [
+            "Termen stabilit",
+            "Urmărește lucrarea",
+            "Avertizează cu două săptămâni",
+            "Partenerul verifică",
+            "Depus"
+          ]
+        },
+        "onboarding": {
+          "label": "Clienți noi",
+          "title": "Un client nou este pregătit înainte de prima întâlnire.",
+          "summary": "Scrisoarea de angajament trimisă, chestionarul completat, accesul la sistemul de contabilitate cerut: agentul face configurarea și vă spune ce a aflat.",
+          "stages": [
+            "Clientul se înscrie",
+            "Trimite scrisoarea",
+            "Adună răspunsurile",
+            "Partenerul confirmă",
+            "Gata de consiliere"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Urmărește ce lipsește",
+          "text": "În fiecare luni, agentul scrie clienților care mai datorează documente, pe tonul dvs., și vă spune cine este în urmă.",
+          "demo": {
+            "when": "În fiecare luni · 08:00",
+            "chores": [
+              "Cere extrasele de la 9 clienți",
+              "Arhivează 4 care au sosit",
+              "Raportează cine este în urmă"
+            ],
+            "chip": "3 clienți încă în urmă · partenerul a fost anunțat"
+          }
+        },
+        {
+          "title": "Răspunde la întrebările trimestriale",
+          "text": "„Pot deduce asta?” „Când se depune TVA-ul?” Agentul răspunde din îndrumările dvs.; orice ține de consiliere așteaptă un contabil.",
+          "demo": {
+            "from": "Tom Barker",
+            "ask": "Când trebuie depusă declarația noastră de TVA și ce mai aveți nevoie de la mine?",
+            "working": "Verific termenele lui Tom și lista de documente…",
+            "checked": "Scadentă 7 februarie · lipsesc 2 extrase bancare",
+            "agent": "Ashdown",
+            "subject": "Declarația de TVA",
+            "reply": "Scadentă pe 7 februarie. Mai avem nevoie de extrasele pe octombrie și noiembrie.",
+            "chip": "Răspuns în 1 minut · nu s-a dat niciun sfat"
+          }
+        },
+        {
+          "title": "Ține tabla la zi",
+          "text": "Fiecare termen este un tichet. Agentul îl mută pe măsură ce lucrarea avansează și îi cere partenerului să verifice înainte de depunere.",
+          "demo": {
+            "ask": "Depuneți declarația de TVA pentru Barker Ltd · 4.120 £ de plată",
+            "chip": "Verificată și depusă de Priya"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agenții urmăresc; contabilii consiliază",
+        "text": "Cabinetul și agenții săi împart un canal pentru fiecare client. Agentul se ocupă de urmărire, de arhivare și de configurare; un partener verifică fiecare depunere și dă fiecare sfat. Agentul nu consiliază niciodată și, când nu e sigur, întreabă în canal.",
+        "points": [
+          "Un partener verifică fiecare depunere înainte să plece.",
+          "Sfatul vine de la o persoană; agentul răspunde doar la fapte, din îndrumările dvs.",
+          "Clienții pot ajunge oricând la contabilul lor, nu doar la agent."
+        ]
+      }
+    },
+    "charities": {
+      "intro": [
+        "O organizație mică de caritate are o singură persoană care se ocupă de strângerea de fonduri, de comunicare și de programul voluntarilor, de obicei în același timp. Granturile rămân nesolicitate pentru că nimeni nu le-a văzut; donatorii sunt mulțumiți cu întârziere; voluntarii află de sâmbătă vinerea seara.",
+        "Agenții Nessie cercetează peste noapte granturile pentru care sunteți eligibili și pregătesc cererile din raportul dvs. anual, din politicile dvs. și din proiectele depuse anterior. Cinci sunt gata pentru aprobarea dvs. dimineața, iar agentul propune să verifice din nou la fiecare două săptămâni. Fiecare donație primește o mulțumire pe vocea dvs., iar voluntarii află despre sâmbătă luni."
+      ],
+      "lines": {
+        "grants": {
+          "label": "Granturi",
+          "title": "Fiecare grant pentru care vă calificați, găsit și pregătit.",
+          "summary": "Fundații, consilii locale, fonduri de loterie: agentul compară criteriile cu activitatea dvs. și pregătește cererile potrivite, din documentele dvs.",
+          "stages": [
+            "Caută peste noapte",
+            "Verifică eligibilitatea",
+            "Pregătește din documentele dvs.",
+            "Aprobați",
+            "Depusă"
+          ]
+        },
+        "donors": {
+          "label": "Donatori",
+          "title": "Fiecare donator mulțumit în aceeași zi.",
+          "summary": "Vine o donație; agentul scrie mulțumirea așa cum ar scrie directorul dvs., adaugă donatorul pe lista potrivită și notează ce îl interesează.",
+          "stages": [
+            "Donația sosește",
+            "Pregătește mulțumirea",
+            "În regulile dvs.",
+            "Adaugă în CRM",
+            "Mulțumit"
+          ]
+        },
+        "volunteers": {
+          "label": "Voluntari",
+          "title": "Sâmbăta se organizează luni.",
+          "summary": "Agentul întreabă cine poate veni, completează programul, trimite detaliile pe WhatsApp, în limba fiecărui voluntar, și îi spune coordonatorului cine lipsește.",
+          "stages": [
+            "Eveniment pe tablă",
+            "Întreabă cine poate veni",
+            "Completează programul",
+            "Verifică coordonatorul",
+            "Toți sunt informați"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Găsește granturile peste noapte",
+          "text": "Întrebați o dată. Agentul caută, verifică criteriile față de organizația dvs. și revine cu cele pe care le puteți câștiga.",
+          "demo": {
+            "source": "Finanțatori de granturi · Regatul Unit",
+            "query": "sport pentru tineret, sub 25.000 £",
+            "found": [
+              "Sport England · granturi mici, 3 săpt.",
+              "Community Fund · Granturi pentru toți",
+              "Fundația comitatului · program pentru tineret"
+            ],
+            "chip": "5 cereri pregătite pentru aprobare"
+          }
+        },
+        {
+          "title": "Așteaptă aprobarea dvs. înainte de depunere",
+          "text": "Fiecare cerere este pregătită din documentele dvs. și așteaptă ca persoana responsabilă să o citească și să apese Aprobă.",
+          "demo": {
+            "ask": "Depuneți granturile mici Sport England · 9.800 £",
+            "chip": "Aprobată de Hana · depusă"
+          }
+        },
+        {
+          "title": "Informează voluntarii",
+          "text": "Un mesaj despre sâmbătă ajunge la fiecare voluntar din program, în limba lui, pe WhatsApp.",
+          "demo": {
+            "channel": "WhatsApp · voluntarii de sâmbătă (18)",
+            "message": "Sâmbătă: ne întâlnim la pavilion la 09:00. Vestă reflectorizantă și mănuși asigurate; aduceți apă.",
+            "languages": [
+              "engleză",
+              "urdu",
+              "poloneză"
+            ],
+            "chip": "18 trimise · 16 confirmați · 2 urmăriți"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agenții caută; oamenii dvs. decid ce să ceară",
+        "text": "Directorul, responsabilul pentru strângerea de fonduri și agenții lucrează în aceleași canale. Agentul aduce granturile și ciornele; oamenii decid ce să depună și ce se angajează organizația să facă. Relațiile cu donatorii rămân la oameni; agentul se asigură că nimeni nu este uitat.",
+        "points": [
+          "O persoană aprobă fiecare cerere și fiecare mesaj către donatori.",
+          "Agentul explică de ce se potrivește un grant și învață din ce refuzați.",
+          "Voluntarii și donatorii pot ajunge oricând la o persoană."
+        ]
+      }
+    },
+    "clinics": {
+      "intro": [
+        "Oricine lucrează cu programări cunoaște costul unui telefon mut: rezervarea care a mers la salonul de alături pentru că nu a răspuns nimeni, intervalul care a rămas gol pentru că anularea a venit la 8 dimineața.",
+        "Agenții Nessie răspund la telefon, în chatul de pe site, pe WhatsApp și prin e-mail. Trec programările în agendă, trimit reamintirea cu două zile înainte și, când cineva anulează, oferă intervalul celor de pe lista de așteptare înainte ca recepționera să-și pună haina jos. Întrebările la care răspundeți de douăzeci de ori pe zi primesc răspuns din notele dvs."
+      ],
+      "lines": {
+        "booking": {
+          "label": "Programări",
+          "title": "Programat pe canalul pe care l-au folosit.",
+          "summary": "Un mesaj, un apel, un mesaj pe Instagram: agentul citește agenda, oferă intervalele și confirmă pe cel ales.",
+          "stages": [
+            "Clientul scrie sau sună",
+            "Citește agenda",
+            "Oferă intervale libere",
+            "În regulile dvs.",
+            "Programat și reamintit"
+          ]
+        },
+        "cancellation": {
+          "label": "Anulări",
+          "title": "Un interval anulat este reocupat înainte să vă coste.",
+          "summary": "Ora 10:00 se anulează la 08:10. Până la 08:20, agentul l-a oferit celor trei persoane aflate pe lista de așteptare, iar primul care spune da îl primește.",
+          "stages": [
+            "Anulare la 08:10",
+            "Citește lista de așteptare",
+            "Oferă intervalul",
+            "Primul da câștigă",
+            "Agenda din nou plină"
+          ]
+        },
+        "questions": {
+          "label": "Întrebări",
+          "title": "Cele douăzeci de întrebări zilnice, răspunse din notele dvs.",
+          "summary": "Parcare, prețuri, ce trebuie adus, cât durează: agentul răspunde din ce ați scris o dată. Orice ține de medical sau este neobișnuit ajunge la o persoană.",
+          "stages": [
+            "Sosește o întrebare",
+            "Verifică notele dvs.",
+            "Răspunde simplu",
+            "Neobișnuit → o persoană",
+            "Răspuns dat"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Programează din SMS",
+          "text": "Clientul scrie la numărul studioului. Agentul citește agenda și oferă intervalele libere; programarea și reamintirea se fac dintr-o dată.",
+          "demo": {
+            "from": "Sofia Rossi",
+            "ask": "Există vreo șansă pentru tuns și vopsit joi după-amiază?",
+            "slots": [
+              "Joi 13:00",
+              "Joi 14:30",
+              "Joi 16:00",
+              "Vin 10:00"
+            ],
+            "chip": "Programată joi 16:00 cu Leah · reamintire marți"
+          }
+        },
+        {
+          "title": "Ocupă un loc anulat",
+          "text": "Intervalul este oferit celor de pe lista de așteptare în momentul în care se eliberează, fiecare primind mesajul în limba lui.",
+          "demo": {
+            "channel": "SMS · lista de așteptare, 3 persoane",
+            "message": "Azi s-a eliberat un interval la 10:00. Primul care răspunde îl primește.",
+            "languages": [
+              "engleză",
+              "română",
+              "spaniolă"
+            ],
+            "chip": "Ocupat în 6 minute"
+          }
+        },
+        {
+          "title": "Trimite reamintiri în fiecare zi",
+          "text": "Cu două zile înainte, fiecare programare primește o reamintire. Răspunsurile care cer o schimbare sunt reprogramate; restul sunt confirmate în agendă.",
+          "demo": {
+            "when": "În fiecare zi · 09:00",
+            "chores": [
+              "Reamintește celor 14 clienți de joi",
+              "Reprogramează 2 care au răspuns",
+              "Confirmă restul în agendă"
+            ],
+            "chip": "Gata · 1 risc de neprezentare semnalat"
+          }
+        }
+      ],
+      "together": {
+        "title": "Recepția dvs., cu munca de rutină preluată",
+        "text": "Recepționera și agenții lucrează în același canal. Agentul programează și reamintește; recepționera se ocupă de clientul care vrea să discute și îi spune agentului o dată când ceva trebuie făcut altfel. Orice ține de medical, personal sau neobișnuit este pentru o persoană.",
+        "points": [
+          "Prețurile și taxele de anulare se schimbă doar când spuneți dvs.",
+          "Orice ține de medical sau personal ajunge la o persoană, întotdeauna.",
+          "Personalul vede fiecare programare făcută de agent, în agendă și în canal."
+        ]
+      }
+    },
+    "recruiters": {
+      "intro": [
+        "Ora facturabilă a unui consultant este cea petrecută cu un candidat potrivit pentru un post sau cu un client care urmează să angajeze. Restul zilei merge pe căutare, primele discuții, jonglat cu agendele și urmărirea care nu s-a făcut.",
+        "Agenții Nessie caută pe platformele de joburi și în baza dvs. de date pentru fiecare post, trimit primul mesaj, pun întrebările de screening pe care le-a scris consultantul și programează interviul în ambele agende. Fiecare candidat și fiecare client primește follow-up la timp. Consultantul vede o listă scurtă, nu o grămadă."
+      ],
+      "lines": {
+        "sourcing": {
+          "label": "Căutare",
+          "title": "O listă scurtă pentru fiecare post, până dimineața.",
+          "summary": "Agentul caută pe platforme și în baza dvs. peste noapte, notează fiecare candidat după descriere, iar consultantul începe ziua cu zece nume.",
+          "stages": [
+            "Post deschis",
+            "Caută peste noapte",
+            "Notează potrivirea",
+            "Consultantul alege",
+            "Listă scurtă de 10"
+          ]
+        },
+        "screening": {
+          "label": "Screening",
+          "title": "Prima discuție se face singură, cu întrebările dvs.",
+          "summary": "Agentul scrie fiecărui candidat, pune întrebările consultantului și notează răspunsurile în fișă. Salariul, perioada de preaviz, dreptul de muncă: rezolvate înainte de apel.",
+          "stages": [
+            "Scrie candidatului",
+            "Pune întrebările dvs.",
+            "Notează răspunsurile",
+            "În regulile dvs.",
+            "Gata pentru apel"
+          ]
+        },
+        "interviews": {
+          "label": "Interviuri",
+          "title": "Interviuri programate fără jonglarea cu agendele.",
+          "summary": "Agentul găsește un moment care i se potrivește clientului și candidatului, trimite invitațiile și notițele de pregătire și urmărește feedback-ul după aceea.",
+          "stages": [
+            "Clientul spune da",
+            "Găsește un interval",
+            "Trimite invitațiile",
+            "Urmărește feedback-ul",
+            "Etapa ofertei"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Caută peste noapte",
+          "text": "Platformele de joburi și baza dvs. de date sunt citite în fiecare noapte pentru fiecare post deschis. Ce se potrivește este notat și așteaptă dimineața.",
+          "demo": {
+            "source": "Platforme + baza de date · 6 posturi deschise",
+            "query": "QS senior, Manchester",
+            "found": [
+              "J. Okafor · QS, 7 ani, preaviz 4 săpt.",
+              "M. Lindqvist · QS senior, contract",
+              "A. Byrne · QS, se mută la Manchester"
+            ],
+            "chip": "10 pe lista scurtă pentru Dan"
+          }
+        },
+        {
+          "title": "Face prima discuție",
+          "text": "Întrebările dvs., puse de agent, cu răspunsurile notate în fișa candidatului înainte ca consultantul să ridice telefonul.",
+          "demo": {
+            "agents": [
+              "Caută",
+              "Verifică",
+              "Programează"
+            ],
+            "chip": "Verificat și programat · un fir de discuție pentru fiecare candidat"
+          }
+        },
+        {
+          "title": "Programează interviul",
+          "text": "Agentul găsește intervalul pe care îl pot ține ambele părți și trimite invitațiile, adresa și notițele de pregătire.",
+          "demo": {
+            "from": "Manager de recrutare, Fairbank",
+            "ask": "Îl putem vedea pe J. Okafor săptămâna aceasta?",
+            "slots": [
+              "Mar 10:00",
+              "Mie 14:00",
+              "Joi 11:00",
+              "Vin 09:30"
+            ],
+            "chip": "Programat joi 11:00 · ambele părți invitate"
+          }
+        }
+      ],
+      "together": {
+        "title": "Consultanții plasează; agenții mențin fluxul",
+        "text": "Biroul și agenții împart un canal pentru fiecare post. Agentul aduce lista scurtă și motivele ei; consultantul alege pe cine sună și îi spune agentului ce să caute data viitoare. Ofertele, tarifele și tot ce ar deranja un client sunt făcute de oameni.",
+        "points": [
+          "Un consultant aprobă fiecare listă scurtă și fiecare mesaj către client.",
+          "Agentul învață regulile biroului o dată și le respectă.",
+          "Candidații și clienții pot ajunge oricând la consultant, nu doar la agent."
+        ]
+      }
+    },
+    "architects": {
+      "intro": [
+        "Lucrările pe care le caută un birou de arhitectură sunt publicate în fiecare zi undeva: pe portalul de achiziții al unui consiliu local, pe lista de licitații a unei asociații de locuințe, într-un comunicat de presă al unei companii mari despre un sit nou. Nimeni dintr-un birou de opt persoane nu are ore să le citească pe toate, așa că biroul află de lucrare când o câștigă un concurent.",
+        "Spuneți agentului de cercetare ce să urmărească — de exemplu toate primăriile din Regatul Unit și cele mai mari 500 de companii — și el își construiește singur lista: găsește fiecare primărie și portalul ei de achiziții, le cartografiază pe regiuni și le verifică după programul stabilit de dvs. Citește anunțurile companiilor în căutarea a tot ce va avea nevoie de un arhitect. Când ceva se potrivește, agentul citește cerința, o compară cu portofoliul dvs. și redactează expresia de interes. Dvs. veniți la patru propuneri, le citiți și le aprobați pe cele pentru care merită să licitați."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Licitații",
+          "title": "Fiecare portal de primărie cerut de dvs., citit în fiecare noapte.",
+          "summary": "Cereți toate primăriile din țară, iar agentul le găsește pe toate, identifică portalul fiecăreia, le citește peste noapte și păstrează ce se potrivește biroului.",
+          "stages": [
+            "Urmărește fiecare consiliu",
+            "Citește cerința",
+            "Verifică potrivirea",
+            "Pregătește oferta",
+            "Pe biroul dvs. la 8"
+          ]
+        },
+        "companies": {
+          "label": "Clienți mari",
+          "title": "Când o companie mare plănuiește o clădire, aflați primii.",
+          "summary": "Un sediu nou, o extindere de fabrică, un lanț de magazine: agentul citește anunțurile și cererile de autorizare și pregătește primul contact.",
+          "stages": [
+            "Compania anunță",
+            "Citește planurile",
+            "Pregătește abordarea",
+            "Aprobați",
+            "Întâlnire programată"
+          ]
+        },
+        "bid": {
+          "label": "Oferta",
+          "title": "Propunerea este pregătită din lucrările dvs. anterioare.",
+          "summary": "Agentul scrie din portofoliul dvs., din tarifele de onorariu și din documentele dvs. Arhitecții dvs. redactează partea de concept; agentul se ocupă de formulare, termene și depunere.",
+          "stages": [
+            "Alegeți oferta",
+            "Pregătește din documentele dvs.",
+            "Arhitecții redactează",
+            "Partenerul aprobă",
+            "Depusă la timp"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Citește portalurile peste noapte",
+          "text": "Fiecare primărie din lista construită pentru dvs., după programul stabilit de dvs. Ce găsește este verificat în raport cu portofoliul dvs. înainte să vedeți.",
+          "demo": {
+            "source": "Portaluri ale consiliilor · 317 urmărite",
+            "query": "servicii de arhitectură",
+            "found": [
+              "Consiliul Leeds · extindere de școală primară",
+              "Consiliul Bristol · renovare de bibliotecă",
+              "Consiliul Kent · cadru pentru 40 de locuințe"
+            ],
+            "chip": "4 propuneri pregătite pentru ora 08:00"
+          }
+        },
+        {
+          "title": "Are ofertele pregătite pentru aprobarea dvs.",
+          "text": "Fiecare ciornă așteaptă un partener. O citiți la cafea și o aprobați, o trimiteți înapoi cu observații sau o abandonați.",
+          "demo": {
+            "ask": "Depuneți oferta: renovarea bibliotecii din Bristol, onorariu de 48.000 £",
+            "chip": "Aprobată de Marek · depusă la 09:12"
+          }
+        },
+        {
+          "title": "Nu ratează niciun termen",
+          "text": "Fiecare ofertă activă este pe tablă, cu termenul ei. Agentul urmărește documentele de care mai are nevoie de la echipa dvs., în canal.",
+          "demo": {
+            "when": "În fiecare dimineață · 07:30",
+            "chores": [
+              "Bristol: 6 zile rămase, 2 documente lipsă",
+              "Cadrul Kent: întrebări răspunse",
+              "Leeds: depusă, așteaptă rezultatul"
+            ],
+            "chip": "Tabla actualizată · 2 persoane notificate"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agenții găsesc lucrările; arhitecții decid ce urmăresc",
+        "text": "Pentru care oferte se licitează este o discuție între parteneri și agenți, într-un canal, în fiecare dimineață. Agentul aduce lista scurtă și motivele ei; partenerii aleg. Conceptul rămâne la arhitecți; formularele, termenele și urmărirea revin agenților.",
+        "points": [
+          "Un partener aprobă fiecare ofertă înainte de depunere.",
+          "Arhitecții redactează propunerea în același fir în care a fost scrisă de agent.",
+          "Agentul explică de ce a pus o licitație pe listă scurtă și învață din ce renunțați."
+        ]
+      }
+    },
+    "builders": {
+      "intro": [
+        "O firmă de construcții pierde lucrări în două locuri: licitațiile pe care nu le-a văzut și ofertele care au plecat cu o săptămână întârziere pentru că estimatorul era pe șantier. Apoi pierde bunăvoința clientului, când acesta trebuie să sune ca să întrebe de ce nu a venit tencuitorul.",
+        "Spuneți agenților Nessie ce portaluri de licitații și ce asociații de locuințe să urmărească în zonele în care lucrați; ei citesc fiecare solicitare care ajunge în căsuța de e-mail a firmei și redactează oferta din lista dvs. de prețuri. În timpul lucrării, transformă mesajul responsabilului de șantier din canal în actualizarea pe care o primește clientul prin SMS și comandă materialele înainte ca un camion să trebuiască să aștepte."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Licitații",
+          "title": "Fiecare lucrare publică din zona dvs., găsită în ziua în care e publicată.",
+          "summary": "Consiliile, asociațiile de locuințe și școlile își publică lucrările. Agentul le citește pe toate și păstrează lucrările pe care le poate face firma dvs.",
+          "stages": [
+            "Urmărește portalurile",
+            "Citește lucrarea",
+            "Verifică capacitatea",
+            "Pregătește oferta",
+            "Decideți dvs."
+          ]
+        },
+        "quotes": {
+          "label": "Oferte",
+          "title": "Oferta este pregătită din lista dvs. de prețuri în aceeași zi.",
+          "summary": "Un proprietar scrie pe e-mail despre o extindere. Agentul pune întrebările pe care le puneți întotdeauna, pregătește oferta din tarifele dvs., iar estimatorul o verifică.",
+          "stages": [
+            "Solicitare sosită",
+            "Pune întrebările dvs.",
+            "Pregătește din lista de prețuri",
+            "Estimatorul aprobă",
+            "Ofertă trimisă"
+          ]
+        },
+        "site": {
+          "label": "Pe șantier",
+          "title": "Clientul află înainte să fie nevoit să întrebe.",
+          "summary": "Responsabilul de șantier scrie „tencuitorul s-a mutat pe joi” în canalul lucrării. Agentul îi spune clientului prin SMS și reprogramează livrarea.",
+          "stages": [
+            "Responsabilul postează",
+            "Îi spune clientului",
+            "Mută livrarea",
+            "În regulile dvs.",
+            "Nimeni nu mai sună"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Găsește licitațiile pe care le poți câștiga",
+          "text": "Agentul citește fiecare portal din zona dvs. și elimină ce nu puteți face: prea departe, prea mare, altă specialitate.",
+          "demo": {
+            "source": "Licitații · în raza de 64 km",
+            "query": "lucrări de construcții",
+            "found": [
+              "Asociație de locuințe · 12 renovări de bucătării",
+              "Consiliul parohial · acoperiș de sală",
+              "Trust de academii · bloc de clase"
+            ],
+            "chip": "3 se potrivesc · oferte pregătite pentru patron"
+          }
+        },
+        {
+          "title": "Ține clientul la curent",
+          "text": "O linie de la responsabilul de șantier devine un SMS pentru client, în vocea firmei, cu noua dată.",
+          "demo": {
+            "channel": "lucrare-17-oakfield",
+            "members": "4 persoane · 1 agent",
+            "person": "Gary Holt",
+            "agent": "Birou",
+            "ask": "Tencuitorul este joi acum, nu marți — îi spun clientului?",
+            "reply": "I-am spus doamnei Patel prin SMS. Este de acord cu joia. Livrarea de gips-carton a fost mutată pe miercuri.",
+            "chip": "Client informat · livrare mutată"
+          }
+        },
+        {
+          "title": "Comandă înainte să aștepte camionul",
+          "text": "Conectat la contul dvs. de la furnizorul de materiale, vede ce cere etapa următoare și vă întreabă înainte să plaseze comanda.",
+          "demo": {
+            "system": "Furnizor · lucrarea Oakfield",
+            "ask": "Gips-cartonul se termină înainte de joi — comand 40 de plăci pentru miercuri?",
+            "chip": "Comandă aprobată de Gary · miercuri 07:00",
+            "items": [
+              "Gips-carton",
+              "Izolație",
+              "Elemente de fixare"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Șantierul conduce lucrarea; agenții se ocupă de hârtii",
+        "text": "Responsabilul de șantier, estimatorul și agenții împart un canal pentru fiecare lucrare. O ofertă pleacă doar când o aprobă estimatorul; o licitație doar când o spune patronul. Agentul își învață tarifele și regulile o dată și le respectă.",
+        "points": [
+          "Estimatorul aprobă fiecare ofertă; patronul aprobă fiecare licitație.",
+          "Actualizările pentru client vin din ce a postat efectiv responsabilul de șantier.",
+          "Materialele se comandă cu aprobarea unei persoane, din contul dvs. de la furnizor."
+        ]
+      }
+    },
+    "estateAgents": {
+      "intro": [
+        "Ziua unei agenții imobiliare înseamnă solicitări: portalul trimite patruzeci, telefonul sună, fiecare vrea o vizionare, iar fiecare vizionare cere un follow-up. Negociatorii care ar trebui să închidă vânzări petrec după-amiaza rearanjând joia.",
+        "Agenții Nessie răspund fiecărei solicitări din anunț și din notele dvs., trec vizionarea în calendar, trimit reamintirea și fac follow-up după aceea cu întrebarea pe care ați fi pus-o. Proprietarul primește actualizarea săptămânală fără ca nimeni să o scrie. Negociatorii dvs. vorbesc cu cumpărătorii care sunt gata."
+      ],
+      "lines": {
+        "enquiries": {
+          "label": "Solicitări",
+          "title": "Patruzeci de solicitări de pe portal, răspunse înainte să se deschidă biroul.",
+          "summary": "Fiecare primește un răspuns din anunț și o alegere de intervale pentru vizionare. Cele care se programează sunt în calendar până la ora 9.",
+          "stages": [
+            "Solicitare pe portal",
+            "Citește anunțul",
+            "Oferă intervale de vizionare",
+            "În regulile dvs.",
+            "Vizionare programată"
+          ]
+        },
+        "followup": {
+          "label": "Follow-up",
+          "title": "Fiecare vizionare primește follow-up a doua zi dimineața.",
+          "summary": "Agentul întreabă ce a părut cumpărătorului, notează răspunsul în fișa lui și îi spune negociatorului care cumpărători sunt interesați.",
+          "stages": [
+            "Vizionarea are loc",
+            "Întreabă a doua zi dimineața",
+            "Notează răspunsul",
+            "Cei interesați, la dvs.",
+            "Ofertă făcută"
+          ]
+        },
+        "vendors": {
+          "label": "Proprietari",
+          "title": "Actualizarea de vineri a proprietarului se scrie singură.",
+          "summary": "Vizionări, feedback, vizualizări pe portal: agentul pregătește e-mailul săptămânal pentru fiecare proprietar din ce s-a întâmplat. Negociatorul îl aprobă dintr-un clic.",
+          "stages": [
+            "Vineri la 16:00",
+            "Adună săptămâna",
+            "Pregătește pentru fiecare proprietar",
+            "Aprobați",
+            "Proprietarii sunt la zi"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Programează vizionarea din solicitare",
+          "text": "Cumpărătorul scrie prin portal la 23:40. Agentul răspunde din anunț și oferă intervalele pe care le țin negociatorii liberi.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Mai este disponibil 14 Elm Road? Am putea vedea proprietatea săptămâna aceasta?",
+            "slots": [
+              "Mie 17:30",
+              "Joi 12:00",
+              "Joi 18:00",
+              "Sâm 10:30"
+            ],
+            "chip": "Programată joi 18:00 · reamintire setată"
+          }
+        },
+        {
+          "title": "Face follow-up a doua zi dimineața",
+          "text": "Un SMS a doua zi dimineața, pe vocea agenției. Răspunsul ajunge în fișa cumpărătorului, iar negociatorul vede cine este interesat.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Ne-a plăcut foarte mult. Ar accepta cu 5.000 £ sub prețul cerut?",
+            "working": "Notez feedback-ul și verific notele proprietarului…",
+            "checked": "Cumpărător marcat interesat · negociator anunțat",
+            "agent": "Hartley",
+            "subject": "14 Elm Road",
+            "reply": "Mă bucur să aud. Jo vă va suna azi despre o ofertă.",
+            "chip": "Predată lui Jo cu tot firul conversației"
+          }
+        },
+        {
+          "title": "Scrie actualizarea pentru proprietar",
+          "text": "În fiecare vineri, fiecare proprietar află ce s-a întâmplat: vizionări, feedback și interes pe portal, pregătite pentru ca negociatorul să le aprobe.",
+          "demo": {
+            "when": "În fiecare vineri · 16:00",
+            "chores": [
+              "14 Elm Road: 3 vizionări, 1 interesat",
+              "7 Mill Lane: se recomandă revizuirea prețului",
+              "Apartamentul 2, The Maltings: ofertă în așteptare"
+            ],
+            "chip": "18 actualizări pentru proprietari gata de aprobat"
+          }
+        }
+      ],
+      "together": {
+        "title": "Negociatorii închid; agenții țin agenda",
+        "text": "Echipa și agenții împart un canal pentru fiecare proprietate. Agentul programează, reamintește și face follow-up; negociatorul dă telefonul când un cumpărător este gata. Ofertele, modificările de preț și orice ar deranja un proprietar pleacă doar când o persoană spune da.",
+        "points": [
+          "Un negociator aprobă fiecare actualizare pentru proprietar și fiecare discuție despre preț.",
+          "Un cumpărător interesat este predat unei persoane, cu tot istoricul.",
+          "Proprietarii și vânzătorii pot cere oricând o persoană și o primesc."
+        ]
+      }
+    },
+    "shops": {
+      "intro": [
+        "Cei mai buni clienți ai unui magazin sunt cei care cumpără deja. Vor să știe când ajunge noul sezon, când revine mărimea lor, când a sosit lucrul pe care l-au cerut. Să-i anunțe ar lua unei persoane o zi pe săptămână, așa că nu se întâmplă.",
+        "Agenții Nessie sunt conectați la sistemul dvs. de stocuri și la CRM. Când sosește marfa, anunță clienții care au cerut-o, prin WhatsApp, SMS sau e-mail, în limba clientului. Răspund la „unde este comanda mea” din sistemul de comenzi, rulează campania lunară aprobată de echipa dvs. și răspund la comentariile de sub postările dvs. pe social media, pe vocea dvs."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Stoc nou",
+          "title": "Sosește marfa și clienții potriviți află.",
+          "summary": "Patruzeci de persoane au întrebat de haina de iarnă. Când ajunge în raft, pleacă patruzeci de mesaje, fiecare în limba clientului, fiecare aprobat mai întâi de dvs.",
+          "stages": [
+            "Marfa este înregistrată",
+            "Găsește cine a întrebat",
+            "Pregătește mesajul",
+            "Aprobați",
+            "Clienții sunt anunțați"
+          ]
+        },
+        "support": {
+          "label": "Suport",
+          "title": "„Unde este comanda mea?” — răspuns din comanda în sine.",
+          "summary": "Agentul citește comanda, urmărirea coletului de la curier și politica dvs. de retur și răspunde. O rambursare așteaptă o persoană.",
+          "stages": [
+            "Clientul scrie",
+            "Citește comanda",
+            "Verifică politica dvs.",
+            "În regulile dvs.",
+            "Răspuns dat"
+          ]
+        },
+        "campaign": {
+          "label": "Campanii",
+          "title": "Campania lunară este pregătită, nu temută.",
+          "summary": "Agentul pregătește e-mailul și postările din ce este nou și din ce s-a vândut. Echipa dvs. editează și aprobă; agentul trimite și raportează.",
+          "stages": [
+            "Începe luna",
+            "Pregătește e-mailul și postările",
+            "Echipa editează",
+            "Aprobați",
+            "Trimise și măsurate"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Spune clienților fideli ce a sosit",
+          "text": "Un mesaj despre livrare, trimis clienților care l-au cerut, fiecare în limba lui, pe canalul preferat.",
+          "demo": {
+            "channel": "WhatsApp · 40 de clienți care au cerut",
+            "message": "Haina de lână este din nou disponibilă în toate mărimile. Vreți să vă păstrăm una?",
+            "languages": [
+              "engleză",
+              "poloneză",
+              "portugheză"
+            ],
+            "chip": "40 trimise · 12 rezervate · 9 vândute"
+          }
+        },
+        {
+          "title": "Răspunde la suport din comandă",
+          "text": "Citește comanda și urmărirea și îi spune clientului ce vede. O rambursare este pregătită și așteaptă aprobarea dvs.",
+          "demo": {
+            "ask": "Rambursare de 64,00 € pentru comanda #2210 (returnată, primită)",
+            "chip": "Aprobată de Nina · rambursare trimisă"
+          }
+        },
+        {
+          "title": "Ține contul de social media activ",
+          "text": "Publică ce ați aprobat și răspunde la comentariile de dedesubt, așa cum l-ați învățat.",
+          "demo": {
+            "network": "Facebook · Harbour Outfitters",
+            "post": "Hainele de lână s-au întors. Toate mărimile, în magazin și online.",
+            "person": "Ola Nowak",
+            "comment": "Aveți în verde, mărimea 12?",
+            "reply": "Da — mai avem două în verde, mărimea 12. Vi-o păstrez până sâmbătă?",
+            "chip": "Răspuns în 4 minute · una rezervată"
+          }
+        }
+      ],
+      "together": {
+        "title": "Personalul din magazin și agenții împart tejgheaua",
+        "text": "Personalul și agenții vorbesc în aceleași canale. Întrebarea unui client care cere o persoană primește una; un mesaj către patruzeci de clienți pleacă doar după ce îl aprobă cineva din echipă. Prețurile, rambursările și campaniile rămân la oameni.",
+        "points": [
+          "Fiecare mesaj difuzat clienților este aprobat mai întâi de o persoană.",
+          "Rambursările și schimbările de preț așteaptă aprobarea dvs.",
+          "Un client care cere o persoană este predat unei persoane, cu tot firul conversației."
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Ügynök",
+    "agentNames": {
+      "assistant": "Asszisztens",
+      "compliance": "Megfelelőség",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Kutató",
+      "sales": "Értékesítés",
+      "tester": "Tesztelő"
+    },
+    "handoff": "{{from}} átadta a feladatot: {{to}} · {{what}}",
+    "rail": {
+      "admin": "Admin",
+      "channels": "Csatornák",
+      "clients": "Ügyfelek",
+      "docs": "Dokumentumok",
+      "projects": "Projektek"
+    },
+    "search": "Keresés: UnlikeOtherAI",
+    "sidebar": {
+      "projects": "Projektek",
+      "starred": "Csillagozott",
+      "threads": "Szálak",
+      "unread": "Olvasatlan üzenetek"
+    },
+    "tabs": {
+      "agent": "Ügynök",
+      "board": "Tábla",
+      "docs": "Dokumentumok",
+      "files": "Fájlok",
+      "messages": "Üzenetek",
+      "triggers": "Triggerek"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Ügynök böngészik",
+    "approval": {
+      "approve": "Jóváhagyás",
+      "approved": "Jóváhagyta: {{name}}",
+      "askForChanges": "Módosítást kérek",
+      "waiting": "Várakozás: {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Kész",
+        "progress": "Folyamatban",
+        "testing": "Tesztelés",
+        "todo": "Teendő"
+      },
+      "name": "Fő tábla",
+      "summary": "{{name}} · {{count}} jegy",
+      "ticketPill": "Fő tábla · Teendő"
+    },
+    "draft": {
+      "approveAndSend": "Jóváhagyás és küldés",
+      "approveAndSendAll": "Mind jóváhagyása és küldése",
+      "draft": "Piszkozat",
+      "edit": "Szerkesztés",
+      "sent": "Elküldve"
+    },
+    "mailTo": "Címzett",
+    "research": {
+      "done": "Kész · {{sources}} forrás",
+      "reading": "{{sources}} forrás elolvasva",
+      "title": "DeepWater-kutatás"
+    },
+    "severity": {
+      "high": "Magas",
+      "low": "Alacsony",
+      "medium": "Közepes"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · átnézésre kész",
+    "composer": "Üzenet a CTO-nak",
+    "hint": "Kérj bármit — a háttérben dolgozik, és szól, ha kész.",
+    "history": [
+      "Futtasd az éjszakai teszteket az irodai Mac-en",
+      "Nézd át a Smart Gate PR-okat",
+      "Melyik jegy maradt ebben a sprintben?"
+    ],
+    "loadMore": "Továbbiak betöltése",
+    "newConversation": "Új beszélgetés",
+    "newConversationWith": "Új beszélgetés a CTO-val",
+    "reply": "Kész. A keddi átalakítás az áfát soronként kerekítette, nem rendelésenként. Javítottam, írtam hozzá egy regressziós tesztet, és megnyitottam a PR #128-at átnézésre.",
+    "request": "A pénztári tesztek hibáznak a main ágon. Meg tudod nézni, miért, javítsd ki, és nyiss egy PR-t?",
+    "status": "dolgozik",
+    "toast": "Kész — a PR #128 átnézésre kész",
+    "toastTitle": "CTO · Értesítés",
+    "work": [
+      "Elolvastam a main utolsó 12 commitját",
+      "Lefuttattam a pénztári teszteket — 3 teszt hibázik",
+      "Javítottam az áfakerekítést a cart/total.ts-ben",
+      "Mind a 214 teszt sikeres · megnyitottam a PR #128-at"
+    ]
+  },
+  "compliance": {
+    "ask": "Megfelelünk az EU AI Act-nek? Nézd át a weboldalunkat, a dokumentumainkat és a kódot.",
+    "composer": "Üzenet a Megfelelőségnek",
+    "findings": [
+      "Mondd ki egyértelműen, ha egy ügyfél e-mailjét ügynök írta",
+      "Rögzítsd, melyik modellt és adatot használja az egyes ügynökök",
+      "Adj AI-tájékoztatót a weboldali csevegéshez"
+    ],
+    "pageTitles": [
+      "Nessie — AI-munkatársak a csapatodnak",
+      "Adatvédelem és AI-tájékoztatás",
+      "(EU) 2024/1689 rendelet — átláthatósági kötelezettségek"
+    ],
+    "reading": [
+      "Elolvastam 23 oldalt az unlikeotherai.com-on",
+      "Elolvastam az AI Act átláthatósági szabályait",
+      "Elolvastam 14 dokumentumot a Dokumentumokban",
+      "Átnéztem 1 284 fájlt a nessie repóban"
+    ],
+    "saved": "Mentve a Dokumentumokba · AI Act-vizsgálat",
+    "status": "vizsgálja",
+    "sub": "Szabályzatok, szerződések és jogszabályok",
+    "summary": "Többnyire rendben van. Három dolgot kell javítani, a legfontosabbal kezdve:",
+    "toast": "AI Act-vizsgálat kész — 3 javaslat",
+    "toastTitle": "Megfelelőség · Értesítés"
+  },
+  "grants": {
+    "ack": "Semmi gond — utánanézek, és szólok.",
+    "applications": [
+      "ZIM-együttműködési projekt · pályázat",
+      "KMU-innovativ vázlat · Smart Gate",
+      "EIC Accelerator rövid pályázat",
+      "Szándéknyilatkozat · kutatási partner",
+      "Társfinanszírozási igazolás kérése"
+    ],
+    "ask": "Van olyan németországi támogatás, amit ki tudnánk használni?",
+    "clock": "K 08:30",
+    "composer": "Üzenet ide: Asszisztens",
+    "day": "Kedd",
+    "found": [
+      "ZIM — Központi innovációs program a kkv-knak",
+      "KMU-innovativ: információs és kommunikációs technológiák",
+      "EIC Accelerator — Horizont Európa"
+    ],
+    "no": "Most nem",
+    "question": "Keressek új pályázatokat kéthetente?",
+    "ready": "Öt pályázat készen áll, a projektdokumentumok alapján írtam meg őket. Hagyd jóvá, és elküldöm.",
+    "researchQuestion": "Támogatások egy németországi AI-szoftvercég számára, és hogyan nyerjük meg a legjobban illőket",
+    "researching": "kutat",
+    "sub": "A személyes asszisztensed",
+    "toast": "5 pályázat elküldve — két hét múlva újra ellenőrzöm",
+    "toastTitle": "Asszisztens · Értesítés",
+    "trigger": "Trigger létrehozva · kéthetente hétfőn, 08:00",
+    "writing": [
+      "Elolvastam a három legjobb támogatás szabályait",
+      "Lekértem az ütemtervet és a költségvetést a Dokumentumokból",
+      "Öt pályázatot írok"
+    ],
+    "writingStatus": "pályázatokat ír",
+    "yes": "Igen, kéthetente"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Mind az öt jegy kész. A GATE-5-öt átadom a Tesztelőnek.",
+      "machine": "Irodai Mac · Android-emulátor",
+      "released": "Az 1.0.0-s verzió kiadva a Play Áruházba",
+      "releaseDetail": "A Smart Gate 1.0.0 minden tesztet átment a Mac-en. Kiadjam a Play Áruházba?",
+      "releaseTitle": "Kiadás jóváhagyásra",
+      "testLines": [
+        "Csatlakozva az irodai Mac-hez · macOS 15",
+        "Elindítottam az Android Automotive emulátort",
+        "Telepítettem a Smart Gate 1.0.0-t (42-es build)",
+        "18 UI-teszt lefutott · a kapu 1,4 s alatt nyílt meg"
+      ],
+      "testing": "tesztel",
+      "toast": "A Smart Gate 1.0.0 élesben van",
+      "toastTitle": "CTO · Értesítés"
+    },
+    "composer": "Üzenet ide: #general",
+    "plan": {
+      "approvalDetail": "Öt jegy, körülbelül két hét. A CTO épít, a Tesztelő pedig egy valódi Mac-en ellenőriz.",
+      "approvalTitle": "Terv jóváhagyásra",
+      "ask": "@Kutató @PM Kell, hogy a kapuink automatikusan nyíljanak az autó infotainment-rendszeréből, amikor behajtunk.",
+      "findings": [
+        "A Came, a Nice és a FAAC vezérlői mind vezérelhetők Wi-Fi-modulon át",
+        "Az Android Automotive egy koppintással műveletet indíthat, amikor az autó belép egy geofence-be"
+      ],
+      "handoff": "írja meg a jegyeket",
+      "researchQuestion": "Melyek a legelterjedtebb kapurendszerek, és hogyan tudja egy autó kinyitni őket?",
+      "researching": "kutat",
+      "toast": "Terv jóváhagyva — 5 jegy a Fő táblán",
+      "toastTitle": "PM · Értesítés",
+      "wroteOne": "{{count}} jegy került a Fő táblára.",
+      "wroteOther": "{{count}} jegy került a Fő táblára."
+    },
+    "sub": "Smart Gate · 3 tag · 4 ügynök",
+    "tickets": [
+      "Geofence a behajtónál",
+      "Kapuvezérlő híd",
+      "Kapu a kijelzőn az autóban",
+      "Autó és kapu párosítása",
+      "Fejegység-teszt"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Illeszkedés",
+      "fitValue": "Magas",
+      "need": "Igény",
+      "needValue": "Fuvarozói e-mailek és diszpécserütemezés",
+      "next": "Következő lépés",
+      "nextValue": "Demóhívás ezen a héten",
+      "plan": "Csomag",
+      "planValue": "Nessie Cloud · 40 felhasználó · havonta 120 €"
+    },
+    "composer": "Üzenet ide: #sales",
+    "draftSubject": "Re: AI-ügynökök a diszpécser csapatunknak? · két demóidőpont",
+    "lookups": [
+      "Megnéztem a Nordlicht Logistics adatait: 320 fő, három depó, Hamburg",
+      "Elolvastam a karrieroldalukat: hat diszpécsert keresnek",
+      "Ellenőriztem a CRM-et: nincs korábbi kapcsolat"
+    ],
+    "mailSnippet": "40 diszpécserünk van három depóban, és félnapokat töltünk ugyanazokra a fuvarozói e-mailekre válaszolva. Segíthetnének az ügynökök?",
+    "mailSubject": "AI-ügynökök a diszpécser csapatunknak?",
+    "morning": "Reggeli állapot: 12 nyitott üzlet, ebből 2 vár a mi válaszunkra.",
+    "replied": "Válaszoltam · az érdeklődő bekerült a CRM-be",
+    "status": "elemzi",
+    "sub": "4 tag · 1 ügynök · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: AI-ügynökök a diszpécser csapatunknak?",
+      "ping": "A Nordlicht Logistics válaszolt — demóidőpontokat ajánlottak",
+      "pingTitle": "Értékesítés · Értesítés"
+    },
+    "verdict": "Erős érdeklődő. Itt van az összefoglaló és egy válasz, amelyet jóváhagyhatsz."
+  }
+}
