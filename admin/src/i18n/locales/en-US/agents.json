@@ -966,9 +966,10 @@
     "updatePreference": "Update preference",
     "procedures": "Learned procedures",
     "reliable": "Reliable",
+    "unverifiedProcedure": "Unverified procedure. Check its applicability and steps before using it.",
     "lastSuccessfulRun": "Last successful run",
     "reliableHelp": "Mark a procedure reliable after checking its steps and preconditions. Offline, only a person can mark it reliable.",
-    "evidence": "Applied {{applied}} times · {{passed}} successful outcomes · {{failed}} failed outcomes",
+    "evidence": "Uses: {{applied}} · Successes: {{passed}} · Failures: {{failed}}",
     "stateReasons": {
       "passed_in_runs": "Confirmed in later runs",
       "failed_in_run": "Failed in a run",

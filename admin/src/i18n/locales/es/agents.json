@@ -966,9 +966,10 @@
     "updatePreference": "Actualizar preferencia",
     "procedures": "Procedimientos aprendidos",
     "reliable": "Fiable",
+    "unverifiedProcedure": "Procedimiento sin verificar. Compruebe su aplicabilidad y sus pasos antes de usarlo.",
     "lastSuccessfulRun": "Última ejecución correcta",
     "reliableHelp": "Marque un procedimiento como fiable tras revisar sus pasos y condiciones. Sin conexión, solo una persona puede hacerlo.",
-    "evidence": "Aplicado {{applied}} veces · {{passed}} resultados correctos · {{failed}} resultados fallidos",
+    "evidence": "Usos: {{applied}} · Éxitos: {{passed}} · Fallos: {{failed}}",
     "stateReasons": {
       "passed_in_runs": "Confirmado en ejecuciones posteriores",
       "failed_in_run": "Falló en una ejecución",

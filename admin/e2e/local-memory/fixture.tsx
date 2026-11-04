@@ -39,6 +39,7 @@ const client = {
       sources: [{ count: 1, href: '/channels/11111111-1111-4111-8111-111111111111', kind: 'channel', label: 'Notes chat' }] }
     throw new Error(`Unexpected GET: ${path}`)
   },
+  getPage: async (path: string) => ({ data: await client.get(path), meta: { nextCursor: null, prevCursor: null } }),
   put: async (path: string, payload: { reliable: boolean }) => {
     calls.push(`PUT ${path}`)
     if (!path.endsWith('/reliable')) throw new Error(`Unexpected PUT: ${path}`)
