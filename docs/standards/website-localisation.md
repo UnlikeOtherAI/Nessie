@@ -84,19 +84,28 @@ prerendered markup and the first browser render are identical.
 
 ## Choosing a language
 
-- **The header menu** lists every language by its own name, alphabetically,
-  each with its flag, and filters as you type (by own name, English name, name
-  in the current language or code, accents ignored). Windows has no flag
-  emoji, so the site ships a flag-only font for the regional-indicator range.
-- **The offer.** `GET /api/homepage-region` returns the visitor's country from
-  the API's bundled GeoIP database. When the site has a language for that
-  country (`suggest.ts`, with the browser's own preferences choosing between a
-  country's languages) and it is not the one on screen, a centred dialog offers
-  it: every line in the offered language, with the same line underneath in
-  small type in the language the visitor arrived in. Accepting opens the same
-  page in that language. Nothing ever switches by itself, so crawlers and
-  travellers keep the page they asked for. Both a choice and a refusal are
-  remembered on the device.
+- **The header menu** opens from a flag-only button with an accessible language
+  label and a 44 px touch target. It lists every language by its own name,
+  alphabetically, with its flag to the left, and filters as you type (by own
+  name, English name, name in the current language or code, accents ignored).
+  Windows has no flag emoji, so the site ships a flag-only font for the
+  regional-indicator range.
+- **Automatic selection.** On an unprefixed address, a saved manual language
+  choice takes priority. Otherwise `GET /api/homepage-region` returns the
+  visitor's country from the API's bundled GeoIP database, and `suggest.ts`
+  selects a supported local language. Browser preferences choose between a
+  country's languages. After hydration the browser replaces the address with
+  the same page in that language, preserving the query and section. There is
+  no offer dialog. Unsupported countries and failed lookups leave the page
+  usable in British English. Automatic selections are not stored as manual
+  choices. Explicit language-prefixed links and unknown pages keep their
+  requested addresses. A manual menu selection is remembered on the device,
+  even when the visitor selects the current language during a pending lookup.
+
+The local, headless `pnpm --filter @nessie/web test:e2e:language` journey checks
+these flows and the desktop/phone menu. Set `LANGUAGE_SCREENSHOTS` to preserve
+visual evidence; `LANGUAGE_CAPTURE_BEFORE=1` captures the prior offer behavior
+when the runner is used against the base revision. This journey never runs in CI.
 
 ## Legal pages
 
