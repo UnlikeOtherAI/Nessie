@@ -11,10 +11,12 @@ import { Link } from 'react-router-dom'
  */
 export const CrmMutationFeedback = ({
   action,
+  errorLabel,
   onConfirm,
   onDismiss,
   showSaved = true,
 }: {
+  errorLabel?: string
   action: ReturnType<typeof useCrmAction>
   onConfirm?: () => void
   onDismiss?: () => void
@@ -26,7 +28,7 @@ export const CrmMutationFeedback = ({
     <>
       {action.error ? (
         <Notice role="alert" tone="danger">
-          {t(`fields.errors.${action.error}`, { defaultValue: t('fields.failed') })}
+          {errorLabel ?? t(`fields.errors.${action.error}`, { defaultValue: t('fields.failed') })}
           {action.error === 'CRM_UNAUTHORIZED' ? (
             <Link className="ml-2 underline" to="/admin/apps/deep-crm">
               {t('fields.reconnect')}

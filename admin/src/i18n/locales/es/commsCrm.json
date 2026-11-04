@@ -1085,7 +1085,7 @@
     "linkFailed": "Se ha añadido a tu CRM, pero no se pudo vincular a {{contact}}. Elígela aquí para terminar."
   },
   "person": {
-    "notReached": "Aún no hay actividad en canales vinculados",
+    "notReached": "Aún no hay conversaciones vinculadas",
     "lastActive": "última actividad {{time}}",
     "duplicate": "{{name}} también está vinculado a esta persona y puede ser el mismo contacto.",
     "noIdentities": "Todavía no hay correos ni números vinculados a esta persona.",
@@ -1164,10 +1164,9 @@
     "addNote": "Añadir nota",
     "logInteraction": "Registrar interacción",
     "kind": "Tipo",
-    "title": "Resumen",
+    "title": "Título",
     "body": "Notas",
     "when": "Cuándo ocurrió",
-    "save": "Guardar entrada",
     "empty": "Aún no se han registrado notas ni interacciones.",
     "loadFailed": "No se pudo cargar la cronología.",
     "restricted": "Entrada con acceso restringido",
@@ -1182,6 +1181,10 @@
     },
     "moreFollowUps": "Abre todos los seguimientos para ver las tareas restantes.",
     "moreRelationships": "No hay relaciones en esta página. Pulsa Mostrar más para continuar.",
-    "untitled": "Entrada sin título"
+    "untitled": "Entrada sin título",
+    "saveNote": "Guardar nota",
+    "saveInteraction": "Guardar interacción",
+    "saveFailed": "No se confirmó el guardado. Tu borrador sigue aquí. Puedes volver a intentarlo.",
+    "atDueTime": "En la fecha de vencimiento"
   }
 }

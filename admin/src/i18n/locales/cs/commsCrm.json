@@ -1099,7 +1099,7 @@
     "linkFailed": "Osoba je v CRM, ale kontakt {{contact}} se s ní nepodařilo propojit. Vyberte ji zde a dokončete to."
   },
   "person": {
-    "notReached": "Zatím žádná aktivita v propojených kanálech",
+    "notReached": "Zatím nejsou propojené žádné konverzace",
     "lastActive": "naposledy aktivní {{time}}",
     "duplicate": "S touto osobou je propojen i kontakt {{name}}; může jít o tentýž kontakt.",
     "noIdentities": "S touto osobou zatím nejsou propojeny žádné e-maily ani čísla.",
@@ -1178,10 +1178,9 @@
     "addNote": "Přidat poznámku",
     "logInteraction": "Zaznamenat kontakt",
     "kind": "Typ",
-    "title": "Shrnutí",
+    "title": "Název",
     "body": "Poznámky",
     "when": "Kdy se to stalo",
-    "save": "Uložit záznam",
     "empty": "Zatím nejsou zaznamenané žádné poznámky ani kontakty.",
     "loadFailed": "Časovou osu se nepodařilo načíst.",
     "restricted": "Záznam s omezeným přístupem",
@@ -1196,6 +1195,10 @@
     },
     "moreFollowUps": "Zbývající úkoly najdete ve všech dalších krocích.",
     "moreRelationships": "Na této stránce nejsou žádné vztahy. Pokračujte tlačítkem Zobrazit více.",
-    "untitled": "Záznam bez názvu"
+    "untitled": "Záznam bez názvu",
+    "saveNote": "Uložit poznámku",
+    "saveInteraction": "Uložit interakci",
+    "saveFailed": "Uložení nebylo potvrzeno. Návrh je stále zde. Můžete to zkusit znovu.",
+    "atDueTime": "V čase termínu"
   }
 }

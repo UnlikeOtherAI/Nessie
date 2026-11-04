@@ -1085,7 +1085,7 @@
     "linkFailed": "Added to your CRM, but {{contact}} could not be linked to them. Choose them here to finish."
   },
   "person": {
-    "notReached": "No linked channel activity yet",
+    "notReached": "No conversations linked yet",
     "lastActive": "last active {{time}}",
     "duplicate": "{{name}} is linked to this person too, and may be the same contact.",
     "noIdentities": "No emails or numbers are linked to this person yet.",
@@ -1164,10 +1164,9 @@
     "addNote": "Add note",
     "logInteraction": "Log interaction",
     "kind": "Type",
-    "title": "Summary",
+    "title": "Title",
     "body": "Notes",
     "when": "When it happened",
-    "save": "Save entry",
     "empty": "No notes or interactions recorded yet.",
     "loadFailed": "The timeline could not be loaded.",
     "restricted": "Restricted entry",
@@ -1182,6 +1181,10 @@
     },
     "moreFollowUps": "Open All follow-ups to see the remaining tasks.",
     "moreRelationships": "No relationships on this page. Show more to continue.",
-    "untitled": "Untitled entry"
+    "untitled": "Untitled entry",
+    "saveNote": "Save note",
+    "saveInteraction": "Save interaction",
+    "saveFailed": "The save wasn’t confirmed. Your draft is still here. You can retry.",
+    "atDueTime": "At the due time"
   }
 }

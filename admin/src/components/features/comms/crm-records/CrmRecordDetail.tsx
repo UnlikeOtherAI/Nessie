@@ -94,7 +94,7 @@ export const CrmRecordDetail = ({ below, kind }: {
   const panels: { value: string; label?: string; roles?: ClientRelationRole[] }[] = [
     ...(isPerson ? [{ value: 'overview', label: t('personJournal.overview') },
       { value: 'timeline', label: t('personJournal.timeline') }] : []),
-    { value: 'details' }, { value: 'tasks', label: t('tasks.nextSteps') }]
+    { value: 'details' }, { value: 'tasks', label: t(isPerson ? 'personJournal.followUps' : 'tasks.nextSteps') }]
   if (person?.sections) panels.push({ value: 'conversations', label: t('contact.sections.conversations') })
   if (role === 'business')
     panels.push(
@@ -116,7 +116,7 @@ export const CrmRecordDetail = ({ below, kind }: {
   const taskReference = detail && scope ? { provider: scope.provider, teamId: scope.teamId,
     objectId: detail.schema.objectId, recordId: detail.record.id } : undefined
   const taskRows = useClientTaskRows(taskReference, section.value === 'tasks' && Boolean(taskReference))
-  const actions = scope
+  const actions = scope && !isPerson
     ? [
         {
           id: 'record-fields',
@@ -236,7 +236,7 @@ export const CrmRecordDetail = ({ below, kind }: {
                             </QueryState>
                           )}
                         </div>
-                        {catalog.data ? (
+                        {catalog.data && !isPerson ? (
                           <Link
                             className="admin-button admin-button-secondary justify-self-start"
                             to={crmObjectsPath(scope, detail.schema.objectId)}
