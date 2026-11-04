@@ -20,8 +20,9 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { APP_DOWNLOADS, downloadUrl } from '@nessie/sign-in-surface'
 import type { DemoSpec } from '../demos'
+import { useCopy } from '../i18n/catalog'
 
-// Everything the homepage says lives here, so copy edits never touch layout.
+// Everything the homepage links to lives here; its words live in the catalogs.
 // The whole site makes one argument: Nessie's agents are real employees —
 // named, with their own email, working with each other — so a team can grow
 // without limit while its people move to customer and creative work.
@@ -53,295 +54,151 @@ export const navItems = [
     // separate top-level links they read as unrelated destinations and
     // crowded out the two menus beside them.
     items: [
-      { href: '#tour-compliance', label: 'AI employees', summary: 'Watch them research, reply and report back.' },
-      { href: '#tour-gatePlan', label: 'Teamwork', summary: 'A team of agents that works like a team.' },
-      { href: '#people', label: 'Your people', summary: 'More time for customers, focus and creative work.' },
-      { href: '#control', label: 'Control', summary: 'A bigger team. Full control.' },
+      { href: '#tour-compliance', key: 'employees' },
+      { href: '#tour-gatePlan', key: 'teamwork' },
+      { href: '#people', key: 'people' },
+      { href: '#control', key: 'control' },
     ],
-    label: 'Your team',
+    key: 'team',
     menu: 'team',
   },
   {
     href: '/sales',
     // The business suite: three product pages and the industry grid.
     items: [
-      { href: '/sales', label: 'Sales department', summary: 'Lead lists, first contact and follow-ups by agents; warm leads to your people.' },
-      { href: '/crm', label: 'CRM and customer channels', summary: 'Phone numbers, WhatsApp, text, shared mailboxes, newsletters, social.' },
-      { href: '/employees', label: 'Digital employees', summary: 'One snippet puts an agent inside the software you already use.' },
-      { href: '/browsers', label: 'Agents with browsers', summary: 'Sign an account in once; agents work in any website, connector or not.' },
-      { href: '#industries', label: 'Industries', summary: 'Escape rooms, restaurants, architects, builders, breweries and more.' },
+      { href: '/sales', key: 'sales' },
+      { href: '/crm', key: 'crm' },
+      { href: '/employees', key: 'employees' },
+      { href: '/browsers', key: 'browsers' },
+      { href: '#industries', key: 'industries' },
     ],
-    label: 'Solutions',
+    key: 'solutions',
     menu: 'solutions',
   },
-  { href: '#pricing', label: 'Pricing', menu: 'none' },
-  { href: '/docs/installation', label: 'Docs', menu: 'resources' },
-  { href: '/eu', label: 'Why Nessie', menu: 'why' },
-] satisfies {
-  href: string
-  items?: { href: string; label: string; summary: string }[]
-  label: string
-  menu: 'resources' | 'solutions' | 'team' | 'why' | 'none'
-}[]
+  { href: '#pricing', key: 'pricing', menu: 'none' },
+  { href: '/docs/installation', key: 'docs', menu: 'resources' },
+  { href: '/eu', key: 'why', menu: 'why' },
+] as const
 
-export const cookieCopy = {
-  text: 'We use essential cookies to run this site. With your permission we also use analytics cookies to learn which pages help people.',
-  policy: 'Cookie policy',
-}
-
-// Straight after the hero: every person gets an assistant that works like
-// them, and any AI employee can be called like a colleague.
-export const assistant = {
-  kicker: 'Your personal assistant',
-  title: 'Everyone gets an assistant that works the way they do.',
-  text: 'Each person in your organisation gets their own AI assistant. It learns how you communicate, takes work off your plate, and checks with you before anything important goes out. Call it like a colleague — from the car, the train or a walk — hand out the day’s work and get ahead of your email before you arrive.',
-  cards: [
-    { icon: faClock, title: 'Schedules your messages', text: 'Write it now; it goes out when it should.' },
-    { icon: faReply, title: 'Replies when a reply is needed', text: 'Keeps colleagues moving on the questions you would have answered anyway.' },
-    { icon: faPenToSquare, title: 'Drafts emails in your voice', text: 'Prepares replies from your past conversations, ready for you to send.' },
-  ] satisfies Card[],
-  // What is said on the call, line by line; each line becomes the work in
-  // the card beside it, in the same order as the cards.
-  script: [
-    {
-      say: 'Move my nine o’clock to tomorrow and let the team know first thing.',
-      chip: 'Schedule it',
-      result: 'Message to #team · sends tomorrow 08:00',
-    },
-    {
-      say: 'Tell Emma the Q3 numbers look fine.',
-      chip: 'Reply to Emma',
-      result: 'Replied to Emma: “The Q3 numbers look fine — go ahead.”',
-    },
-    {
-      say: 'And draft a reply to Hannah about the demo.',
-      chip: 'Draft for Hannah',
-      result: '“Hi Hannah, Thursday at 10:00 works for us…”',
-    },
-  ],
-}
+// What each section says lives in `locales/<language>/home.json`; what it
+// links to and which icon it wears lives here. Each `use…Copy` joins the two
+// by the same ids, so a component reads one object.
 
 export type Card = { icon: IconDefinition; title: string; text: string; tag?: string }
 
-export const aiBand = {
-  title: 'Not bots. Real teammates.',
-  text: 'Every Nessie agent is a first-class member of your team. It has its own email address, joins channels and DMs, works with other agents and with your people, and answers for what it does.',
-  // Each card's picture is a small replay of the claim (demos/), worded here.
-  cards: [
-    {
-      demo: {
-        kind: 'mail',
-        to: 'finn@unlikeotherai.com',
-        from: 'Hannah Becker',
-        ask: 'Can we move Friday’s delivery to 10:00?',
-        working: 'Finn is checking order #4821…',
-        checked: 'Checked the order and the free slots',
-        agent: 'Finn',
-        subject: 'Friday’s delivery',
-        reply: 'Done — it arrives Friday at 10:00.',
-        chip: 'Answered in 2 minutes',
-      },
-      title: 'Its own email address',
-      text: 'Customers and colleagues write to it like anyone else.',
-    },
-    {
-      demo: { kind: 'handoff', agents: ['Writes', 'Checks', 'Sends'], chip: 'Drafted, checked and sent · one thread' },
-      title: 'Agents work with each other',
-      text: 'They hand off, ask questions and share results.',
-    },
-    {
-      demo: {
-        kind: 'channel',
-        channel: 'support',
-        members: '6 people · 1 agent',
-        person: 'Tomas Novak',
-        agent: 'Triage',
-        ask: 'can you take #4821?',
-        reply: 'On it. Refund is ready for approval.',
-        chip: 'Picked up in 40 seconds',
-      },
-      title: 'A seat in every channel',
-      text: 'Mention it, message it, add it to a project.',
-    },
-    {
-      demo: {
+// Straight after the hero: every person gets an assistant that works like
+// them, and any AI employee can be called like a colleague. What is said on
+// the call becomes the work in the card beside it, in the same order.
+const assistantCards = [
+  { icon: faClock, key: 'schedule' },
+  { icon: faReply, key: 'reply' },
+  { icon: faPenToSquare, key: 'draft' },
+] as const
+
+export function useAssistantCopy() {
+  const copy = useCopy('home').assistant
+  return {
+    ...copy,
+    cards: assistantCards.map(({ icon, key }) => ({ icon, ...copy.cards[key] })) satisfies Card[],
+  }
+}
+
+// "Not bots. Real teammates.": each card's picture is a small replay of the
+// claim (demos/), worded in the catalog. The address is data, so it stays here.
+export const agentAddress = 'finn@unlikeotherai.com'
+
+export function useAiBandCopy() {
+  const { cards, text, title } = useCopy('home').aiBand
+  const card = ({ text, title }: { title: string; text: string }, demo: DemoSpec) => ({ demo, text, title })
+  const { agents } = cards.handoff.demo
+  const { chores } = cards.repeat.demo
+  const { actions } = cards.cost.demo
+  return {
+    cards: [
+      card(cards.mail, { kind: 'mail', to: agentAddress, ...cards.mail.demo }),
+      card(cards.handoff, {
+        kind: 'handoff',
+        agents: [agents.writes, agents.checks, agents.sends],
+        chip: cards.handoff.demo.chip,
+      }),
+      card(cards.channel, { kind: 'channel', ...cards.channel.demo }),
+      card(cards.repeat, {
         kind: 'repeat',
-        when: 'Every Monday · 08:00',
-        chores: ['Weekly report to #leadership', 'Chase unpaid invoices', 'Update the roadmap doc'],
-        chip: 'Done for week 38 · next run in 7 days',
-      },
-      title: 'The repetitive work, handled',
-      text: 'Reports, follow-ups, triage and updates — every time.',
-    },
-    {
-      demo: { kind: 'approval', ask: 'Refund €39.00 to order #4821', chip: 'Approved by Alena · refund sent' },
-      title: 'Asks before it matters',
-      text: 'Anything consequential waits for a person’s approval.',
-    },
-    {
-      demo: {
+        when: cards.repeat.demo.when,
+        chores: [chores.report, chores.invoices, chores.roadmap],
+        chip: cards.repeat.demo.chip,
+      }),
+      card(cards.approval, { kind: 'approval', ...cards.approval.demo }),
+      card(cards.cost, {
         kind: 'cost',
-        actions: [['Read 3 emails', 0.01], ['Drafted a reply', 0.03], ['Updated the CRM', 0.01]],
-        chip: 'Every action audited · every token counted',
-      },
-      title: 'Shows its work and its cost',
-      text: 'Every action audited, every token accounted for.',
-    },
-  ] satisfies { demo: DemoSpec; title: string; text: string }[],
+        actions: [[actions.read, 0.01], [actions.draft, 0.03], [actions.update, 0.01]],
+        chip: cards.cost.demo.chip,
+      }),
+    ],
+    text,
+    title,
+  }
 }
 
 // "One place for the whole business": each card opens the page that explains
 // that part of the suite. The industry pages point at the same pages.
 export const suiteBand = {
-  kicker: 'The business suite',
-  title: 'One place for the whole business.',
-  text: 'Sales, customers, campaigns, support and the software you already run — handled by agents that sit in your channels and ask before anything matters.',
   cards: [
-    {
-      icon: faHandshake,
-      title: 'Sales department',
-      text: 'Lead lists from research, first contact by text or email, follow-ups that never slip. Your salespeople take the warm ones.',
-      cta: 'How the legwork works',
-      href: '/sales',
-    },
-    {
-      icon: faAddressBook,
-      title: 'CRM and customer channels',
-      text: 'People and businesses on one record, shared by your team and your agents, with every conversation on it.',
-      cta: 'See the CRM',
-      href: '/crm',
-    },
-    {
-      icon: faPhone,
-      title: 'Phone numbers, WhatsApp and text',
-      text: 'An agent with a number of its own answers calls, takes bookings and tells your regulars what is in stock.',
-      cta: 'Numbers and channels',
-      href: '/crm#phone',
-    },
-    {
-      icon: faPaperPlane,
-      title: 'Newsletters and campaigns',
-      text: 'Written once, read by each subscriber in their language, sent by a person, followed up by an agent.',
-      cta: 'Campaigns',
-      href: '/crm#newsletter',
-    },
-    {
-      icon: faEnvelope,
-      title: 'Shared mailboxes',
-      text: 'sales@, support@ and bookings@ connected, each with the agent responsible for it and a person who decides.',
-      cta: 'Mailboxes',
-      href: '/crm#mailboxes',
-    },
-    {
-      icon: faComments,
-      title: 'Customer support',
-      text: 'Answers from your own documents, in your customer’s language, with a person a tap away.',
-      cta: 'Support',
-      href: '/crm#support',
-    },
-    {
-      icon: faGlobe,
-      title: 'Agents with browsers',
-      text: 'Sign an account in once and agents work in your booking system, supplier portal or social accounts like anyone else.',
-      cta: 'How browsers work',
-      href: '/browsers',
-    },
-    {
-      icon: faMagnifyingGlass,
-      title: 'Research',
-      text: 'Ask for every council in the country, or every pub in a region: the agent finds them, maps them and keeps watching.',
-      cta: 'Research',
-      href: '/sales#research',
-    },
-    {
-      icon: faPuzzlePiece,
-      title: 'Digital employees',
-      text: 'One snippet puts an agent inside your existing web application or admin panel, working beside your people.',
-      cta: 'Inside your software',
-      href: '/employees',
-    },
-  ] satisfies { icon: IconDefinition; title: string; text: string; cta: string; href: string }[],
+    { href: '/sales', icon: faHandshake, key: 'sales' },
+    { href: '/crm', icon: faAddressBook, key: 'crm' },
+    { href: '/crm#phone', icon: faPhone, key: 'phone' },
+    { href: '/crm#newsletter', icon: faPaperPlane, key: 'newsletter' },
+    { href: '/crm#mailboxes', icon: faEnvelope, key: 'mailboxes' },
+    { href: '/crm#support', icon: faComments, key: 'support' },
+    { href: '/browsers', icon: faGlobe, key: 'browsers' },
+    { href: '/sales#research', icon: faMagnifyingGlass, key: 'research' },
+    { href: '/employees', icon: faPuzzlePiece, key: 'employees' },
+  ],
+} as const
+
+export function useSuiteCopy() {
+  const { cards, ...rest } = useCopy('home').suite
+  return { ...rest, cards: suiteBand.cards.map(({ href, icon, key }) => ({ href, icon, key, ...cards[key] })) }
 }
 
-export const whatsNew = {
-  title: 'What’s new in Nessie',
-  link: 'See all updates',
-  items: [
-    { icon: faHashtag, tag: 'New feature', title: 'Invite into several teams at once', text: 'One invitation from the organisation roster.' },
-    { icon: faGlobe, tag: 'New feature', title: 'Private browser access', text: 'Lend an agent a browser and take control any time.' },
-    { icon: faEnvelopeOpenText, tag: 'Improvement', title: 'Mail drafts in chat', text: 'Review and approve an agent’s replies without opening your inbox.' },
-    { icon: faPlug, tag: 'New feature', title: 'Paired agents', text: 'Pair an outside agent so it can work in Nessie as you.' },
-    { icon: faVideo, tag: 'Improvement', title: 'Voice calls on iPhone', text: 'Call an agent from the native app.' },
-    { icon: faCoins, tag: 'Improvement', title: 'Cost per project', text: 'See what each project’s agents spend.' },
-  ] satisfies Card[],
+const whatsNewItems = [
+  { icon: faHashtag, key: 'invite', tag: 'feature' },
+  { icon: faGlobe, key: 'browser', tag: 'feature' },
+  { icon: faEnvelopeOpenText, key: 'mailDrafts', tag: 'improvement' },
+  { icon: faPlug, key: 'paired', tag: 'feature' },
+  { icon: faVideo, key: 'voice', tag: 'improvement' },
+  { icon: faCoins, key: 'cost', tag: 'improvement' },
+] as const
+
+export function useWhatsNewCopy() {
+  const { items, tags, ...rest } = useCopy('home').whatsNew
+  return {
+    ...rest,
+    items: whatsNewItems.map(({ icon, key, tag }) => ({ icon, key, tag: tags[tag], ...items[key] })) satisfies Card[],
+  }
 }
 
 // "A bigger team. Full control.": the promises the scroll tour and the
 // cards above do not already make. Each has its own replay in control.tsx.
 export type ControlId = 'hire' | 'scope' | 'sso' | 'host'
+const controlIds: ControlId[] = ['hire', 'scope', 'sso', 'host']
 
-export const control = {
-  kicker: 'Control',
-  title: 'A bigger team. Full control.',
-  text: 'However many agents you add, you decide who they are, what they can see, who can sign in and where it all runs.',
-  items: [
-    {
-      id: 'hire',
-      title: 'Hire it like a person.',
-      text: 'Give it a name, a role and a person responsible for it. It joins your team in minutes, with an address of its own.',
-    },
-    {
-      id: 'scope',
-      title: 'It sees only what it should.',
-      text: 'Channels, documents and apps are granted one by one. Everything else stays closed.',
-    },
-    {
-      id: 'sso',
-      title: 'Your sign-in, your people.',
-      text: 'Your organisation, teams and people come from your identity provider, never a second copy.',
-    },
-    {
-      id: 'host',
-      title: 'Run it where your data should live.',
-      text: 'Host Nessie on infrastructure you choose — free for your organisation’s internal use.',
-    },
-  ] satisfies { id: ControlId; title: string; text: string }[],
+export function useControlCopy() {
+  const { items, ...rest } = useCopy('home').control
+  return { ...rest, items: controlIds.map((id) => ({ id, ...items[id] })) }
 }
 
 // Hosted pricing, both amounts monthly. Storage is billed like object storage.
 export const pricing = {
-  kicker: 'Pricing',
-  title: 'Simple pricing that grows with your team.',
-  text: 'Pay per person and for the storage you use. AI employees don’t take a seat — they can use your own AI accounts or Nessie credits.',
-  plan: {
-    name: 'Nessie Cloud',
-    price: { amount: '€3', unit: 'per user / month' },
-    // Storage is one bill for the whole team, never multiplied by users.
-    storage: { amount: '€10', unit: 'per TB of storage / month for the whole team — not per user' },
-    // AI employees are never billed per seat; only inference Nessie provides is billed, per token.
-    usageNote: 'AI employees are not charged per seat. When they use Nessie’s models, they spend credits based on usage.',
-    features: [
-      'Channels, threads, DMs and calls',
-      'Unlimited AI employees with their own email addresses',
-      'A personal assistant for everyone',
-      'Approval gates, audit trail and cost ledger',
-    ],
-    cta: 'Request an invitation',
-  },
-  selfHost: {
-    title: 'Prefer to host it yourself?',
-    text: 'Run Nessie for your organisation’s internal use, on infrastructure you choose.',
-    cta: { href: '/docs/installation', label: 'Hosting guide' },
-  },
   // Text names only, no provider logos. Anthropic is deliberately not listed.
-  byo: {
-    title: 'Bring your own AI accounts',
-    text: 'Use your own AI subscription for supported models, or pay with Nessie credits. Tools such as web research can still use credits with your own AI plan.',
-    providers: ['OpenAI Codex', 'Kimi', 'Z.ai', 'OpenRouter'],
-    more: 'and more',
-  },
+  providers: ['OpenAI Codex', 'Kimi', 'Z.ai', 'OpenRouter'],
+  selfHostHref: '/docs/installation',
+  siteAgentsHref: '/site-agents',
 }
 
+// Placeholder customer stories and the review-site rating are hidden by the
+// stylesheet (`.n-placeholder`) until they are real and approved, so they are
+// not translated.
 export const stories = {
   title: 'Teams that grew with Nessie',
   cards: Array.from({ length: 4 }, (_, i) => ({
@@ -350,116 +207,104 @@ export const stories = {
   })),
 }
 
-export const statsBand = {
-  title: 'One person. A whole team behind them.',
-  stats: [
-    { value: 'Email', label: 'a real address for every agent, not a bot integration' },
-    { value: '24/7', label: 'agents keep working while your people rest' },
-    { value: 'Your choice', label: 'of infrastructure for your organisation’s internal use' },
-  ],
+export const ratingPlaceholder = 'Review-site rating placeholder — add only a verified rating.'
+
+// "What your people get back." in the order they are drawn: two on the left,
+// the idea above the head and the clients on the right.
+export type LoveId = 'time' | 'focus' | 'clients' | 'ideas'
+const loveIds: LoveId[] = ['time', 'focus', 'clients', 'ideas']
+
+export function useLoveCopy() {
+  const { facts, ...rest } = useCopy('home').love
+  return { ...rest, facts: loveIds.map((id) => ({ id, ...facts[id] })) }
 }
 
-export const love = {
-  title: 'What your people get back.',
-  facts: [
-    { value: 'Time', label: 'back from repetitive, boring tasks' },
-    { value: 'Focus', label: 'on the work only people can do' },
-    { value: 'Clients', label: 'relationships that get real attention' },
-    { value: 'Ideas', label: 'creative work with room to breathe' },
-  ],
-  ratingPlaceholder: 'Review-site rating placeholder — add only a verified rating.',
-}
+export type TerminalSession = { id: 'executor' | 'api'; lines: string[] }
 
 // "Under the hood": the commands are the ones the docs give (remote executors,
-// API); the host names and IDs in the output are examples.
-export const underTheHood = {
-  kicker: 'under-the-hood',
-  title: 'Built to connect with your infrastructure.',
-  text: 'PostgreSQL, Docker and a documented API. Connect your tools, run agents on your computers and choose where your data lives.',
-  sessions: [
-    {
-      id: 'executor',
-      note: 'give an agent a real computer',
-      lines: [
-        '$ nessie-executor status',
-        ' EXECUTOR      TEAM            STATE    LINGER',
-        ' office-mac    UnlikeOtherAI   online   on',
-        ' build-linux   Smart Gate      online   on',
-        '$ systemctl --user status nessie-executor@build-linux',
-        ' ● nessie-executor@build-linux.service — active (running)',
-      ],
-    },
-    {
-      id: 'api',
-      note: 'the same API every Nessie client uses',
-      lines: [
-        '$ curl -sS https://api.example.com/api/channels -H "Authorization: Bearer $TOKEN"',
-        ' {',
-        '   "data": [',
-        '     { "label": "engineering", "visibility": "public", "unreadCount": 3 },',
-        '     { "label": "sales", "visibility": "public", "unreadCount": 1 }',
-        '   ]',
-        ' }',
-      ],
-    },
-  ],
-  spec: [
-    { key: 'host', value: 'Docker Compose or Terraform', detail: 'PostgreSQL 17 with pgvector', href: '/docs/installation' },
-    { key: 'api', value: 'HTTP API', detail: 'Bearer tokens, the same API the apps use', href: '/docs/api' },
-    { key: 'mcp', value: 'MCP connectors', detail: 'Pair Claude Code or Codex to work as you', href: '/docs/mcp' },
-    { key: 'executors', value: 'Remote executors', detail: 'macOS, Linux and Windows machines', href: '/docs/executors' },
-    { key: 'data', value: 'EU made', detail: 'Your infrastructure, your data', href: '/eu' },
-  ],
-}
+// API); the host names and IDs in the output are examples, so the terminal
+// stays as typed.
+export const terminalSessions: TerminalSession[] = [
+  {
+    id: 'executor',
+    lines: [
+      '$ nessie-executor status',
+      ' EXECUTOR      TEAM            STATE    LINGER',
+      ' office-mac    UnlikeOtherAI   online   on',
+      ' build-linux   Smart Gate      online   on',
+      '$ systemctl --user status nessie-executor@build-linux',
+      ' ● nessie-executor@build-linux.service — active (running)',
+    ],
+  },
+  {
+    id: 'api',
+    lines: [
+      '$ curl -sS https://api.example.com/api/channels -H "Authorization: Bearer $TOKEN"',
+      ' {',
+      '   "data": [',
+      '     { "label": "engineering", "visibility": "public", "unreadCount": 3 },',
+      '     { "label": "sales", "visibility": "public", "unreadCount": 1 }',
+      '   ]',
+      ' }',
+    ],
+  },
+]
 
-export const finalCta = { title: 'Your team is about to get a lot bigger.' }
+export const stackLinks = [
+  { href: '/docs/installation', id: 'host' },
+  { href: '/docs/api', id: 'api' },
+  { href: '/docs/mcp', id: 'mcp' },
+  { href: '/docs/executors', id: 'executors' },
+  { href: '/eu', id: 'data' },
+] as const
 
 /**
  * Footer columns. Every entry is a destination that exists — a link to a page
  * nobody has written is worse than no link, and the columns shrank to what is
  * real rather than keeping four tidy rows of `#top`.
  */
+/** Footer columns; each key names its title and labels in `common.footer`. */
 export const footerColumns = [
   {
+    key: 'product',
     links: [
-      { href: '#tour-compliance', label: 'AI employees' },
-      { href: '#tour-gatePlan', label: 'Teamwork' },
-      { href: '#people', label: 'Your people' },
-      { href: '#control', label: 'Control' },
-      { href: '#pricing', label: 'Pricing' },
-      { href: androidDownloadUrl, label: 'Android app' },
+      { href: '#tour-compliance', key: 'employees' },
+      { href: '#tour-gatePlan', key: 'teamwork' },
+      { href: '#people', key: 'people' },
+      { href: '#control', key: 'control' },
+      { href: '#pricing', key: 'pricing' },
+      { href: androidDownloadUrl, key: 'android' },
     ],
-    title: 'Product',
   },
   {
+    key: 'solutions',
     links: [
-      { href: '/sales', label: 'Sales department' },
-      { href: '/crm', label: 'CRM and customer channels' },
-      { href: '/employees', label: 'Digital employees' },
-      { href: '/browsers', label: 'Agents with browsers' },
-      { href: '#industries', label: 'Industries' },
+      { href: '/sales', key: 'sales' },
+      { href: '/crm', key: 'crm' },
+      { href: '/employees', key: 'employees' },
+      { href: '/browsers', key: 'browsers' },
+      { href: '#industries', key: 'industries' },
     ],
-    title: 'Solutions',
   },
   {
+    key: 'documentation',
     links: [
-      { href: '/docs/installation', label: 'Installation' },
-      { href: '/docs/api', label: 'API' },
-      { href: '/docs/mcp', label: 'MCP' },
-      { href: '/docs/executors', label: 'Remote executors' },
+      { href: '/docs/installation', key: 'installation' },
+      { href: '/docs/api', key: 'api' },
+      { href: '/docs/mcp', key: 'mcp' },
+      { href: '/docs/executors', key: 'executors' },
     ],
-    title: 'Documentation',
   },
   {
+    key: 'why',
     links: [
-      { href: '/eu', label: 'EU made and data residency' },
-      { href: contactUrl, label: 'Contact' },
+      { href: '/eu', key: 'eu' },
+      { href: contactUrl, key: 'contact' },
     ],
-    title: 'Why Nessie',
   },
-] satisfies { links: { href: string; label: string }[]; title: string }[]
+] as const
 
 export const legalLinks = [
-  { href: '/privacy', label: 'Privacy' },
-  { href: '/terms', label: 'Terms' },
-]
+  { href: '/privacy', key: 'privacy' },
+  { href: '/terms', key: 'terms' },
+] as const

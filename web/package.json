@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "dev": "vite",
     "lint": "eslint src --max-warnings 0",
     "test": "node --test --import tsx \"test/**/*.test.ts\"",
@@ -22,6 +22,7 @@
     "@nessie/schemas": "workspace:*",
     "@nessie/sign-in-surface": "workspace:*",
     "@nessie/website-chat": "workspace:*",
+    "country-flag-emoji-polyfill": "0.1.10",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.14.0"

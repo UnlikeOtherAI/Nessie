@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import {
-  getPushSurfaceRouteKey,
   getLatestPushSurfaceReport,
+  pushSurfaceHeartbeatKey as heartbeatKey,
   parsePushSurfaceReport,
   PUSH_SURFACE_CHANGE_EVENT,
   resolvePushSurface,
@@ -86,7 +86,6 @@ export const PushSurfacePresenceHeartbeat = () => {
     () => ({ pathname: location.pathname, search: location.search }),
     [location.pathname, location.search],
   )
-  const routeKey = useMemo(() => getPushSurfaceRouteKey(route), [route])
   const [reportedSurface, setReportedSurface] = useState<PushSurfaceReport | null>(
     getLatestPushSurfaceReport,
   )
@@ -95,8 +94,13 @@ export const PushSurfacePresenceHeartbeat = () => {
     ? surface
     : reportedSurfaceForRoute
 
+  // What the server last heard, as (surface, token). The interval re-sends it;
+  // any other render that would say the same thing again says nothing.
+  const lastSent = useRef<string | null>(null)
+
   const heartbeat = useCallback((nextSurface: ReturnType<typeof resolvePushSurface>) => {
     if (!token) return Promise.resolve()
+    lastSent.current = heartbeatKey(nextSurface, token)
     heartbeatSequence.current = Math.max(
       heartbeatSequence.current + 1,
       Date.now() * 1_000,
@@ -121,17 +125,15 @@ export const PushSurfacePresenceHeartbeat = () => {
   }, [clientId, token])
 
   useEffect(() => {
+    // The report only updates state: when it changes this route's effective
+    // surface, the reporting effect below sends it, once.
     const reportSelectedSurface = (event: Event) => {
       const report = parsePushSurfaceReport((event as CustomEvent<unknown>).detail)
-      if (!report) return
-      setReportedSurface(report)
-      if (isForeground() && getPushSurfaceRouteKey(report) === routeKey) {
-        void heartbeat(report.surface)
-      }
+      if (report) setReportedSurface(report)
     }
     window.addEventListener(PUSH_SURFACE_CHANGE_EVENT, reportSelectedSurface)
     return () => window.removeEventListener(PUSH_SURFACE_CHANGE_EVENT, reportSelectedSurface)
-  }, [heartbeat, routeKey])
+  }, [])
 
   useEffect(() => {
     const refreshVisibility = () => {
@@ -163,14 +165,22 @@ export const PushSurfacePresenceHeartbeat = () => {
     }
   }, [heartbeat])
 
+  // Keyed by the signed-in person, not the `me` object: every refetch of the
+  // session hands back a new object, and each used to send another heartbeat.
+  // A re-run that would repeat what the server last heard (an equal surface
+  // reported again, a lifecycle event that already sent the background signal)
+  // sends nothing; only the interval repeats a report.
+  const userId = me?.user.id ?? null
   useEffect(() => {
-    if (!me || !token) return undefined
-    const reportCurrentSurface = () => heartbeat(foreground ? effectiveSurface : null)
-
-    void reportCurrentSurface()
-    const interval = window.setInterval(() => void reportCurrentSurface(), HEARTBEAT_MS)
+    if (!userId || !token) {
+      lastSent.current = null
+      return undefined
+    }
+    const nextSurface = foreground ? effectiveSurface : null
+    if (lastSent.current !== heartbeatKey(nextSurface, token)) void heartbeat(nextSurface)
+    const interval = window.setInterval(() => void heartbeat(nextSurface), HEARTBEAT_MS)
     return () => window.clearInterval(interval)
-  }, [effectiveSurface, foreground, heartbeat, me, token])
+  }, [effectiveSurface, foreground, heartbeat, token, userId])
 
   return null
 }

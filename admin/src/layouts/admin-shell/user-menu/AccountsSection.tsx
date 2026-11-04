@@ -42,7 +42,8 @@ export const AccountsSection = ({ onClose, open, token, user }: AccountsSectionP
   const { t } = useTranslation('accountMenu')
   const { me, switchAccount } = useAuthSession()
   const { focusModeEnabled } = useFocusMode()
-  const { data: providers = [] } = useAuthProviders()
+  // The menu stays mounted while closed; "+" is pressed only once it is open.
+  const { data: providers = [] } = useAuthProviders({ enabled: open })
   const { signInTheme } = useTheme()
   const { pushToast } = useToasts()
   const navigate = useOpenRoute()

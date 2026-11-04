@@ -1,0 +1,7 @@
+{
+  "label": "Predlog za jezik",
+  "question": "Želite to spletno mesto brati v jeziku: {{language}}?",
+  "hint": "Jezik lahko kadar koli spremenite v meniju na vrhu strani.",
+  "accept": "Da, preklopi na jezik: {{language}}",
+  "decline": "Ne, ostani v jeziku: {{language}}"
+}

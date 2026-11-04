@@ -43,13 +43,15 @@ const IDLE: VoiceCallState = {
  *
  * Gates the call control so an instance with no Ledger shows nothing rather
  * than a button that always fails. It answers from deployment configuration,
- * so it is stable for the session and cached accordingly.
+ * so it is stable for the session and cached accordingly. A screen with no
+ * voice target passes `enabled: false` and reads nothing.
  */
-export const useVoiceCapability = () => {
+export const useVoiceCapability = ({ enabled = true }: { enabled?: boolean } = {}) => {
   const apiClient = useApiClient()
   return useQuery<VoiceCapability>({
     queryKey: voiceKeys.capability,
     queryFn: () => apiClient.get<VoiceCapability>('/api/voice/capability'),
+    enabled,
     staleTime: Infinity,
     retry: false,
   })

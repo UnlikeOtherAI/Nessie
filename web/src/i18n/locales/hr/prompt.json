@@ -1,0 +1,7 @@
+{
+  "label": "Prijedlog jezika",
+  "question": "Želite li ovu web-stranicu čitati na jeziku {{language}}?",
+  "hint": "Jezik možete promijeniti u bilo kojem trenutku iz izbornika na vrhu stranice.",
+  "accept": "Da, prebaci na jezik {{language}}",
+  "decline": "Ne, ostani na jeziku {{language}}"
+}

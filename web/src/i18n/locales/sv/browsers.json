@@ -1,0 +1,54 @@
+{
+  "intro": "Det mesta av programvaran som ditt företag kör på byggdes aldrig för agenter. Bokningssystemet, leverantörens beställningsportal, lagersystemet, kommunens upphandlingsportal, fastighetsportalen, företagets Facebook och Instagram: inget av dem har en koppling, och de flesta kommer aldrig att få någon. Nessies agenter behöver ingen. De använder en webbläsare, precis som alla andra i ditt team.",
+  "bookingsDemo": {
+    "session": "Teaminloggning",
+    "steps": [
+      "Öppnade lördag",
+      "Bokade Faraorummet, 14:00",
+      "Bekräftelse skickad"
+    ],
+    "chip": "Bokat · familjen Tanaka informerad"
+  },
+  "where": {
+    "title": "En riktig webbläsare, i molnet eller på din dator",
+    "text": "Varje team har en webbläsare i molnet som dess agenter delar, och varje agent har sina egna flikar i den. När ett jobb kräver något som bara fungerar från ditt kontor – ett system i ditt eget nätverk, en webbplats som bara litar på din adress – använder agenten i stället en webbläsare på en dator som du äger, via Nessie-appen som är installerad där."
+  },
+  "signIn": {
+    "title": "Logga in en gång",
+    "items": [
+      "<strong>En människa loggar in, inte agenten.</strong> Du öppnar teamets webbläsare från din egen konversation, loggar in på kontot som du alltid gör och bekräftar att inloggningen delas med teamet. Därefter arbetar agenter med webbläsaråtkomst i det kontot.",
+      "<strong>Lösenord stannar hos människor.</strong> När en sida frågar efter ett lösenord eller en kod skrivs det in via ett säkert inmatningskort. Agenten ser det aldrig, och det syns aldrig i en konversation.",
+      "<strong>Personligt förblir personligt.</strong> Dina egna konton – din privata e-post, din bank – är en personlig inloggning som bara används i din privata konversation med dina egna agenter. Ingen annan i teamet kommer åt dem.",
+      "<strong>En knapp per agent.</strong> Webbläsaråtkomst är en knapp på agentens flik Åtkomst. En agent utan den öppnar aldrig webbläsaren."
+    ]
+  },
+  "control": {
+    "title": "Titta på, ta över, lämna tillbaka",
+    "text": "Du kan titta på vilken agents webbläsare som helst medan den arbetar, ta över när som helst och lämna tillbaka. Innan den går till en webbplats som den inte har blivit ombedd att använda frågar den. Skärmbilder och filer som den laddar ned hamnar i Dokument, där teamet kan se dem. Arbetet finns i kanalen som allt annat: agenten berättar vad den gjorde, en människa rättar den, och därefter gör den så."
+  },
+  "jobs": {
+    "title": "Vad team använder den till",
+    "items": [
+      "<strong>Bokningar.</strong> Ta emot, flytta och avboka bokningar i det bokningssystem du redan betalar för.",
+      "<strong>Lager och leverantörer.</strong> Läsa vad som finns kvar i lagersystemet och göra utkast till beställningen i leverantörens portal, som en människa bekräftar.",
+      "<strong>Sociala medier.</strong> Publicera på företagets Facebook, Instagram eller TikTok och svara på kommentarer, inloggad på företagskontot.",
+      "<strong>Research.</strong> Be en agent hitta alla kommuner i landet, så läser den in dem alla, kartlägger varje kommuns upphandlingsportal och kontrollerar dem enligt det schema du bestämmer.",
+      "<strong>Allt med inloggning och utan API.</strong> Fastighetsportaler, myndighetstjänster, redovisningswebbplatser, den gamla adminpanelen som ingen vill röra."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Teaminloggning",
+    "steps": [
+      "Öppnade onsdagens beställning",
+      "Lade till burgare, skaldjur, grönsaker",
+      "Sparade för Tom att bekräfta"
+    ],
+    "chip": "Beställning utkastad · väntar på Tom"
+  },
+  "connectors": {
+    "title": "När det finns en koppling",
+    "text": "En webbläsare är långsammare än en koppling, och en webbplats kan ändras under den. Där ett system erbjuder en riktig anslutning – Google Workspace, Xero, HubSpot eller vilken app som helst i App Store – använder agenterna den i stället och sparar webbläsaren till allt annat. I din egen programvara arbetar en <employees>digital medarbetare</employees> på sidan bredvid den som använder den.",
+    "see": "Se den i arbete på en <restaurant>restaurang</restaurant>, ett <escapeRoom>escape room</escapeRoom>, en <architects>arkitektbyrå</architects> eller i en <shop>butik</shop>.",
+    "cta": "Begär en inbjudan"
+  }
+}

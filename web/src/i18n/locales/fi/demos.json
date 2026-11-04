@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "Vastaanottaja: <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Vs: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Odottaa hyväksyntääsi",
+    "approve": "Hyväksy",
+    "approved": "Hyväksytty",
+    "decline": "Hylkää"
+  },
+  "cost": {
+    "auditLog": "Tarkastusloki"
+  }
+}

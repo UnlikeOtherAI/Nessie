@@ -1,25 +1,4 @@
-// Copy for the hero's scripted window. The people, organisation, tickets and
-// figures are illustrative.
-
-// The opening replay: asking the CTO agent for work in a new conversation.
-export const ctoDemo = {
-  request: 'The checkout tests are failing on main. Can you find out why, fix it and open a PR?',
-  history: [
-    'Run the nightly tests on the office Mac',
-    'Review the Smart Gate pull requests',
-    'Which tickets are left in this sprint?',
-  ],
-  work: [
-    'Read the last 12 commits on main',
-    'Ran the checkout suite \u2014 3 tests failing',
-    'Fixed VAT rounding in cart/total.ts',
-    'All 214 tests pass \u00b7 opened PR #128',
-  ],
-  reply: 'Done. Tuesday\u2019s refactor rounded VAT per line instead of per order. '
-    + 'I fixed it, added a regression test and opened PR #128 for your review.',
-  action: 'PR #128 \u00b7 ready for review',
-  toast: 'Done \u2014 PR #128 is ready for review',
-}
+// Copy for the hero's scroll story. The scenes' own words are in `copy-en.ts`.
 
 // As the visitor scrolls past the hero, its window turns into each of these
 // in turn; the copy beside it says what the replay shows.

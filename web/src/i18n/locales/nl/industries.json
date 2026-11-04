@@ -1,0 +1,1155 @@
+{
+  "page": {
+    "kicker": "Sector · {{label}}",
+    "cta": "Vraag een uitnodiging aan",
+    "intro": "De situatie",
+    "day": "Een werkdag",
+    "tabs": "Werkgebieden",
+    "next": {
+      "kicker": "Uit zichzelf",
+      "title": "Wat het daarna doet, zonder dat je erom vraagt.",
+      "text": "Elke kaart toont één ding dat de agents in dit vak uit zichzelf doen. De woorden zijn van het vak; het mechanisme is hetzelfde als bij elk Nessie-team."
+    },
+    "together": {
+      "kicker": "Nog steeds een communicatieplatform",
+      "text": "Nessie is in de eerste plaats een communicatieplatform: kanalen, threads, privéberichten en bellen. Je mensen en je agents plannen in dezelfde ruimtes, bepalen samen de strategie en zien elkaars werk. Niemand staat buiten het gesprek."
+    },
+    "suite": {
+      "title": "Waar dit op rust",
+      "text": "De onderdelen van Nessie waar deze pagina op steunt; elk wordt op een eigen pagina uitgelegd."
+    }
+  },
+  "items": {
+    "breweries": {
+      "intro": [
+        "Het verkoopprobleem van een brouwerij zit niet in het bier maar in het uitzoekwerk. Er zijn duizenden pubs. Elk heeft een eerste bericht nodig, een follow-up, een proefmonster en een telefoontje, en de mensen die op proeverijen zouden moeten staan, schrijven e-mails die niemand beantwoordt.",
+        "De agents van Nessie onderzoeken elke craftbierpub in het land, bepalen welke erbij passen en openen het gesprek zoals jouw verkopers dat zouden doen: eerst een sms’je, en pas als de uitbater reageert, een e-mail met het aanbod. Elke follow-up gebeurt op tijd. Voordat er een aanbod uitgaat, controleert de agent je voorraad, zodat er nooit een fust wordt beloofd dat er niet meer is."
+      ],
+      "lines": {
+        "leads": {
+          "label": "Pubs zoeken",
+          "title": "Elke pub in het land, maandag al op de lijst.",
+          "summary": "De agent leest online gidsen, kaarten en de websites en social media van de pubs, en stelt de lijst op met de bieren die elke pub al schenkt.",
+          "stages": [
+            "Jij kiest de regio",
+            "Onderzoekt de pubs",
+            "Beoordeelt de match",
+            "In het CRM",
+            "Lijst klaar"
+          ]
+        },
+        "outreach": {
+          "label": "Benaderen",
+          "title": "Eerst een sms’je, dan het aanbod, dan de follow-up. Niets wordt vergeten.",
+          "summary": "Je verkoper keurt de strategie één keer goed. De agent stuurt het eerste sms’je, en wanneer de uitbater antwoordt „stuur maar”, volgt de e-mail met het aanbod.",
+          "stages": [
+            "Strategie goedgekeurd",
+            "Stuurt de sms",
+            "Uitbater antwoordt",
+            "Mailt het aanbod",
+            "Follow-up ingepland"
+          ]
+        },
+        "stock": {
+          "label": "Voorraad",
+          "title": "Er wordt alleen aangeboden wat in de koelcel ligt.",
+          "summary": "Voor elk aanbod leest de agent de voorraad. Het IPA dat vorige week is uitverkocht staat niet op de lijst; het nieuwe pale ale dat gisteren binnenkwam wel.",
+          "stages": [
+            "Aanbod gevraagd",
+            "Leest de voorraad",
+            "Stelt het aanbod op",
+            "Binnen je regels",
+            "Verstuurd, en klopt"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Bouwt de lijst op terwijl jij brouwt",
+          "text": "Elke week loopt er een controle over de regio die je hebt opgegeven. Nieuwe pubs en nieuwe eigenaars verschijnen op de lijst, met wat ze schenken.",
+          "demo": {
+            "source": "Pubs · Yorkshire",
+            "query": "craftbierpubs",
+            "found": [
+              "The Grey Horse, Leeds · 8 craft-tappen",
+              "Brewdog-alternatief: Northern Monk Refectory",
+              "The Fox, Harrogate · nieuwe eigenaar"
+            ],
+            "chip": "142 pubs op de lijst · 19 nieuw deze week"
+          }
+        },
+        {
+          "title": "Begint met een sms’je, zoals afgesproken",
+          "text": "Het eerste bericht is kort en gaat per sms. Je verkoper keurt de batch goed in #verkoop; een antwoord brengt het gesprek over op e-mail, waar het aanbod staat.",
+          "demo": {
+            "channel": "verkoop",
+            "members": "2 personen · 1 agent",
+            "person": "Priya Shah",
+            "agent": "Scout",
+            "ask": "batch 3 ziet er goed uit — stuur de sms’jes.",
+            "reply": "40 sms’jes verstuurd. 11 zeiden ja; hun aanbod is gemaild en de follow-ups zijn ingepland.",
+            "chip": "11 warme leads doorgegeven aan Priya"
+          }
+        },
+        {
+          "title": "Controleert de voorraad voordat er iets wordt beloofd",
+          "text": "Het aanbod dat de pub ontvangt, past bij de koelcel. Raakt een bier op, dan vervangt de agent het door een bier dat je wel hebt.",
+          "demo": {
+            "system": "Voorraad · Koelcel",
+            "ask": "Er zijn nog 4 vaten IPA — zal ik het pale ale aanbieden?",
+            "chip": "Aanbod verstuurd met pale ale · IPA niet aangeboden",
+            "items": [
+              "Pale ale (cask)",
+              "IPA (fust)",
+              "Stout (cask)"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Je verkopers bepalen de strategie; de agents doen het uitzoekwerk",
+        "text": "De strategie — eerst een sms’je, wie je belt, wat je aanbiedt — wordt afgesproken tussen je verkopers en de agents in #verkoop, en elke batch gaat pas uit als een mens hem goedkeurt. Zegt een pub ja, dan geeft de agent het met de volledige geschiedenis door aan je verkoper. Je team besteedt de dag aan warme leads en proeverijen, niet aan eerste berichten.",
+        "points": [
+          "Een verkoper keurt elke benaderingsbatch en elk aanbod goed.",
+          "Een warm antwoord gaat naar een mens, met de volledige thread.",
+          "De voorraad wordt live gelezen; een agent belooft nooit te veel."
+        ]
+      }
+    },
+    "escapeRooms": {
+      "intro": [
+        "Een kleine escaperoom leeft van boekingen. Het contactformulier loopt ’s nachts vol, de agenda heeft gaten die niemand tijd heeft om te vullen, en de nieuwsbrief gaat uit wanneer iemand er eindelijk aan toekomt. Toeristen schrijven in het Japans, Spaans en Duits, en het antwoord dat ze krijgen is laat of in de verkeerde taal.",
+        "Met Nessie lezen de agents van de escaperoom elk formulier en elke e-mail, antwoorden op basis van wat jij hebt verteld over je kamers, houden de agenda bij en sturen de nieuwsbrief naar elke persoon in de taal waarin die heeft geschreven. Als een kamer onder water loopt en de zaterdag moet verschuiven, zoekt de agent iedereen met een boeking op en laat hen weten voordat ze de deur uitgaan."
+      ],
+      "lines": {
+        "bookings": {
+          "label": "Boekingen",
+          "title": "Elke aanvraag wordt een boeking of een helder antwoord.",
+          "summary": "Een Japans gezin vraagt om middernacht naar de zaterdag. Als jij wakker wordt, is het geboekt en hebben ze de route.",
+          "stages": [
+            "Formulier om middernacht",
+            "Leest het in het Japans",
+            "Checkt de agenda",
+            "Binnen je regels",
+            "Geboekt en bevestigd"
+          ]
+        },
+        "incident": {
+          "label": "Een incident",
+          "title": "Als de zaterdag moet verschuiven, hoort iedereen het voordat ze van huis gaan.",
+          "summary": "Eén bericht van jou: „De Farao-kamer is dit weekend dicht.” De agent zoekt elke boeking op, stelt het aanbod voor de nieuwe afspraak op en verstuurt het zodra jij dat zegt.",
+          "stages": [
+            "Jij meldt het",
+            "Zoekt de boekingen",
+            "Stelt de aanbiedingen op",
+            "Jij keurt goed",
+            "Iedereen op de hoogte"
+          ]
+        },
+        "newsletter": {
+          "label": "Nieuwsbrief",
+          "title": "Eén nieuwsbrief, één keer geschreven, in twaalf talen gelezen.",
+          "summary": "Jij schrijft het nieuws over de nieuwe kamer. Elke abonnee krijgt het in de taal waarin hij of zij zich heeft ingeschreven, en de agent volgt de lezers op die het openden.",
+          "stages": [
+            "Jij schrijft het nieuws",
+            "Vertaalt per lezer",
+            "Jij keurt goed",
+            "Verstuurd naar de lijst",
+            "Volgt lezers op"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Beantwoordt het formulier voordat jij wakker bent",
+          "text": "Elk contactformulier wordt gelezen, beantwoord op basis van jouw eigen notities over de kamers, en geboekt als de bezoeker om een tijdslot vraagt.",
+          "demo": {
+            "from": "Yuki Tanaka",
+            "ask": "土曜日の午後、4人で予約できますか？",
+            "slots": [
+              "za 13:00",
+              "za 14:30",
+              "za 16:00",
+              "za 17:30"
+            ],
+            "chip": "Geboekt za 16:00 · bevestigd in het Japans"
+          }
+        },
+        {
+          "title": "Vertelt geboekte bezoekers over een wijziging",
+          "text": "Een incident, een sluiting of een late opening: de agent zoekt uit wie erdoor wordt geraakt en stuurt elk van hen één bericht in hun taal.",
+          "demo": {
+            "channel": "E-mail · 14 boekingen deze zaterdag",
+            "message": "De Farao-kamer is zaterdag gesloten. Hier zijn twee nieuwe tijdstippen, of een volledige terugbetaling.",
+            "languages": [
+              "Japans",
+              "Spaans",
+              "Duits"
+            ],
+            "chip": "14 verstuurd · 9 verzet · 2 terugbetaald"
+          }
+        },
+        {
+          "title": "Houdt de nieuwsbrief op gang",
+          "text": "De lijst groeit via het inschrijfformulier op je website. De agent bereidt de nieuwsbrief van de maand voor; jij keurt hem goed; hij gaat uit en de agent meldt wie hem heeft geopend.",
+          "demo": {
+            "when": "Eerste maandag · 09:00",
+            "chores": [
+              "Stel de nieuwsbrief van deze maand op",
+              "Vertaal naar 12 talen",
+              "Meld wie vorige maand opende"
+            ],
+            "chip": "Concept klaar voor jouw goedkeuring"
+          }
+        }
+      ],
+      "together": {
+        "title": "Nog steeds jouw zaak, nog steeds jouw stem",
+        "text": "De agents werken in dezelfde kanalen als je personeel. Een vraag over een groep van twintig komt in #boekingen terecht en de medewerker die dienst heeft, beantwoordt die; de agent doet de rest. Er gaat niets naar bezoekers wat jij niet hebt goedgekeurd, en als je een antwoord één keer corrigeert, komt het niet meer terug.",
+        "points": [
+          "Jij keurt elk bericht over een wijziging van een boeking goed.",
+          "Personeel en agents plannen het weekend in één kanaal.",
+          "Een bezoeker die liever met een medewerker praat, krijgt er een: de agent draagt het gesprek over."
+        ]
+      }
+    },
+    "hotels": {
+      "intro": [
+        "Gasten stellen elk uur dezelfde vragen: kunnen we vroeg inchecken, is er parkeergelegenheid, hoe ver is het station, en kan de factuur per mail komen. De receptionist beantwoordt wat hij kan, en de rest wacht tot de ochtend.",
+        "De agents van Nessie kennen alles wat je over het pand weet en antwoorden daarop, in de eigen taal van de gast, via het kanaal dat die gebruikt. Ze nemen de boekingsaanvraag aan, sturen de aankomstgegevens en melden alles wat afwijkt aan je team, in het kanaal waar je al werkt."
+      ],
+      "lines": {
+        "enquiry": {
+          "label": "Aanvragen",
+          "title": "Een aanvraag om 2 uur ’s nachts is om 2:05 een boeking.",
+          "summary": "De gast schrijft in het Duits, de agent controleert de beschikbaarheid en je tarieven, en antwoordt in het Duits met de boekingslink.",
+          "stages": [
+            "Gast schrijft",
+            "Controleert beschikbaarheid",
+            "Noemt je tarief",
+            "Binnen je regels",
+            "Geboekt"
+          ]
+        },
+        "arrival": {
+          "label": "Aankomsten",
+          "title": "Elke gast heeft alles wat nodig is vóór aankomst.",
+          "summary": "Drie dagen voor aankomst krijgt elke gast de routebeschrijving, de deurcode en de lokale tips, in de eigen taal, en de agent beantwoordt de reacties.",
+          "stages": [
+            "Drie dagen voor aankomst",
+            "Stelt het welkomstbericht op",
+            "Vertaalt per gast",
+            "Verstuurt via WhatsApp",
+            "Beantwoordt de reacties"
+          ]
+        },
+        "phone": {
+          "label": "De telefoon",
+          "title": "De telefoon wordt opgenomen als niemand aan de balie staat.",
+          "summary": "De agent neemt het gesprek aan, beantwoordt wat hij kan op basis van je notities en laat voor de ochtenddienst een samenvatting achter van alles wat hij niet kon afhandelen.",
+          "stages": [
+            "Telefoon gaat",
+            "Agent neemt op",
+            "Checkt je notities",
+            "Samenvatting naar #receptie",
+            "’s Ochtends opvolging"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Beantwoordt de gast in de eigen taal",
+          "text": "De gast schrijft in het Duits; de agent antwoordt in het Duits, op basis van jouw beschrijving van de kamers en het huisreglement.",
+          "demo": {
+            "from": "Lena Fischer",
+            "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
+            "working": "Vertrekkers van vrijdag worden gecontroleerd…",
+            "checked": "Kamer 4 is vrij vanaf 10:00 op vrijdag",
+            "agent": "Receptie",
+            "subject": "Früher Check-in",
+            "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
+            "chip": "In het Duits beantwoord binnen 2 minuten"
+          }
+        },
+        {
+          "title": "Stuurt de aankomstgegevens naar iedereen",
+          "text": "Eén welkomstbericht, één keer door jou geschreven, bereikt elke aankomende gast in de eigen taal drie dagen voor vertrek.",
+          "demo": {
+            "channel": "WhatsApp · aankomsten deze vrijdag",
+            "message": "Je kamer is vanaf 15:00 klaar. De deurcode en de routebeschrijving staan hieronder.",
+            "languages": [
+              "Duits",
+              "Frans",
+              "Italiaans"
+            ],
+            "chip": "11 verstuurd · 3 vragen beantwoord"
+          }
+        },
+        {
+          "title": "Legt voor wat het zelf niet kan oplossen",
+          "text": "Een gast wil op een volle dag later uitchecken. De agent vraagt het in #receptie, en de medewerker die dienst heeft beslist met één tik.",
+          "demo": {
+            "channel": "receptie",
+            "members": "3 personen · 1 agent",
+            "person": "Receptie-agent",
+            "agent": "Sam",
+            "ask": "Kamer 7 vraagt om 14:00 uitchecken op zondag — de kamer wordt om 15:00 opnieuw verhuurd. Toestaan?",
+            "reply": "Ja, toestaan. Laat ze weten dat 14:00 prima is.",
+            "chip": "Gast binnen 1 minuut op de hoogte gebracht"
+          }
+        }
+      ],
+      "together": {
+        "title": "Jouw team stelt de regels; de agents houden ze",
+        "text": "Het huisreglement, de tarieven en de uitzonderingen zijn van jou. De agents werken binnen die kaders en vragen wanneer iets erbuiten valt. Receptie, housekeeping en de agents delen dezelfde kanalen, dus een late aankomst of een kapotte boiler is één thread die iedereen kan zien.",
+        "points": [
+          "Tarieven en terugbetalingen veranderen alleen met goedkeuring van een persoon.",
+          "Een klacht van een gast komt altijd bij een medewerker terecht.",
+          "Housekeeping ziet de aankomstlijst van de agent in hetzelfde kanaal."
+        ]
+      }
+    },
+    "restaurants": {
+      "intro": [
+        "Een restaurant draait op een tiental kleine beslissingen per dag waar niemand tijd voor heeft tijdens de service: de leveranciersbestelling, de tafel die dubbel is geboekt, de review die een antwoord nodig heeft, de vaste gasten die moeten horen wat er vrijdag op het menu staat.",
+        "De agents van Nessie loggen in op je voorraadsysteem, je reserveringsboek en je social accounts. Ze houden de voorraad in de gaten en zien dat burgerpatties, schaaldieren en sommige groenten vóór zaterdag op raken. Op woensdag vragen ze: „Zal ik de bestelling plaatsen, zodat we het weekend niet tekortkomen?” Jij zegt ja, en het is geregeld."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Voorraad",
+          "title": "De bestelling gaat op woensdag weg, niet zaterdagochtend.",
+          "summary": "De agent leest elke dag het voorraadsysteem. Ziet hij dat het weekend krap wordt, dan stelt hij de leveranciersbestelling op en vraagt jou één keer om goedkeuring.",
+          "stages": [
+            "Leest de voorraad",
+            "Ziet het tekort",
+            "Stelt de bestelling op",
+            "Jij keurt goed",
+            "Vrijdag geleverd"
+          ]
+        },
+        "reviews": {
+          "label": "Reviews",
+          "title": "Elke review beantwoord, in jouw toon.",
+          "summary": "Een review verschijnt op Google of Instagram. De agent antwoordt zoals jij hem hebt geleerd; een klacht wacht op een medewerker.",
+          "stages": [
+            "Review geplaatst",
+            "Leest de reservering",
+            "Stelt het antwoord op",
+            "Binnen je regels",
+            "Beantwoord"
+          ]
+        },
+        "regulars": {
+          "label": "Vaste gasten",
+          "title": "Je vaste gasten horen over het vrijdagspecial via een sms’je.",
+          "summary": "De chef zet het special in #keuken. De agent maakt er een WhatsApp- of sms-bericht van voor de vaste gasten die hebben aangegeven het te willen horen, en boekt de reacties in.",
+          "stages": [
+            "Chef plaatst het special",
+            "Stelt het bericht op",
+            "Jij keurt goed",
+            "Verstuurd naar vaste gasten",
+            "Reacties ingeboekt"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Houdt de voorraad voor je in de gaten",
+          "text": "Ingelogd in je voorraadbeheersysteem ziet de agent wat bijna op is en wat de boekingen van het weekend nodig hebben.",
+          "demo": {
+            "system": "Voorraad · Keuken",
+            "ask": "Zal ik de bestelling op woensdag plaatsen, zodat we het weekend niet tekortkomen?",
+            "chip": "Bestelling goedgekeurd · levering vrijdag 07:00",
+            "items": [
+              "Burgerpatties",
+              "Schaaldieren",
+              "Groenten"
+            ]
+          }
+        },
+        {
+          "title": "Beantwoordt een review zoals jij het zou doen",
+          "text": "De agent heeft je eerdere antwoorden gelezen, en de boeking waar de review over gaat. Een bedankje gaat meteen de deur uit; een klacht wordt voor jou klaargezet.",
+          "demo": {
+            "network": "Instagram · @thecornerbistro",
+            "post": "Vrijdagspecial: wilde champignontagliatelle. Reserveer een tafel via de link.",
+            "person": "Marta Ruiz",
+            "comment": "Is het vegetarisch? Ik kom vrijdag met mijn zus!",
+            "reply": "Ja, het is vegetarisch — en we hebben een tafel voor twee om 19:30, als dat uitkomt. Zal ik die voor jullie vasthouden?",
+            "chip": "Beantwoord binnen 3 minuten · tafel vastgehouden"
+          }
+        },
+        {
+          "title": "Neemt een reservering aan via een sms’je",
+          "text": "Een vaste gast stuurt een sms naar het nummer van het restaurant. De agent checkt het boek, biedt de vrije tafels aan en bevestigt de tafel die de gast kiest.",
+          "demo": {
+            "from": "Daniel Kowalski",
+            "ask": "Tafel voor 6 op zaterdagavond?",
+            "slots": [
+              "za 18:00",
+              "za 18:30",
+              "za 20:00",
+              "za 21:00"
+            ],
+            "chip": "Geboekt za 20:00 · bevestigd per sms"
+          }
+        }
+      ],
+      "together": {
+        "title": "De keuken, de zaal en de agents in één ruimte",
+        "text": "De chef, de manager en de agents delen dezelfde kanalen. Het special wordt door een mens in #keuken geplaatst; de agent maakt er het sms’je voor de vaste gasten van. Een leveranciersbestelling wacht op het ja van de eigenaar. Als de agent een antwoord één keer verkeerd geeft, zeg je het, en dan gebeurt het niet weer.",
+        "points": [
+          "De eigenaar keurt elke leveranciersbestelling en elke terugbetaling goed.",
+          "Een klacht wordt nooit alleen door een agent beantwoord.",
+          "Personeel ziet wat de agent heeft verstuurd en aan wie, in dezelfde thread."
+        ]
+      }
+    },
+    "accountants": {
+      "intro": [
+        "De tijd van een kantoor verdwijnt in het najagen: de bankafschriften die niet zijn gekomen, de bonnetjes die een klant steeds vergeet, de btw-aangifte die over negen dagen moet en nog geen cijfers heeft. De partner die zou moeten adviseren, stuurt herinneringsmails.",
+        "De agents van Nessie kennen de deadlines van elke klant en weten wat er per klant ontbreekt. Ze vragen beleefd, op jouw toon, via het kanaal dat de klant gebruikt, en laten je weten welke klanten nog achterlopen. Een nieuwe klant wordt door de agent ingericht: de opdrachtbevestiging, de vragenlijst, de toegang tot het boekhoudsysteem. Jouw mensen doen het adviseren."
+      ],
+      "lines": {
+        "chase": {
+          "label": "Opvolgen",
+          "title": "De ontbrekende documenten worden elke week opgevraagd, in jouw toon.",
+          "summary": "De agent weet wat er per klant ontbreekt en vraagt het op. Als het binnenkomt, archiveert hij het en vinkt hij de lijst af. Jij ziet wie nog achterloopt.",
+          "stages": [
+            "Maandagcontrole",
+            "Vindt wat ontbreekt",
+            "Vraagt elke klant na",
+            "Archiveert wat binnenkomt",
+            "Jij ziet wie achterloopt"
+          ]
+        },
+        "deadlines": {
+          "label": "Deadlines",
+          "title": "Elke aangifte staat op het bord met de datum.",
+          "summary": "Btw, boekjaareinden, bevestigingsverklaringen: de agent houdt ze op het bord, verschuift ze naarmate het werk klaar is en waarschuwt je twee weken vooraf.",
+          "stages": [
+            "Deadline vastgelegd",
+            "Volgt het werk",
+            "Waarschuwt twee weken vooraf",
+            "Partner controleert",
+            "Ingediend"
+          ]
+        },
+        "onboarding": {
+          "label": "Nieuwe klanten",
+          "title": "Een nieuwe klant is ingericht vóór het eerste gesprek.",
+          "summary": "Opdrachtbevestiging verstuurd, vragenlijst ingevuld, toegang tot het boekhoudsysteem aangevraagd: de agent doet de inrichting en vertelt je wat hij heeft geleerd.",
+          "stages": [
+            "Klant meldt zich aan",
+            "Verstuurt de bevestiging",
+            "Verzamelt de antwoorden",
+            "Partner bevestigt",
+            "Klaar om te adviseren"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Volgt op wat ontbreekt",
+          "text": "Elke maandag schrijft de agent naar de klanten die nog documenten moeten leveren, op jouw toon, en meldt wie achterloopt.",
+          "demo": {
+            "when": "Elke maandag · 08:00",
+            "chores": [
+              "Vraag 9 klanten om afschriften",
+              "Archiveer 4 die binnenkwamen",
+              "Meld wie nog achterloopt"
+            ],
+            "chip": "3 klanten lopen nog achter · partner ingelicht"
+          }
+        },
+        {
+          "title": "Beantwoordt de kwartaalvragen",
+          "text": "„Kan ik dit aftrekken?” „Wanneer is de btw-aangifte?” De agent beantwoordt ze op basis van jouw eigen richtlijnen; alles wat advies is, wacht op een accountant.",
+          "demo": {
+            "from": "Tom Barker",
+            "ask": "Wanneer is onze btw-aangifte verschuldigd en wat heb je nog van mij nodig?",
+            "working": "Deadlines van Tom en de documentenlijst worden gecontroleerd…",
+            "checked": "Uiterlijk 7 feb · 2 bankafschriften ontbreken",
+            "agent": "Ashdown",
+            "subject": "Btw-aangifte",
+            "reply": "Uiterlijk 7 februari. We hebben nog de afschriften van oktober en november nodig.",
+            "chip": "Binnen 1 minuut beantwoord · geen advies gegeven"
+          }
+        },
+        {
+          "title": "Houdt het bord actueel",
+          "text": "Elke deadline is een ticket. De agent verschuift het naarmate het werk vordert en vraagt de partner om het te controleren voordat het wordt ingediend.",
+          "demo": {
+            "ask": "Dien de btw-aangifte in voor Barker Ltd · £4.120 verschuldigd",
+            "chip": "Gecontroleerd en ingediend door Priya"
+          }
+        }
+      ],
+      "together": {
+        "title": "De agents achtervolgen; de accountants adviseren",
+        "text": "Het kantoor en de agents delen per klant één kanaal. De agent doet het opvolgen, archiveren en inrichten; een partner controleert elke aangifte en geeft elk advies. De agent geeft nooit advies, en als hij het niet zeker weet, vraagt hij het in het kanaal.",
+        "points": [
+          "Een partner controleert elke aangifte voordat die weggaat.",
+          "Advies komt van een persoon; de agent beantwoordt alleen feiten op basis van jouw richtlijnen.",
+          "Klanten kunnen altijd hun accountant bereiken, niet alleen de agent."
+        ]
+      }
+    },
+    "charities": {
+      "intro": [
+        "Een klein goed doel heeft één persoon die fondsenwerving, communicatie en het vrijwilligersrooster doet, meestal tegelijk. Subsidies blijven onaangevraagd omdat niemand ze heeft gezien; donateurs krijgen laat een bedankje; vrijwilligers horen op vrijdagavond dat er zaterdag iets is.",
+        "De agents van Nessie zoeken ’s nachts de subsidies uit waarvoor je in aanmerking komt, en stellen de aanvragen op uit je jaarverslag, je beleid en je eerdere aanvragen. Er staan er vijf klaar voor je goedkeuring in de ochtend, en de agent stelt voor om elke twee weken opnieuw te kijken. Elke gift krijgt een bedankje in jouw stem, en de vrijwilligers horen op maandag over zaterdag."
+      ],
+      "lines": {
+        "grants": {
+          "label": "Subsidies",
+          "title": "Elke subsidie waarvoor je in aanmerking komt, gevonden en klaargezet.",
+          "summary": "Stichtingen, gemeenten, loterijfondsen: de agent legt de criteria naast wat je doet en maakt een concept van de aanvragen die passen, op basis van je eigen documenten.",
+          "stages": [
+            "Zoekt ’s nachts",
+            "Checkt de voorwaarden",
+            "Maakt een concept uit je documenten",
+            "Jij keurt goed",
+            "Ingediend"
+          ]
+        },
+        "donors": {
+          "label": "Donateurs",
+          "title": "Elke donateur wordt dezelfde dag bedankt.",
+          "summary": "Er komt een gift binnen; de agent schrijft het bedankje zoals je directeur het zou doen, voegt de donateur aan de juiste lijst toe en noteert waar hij of zij om geeft.",
+          "stages": [
+            "Gift binnen",
+            "Stelt het bedankje op",
+            "Binnen je regels",
+            "Voegt toe aan het CRM",
+            "Bedankt"
+          ]
+        },
+        "volunteers": {
+          "label": "Vrijwilligers",
+          "title": "Zaterdag wordt op maandag georganiseerd.",
+          "summary": "De agent vraagt wie er kan, vult het rooster in, stuurt de details per WhatsApp in de taal van elke vrijwilliger, en laat de coördinator weten wie tekortkomt.",
+          "stages": [
+            "Activiteit op het bord",
+            "Vraagt wie er komt",
+            "Vult het rooster",
+            "Coördinator controleert",
+            "Iedereen geïnformeerd"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Vindt de subsidies ’s nachts",
+          "text": "Vraag het één keer. De agent zoekt, checkt de voorwaarden naast je goede doel en komt terug met de subsidies die je kunt winnen.",
+          "demo": {
+            "source": "Subsidieverstrekkers · VK",
+            "query": "jeugdsport, onder £25k",
+            "found": [
+              "Sport England · kleine subsidies, 3 weken",
+              "Community Fund · subsidies voor iedereen",
+              "Regionale stichting · jeugdprogramma"
+            ],
+            "chip": "5 aanvragen klaargezet voor goedkeuring"
+          }
+        },
+        {
+          "title": "Wacht op jouw goedkeuring om in te dienen",
+          "text": "Elke aanvraag wordt opgesteld uit je eigen documenten en wacht tot de verantwoordelijke persoon haar leest en op Goedkeuren drukt.",
+          "demo": {
+            "ask": "Dien de subsidie van Sport England in · £9.800",
+            "chip": "Goedgekeurd door Hana · ingediend"
+          }
+        },
+        {
+          "title": "Informeert de vrijwilligers",
+          "text": "Eén bericht over zaterdag bereikt elke vrijwilliger op het rooster, in de eigen taal, via WhatsApp.",
+          "demo": {
+            "channel": "WhatsApp · 18 vrijwilligers van zaterdag",
+            "message": "Zaterdag: verzamelen bij het clubhuis om 09:00. Fluohesjes en handschoenen zijn er; neem water mee.",
+            "languages": [
+              "Engels",
+              "Urdu",
+              "Pools"
+            ],
+            "chip": "18 verstuurd · 16 bevestigd · 2 nagebeld"
+          }
+        }
+      ],
+      "together": {
+        "title": "De agents zoeken; jouw mensen beslissen wat ze aanvragen",
+        "text": "De directeur, de fondsenwerver en de agents werken in dezelfde kanalen. De agent brengt de subsidies en de concepten; de mensen beslissen welke ze indienen en wat het goede doel belooft. Relaties met donateurs blijven bij mensen; de agent zorgt dat niemand wordt vergeten.",
+        "points": [
+          "Een persoon keurt elke aanvraag en elk bericht aan een donateur goed.",
+          "De agent legt uit waarom een subsidie past, en leert van wat jij afwijst.",
+          "Vrijwilligers en donateurs kunnen altijd een persoon bereiken."
+        ]
+      }
+    },
+    "clinics": {
+      "intro": [
+        "Iedereen die op afspraken draait, kent de prijs van een stille telefoon: de boeking die naar de salon om de hoek ging omdat niemand opnam, het tijdslot dat leeg bleef omdat de annulering om acht uur ’s ochtends kwam.",
+        "De agents van Nessie nemen de telefoon op, de chat op de website, WhatsApp en e-mail aan. Ze boeken in je agenda, sturen de herinnering twee dagen van tevoren, en als iemand annuleert, bieden ze het tijdslot aan de wachtlijst aan voordat de receptioniste haar jas heeft uitgetrokken. De vragen die je twintig keer per dag beantwoordt, worden beantwoord op basis van je eigen notities."
+      ],
+      "lines": {
+        "booking": {
+          "label": "Boekingen",
+          "title": "Geboekt via het kanaal dat ze gebruikten.",
+          "summary": "Een sms, een telefoontje, een bericht op Instagram: de agent leest de agenda, biedt de tijdsloten aan en bevestigt het tijdslot dat ze kiezen.",
+          "stages": [
+            "Klant schrijft of belt",
+            "Leest de agenda",
+            "Biedt vrije tijdsloten",
+            "Binnen je regels",
+            "Geboekt en herinnerd"
+          ]
+        },
+        "cancellation": {
+          "label": "Annuleringen",
+          "title": "Een geannuleerd tijdslot wordt opgevuld voordat het je geld kost.",
+          "summary": "De afspraak van 10:00 wordt om 08:10 geannuleerd. Om 08:20 heeft de agent die aangeboden aan de drie mensen op de wachtlijst, en wie het eerst ja zegt, heeft hem.",
+          "stages": [
+            "Annulering om 08:10",
+            "Leest de wachtlijst",
+            "Biedt het tijdslot aan",
+            "Eerste ja wint",
+            "Agenda weer vol"
+          ]
+        },
+        "questions": {
+          "label": "Vragen",
+          "title": "De twintig vragen per dag, beantwoord op basis van je notities.",
+          "summary": "Parkeren, prijzen, wat je moet meenemen, hoe lang het duurt: de agent antwoordt op basis van wat jij ooit hebt opgeschreven. Alles wat medisch of ongewoon is, gaat naar een persoon.",
+          "stages": [
+            "Vraag komt binnen",
+            "Checkt je notities",
+            "Antwoordt duidelijk",
+            "Ongewoon → een persoon",
+            "Beantwoord"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Boekt via een sms’je",
+          "text": "De klant stuurt een sms naar het nummer van de studio. De agent leest de agenda en biedt de vrije tijdsloten aan; de boeking en de herinnering worden in één keer ingesteld.",
+          "demo": {
+            "from": "Sofia Rossi",
+            "ask": "Is er donderdagmiddag nog ruimte voor knippen en kleuren?",
+            "slots": [
+              "do 13:00",
+              "do 14:30",
+              "do 16:00",
+              "vr 10:00"
+            ],
+            "chip": "Geboekt do 16:00 bij Leah · herinnering di"
+          }
+        },
+        {
+          "title": "Vult een annulering op",
+          "text": "Het tijdslot wordt aangeboden aan de wachtlijst zodra het vrijkomt, en elke persoon krijgt het bericht in de eigen taal.",
+          "demo": {
+            "channel": "Sms · wachtlijst, 3 personen",
+            "message": "Er is vandaag net een tijdslot van 10:00 vrijgekomen. Wie het eerst antwoordt, krijgt het.",
+            "languages": [
+              "Engels",
+              "Roemeens",
+              "Spaans"
+            ],
+            "chip": "Binnen 6 minuten opgevuld"
+          }
+        },
+        {
+          "title": "Stuurt elke dag de herinneringen",
+          "text": "Twee dagen van tevoren krijgt elke afspraak een herinnering. Antwoorden die een wijziging vragen, worden verzet; de rest wordt in de agenda bevestigd.",
+          "demo": {
+            "when": "Elke dag · 09:00",
+            "chores": [
+              "Herinner de 14 klanten van donderdag",
+              "Verzet 2 die hebben gereageerd",
+              "Bevestig de rest in de agenda"
+            ],
+            "chip": "Klaar · 1 risico op no-show gemarkeerd"
+          }
+        }
+      ],
+      "together": {
+        "title": "Je receptie, zonder het sleurwerk",
+        "text": "De receptioniste en de agents werken in hetzelfde kanaal. De agent boekt en herinnert; de receptioniste neemt de klant die wil praten, en vertelt de agent één keer als iets anders moet. Alles wat medisch, persoonlijk of ongewoon is, is voor een persoon.",
+        "points": [
+          "Prijzen en annuleringskosten veranderen alleen als jij dat zegt.",
+          "Alles wat medisch of persoonlijk is, gaat elke keer naar een persoon.",
+          "Medewerkers zien elke boeking die de agent heeft gemaakt, in de agenda en in het kanaal."
+        ]
+      }
+    },
+    "recruiters": {
+      "intro": [
+        "Het declarabele uur van een consultant is het uur dat wordt besteed aan een kandidaat die bij een functie past, of aan een opdrachtgever die op het punt staat iemand aan te nemen. De rest van de dag gaat op aan sourcing, eerste gesprekken, het heen-en-weer over agenda’s en de follow-up die niet is gebeurd.",
+        "De agents van Nessie zoeken per functie op vacaturesites en in je eigen database, sturen het eerste bericht, stellen de screeningsvragen die je consultant heeft geschreven en boeken het gesprek in beide agenda’s. Elke kandidaat en elke opdrachtgever krijgt de follow-up op tijd. De consultant ziet een shortlist, geen stapel."
+      ],
+      "lines": {
+        "sourcing": {
+          "label": "Sourcing",
+          "title": "Elke ochtend een shortlist per functie.",
+          "summary": "De agent zoekt ’s nachts op de vacaturesites en in je database, scoort elke kandidaat op de functieomschrijving, en de consultant begint de dag met tien namen.",
+          "stages": [
+            "Functie opengezet",
+            "Zoekt ’s nachts",
+            "Beoordeelt de match",
+            "Consultant kiest",
+            "Shortlist van 10"
+          ]
+        },
+        "screening": {
+          "label": "Screening",
+          "title": "De eerste screening verloopt zelf, met jouw vragen.",
+          "summary": "De agent schrijft elke kandidaat, stelt de vragen van de consultant en legt de antwoorden vast in het dossier. Salaris, opzegtermijn, recht om te werken: afgehandeld vóór het gesprek.",
+          "stages": [
+            "Schrijft de kandidaat",
+            "Stelt jouw vragen",
+            "Legt antwoorden vast",
+            "Binnen je regels",
+            "Klaar voor een gesprek"
+          ]
+        },
+        "interviews": {
+          "label": "Gesprekken",
+          "title": "Gesprekken ingepland zonder het heen-en-weer.",
+          "summary": "De agent vindt een moment dat past bij opdrachtgever en kandidaat, stuurt de uitnodigingen en de voorbereidingsnotities, en vraagt daarna om feedback.",
+          "stages": [
+            "Opdrachtgever zegt ja",
+            "Vindt een moment",
+            "Stuurt uitnodigingen",
+            "Vraagt om feedback",
+            "Aanbodfase"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Zoekt ’s nachts",
+          "text": "De vacaturesites en je eigen database worden elke nacht gelezen, voor elke open functie. Wat past, wordt gescoord en staat ’s ochtends klaar.",
+          "demo": {
+            "source": "Vacaturesites + database · 6 open functies",
+            "query": "Senior QS, Manchester",
+            "found": [
+              "J. Okafor · QS, 7 jaar, opzegtermijn 4 weken",
+              "M. Lindqvist · senior QS, contract",
+              "A. Byrne · QS, verhuist naar Manchester"
+            ],
+            "chip": "10 op de shortlist voor Dan"
+          }
+        },
+        {
+          "title": "Voert het eerste gesprek",
+          "text": "Jouw vragen, gesteld door de agent, beantwoord in het dossier van de kandidaat voordat de consultant de telefoon oppakt.",
+          "demo": {
+            "agents": [
+              "Zoekt",
+              "Filtert",
+              "Boekt"
+            ],
+            "chip": "Gescreend en ingepland · één thread per kandidaat"
+          }
+        },
+        {
+          "title": "Boekt het gesprek",
+          "text": "De agent vindt het moment dat beide partijen kunnen en stuurt de uitnodigingen, het adres en de voorbereidingsnotities.",
+          "demo": {
+            "from": "Hiring manager, Fairbank",
+            "ask": "Kunnen we J. Okafor deze week zien?",
+            "slots": [
+              "di 10:00",
+              "wo 14:00",
+              "do 11:00",
+              "vr 09:30"
+            ],
+            "chip": "Geboekt do 11:00 · beide partijen uitgenodigd"
+          }
+        }
+      ],
+      "together": {
+        "title": "Consultants plaatsen; de agents houden de pijplijn in beweging",
+        "text": "Het team en de agents delen per functie één kanaal. De agent brengt de shortlist en de redenen; de consultant kiest wie hij of zij belt en vertelt de agent waar het volgende keer op moet worden gelet. Aanbiedingen, tarieven en alles waar een opdrachtgever zich aan zou storen, worden door mensen gemaakt.",
+        "points": [
+          "Een consultant keurt elke shortlist en elk bericht aan een opdrachtgever goed.",
+          "De agent leert de regels van het team één keer en houdt zich eraan.",
+          "Kandidaten en opdrachtgevers kunnen altijd de consultant bereiken, niet alleen de agent."
+        ]
+      }
+    },
+    "architects": {
+      "intro": [
+        "Het werk waar een architectenbureau op wacht, verschijnt elke dag ergens: het aanbestedingsportaal van een gemeente, de aanbestedingslijst van een woningcorporatie, een persbericht van een groot bedrijf over een nieuwe locatie. Niemand in een bureau van acht mensen heeft de uren om ze allemaal te lezen, dus het bureau hoort van de opdracht pas als een concurrent hem binnenhaalt.",
+        "Vertel de onderzoeksagent wat hij moet volgen — bijvoorbeeld elke gemeente in het VK en de 500 grootste bedrijven — en hij bouwt de lijst zelf: hij vindt elke gemeente en haar aanbestedingsportaal, brengt ze per regio in kaart en controleert ze volgens het schema dat jij instelt. Hij leest de aankondigingen van de bedrijven op alles waarvoor een architect nodig is. Als er iets past, leest de agent de opdracht, checkt die tegen je portfolio en stelt de interesseverklaring op. Je komt binnen en vindt vier voorstellen; je leest ze en keurt de voorstellen goed die het waard zijn om op in te schrijven."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Aanbestedingen",
+          "title": "Elk gemeenteportaal dat je vroeg, elke nacht gelezen.",
+          "summary": "Vraag om elke gemeente van het land en de agent vindt ze allemaal, brengt het portaal van elk in kaart, leest ze ’s nachts en houdt de opdrachten over die bij het bureau passen.",
+          "stages": [
+            "Volgt elke gemeente",
+            "Leest de opdracht",
+            "Checkt de match",
+            "Stelt de inschrijving op",
+            "Om 8 uur op je bureau"
+          ]
+        },
+        "companies": {
+          "label": "Grote opdrachtgevers",
+          "title": "Als een groot bedrijf een gebouw plant, hoor jij het eerst.",
+          "summary": "Een nieuw hoofdkantoor, een uitbreiding van een fabriek, een keten van winkels: de agent leest de aankondigingen en omgevingsvergunningen en stelt de eerste benadering op.",
+          "stages": [
+            "Bedrijf kondigt aan",
+            "Leest de plannen",
+            "Stelt de benadering op",
+            "Jij keurt goed",
+            "Overleg ingepland"
+          ]
+        },
+        "bid": {
+          "label": "De inschrijving",
+          "title": "Het voorstel wordt opgesteld uit je eigen eerdere werk.",
+          "summary": "De agent schrijft op basis van je portfolio, je honorariumschalen en je documenten. Je architecten bewerken de ontwerpvisie; de agent regelt de formulieren, de deadlines en het indienen.",
+          "stages": [
+            "Jij kiest de inschrijving",
+            "Stelt op uit je documenten",
+            "Architecten bewerken",
+            "Partner keurt goed",
+            "Op tijd ingediend"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Leest de portalen ’s nachts",
+          "text": "Elke gemeente op de lijst die hij voor je heeft opgebouwd, volgens het schema dat je instelt. Wat hij vindt, wordt aan je portfolio getoetst voordat jij het ziet.",
+          "demo": {
+            "source": "Gemeenteportalen · 317 gevolgd",
+            "query": "architectendiensten",
+            "found": [
+              "Leeds CC · uitbreiding basisschool",
+              "Bristol CC · renovatie bibliotheek",
+              "Kent CC · raamcontract voor 40 woningen"
+            ],
+            "chip": "4 voorstellen klaargezet voor 08:00"
+          }
+        },
+        {
+          "title": "Heeft de inschrijvingen klaar voor jouw ja",
+          "text": "Elk concept wacht op een partner. Jij leest het bij de koffie en keurt het goed, stuurt het terug met opmerkingen, of laat het vallen.",
+          "demo": {
+            "ask": "Dien de inschrijving in: renovatie bibliotheek Bristol, honorarium £48k",
+            "chip": "Goedgekeurd door Marek · ingediend om 09:12"
+          }
+        },
+        {
+          "title": "Mist nooit een deadline",
+          "text": "Elke lopende inschrijving staat op het bord met haar deadline. De agent vraagt de documenten die jouw team nog nodig heeft, in het kanaal op.",
+          "demo": {
+            "when": "Elke ochtend · 07:30",
+            "chores": [
+              "Bristol: 6 dagen over, 2 documenten ontbreken",
+              "Kent-raamcontract: vragen beantwoord",
+              "Leeds: ingediend, wacht op resultaat"
+            ],
+            "chip": "Bord bijgewerkt · 2 personen aangesproken"
+          }
+        }
+      ],
+      "together": {
+        "title": "De agents vinden het werk; de architecten bepalen waar ze op inschrijven",
+        "text": "Op welke aanbestedingen het bureau inschrijft, is elke ochtend een gesprek tussen de partners en de agents, in een kanaal. De agent brengt de shortlist en de redenen; de partners kiezen. De ontwerpvisie blijft bij de architecten; formulieren, deadlines en opvolging gaan naar de agents.",
+        "points": [
+          "Een partner keurt elke inschrijving goed voordat die wordt ingediend.",
+          "Architecten bewerken het voorstel in dezelfde thread waarin de agent het heeft opgesteld.",
+          "De agent legt uit waarom hij een aanbesteding op de shortlist zette, en leert van wat jij laat vallen."
+        ]
+      }
+    },
+    "builders": {
+      "intro": [
+        "Een bouwbedrijf verliest werk op twee plaatsen: de aanbestedingen die het nooit heeft gezien, en de offertes die een week te laat zijn verstuurd omdat de calculator op de bouwplaats stond. Daarna verliest het goodwill als de klant moet bellen om te vragen waarom de stukadoor niet is gekomen.",
+        "Vertel de agents van Nessie welke aanbestedingsportalen en woningcorporaties ze moeten volgen in de regio’s waar jullie werken; ze lezen elke aanvraag die in de inbox van het bedrijf komt en stellen de offerte op uit je eigen prijslijst. Tijdens het werk zetten ze het bericht van de uitvoerder in het kanaal om in de update die de klant per sms krijgt, en bestellen ze het materiaal voordat de vrachtwagen moet wachten."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Aanbestedingen",
+          "title": "Elke openbare opdracht in jouw regio, gevonden op de dag dat ze wordt geplaatst.",
+          "summary": "Gemeenten, woningcorporaties en scholen plaatsen hun werk. De agent leest alles en houdt de opdrachten over die jouw bedrijf kan uitvoeren.",
+          "stages": [
+            "Bekijkt de portalen",
+            "Leest de opdracht",
+            "Checkt de capaciteit",
+            "Stelt de inschrijving op",
+            "Jij beslist"
+          ]
+        },
+        "quotes": {
+          "label": "Offertes",
+          "title": "De offerte wordt dezelfde dag opgesteld uit je prijslijst.",
+          "summary": "Een huiseigenaar mailt over een uitbouw. De agent stelt de vragen die jij altijd stelt, maakt de offerte op basis van je tarieven, en je calculator controleert hem.",
+          "stages": [
+            "Aanvraag binnen",
+            "Stelt jouw vragen",
+            "Stelt op uit prijslijst",
+            "Calculator keurt goed",
+            "Offerte verstuurd"
+          ]
+        },
+        "site": {
+          "label": "Op de bouwplaats",
+          "title": "De klant hoort het voordat die erom hoeft te vragen.",
+          "summary": "De uitvoerder plaatst „stukadoor verplaatst naar donderdag” in het projectkanaal. De agent laat de klant het per sms weten en verzet de levering.",
+          "stages": [
+            "Uitvoerder plaatst het",
+            "Laat de klant weten",
+            "Verzet de levering",
+            "Binnen je regels",
+            "Niemand hoeft na te vragen"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Vindt de aanbestedingen die je kunt winnen",
+          "text": "De agent leest elk portaal in jouw regio en laat weg wat je niet kunt: te ver weg, te groot, verkeerd vakgebied.",
+          "demo": {
+            "source": "Aanbestedingen · binnen 65 km",
+            "query": "bouwwerkzaamheden",
+            "found": [
+              "Woningcorporatie · 12 keukenrenovaties",
+              "Parochieraad · dak zaal",
+              "Scholengroep · lokalenblok"
+            ],
+            "chip": "3 passen · inschrijvingen klaargezet voor de baas"
+          }
+        },
+        {
+          "title": "Houdt de klant op de hoogte",
+          "text": "Eén regel van de uitvoerder wordt één sms aan de klant, in de stem van het bedrijf, met de nieuwe datum.",
+          "demo": {
+            "channel": "klus-17-oakfield",
+            "members": "4 personen · 1 agent",
+            "person": "Gary Holt",
+            "agent": "Kantoor",
+            "ask": "stukadoor is nu donderdag, niet dinsdag — zal ik de klant inlichten?",
+            "reply": "Mevrouw Patel per sms ingelicht. Zij is het eens met donderdag. Levering gipsplaten verplaatst naar woensdag.",
+            "chip": "Klant ingelicht · levering verplaatst"
+          }
+        },
+        {
+          "title": "Bestelt voordat de vrachtwagen wacht",
+          "text": "Ingelogd bij je handelaarsaccount ziet de agent wat de volgende fase nodig heeft, en vraagt je voordat hij de bestelling plaatst.",
+          "demo": {
+            "system": "Handelaar · Oakfield-project",
+            "ask": "Gipsplaten raken op vóór donderdag — 40 platen bestellen voor woensdag?",
+            "chip": "Bestelling goedgekeurd door Gary · woensdag 07:00",
+            "items": [
+              "Gipsplaten",
+              "Isolatie",
+              "Bevestigingsmateriaal"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "De bouwplaats doet het werk; de agents doen de administratie",
+        "text": "De uitvoerder, de calculator en de agents delen één kanaal per project. Een offerte gaat alleen weg als de calculator die goedkeurt; een inschrijving alleen als de baas dat zegt. De agent leert je tarieven en je regels één keer en houdt zich eraan.",
+        "points": [
+          "De calculator keurt elke offerte goed; de baas keurt elke inschrijving goed.",
+          "Updates voor de klant komen uit wat de uitvoerder daadwerkelijk heeft geplaatst.",
+          "Materiaal wordt besteld met een ja van een mens, via je eigen handelaarsaccount."
+        ]
+      }
+    },
+    "estateAgents": {
+      "intro": [
+        "De dag van een makelaarskantoor bestaat uit aanvragen: het portaal stuurt er veertig, de telefoon gaat, elke aanvraag wil een bezichtiging, en elke bezichtiging wil een follow-up. De makelaars die zouden moeten afsluiten, besteden de middag aan het herschikken van donderdag.",
+        "De agents van Nessie beantwoorden elke aanvraag op basis van de advertentie en je notities, boeken de bezichtiging in de agenda, sturen de herinnering en volgen daarna op met de vraag die jij zou hebben gesteld. De verkoper krijgt de wekelijkse update zonder dat iemand die schrijft. Je makelaars spreken met de kopers die klaar zijn."
+      ],
+      "lines": {
+        "enquiries": {
+          "label": "Aanvragen",
+          "title": "Veertig portaalaanvragen beantwoord voordat het kantoor opent.",
+          "summary": "Elke aanvraag krijgt een antwoord op basis van de advertentie en een keuze uit bezichtigingstijden. De aanvragen die worden geboekt, staan om negen uur in de agenda.",
+          "stages": [
+            "Aanvraag via portaal",
+            "Leest de advertentie",
+            "Biedt bezichtigingstijden",
+            "Binnen je regels",
+            "Bezichtiging geboekt"
+          ]
+        },
+        "followup": {
+          "label": "Opvolging",
+          "title": "Elke bezichtiging krijgt de volgende ochtend een follow-up.",
+          "summary": "De agent vraagt wat ze ervan vonden, legt het antwoord vast in het dossier van de koper, en vertelt de makelaar welke kopers warm zijn.",
+          "stages": [
+            "Bezichtiging vindt plaats",
+            "Vraagt de volgende ochtend",
+            "Legt antwoord vast",
+            "Warme kopers naar jou",
+            "Bod gedaan"
+          ]
+        },
+        "vendors": {
+          "label": "Verkopers",
+          "title": "De vrijdagupdate voor de verkoper schrijft zichzelf.",
+          "summary": "Bezichtigingen, feedback, portaalbezoeken: de agent stelt de wekelijkse e-mail aan elke verkoper op op basis van wat er is gebeurd. De makelaar keurt hem in één tik goed.",
+          "stages": [
+            "Vrijdag 16:00",
+            "Verzamelt de week",
+            "Stelt op per verkoper",
+            "Jij keurt goed",
+            "Verkopers geïnformeerd"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Boekt de bezichtiging vanuit de aanvraag",
+          "text": "De koper schrijft om 23:40 via het portaal. De agent antwoordt op basis van de advertentie en biedt de tijden aan die je makelaars vrijhouden.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Is 14 Elm Road nog beschikbaar? Kunnen we deze week komen kijken?",
+            "slots": [
+              "wo 17:30",
+              "do 12:00",
+              "do 18:00",
+              "za 10:30"
+            ],
+            "chip": "Geboekt do 18:00 · herinnering ingesteld"
+          }
+        },
+        {
+          "title": "Volgt de ochtend erna op",
+          "text": "Een sms de volgende ochtend, in de stem van het kantoor. Het antwoord komt in het dossier van de koper en de makelaar ziet wie warm is.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "We vonden het geweldig. Zouden ze £5k onder de vraagprijs accepteren?",
+            "working": "Feedback wordt vastgelegd en de notities van de verkoper worden gecheckt…",
+            "checked": "Koper gemarkeerd als warm · makelaar gewaarschuwd",
+            "agent": "Hartley",
+            "subject": "14 Elm Road",
+            "reply": "Fijn om te horen. Jo belt je vandaag over een bod.",
+            "chip": "Doorgegeven aan Jo met de volledige thread"
+          }
+        },
+        {
+          "title": "Schrijft de update voor de verkoper",
+          "text": "Elke vrijdag hoort elke verkoper wat er is gebeurd: bezichtigingen, feedback en interesse via het portaal, klaargezet voor de makelaar om goed te keuren.",
+          "demo": {
+            "when": "Elke vrijdag · 16:00",
+            "chores": [
+              "14 Elm Road: 3 bezichtigingen, 1 warm",
+              "7 Mill Lane: prijsherziening voorgesteld",
+              "Flat 2, The Maltings: bod in behandeling"
+            ],
+            "chip": "18 verkoopupdates klaar om goed te keuren"
+          }
+        }
+      ],
+      "together": {
+        "title": "Makelaars sluiten af; de agents houden de agenda bij",
+        "text": "Het team en de agents delen één kanaal per woning. De agent boekt, herinnert en volgt op; de makelaar belt wanneer een koper klaar is. Biedingen, prijswijzigingen en alles waar een verkoper zich aan zou storen, gaan alleen uit als een mens dat zegt.",
+        "points": [
+          "Een makelaar keurt elke verkoperupdate en elk prijsgesprek goed.",
+          "Een warme koper wordt met de volledige geschiedenis aan een mens doorgegeven.",
+          "Verhuurders en verkopers kunnen altijd om een mens vragen, en krijgen er een."
+        ]
+      }
+    },
+    "shops": {
+      "intro": [
+        "De beste klanten van een winkel zijn die er al kopen. Ze willen weten wanneer het nieuwe seizoen binnenkomt, wanneer hun maat weer op voorraad is, wanneer het ding waar ze naar vroegen er is. Het vertellen kost een mens een dag per week, dus het gebeurt niet.",
+        "De agents van Nessie zijn ingelogd bij je voorraadsysteem en je CRM. Wanneer de levering binnenkomt, vertellen ze de klanten die ernaar vroegen dat het er is, via WhatsApp, sms of e-mail, in de taal van de klant. Ze beantwoorden „waar is mijn bestelling” op basis van het bestelsysteem, voeren de maandelijkse campagne uit die je team goedkeurt, en reageren op reacties onder je social posts in jouw stem."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Nieuwe voorraad",
+          "title": "De levering komt binnen en de juiste klanten horen het.",
+          "summary": "Veertig mensen vroegen naar de winterjas. Als hij in de winkel ligt, gaan er veertig berichten uit, elk in de taal van die klant, en elk eerst door jou goedgekeurd.",
+          "stages": [
+            "Levering ingeboekt",
+            "Zoekt wie ernaar vroeg",
+            "Stelt het bericht op",
+            "Jij keurt goed",
+            "Klanten geïnformeerd"
+          ]
+        },
+        "support": {
+          "label": "Klantenservice",
+          "title": "„Waar is mijn bestelling?” beantwoord op basis van de bestelling zelf.",
+          "summary": "De agent leest de bestelling, de track-and-trace van de vervoerder en je retourbeleid, en antwoordt. Een terugbetaling wacht op een persoon.",
+          "stages": [
+            "Klant schrijft",
+            "Leest de bestelling",
+            "Checkt je beleid",
+            "Binnen je regels",
+            "Beantwoord"
+          ]
+        },
+        "campaign": {
+          "label": "Campagnes",
+          "title": "De maandelijkse campagne wordt opgesteld, niet gevreesd.",
+          "summary": "De agent stelt de e-mail en de posts op op basis van wat nieuw is en wat goed verkocht. Je team bewerkt en keurt goed; de agent verstuurt en rapporteert.",
+          "stages": [
+            "De maand begint",
+            "Stelt e-mail en posts op",
+            "Team bewerkt",
+            "Jij keurt goed",
+            "Verstuurd en gemeten"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Vertelt de vaste klanten wat er binnen is",
+          "text": "Eén bericht over de levering, verstuurd naar de klanten die erom vroegen, elk in hun eigen taal, via het kanaal dat zij prefereren.",
+          "demo": {
+            "channel": "WhatsApp · 40 klanten die vroegen",
+            "message": "De wollen jas is weer op voorraad in alle maten. Zullen we er één voor je reserveren?",
+            "languages": [
+              "Engels",
+              "Pools",
+              "Portugees"
+            ],
+            "chip": "40 verstuurd · 12 gereserveerd · 9 verkocht"
+          }
+        },
+        {
+          "title": "Beantwoordt klantenservice op basis van de bestelling",
+          "text": "Het leest de bestelling en de track-and-trace en vertelt de klant wat het ziet. Een terugbetaling wordt klaargezet en wacht op jouw ja.",
+          "demo": {
+            "ask": "Terugbetaling €64,00 voor bestelling #2210 (retour, ontvangen)",
+            "chip": "Goedgekeurd door Nina · terugbetaling verstuurd"
+          }
+        },
+        {
+          "title": "Houdt het social account levend",
+          "text": "Het plaatst wat jij hebt goedgekeurd en beantwoordt de reacties eronder, zoals jij het hebt geleerd.",
+          "demo": {
+            "network": "Facebook · Harbour Outfitters",
+            "post": "De wollen jassen zijn terug. Alle maten, in de winkel en online.",
+            "person": "Ola Nowak",
+            "comment": "Hebben jullie die in groen, maat 12?",
+            "reply": "Ja, we hebben nog twee in groen, maat 12. Zal ik er één voor je reserveren tot zaterdag?",
+            "chip": "Beantwoord binnen 4 minuten · één gereserveerd"
+          }
+        }
+      ],
+      "together": {
+        "title": "De winkelvloer en de agents delen de toonbank",
+        "text": "Personeel en agents praten in dezelfde kanalen. Een vraag van een klant die een mens nodig heeft, krijgt er een; een bericht aan veertig klanten gaat pas uit nadat iemand in het team het heeft goedgekeurd. Prijzen, terugbetalingen en campagnes blijven bij mensen.",
+        "points": [
+          "Elk bericht aan klanten wordt eerst door een persoon goedgekeurd.",
+          "Terugbetalingen en prijswijzigingen wachten op jouw ja.",
+          "Een klant die om een persoon vraagt, wordt doorgegeven, met de thread erbij."
+        ]
+      }
+    }
+  }
+}

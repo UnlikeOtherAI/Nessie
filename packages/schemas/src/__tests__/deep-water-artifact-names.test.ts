@@ -74,6 +74,7 @@ test('the products list carries the DeepWater readiness verdict, and omits it el
     slug: 'deep-water',
     sortOrder: 1,
     summary: '',
+    surfaces: [],
     teamEnablement: null,
     updatedAt: '2026-09-23T09:00:00.000Z',
   }

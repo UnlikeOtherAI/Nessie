@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "Za <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Odg: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Čeka vaše odobrenje",
+    "approve": "Odobri",
+    "approved": "Odobreno",
+    "decline": "Odbij"
+  },
+  "cost": {
+    "auditLog": "Evidencija radnji"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "intro": "Dauguma programinės įrangos, kuria dirba jūsų įmonė, nebuvo kurta agentams. Rezervacijų sistema, tiekėjo užsakymų portalas, atsargų sistema, savivaldybės konkursų portalas, nekilnojamojo turto portalas, jūsų įmonės Facebook ir Instagram paskyros: nė viena jų neturi jungties, o dauguma jos niekada neturės. Nessie agentams jungties nereikia. Jie naudoja naršyklę, kaip ir bet kuris jūsų komandos narys.",
+  "bookingsDemo": {
+    "session": "Komandos prisijungimas",
+    "steps": [
+      "Atidarytas šeštadienis",
+      "Užsakytas Faraono kambarys, 14:00",
+      "Patvirtinimas išsiųstas"
+    ],
+    "chip": "Užsakyta · Tanakų šeima informuota"
+  },
+  "where": {
+    "title": "Tikra naršyklė – debesyje arba jūsų kompiuteryje",
+    "text": "Kiekviena komanda turi debesyje veikiančią naršyklę, kuria dalijasi jos agentai, o kiekvienas agentas joje išsaugo savo skirtukus. Kai darbui reikia to, kas veikia tik iš jūsų biuro – sistemos jūsų pačių tinkle ar svetainės, kuri pasitiki tik jūsų adresu, – agentas naudoja jūsų kompiuterio naršyklę per ten įdiegtą Nessie programėlę."
+  },
+  "signIn": {
+    "title": "Prisijunkite vieną kartą",
+    "items": [
+      "<strong>Prisijungia žmogus, o ne agentas.</strong> Komandos naršyklę atidarote iš savo pokalbio, prie paskyros prisijungiate kaip visada ir patvirtinate, kad prisijungimu dalijasi visa komanda. Nuo tada agentai, turintys prieigą prie naršyklės, dirba toje paskyroje.",
+      "<strong>Slaptažodžiai lieka pas žmones.</strong> Kai puslapis prašo slaptažodžio ar kodo, jis įvedamas per saugią įvesties kortelę. Agentas jo niekada nemato, ir jis niekada neatsiranda pokalbyje.",
+      "<strong>Asmeninis lieka asmeniniu.</strong> Jūsų paties paskyros – asmeninis el. paštas, bankas – yra asmeninis prisijungimas, naudojamas tik jūsų privačiame pokalbyje su savo agentais. Niekas kitas komandoje jų pasiekti negali.",
+      "<strong>Vienas jungiklis kiekvienam agentui.</strong> Prieiga prie naršyklės įjungiama agento skirtuke „Prieiga“. Agentas be jos naršyklės niekada neatidaro."
+    ]
+  },
+  "control": {
+    "title": "Stebėkite, perimkite, grąžinkite",
+    "text": "Galite stebėti bet kurio agento naršyklę, kol jis dirba, bet kada perimti valdymą ir grąžinti jį atgal. Prieš pereidamas į svetainę, kurios jo neprašė naudoti, agentas paklausia. Ekrano nuotraukos ir atsisiųsti failai patenka į Dokumentus, kur juos mato komanda. Darbas vyksta kanale kaip ir bet kuris kitas: agentas pasako, ką padarė, žmogus jį pataiso, ir nuo to laiko jis daro taip, kaip pataisyta."
+  },
+  "jobs": {
+    "title": "Kam komandos tai naudoja",
+    "items": [
+      "<strong>Rezervacijos.</strong> Rezervacijų priėmimas, perkėlimas ir atšaukimas jūsų jau apmokamoje rezervacijų sistemoje.",
+      "<strong>Atsargos ir tiekėjai.</strong> Atsargų sistemoje skaitoma, kas liko, o tiekėjo portale paruošiamas užsakymas, kurį patvirtina žmogus.",
+      "<strong>Socialinė žiniasklaida.</strong> Įrašai įmonės Facebook, Instagram ar TikTok paskyrose ir atsakymai į komentarus – prisijungus prie verslo paskyros.",
+      "<strong>Tyrimai.</strong> Paprašykite agento rasti visas šalies savivaldybes: jis jas visas įkelia, nustato kiekvienos konkursų portalą ir tikrina jį pagal jūsų nustatytą grafiką.",
+      "<strong>Viskas, kam reikia prisijungimo, bet nėra API.</strong> Nekilnojamojo turto portalai, valstybės paslaugos, apskaitos svetainės, sena administravimo skiltis, kurios niekas nenori liesti."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Komandos prisijungimas",
+    "steps": [
+      "Atidarytas trečiadienio užsakymas",
+      "Pridėta kotletų, jūros gėrybių, daržovių",
+      "Išsaugota Tomui patvirtinti"
+    ],
+    "chip": "Užsakymas paruoštas · laukia Tomo"
+  },
+  "connectors": {
+    "title": "Kai jungtis yra",
+    "text": "Naršyklė lėtesnė už jungtį, o svetainė gali pasikeisti. Kai sistema siūlo tinkamą ryšį – Google Workspace, Xero, HubSpot ar bet kuri App Store programa, – agentai naudoja jį, o naršyklę palieka visam kitam. Jūsų pačių programinėje įrangoje <employees>skaitmeninis darbuotojas</employees> dirba puslapyje šalia ją naudojančio žmogaus.",
+    "see": "Pažiūrėkite, kaip tai veikia <restaurant>restorane</restaurant>, <escapeRoom>pabėgimo kambaryje</escapeRoom>, <architects>architektų studijoje</architects> ar <shop>parduotuvėje</shop>.",
+    "cta": "Prašyti kvietimo"
+  }
+}

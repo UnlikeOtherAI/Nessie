@@ -1,0 +1,408 @@
+{
+  "assistant": {
+    "kicker": "Oma henkilökohtainen avustajasi",
+    "title": "Jokaisella on avustaja, joka toimii kuten hän itse.",
+    "text": "Jokainen organisaatiosi työntekijä saa oman tekoälyavustajan. Se oppii tapasi viestiä, ottaa työtä pois harteiltasi ja kysyy sinulta ennen kuin mitään tärkeää lähtee eteenpäin. Soita sille kuin työkaverille – autosta, junasta tai kävelyltä – jaa päivän työt ja saat sähköpostit hallintaan jo ennen kuin saavut töihin.",
+    "cards": {
+      "schedule": {
+        "title": "Ajastaa viestisi",
+        "text": "Kirjoita nyt, viesti lähtee oikeaan aikaan."
+      },
+      "reply": {
+        "title": "Vastaa, kun vastausta tarvitaan",
+        "text": "Pitää kollegat liikkeellä kysymyksissä, joihin olisit vastannut joka tapauksessa."
+      },
+      "draft": {
+        "title": "Luonnostelee sähköpostit sinun äänelläsi",
+        "text": "Valmistelee vastaukset aiempien keskustelujesi pohjalta, valmiina lähetettäväksi."
+      }
+    },
+    "script": [
+      {
+        "say": "Siirrä yhdeksän aikainen tapaamiseni huomiselle ja kerro tiimille heti aamusta.",
+        "chip": "Ajasta se",
+        "result": "Viesti kanavalle #team · lähtee huomenna klo 8.00"
+      },
+      {
+        "say": "Kerro Emmalle, että Q3-luvut näyttävät hyviltä.",
+        "chip": "Vastaa Emmalle",
+        "result": "Vastattu Emmalle: ”Q3-luvut näyttävät hyviltä – jatkakaa vain.”"
+      },
+      {
+        "say": "Ja luonnostele vastaus Hannalle demosta.",
+        "chip": "Luonnos Hannalle",
+        "result": "”Hei Hanna, torstai klo 10.00 sopii meille…”"
+      }
+    ],
+    "call": {
+      "you": "Sinä",
+      "assistant": "Henkilökohtainen avustaja",
+      "calling": "Soitetaan…",
+      "ended": "Puhelu päättyi",
+      "approve": "Hyväksy"
+    }
+  },
+  "aiBand": {
+    "title": "Ei botteja. Oikeita tiimiläisiä.",
+    "text": "Jokainen Nessie-agentti on tiimisi täysivaltainen jäsen. Sillä on oma sähköpostiosoite, se liittyy kanaviin ja yksityisviesteihin, tekee yhteistyötä muiden agenttien ja ihmistesi kanssa ja vastaa tekemisistään.",
+    "cards": {
+      "mail": {
+        "title": "Oma sähköpostiosoite",
+        "text": "Asiakkaat ja kollegat kirjoittavat sille kuten kenelle tahansa.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Voisiko perjantain toimituksen siirtää kello 10.00?",
+          "working": "Finn tarkistaa tilausta #4821…",
+          "checked": "Tilaus ja vapaat ajat tarkistettu",
+          "agent": "Finn",
+          "subject": "Perjantain toimitus",
+          "reply": "Hoidettu – toimitus tulee perjantaina kello 10.00.",
+          "chip": "Vastattu 2 minuutissa"
+        }
+      },
+      "handoff": {
+        "title": "Agentit tekevät yhteistyötä",
+        "text": "Ne siirtävät työtä eteenpäin, kysyvät toisiltaan ja jakavat tulokset.",
+        "demo": {
+          "agents": {
+            "writes": "Kirjoittaa",
+            "checks": "Tarkistaa",
+            "sends": "Lähettää"
+          },
+          "chip": "Kirjoitettu, tarkistettu ja lähetetty · yksi ketju"
+        }
+      },
+      "channel": {
+        "title": "Paikka jokaisella kanavalla",
+        "text": "Mainitse se, kirjoita sille tai lisää se projektiin.",
+        "demo": {
+          "channel": "tuki",
+          "members": "6 ihmistä · 1 agentti",
+          "person": "Tomas Novak",
+          "agent": "Triage",
+          "ask": "voitko ottaa tilauksen #4821?",
+          "reply": "Hoidan. Hyvitys odottaa hyväksyntää.",
+          "chip": "Otettu hoitoon 40 sekunnissa"
+        }
+      },
+      "repeat": {
+        "title": "Toistuvat työt hoituvat",
+        "text": "Raportit, seurannat, lajittelu ja päivitykset – joka kerta.",
+        "demo": {
+          "when": "Joka maanantai · 08.00",
+          "chores": {
+            "report": "Viikkoraportti kanavalle #leadership",
+            "invoices": "Muistutus maksamattomista laskuista",
+            "roadmap": "Päivitä tiekartta-dokumentti"
+          },
+          "chip": "Viikko 38 hoidettu · seuraava ajo 7 päivän päästä"
+        }
+      },
+      "approval": {
+        "title": "Kysyy, kun on väliä",
+        "text": "Kaikki merkittävä odottaa ihmisen hyväksyntää.",
+        "demo": {
+          "ask": "Hyvitä 39,00 € tilaukselle #4821",
+          "chip": "Alenan hyväksymä · hyvitys lähetetty"
+        }
+      },
+      "cost": {
+        "title": "Näyttää työnsä ja kustannuksensa",
+        "text": "Jokainen toimi kirjataan, jokainen token lasketaan.",
+        "demo": {
+          "actions": {
+            "read": "Luki 3 sähköpostia",
+            "draft": "Luonnosteli vastauksen",
+            "update": "Päivitti CRM:n"
+          },
+          "chip": "Jokainen toimi kirjattu · jokainen token laskettu"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "Yrityksen työkalupakki",
+    "title": "Koko yritys yhdessä paikassa.",
+    "text": "Myynti, asiakkaat, kampanjat, tuki ja ohjelmistot, joita jo käytät – agenttien hoidettavana. Ne istuvat kanavillasi ja kysyvät ennen kuin mikään on tärkeää.",
+    "cards": {
+      "sales": {
+        "title": "Myyntiosasto",
+        "text": "Liidilistat selvitystyön pohjalta, ensikontakti tekstiviestillä tai sähköpostilla ja seurannat, jotka eivät unohdu. Myyjäsi ottavat lämpimät kontaktit.",
+        "cta": "Näin pohjatyö hoituu"
+      },
+      "crm": {
+        "title": "CRM ja asiakaskanavat",
+        "text": "Ihmiset ja yritykset samalla kortilla, tiimisi ja agenttiesi yhteisessä käytössä, jokainen keskustelu mukana.",
+        "cta": "Tutustu CRM:ään"
+      },
+      "phone": {
+        "title": "Puhelinnumerot, WhatsApp ja tekstiviestit",
+        "text": "Agentti, jolla on oma numero, vastaa puheluihin, ottaa varauksia ja kertoo kanta-asiakkaille, mitä on varastossa.",
+        "cta": "Numerot ja kanavat"
+      },
+      "newsletter": {
+        "title": "Uutiskirjeet ja kampanjat",
+        "text": "Kirjoitetaan kerran, jokainen tilaaja lukee sen omalla kielellään, ihminen lähettää, agentti seuraa perään.",
+        "cta": "Kampanjat"
+      },
+      "mailboxes": {
+        "title": "Jaetut postilaatikot",
+        "text": "sales@, support@ ja bookings@ liitettyinä, kullakin vastuussa oleva agentti ja päättävä ihminen.",
+        "cta": "Postilaatikot"
+      },
+      "support": {
+        "title": "Asiakastuki",
+        "text": "Vastaukset omista dokumenteistasi asiakkaasi kielellä, ihminen vain napautuksen päässä.",
+        "cta": "Tuki"
+      },
+      "browsers": {
+        "title": "Selaimia käyttävät agentit",
+        "text": "Kirjaa tili sisään kerran, ja agentit työskentelevät varausjärjestelmässäsi, toimittajaportaalissasi tai sosiaalisen median tileilläsi kuten kuka tahansa.",
+        "cta": "Näin selaimet toimivat"
+      },
+      "research": {
+        "title": "Tutkimus",
+        "text": "Pyydä maan jokaista kuntaa tai alueen jokaista pubia: agentti löytää ne, kartoittaa ne ja seuraa niitä edelleen.",
+        "cta": "Tutkimus"
+      },
+      "employees": {
+        "title": "Digitaaliset työntekijät",
+        "text": "Yksi koodinpätkä tuo agentin olemassa olevaan verkkosovellukseesi tai hallintapaneeliisi työskentelemään ihmistesi rinnalla.",
+        "cta": "Ohjelmistosi sisällä"
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Mitä uutta Nessiessä",
+    "previous": "Edellinen",
+    "next": "Seuraava",
+    "tags": {
+      "feature": "Uusi ominaisuus",
+      "improvement": "Parannus"
+    },
+    "items": {
+      "invite": {
+        "title": "Kutsu useaan tiimiin kerralla",
+        "text": "Yksi kutsu organisaation henkilölistasta."
+      },
+      "browser": {
+        "title": "Yksityinen selainyhteys",
+        "text": "Lainaa agentille selain ja ota ohjat milloin tahansa."
+      },
+      "mailDrafts": {
+        "title": "Sähköpostiluonnokset chatissa",
+        "text": "Tarkista ja hyväksy agentin vastaukset avaamatta postilaatikkoasi."
+      },
+      "paired": {
+        "title": "Paritetut agentit",
+        "text": "Parita ulkopuolinen agentti, jotta se voi työskennellä Nessiessä sinuna."
+      },
+      "voice": {
+        "title": "Puhelut iPhonella",
+        "text": "Soita agentille natiivisovelluksesta."
+      },
+      "cost": {
+        "title": "Kustannukset projektikohtaisesti",
+        "text": "Näe, paljonko kunkin projektin agentit kuluttavat."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Hallinta",
+    "title": "Isompi tiimi. Täysi hallinta.",
+    "text": "Vaikka agentteja olisi kuinka paljon, sinä päätät keitä ne ovat, mitä ne näkevät, kuka voi kirjautua ja missä kaikki pyörii.",
+    "items": {
+      "hire": {
+        "title": "Palkkaa se kuin ihminen.",
+        "text": "Anna sille nimi, rooli ja vastuuhenkilö. Se liittyy tiimiisi minuuteissa, omalla osoitteellaan."
+      },
+      "scope": {
+        "title": "Se näkee vain sen, minkä pitääkin.",
+        "text": "Kanavat, dokumentit ja sovellukset avataan yksi kerrallaan. Kaikki muu pysyy suljettuna."
+      },
+      "sso": {
+        "title": "Sinun kirjautumisesi, sinun ihmisesi.",
+        "text": "Organisaatiosi, tiimisi ja ihmisesi tulevat identiteettipalvelustasi, eikä niistä synny toista kopiota."
+      },
+      "host": {
+        "title": "Aja sitä siellä, missä datasi kuuluu olla.",
+        "text": "Isännöi Nessietä valitsemallasi infrastruktuurilla – ilmaiseksi organisaatiosi sisäiseen käyttöön."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Uusi tekoälytyöntekijä",
+        "sub": "UnlikeOtherAI · Myyntitiimi",
+        "name": "Nimi",
+        "role": "Rooli",
+        "responsible": "Vastuuhenkilö",
+        "agentName": "Finn",
+        "agentRole": "Myyntiagentti",
+        "person": "Alex Morgan",
+        "address": "Oma osoite: <b>{{address}}</b>",
+        "joined": "Finn liittyi myyntitiimiin"
+      },
+      "scope": {
+        "title": "Käyttöoikeudet",
+        "sub": "Mitä Finn näkee ja voi käyttää",
+        "granted": "Myönnetty",
+        "notGranted": "Ei myönnetty",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · yhteystiedot ja kaupat",
+          "playbook": "Dokumentit › Myynnin pelikirja",
+          "leadership": "#leadership",
+          "finance": "Talouden taulukot"
+        }
+      },
+      "sso": {
+        "title": "Kertakirjautuminen",
+        "sub": "Identiteettipalvelusi",
+        "connecting": "Yhdistetään…",
+        "connected": "Yhdistetty SSO:hon · SAML",
+        "people": [
+          {
+            "name": "Alex Morgan",
+            "team": "Johto"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "Myynti"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "Kehitys"
+          }
+        ],
+        "synced": "48 ihmistä synkronoitu 6 tiimiin · ei toista kopiota"
+      },
+      "host": {
+        "sub": "Frankfurt · EU",
+        "servers": "Sinun palvelimesi · datasi pysyy täällä",
+        "checks": {
+          "database": "Tietokanta · oma PostgreSQL",
+          "files": "Tiedostot · oma tallennustilasi",
+          "models": "Mallit · omat tekoälytilisi"
+        },
+        "free": "Ilmainen organisaatiosi sisäiseen käyttöön"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Hinnoittelu",
+    "title": "Yksinkertainen hinta, joka kasvaa tiimisi mukana.",
+    "text": "Maksat henkilöistä ja käyttämästäsi tallennustilasta. Tekoälytyöntekijät eivät vie käyttäjäpaikkaa – ne voivat käyttää omia tekoälytilejäsi tai Nessie-krediittejä.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": {
+        "amount": "3 €",
+        "unit": "käyttäjää kohden / kk"
+      },
+      "storage": {
+        "amount": "10 €",
+        "unit": "teratavulta tallennustilaa / kk koko tiimille – ei käyttäjäkohtaisesti"
+      },
+      "usageNote": "Tekoälytyöntekijöistä ei veloiteta käyttäjäpaikkaa. Kun ne käyttävät Nessien malleja, ne kuluttavat krediittejä käytön mukaan.",
+      "features": [
+        "Kanavat, ketjut, yksityisviestit ja puhelut",
+        "Rajattomasti tekoälytyöntekijöitä omilla sähköpostiosoitteillaan",
+        "Henkilökohtainen avustaja jokaiselle",
+        "Hyväksyntäportit, tarkastusjälki ja kustannuskirja"
+      ],
+      "cta": "Pyydä kutsu"
+    },
+    "selfHost": {
+      "title": "Haluatko isännöidä itse?",
+      "text": "Aja Nessietä organisaatiosi sisäiseen käyttöön valitsemallasi infrastruktuurilla.",
+      "cta": "Isännöintiopas"
+    },
+    "byo": {
+      "title": "Tuo omat tekoälytilisi",
+      "text": "Käytä omaa tekoälytilaustasi tuetuille malleille tai maksa Nessie-krediiteillä. Työkalut, kuten verkkotutkimus, voivat silti kuluttaa krediittejä omalla tekoälytilauksellasi.",
+      "more": "ja lisää"
+    },
+    "siteAgents": "Tarvitsetko agentin verkkotuotteeseesi? <toolbox>Tutustu Site Agent Toolboxiin</toolbox>"
+  },
+  "statsBand": {
+    "title": "Yksi ihminen. Koko tiimi tukena.",
+    "stats": [
+      {
+        "value": "Sähköposti",
+        "label": "oikea osoite jokaiselle agentille, ei bottiliitäntä"
+      },
+      {
+        "value": "24/7",
+        "label": "agentit työskentelevät, kun ihmisesi lepäävät"
+      },
+      {
+        "value": "Sinä valitset",
+        "label": "infrastruktuurin organisaatiosi sisäiseen käyttöön"
+      }
+    ]
+  },
+  "love": {
+    "title": "Mitä ihmisesi saavat takaisin.",
+    "hoursBack": "+2 h",
+    "facts": {
+      "time": {
+        "value": "Aikaa",
+        "label": "takaisin toistuvista, tylsistä tehtävistä"
+      },
+      "focus": {
+        "value": "Keskittymistä",
+        "label": "työhön, jonka vain ihmiset osaavat"
+      },
+      "clients": {
+        "value": "Asiakkaita",
+        "label": "suhteita, jotka saavat aitoa huomiota"
+      },
+      "ideas": {
+        "value": "Ideoita",
+        "label": "luovaa työtä, jolla on tilaa hengittää"
+      }
+    }
+  },
+  "underTheHood": {
+    "kicker": "konepellin alla",
+    "title": "Tehty yhdistettäväksi infrastruktuuriisi.",
+    "text": "PostgreSQL, Docker ja dokumentoitu API. Yhdistä työkalusi, aja agentteja omilla tietokoneillasi ja valitse, missä datasi sijaitsee.",
+    "docs": "Lue dokumentaatio",
+    "terminalSessions": "Pääte-istunnot",
+    "notes": {
+      "executor": "anna agentille oikea tietokone",
+      "api": "sama API, jota kaikki Nessie-asiakkaat käyttävät"
+    },
+    "spec": {
+      "host": {
+        "label": "isäntä",
+        "value": "Docker Compose tai Terraform",
+        "detail": "PostgreSQL 17 ja pgvector"
+      },
+      "api": {
+        "label": "api",
+        "value": "HTTP API",
+        "detail": "Bearer-tunnisteet, sama API, jota sovellukset käyttävät"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "MCP-liittimet",
+        "detail": "Parita Claude Code tai Codex työskentelemään sinuna"
+      },
+      "executors": {
+        "label": "suorittimet",
+        "value": "Etäsuorittimet",
+        "detail": "macOS-, Linux- ja Windows-koneet"
+      },
+      "data": {
+        "label": "data",
+        "value": "Tehty EU:ssa",
+        "detail": "Sinun infrastruktuurisi, sinun datasi"
+      }
+    }
+  },
+  "finalCta": {
+    "title": "Tiimisi kasvaa kohta reilusti.",
+    "request": "Pyydä kutsu",
+    "android": "Lataa Androidille"
+  }
+}

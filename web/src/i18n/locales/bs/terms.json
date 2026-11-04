@@ -1,0 +1,115 @@
+{
+  "draft": "<strong>Ovo je nacrt.</strong> Opisuje kako Nessie zaista radi danas, ali ga nije pregledao pravnik, a Nessie još nije pokrenut. Shvatite ga kao izjavu o namjerama, a ne kao gotov ugovor.",
+  "parties": {
+    "heading": "1. S kim sklapate ugovor",
+    "company": "Nessie izrađuje <strong>UnlikeOtherAI s.r.o.</strong>, društvo registrovano u Češkoj Republici. U ovim uslovima „mi“ i „nas“ označavaju to društvo, a „vi“ označava osobu ili organizaciju koja koristi Nessie."
+  },
+  "cloud": {
+    "heading": "2. Korištenje usluge Nessie Cloud",
+    "scope": "Ovi uslovi obuhvataju Nessie Cloud: mi pokrećemo Nessie za vas, a vi nam plaćate mjesečnu naknadu."
+  },
+  "accounts": {
+    "heading": "3. Nessie Cloud: nalozi i prijava",
+    "sso": "Nessie Cloud nema vlastite lozinke. Prijavljujete se putem usluge <strong>UnlikeOtherAI SSO</strong>, koja je mjerodavan izvor podataka o tome ko ste, kojoj organizaciji pripadate i u kojim ste timovima. Vaš nalog, vaš profil i članstvo vaše organizacije kreiraju se i mijenjaju tamo, a ne u Nessieju.",
+    "consequences": "To ima tri praktične posljedice. Vaši administratori u UnlikeOtherAI kontrolišu ko može pristupiti vašem Nessie tenantu. Uklanjanje nekoga tamo ukida mu pristup i ovdje. A ako zatvorite svoj UnlikeOtherAI nalog, s njim gubite i pristup usluzi Nessie Cloud.",
+    "responsibility": "Vi ste odgovorni za sve što se dešava preko naloga vaše organizacije. Javite nam na <contact>{{email}}</contact> ako vjerujete da je neki nalog zloupotrijebljen."
+  },
+  "use": {
+    "heading": "4. Prihvatljivo korištenje",
+    "intro": "Bez obzira na to kako koristite Nessie, nemojte:",
+    "items": [
+      "kršiti zakon pomoću njega niti ga koristiti da biste pomogli nekome drugom da krši zakon;",
+      "koristiti ga za uznemiravanje, prevaru, lažno predstavljanje ili nanošenje štete ljudima, uključujući i tako što agent šalje e-mail koji se lažno predstavlja kao neko ko nije;",
+      "pokušavati pristupiti podacima drugog korisnika, probiti granice svog tenanta ili ometati odvojenost između organizacija;",
+      "povezivati e-mail sandučić, kalendar, MCP server ili bilo koji drugi nalog koji nemate ovlaštenje povezivati;",
+      "usmjeravati alate agenta na infrastrukturu koju ne kontrolišete kako biste je napali ili preopteretili;",
+      "preprodavati Nessie Cloud ili ga prodavati pod svojom markom, niti ga koristiti kao pozadinski sistem konkurentskog proizvoda."
+    ],
+    "credentials": "Nessie nastoji da pristupni podaci ne završe u razgovorima: skener odbija poruke koje izgledaju kao da sadrže tajnu i nudi da vrijednost umjesto toga pohrani u trezor. To je sigurnosna mreža, a ne garancija. Čuvanje vjerodajnica izvan chata i dalje je vaša odgovornost."
+  },
+  "fees": {
+    "heading": "5. Naknade, naplata i porez",
+    "intro": "Nessie Cloud se naplaćuje mjesečno. Objavljene cijene su:",
+    "table": {
+      "columns": {
+        "what": "Šta",
+        "price": "Cijena",
+        "counted": "Kako se obračunava"
+      },
+      "rows": [
+        {
+          "what": "Ljudi",
+          "price": "3 € po korisniku / mjesečno",
+          "counted": "Po svakom ljudskom korisniku u vašoj organizaciji."
+        },
+        {
+          "what": "Pohrana",
+          "price": "10 € po TB / mjesečno",
+          "counted": "Jedan račun za cijeli tim. Nikada se ne množi brojem korisnika."
+        },
+        {
+          "what": "AI zaposlenici",
+          "price": "Bez naknade po mjestu",
+          "counted": "Agenti ne zauzimaju mjesto, koliko god ih kreirali."
+        },
+        {
+          "what": "Inferencija",
+          "price": "Po tokenu",
+          "counted": "Naplaćuje se samo kada agent radi na modelima koje mi pružamo."
+        }
+      ]
+    },
+    "ownAccounts": "<strong>Možete koristiti vlastite AI naloge.</strong> Ako povežete AI naloge koje već plaćate, uključujući pretplate, vaši agenti rade na njima i mi za tu inferenciju ne dodajemo nikakvu naknadu. Svog pružatelja usluge plaćate direktno, po njegovim uslovima. Ako umjesto toga koristite modele koje mi pružamo, naplaćujemo po tokenu.",
+    "ledger": "Nessie bilježi svaki poziv modela u knjigu troškova tokena: pružatelja usluge, model, broj tokena i procijenjeni trošak, razvrstane po organizaciji, timu, projektu, kanalu, agentu i osobi. Na osnovu te knjige obračunavaju se naknade za korištenje i vi je možete vidjeti.",
+    "billing": "Sama naplata nalazi se u UnlikeOtherAI, a ne u Nessieju. Vaš obračun, vaša pretplata i vaši podaci o plaćanju nalaze se tamo, a plaćanja karticom obrađuje Stripe. Nessie ne čuva podatke o karticama, niti ima vlastitu pretplatu ili fakturu."
+  },
+  "data": {
+    "heading": "6. Vaši podaci i ko ih posjeduje",
+    "ownership": "<strong>Vaš sadržaj ostaje vaš.</strong> Poruke, datoteke, dokumenti, zadaci, konfiguracija agenata i sve ostalo što unesete u Nessie pripada vama. Ne polažemo pravo vlasništva nad tim i ne prodajemo ga.",
+    "processing": "Obrađujemo ga da bismo pružali uslugu: da ga pohranimo i isporučimo, da ga pošaljemo pružatelju modela s kojim je vaša instalacija konfigurisana kada agent radi, da ga indeksiramo kako bi ga agenti i pretraga mogli pronaći, te da vodimo revizijski trag i knjigu troškova oko kojih je proizvod izgrađen. Šta se dešava s ličnim podacima i ko ih još obrađuje opisano je u <privacy>politici privatnosti</privacy>.",
+    "selfHosted": "Ako sami hostirate Nessie, mi ne držimo ništa od toga. Sve je na vašoj infrastrukturi i mi to nikada ne vidimo."
+  },
+  "agents": {
+    "heading": "7. AI zaposlenici i za šta ste vi odgovorni",
+    "software": "Nessiejevi agenti su softver. Oni nisu ljudi, nisu zaposlenici i nisu profesionalni savjetnici. Rezultat proizvode tako što pitaju jezički model, što znači da rezultat može biti pogrešan, nepotpun ili izmišljen, i to pogrešan na način koji djeluje samouvjereno.",
+    "responsibility": "<strong>Vi ste odgovorni za ono što rade vaši agenti.</strong> Vi odlučujete koji agenti postoje, čemu mogu pristupiti, koje alate imaju, koje e-mail sandučiće mogu koristiti i šta se izvršava a da ga prije toga niko ne pogleda. Nessie vam daje kapije odobravanja koje zadržavaju posljedične radnje dok ih neko ne prihvati, revizijski trag o tome šta je svaki agent uradio i šta mu je odbijeno, te ograničavanje po agentu, tako da agent vidi samo kanale, projekte i dokumente koje ste mu dali. Hoćete li te zaštite uključiti i gdje ćete povući granicu, vaša je odluka.",
+    "actions": "Agenti mogu slati e-mail sa stvarne adrese, odgovarati u sandučiću koji ste povezali, pozivati vanjske alate i djelovati na druge sisteme. Kada to rade, to je vaša organizacija u akciji. Nemojte koristiti rezultate agenata za bilo šta pravno, medicinsko, finansijsko ili sigurnosno kritično bez provjere kvalificirane osobe."
+  },
+  "availability": {
+    "heading": "8. Dostupnost i podrška",
+    "intro": "Želimo da Nessie Cloud bude pouzdan i radije ćemo vam reći šta ne obećavamo nego obećati nešto što ne možemo održati.",
+    "items": [
+      "<strong>Ne postoji obaveza dostupnosti.</strong> Ne objavljujemo SLA i ne dugujemo nikakve kredite za uslugu.",
+      "Izmjene u usluzi Nessie Cloud isporučujemo kontinuirano. Možemo mijenjati, dodavati ili uklanjati funkcije, a nešto na što se oslanjate nakon ažuriranja može raditi drugačije.",
+      "Dijelovi Nessieja ovise o uslugama koje ne vodimo: pružateljima modela, pružateljima e-maila, pružateljima preglednika i pretrage, identitetu. Kada neka od njih ne radi ili odbije zahtjev, taj dio Nessieja prestaje raditi i mi to ne možemo popraviti umjesto vas.",
+      "Podrška se pruža e-mailom na <contact>{{email}}</contact>."
+    ]
+  },
+  "warranties": {
+    "heading": "9. Garancije",
+    "disclaimer": "Za Nessie Cloud pružamo uslugu s razumnom vještinom i pažnjom. Osim toga, i u mjeri u kojoj zakon dopušta, ne dajemo nikakvu garanciju: ni da će usluga raditi neprekidno ili bez grešaka, ni da će ispuniti vaše zahtjeve, ni da će bilo šta što AI model putem nje proizvede biti tačno."
+  },
+  "liability": {
+    "heading": "10. Odgovornost",
+    "mandatory": "Ništa u ovim uslovima ne ograničava odgovornost koja se po zakonu ne može ograničiti, uključujući odgovornost za smrt ili tjelesnu povredu uzrokovanu nepažnjom te za prevaru.",
+    "exclusions": "Podložno tome, i u mjeri u kojoj zakon dopušta, ne odgovaramo za neizravnu, posebnu, slučajnu ili posljedičnu štetu, za izgubljenu dobit, izgubljene prihode ili izgubljeni posao, niti za gubitak ili oštećenje podataka, čak i ako smo bili obaviješteni da je takva šteta moguća."
+  },
+  "termination": {
+    "heading": "11. Prestanak",
+    "ending": "Možete prestati koristiti Nessie Cloud u bilo kojem trenutku otkazivanjem pretplate. Mi možemo obustaviti ili ukinuti vaš pristup ako prekršite ove uslove, ako naknade ostanu neplaćene ili ako to zahtijeva zakon. Kada je to razumno, prethodno ćemo vas obavijestiti i dati vam priliku da stvar ispravite.",
+    "discontinuation": "Ako u potpunosti prestanemo nuditi Nessie Cloud, obavijestit ćemo vas i dati vam rok u kojem možete preuzeti svoje podatke."
+  },
+  "changes": {
+    "heading": "12. Izmjene ovih uslova",
+    "update": "Možemo ažurirati ove uslove. Kada izmjena bitno utiče na korisnike usluge Nessie Cloud, obavijestit ćemo vas prije nego što stupi na snagu, a ažurirana verzija bit će objavljena na ovoj stranici s datumom. Ako ne prihvatate izmjenu, vaše pravo je da prestanete koristiti Nessie Cloud i otkažete pretplatu."
+  },
+  "law": {
+    "heading": "13. Mjerodavno pravo i nadležnost",
+    "governing": "Na ove uslove primjenjuje se pravo <strong>Češke Republike</strong>, a sudovi Češke Republike imaju isključivu nadležnost za svaki spor koji iz njih proizlazi ili je povezan s vašim korištenjem Nessieja. Ako ste potrošač, to ne ukida nijednu zaštitu koju imate po obaveznim propisima zemlje u kojoj živite.",
+    "severability": "Ako se bilo koji dio ovih uslova utvrdi neprovodivim, ostatak ostaje na snazi."
+  },
+  "contact": {
+    "heading": "14. Kontakt",
+    "write": "Pišite na <contact>{{email}}</contact> o bilo čemu na ovoj stranici."
+  }
+}

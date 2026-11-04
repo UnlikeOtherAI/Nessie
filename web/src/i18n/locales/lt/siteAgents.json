@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Suteikite kiekvienam produktui savo svetainės agentą",
+    "text": "Site Agent Toolbox prijungia agentą prie žiniatinklio produkto, kuriuo naudojasi jūsų komanda. Nessie Admin sukuriate to produkto diegimą, sukonfigūruojate jo ryšį ir nukopijuojate jo fragmentą į svetainę. Kitam produktui galite pridėti kitą diegimą, nesidalydami jo ryšiu, nustatymo pastabomis ar prieiga prie svetainės."
+  },
+  "can": {
+    "title": "Ką agentas gali daryti",
+    "inspect": "Kai žmogus prisijungęs prie prijungtos svetainės ir turi teisę veikti, agentas gali apžiūrėti esamą puslapį, paspausti matomą nuorodą, užpildyti formą ir naudoti valdiklius. Jis mato puslapį, kuriame yra žmogus, ir naudoja svetainės jau galiojančias teises. Pokalbis lieka dabartiniame naršyklės seanse. Nessie nesaugo šio puslapio asistento pokalbio ar veiksmų istorijos.",
+    "teach": "Diegimo administratorius gali išmokyti pakartotinės puslapio procedūros tiesiai pokalbyje. Jev peržiūri kiekvieną siūlomą atmintį. Informacija, būdinga žmogui ar komandai, pašalinama ir peržiūrima iš naujo, kol procedūrą galima išsaugoti. Mokymo įrašai aprašo puslapio valdiklius ir žingsnius, o ne klientus ar komandos turinį."
+  },
+  "pays": {
+    "title": "Už DI naudojimą moka jūsų prisijungusi komanda",
+    "signIn": "Žmonės prisijungia per UnlikeOtherAI Nessie pokalbyje ir pasirenka komandą, kuri moka už išvadas. Naudojimas atitinka tos komandos jau galiojančias modelių ir kreditų taisykles. Diegimas neaktyvuoja prenumeratos ar bandomojo laikotarpio; pasikartojančių diegimo mokesčių ir bandomųjų laikotarpių kol kas nėra.",
+    "frame": "Svetainė gauna puslapio įrankių ryšį. Nessie rėmelis prisijungimą, komandos pasirinkimą ir išvadų užklausas palieka Nessie šaltinyje."
+  },
+  "start": {
+    "title": "Pradžia",
+    "text": "Nessie Admin atidarykite pasirinktos komandos Svetainės agentus, užregistruokite tikslų saugų svetainės šaltinį ir nukopijuokite jos diegimo skriptą. Pridėkite tą vieną skriptą į svetainę, kad būtų rodomas pokalbis. Nessie naudoja tą pačią integraciją savo Pagalbos skydelyje, kur žmonės gali perjungti puslapio pagalbą ir Pokalbį.",
+    "setUp": "Nustatyti svetainės agentą"
+  }
+}

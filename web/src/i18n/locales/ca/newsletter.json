@@ -1,0 +1,14 @@
+{
+  "label": "Subscripció al butlletí",
+  "title": "Rep les novetats de Nessie",
+  "description": "Novetats i actualitzacions de producte de Nessie.",
+  "requiredNote": "indica que és obligatori",
+  "emailLabel": "Adreça electrònica",
+  "submit": "Subscriu-me al butlletí",
+  "success": "Gairebé fet. T’hem enviat un correu: confirma la teva adreça prement l’enllaç que conté.",
+  "errors": {
+    "email": "Introdueix una adreça electrònica vàlida.",
+    "failed": "Alguna cosa ha fallat. Torna-ho a provar.",
+    "required": "Aquest camp és obligatori."
+  }
+}

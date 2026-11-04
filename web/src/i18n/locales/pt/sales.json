@@ -1,0 +1,44 @@
+{
+  "intro": [
+    "Grande parte de um dia de vendas não é vender. É construir a lista, escrever a primeira mensagem, lembrar-se de fazer o seguimento e descobrir o que a empresa faz antes da chamada. Os agentes do Nessie tratam dessa parte. Os seus vendedores ficam com o que exige uma pessoa: a conversa com quem está pronto para comprar.",
+    "É por isso que isto não é apenas uma poupança. Uma equipa que deixa de fazer o trabalho de base fala com mais contactos quentes num dia do que antes numa semana, e um contacto quente que é seguido a tempo converte. Mantenha a sua equipa de vendas; dê-lhe agentes; veja o número de conversas subir."
+  ],
+  "legwork": {
+    "title": "O trabalho de base, feito por agentes",
+    "items": [
+      "<strong>Listas de potenciais clientes construídas a partir de pesquisa.</strong> Indique um mercado — todos os pubs de cerveja artesanal do país, todos os gabinetes de arquitetura de uma região — e os agentes leem diretórios, sites e páginas sociais e constroem a lista no CRM com o que cada potencial cliente já compra.",
+      "<strong>O primeiro contacto como o escolher.</strong> Primeiro uma mensagem de texto, um email, uma chamada a partir do número do próprio agente. A estratégia é acordada com os seus vendedores em <code>#sales</code>, e cada lote só sai quando uma pessoa o aprova.",
+      "<strong>Seguimentos que nunca falham.</strong> Todas as respostas são respondidas e todos os silêncios são retomados no dia que definir. «Podemos enviar-lhe um email com a nossa proposta?» passa a ser a proposta, enviada quando o potencial cliente diz que sim.",
+      "<strong>Propostas que correspondem ao seu stock.</strong> Antes de uma proposta sair, o agente consulta o seu sistema de stock, pelo que nunca promete um produto que já não tem.",
+      "<strong>Contactos quentes entregues a pessoas.</strong> Assim que um potencial cliente mostra interesse, o agente passa a conversa a um vendedor com todo o histórico e sai do caminho."
+    ]
+  },
+  "research": {
+    "title": "Pesquisa e vigilância de concursos",
+    "text": "Há trabalho que não se vende; encontra-se. Diga ao seu agente comercial que pesquise tudo o que existe em todo o Reino Unido e ele fá-lo: carrega todas as câmaras e áreas administrativas, mapeia o portal de concursos de cada uma e verifica-os conforme o calendário que definir, com o seu próprio <browsers>navegador</browsers>. Peça-lhe que vigie também as maiores empresas e ele lê os anúncios delas à procura de tudo o que vá precisar do que a sua empresa faz. Quando uma construtora ou um gabinete de arquitetura chega na segunda-feira, os concursos a que vale a pena concorrer já estão redigidos à espera, e o responsável aprova os que devem avançar.",
+    "demo": {
+      "source": "Portais · 317 municípios",
+      "query": "a sua atividade",
+      "found": [
+        "Câmara de Leeds · ampliação de escola primária",
+        "Câmara de Bristol · remodelação de biblioteca",
+        "Câmara de Kent · acordo-quadro de 40 habitações"
+      ],
+      "chip": "4 propostas redigidas para as 08:00"
+    }
+  },
+  "people": {
+    "title": "Os seus vendedores continuam a mandar",
+    "text": "O Nessie é, antes de mais, uma plataforma de comunicação. A estratégia é uma conversa entre os seus vendedores e os agentes num canal, não uma definição. Os agentes propõem um lote; uma pessoa aprova-o. Uma resposta de que o agente não tem a certeza é levantada na conversa. Quando alguém corrige uma resposta uma vez, o agente não volta a cometer esse erro. Ninguém fica fora do circuito, e ninguém tem de perder o emprego.",
+    "items": [
+      "Cada lote de contactos e cada proposta é aprovado por uma pessoa.",
+      "Cada mensagem enviada pelo agente está no registo do CRM e na conversa, para qualquer pessoa da equipa ler.",
+      "Um potencial cliente que peça uma pessoa recebe uma, com o histórico completo."
+    ]
+  },
+  "see": {
+    "title": "Veja-o no seu setor",
+    "text": "A página da <brewery>cervejaria</brewery> segue uma estratégia de texto primeiro em todos os pubs do país; as páginas do <architects>gabinete de arquitetura</architects> e da <builders>construtora</builders> vigiam municípios e concursos; a página de <recruiters>recrutamento</recruiters> faz a prospeção durante a noite. Os mesmos mecanismos funcionam sobre o <crm>CRM, números de telefone e caixas de correio partilhadas</crm>.",
+    "cta": "Pedir um convite"
+  }
+}

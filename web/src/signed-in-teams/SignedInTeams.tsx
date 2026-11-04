@@ -2,6 +2,7 @@ import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useState } from 'react'
 
+import { useCopy } from '../i18n/catalog'
 import { type LandingTeam } from './landing-teams'
 import { useLandingTeams } from './use-landing-teams'
 
@@ -44,16 +45,15 @@ const TeamAvatar = ({ team }: { team: LandingTeam }) => {
  * no section, no placeholder and nothing that moves.
  */
 export const SignedInTeamsSection = ({ teams }: { teams: readonly LandingTeam[] }) => {
+  const copy = useCopy('signedInTeams')
   if (teams.length === 0) return null
   return (
     <section aria-labelledby="n-teams-title" className="n-teams">
       {/* The bar belongs to the content, not the section: it has to span the
           heading and the cards together and grow with them. */}
       <div className="n-teams-inner">
-      <h2 className="n-teams-title" id="n-teams-title">You’re signed in</h2>
-      <p className="n-teams-lede">
-        Open one of your teams to pick up where you left off — or keep reading.
-      </p>
+      <h2 className="n-teams-title" id="n-teams-title">{copy.title}</h2>
+      <p className="n-teams-lede">{copy.lede}</p>
       <ul className="n-teams-list">
         {teams.map((team, index) => (
           <li key={`${team.href}-${team.label}-${index}`}>
@@ -62,15 +62,15 @@ export const SignedInTeamsSection = ({ teams }: { teams: readonly LandingTeam[] 
               className={team.active ? 'n-teams-entry n-teams-entry-active' : 'n-teams-entry'}
               href={team.entryHref ?? undefined}
               aria-disabled={team.entryHref === null || undefined}
-              title={team.href === null ? 'This team does not have a Nessie address yet.' : undefined}
+              title={team.href === null ? copy.noAddressTitle : undefined}
             >
               <TeamAvatar team={team} />
               <span className="n-teams-text">
                 <span className="n-teams-label">{team.label}</span>
                 {team.orgName ? <span className="n-teams-org">{team.orgName}</span> : null}
-                {team.entryHref === null ? <span className="n-teams-org">Address unavailable</span> : null}
+                {team.entryHref === null ? <span className="n-teams-org">{copy.addressUnavailable}</span> : null}
               </span>
-              {team.active ? <span className="n-teams-current">Current</span> : null}
+              {team.active ? <span className="n-teams-current">{copy.current}</span> : null}
               {team.entryHref ? <FontAwesomeIcon aria-hidden="true" className="n-teams-chevron" icon={faChevronRight} /> : null}
             </a>
           </li>
