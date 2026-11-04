@@ -12,6 +12,7 @@ import {
   type MemoryEntry, type MemorySectionInput,
 } from './memory-budget.js'
 import { buildModelPrompt } from './prompt.js'
+import { contextViewDescriptor } from './context-controller.js'
 import { makeContext } from './prompt.fixture.js'
 import { withProductAwareness } from './product-awareness.js'
 import { estimatePromptTokensByAdapter, measurePromptSections } from './run-timing-stages.js'
@@ -91,10 +92,6 @@ const CHECKPOINT_NOTE = [
   'none',
 ].join('\n')
 
-const catalogue = createRunToolCatalog({
-  builtins: BUILTIN_TOOL_DEFINITIONS, executorDescriptors: [], mcpToolset: { entries: [] } as unknown as McpToolset,
-})
-
 type Scenario = {
   context: RunContext
   conversation: StoredConversationMessage[]
@@ -114,7 +111,8 @@ const PA_TOOL_FACTS = {
   hasCardTool: true,
   mailbox: { hasCalendarTools: true, hasComposeTool: true, hasConnectedMailboxTools: true, hasDelegate: true,
     hasGoogleMailTools: true },
-  routing: { hasCardPost: true, hasDelegate: true, hasWebSearch: true, isHandoffTurn: false,
+  routing: { hasCardPost: true, hasDelegate: true, hasWebSearch: true, hasWebFetch: true,
+    hasCapabilityUse: true, isHandoffTurn: false,
     researchTools: new Set<string>() },
   specialists: { hasDelegate: true, hasHistoryLookup: true, hasSpawnSubtask: true, hasSpecialistDelegate: true,
     hasSpecialistStatus: true },
@@ -122,7 +120,7 @@ const PA_TOOL_FACTS = {
 
 const scenario = (name: string): Scenario => {
   const windowTokens = CEILINGS[name]!.windowTokens
-  const memory = { hasSave: true, hasSearch: true }
+  const memory = { hasSave: true, hasSearch: true, hasRead: true }
   if (name === 'team_room') {
     return { context: withWindow(makeContext('Aria'), windowTokens), conversation: CONVERSATION, memory: MEMORY,
       options: { checkpointNotes: CHECKPOINT_NOTE, hasIntegrationGuide: true, memory, now: NOW,
@@ -148,6 +146,14 @@ const measure = (name: string) => {
   const { context, conversation, memory, options } = scenario(name)
   const budgetTokens = memorySectionBudgetTokens(context.run.modelContextWindowTokens)
   const packed = memory ? packMemorySection({ ...memory, budgetTokens }) : null
+  const catalogue = createRunToolCatalog({
+    builtins: BUILTIN_TOOL_DEFINITIONS, executorDescriptors: [], mcpToolset: { entries: [] } as unknown as McpToolset,
+    hasProcedureIndex: Boolean(packed?.selected.procedures.length),
+  })
+  catalogue.addOperations([{ capabilityId: 'working-context', capabilityLabel: 'Working context',
+    capabilityBrief: 'Maintain exact assignments, inspect the current working view and retrieve retained evidence.',
+    summary: 'Inspect, edit or recover working context', descriptor: contextViewDescriptor(false) }])
+  catalogue.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
   const prompt = conversation.at(-1)?.content ?? 'Summarise the release checklist for the requester.'
   const built = buildModelPrompt(conversation, context, prompt, packed?.text ?? null, options)
   const sections = measurePromptSections(built, {
