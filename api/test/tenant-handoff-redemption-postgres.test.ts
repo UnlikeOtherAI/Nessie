@@ -70,7 +70,7 @@ dbTest('a redeemed handoff answers the team it was verified for, and only for it
   const b = await person.issue()
   const proofFor = (session: typeof a, team?: typeof TEAM) => issueTenantSessionHandoff({ accountSlot: SLOT,
     familyId: session.familyId, sessionId: session.sessionId, tokenVersion: 0, userId: person.user.id,
-    targetOrigin: TARGET, ...(team ? { team } : {}) }, SECRET)
+    targetOrigin: TARGET, ...(team ? { team, teamPath: null } : {}) }, SECRET)
   const redeem = (handoff: string, rawToken: string) => app.inject({ method: 'POST', url: '/api/auth/refresh',
     headers: { origin: TARGET, cookie: `nessie_refresh_${SLOT}=${rawToken}` }, payload: { handoff } })
 
@@ -81,6 +81,7 @@ dbTest('a redeemed handoff answers the team it was verified for, and only for it
   const redeemed = await redeem(proofFor(a, TEAM), a.rawToken)
   assert.equal(redeemed.statusCode, 200, redeemed.body)
   assert.deepEqual(redeemed.json().data.tenantTeam, TEAM)
+  assert.equal(redeemed.json().data.tenantTeamPath, null)
   assert.equal(redeemed.json().data.accountSlot, SLOT)
 
   const portal = await redeem(proofFor(b), b.rawToken)

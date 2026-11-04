@@ -106,10 +106,18 @@ export const verifyHandoffTarget = async (
 /** The proof is bound to the exact origin, person, session, family, epoch and slot. */
 export const mintTenantHandoffProof = (
   session: BrowserSessionBinding, targetOrigin: string, team: HandoffTeam | null, secret: string,
-): string => issueTenantSessionHandoff({ ...session, targetOrigin, ...(team ? { team } : {}) }, secret)
+  teamPath?: string | null,
+): string => issueTenantSessionHandoff({ ...session, targetOrigin,
+  ...(team ? { team, ...(teamPath !== undefined ? { teamPath } : {}) } : {}) }, secret)
 
-const handoffAddress = (target: URL, session: BrowserSessionBinding, team: HandoffTeam | null, secret: string) =>
-  ({ url: tenantHandoffUrl(target.href, mintTenantHandoffProof(session, target.origin, team, secret)) })
+const handoffAddress = (target: URL, session: BrowserSessionBinding, team: HandoffTeam | null,
+  deps: BrowserHandoffDeps) => {
+  const organisationPath = parseTenantHost(target.hostname, deps.teamHostBaseDomain)?.kind === 'organisation'
+  const segment = target.pathname.split('/')[1] ?? ''
+  const teamPath = organisationPath ? (segment ? `/${segment}` : '') : null
+  return { url: tenantHandoffUrl(target.href,
+    mintTenantHandoffProof(session, target.origin, team, deps.authSecret, teamPath)) }
+}
 
 /**
  * The exchange's answer to `browserHandoff.targetUrl`: the validated target
@@ -126,7 +134,7 @@ export const issueBrowserHandoffFor = async (
   if (!target) return null
   try {
     const verdict = await verifyHandoffTarget(target, input.actor, deps, { pathTeam: true })
-    return verdict.held ? handoffAddress(target, input.session, verdict.team, deps.authSecret) : null
+    return verdict.held ? handoffAddress(target, input.session, verdict.team, deps) : null
   } catch (error) {
     if (error instanceof UoaRosterUnavailableError) return null
     throw error
@@ -150,7 +158,7 @@ export const issueTeamAddressHandoff = async (
       ? tenantTeamPathUrl({ baseDomain: deps.teamHostBaseDomain, orgSlug: address.orgSlug, teamSlug: address.teamSlug })
       : null
     const target = teamUrl ? readHandoffTarget(`${teamUrl}/channels`, deps, { originOnly: false }) : null
-    return target ? handoffAddress(target, input.session, input.team, deps.authSecret) : null
+    return target ? handoffAddress(target, input.session, input.team, deps) : null
   } catch (error) {
     if (error instanceof UoaRosterUnavailableError) return null
     throw error

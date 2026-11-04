@@ -65,6 +65,7 @@ test('a held team path answers its own address with a proof that names the verif
     'https://acme.nessie.test/design/channels/abc?view=thread')
   assert.equal(fragment.get('fragment'), 'message-9', 'the original hash survives as fragment=')
   assert.deepEqual(proof?.team, { externalOrgId: 'org-acme', externalTeamId: 'team-design' })
+  assert.equal(proof?.teamPath, '/design', 'the team hint is signed for this path prefix')
   assert.equal(proof?.familyId, SESSION.familyId)
   assert.equal(proof?.sessionId, SESSION.sessionId)
   assert.equal(proof?.accountSlot, SESSION.accountSlot)
@@ -77,9 +78,11 @@ test('a team host, a sole-team organisation root and a portal root carry what wa
   const host = await issueBrowserHandoffFor({ session: SESSION, actor: ACTOR,
     targetUrl: 'https://design.acme.nessie.test/channels' }, depsFor())
   assert.deepEqual(proofOf(host!.url).proof?.team, { externalOrgId: 'org-acme', externalTeamId: 'team-design' })
+  assert.equal(proofOf(host!.url).proof?.teamPath, null, 'a team hostname needs no path prefix')
   const sole = await issueBrowserHandoffFor({ session: SESSION, actor: ACTOR,
     targetUrl: 'https://acme.nessie.test/' }, depsFor())
   assert.deepEqual(proofOf(sole!.url).proof?.team, { externalOrgId: 'org-acme', externalTeamId: 'team-design' })
+  assert.equal(proofOf(sole!.url).proof?.teamPath, '', 'an organisation root is not a named team path')
   const portal = await issueBrowserHandoffFor({ session: SESSION, actor: ACTOR,
     targetUrl: 'https://acme.nessie.test/' }, depsFor({ teams: ['design', 'research'] }))
   const portalProof = proofOf(portal!.url).proof
@@ -127,6 +130,7 @@ test('a switched team answers its path address on /channels with a proof for the
   const { parsed, proof } = proofOf(answer!.url)
   assert.equal(`${parsed.origin}${parsed.pathname}`, 'https://acme.nessie.test/research/channels')
   assert.deepEqual(proof?.team, team)
+  assert.equal(proof?.teamPath, '/research')
   assert.equal(proof?.familyId, SESSION.familyId)
   assert.equal(await issueTeamAddressHandoff({ session: SESSION,
     team: { externalOrgId: 'org-acme', externalTeamId: 'team-missing' } }, depsFor()), null, 'no address, no field')

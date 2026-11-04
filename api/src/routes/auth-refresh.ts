@@ -227,6 +227,7 @@ export const registerAuthRefreshRoute = (
       consumed, frameSession: frame,
       ...(handoff || entry ? { accountSlot } : {}),
       ...(tenantTeam ? { tenantTeam } : {}),
+        ...(handoff?.teamPath !== undefined ? { tenantTeamPath: handoff.teamPath } : {}),
       presentedRawToken: rawToken,
       userAgent: request.headers['user-agent'] ?? null,
     })

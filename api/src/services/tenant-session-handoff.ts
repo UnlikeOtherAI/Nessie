@@ -15,6 +15,8 @@ const ProofSchema = BrowserSessionBindingSchema.extend({
   expiresAt: z.number().int().positive(),
   targetOrigin: z.string().url(),
   team: HandoffTeamSchema.optional(),
+  /** Verified organisation-path prefix; null means a team-specific hostname. */
+  teamPath: z.string().max(256).regex(/^(?:\/[^/?#]+)?$/).nullable().optional(),
 }).strict()
 export type TenantSessionHandoff = z.infer<typeof ProofSchema>
 

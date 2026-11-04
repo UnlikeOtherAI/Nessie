@@ -38,6 +38,7 @@ export const completeConsumedAuthSession = async (
     authorizeUoaRequest?: typeof authorizeUoaRequest
     /** The team a redeemed handoff or landing entry was verified for, answered as `tenantTeam`. */
     tenantTeam?: HandoffTeam
+    tenantTeamPath?: string | null
     /** Answers `tenantHandoff` with a proof for exactly the session this completion issues. */
     tenantHandoff?: (session: BrowserSessionBinding) => Promise<{ url: string } | null>
   },
@@ -176,6 +177,7 @@ export const completeConsumedAuthSession = async (
     ...(input.accountSlot !== undefined ? { accountSlot: input.accountSlot } : {}),
     ...(consumed.localeWriteFailed ? { localeWriteFailed: true } : {}),
     ...(input.tenantTeam ? { tenantTeam: input.tenantTeam } : {}),
+    ...(input.tenantTeamPath !== undefined ? { tenantTeamPath: input.tenantTeamPath } : {}),
     ...(tenantHandoff ? { tenantHandoff } : {}),
   })
 }
