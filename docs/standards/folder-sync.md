@@ -495,6 +495,8 @@ when they touch different pages and paths.
   `REAUTHORIZE`, …) ends the pass with the server's status. When Nessie says
   the sync was turned off, the engine also turns its own switch off, so it
   does not ask again; only a person turning it on here asks Nessie again.
+  An idle journal long-poll refused with a stop code wakes a pass immediately;
+  the computer settles that status without waiting for the ten-minute scan.
 - **Transient answers.** Any 429, like a network error or a 5xx, backs off
   (1 s → 5 min) and leaves the action pending rather than re-planning.
 

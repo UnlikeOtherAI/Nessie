@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { setTimeout as delay } from 'node:timers/promises'
 
 import { EXECUTOR_FOLDER_SYNC_ERROR_CODES as CODES } from '@nessie/schemas'
 
 import { ExecutorApiError } from '../src/api-client.js'
+import { startFolderSyncLoop } from '../src/folder-sync/engine-loop.js'
 import { createSyncHarness } from './support/folder-sync-harness.js'
 
 /**
@@ -13,6 +15,33 @@ import { createSyncHarness } from './support/folder-sync-harness.js'
  * Nessie." every backoff — and the console kept showing the old state.
  */
 for (const [code, state] of [[CODES.DISABLED, 'off'], [CODES.REAUTHORIZE, 'needs_reauthorization']] as const) {
+  test(`an idle long-poll refused with ${code} settles the computer without waiting for a full reconcile`, async (t) => {
+    let refuse = false
+    const errors: unknown[] = []
+    const h = await createSyncHarness({
+      wrap: (transport) => ({
+        ...transport,
+        changes: (...args) => {
+          if (args[1]) refuse = true
+          return refuse
+            ? Promise.reject(new ExecutorApiError('Stopped in Nessie.', { code, status: 409 }))
+            : transport.changes(...args)
+        },
+      }),
+    })
+    t.after(h.cleanup)
+    await h.enable()
+    await h.settle()
+    const loop = startFolderSyncLoop(h.engine, { watch: false, onError: (error) => errors.push(error) })
+    t.after(() => loop.stop())
+    const deadline = Date.now() + 5_000
+    while ((await h.state()).state !== state && Date.now() < deadline) await delay(25)
+    const status = await h.state()
+    assert.equal(status.state, state)
+    if (state === 'off') assert.equal(status.enabled, false)
+    assert.deepEqual(errors, [], 'an authority stop is not a retryable daemon failure')
+  })
+
   test(`a pull refused with ${code} stops the pass and the console says ${state}`, async (t) => {
     let refuse = false
     const refusal = () => new ExecutorApiError('Stopped in Nessie.', { code, status: 409 })
