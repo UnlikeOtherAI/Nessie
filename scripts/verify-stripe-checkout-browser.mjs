@@ -81,13 +81,17 @@ try {
   if (inspect) {
     report('inspection_complete', { paid: false });
   } else {
-    stage = 'card-entry';
+    stage = 'contact-entry';
     const declineFirst = manifest.scenario === 'decline-recovery';
-    await page.locator('#email').fill('nessie-billing-eval@example.com');
+    const email = 'nessie-billing-eval@example.com';
+    if (await page.locator('#email').count()) await page.locator('#email').fill(email);
+    else await page.getByText(email, { exact: true }).waitFor();
+    stage = 'card-entry';
     await page.locator('#cardNumber').fill(declineFirst ? '4000000000000002' : '4242424242424242');
     await page.locator('#cardExpiry').fill('1235');
     await page.locator('#cardCvc').fill('123');
     await page.locator('#billingName').fill('Nessie Billing Evaluation');
+    stage = 'billing-address';
     await page.locator('#billingCountry').selectOption('GB');
     await page.getByRole('button', { name: 'Enter address manually', exact: true }).click();
     await page.locator('#billingAddressLine1').fill('1 Payment Test Road');
