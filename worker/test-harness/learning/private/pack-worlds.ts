@@ -9,7 +9,7 @@
  * submission), the rule answers a named error without mutating.
  */
 
-import { errorResponse, type ToolRule, type WorldRules, type WorldState } from '../engine/index.js'
+import { errorResponse, type ToolRule, type WorldRules, type WorldState } from '@deep/agent'
 
 const NOT_FOUND = errorResponse('NOT_FOUND')
 

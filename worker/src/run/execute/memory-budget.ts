@@ -1,3 +1,5 @@
+import { selectWithinBudget, type BudgetOmissionReason } from '@deep/agent'
+
 import { DEFAULT_CONTEXT_WINDOW_TOKENS } from '../context-window.js'
 import { estimateTokens } from '../context-management.js'
 
@@ -97,38 +99,6 @@ export const renderMemorySection = (input: MemorySectionInput): RenderedMemorySe
     sections[section.label] = estimateTokens(part)
   }
   return { text: parts.length > 0 ? parts.join('\n\n') : null, sections }
-}
-
-export type BudgetOmissionReason = 'budget' | 'floor'
-
-/**
- * Whole-record greedy selection inside a token budget, in caller order: an
- * item that does not fit is omitted with a reason and the scan continues.
- * Local equivalent of deep.agent's `selectWithinBudget`, same signature, so
- * the swap after the pin bump is mechanical.
- */
-export const selectWithinBudget = <T>(items: readonly T[], options: {
-  budgetTokens: number
-  estimate: (item: T, kept: readonly T[]) => number
-  baseTokens?: number
-  minScore?: number
-  score?: (item: T) => number
-}): { kept: T[]; omitted: Array<{ item: T; reason: BudgetOmissionReason }>; tokens: number } => {
-  const kept: T[] = []
-  const omitted: Array<{ item: T; reason: BudgetOmissionReason }> = []
-  let tokens = options.baseTokens ?? 0
-  for (const item of items) {
-    if (options.minScore !== undefined && options.score && options.score(item) < options.minScore) {
-      omitted.push({ item, reason: 'floor' })
-      continue
-    }
-    const cost = options.estimate(item, kept)
-    if (tokens + cost <= options.budgetTokens) {
-      kept.push(item)
-      tokens += cost
-    } else omitted.push({ item, reason: 'budget' })
-  }
-  return { kept, omitted, tokens }
 }
 
 type Candidate = { key: keyof MemorySectionInput; entry: MemoryEntry }

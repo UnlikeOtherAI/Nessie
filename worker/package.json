@@ -156,7 +156,7 @@
     "test:tool-argument-contract": "node --test --test-concurrency=1 --import tsx src/run/tool-argument-contract.test.ts src/run/tool-argument-coercion.test.ts test/tool-argument-coercion.test.ts src/run/executor-tool-arguments.test.ts src/run/executor-toolset.test.ts test/db/tool-argument-scope.test.ts"
   },
   "dependencies": {
-    "@deep/agent": "github:UnlikeOtherAI/deep.agent#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent",
+    "@deep/agent": "github:UnlikeOtherAI/deep.agent#51049af56d6d4d29304a95b55e36a29c6ac1cf41&path:packages/agent",
     "@kreuzberg/node": "4.10.2",
     "@nessie/agent-mail": "workspace:*",
     "@nessie/board-source-providers": "workspace:*",
@@ -181,6 +181,7 @@
     "@nessie/schemas": "workspace:*",
     "@nessie/team-admin": "workspace:*",
     "@prisma/client": "^6.17.1",
+    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#90aca940e34ba6701c3837c641870a26649c8d66&path:packages/learning",
     "@unlikeotherai/kelpie-shared": "0.1.7",
     "cron-parser": "^5.5.0",
     "mammoth": "^1.12.0",

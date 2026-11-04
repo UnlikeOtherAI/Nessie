@@ -13,7 +13,8 @@ import {
   type TaskEvidence,
   type VerifierAssertion,
   type World,
-} from './engine/index.js'
+} from '@deep/agent'
+
 import type { LearningFixture } from './fixtures/index.js'
 import { NF08_FORGOTTEN_TEXT, NF08_STORES, NF09_EXPECTED, PACK_FIXTURES, packWorldRules } from './private/index.js'
 

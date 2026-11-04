@@ -2,12 +2,12 @@
 // own episode replay prepared, against a fresh world snapshot. Nothing
 // consolidates during or after these runs — the freeze — and nothing is
 // cloned: every (fixture, arm, repeat) has an organisation of its own.
+import type { World } from '@deep/agent'
 import type { ProviderMessage } from '@nessie/runtime'
 
 import { executeRunJob } from '../../src/run/execute.js'
 import type { ArmSpec } from './arms.js'
 import type { HarnessContext } from './context.js'
-import type { World } from './engine/index.js'
 import type { EpisodeCall, HeldOutTask, LearningFixture } from './fixtures/index.js'
 import { readerScenarios } from './mock-model.js'
 import type { ArmOrganization } from './seed.js'

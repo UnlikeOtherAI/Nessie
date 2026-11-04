@@ -6,10 +6,11 @@
 // passes while its naive one does not.
 import assert from 'node:assert/strict'
 import test from 'node:test'
+
+import type { LearningFixture as PackFixture } from '@deep/agent'
 import { echoToolResults, type MockToolCall } from '@nessie/mock-llm'
 import type { ProviderMessage } from '@nessie/runtime'
 
-import type { LearningFixture as PackFixture } from '../test-harness/learning/engine/index.js'
 import { LEARNING_FIXTURES, type LearningFixture, type ReaderScript } from '../test-harness/learning/fixtures/index.js'
 import { PACK_FIXTURES } from '../test-harness/learning/private/index.js'
 import { openWorld, verifyWorldTask, type NessieEvidence, type TaskVerdict } from '../test-harness/learning/verify.js'

@@ -4,14 +4,13 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import type { LearningRunManifest } from '@deep/agent'
+
 import type { ArmSpec } from './arms.js'
 import type { HarnessMode } from './context.js'
-import type { LearningRunManifest } from './engine/index.js'
 import type { LearningFixture } from './fixtures/index.js'
 import { GRADER_VERSION, hashOf, TOOL_ADAPTER_VERSION } from './report.js'
 import { privateFixtureMaterial } from './verify.js'
-
-export const ENGINE_COPY_SHA = 'e04a810'
 
 export const buildManifest = (input: {
   repoRoot: string
@@ -58,7 +57,6 @@ export const buildManifest = (input: {
     revisions: {
       nessie: git(['rev-parse', 'HEAD']),
       deepAgentPin: workerPackage.dependencies?.['@deep/agent'] ?? 'none',
-      deepAgentEngineCopy: ENGINE_COPY_SHA,
       remember: 'offline (no Remember connection)',
     },
     fixtureHashes,
