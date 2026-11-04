@@ -239,7 +239,9 @@ databaseTest('the list orders exchanges by their latest linked reply and reads e
   const paged: string[] = []
   let cursor: string | undefined
   do {
-    const page = await listAgentCommunications(prisma, actor, fixture.agentId, { cursorSecret: suffix, cursor, limit: 2 })
+    const page = await listAgentCommunications(prisma, actor, fixture.agentId, {
+      cursorSecret: suffix, cursor, limit: 2,
+    })
     paged.push(...(page?.data.items ?? []).map((item) => item.id))
     cursor = page?.meta.nextCursor ?? undefined
   } while (cursor)

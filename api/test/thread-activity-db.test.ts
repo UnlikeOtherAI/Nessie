@@ -57,7 +57,8 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
       role: input.role ?? 'user', content: `message at ${input.minute}`, createdAt: at(input.minute),
       ...(input.withheld ? { basisScopes: { create: { organizationId, scopeType: 'user', scopeId: other } } } : {}),
     } })
-    const follow = (rootMessageId: string) => prisma.messageThreadFollow.create({ data: { rootMessageId, userId: viewer } })
+    const follow = (rootMessageId: string) =>
+      prisma.messageThreadFollow.create({ data: { rootMessageId, userId: viewer } })
 
     // A: the latest reply is withheld and the newest is the viewer's own, so the
     // row's activity is the earlier readable reply; the count excludes the withheld one.
@@ -94,9 +95,8 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
     const deletedRoot = await post(general.thread.id, { minute: 8 })
     await post(general.thread.id, { minute: 54, rootMessageId: deletedRoot.id })
     await prisma.message.update({ where: { id: deletedRoot.id }, data: { deletedAt: at(55) } })
-    for (const root of [a, b, c, ...plain.map((row) => row.root), foreign, hidden, ownOnly, withheldRoot, deletedRoot]) {
-      await follow(root.id)
-    }
+    const followed = [a, b, c, ...plain.map((row) => row.root), foreign, hidden, ownOnly, withheldRoot, deletedRoot]
+    for (const root of followed) await follow(root.id)
 
     const personDisplays = { resolve: async () => [] } as unknown as LivePersonDisplayResolver
     const list = (input: { cursor?: string; limit?: number; unreadOnly?: boolean } = {}) => listThreadActivity(prisma, {
@@ -143,7 +143,8 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
     })
     assert.deepEqual(beyond.data.items, [])
     assert.equal(beyond.data.unreadTotal, 7, 'a page past the end still reports the total')
-    await prisma.messageConversationReadState.createMany({ data: [a, b, ...plain.map((row) => row.root)].map((root) => ({
+    const stillUnread = [a, b, ...plain.map((row) => row.root)]
+    await prisma.messageConversationReadState.createMany({ data: stillUnread.map((root) => ({
       rootMessageId: root.id, userId: viewer, lastReadAt: at(59),
     })) })
     const caughtUp = await list({ unreadOnly: true })
