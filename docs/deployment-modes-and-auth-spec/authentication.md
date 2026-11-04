@@ -279,7 +279,7 @@ Claims:
 - **a tab coming back renews before it asks.** Background timers are throttled
   or frozen, so `useAccessTokenRenewal` re-checks the bearer on `focus`,
   `visibilitychange`→visible, `pageshow` and `online` and renews at once when it
-    is due. Every API-client request asks first (`renewBeforeRequest`, client-core's
+  is due. Every API-client request asks first (`renewBeforeRequest`, client-core's
   API client): a renewable bearer already past its `exp` waits for the
   coordinator's one in-flight refresh and sends the renewed bearer, so the
   refetches a return triggers (React Query's refetch on focus and reconnect)
