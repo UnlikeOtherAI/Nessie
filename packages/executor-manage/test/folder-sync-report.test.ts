@@ -1,9 +1,17 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
+import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import { FolderSyncReportResponseSchema, FolderSyncStatusResponseSchema, type ConflictReport } from '@nessie/schemas'
+import { knowledgeChangeRetentionCutoff } from '@nessie/knowledge'
+import {
+  FOLDER_SYNC_JOURNAL_RETENTION_MARGIN_DAYS,
+  FOLDER_SYNC_RETENTION_DAYS,
+  FolderSyncReportResponseSchema,
+  FolderSyncStatusResponseSchema,
+  type ConflictReport,
+} from '@nessie/schemas'
 
 import { FolderSyncError } from '../src/folder-sync-errors.js'
 import {
@@ -13,7 +21,11 @@ import {
   resolveFolderSyncConflict,
 } from '../src/folder-sync-person.js'
 import { reportFolderSync } from '../src/folder-sync-report.js'
-import { purgeArchivedFolderSyncBytes, pruneFolderSyncReceipts } from '../src/folder-sync-sweeps.js'
+import {
+  folderSyncArchivedBytesCutoff,
+  purgeArchivedFolderSyncBytes,
+  pruneFolderSyncReceipts,
+} from '../src/folder-sync-sweeps.js'
 import { archiveFolderSyncPage } from '../src/folder-sync-writes.js'
 import { dbTest, goLive, seedSyncWorld, syncPrisma, type SyncWorld } from './folder-sync-fixture.js'
 
@@ -117,6 +129,61 @@ dbTest('health follows the report with one alert per transition; held deletes ar
     assert.equal(done.response.instructions.heldDeletes, null)
     row = await prisma.executorFolderSync.findUniqueOrThrow({ where: { executorId: world.executorId } })
     assert.equal(row.heldDeletesBatchId, null, 'a decision is spent once its batch is gone')
+  } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+test('the journal keeps every row the archived-bytes purge still waits on, by a day', () => {
+  for (const now of [new Date('2026-11-04T00:00:00.000Z'), new Date('2027-02-28T23:59:59.999Z')]) {
+    assert.equal(
+      folderSyncArchivedBytesCutoff(now).getTime() - knowledgeChangeRetentionCutoff(now).getTime(),
+      FOLDER_SYNC_JOURNAL_RETENTION_MARGIN_DAYS * DAY_MS,
+    )
+  }
+  assert.ok(FOLDER_SYNC_JOURNAL_RETENTION_MARGIN_DAYS >= 1)
+  assert.equal(FOLDER_SYNC_RETENTION_DAYS.journal,
+    FOLDER_SYNC_RETENTION_DAYS.archivedBytes + FOLDER_SYNC_JOURNAL_RETENTION_MARGIN_DAYS)
+})
+
+dbTest('an archive whose archivedAt lands after its journal row is purged on a later tick, not lost', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  try {
+    await goLive(prisma, world)
+    const { attachment } = await world.fileService.store({
+      attribution: { organizationId: world.organizationId, actorId: world.ownerId, userId: world.ownerId },
+      organizationId: world.organizationId, uploaderId: world.ownerId, filename: 'late.pdf',
+      mime: 'application/pdf', body: Readable.from([Buffer.from('pdf')]),
+    })
+    const file = await world.page(world.spaces.project.id, { kind: 'file', title: 'late.pdf', attachmentId: attachment.id })
+    await archiveFolderSyncPage(prisma, world.deps, file.id, world.signed('archive', {
+      operationKey: randomUUID(), pageId: file.id, baseRevision: file.revision, descendantCount: 0,
+      heldDeleteBatchId: null,
+    }) as never)
+    const row = await prisma.knowledgeChangeJournal.findFirstOrThrow({
+      where: { organizationId: world.organizationId, pageId: file.id, kind: 'page_archived' },
+    })
+    // The application clock read after the row's timestamp; an hour stands in
+    // for any skew inside the margin.
+    const archivedAt = new Date(row.createdAt.getTime() + 60 * 60 * 1000)
+    await prisma.knowledgePage.update({ where: { id: file.id }, data: { archivedAt } })
+
+    // The tick whose bytes cutoff falls between the two: the row is old
+    // enough to be found, the page not old enough to purge.
+    const tick = new Date(archivedAt.getTime() + FOLDER_SYNC_RETENTION_DAYS.archivedBytes * DAY_MS)
+    assert.ok(row.createdAt < folderSyncArchivedBytesCutoff(tick))
+    assert.equal(await purgeArchivedFolderSyncBytes(prisma, world.fileService, tick), 0)
+    // The prune that follows in the same tick keeps the row.
+    assert.ok(row.createdAt >= knowledgeChangeRetentionCutoff(tick), 'the journal prune would not take it')
+
+    const next = new Date(tick.getTime() + 15 * 60 * 1000)
+    assert.ok(row.createdAt >= knowledgeChangeRetentionCutoff(next))
+    assert.equal(await purgeArchivedFolderSyncBytes(prisma, world.fileService, next), 1)
+    assert.equal(await prisma.attachment.findUnique({ where: { id: attachment.id } }), null)
   } finally {
     await world.teardown()
     await prisma.$disconnect()

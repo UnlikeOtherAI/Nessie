@@ -283,7 +283,8 @@ canonical write, inserted in the writer's own transaction by
 - Each insert sends one `pg_notify` per space on `nessie_knowledge_change`
   (`{organizationId, spaceId, seq}`) at commit. The row is the truth; a
   missed notification costs latency only.
-- Rows older than 30 days are pruned. One global floor
+- Rows older than 31 days are pruned: the archived bytes' 30 days plus a
+  day (`FOLDER_SYNC_JOURNAL_RETENTION_MARGIN_DAYS`), see Retention. One global floor
   (`knowledge_change_journal_floor`) records the highest pruned `seq`; a
   cursor below it is expired and comes back in `cursorExpired`, and the client
   snapshots that space.
@@ -803,7 +804,7 @@ wait is never answered with what was readable before it.
 
 | What | Kept | By |
 |---|---|---|
-| Journal rows | 30 days; the floor rises with each prune | worker sweep |
+| Journal rows | 31 days (archived bytes + 1); the floor rises with each prune | worker sweep |
 | File bytes of pages a sync archived | 30 days after the archive, then purged under `lockNativePage`, re-checked as still archived by the same operation | worker sweep |
 | Operation receipts | 7 days | worker sweep |
 | Abandoned upload sessions | parts freed and rows deleted after expiry (24 h; a completion leases at least 1 h) | worker sweep |
@@ -814,7 +815,13 @@ wait is never answered with what was readable before it.
 The worker ticks `runFolderSyncSweeps` every 15 minutes on every replica;
 `withSweepLock('executor-folder-sync-retention')` lets one run it. The purge
 runs before the journal prune in the same tick, because it finds sync
-archives by their `page_archived` rows. The UI's own delete still purges at
+archives by their `page_archived` rows. The journal keeps a row a day longer
+than the bytes' window, and both windows derive from one pair of constants
+(`FOLDER_SYNC_RETENTION_DAYS` is `archivedBytes` plus
+`FOLDER_SYNC_JOURNAL_RETENTION_MARGIN_DAYS` for the journal): the row is
+stamped at the archive transaction's start and the page's `archivedAt` a
+moment later on the application clock, so with equal windows the prune could
+take the row in the very tick that skipped the page as too young. The UI's own delete still purges at
 once and is unchanged.
 
 ## Deliberately not in v1
@@ -836,10 +843,9 @@ once and is unchanged.
 ## Known limitations
 
 - **The archived-bytes purge can miss a page.** The purge finds sync archives
-  through their `page_archived` journal rows, and the journal prune in the
-  same sweep deletes rows older than 30 days. A page whose purge fails or is
-  skipped in that one tick keeps its bytes forever: a storage leak, not data
-  loss.
+  through their `page_archived` journal rows, which the journal keeps one day
+  past the bytes' window. A page whose purge keeps failing for that whole day
+  keeps its bytes forever: a storage leak, not data loss.
 - Held-delete decisions and conflict resolutions made in Nessie are not
   audited (the confirmed archives carry `heldDeleteBatchId`, which is).
 - A non-owner administrator's view of a computer's sync refreshes only on
@@ -862,7 +868,7 @@ once and is unchanged.
 | `FOLDER_SYNC_MARKDOWN_MAX_BYTES`, `FOLDER_SYNC_MERGE_MAX_BYTES` | 5 MiB |
 | `FOLDER_SYNC_STABLE_MS` | 2 s |
 | `FOLDER_SYNC_DELETE_BRAKE` | `max(10, 20 %)` |
-| `FOLDER_SYNC_RETENTION_DAYS` | journal, archived bytes, local trash: 30 days |
+| `FOLDER_SYNC_RETENTION_DAYS` | archived bytes and local trash 30 days; journal 31 (archived bytes + `FOLDER_SYNC_JOURNAL_RETENTION_MARGIN_DAYS`) |
 | `FOLDER_SYNC_UPLOAD_SESSION_MS` | 24 hours |
 | `FOLDER_SYNC_TIMING` | pull 5 s, long-poll 25 s, full reconcile 10 min, snapshot every 6th, backoff 1 s → 5 min, waiting reported after 5 min |
 | `FOLDER_SYNC_CONCURRENCY` | 3 downloads, 2 uploads |
