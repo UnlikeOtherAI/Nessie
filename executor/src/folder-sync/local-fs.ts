@@ -203,12 +203,12 @@ export const installFile = async (
   else await moveAcrossVolumes(source, staged, false)
   let restoreSource = !options.keepSource
   try {
+    await options.beforeRename?.()
     const current = await lstatOrNull(target)
     if (options.expectHash === null ? current !== null
       : current?.type !== 'file' || await hashFile(target) !== options.expectHash) {
       throw new FolderSyncLocalDriftError(`${basename(target)} changed before it could be replaced.`)
     }
-    await options.beforeRename?.()
     if (current === null) {
       await rename(fsPath(staged), fsPath(target))
     } else {

@@ -32,6 +32,7 @@ import { folderSyncError } from './folder-sync-errors.js'
 import { mirroredPageWhere, readMirroredPages } from './folder-sync-projection.js'
 import {
   folderSyncConflict,
+  folderSyncDescendantHash,
   folderSyncOperationDigest,
   loadMirrored,
   readFolderSyncReceipt,
@@ -354,6 +355,10 @@ export const archiveFolderSyncPage = async (
           })
           const shown = new Set(pages.map((page) => page.record.id))
           if (pageIds.some((id) => !shown.has(id))) refuseReadOnly('no_write_access')
+          const descendants = pages.filter((page) => page.record.id !== body.pageId).map((page) => page.record)
+          if (folderSyncDescendantHash(descendants) !== body.descendantHash) {
+            throw new KnowledgeArchiveSubtreeChangedError(descendants.length)
+          }
         },
         actor: actorOf(admission),
       })

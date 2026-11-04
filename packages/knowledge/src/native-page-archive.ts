@@ -172,6 +172,12 @@ const archiveLockedSubtree = async (
       where: { id: { in: pageIds }, organizationId, deletedAt: null, status: { not: 'archived' } },
       select: { id: true },
     })).map((row) => row.id)
+    // A child moved in while locks were being acquired has not been locked.
+    // Retry rather than checking its revision and then racing its next edit.
+    const lockedIds = new Set(locked.map((page) => page.id))
+    if (options.admitLivePages && live.some((id) => !lockedIds.has(id))) {
+      throw new KnowledgeArchiveSubtreeChangedError(live.length - 1)
+    }
     await options.admitLivePages?.(live)
     const descendants = live.filter((id) => id !== pageId).length
     if (options.expectedDescendantCount !== undefined && descendants !== options.expectedDescendantCount) {

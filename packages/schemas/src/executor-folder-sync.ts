@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { canonicalExecutorJson } from './executor-canonical.js'
 import {
   ExecutorDaemonHeartbeatRequestSchema,
   Sha256DigestSchema,
@@ -164,6 +165,11 @@ export const FolderSyncSpaceIdSchema = UuidSchema
 export const FolderSyncVersionIdSchema = UuidSchema
 /** Every content hash and digest is `sha256:<64 hex>`. */
 export const FolderSyncContentHashSchema = Sha256DigestSchema
+
+/** Archive guard input: SHA-256 of these sorted descendant id/revision pairs. */
+export const canonicalFolderSyncDescendantRevisions = (pages: readonly { id: string; revision: number }[]): string =>
+  canonicalExecutorJson([...pages].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+    .map((page) => [page.id, page.revision]))
 /** A journal sequence number: a decimal BIGSERIAL, carried as a string. */
 export const FolderSyncSeqSchema = z.string().regex(/^(0|[1-9]\d{0,18})$/)
 export type FolderSyncSeq = z.infer<typeof FolderSyncSeqSchema>

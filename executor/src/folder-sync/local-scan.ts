@@ -76,7 +76,7 @@ export class LocalScanner {
       items.push(await this.file(teamDir, relPath, found, byPath.get(relPath) ?? null, ignored, now))
     }
     const namesIn = (dirRel: string): Promise<string[] | null> =>
-      readdir(fsPath(dirRel === '' ? teamDir : confinedPath(teamDir, dirRel))).catch(() => null)
+      namesOrGone(dirRel === '' ? teamDir : confinedPath(teamDir, dirRel))
     const walk = async (dirRel: string, listed?: string[]): Promise<void> => {
       const names = listed ?? await namesIn(dirRel)
       if (!names) return
@@ -114,7 +114,7 @@ export class LocalScanner {
     for (const root of scope) {
       let resolved = ''
       for (const segment of root === '' ? [] : root.split('/')) {
-        const names = await readdir(fsPath(resolved === '' ? teamDir : confinedPath(teamDir, resolved))).catch(() => [] as string[])
+        const names = await namesOrGone(resolved === '' ? teamDir : confinedPath(teamDir, resolved)) ?? []
         const found = names.includes(segment) ? segment
           : names.find((name) => name.toLowerCase() === segment.toLowerCase()) ?? segment
         resolved = resolved === '' ? found : `${resolved}/${found}`
@@ -184,6 +184,16 @@ export class LocalScanner {
       relPath, type: 'file', fileId: found.fileId, size: found.size, mtimeMs: found.mtimeMs,
       contentHash, stableSinceMs, unopenableSinceMs,
     }
+  }
+}
+
+/** Missing folders are deletions; an unreadable folder is never an empty one. */
+const namesOrGone = async (absolute: string): Promise<string[] | null> => {
+  try {
+    return await readdir(fsPath(absolute))
+  } catch (error) {
+    if (['ENOENT', 'ENOTDIR'].includes((error as NodeJS.ErrnoException).code ?? '')) return null
+    throw error
   }
 }
 

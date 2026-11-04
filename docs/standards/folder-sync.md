@@ -396,7 +396,16 @@ won) and `details.reason`:
 | `base_unknown` | `baseVersionId` is not a version of this page (collapsed, or never was) | keep the bytes, take R2 |
 | `head_changed` | A content or placement write moved the revision on | replan; when the head version is still the base's, apply the placement locally and resend the same bytes at the new revision |
 | `lifecycle_changed` | An archive, restore or publish moved the revision on (read from the page's journal rows) | replan |
-| `subtree_changed` | An archive's `descendantCount` no longer matches the live descendants | replan; the brake rules are unchanged |
+| `subtree_changed` | An archive's descendant count, ids or revisions differ from the observed plan, or a new child was not locked | replan; the brake rules are unchanged |
+
+An archive binds its descendants with required `descendantHash`: SHA-256 of
+the canonical JSON array of `[pageId, revision]` pairs, sorted by page id,
+prefixed `sha256:`. It excludes the root (guarded by `baseRevision`) and pages
+already archived. The plan journals this hash with the operation; replay never
+recomputes it from a newer manifest. The server compares it while holding all
+subtree page locks and the tree lock, before archiving anything. A child edit
+after the pull therefore wins over the old folder delete even when the root
+revision and descendant count did not change.
 
 An archive takes only pages the mirror shows: if any live page under it is
 one the computer was never shown (restricted, agent-private, excluded as
@@ -443,6 +452,12 @@ when they touch different pages and paths.
   streams; a held file is `waiting` with backoff (1 s → 5 min) and reported
   as `file_in_use` after 5 minutes (C18). The upload hashes while it streams;
   a final hash that differs from the plan's is a torn read and replans.
+- **Unreadable folders.** A directory access or I/O failure aborts the scan
+  and the pass retries with backoff. Only a missing path is a deletion; an
+  unreadable subtree is never treated as empty.
+- **Download installation.** The target is checked after the install journal
+  has flushed and immediately before replacement. A save during that flush
+  refuses the install and retains both the target and the staged download.
 - **Acknowledgement (A5).** On an answer the base becomes the submitted
   generation regardless of the file's current hash; the file is rescanned, so
   text typed during the upload stays `modified` against the new base (C30).
@@ -639,7 +654,7 @@ engine against the fake server: C1–C9 and C24 in
 | C29 | Retry after the upload session expired | `upload_complete` answers from the completed session or the receipt; nothing is written twice | |
 | C30 | Typing continues during an upload | The base moves to the uploaded generation; the file stays `modified` and uploads again | |
 | C31 | Autosave after the conflict row was resolved | Planned afresh, never appended to the old copy; a late save against the resolved copy fails its own base and replans | |
-| C32 | Resolution racing a newly advanced copy | Keep mine / Keep Nessie's applies only while `occurredAt`, the head version and the copy hash match; otherwise the row is re-reported `open` with a new `occurredAt` | `edited_on_both_sides` |
+| C32 | Resolution racing a newly advanced copy or an unscanned canonical save | Keep mine / Keep Nessie's applies only while `occurredAt`, the head version, copy hash and last-scanned canonical bytes match; otherwise the row is re-reported `open` with a new `occurredAt` | `edited_on_both_sides` |
 | C33 | Three writers, one base | The CAS admits the first; identical bytes answer `already_current`; a differing later writer is C1 | |
 | C34 | Archived-bytes purge racing reference creation | The purge takes `lockNativePage` and re-checks; `upload_complete` holds its session row `FOR UPDATE`; neither frees what the other references | |
 | C35 | Delete, restore, then an old edit | The restore moved the revision on, so the old edit gets 409 `lifecycle_changed` and replans | |
@@ -674,7 +689,8 @@ route takes `expectedOccurredAt` and sets `resolving` only when it matches the
 row, otherwise it answers 409 `EXECUTOR_FOLDER_SYNC_STATE_INVALID` and the
 screen reloads. The report answer relays it as
 `resolveConflicts[].expectedOccurredAt`; the daemon applies the choice only
-while `occurredAt`, the head version and the copy hash all still match, and
+while `occurredAt`, the head version, copy hash and last-scanned canonical
+bytes all still match, and
 otherwise re-reports the row as `open` with a new `occurredAt`. A choice
 stays `resolving` in Nessie, and is relayed in every report answer, until the
 daemon reports the row resolved, so a lost answer loses nothing; the pass that
