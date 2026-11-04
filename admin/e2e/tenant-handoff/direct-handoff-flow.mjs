@@ -8,7 +8,9 @@ import { createAdminProxy } from './admin-proxy.mjs'
 // address at once, and the redeemed proof's `tenantTeam` answers the
 // destination's team read. Neither journey may ask /api/hosts/team,
 // /api/hosts/address or /api/auth/tenant-handoff.
-export const DIRECT_HANDOFF_SCENARIOS = ['first-paint', 'direct-handoff', 'direct-handoff-host-race', 'switch-handoff']
+export const DIRECT_HANDOFF_SCENARIOS = [
+  'first-paint', 'direct-handoff', 'direct-handoff-host-race', 'direct-handoff-path-mismatch', 'switch-handoff',
+]
 
 const APP = 'https://nessie.test'
 const TENANT = 'https://acme.nessie.test'
@@ -27,7 +29,8 @@ const TOKEN_TARGET = token('target')
 
 export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
   const holdTenantHost = scenario === 'direct-handoff-host-race'
-  if (holdTenantHost) scenario = 'direct-handoff'
+  const changedPath = scenario === 'direct-handoff-path-mismatch'
+  if (holdTenantHost || changedPath) scenario = 'direct-handoff'
   const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, locale: 'en-GB' })
   let serverTeam = scenario === 'switch-handoff' ? 'source' : 'target'
   const session = (me) => ({
@@ -97,7 +100,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
         await context.addCookies([{ name: `nessie_refresh_${slot}`, value: 'family-cookie', domain: 'api.nessie.test',
           path: '/api/auth', secure: true, httpOnly: true, sameSite: 'None' }])
         return json(route, { me: fixture.me(), token: TOKEN_TARGET, accountSlot: slot,
-          tenantHandoff: { url: `${RETURN}#nessie-handoff=direct-proof` } })
+          tenantHandoff: { url: `${changedPath ? `${TENANT}/research/channels` : RETURN}#nessie-handoff=direct-proof` } })
       }
       if (path === '/api/auth/uoa/team') {
         counts.switch += 1
@@ -130,6 +133,10 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
             signInOrigin: APP })
       }
       if (path === '/api/hosts/team') counts.teamRead += 1
+      if (path === '/api/hosts/team' && changedPath) {
+        assert.equal(url.searchParams.get('team'), 'research')
+        return json(route, { team: null })
+      }
       if (path === '/api/hosts/address') counts.address += 1
       if (path === '/api/auth/tenant-handoff') counts.mint += 1
       if (['/api/hosts/team', '/api/hosts/address', '/api/auth/tenant-handoff'].includes(path)) {
@@ -193,6 +200,13 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       const callbackDocument = documents.length
       releaseExchange()
       await page.waitForURL((url) => url.origin === TENANT && url.hash === '')
+      if (changedPath) {
+        await page.getByRole('link', { name: 'Open Nessie', exact: true }).waitFor()
+        assert.equal(await page.locator('.admin-shell').count(), 0, 'a changed path cannot render the hinted team')
+        assert.equal(counts.teamRead, 1, 'the changed path gets its own authoritative lookup')
+        assert.deepEqual(documents.slice(callbackDocument), [`${TENANT}/research/channels`])
+        return
+      }
       await page.locator('.admin-shell').waitFor()
       await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
       assert.deepEqual(documents.slice(callbackDocument), [RETURN], 'one document navigation, straight to the team')
