@@ -59,15 +59,59 @@ Hosted UOA revision observed on 4 November: `uoa-auth-00357-r6v`, receiving
 that configured secret returned HTTP 401, `api_key_expired`. No secret contents
 are recorded here. A browser/dashboard login does not replace this server key.
 
-The Minis CLI's old default credential also expired. The owner clarified that
-the authenticated CLI is on the Mac. Its executable is
-`/Users/dictator/.local/bin/stripe`; its saved profile names
-`Unlike Other Agency sandbox` and `acct_1Sn2VoGer0cNi5R2`. Over SSH, the CLI's
-OAuth credential lookup fails at macOS Keychain with exit 36 (interaction not
-allowed). The profile metadata does not establish an authenticated API session.
-The owner was asked to run `stripe whoami` on the Mac and approve/unlock its
-Keychain prompt. Credentials remain on that machine. Actual catalog amounts
-and successful payments remain unverified. No live-mode mutation has been made.
+The authenticated CLI is on the Mac at `/Users/dictator/.local/bin/stripe`.
+Ordinary SSH encountered Keychain exit 36. With the owner's explicit sudo
+authorization, running the CLI in the logged-in user's launch session succeeded.
+`stripe whoami` and authenticated API reads verified account
+`acct_1Sn2VoGer0cNi5R2`, `Unlike Other Agency sandbox`, in test mode.
+Credentials remain in the Mac's Keychain. This fixes CLI access, not the hosted
+server's expired API key. A replacement sandbox key was requested in the existing
+Secret Manager secret; it must not be pasted into chat or source.
+
+Before verification fixtures were created, the sandbox had **zero Products,
+Prices, subscriptions and webhook endpoints** (complete lists, no further pages).
+Stripe Tax reported `pending`, missing `head_office`, with no default tax behavior.
+The live account `acct_1Sn2VfGY1l8e0vu2` was inspected read-only: seven Prices
+across IdeasBox, SLA Support, Enterprise, Team, Starter and PO-Simulator, with
+no Nessie or UOA-branded catalog entry. The CLI was returned to the sandbox.
+No live-mode mutation has been made.
+
+EUR 3 is therefore a provisional verification price based on Nessie's advertised
+price, not an existing approved Stripe tariff. USD/GBP seat prices and final tax
+treatment remain unresolved. The tagged verification Products/Prices below are
+not the deployed UOA commercial catalog.
+
+### Stripe provider verification
+
+The opt-in `scripts/verify-stripe-seat-lifecycle.mjs` uses the Mac's authenticated
+CLI, verifies account and test mode before each request, and pins UOA's API
+version `2026-06-24.dahlia`. It creates its own tagged test clock, customer,
+Product, Price and subscription. It does not connect to UOA or Nessie and does
+not send an invitation or grant membership. Failed fixtures are retained.
+
+The first run at Nessie `445fa139e9` used Stripe's default flexible billing mode:
+creator EUR 3 and a halfway addition EUR 1.50 were paid, including an idempotent
+replay with the same invoice. Removing the added seat with `proration_behavior=none`
+created no invoice, but replacing it on 21 February produced a **zero** invoice
+instead of EUR 0.75. Invoice `in_1UY9XfGer0cNi5R2Ce8UKSj4` contains a EUR 1.50
+credit and EUR 1.50 debit. Subscription `sub_1UY9X6Ger0cNi5R2bxf58Xko` and clock
+`clock_1UY9WwGer0cNi5R2YweClgwX` preserve the counterexample. Do not rely on the
+default billing mode to implement the no-reusable-seat requirement.
+
+An explicit classic-mode run at `460bdf2d87` verified creator EUR 3, halfway
+addition EUR 1.50, replacement EUR 0.75, no invoice on removal and EUR 3 renewal,
+with the January 31 anniversary becoming February 28 then March 31. That run
+stopped at the decline fixture: the generic decline card refuses attachment.
+The harness now uses Stripe's documented `tok_chargeCustomerFail`, which can
+attach before declining payment. Full recovery and minimum-charge results are
+recorded only after the corrected run completes.
+
+Stripe's documented minimum-charge handling is a commercial constraint to
+review: a very small proration can be invoiced immediately but carried as an
+amount owed to the next invoice, rather than charged immediately. The verification
+includes this case; an invoice marked `paid` alone is not proof of card collection.
+See [customer invoice balance](https://docs.stripe.com/billing/customer/balance)
+and [billing modes](https://docs.stripe.com/billing/subscriptions/billing-mode/compare).
 
 ### Baseline checks completed
 
@@ -87,13 +131,34 @@ dedicated worktree `D:\Worktrees\UnlikeOtherAuthenticator\billing-seat-onboardin
   SSH session; rerunning database startup, tests and shutdown in the same SSH
   session passed all five files. The task-owned server is stopped.
 
-These tests verify the existing implementation, including its old commercial
-rules. They are not proof of anniversary billing, immediate seat charges, the
-requested denominations, card onboarding or a real Stripe Checkout. No browser
-payment journey has passed in this audit. Computer use remains stopped at the
-owner's request until needed for a user-facing check.
+These 96 tests verify the existing implementation, including its old commercial
+rules. They are not proof of the requested application behavior. The separate
+provider tests above do not prove signup, invitations, credit funding or Checkout.
+No browser payment journey has passed: a necessary dashboard credential check
+was attempted, but the browser connection failed before credential controls were
+reached and computer use was stopped again. No key or dashboard setting changed.
 
 ## Implementation boundaries
+
+### Commercial terms to review before live configuration
+
+| Term | Candidate / current evidence |
+| --- | --- |
+| EUR standard seat | EUR 3 per active human per subscription month; used only in isolated tests so far |
+| USD and GBP standard seats | No Nessie Prices exist in either inspected account; amounts need selection |
+| Initial charge | Every member, including the creator, charged when the paid subscription starts |
+| Addition and rejoin | Immediate prorated invoice for each new acceptance; no reusable balance of seats |
+| Removal | Immediate access removal; lower renewal quantity; no refund or credit |
+| Tiny prorations | Stripe carries amounts below its charge minimum to a later invoice; exact behavior is included in the probe |
+| AI purchases | Requested 5, 10, 20, 100 and 500 in the selected billing currency; not yet provisioned in UOA |
+| Free/custom seats | UOA operator assignment at organisation/team scope; usage remains paid unless separately waived |
+| Taxes | Sandbox tax setup is pending and Price tax behavior is unspecified; the tests exclude tax |
+
+Successful provider charges do not establish that these terms are configured in
+UOA. The production code still implements the baseline rules above. In
+particular, moving the billing anchor and adding a Price without changing
+subscription projection, membership delivery and legacy collection would not
+implement this contract safely.
 
 Do not change just Checkout's anchor: the usage exporter, seat evidence,
 invoice-close logic and historical quotes currently require UTC calendar
