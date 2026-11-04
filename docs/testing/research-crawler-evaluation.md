@@ -107,6 +107,9 @@ raw Markdown, Crawl4AI LXML-pruned Markdown, Scrapling HTTP Markdown and Scrapli
 headless browser Markdown. It uses no model, proxy service or paid extraction.
 The exact direct versions are pinned in `requirements.txt`; reports also record
 resolved browser-package versions, source revision, host and Python version.
+The dated Windows environment is pinned in
+`scripts/research-crawl-eval/requirements-maxis-20261104.txt`; use that file
+instead of the shorter direct-dependency list to reproduce the recorded run.
 
 Run on Windows Maxis with task-scoped Python, caches, browser downloads and
 outputs on D:. Install requirements into a dedicated environment, install the
