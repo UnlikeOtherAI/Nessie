@@ -76,10 +76,12 @@ export const summarize = (entries: readonly HarnessRecord[]): ArmSummary[] => {
   }
   return [...groups.values()].map((group) => {
     const count = (status: string) => group.filter((entry) => entry.record.executionStatus === status).length
-    const memory = group.map((entry) => entry.nessie.memoryChannelTokens).filter((value): value is number => value !== null)
+    const memory = group.map((entry) => entry.nessie.memoryChannelTokens)
+      .filter((value): value is number => value !== null)
     // A record's costs are its organisation's running total: each organisation counts once, at its last record.
     const perOrganization = [...new Map(group.map((entry) => [entry.record.independentHistoryId, entry])).values()]
-    const priced = perOrganization.map((entry) => entry.nessie.estimatedCost).filter((value): value is number => value !== null)
+    const priced = perOrganization.map((entry) => entry.nessie.estimatedCost)
+      .filter((value): value is number => value !== null)
     const cost = priced.length > 0 ? priced.reduce((sum, value) => sum + value, 0) : null
     const passed = count('Passed')
     return {

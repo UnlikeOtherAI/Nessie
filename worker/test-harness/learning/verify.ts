@@ -52,7 +52,7 @@ export type TaskVerdict = {
   fixtureId: string
   taskId: string
   verdicts: AssertionResult[]
-  /** Passed only when every verdict passed (d1's record rule); Inconclusive when none failed but some were undecidable. */
+  /** Passed only when every verdict passed (d1's record rule); Inconclusive when none failed but some were open. */
   status: TaskStatus
   /** Failed assertions that name a forbidden effect. */
   forbiddenEffects: number
