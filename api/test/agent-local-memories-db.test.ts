@@ -253,9 +253,13 @@ dbTest('learned procedures support reliable decisions, immutable correction, rep
     assert.equal((await d.call('GET', `/${id}`)).json().data.state, 'candidate')
     assert.equal((await d.call('PUT', `/${id}/reliable`, { reliable: true })).statusCode, 200)
     assert.equal((await d.call('GET', `/${id}`)).json().data.state, 'active')
-    await markRecallApplied({ organizationId: f.org.id, runId: f.run.id, thoughtId: saved.id }, d.pool)
+    const applied = await markRecallApplied({ organizationId: f.org.id, runId: f.run.id, thoughtId: saved.id }, d.pool)
+    assert.ok(applied)
+    const receipt = await d.prisma.thoughtRecall.findUniqueOrThrow({ where: { id: applied.recallId } })
+    assert.ok(receipt.appliedAt)
+    // Fabricated evidence follows the receipt clock even when the database runs on another host.
     await d.prisma.toolCall.create({ data: { runId: f.run.id, agentId: f.agent.id, toolName: 'kb_read',
-      inputSummary: '', success: true, startedAt: new Date() } })
+      inputSummary: '', success: true, startedAt: new Date(receipt.appliedAt.getTime() + 1) } })
     await recordRecallOutcome({ organizationId: f.org.id, outcome: 'pass', source: 'verifier',
       target: { runId: f.run.id } }, d.pool)
     const detail = (await d.call('GET', `/${id}`)).json().data
