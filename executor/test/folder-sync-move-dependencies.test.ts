@@ -74,3 +74,54 @@ for (const folders of [false, true]) {
     assert.equal((await h.state()).state, 'up_to_date')
   })
 }
+
+for (const nested of [false, true]) {
+  test(`a parent takes its child's old path when the folders are ${nested ? 'nested' : 'separate'} locally`, async (t) => {
+    const h = await createSyncHarness()
+    t.after(h.cleanup)
+    const child = h.server.actor.create({ spaceId: h.space.id, parentPageId: null, kind: 'folder', title: 'docs' })
+    const parent = h.server.actor.create({
+      spaceId: h.space.id, parentPageId: nested ? child.id : null, kind: 'folder', title: 'docs',
+    })
+    h.server.actor.create({
+      spaceId: h.space.id, parentPageId: child.id, kind: 'file', title: 'note.bin', content: 'kept bytes',
+    })
+    await h.enable()
+    await h.settle()
+    if (nested) h.server.actor.move(parent.id, null)
+    h.server.actor.move(child.id, parent.id)
+    await h.settle()
+    assert.equal(await h.read('Projects/docs/docs/note.bin'), 'kept bytes')
+    assert.deepEqual((await readdir(h.path('Projects'))).sort(), ['docs'])
+    assert.equal(h.server.pages.size, 3)
+    assert.equal((await h.state()).state, 'up_to_date')
+  })
+}
+
+for (const renamedSortsFirst of [false, true]) {
+  test(`a scoped pass orders colliding space renames (renamed space sorts ${renamedSortsFirst ? 'first' : 'last'})`, async (t) => {
+    const h = await createSyncHarness()
+    t.after(h.cleanup)
+    const ids = ['10000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002']
+    h.space.id = ids[renamedSortsFirst ? 0 : 1]!
+    const other = h.server.actor.space('Shared', { id: ids[renamedSortsFirst ? 1 : 0]! })
+    for (const space of [h.space, other]) h.server.actor.create({
+      spaceId: space.id, parentPageId: null, kind: 'file', title: 'note.bin', content: space.id,
+    })
+    await h.enable()
+    await h.settle()
+    await h.write('Projects/new.bin', 'not left behind')
+    h.space.name = 'Shared'
+    h.server.record({ spaceId: h.space.id, pageId: null, kind: 'space_updated', versionId: null, revision: null,
+      parentPageId: null, title: null }, null)
+    await h.pass({ scope: [] })
+    await h.settle()
+    const renamedDir = renamedSortsFirst ? 'Shared' : 'Shared (2)'
+    const otherDir = renamedSortsFirst ? 'Shared (2)' : 'Shared'
+    assert.equal(await h.read(renamedDir + '/note.bin'), h.space.id)
+    assert.equal(await h.read(otherDir + '/note.bin'), other.id)
+    assert.equal(await h.read(renamedDir + '/new.bin'), 'not left behind')
+    assert.equal([...h.server.pages.values()].find((page) => page.title === 'new.bin')?.spaceId, h.space.id)
+    assert.deepEqual((await readdir(h.teamDir())).filter((name) => !name.startsWith('.')), ['Shared', 'Shared (2)'])
+  })
+}

@@ -152,7 +152,8 @@ const planSpaceRenames = (ctx: ReconcileContext): void => {
   // the directory, and anything new in it, behind. A target another space's
   // directory is leaving is free once that move is planned, so renames repeat
   // until none can go.
-  const taken = (dir: string, leaving: string) => [...ctx.local.byPath.keys()]
+  const knownDirs = new Set([...ctx.local.byPath.keys(), ...[...oldDirs.values()].flatMap((dirs) => [...dirs.keys()])])
+  const taken = (dir: string, leaving: string) => [...knownDirs]
     .some((path) => !path.includes('/') && path !== leaving && nameKey(ctx.current(path)) === nameKey(dir))
   for (let progress = true; progress;) {
     progress = false

@@ -485,7 +485,9 @@ when they touch different pages and paths.
   or more tracked names park their physical owners before installing their
   final names. A longer folder cycle moves its roots first and plans their
   children from the next scan. Every carried entry counts as touched, so an
-  earlier scan cannot replace its identity with another folder's child.
+  earlier scan cannot replace its identity with another folder's child. Space
+  renames reserve every tracked space directory, including ones outside a
+  scoped scan, and move its previous owner away before reusing a name.
 - **Stopping.** Any stop code from any call of a pass (`DISABLED`, `PAUSED`,
   `REAUTHORIZE`, …) ends the pass with the server's status. When Nessie says
   the sync was turned off, the engine also turns its own switch off, so it
