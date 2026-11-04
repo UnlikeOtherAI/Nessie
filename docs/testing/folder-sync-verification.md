@@ -182,6 +182,12 @@ Confirm each; do not assume them.
 ## Evidence
 
 Implementation verification is recorded in [delivery evidence](../evidence/2026-11-04-folder-sync/README.md).
+The [local hands-on run](../evidence/2026-11-04-folder-sync/hands-on.md)
+records browser clicks against a real daemon and filesystem, including the
+failures found and their recovery. When testing Turn off, check the computer's
+CLI or native status as well as the server screen: both must settle Off without
+waiting for a full reconcile, the files must remain, and sync must not ask for
+approval again until a person turns it back on locally.
 The table below is for the signed-in owner’s production run. This change did
 not enable a mirror of real documents or supply that owner approval.
 

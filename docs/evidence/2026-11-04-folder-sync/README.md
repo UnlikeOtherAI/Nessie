@@ -8,9 +8,14 @@ No production mirror of real documents was enabled for these checks. The
 signed-in owner’s approval and real-data verification remain in the
 [runbook](../../testing/folder-sync-verification.md).
 
+The [hands-on local run](hands-on.md) used real browser clicks, a paired daemon
+and actual files. It found and fixed missing inference attribution for personal
+document writes and delayed local turn-off while idle. The same queued edit
+recovered after the server fix; the final client settled Off within 4.4 seconds.
+
 | Check | Host | Result |
 |---|---|---|
-| Full engine, matrix and simulator gate | Windows Minis; Maxis disk was saturated | 294 passed, 0 skipped; 55 known seeds and 32 random runs |
+| Full engine, matrix and simulator gate | Windows Minis; Maxis disk was saturated | Final `640118417f`: 297 passed, 0 skipped; 55 known seeds and 32 random runs |
 | Move-dependency regressions | Windows Minis | 10 passed, including folder cycles, dirty children and colliding space names |
 | Knowledge journal and projections | Windows Maxis + dedicated Postgres | 46 passed, 0 skipped |
 | Sync management service | Windows Maxis + dedicated Postgres | 37 passed, 0 skipped |
@@ -23,8 +28,9 @@ signed-in owner’s approval and real-data verification remain in the
 | Shared native console | Headless Chromium on Windows Minis | 210 state screenshots across seven locales at 390/1280 px; action/dialog checks on both native bridges at both widths |
 | Translation lint | Windows Minis | en-GB, en-US, cs, de, fr, it and es passed |
 
-The full engine gate ran at `09b710afd8`; the later absolute-path guard also
-passed executor CI. The expanded API gate ran at `629e0c05f5`. Native Swift and
+The final engine gate ran at `640118417f`. The initial expanded API gate ran
+at `629e0c05f5`; the later 15-suite compatibility gate passed 61 cases on
+Minis at `4818087d54`. Native Swift and
 Rust sources have not changed since the tested `b9fbc4fabd` revision. Their
 shared console assets were checked again after the copy correction.
 The final browser journey ran at `b862c1b2c9`, including the pending-choice
@@ -48,9 +54,9 @@ at both widths. The Documents chip is hidden at phone width.
 
 The Sync tab, sync alerts and native Sync console have no base equivalent.
 Their materially different states are recorded at both widths, including
-native existing-files and deleted-files dialogs. All 63 PNGs in this directory
-are embedded in the PR's labelled Before/After tables; unchanged journey
-screens are omitted.
+native existing-files and deleted-files dialogs. The 63 fixture screenshots
+and five additional real-daemon Sync screenshots are embedded in the PR's
+labelled Before/After tables; unchanged journey screens are omitted.
 
 The local-mode browser fixture uses a schema-checked projection of its persisted
 alert because live UOA alert-reader authority is unavailable there. The real
