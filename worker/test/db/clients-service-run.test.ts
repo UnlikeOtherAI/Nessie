@@ -367,7 +367,7 @@ databaseTest('a service that pauses itself alerts its managers once per transiti
       endpointId_userId: { endpointId: fixture.facebookEndpointId, userId: fixture.memberId } }, data: { role } })
     const alertJobs = () => prisma.queueJob.findMany({ where: { topic: COMMS_ATTENTION_ALERT_TOPIC,
       idempotencyKey: { startsWith: `clients-attention:service:${first.serviceId}:` } },
-    orderBy: { createdAt: 'asc' }, select: { payload: true } })
+    select: { payload: true } })
     await prisma.organizationMember.update({ where: { organizationId_userId: {
       organizationId: fixture.organizationId, userId: fixture.memberId } }, data: { role: 'member' } })
     try {
