@@ -78,6 +78,7 @@ const memorySnapshotHash = async (context: HarnessContext, organizationId: strin
 }
 
 export const startLearningHarness = async (input: {
+  contextWindowTokens?: number
   lexicalOnly?: boolean
   mode: HarnessMode
   model: MockModel | null
@@ -88,6 +89,7 @@ export const startLearningHarness = async (input: {
   const worlds = createWorldRegistry()
   const extractionCache: ExtractionCache = new Map()
   const context: HarnessContext = {
+    ...(input.contextWindowTokens ? { contextWindowTokens: input.contextWindowTokens } : {}),
     lexicalOnly: input.lexicalOnly ?? false,
     mode: input.mode,
     prisma: pipeline.prisma,

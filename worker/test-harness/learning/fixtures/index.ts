@@ -28,3 +28,8 @@ export const fixtureById = (id: string): LearningFixture => {
 /** The name the run's toolset gives a world tool: the one allocator `buildMcpToolset` uses, nothing managed. */
 export const exposedToolName = (tool: Pick<WorldTool, 'name'> | string): string =>
   createMcpToolNameAllocator(new Set())(typeof tool === 'string' ? tool : tool.name, false)
+
+/** An expert skill names the same operations the real connector exposes. */
+export const exposedGoldProcedure = (fixture: LearningFixture): string =>
+  (fixture.world?.tools ?? []).reduce((text, tool) => text.replaceAll(tool.name, exposedToolName(tool.name)),
+    fixture.goldProcedure)

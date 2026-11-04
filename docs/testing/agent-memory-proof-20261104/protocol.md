@@ -102,3 +102,16 @@ verifier. Dispatch revisions differ from training. Pagination has 4, 6, 7 and
 Native histories use different dossier folder and heading conventions.
 These are synthetic task clusters, not twelve independently sampled users.
 Select the small reader on the original examples before starting confirmation.
+
+## Selection delivery and capacity corrections
+
+Publish expert skills with the connector's exposed operation identifiers
+(for example mcp_shipments_list), using the same deterministic name allocator
+as the actual connector. Procedure content and held-out objective are unchanged.
+Keep the original expert runs visible; repeat selection with this stronger
+delivery before deciding the small-model floor.
+
+The harness may pin a verified serving context window through the existing
+run metadata using --context-window. The small aliases serve 32768 tokens;
+do not use their unknown-name 100000-token default for a retention claim.
+This configures the measured provider capacity and does not inject a summary.

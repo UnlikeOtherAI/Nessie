@@ -21,6 +21,7 @@ const cliArgs = process.argv.slice(2).filter(arg => arg !== '--')
 const { values } = parseArgs({ args: cliArgs, options: {
   'local-only': { type: 'boolean', default: false },
   retrieval: { type: 'string', default: 'hybrid' },
+  'context-window': { type: 'string' },
   variant: { type: 'string' },
   fixture: { type: 'string', default: 'NF-01' },
   arm: { type: 'string', default: 'B0,B3,B5' },
@@ -115,7 +116,11 @@ const main = async (): Promise<void> => {
   const arms = parseArms(values.arm ?? '')
   const repeats = Number(values.repeats)
   if (!Number.isSafeInteger(repeats) || repeats < 1) fail('--repeats must be a positive integer')
-  const harness = await startLearningHarness({ mode, model, lexicalOnly: values.retrieval === 'lexical',
+  const contextWindowTokens = values['context-window'] ? Number(values['context-window']) : undefined
+  if (contextWindowTokens !== undefined && (!Number.isSafeInteger(contextWindowTokens) || contextWindowTokens < 4096)) {
+    fail('--context-window must be the observed serving capacity (an integer of at least 4096).')
+  }
+  const harness = await startLearningHarness({ mode, model, ...(contextWindowTokens ? { contextWindowTokens } : {}), lexicalOnly: values.retrieval === 'lexical',
     ...(mode === 'live' ? { agentModel: { provider: process.env['NESSIE_MODEL_PROVIDER'] ?? 'openai',
       model: values.model ?? '' } } : {}) })
   const experimentId = `learning-${new Date().toISOString().replace(/[:.]/g, '-')}`
