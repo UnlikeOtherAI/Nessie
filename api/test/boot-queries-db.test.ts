@@ -97,7 +97,8 @@ const seed = async (prisma: PrismaClient) => {
     teamId: teamA.teamId, visibility: 'team' } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: publicRoom.id } })
   const pa = await prisma.agent.create({ data: { name: `PA ${suffix}`, organizationId: organization.id,
-    agentKind: 'personal_assistant', systemManaged: true } })
+    agentKind: 'personal_assistant', systemManaged: true, surfacePolicy: 'dm_only',
+    delegationMode: 'act_as_requesting_user' } })
   // A conversation with the agent inside the viewer's DM: its unread counts
   // toward the DM's badge, as every thread of a room does.
   const conversation = await prisma.thread.create({ data: { channelId: dm.id, agentId: agent.id, createdAt: at(1) } })
