@@ -112,6 +112,9 @@ test('every composer a person posts from carries the Research button, coming bac
   for (const { file, place } of composers) {
     const text = source(file)
     assert.match(text, place, `${file} opens a brief for the place it posts to`)
-    assert.match(text, /<ChannelComposer[\s\S]*?researchButton=\{researchButton\}/, `${file} gives its composer the button`)
+    const button = file.endsWith('/ChannelConversationSurface.tsx')
+      ? /<ChannelComposer[\s\S]*?researchButton=\{props\.packageEditor \? undefined : researchButton\}/
+      : /<ChannelComposer[\s\S]*?researchButton=\{researchButton\}/
+    assert.match(text, button, `${file} gives ordinary conversations the button; the package editor stays confined`)
   }
 })

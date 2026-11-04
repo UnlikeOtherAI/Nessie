@@ -33,7 +33,8 @@ export const WIREFRAME_DESIGNER_BLUEPRINT: GlobalAgentBlueprint = {
   role: 'wireframe designer',
   handoffSummary: 'editing clickable wireframe packages and their shared YAML components',
   buildSystemPrompt: () => WIREFRAME_DESIGNER_PROMPT,
-  toolPolicy: Object.fromEntries(BUILTIN_TOOL_DEFINITIONS.map(tool => [tool.id, allowed.has(tool.id)])),
+  toolPolicy: Object.fromEntries(BUILTIN_TOOL_DEFINITIONS.filter(tool => !tool.requiresExplicitGrant)
+    .map(tool => [tool.id, allowed.has(tool.id)])),
   identityToolIds: [],
   provider: 'deepseek',
   model: 'deepseek-flash',

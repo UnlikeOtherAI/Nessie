@@ -14,7 +14,6 @@ import { enqueueQueueJob } from '../../queue.js'
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { versionDisclosureFromConsumedSources } from './knowledge-basis.js'
-import { presencePublishFor } from './collaboration-presence.js'
 
 export const buildWorkerKnowledgeOrigin = (
   context: BuiltinToolRuntimeContext,
@@ -67,9 +66,8 @@ export const createWorkerKnowledgeProvider = (
 ): KnowledgeProvider => {
   const native = createNativeKnowledgeProvider(context.prisma, {
     onPackageChanged: async event => {
-      await presencePublishFor(context).publish('package.changed', {
-        pageId: event.pageId, organizationId: event.organizationId,
-        data: { pageId: event.pageId, revision: event.revision },
+      await context.realtimeTransport.publishDocumentEphemeral(event.pageId, event.organizationId, 'package.changed', {
+        pageId: event.pageId, revision: event.revision,
       })
     },
     readMarkdownAttachment: async (attachmentId, organizationId) => {

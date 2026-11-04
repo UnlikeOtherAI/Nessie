@@ -86,6 +86,7 @@ a committed save. Each YAML file has one recognized document type; page document
 live in `content/pages/`, and duplicate page, dataset or shared-definition identities
 are rejected instead of silently overriding another file. Live invalidation runs
 after canonical package saves and restores commit, including generic document edits.
+Reusable component definitions follow the upstream `{ root: node }` contract.
 The private editor excludes connector/computer tools and file
 attachments; its durable composer preserves the original package/page intent on
 an uncertain resend. Packages participate in Latest, Get Info, and sharing through
