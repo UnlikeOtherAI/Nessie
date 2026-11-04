@@ -947,3 +947,8 @@ recovery and current acceptance gaps follow
 [agent telephone voice](docs/plans/2026-10-20-agent-telephone-voice.md#protocol-2-telephone-runtime-implementation-not-live-acceptance).
 
 Telephone transfer, participant-scoped output history and the focused database concurrency gate follow [telephone lifecycle](docs/testing/telephone-lifecycle.md).
+
+Saved DeepCRM record watches use the native `crm_changes_since(record_ids)` feed;
+selected-team authority, delivery and the eye dialog follow
+[record watches](docs/standards/crm-record-watches.md), with focused database and
+headless browser checks in [focused gates](docs/testing/focused-gates.md#saved-crm-record-watches).

@@ -858,6 +858,13 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "@nessie/api#test:crm-record-watch": {
+      "dependsOn": ["^build", "@nessie/worker#test:crm-record-watch"],
+      "cache": false, "outputs": [], "env": ["DATABASE_URL"]
+    },
+    "test:crm-record-watch": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL"]
+    },
     "test:crm-journal": {
       "dependsOn": ["^build"],
       "cache": false,
