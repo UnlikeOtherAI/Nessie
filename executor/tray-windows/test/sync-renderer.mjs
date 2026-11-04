@@ -118,7 +118,7 @@ export const verifySyncTab = async (browser, ui, files, root) => {
         await page.screenshot({ path: join(output, `sync-refusal-${locale}-390.png`), fullPage: true, animations: 'disabled' })
         await show(page, cases.find((entry) => entry.name === 'needs-attention').state)
         await page.locator('#sync-conflict-list .sync-conflict').first().waitFor()
-        for (const reason of REFUSALS.slice(8)) {
+        for (const reason of REFUSALS.slice(FOLDER_REFUSALS.length)) {
           await page.evaluate((refusal) => { window.syncRefuse = refusal }, reason)
           await page.locator(reason === 'conflict_not_found' ? '#sync-conflict-list button >> nth=0' : '#sync-held-restore').click()
           await page.waitForFunction((text) => document.getElementById('error').textContent === text, await words(page, `refusals.${reason}`))
