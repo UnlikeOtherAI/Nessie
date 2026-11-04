@@ -34,7 +34,7 @@ dbTest('watch settings admit exact records, fence concurrent edits and resume fr
     calls.push(tool)
     if (outage) throw new Error('Upstream unavailable')
     if (tool === 'crm_schema_get') return args.object_type ? ok({ id: objectId, slug: 'person',
-      primary_attribute: 'name', archived_at: null, attributes: [{ slug: 'name', name: 'Name', type: 'text',
+      primary_attribute: 'name', archived_at: null, attributes: [{ slug: 'name', name: schemaVersion === 1 ? 'Name' : 'Full name', type: 'text',
         description: '', value_source: 'stored', config: {}, archived_at: null }] })
       : ok({ schema_version: schemaVersion, relation_types: [], object_types: [{ id: objectId, slug: 'person',
         plural_name: 'People', primary_attribute: 'name' }] })
