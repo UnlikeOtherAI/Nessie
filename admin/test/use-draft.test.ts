@@ -139,6 +139,29 @@ test('the local lane debounces and a key change never leaks the outgoing draft',
   }
 })
 
+test('page hide keeps the latest words before the debounce timer fires without sending to the server', async () => {
+  const saved: string[] = []
+  const harness = await mountDraft<{ text: string }>('draft:composer:reload', {
+    initial: { text: '' },
+    local: { debounceMs: 60_000 },
+    server: { debounceMs: 60_000, save: async (draft) => { saved.push(draft.text) } },
+  })
+  try {
+    await harness.run((draft) => draft.setDraft({ text: 'Latest words before reload' }))
+    assert.equal(harness.storage.getItem('draft:composer:reload'), null)
+    window.dispatchEvent(new window.Event('pagehide'))
+    assert.deepEqual(JSON.parse(harness.storage.getItem('draft:composer:reload')!), {
+      text: 'Latest words before reload',
+    })
+    assert.deepEqual(saved, [])
+    await harness.run((draft) => draft.clear())
+    window.dispatchEvent(new window.Event('pagehide'))
+    assert.equal(harness.storage.getItem('draft:composer:reload'), null)
+  } finally {
+    await harness.unmount()
+  }
+})
+
 test('the server lane saves once per distinct payload and clear() forgets the draft', async () => {
   const saved: string[] = []
   const harness = await mountDraft<{ text: string }>('draft:task:task-9', {

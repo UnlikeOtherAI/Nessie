@@ -28,7 +28,7 @@ export const reviveReplyDraft = (value: unknown): ReplyDraft | null => {
     || !('idempotencyKey' in value) || typeof value.idempotencyKey !== 'string'
     || !('submitted' in value)) return null
   const email = editableEmailSchema.safeParse('aiEmail' in value ? value.aiEmail : undefined)
-  const fields = z.array(z.string().max(40)).max(40).safeParse('templateFields' in value ? value.templateFields : undefined)
+  const fields = z.array(z.string().max(40)).safeParse('templateFields' in value ? value.templateFields : undefined)
   return { ...value as ReplyDraft, aiEmail: email.success ? email.data : undefined,
     templateFields: fields.success ? fields.data : undefined }
 }

@@ -204,6 +204,19 @@ const walkInbox = async (h) => {
   await editor.fill('Hi Casey, your reference is ABC123.')
   assert(!await send.isDisabled(), 'filling the template’s remaining field enables Send')
   await h.shot('inbox', 'template-filled', { fullPage: false })
+  await editor.fill('')
+  for (const name of ['Details A', 'Details B', 'Details C']) {
+    await insert.click()
+    await page.getByRole('button', { name: new RegExp(name) }).click()
+  }
+  const many = await editor.inputValue()
+  assert(['a', 'b', 'c'].every((prefix) => many.includes(`{{bulk_${prefix}_13}}`)),
+    'several inserted templates retain all forty-two unresolved fields')
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await page.waitForFunction(() => document.querySelector('textarea[aria-label="Reply"]')?.value.includes('bulk_c_13'))
+  assert(await send.isDisabled(), 'restoring more than forty inserted fields never removes the Send guard')
+  await h.shot('inbox', 'many-template-fields', { fullPage: false })
+  assert(fixture.sent('POST', '/reply').length === 0, 'neither template insertion nor draft reload sends a message')
 }
 
 const pass = async (browser, viewport) => {

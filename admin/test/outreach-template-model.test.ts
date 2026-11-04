@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { MessageTemplate, MessageTemplateVariant } from '@nessie/schemas'
+import { reviveReplyDraft } from '../src/components/features/comms/reply-draft-state.js'
 
 import {
   contactLanguageOf,
@@ -16,6 +17,16 @@ import {
 } from '../src/components/features/comms/outreach-templates/template-model.js'
 
 let serial = 0
+
+test('restoring a draft retains unresolved fields from several inserted templates', () => {
+  const keys = ['a', 'b', 'c'].flatMap((prefix) => Array.from({ length: 14 }, (_, index) => `bulk_${prefix}_${index}`))
+  const body = keys.map((key) => `{{${key}}}`).join(' ')
+  const restored = reviveReplyDraft(JSON.parse(JSON.stringify({ body, templateFields: keys,
+    idempotencyKey: '30000000-0000-4000-8000-000000000001', submitted: null })))
+  assert.ok(restored)
+  assert.equal(unresolvedTemplateFields(restored.body, restored.templateFields).length, 42)
+})
+
 const variant = (input: Partial<MessageTemplateVariant> & Pick<MessageTemplateVariant, 'channel' | 'language'>):
 MessageTemplateVariant => {
   serial += 1
