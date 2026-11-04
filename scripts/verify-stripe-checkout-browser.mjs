@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { createStripeEvaluation } from './billing-evals/stripe-sandbox.mjs';
 
 // Manual real-provider browser evaluation. It does not call UOA or grant credits.
@@ -20,7 +20,7 @@ const evaluation = createStripeEvaluation(account, 'checkout-browser');
 const { api, report, created, run } = evaluation;
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(join(root, 'admin/package.json'));
-const { chromium } = await import(pathToFileURL(require.resolve('playwright-core')).href);
+const { chromium } = require('playwright-core');
 let browser;
 let page;
 let stage = 'preparation';
@@ -58,6 +58,7 @@ try {
   report('fixture_verified', { ...manifest, status: session.status });
   assert.equal(session.status, 'open', 'Resume requires the same uncompleted Checkout');
   assert.equal(new URL(session.url).hostname, 'checkout.stripe.com');
+  stage = 'browser-launch';
   browser = await chromium.launch({ headless: true,
     ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
   const context = await browser.newContext({ viewport: { width: 1280, height: 960 }, locale: 'en-GB' });
@@ -76,11 +77,12 @@ try {
   report('checkout_visible', { controls: controls.length, inspectionOnly: inspect });
   if (!inspect) throw new Error('Payment interaction has not yet been implemented');
   report('inspection_complete', { paid: false });
-} catch {
+} catch (error) {
   if (page && !page.isClosed()) {
     await page.screenshot({ path: join(output, 'failure.png'), fullPage: true }).catch(() => {});
   }
-  report('failed', { stage, created, reason: 'Verification failed; fixture retained. No raw provider secrets logged.' });
+  report('failed', { stage, created, errorType: error?.name,
+    reason: 'Verification failed; fixture retained. No raw provider secrets logged.' });
   process.exitCode = 1;
 } finally {
   await browser?.close();
