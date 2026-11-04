@@ -34,6 +34,17 @@ export const AuditActionSchema = z.enum([
   'comms.newsletter.template_deleted',
   'comms.newsletter.settings_updated',
   'comms.newsletter.suppression_removed',
+  // Clients › Outreach: what a person set up, sent, stopped or resumed. Never the message's words.
+  'comms.outreach.batch_created',
+  'comms.outreach.batch_updated',
+  'comms.outreach.batch_sent',
+  'comms.outreach.batch_scheduled',
+  'comms.outreach.batch_cancelled',
+  'comms.outreach.batch_resumed',
+  'comms.outreach.template_created',
+  'comms.outreach.template_updated',
+  'comms.outreach.variant_saved',
+  'comms.outreach.settings_updated',
   // Signup forms: what the team set up, and a signup a member of the team took
   // out. Never what anybody typed.
   'comms.newsletter.form_created',
