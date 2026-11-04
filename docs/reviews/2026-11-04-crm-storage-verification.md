@@ -5,7 +5,7 @@ it automatically; the first eligible owner/admin read prepares the standard
 schema and agent tools under that person's own authority. Members never borrow
 administrator access. Customer records remains the home for advanced field
 mapping and connection repair, reached from Clients and DeepCRM's readiness
-links. HubSpot remains in the ordinary Apps catalogue for authorized agent use.
+links. HubSpot uses the ordinary Apps connector mechanism for authorized agent use.
 
 The change removes provider selection, the CRM step in Clients setup, the
 dedicated HubSpot settings/sync routes, built-in HubSpot imports and direct
@@ -26,9 +26,12 @@ used a separate database and a data directory outside the checkout.
 - Headless `admin/e2e/crm-storage/run.mjs`: 28 captures and assertions passed
   on each revision, using HTTP fixtures and no real customer mutations.
 
-The final focused gate also includes the settings-menu tests and eight contact-form
-job tests covering the same shared DeepCRM-only writer. Its result is recorded in the PR alongside
-the required CI checks. Legacy contact-form fixtures now assert preservation
+The final focused checks passed API 15, team-admin 1, admin 39 and worker 15
+tests, with no skips. These include settings-menu tests and eight contact-form
+job tests covering the same shared DeepCRM-only writer. A concurrent local run
+hit five-second fixture-cleanup transaction limits on the busy Maxis disk;
+the admin/worker rerun passed at concurrency 1 with unchanged assertions.
+Legacy contact-form fixtures now assert preservation
 and normal retry/block behavior without any credential read or HubSpot call.
 
 One initial API fixture setup exceeded Prisma's default connection timeout.
@@ -86,10 +89,23 @@ follows:
 
 ## Limits
 
-These checks do not establish real HubSpot authentication or data transfer,
-production UI behavior, or a live DeepCRM/UOA round trip. Read-only production
-inspection found three CRM authorities, all DeepCRM, and published public
-HubSpot connector entries. No production credentials or customer data changed.
+The automated checks do not establish real HubSpot authentication or data
+transfer, production UI behavior, or a live DeepCRM/UOA round trip. Read-only
+production inspection found three CRM authorities, all DeepCRM. Public catalogue
+matches mentioning HubSpot include reference tools; they do not prove CRM sync
+support. The official connector requirements are in [HubSpot](../hubspot-sync.md).
+
+Manual baseline verification used production `25cde616a70c15c9e0289694e6ac00457b1d0dba`
+through the installed Nessie shell: Clients → CRM settings still showed the old
+storage choice; People → Add contacts opened the actual form. UOA then ended
+the session, and normal sign-in restored access. Verification moved to the
+internal browser at the user's request. Final deployed-revision actions and
+outcomes are recorded in the PR. No customer records were changed during the
+baseline checks.
+The internal browser also reached the ordinary HubSpot connection review using
+the official endpoint. It created a private catalogue entry only; the review
+was cancelled before connection authorization. OAuth and transfer remain
+unverified.
 Native apps were unchanged and required no local build or installation.
 
 Monica's source review and proposed follow-ups are in the
