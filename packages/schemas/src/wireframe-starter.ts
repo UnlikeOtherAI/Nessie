@@ -17,7 +17,7 @@ export const starterWireframe = (
       ],
     } } },
     'components.yaml': { documentType: 'components', id: 'components', components: {
-      footer: { id: 'footer', component: 'text', props: { label: labels.footer } },
+      footer: { root: { id: 'footer', component: 'text', props: { label: labels.footer } } },
     } },
     ...Object.fromEntries(['home', 'about'].map((id, index) => [`pages/${id}.yaml`, {
       documentType: 'page', id, page: { id, template: 'main', viewport: { device: 'web', width: 960, height: 720 },

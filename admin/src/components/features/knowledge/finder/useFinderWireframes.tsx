@@ -23,7 +23,9 @@ export const useFinderWireframes = (spaceId: string | undefined, onCreated: (pag
         const content = starterWireframe({ title: title.trim(), home: t('wireframe.home'),
           about: t('wireframe.about'), footer: t('wireframe.footer') })
         create.mutate({ title: title.trim(), kind: 'package', parentPageId: parent, body: JSON.stringify(content) },
-          { onSuccess: page => { close(); onCreated(page) } })
+          { onSuccess: page => { close(); onCreated(page) },
+            // The form keeps its values and shows its own inline refusal below.
+            onError: () => undefined })
       }}>
         <FormField label={t('wireframe.title')}><Input ref={inputRef} value={title}
           onChange={event => setTitle(event.target.value)} /></FormField>

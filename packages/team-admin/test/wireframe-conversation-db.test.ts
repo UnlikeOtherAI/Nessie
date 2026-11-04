@@ -2,9 +2,20 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { ensureWireframeConversation, isWireframeConversation } from '../src/wireframe-conversation.js'
+import { WIREFRAME_DESIGNER_BLUEPRINT } from '../src/wireframe-designer.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+test('the designer enables only package tools and never writes protected grant keys', () => {
+  const policy = WIREFRAME_DESIGNER_BLUEPRINT.toolPolicy
+  assert.deepEqual(Object.keys(policy).filter(id => policy[id]).sort(),
+    ['kb_page_presence', 'wireframe_package_edit', 'wireframe_package_read'])
+  for (const tool of BUILTIN_TOOL_DEFINITIONS.filter(tool => tool.requiresExplicitGrant)) {
+    assert.equal(Object.hasOwn(policy, tool.id), false)
+  }
+})
 
 dbTest('a private editor conversation is unique per person, team and package', async t => {
   const prisma = new PrismaClient()
