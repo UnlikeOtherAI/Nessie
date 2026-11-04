@@ -123,6 +123,18 @@ before canceling or advancing anything.
 
 ## Required scenarios and evidence
 
+For an aggregate hosted check, run `scripts/billing-evals/uoa-staging-readiness.cjs`
+inside the UOA runtime with its existing `DATABASE_ADMIN_URL` and
+`STRIPE_SECRET_KEY` bindings and an explicit `BILLING_AUDIT_EXPECTED_TEST_ACCOUNT`.
+The database transaction verifies read-only mode. The provider probe only reads
+the current account, only for a test key with a matching database binding.
+The JSON report includes tariff terms, active offers, counts and blockers;
+it contains no key or user profiles. A successful process means the audit ran.
+Inspect `configuration` and `blockers`; even an empty list does not verify a
+hosted customer journey. The unscheduled Cloud Run job
+`uoa-nessie-readiness-20261104-2231` runs this check on the existing staging
+bindings and records its result under `NESSIE_BILLING_READINESS`.
+
 | Area | Scenarios | Required evidence |
 | --- | --- | --- |
 | Onboarding | New organisation, creator charged, missing card, cancelled Checkout, reload, double submit | Supported signup entry point; exactly one subscription and initial invoice; membership/payment states agree |
