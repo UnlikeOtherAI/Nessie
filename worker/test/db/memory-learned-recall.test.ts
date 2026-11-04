@@ -5,9 +5,11 @@ import { PrismaClient } from '@prisma/client'
 import type { ConsolidationExtractionInput } from '@nessie/memory'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { Pool } from 'pg'
+import { renderProcedureMarkdown } from '@remember-ninja/learning'
 
 import { createConsumedSourceSink, type ConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
-import { recallMemories, retrieveRelevantMemories, retrieveRunRecall } from '../../src/run/execute/memory.js'
+import { buildMemoryContext, recallMemories, retrieveRelevantMemories, retrieveRunRecall }
+  from '../../src/run/execute/memory.js'
 import { loadLearnedMemoryService, type LearnedMemoryService } from '../../src/run/learned-memory.js'
 import {
   buildRunMemoryConsolidationJobPayload,
@@ -155,7 +157,11 @@ const recallIn = async (
   { actorContext: actorContext(s, input.userId, input.team, input.sessionTeam) } as never,
   'how do we work',
   { kind: 'local', organizationId: s.organizationId, userId: input.userId },
-)
+).then((recall) => ({
+  ...recall,
+  // The learned half as the prompt's memory block renders it.
+  learnedContext: buildMemoryContext({ learned: recall.learnedContext, memories: [] }).text,
+}))
 
 /** An agent's thought in a room; a `matching` one is what any question's embedding finds. */
 type Room = { id: string; team: Team }
@@ -245,7 +251,7 @@ runDatabaseTest('a discovered memory passes the room\'s gate as its thought does
       const thoughtId = await insertThought(pool, s, room, content, matching)
       return remember.add({
         cardSlot: null, cohort: shared(s, room.team), markdown: content, recordId: `nessie-thought:${thoughtId}`,
-        role: 'procedure', scopeKeys: [`channel:${room.id}`],
+        role: 'knowledge', scopeKeys: [`channel:${room.id}`],
       })
     }
     const roomA = { id: s.a.roomId, team: s.a }
@@ -258,7 +264,7 @@ runDatabaseTest('a discovered memory passes the room\'s gate as its thought does
     // Nothing Nessie can place: a room's automatic recall never takes it.
     const unplaced = remember.add({
       cardSlot: null, cohort: shared(s, s.a), markdown: 'Team A uses trunk-based development.',
-      role: 'procedure', scopeKeys: [`channel:${s.a.roomId}`],
+      role: 'knowledge', scopeKeys: [`channel:${s.a.roomId}`],
     })
 
     const sink = createConsumedSourceSink()
@@ -365,8 +371,13 @@ const consolidatedRun = async (
     taskId: task.id,
     threadId: thread.id,
   } as never)
+  const candidates = input.candidates(asked.id)
+  if (candidates.some(candidate => candidate['kind'] === 'procedure')) {
+    await prisma.toolCall.create({ data: { runId: run.id, agentId: s.a.agentId, toolName: 'deployment_status',
+      inputSummary: '', success: true, startedAt: new Date() } })
+  }
   await executeRunMemoryConsolidationJob({
-    candidateExtractor: async (_input: ConsolidationExtractionInput) => ({ candidates: input.candidates(asked.id) }),
+    candidateExtractor: async (_input: ConsolidationExtractionInput) => ({ candidates }),
     captureConfig: {
       modelClient: {
         embed: async (text: string) => vectorFor(text),
@@ -393,7 +404,13 @@ const ADDRESS = (messageId: string): Candidate => ({
   kind: 'preference', sourceMessageIds: [messageId], subject: 'person',
 })
 const DEPLOYS = (messageId: string): Candidate => ({
-  about: 'deploys', content: 'The developers deploy on Thursdays.', importance: 0.8, kind: 'procedure', namesPrivate: false,
+  about: 'deploys', content: renderProcedureMarkdown({ applicability: 'Checking the deployment schedule.', inputs: 'The service.',
+    preconditions: 'The service is readable.', steps: 'Use deployment_status to confirm the Thursday deployment window.',
+    'completion-checks': 'The current window is confirmed.', recovery: 'Stop if the service refuses access.',
+    'evidence-and-limitations': 'Observed once; the window may change.' }),
+  descriptor: 'Confirm the deployment window', applicability: 'Checking the deployment schedule.',
+  procedure: { toolNames: ['deployment_status'] }, uncertainty: 0.5, provenance: 'observed',
+  importance: 0.8, kind: 'procedure', namesPrivate: false,
   sourceMessageIds: [messageId], subject: 'other', usableInFrontOfOthers: true,
 })
 
@@ -468,7 +485,25 @@ runDatabaseTest('a failed admission waits with its thought, and the asker\'s nex
   })
 })
 
-runDatabaseTest('without NESSIE_REMEMBER_URL, or with the agent\'s memory off, everything is as it was', async (t) => {
+runDatabaseTest('switching memory off hides local procedure indexes while ordinary recall stays available', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const lesson = await insertRoomThought(pool, s, s.a, 'A reusable read-only document check.')
+    const fact = await insertRoomThought(pool, s, s.a, 'Stand-ups are at nine.')
+    await prisma.thought.update({ where: { id: lesson }, data: { memoryType: 'procedural', metadata: {
+      learning: { kind: 'procedure', state: 'candidate', descriptor: 'Read-only document check',
+        applicability: 'Checking a document.', toolNames: [], evidence: { runIds: [], toolCallIds: [] },
+        supersedes: [], uncertainty: 0.5, provenance: 'observed' },
+    } } })
+    const before = await recallIn(prisma, pool, s, { team: s.a, userId: s.devId })
+    assert.ok(before.memories.some(row => row.id === lesson))
+    await prisma.agent.update({ where: { id: s.a.agentId }, data: { memoryEnabled: false } })
+    const off = await recallIn(prisma, pool, s, { team: s.a, userId: s.devId })
+    assert.ok(!off.memories.some(row => row.id === lesson))
+    assert.ok(off.memories.some(row => row.id === fact))
+  })
+})
+
+runDatabaseTest('without NESSIE_REMEMBER_URL, or with the agent\'s memory off, ordinary recall is as it was', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {
     assert.equal(loadLearnedMemoryService(prisma, { env: {} }), null)
     const thoughtId = await insertRoomThought(pool, s, s.a, 'Stand-ups are at nine.')

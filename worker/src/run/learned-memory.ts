@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto'
-
 import {
   createRememberClient,
   loadRememberConnection,
@@ -17,6 +15,8 @@ import type {
   UoaSessionIdentity,
 } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+
+import type { MemoryEntry } from './execute/memory-budget.js'
 
 /**
  * Learned recall and admission against the memory service (remember.ninja):
@@ -234,54 +234,65 @@ export const recallLearnedMemories = async (
   }
 }
 
+/** What a use report says: what a run loaded or chose, or how a memory it applied turned out. */
+export type LearnedUseReport = { descriptors: readonly RememberDescriptor[]; kind: 'retrieved' | 'selected'; runId: string }
+
 /**
- * Tell the memory service what a run loaded (`retrieved`) or chose by asking
- * (`selected`), for its ranking. After the fact and never awaited by the
- * run: a lost report costs ranking, not an answer.
+ * Tell the memory service what a run loaded (`retrieved`), chose by asking
+ * (`selected`), for ranking. These informational reports are best effort and
+ * idempotent. Applied-memory and outcome reports use the durable queue.
  */
 export const reportLearnedUse = (
   service: LearnedMemoryService,
   person: RememberPerson,
-  input: { descriptors: readonly RememberDescriptor[]; kind: 'retrieved' | 'selected'; runId: string },
+  input: LearnedUseReport,
 ): void => {
   for (const descriptor of input.descriptors) {
     if (!descriptor.bundleHash) continue
     void service.client.human('use', {
       bundleHash: descriptor.bundleHash,
-      contextTokens: 0,
-      cost: 0,
       elapsedMs: 0,
-      eventId: `use:${input.runId}:${descriptor.revisionId}:${randomUUID()}`,
+      eventId: `memory-use:${input.runId}:${descriptor.revisionId}:${input.kind}`,
       interventions: 0,
       kind: input.kind,
-      mode: 'production',
-      outcome: null,
-      reason: null,
       revisionId: descriptor.revisionId,
       runId: input.runId,
       sourceSpans: [],
       toolCallIds: [],
+      contextTokens: 0, cost: 0, mode: 'production', outcome: null, reason: null,
     }, person).catch(() => undefined)
   }
 }
 
-/** The learned half of a run's recalled context, beside its thoughts. */
+/**
+ * The learned half of a run's recalled context, beside its thoughts: the card
+ * slots and the learned entries as candidate lines for the memory block, each
+ * capped where the block renders it (`renderMemorySection`) and placed by its
+ * budget (`packMemorySection`). Null when there is nothing to offer.
+ */
+export type LearnedContext = { cards: MemoryEntry[]; learned: MemoryEntry[] }
+
 export const buildLearnedContext = (
   recall: LearnedRecall,
   options: { skipRevisionIds?: ReadonlySet<string> } = {},
-): string | null => {
+): LearnedContext | null => {
   const skip = options.skipRevisionIds ?? new Set<string>()
-  const slots = recall.slots.map((slot) => `- ${slot.slot?.replace(/_/gu, ' ')}: ${slot.text.trim()}`)
+  const cards = recall.slots.map((slot) => ({
+    id: slot.revisionId, text: `${slot.slot?.replace(/_/gu, ' ')}: ${slot.text.trim()}`,
+  }))
   const learned = [
     ...recall.entries.filter((entry) => !skip.has(entry.revisionId))
-      .map((entry) => `- ${entry.text.trim()} [memory ${entry.revisionId}]`),
-    ...recall.descriptors.filter((descriptor) => !skip.has(descriptor.revisionId))
-      .map((descriptor) => `- ${descriptor.descriptor.trim()} (applies: ${descriptor.applicability.trim()}) `
-        + `[memory ${descriptor.revisionId}]`),
+      .map((entry) => ({ id: entry.revisionId, reference: `[memory ${entry.revisionId}]`, text: entry.text.trim() })),
+    // This descriptor contract has neither cosine nor observed tool names.
+    // Learned documents enter only through a validated local index; explicit
+    // service search/read remains available through its own source gate.
+    ...recall.descriptors.filter((descriptor) => !['procedure', 'template', 'example'].includes(descriptor.role)
+      && !skip.has(descriptor.revisionId))
+      .map((descriptor) => ({
+        id: descriptor.revisionId,
+        reference: `[memory ${descriptor.revisionId}]`,
+        text: `${descriptor.descriptor.trim()} (applies: ${descriptor.applicability.trim()})`,
+      })),
   ]
-  const parts = [
-    slots.length > 0 ? ['How the person asking wants to be treated:', ...slots].join('\n') : '',
-    learned.length > 0 ? ['Learned memories:', ...learned].join('\n') : '',
-  ].filter((part) => part.length > 0)
-  return parts.length > 0 ? parts.join('\n\n') : null
+  return cards.length > 0 || learned.length > 0 ? { cards, learned } : null
 }

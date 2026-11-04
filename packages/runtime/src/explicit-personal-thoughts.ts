@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { resolvePageLimit } from '@nessie/schemas'
 import { originalHumanAuthorId } from './private-conversation-lineage.js'
 
-/** Current source authority for explicitly saved personal preferences, shared by review and recall. */
+/** Current source authority for explicit personal preferences and facts saved in a person's DM. */
 export type PersonalThoughtReader = Pick<PrismaClient, 'thought' | 'run' | 'message' | 'channel' | '$queryRaw'>
 export type PersonalThoughtScope = {
   organizationId: string
@@ -25,8 +25,11 @@ const Provenance = z.object({
 }).passthrough()
 
 export const personalThoughtWhere = (scope: PersonalThoughtScope): Prisma.ThoughtWhereInput => ({
-  organizationId: scope.organizationId, teamId: scope.teamId, audienceType: 'user', audienceId: scope.userId,
-  memoryCategory: 'preference', ownerType: 'user', ownerId: scope.userId, userId: scope.userId, deletedAt: null,
+  organizationId: scope.organizationId, teamId: scope.teamId, deletedAt: null,
+  OR: [{ audienceType: 'user', audienceId: scope.userId, memoryCategory: 'preference',
+    ownerType: 'user', ownerId: scope.userId, userId: scope.userId },
+  { audienceType: 'channel', memoryCategory: 'fact', ownerType: 'agent', ownerId: scope.agentId,
+    userId: null }],
   AND: [{ metadata: { path: ['memory_origin'], equals: 'agent_memory_save' } },
     { metadata: { path: ['requested_by_user_id'], equals: scope.userId } }],
 })
@@ -39,9 +42,14 @@ export const findExplicitPersonalThoughtCandidates = async (db: PersonalThoughtR
   const rows = await db.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     SELECT t.id FROM thoughts t
     WHERE t.organization_id = ${scope.organizationId}::uuid AND t.team_id = ${scope.teamId}::uuid
-      AND t.audience_type = 'user' AND t.audience_id = ${scope.userId}::uuid
-      AND t.owner_type = 'user' AND t.owner_id = ${scope.userId} AND t.user_id = ${scope.userId}::uuid
-      AND t.memory_category = 'preference' AND t.deleted_at IS NULL
+      AND t.deleted_at IS NULL
+      AND ((t.audience_type = 'user' AND t.audience_id = ${scope.userId}::uuid
+        AND t.owner_type = 'user' AND t.owner_id = ${scope.userId} AND t.user_id = ${scope.userId}::uuid
+        AND t.memory_category = 'preference')
+      OR (t.audience_type = 'channel' AND t.audience_id = t.channel_id
+        AND t.owner_type = 'agent' AND t.owner_id = ${scope.agentId} AND t.user_id IS NULL
+        AND t.memory_category = 'fact' AND EXISTS (SELECT 1 FROM channels c
+          WHERE c.id = t.channel_id AND c.type = 'dm')))
       AND t.metadata->>'memory_origin' = 'agent_memory_save'
       AND t.metadata->>'requested_by_user_id' = ${scope.userId}
       AND EXISTS (SELECT 1 FROM runs r WHERE r.id::text = t.metadata->>'source_run_id'
@@ -59,10 +67,15 @@ export const resolveExplicitPersonalThoughtAuthority = async (db: PersonalThough
   options: { finishLinkedForget?: boolean } = {}): Promise<{ basis: Array<{ scopeType: string; scopeId: string }>;
     privateSources: Array<{ sourceChannelId: string; sourceAuthorUserId: string }> } | null> => {
   const parsed = Provenance.safeParse(thought.metadata)
+  const personal = thought.audienceType === 'user' && thought.audienceId === scope.userId
+    && thought.ownerType === 'user' && thought.ownerId === scope.userId && thought.userId === scope.userId
+    && thought.memoryCategory === 'preference'
+  const roomFact = thought.audienceType === 'channel' && thought.audienceId === thought.channelId
+    && thought.ownerType === 'agent' && thought.ownerId === scope.agentId && thought.userId === null
+    && thought.memoryCategory === 'fact'
   if (!parsed.success || parsed.data.requested_by_user_id !== scope.userId
     || thought.organizationId !== scope.organizationId || thought.teamId !== scope.teamId
-    || thought.audienceType !== 'user' || thought.audienceId !== scope.userId
-    || thought.ownerType !== 'user' || thought.ownerId !== scope.userId || thought.userId !== scope.userId
+    || !personal && !roomFact
     || thought.deletedAt !== null && !(options.finishLinkedForget
       && parsed.data['remember_admission'] === 'forgotten' && typeof parsed.data['remember_revision_id'] === 'string')
     || thought.privateToAgentId && thought.privateToAgentId !== scope.agentId) return null
@@ -80,9 +93,10 @@ export const resolveExplicitPersonalThoughtAuthority = async (db: PersonalThough
     select: { agentId: true, onBehalfOfUserId: true, role: true, userId: true, metadata: true,
       basisScopes: { select: { scopeType: true, scopeId: true } } } }),
     db.channel.findFirst({ where: { id: origin.source_channel_id, organizationId: scope.organizationId,
-      deletedAt: null, ...channelInTeamWhere(scope.teamId) }, select: { id: true } }),
+      deletedAt: null, ...channelInTeamWhere(scope.teamId) }, select: { id: true, type: true } }),
   ])
   if (!run || !message || originalHumanAuthorId(message) !== scope.userId || !channel
+    || roomFact && channel.type !== 'dm'
     || [...run.basisScopes, ...message.basisScopes].some(source =>
     !scope.readableScopeKeys.has(`${source.scopeType}:${source.scopeId}`))) return null
   for (const source of thought.disclosureSources) {

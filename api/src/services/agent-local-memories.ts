@@ -1,4 +1,4 @@
-import { computeFingerprint } from '@nessie/memory'
+import { computeFingerprint, retireMemoryDerivations, recallLedgerDbOf } from '@nessie/memory'
 import { z } from 'zod'
 import { resolvePageLimit } from '@nessie/schemas'
 import { Prisma } from '@prisma/client'
@@ -48,7 +48,9 @@ export const loadLocalMemory = async (deps: AgentMemoriesDeps, actor: Authorized
 
 const itemOf = (thought: ExplicitPersonalThought): AgentMemoryItem => ({
   otherAgent: false, recordId: localMemoryId(thought.id), revisionId: localMemoryId(thought.id),
-  role: 'preference', scope: 'personal', slot: null, state: 'active', text: thought.content, store: 'local',
+  role: thought.memoryCategory === 'preference' ? 'preference'
+    : thought.memoryType === 'procedural' ? 'procedure' : 'knowledge',
+  scope: 'personal', slot: null, state: 'active', text: thought.content, store: 'local',
 })
 
 export const listLocalMemories = async (deps: AgentMemoriesDeps, actor: AuthorizedActionContext,
@@ -88,8 +90,10 @@ export const changeLocalMemory = async (deps: AgentMemoriesDeps, actor: Authoriz
     const metadata = metadataOf(thought)
     const retired = await tx.thought.updateMany({ where: { ...personalThoughtWhere(scope), id: thought.id,
       metadata: { equals: thought.metadata as Prisma.InputJsonValue } }, data: { deletedAt: new Date(),
+      appliedCount: 0, passedCount: 0, failedCount: 0,
       metadata: { ...metadata, local_retirement: input ? 'corrected' : 'forgotten', remember_admission: 'forgotten' } } })
     if (retired.count !== 1) throw notFound()
+    await retireMemoryDerivations(recallLedgerDbOf(tx), thought.id)
     let nextId: string | null = null
     if (input) {
       const next = await tx.thought.create({ data: {

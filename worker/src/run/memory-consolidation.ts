@@ -88,6 +88,7 @@ export const enqueueRunMemoryConsolidation = async (
 
 export const executeRunMemoryConsolidationJob = async (
   deps: {
+    personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
     /** The agent-document writer; the real one by default. */
     applyAgentPreference?: AgentPreferenceWrite
     candidateExtractor?: ConsolidationCandidateExtractor
@@ -109,6 +110,7 @@ export const executeRunMemoryConsolidationJob = async (
     select: { personalInferenceSnapshot: true } })
   // Optional extraction must not read/send personal inputs through deployment decision or utility clients.
   if (!sourceRun || sourceRun.personalInferenceSnapshot != null) return
+  const learnedDocumentsEnabled = await agentMemoryEnabled(deps.prisma, parsed.source.agentId)
   // Jev first: a run whose conversation holds nothing durable skips the call.
   const extractCandidates = gateCandidateExtraction(
     deps.captureConfig.decisionClient,
@@ -122,7 +124,7 @@ export const executeRunMemoryConsolidationJob = async (
   // there, as the person who asked, in the team their session is bound to,
   // after this run — never on its reply path.
   const service = deps.learnedMemory ?? null
-  const person = service && parsed.uoaIdentity && await agentMemoryEnabled(deps.prisma, parsed.source.agentId)
+  const person = service && parsed.uoaIdentity && learnedDocumentsEnabled
     ? await runMemoryPerson(deps.prisma, {
       actionContext: {
         agentId: parseAgentId(parsed.source.agentId),
@@ -146,6 +148,11 @@ export const executeRunMemoryConsolidationJob = async (
     : null
   const result = await consolidateRunMemories(parsed, {
     ...deps.captureConfig,
+    learnedDocumentsEnabled,
+    ...(deps.personDisplays ? { personNames: async (userIds: readonly string[]) => new Map(
+      (await deps.personDisplays!.resolve(deps.prisma, { userIds, organizationId: parsed.source.organizationId,
+        teamId: parsed.source.teamId, ...(parsed.uoaIdentity ? { identity: parsed.uoaIdentity } : {}) }))
+        .map(person => [person.userId, person.displayName])) } : {}),
     applyAgentPreference: deps.applyAgentPreference
       ?? createAgentPreferenceWriter({ origin: parsed.origin, prisma: deps.prisma }),
     extractCandidates,

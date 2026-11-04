@@ -49,6 +49,7 @@ export type AdmittedSourceVersion = {
   sharedIntoChannelId?: string
   sharedByUserId?: string
   kind: 'knowledge_version' | 'message' | 'platform_skill_version' | 'platform_skill_release' | 'email_message'
+    | 'thought' | 'remember_revision'
   id: string
   version: string
   hash: string
