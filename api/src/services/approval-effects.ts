@@ -16,6 +16,18 @@ import {
   type ResumeApprovalResult,
 } from './approval-resume.js'
 import { createKnowledgePublicationAttention } from './push-attention.js'
+import { runOutreachBatchSendEffect } from './comms/outreach/effect.js'
+import type { OutreachServices } from './comms/outreach/services.js'
+
+/**
+ * The API services an effect needs beyond the database: the ones only a
+ * process that holds the CRM reader and the translation can offer, made the
+ * first time an effect asks. Absent, an effect that needs one is retried by a
+ * process that has it.
+ */
+export type ApprovalEffectServices = {
+  outreach?: () => OutreachServices
+}
 
 // The minimal shape runApprovalEffect needs from an approval row — matches
 // the return of approvals.ts's mapApproval structurally, so callers can pass
@@ -183,6 +195,7 @@ export const runApprovalEffect = async (
   approval: ApprovalForEffect,
   actorContext: AuthorizedActionContext,
   humanAuthority?: HumanAuthorityAdmission,
+  services: ApprovalEffectServices = {},
 ): Promise<ApprovalEffectResult> => {
   switch (approval.action) {
     case APPROVAL_ACTIONS.toolInvoke:
@@ -195,6 +208,8 @@ export const runApprovalEffect = async (
       return runKnowledgePagePublishEffect(prisma, approval, actorContext)
     case APPROVAL_ACTIONS.agentTodoTemplatePublish:
       return runAgentTodoTemplatePublishEffect(prisma, approval, actorContext)
+    case APPROVAL_ACTIONS.clientsBatchSend:
+      return runOutreachBatchSendEffect(services.outreach?.(), approval, actorContext)
     default: {
       if ((EFFECT_FREE_APPROVAL_ACTIONS as readonly string[]).includes(approval.action)) {
         return {}

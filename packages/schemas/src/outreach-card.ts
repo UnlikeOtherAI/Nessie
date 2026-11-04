@@ -4,6 +4,7 @@ import { AGENT_CARD_MAX_BLOCKS, AGENT_CARD_MAX_FIELDS, type AgentCardBlock } fro
 import { ClientLanguageTagSchema } from './comms-translation.js'
 import type { UiLanguage } from './identity.js'
 import {
+  OutreachBatchSchema,
   OutreachChannelSchema,
   OutreachEstimateSchema,
   OutreachPurposeSchema,
@@ -37,6 +38,17 @@ export const OutreachBatchPreviewSchema = z.object({
   estimate: OutreachEstimateSchema.nullable(),
 }).strict()
 export type OutreachBatchPreview = z.infer<typeof OutreachBatchPreviewSchema>
+
+/**
+ * What Review answers: the batch as it stands and, once its audience is read
+ * and every language rendered, what Send would send. The review dialog renders
+ * the preview through `outreachBatchCardBlocks`, as the approval card does.
+ */
+export const OutreachBatchReviewResultSchema = z.object({
+  batch: OutreachBatchSchema,
+  preview: OutreachBatchPreviewSchema.nullable(),
+}).strict()
+export type OutreachBatchReviewResult = z.infer<typeof OutreachBatchReviewResultSchema>
 
 /** The card's two buttons, and only these: the plan's Send and Cancel. */
 export const OUTREACH_CARD_ACTION_KEYS = { cancel: 'cancel', send: 'send' } as const
