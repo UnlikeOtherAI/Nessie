@@ -10,7 +10,7 @@ const entry = (revisionId: string, text: string, slot: string | null = null) =>
   ({ revisionId, slot, sources: [], text }) as unknown as RememberCardEntry
 
 const descriptor = (revisionId: string, text: string, applicability: string) =>
-  ({ applicability, descriptor: text, revisionId }) as unknown as RememberDescriptor
+  ({ applicability, descriptor: text, revisionId, role: 'knowledge' }) as unknown as RememberDescriptor
 
 const recall = (input: Partial<LearnedRecall>): LearnedRecall =>
   ({ descriptors: [], entries: [], scopes: [], slots: [], unavailable: false, ...input })
@@ -42,6 +42,14 @@ test('a learned entry a thought already shows is skipped', () => {
   const learned = buildLearnedContext(recall({ entries: [entry('rev-1', 'Shown'), entry('rev-2', 'New')] }),
     { skipRevisionIds: new Set(['rev-1']) })
   assert.deepEqual(learned?.learned.map((line) => line.id), ['rev-2'])
+})
+
+test('service document descriptors without relevance and tool metadata do not bypass the local index gate', () => {
+  for (const role of ['procedure', 'template', 'example'] as const) {
+    assert.equal(buildLearnedContext(recall({ descriptors: [{
+      ...descriptor('rev-document', 'Unchecked steps', 'Any request'), role,
+    }] })), null)
+  }
 })
 
 test('learned entries are placed whole by the budget, never cut to fit', () => {
