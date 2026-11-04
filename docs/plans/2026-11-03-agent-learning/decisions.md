@@ -28,7 +28,8 @@ Everything else in this plan was decided from the standing principles
    evals.md's wave-1 scale is roughly 9 fixtures × 6 arms × 3 repeats × 3
    routes ≈ 490 held-out runs plus episodes; the harness reports the actual
    bill. A spend cap per `eval:learning` invocation needs the owner's number.
-5. **Committing the research pack.** Recommendation: commit under
+5. **Committing the research pack.** Done 2026-11-03 as recommended (report
+   split into three chapter files for the markdown limit). Recommendation was: commit under
    `docs/plans/2026-11-03-agent-learning/research/` the report
    (`agent_learning_research_report.md`), `README.md`, `evaluation_protocol.json`,
    `evaluation_catalogue.csv`, `worked_fixtures_README.md` and
