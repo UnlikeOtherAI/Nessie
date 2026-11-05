@@ -90,3 +90,7 @@ foreign team/person, absent Clients write scope, missing request, native-only
 listing and refusal to answer a protected generic publication request. These
 tests remain controlled transport; real human/native decisions are coordinator
 acceptance. The focused gate also runs the existing full native approval suite.
+
+The native decision builder depends only on Prisma, human admission and the
+domain-owned display port. The existing display projector was refactored to
+that explicit port before reuse; neither service imports route-layer types.
