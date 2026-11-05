@@ -52,3 +52,48 @@ test('ambiguous shared definitions and page files outside the pages folder are r
   delete misplaced.files['content/pages/home.yaml']
   assert.throws(() => validateWireframePackage(misplaced), /content\/pages/)
 })
+
+test('module imports are namespaced, page-local and reflected by shared edits', () => {
+  const content = starter()
+  const module = (text: string) => JSON.stringify({ documentType: 'components', specVersion: '1.1', id: 'local',
+    components: { note: { root: { id: 'note', component: 'text', props: { text } } } } })
+  for (const id of ['home', 'about']) {
+    content.files[`content/components/${id}.yaml`] = module(`${id} only`)
+    const path = `content/pages/${id}.yaml`
+    const page = JSON.parse(content.files[path]!)
+    page.imports = { local: `../components/${id}.yaml` }
+    page.page.slots[0].content.push({ id: 'local_note', use: 'local.note' })
+    content.files[path] = JSON.stringify(page)
+  }
+  validateWireframePackage(content)
+  const pages = render(content.files).pages
+  assert.match(pages.get('home')!, /home only/)
+  assert.doesNotMatch(pages.get('home')!, /about only/)
+  assert.match(pages.get('about')!, /about only/)
+})
+
+test('missing, escaping, non-component, cyclic and conflicting imports save nothing', () => {
+  for (const target of ['components/missing.yaml', '../outside.yaml', '/etc/passwd',
+    'https://example.invalid/footer.yaml', 'pages/home.yaml']) {
+    const content = starter()
+    const root = JSON.parse(content.files['content/components.yaml']!)
+    root.imports.shared = target
+    content.files['content/components.yaml'] = JSON.stringify(root)
+    assert.throws(() => validateWireframePackage(content))
+  }
+  const cyclic = starter()
+  const footer = JSON.parse(cyclic.files['content/components/footer.yaml']!)
+  footer.imports = { cycle: '../components.yaml' }
+  cyclic.files['content/components/footer.yaml'] = JSON.stringify(footer)
+  assert.throws(() => validateWireframePackage(cyclic), /Circular component import/)
+})
+
+test('legacy root component definitions remain usable', () => {
+  const content = starter()
+  const module = JSON.parse(content.files['content/components/footer.yaml']!)
+  delete content.files['content/components/footer.yaml']
+  content.files['content/components.yaml'] = JSON.stringify(module)
+  content.files['content/templates.yaml'] = content.files['content/templates.yaml']!.replace('shared.footer', 'footer')
+  validateWireframePackage(content)
+  for (const html of render(content.files).pages.values()) assert.match(html, /Shared footer/)
+})
