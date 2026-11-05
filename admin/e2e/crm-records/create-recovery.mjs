@@ -122,18 +122,37 @@ const refused = async browser => {
     console.log('PASS create terminal not-applied proof permits correcting a refused request')
   } finally { await context.close() }
 }
-const confirmation = async browser => {
+const confirmation = async (browser, lost = false) => {
   const fixture = createProfileFixture('deepcrm')
   let continued = 0
+  let original
+  let createdId
   const { page, context } = await createCommsPage(browser, { ...fixture, respond: async (route, request) => {
     const path = new URL(request.url()).pathname
-    if (request.method() === 'POST' && path.endsWith('/records')) return route.fulfill({ contentType: 'application/json',
-      body: JSON.stringify({ data: { state: 'confirmation', continuation: 'reviewed-create', message: 'Create this business?' } }) })
+    if (request.method() === 'POST' && path.endsWith('/records')) {
+      if (createdId) {
+        assert.deepEqual(request.postDataJSON(), original.postDataJSON())
+        return route.fulfill({ contentType: 'application/json',
+          body: JSON.stringify({ data: { state: 'done', recordId: createdId } }) })
+      }
+      original = request
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data:
+        { state: 'confirmation', continuation: 'reviewed-create', message: 'Create this business?' } }) })
+    }
     if (request.method() === 'POST' && path.endsWith('/continue')) {
       continued++
       assert.deepEqual(request.postDataJSON(), { continuation: 'reviewed-create', confirmed: true })
-      return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: { state: 'done', recordId: 'second-business' } }) })
+      if (lost) return fixture.respond({ fulfill: async answer => {
+        createdId = JSON.parse(answer.body).data.recordId
+        await route.abort('failed')
+      } }, original)
+      return route.fulfill({ contentType: 'application/json',
+        body: JSON.stringify({ data: { state: 'done', recordId: 'second-business' } }) })
     }
+    if (path.endsWith('/watch') || path.endsWith('/watch/targets')) return route.fulfill({
+      contentType: 'application/json', body: JSON.stringify({ data: path.endsWith('/targets')
+        ? { agentIds: [] } : { watch: null } }),
+    })
     return fixture.respond(route, request)
   } }, 390, 900)
   try {
@@ -153,9 +172,21 @@ const confirmation = async browser => {
     assert.equal(continued, 0)
     assert(await dialog.getByRole('textbox', { name: /^Name/ }).isDisabled())
     await dialog.getByRole('button', { name: 'Confirm', exact: true }).click()
+    if (lost) {
+      await dialog.getByRole('button', { name: 'Retry', exact: true }).waitFor()
+      assert.equal(await dialog.getByRole('button', { name: 'Confirm', exact: true }).count(), 0)
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page.getByRole('button', { name: 'Add business', exact: true }).first().click()
+      dialog = page.getByRole('dialog', { name: 'Add business', exact: true })
+      await dialog.getByRole('button', { name: 'Retry', exact: true }).click()
+      await page.getByRole('heading', { name: 'Confirmed cafe', exact: true }).waitFor()
+      assert.equal(fixture.writes.length, 1)
+      assert(page.url().endsWith('/' + createdId))
+    }
     await dialog.waitFor({ state: 'hidden' })
     assert.equal(continued, 1)
-    console.log('PASS create confirmation retained after dismiss/reload; only explicit Confirm continues')
+    console.log(lost ? 'PASS accepted confirmation response loss reconciles original create; no second Confirm'
+      : 'PASS create confirmation retained after dismiss/reload; only explicit Confirm continues')
   } finally { await context.close() }
 }
 await mkdir(shots, { recursive: true })
@@ -167,5 +198,5 @@ try {
     await walk(browser, width)
     if (fixed) await walk(browser, width, true)
   }
-  if (fixed) { await refused(browser); await confirmation(browser) }
+  if (fixed) { await refused(browser); await confirmation(browser); await confirmation(browser, true) }
 } finally { await browser.close(); await admin.stop() }
