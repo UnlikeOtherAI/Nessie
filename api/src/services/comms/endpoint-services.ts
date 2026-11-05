@@ -1,6 +1,8 @@
 import { resolveConnectionForRun } from '@nessie/browser-cloud'
+import { mcpInstanceReachWhere } from '@nessie/db'
+import { presentAppConnection, resolveMcpUserAccess, storeCatalogWhere } from '@nessie/mcp-manage'
 import { CommsEndpointServiceRecordSchema, isAdminActor, type AuthorizedActionContext,
-  type CommsEndpointServiceInputBody } from '@nessie/schemas'
+  type CommsEndpointServiceInputBody, type CommsEndpointServiceRecord } from '@nessie/schemas'
 import {
   CommsEndpointServiceError, deleteCommsEndpointService, findCommsServiceEndpoint,
   listCommsEndpointServices, listCommsServiceEndpoints, setCommsEndpointService, setCommsEndpointServicePaused,
@@ -21,17 +23,41 @@ export const createCommsEndpointServiceAccess = (deps: Pick<RouteDeps,
   'prisma' | 'humanAuthority' | 'uoaAssuranceResolver'>) => {
   const { prisma } = deps
   const sourceDeps = { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver }
+  const withConnections = async (actor: AuthorizedActionContext, rows: CommsEndpointServiceRecord[]) => {
+    const ids = rows.flatMap((row) => row.capability.kind === 'connector' ? [row.capability.instanceId] : [])
+    if (ids.length === 0) return rows
+    const access = await resolveMcpUserAccess(prisma, actor.tenant.organizationId,
+      actor.actor.actorId, actor.tenant.teamId, undefined, actor)
+    // Read only named instances through the same selected-team reach and catalogue visibility as Apps.
+    const instances = access.organizationAuthorized === false ? [] : await prisma.mcpServerInstance.findMany({
+      where: { organizationId: actor.tenant.organizationId, id: { in: ids },
+        ...mcpInstanceReachWhere({ userId: actor.actor.actorId, ...access }),
+        catalogEntry: { is: storeCatalogWhere(actor) } },
+      select: { id: true, scopeType: true, scopeId: true, lifecycleState: true, healthLastCheckedAt: true,
+        catalogEntry: { select: { id: true, slug: true, label: true, displayName: true } } },
+    })
+    const contexts = new Map(instances.map((instance) => {
+      const appName = instance.catalogEntry.displayName ?? instance.catalogEntry.label
+      const account = presentAppConnection(instance, appName,
+        { canDisconnect: false, canReconnect: false, canRefreshCapabilities: false })
+      return [instance.id, { instanceId: instance.id, appKey: instance.catalogEntry.slug ?? instance.catalogEntry.id,
+        appName, accountName: account.displayName }] as const
+    }))
+    return rows.map((row) => row.capability.kind === 'connector'
+      ? { ...row, connectorContext: contexts.get(row.capability.instanceId) ?? null } : row)
+  }
   const writerFor = async (actor: AuthorizedActionContext): Promise<CommsServiceWriter> => {
     const [teamId] = await visibleCommsTeamIds(prisma, actor)
     if (!teamId) throw new CommsEndpointServiceError('NOT_FOUND', 'Channel or service not found')
     return { organizationId: actor.tenant.organizationId, teamId, userId: actor.actor.actorId,
       organizationAdmin: isAdminActor(actor), sourceActor: actor }
   }
-  const record = async (writer: CommsServiceWriter, endpointId: string, serviceId: string) => {
+  const record = async (actor: AuthorizedActionContext, writer: CommsServiceWriter,
+    endpointId: string, serviceId: string) => {
     const { services } = await listCommsEndpointServices(prisma, {
       id: endpointId, organizationId: writer.organizationId, teamId: writer.teamId,
     }, sourceDeps, { serviceId })
-    return CommsEndpointServiceRecordSchema.parse(services[0])
+    return CommsEndpointServiceRecordSchema.parse((await withConnections(actor, services))[0])
   }
   return {
     async channels(actor: AuthorizedActionContext) {
@@ -40,18 +66,19 @@ export const createCommsEndpointServiceAccess = (deps: Pick<RouteDeps,
     async list(actor: AuthorizedActionContext, endpointId: string) {
       const endpoint = await findCommsServiceEndpoint(prisma, await writerFor(actor), endpointId)
       if (!endpoint) throw new CommsEndpointServiceError('NOT_FOUND', 'Channel not found')
-      return listCommsEndpointServices(prisma, endpoint, sourceDeps)
+      const result = await listCommsEndpointServices(prisma, endpoint, sourceDeps)
+      return { services: await withConnections(actor, result.services) }
     },
     async save(actor: AuthorizedActionContext, endpointId: string, serviceId: string,
       service: CommsEndpointServiceInputBody) {
       const writer = await writerFor(actor)
       await setCommsEndpointService(prisma, { writer, endpointId, serviceId, service }, writerDeps)
-      return record(writer, endpointId, serviceId)
+      return record(actor, writer, endpointId, serviceId)
     },
     async pause(actor: AuthorizedActionContext, endpointId: string, serviceId: string, paused: boolean) {
       const writer = await writerFor(actor)
       await setCommsEndpointServicePaused(prisma, { writer, endpointId, serviceId, paused })
-      return record(writer, endpointId, serviceId)
+      return record(actor, writer, endpointId, serviceId)
     },
     async remove(actor: AuthorizedActionContext, endpointId: string, serviceId: string) {
       return deleteCommsEndpointService(prisma, { writer: await writerFor(actor), endpointId, serviceId })

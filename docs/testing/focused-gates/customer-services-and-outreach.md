@@ -59,3 +59,13 @@ It checks inspecting saved connector scope without a PUT, native CRM field
 choices, reserved/duplicate-name errors and failed metadata recovery.
 `CRM_SETUP_SHOTS_DIR` chooses its screenshot directory;
 `CRM_SETUP_EXPECT_FIXED=0` captures the base controls for comparison.
+
+The local headless `admin/e2e/crm-records/setup-review.mjs` checks connector
+scope preservation and live custom template-field selection/validation. Set
+`CRM_SETUP_CONTEXT=1` to exercise initial saved app/account inspection through
+the existing service record DTO. `mapping-errors.mjs` checks all three CRM
+setup failures and healthy recovery. `CRM_HOURS_COMPANY=1` on
+`hours-readback.mjs` checks the ordinary Businesses list and record link with
+an empty advanced profile mapping. These are HTTP fixtures, not a claim of
+native persistence. Use the worktree port resolver and existing CRM source
+fixture aliases; never run UI gates in CI.
