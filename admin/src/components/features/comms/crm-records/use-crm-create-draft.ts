@@ -7,6 +7,7 @@ const CreateBody = CrmRecordWriteSchema.extend({ idempotencyKey: z.string().uuid
 const CreateDraft = z.object({ values: z.record(z.unknown()), attempt: z.object({
   body: CreateBody,
   result: CrmMutationResultSchema.nullable(),
+  reconcile: z.boolean().default(true),
 }).strict().nullable() }).strict()
 export type CrmCreateDraft = z.infer<typeof CreateDraft>
 

@@ -198,11 +198,11 @@ bounded to the existing service DTO/editor and CRM directory failure states.
 Open Clients → Channels → an existing channel → Edit a connector service.
 The old dialog initially showed Current connection instead of the saved app,
 account or checked tools. `createCommsEndpointServiceAccess.withConnections`
-(`api/src/services/comms/endpoint-services.ts:28`) now projects optional
+(`api/src/services/comms/endpoint-services.ts:26`) now projects optional
 read-only `connectorContext` from the exact saved instances through canonical
 MCP reach and catalogue visibility. It selects no credentials/transport and
 stores no copied labels. `ConnectorPicker` in
-`admin/src/components/features/comms/services/ServiceCapabilityEditor.tsx:25`
+`admin/src/components/features/comms/services/ServiceCapabilityEditor.tsx:23`
 opens the shared picker at that app, retains the saved account and tools, and
 never writes merely because the manager inspects them. An inaccessible app
 retains the existing generic label, never a previously cached server label.
@@ -219,7 +219,7 @@ Reproduce by opening Locations when its directory scope reports
 `CRM_MODEL_UNCONFIGURED`, `CRM_MAPPING_INVALID` or `CRM_MODEL_CONFLICT`.
 The old text sent a person to an unavailable setup screen; its table also said
 No locations yet despite a failed read. `CrmDirectoryPage` at
-`admin/src/components/features/comms/crm-records/CrmDirectoryPage.tsx:234`
+`admin/src/components/features/comms/crm-records/CrmDirectoryPage.tsx:203`
 now omits that false empty table. All seven locale files distinguish the three
 states and direct review through the existing header assistant. No wizard,
 page, new recovery button or telemetry was added.
@@ -273,7 +273,7 @@ After the native CRM accepted a create, a lost response caused the ordinary
 form's refetch to see a newer authority revision. The form remounted with a
 new draft key, erased the name and lost the submitted request identity.
 `CreateCrmRecordBody` at
-`admin/src/components/features/comms/crm-records/CreateCrmRecordBody.tsx:120`
+`admin/src/components/features/comms/crm-records/CreateCrmRecordBody.tsx:106`
 now keys the form by caller and exact target, rather than cache revision.
 `useCrmCreateDraft` at
 `admin/src/components/features/comms/crm-records/use-crm-create-draft.ts:14`
@@ -321,3 +321,18 @@ No API TypeScript pass is claimed for that revision.
 | create-storage-blocked · desktop | New recovery-storage refusal; no prior equivalent. | ![After](after/after-create-storage-blocked-1280.png) |
 | create-lost-response · phone | ![Before](before/before-create-lost-response-390.png) | ![After](after/after-create-lost-response-390.png) |
 | create-storage-blocked · phone | New recovery-storage refusal; no prior equivalent. | ![After](after/after-create-storage-blocked-390.png) |
+
+Round 4 confirmation follow-up: the native receipt contract requires original
+POST reconciliation after an uncertain Confirm response. The UI now persists
+that requirement before Confirm, retains the original continuation and does
+not offer a second Confirm before reconciliation. The added accepted-confirm
+response-loss regression is included in the final routed browser run. Final
+admin TypeScript, focused TS/MJS ESLint and translation lint passed. Native
+receipt reconciliation and the existing nullable API authority type error
+remain with the coordinator/MCP reviewer.
+
+The final PR comparison is being recaptured against actual original base
+`a7a752b53210534275fd052b6c9852f9fd37090a`, separately from the historical
+round screenshots above. This evidence refresh is not an additional review
+round. It uses only final visibly changed states, matching theme, locale,
+viewport and fixture input; the unchanged company-hours route is excluded.

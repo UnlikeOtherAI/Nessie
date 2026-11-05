@@ -65,7 +65,7 @@ export const CreateCrmRecordForm = ({
     draft.clear({ values: {}, attempt: null })
     if (result.recordId) onCreated?.(result.recordId,
       typeof nameValue === 'string' ? nameValue : '')
-  }, { recovered: showChallenge ? attempt?.result : null,
+  }, { recovered: showChallenge && !attempt?.reconcile ? attempt?.result : null,
     onRefused: (failure) => {
       if (failure.details && typeof failure.details === 'object'
         && 'createAttemptState' in failure.details && failure.details.createAttemptState === 'not_applied') {
@@ -73,11 +73,16 @@ export const CreateCrmRecordForm = ({
         void flush()
       }
     } })
-  const frozen = persisting || action.pending || action.result?.state === 'confirmation'
+  const continuationReady = action.result?.state === 'confirmation' || (showChallenge && !attempt?.reconcile
+    && action.result?.state === 'approval_required' && attempt?.result?.state === 'confirmation')
+  const frozen = persisting || action.pending || continuationReady
   useEffect(() => {
     const result = action.result
     if (result && result.state !== 'done' && readDraft().attempt?.result !== result) {
-      setDraft((current) => current.attempt ? { ...current, attempt: { ...current.attempt, result } } : current)
+      setDraft((current) => current.attempt ? { ...current, attempt: { ...current.attempt,
+        result: result.state === 'approval_required' && current.attempt.result?.state === 'confirmation'
+          ? current.attempt.result : result, reconcile: false } } : current)
+      setShowChallenge(true)
       void flush()
     }
   }, [action.result, readDraft, setDraft, flush])
@@ -114,7 +119,7 @@ export const CreateCrmRecordForm = ({
     }
     preparing.current = true
     setPersisting(true)
-    draft.setDraft({ values: changed, attempt: { body, result: null } })
+    draft.setDraft({ values: changed, attempt: { body, result: null, reconcile: true } })
     try {
       await draft.flush({ requireLocal: true })
       setStorageError('')
@@ -129,9 +134,31 @@ export const CreateCrmRecordForm = ({
     await action.run({ method: 'post', path: '/records', body })
   }
 
+  const feedback = { ...action, result: showChallenge && !attempt?.reconcile
+    && action.result?.state === 'approval_required' && attempt?.result?.state === 'confirmation'
+    ? attempt.result : action.result }
+  const confirm = async () => {
+    const result = feedback.result
+    if (!result || !('continuation' in result) || preparing.current) return
+    preparing.current = true
+    setPersisting(true)
+    setDraft((current) => current.attempt
+      ? { ...current, attempt: { ...current.attempt, reconcile: true } } : current)
+    try {
+      await flush({ requireLocal: true })
+      await action.run({ method: 'post', path: '/continue',
+        body: { continuation: result.continuation, confirmed: true } })
+    } catch (error) {
+      setStorageError(error instanceof Error ? error.message : t('fields.failed'))
+    } finally {
+      preparing.current = false
+      setPersisting(false)
+    }
+  }
+
   return (
     <form className="grid gap-5" id={formId} noValidate onSubmit={submit}>
-      <CrmMutationFeedback action={action} onDismiss={() => {
+      <CrmMutationFeedback action={feedback} onConfirm={() => void confirm()} onDismiss={() => {
         action.dismiss()
         setShowChallenge(false)
       }} />

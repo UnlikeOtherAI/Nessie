@@ -391,3 +391,10 @@ only with explicit `details.createAttemptState: 'not_applied'` proof, never by
 status or error-code inference. Unknown outcomes and pending human approval
 remain frozen. Dismissing confirmation retains its continuation for reopening;
 it never confirms or creates a new attempt automatically.
+
+Before an explicit native Confirm, the same draft durably marks the attempt as
+requiring reconciliation. If that confirmation's response is lost, the form
+and a later remount offer Retry of the original create body/key before another
+Confirm. A recovered done result opens the original record; a still-pending
+human decision retains the original continuation. A transport error alone
+cannot authorize a second native confirmation.
