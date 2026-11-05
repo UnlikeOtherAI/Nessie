@@ -1,5 +1,5 @@
 import { ClientTaskChangeSchema, ClientTaskCreateSchema, ClientTaskQuerySchema,
-  ClientTaskSearchSchema, CrmWatchWriteSchema } from '@nessie/schemas'
+  ClientTaskSearchSchema, CrmWatchWriteSchema, decodeCrmRevisionFields } from '@nessie/schemas'
 import { z } from 'zod'
 
 import type { McpToolDefinition } from '../tool-context.js'
@@ -78,7 +78,7 @@ export const clientsFollowupTools = (): McpToolDefinition[] => [
       + 'Enabling requires the live record schema/authority revisions and an existing allowed target. '
       + 'Criteria are model judged; the normal watch worker handles matching and recovery.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) => {
-      const { objectId, ...watch } = CrmWatchWriteSchema.parse(input.watch)
+      const { objectId, ...watch } = decodeCrmRevisionFields(CrmWatchWriteSchema.parse(input.watch))
       return crm.watches.save(context.actorContext, { ...scope, objectId,
         recordId: recordId.parse(input.recordId) }, watch)
     }),
