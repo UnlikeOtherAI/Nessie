@@ -41,6 +41,21 @@ and proves disconnecting that subscription cannot fall back to Ledger. Provider
 HTTP responses and the database are doubles in this journey. Separate admission
 cases cover local inference, credential changes and mid-run budget isolation.
 
+Exercise Ledger's side in an isolated Ledger checkout. Set `DATABASE_URL` and
+`DIRECT_DATABASE_URL` to the same disposable Ledger PostgreSQL database, run
+`pnpm --filter @ledger/api db:migrate` and `pnpm db:seed`, and run these
+existing tests from its `api` directory:
+
+```text
+pnpm exec vitest run src/routes/deepwater-admission-recovery.integration.test.ts src/repositories/provider-dispatch-commercial.integration.test.ts --testTimeout=60000 --hookTimeout=60000
+```
+
+The gateway's HTTP 402 case requires zero provider calls after a credit
+refusal. The dispatch cases check reservations before provider access,
+one-time settlement and recovery of ambiguous requests. They use real Ledger
+and PostgreSQL with controlled upstream and UOA responses. The timeout allows
+the queue test to finish when PostgreSQL runs on a second machine.
+
 ```text
 node scripts/eval-billing-authority.mjs UOA_WORKTREE NEW_OUTPUT_DIRECTORY unit
 node scripts/eval-billing-authority.mjs UOA_WORKTREE NEW_OUTPUT_DIRECTORY integration
@@ -126,8 +141,10 @@ before canceling or advancing anything.
 From UOA's `API` directory, point `DATABASE_URL` at an isolated loopback
 PostgreSQL database named `billing_audit` or `billing_eval` (the name may
 contain a prefix or suffix). Use the authenticated sandbox CLI and a local
-headless Chromium. Build the billing statement protocol and generate Prisma
-first. These opt-in commands create or read test-mode provider objects.
+headless Chromium. Build the billing statement protocol and `@unlikeotherai/slug`
+and generate Prisma first. These opt-in commands create or read test-mode
+provider objects. The seat journey generates its own short-lived invitation
+signing secret inside the test process.
 
 ```text
 pnpm exec tsx tests/manual/stripe-seat-catalog.ts acct_EXPECTED --create-test-data [EXISTING_REVIEW_SCHEMA]
@@ -138,9 +155,13 @@ pnpm exec tsx tests/manual/stripe-credit-checkout.ts acct_EXPECTED --resume-test
 pnpm exec tsx tests/manual/stripe-credit-receipt.ts acct_EXPECTED evt_PAID_USD_FIXTURE
 ```
 
-The seat journey pays the creator's initial invoice through Stripe Checkout,
-advances a test clock, joins and removes a member, and compares UOA's cash
-records with Stripe. The seat receipt replay takes invoice IDs from one
+The seat journey creates the organisation and default team through UOA, tries
+an invitation before choosing a region and again before registering a card,
+and pays the founder's first invoice through Stripe Checkout. It advances a
+test clock, issues an invitation into a test mail sink, accepts it twice, and
+reads the invitee's product access before payment, after payment and after
+removal. It compares UOA's two cash records with Stripe and checks the
+remaining renewal quantity. The seat receipt replay takes invoice IDs from one
 sandbox subscription at a time. Credit Checkout provisions the sandbox's
 shared credit product and prices, reads the payment event, compares its
 PaymentIntent with the original Checkout, and checks the wallet and invoice

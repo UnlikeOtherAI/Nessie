@@ -486,6 +486,35 @@ and delayed webhook delivery.
   paid or waived usage at both operator assignment scopes. The effective
   tariff month governs Checkout and invitation admission. Two concurrent
   acceptances raised the seat quantity from two to three and three to four.
+  The operator cases set terms before opening a Stripe contract. UOA pins
+  an active subscription to its agreed price and rejects an overlapping
+  team contract under an active organisation contract. The owner still needs
+  to choose which seat price applies to a person in both scopes before that
+  combined case can be billed.
+- Ledger `ba65de9` passed all 29 commercial dispatch and gateway admission
+  cases on Maxis against a migrated, seeded PostgreSQL 16 database on Minis.
+  Its HTTP 402 credit refusal made zero provider calls. Other cases covered
+  pre-dispatch reservation, exact-once settlement and ambiguous acknowledgments.
+  Upstream providers and UOA responses were controlled. The first run lacked
+  service seeds. A five-second timeout interrupted the cross-host queue test
+  on the second run. All cases passed together on a fresh seeded database with
+  a 60-second timeout.
+- UOA `7972e194` passed all 803 billing unit tests and all 325 PostgreSQL
+  cases (138 unit files, 64 integration files, zero skipped). Maxis ran the
+  suites against the isolated PostgreSQL 17 database on Minis. The previous
+  database run had eight failures. The fixes preserve historical free tariffs
+  with reserved prepaid funds and compare database timestamps using the
+  database clock. All 32 cases in the three affected suites also passed alone.
+- UOA `40b380b0` exercised the signup and invitation services against Stripe.
+  The founder created the organisation and default team, chose Europe and
+  paid EUR 2.99. UOA refused invitations both before choosing a region and
+  before registering a card. Neither refusal created an invitation or an
+  email. After payment UOA issued one invitation into a test mail sink.
+  Two acceptances queued one EUR 1.64 charge. UOA withheld the member's
+  Nessie access until collection, then granted the team. Removing the member
+  revoked access before the scheduler reduced the renewal quantity to one.
+  Both paid invoices reconciled to PostgreSQL. The billing actor and email
+  delivery were fixtures. Hosted sign-in and mail delivery remain to verify.
 - The original invitation incident has no identified cause. Staging had no
   active Nessie seat subscription that could have run out of purchased seats.
 
