@@ -33,6 +33,8 @@ export const exerciseLiveRetention = async (harness: HarnessContext, org: ArmOrg
   const calls = audit.calls as Array<Record<string, unknown>>
   const rounds = audit.rounds as Array<Record<string, unknown>>
   const agent = await harness.prisma.agent.findUniqueOrThrow({ where: { id: org.scope.agentId } })
+  audit.model = { provider: agent.provider, model: agent.model }
+  audit.servingContextWindowTokens = harness.contextWindowTokens ?? null
   const attribution = attributionFromActorContext(payload.actorContext, { agentId: org.scope.agentId,
     runId: payload.runId })
   const infer = async (kind: string, messages: ProviderMessage[]): Promise<string> => {
@@ -46,7 +48,7 @@ export const exerciseLiveRetention = async (harness: HarnessContext, org: ArmOrg
         ledgerIdentity: harness.deps.ledgerIdentity }) })
     await recordInferenceUsage(harness.prisma, { attribution, invocations: result.invocations })
     calls.push({ kind, startedAt, finishedAt: new Date().toISOString(), status: result.status,
-      inputEstimatedTokens: estimateMessagesTokens(messages), output: result.finalAnswer ?? null,
+      input: messages, inputEstimatedTokens: estimateMessagesTokens(messages), output: result.finalAnswer ?? null,
       invocations: result.invocations })
     await context.assertContextSources?.()
     if (result.status !== 'completed' || typeof result.finalAnswer !== 'string') {
