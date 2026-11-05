@@ -136,10 +136,12 @@ dbTest('personal access asks for a copy; confirming copies the entire folder int
     assert.equal(copied.statusCode, 200, copied.body)
     const copyId = copied.json().data.pages[0].pageId as string
     assert.notEqual(copyId, folder.id)
+    assert.equal((await seed.prisma.knowledgePage.findUniqueOrThrow({ where: { id: copyId } })).taskId, task.id)
     const children = await seed.prisma.knowledgePage.findMany({ where: { parentPageId: copyId } })
     assert.equal(children.length, 1)
     assert.notEqual(children[0]!.id, original.id)
     assert.equal(children[0]!.spaceId, result.destination.spaceId)
+    assert.equal(children[0]!.taskId, null)
     assert.equal((await context.provider.getPage(seed.organizationId, copyId))?.parentPageId,
       result.destination.parentPageId)
     await context.provider.updatePage(original.id, { organizationId: seed.organizationId,
@@ -167,4 +169,51 @@ dbTest('documents from another project need board access even when the owner can
     await assert.rejects(addTaskDocumentLink(context, task.id, randomUUID()),
       (error: unknown) => error instanceof TaskDocumentLinkError && error.code === 'DOCUMENT_NOT_FOUND')
   } finally { await teardownTransferWorld(seed) }
+})
+
+dbTest('a direct page share admits a copy without granting the board access to the private source', async () => {
+  const { seed, context, task, page } = await setup()
+  const app = buildTransferApp(seed)
+  try {
+    await seed.prisma.projectMember.create({ data: { projectId: seed.projectId, userId: seed.outsiderId } })
+    const source = await page(seed.personalSpaceId, 'Shared findings')
+    await seed.prisma.knowledgePageShare.create({ data: { organizationId: seed.organizationId,
+      spaceId: seed.personalSpaceId, pageId: source.id, granteeUserId: seed.outsiderId,
+      grantedByUserId: seed.ownerId, access: 'view' } })
+    const reader: TaskDocumentLinkContext = { ...context,
+      actor: { ...context.actor, userId: seed.outsiderId, isOrganizationAdmin: false },
+      actorContext: contextFor(seed, seed.outsiderId, 'member'),
+      viewer: { ...context.viewer, userId: seed.outsiderId, organizationRole: 'member',
+        projectIds: new Set([seed.projectId]) } }
+    const result = await addTaskDocumentLink(reader, task.id, source.id)
+    assert.equal(result.status, 'copy_required')
+    if (result.status !== 'copy_required') throw new Error('Expected copy choice')
+    const response = await transferAs(app, 'outsider', { operation: 'copy', pageIds: [source.id],
+      target: result.destination, acknowledged: true })
+    assert.equal(response.statusCode, 200, response.body)
+    await seed.prisma.knowledgePageShare.deleteMany({ where: { pageId: source.id } })
+    const revoked = await transferAs(app, 'outsider', { operation: 'copy', pageIds: [source.id],
+      target: result.destination, acknowledged: true })
+    assert.equal(revoked.statusCode, 403, revoked.body)
+  } finally { await app.close(); await teardownTransferWorld(seed) }
+})
+
+dbTest('a known original author does not release private-room material to the board', async () => {
+  const { seed, context, task, page } = await setup()
+  const app = buildTransferApp(seed)
+  try {
+    const source = await page(seed.orgSpaceId, 'Derived analysis')
+    await seed.prisma.knowledgePageVersionDisclosureSource.create({ data: {
+      organizationId: seed.organizationId, versionId: source.latestVersion!.id,
+      sourceChannelId: seed.channelId, sourceAuthorUserId: seed.ownerId,
+    } })
+    const result = await addTaskDocumentLink(context, task.id, source.id)
+    assert.equal(result.status, 'copy_required')
+    if (result.status !== 'copy_required') throw new Error('Expected copy choice')
+    const response = await transferAs(app, 'owner', { operation: 'copy', pageIds: [source.id],
+      target: result.destination, acknowledged: true })
+    assert.equal(response.statusCode, 403, response.body)
+    assert.equal(response.json().error.code, 'TRANSFER_WIDENS_BASIS')
+    assert.equal(await seed.prisma.taskDocumentLink.count({ where: { taskId: task.id } }), 0)
+  } finally { await app.close(); await teardownTransferWorld(seed) }
 })

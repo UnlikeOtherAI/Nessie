@@ -528,7 +528,7 @@
     "copyWarning": "Creare una copia di «{{name}}» nel progetto di questa attività? Tutte le persone che hanno accesso al progetto potranno leggere la copia. Conterrà il contenuto attuale, inclusi i file di una cartella. Le modifiche successive all’originale e la sua cronologia delle versioni non verranno trasferite.",
     "makeCopy": "Crea una copia",
     "copying": "Copia in corso…",
-    "linkError": "Impossibile collegare il documento. Riprova.",
+    "linkError": "Impossibile aggiornare il collegamento al documento. Riprova.",
     "loadLinksError": "Impossibile caricare i documenti collegati.",
     "linkUnavailable": "Non disponibile",
     "linked": "Collegato",

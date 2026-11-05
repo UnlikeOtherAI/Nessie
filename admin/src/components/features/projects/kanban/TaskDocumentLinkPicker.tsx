@@ -5,7 +5,6 @@ import type { AddTaskDocumentLinkResult } from '@nessie/schemas'
 import { useAddTaskDocumentLink } from '../../../../facades/knowledge/task-document-links'
 import { useTransferPages, useTransferStatus } from '../../../../facades/knowledge/finder-hooks'
 import { taskKeys } from '../../../../facades/tasks/keys'
-import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { KnowledgeDocumentPicker } from '../../knowledge/KnowledgeDocumentPicker'
 import { transferRefusalSentence } from '../../knowledge/finder/transfer-copy'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
@@ -23,6 +22,7 @@ export const TaskDocumentLinkPicker = ({ taskId, onClose }: { taskId: string; on
   const pending = add.isPending || copy.isPending || Boolean(transferId)
 
   useEffect(() => {
+    if (progress.isPlaceholderData) return
     if (progress.data?.status === 'done') {
       void cache.invalidateQueries({ queryKey: taskKeys.documents(taskId) })
       onClose()
@@ -30,14 +30,14 @@ export const TaskDocumentLinkPicker = ({ taskId, onClose }: { taskId: string; on
       setError(progress.data.error ?? t('taskDocuments.linkError'))
       setTransferId(undefined)
     }
-  }, [cache, onClose, progress.data, t, taskId])
+  }, [cache, onClose, progress.data, progress.isPlaceholderData, t, taskId])
 
   const link = () => {
     if (!selection?.page) return
     setError(undefined)
     add.mutate(selection.page.id, {
       onSuccess: (result) => result.status === 'copy_required' ? setDestination(result) : onClose(),
-      onError: (cause) => setError(formErrorMessage(cause, t('taskDocuments.linkError'))),
+      onError: () => setError(t('taskDocuments.linkError')),
     })
   }
   const confirmCopy = () => {

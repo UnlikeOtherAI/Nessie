@@ -18,7 +18,7 @@ import type { TransferSpaceScope, TransferSubtreeNode } from './collect.js'
  * A copy is a **new document with a known origin**, not a second pointer at the
  * source. It carries the current version only, gets new ids, carries its basis
  * rows (provenance travels with content) and deliberately carries no shares, no
- * annotations, no backlinks, no task binding and no agent core-document role —
+ * annotations, no backlinks, no source task binding and no agent core-document role —
  * the decided table is transfer.md §3.5.
  *
  * It writes **no chunks of its own from the source's**: the copy re-enters the
@@ -113,6 +113,15 @@ export const planTransferCopy = async (
   input: PlanTransferCopyInput,
 ): Promise<TransferCopyPlan> => {
   const space = input.targetSpace
+  const destinationFolder = input.parentPageId ? await tx.knowledgePage.findFirst({
+    where: { id: input.parentPageId, organizationId: input.organizationId, spaceId: space.id, deletedAt: null },
+    select: { taskId: true },
+  }) : null
+  const destinationTask = destinationFolder?.taskId ? await tx.task.findFirst({
+    where: { id: destinationFolder.taskId, organizationId: input.organizationId, projectId: space.projectId },
+    select: { id: true },
+  }) : null
+  const destinationTaskId = destinationTask?.id ?? null
   const idMap: TransferCopyPlan['idMap'] = []
   const newIdBySourceId = new Map(input.copiedPageIds)
   const attachmentWork: TransferCopyAttachmentWork[] = []
@@ -138,6 +147,7 @@ export const planTransferCopy = async (
       : (node.parentPageId ? newIdBySourceId.get(node.parentPageId) ?? null : null)
     if (!node.isRoot && !parentPageId) throw new Error('Copied parent is unavailable')
     const position = node.isRoot ? rootPosition : source.position
+    const taskId = node.isRoot ? destinationTaskId : null
     if (node.isRoot) rootPosition += 1
 
     const created = await tx.knowledgePage.create({
@@ -162,8 +172,8 @@ export const planTransferCopy = async (
         // Never the source's role: a copy of an agent's ordinary page is an
         // ordinary page, and its active instructions are refused outright.
         documentRole: 'knowledge',
-        // A ticket's documents live in its project; the copy is a plain page.
-        taskId: null,
+        // Only the destination ticket can own a copied root.
+        taskId,
         createdBy: input.actor.actorId,
       },
       select: { id: true, revision: true },
@@ -256,7 +266,7 @@ export const planTransferCopy = async (
           visibility: space.visibility,
           sensitivityTier: space.sensitivityTier,
           privateToAgentId: space.privateToAgentId,
-          taskId: null,
+          taskId,
           kind: source.kind,
         },
         { id: copiedVersion.id, body: spreadsheet?.body ?? version?.body ?? null },

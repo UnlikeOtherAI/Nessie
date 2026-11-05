@@ -528,7 +528,7 @@
     "copyWarning": "Make a copy of “{{name}}” in this ticket’s project? Everyone with access to the project will be able to read the copy. It will contain the current contents, including files inside a folder. Later changes to the original and its version history won’t carry over.",
     "makeCopy": "Make a copy",
     "copying": "Copying…",
-    "linkError": "Could not link this document. Please try again.",
+    "linkError": "Could not update this document link. Please try again.",
     "loadLinksError": "Could not load linked documents.",
     "linkUnavailable": "Unavailable",
     "linked": "Linked",

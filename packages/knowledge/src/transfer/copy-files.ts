@@ -1,6 +1,7 @@
 import { Readable } from 'node:stream'
 import type { Prisma } from '@prisma/client'
 import type { TransferSpaceScope } from './collect.js'
+import { rewriteCopiedFileReferences } from './copy-content.js'
 
 export type TransferCopyAttachmentWork = {
   newPageId: string
@@ -63,6 +64,7 @@ export const applyTransferCopyAttachments = async (
     spaceId: input.targetSpace.id,
   }
   const stored: string[] = []
+  const copiedFiles = new Map<string, Map<string, string>>()
   try {
     for (const item of input.work) {
       const destination = {
@@ -79,10 +81,27 @@ export const applyTransferCopyAttachments = async (
         : await files.copy(item.sourceAttachmentId, destination)
       if (!copied) throw new Error('Source attachment is no longer available')
       stored.push(copied.attachment.id)
+      if ('sourceAttachmentId' in item) {
+        const pageFiles = copiedFiles.get(item.newPageId) ?? new Map<string, string>()
+        pageFiles.set(item.sourceAttachmentId, copied.attachment.id)
+        copiedFiles.set(item.newPageId, pageFiles)
+      }
       if (item.newVersionId) {
         await prisma.knowledgePageVersion.update({
           where: { id: item.newVersionId },
           data: { attachmentId: copied.attachment.id },
+        })
+      }
+    }
+    for (const [pageId, files] of copiedFiles) {
+      const versions = await prisma.knowledgePageVersion.findMany({
+        where: { pageId }, select: { id: true, body: true },
+      })
+      for (const version of versions) {
+        if (!version.body) continue
+        const body = rewriteCopiedFileReferences(version.body, files)
+        if (body !== version.body) await prisma.knowledgePageVersion.update({
+          where: { id: version.id }, data: { body, sourceContentHash: null },
         })
       }
     }

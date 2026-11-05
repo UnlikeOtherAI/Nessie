@@ -180,7 +180,7 @@ export const registerKnowledgeTaskRoutes = (
     const disclosureViewer = buildDisclosureViewer(viewer)
     const pages = await prisma.knowledgePage.findMany({
       where: {
-        OR: [{ taskId }, { parentPageId: team.folderId }],
+        taskId,
         organizationId: actorContext.tenant.organizationId,
         projectId: team.projectId,
         spaceId: team.docsSpaceId,
