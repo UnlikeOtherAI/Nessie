@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16703
+        - id: row_17233
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16701
+            - id: button_17231
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_bulk
-            - id: icon_16702
+            - id: icon_17232
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16700
+            - id: heading_17230
               component: heading
               props:
                 text: Review receipt suggestions
                 level: 1
               size:
                 width: 180
-        - id: divider_16706
+        - id: divider_17236
           component: divider
           props: {}
         - id: paragraph_1654
@@ -75,7 +75,7 @@ page:
               props:
                 gap: 16
               children:
-                - id: section_16710
+                - id: section_17240
                   component: section
                   props:
                     title: ""
@@ -84,19 +84,19 @@ page:
                     type: stack
                     gap: 12
                   children:
-                    - id: paragraph_16707
+                    - id: paragraph_17237
                       component: paragraph
                       props:
                         text: "Receipt: OfficeLab"
-                    - id: paragraph_16708
+                    - id: paragraph_17238
                       component: paragraph
                       props:
                         text: "Current: Uncategorised"
-                    - id: paragraph_16709
+                    - id: paragraph_17239
                       component: paragraph
                       props:
                         text: "Proposed: Office supplies"
-                - id: section_16714
+                - id: section_17244
                   component: section
                   props:
                     title: ""
@@ -105,15 +105,15 @@ page:
                     type: stack
                     gap: 12
                   children:
-                    - id: paragraph_16711
+                    - id: paragraph_17241
                       component: paragraph
                       props:
                         text: "Receipt: Eurotrain"
-                    - id: paragraph_16712
+                    - id: paragraph_17242
                       component: paragraph
                       props:
                         text: "Current: Uncategorised"
-                    - id: paragraph_16713
+                    - id: paragraph_17243
                       component: paragraph
                       props:
                         text: "Proposed: Travel"
@@ -135,6 +135,10 @@ page:
                 variant: primary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: office_category_saved
+                  value: true
                 - type: navigation
                   targetRoute: m_agent_result
             - id: button_1660
@@ -158,13 +162,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16715
+        - id: text_17245
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16716
+        - id: button_17246
           component: button
           props:
             label: Switch team
@@ -175,7 +179,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16717
+        - id: button_17247
           component: button
           props:
             label: Finance menu

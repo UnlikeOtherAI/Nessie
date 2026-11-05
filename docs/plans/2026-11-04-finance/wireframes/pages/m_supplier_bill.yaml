@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17784
+        - id: row_18314
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17782
+            - id: button_18312
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_17783
+            - id: icon_18313
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17781
+            - id: heading_18311
               component: heading
               props:
                 text: Studio Power · SP-224
                 level: 1
               size:
                 width: 180
-            - id: button_17780
+            - id: button_18310
               component: button
               props:
                 label: Help / chat
@@ -57,139 +57,217 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17796
+        - id: divider_18326
           component: divider
           props: {}
-        - id: badge_2027
-          component: badge
-          props:
-            text: "Document: Ready"
-            variant: outline
-        - id: badge_2028
-          component: badge
-          props:
-            text: "Payment: Partially paid"
-            variant: outline
-        - id: paragraph_2029
-          component: paragraph
-          props:
-            text: Supplier invoice · issued 1 November · due 15 November 2026
-        - id: table_2030
+        - id: stack_3921
           component: stack
           props:
             gap: 16
           children:
-            - id: section_17799
-              component: section
+            - id: badge_2027
+              component: badge
               props:
-                title: ""
-              surface: false
-              layout:
-                type: stack
-                gap: 12
-              children:
-                - id: paragraph_17797
-                  component: paragraph
-                  props:
-                    text: "Amount: Invoice total"
-                - id: paragraph_17798
-                  component: paragraph
-                  props:
-                    text: "GBP: 240.00"
-            - id: section_17802
-              component: section
+                text: "Document: Ready"
+                variant: outline
+            - id: badge_2028
+              component: badge
               props:
-                title: ""
-              surface: false
-              layout:
-                type: stack
-                gap: 12
-              children:
-                - id: paragraph_17800
-                  component: paragraph
-                  props:
-                    text: "Amount: Paid"
-                - id: paragraph_17801
-                  component: paragraph
-                  props:
-                    text: "GBP: 100.00"
-            - id: section_17805
-              component: section
+                text: "Payment: Partially paid"
+                variant: outline
+            - id: paragraph_2029
+              component: paragraph
               props:
-                title: ""
-              surface: false
-              layout:
-                type: stack
-                gap: 12
-              children:
-                - id: paragraph_17803
-                  component: paragraph
-                  props:
-                    text: "Amount: Still due"
-                - id: paragraph_17804
-                  component: paragraph
-                  props:
-                    text: "GBP: 140.00"
-        - id: section_2036
-          component: section
-          props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 8
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: m_supplier_payment
-          children:
-            - id: stack_2033
+                text: Supplier invoice · issued 1 November · due 15 November 2026
+            - id: table_2030
               component: stack
               props:
-                gap: 4
-              size:
-                width: 100%
+                gap: 16
               children:
-                - id: text_2031
-                  component: text
+                - id: section_18329
+                  component: section
                   props:
-                    text: Payment · Main account
-                - id: text_2032
-                  component: text
+                    title: ""
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: paragraph_18327
+                      component: paragraph
+                      props:
+                        text: "Amount: Invoice total"
+                    - id: paragraph_18328
+                      component: paragraph
+                      props:
+                        text: "GBP: 240.00"
+                - id: section_18332
+                  component: section
                   props:
-                    text: 3 Nov · SP224A · linked existing bank transaction
-                    variant: meta
-            - id: text_2034
-              component: text
-              props:
-                text: −£100.00
-              size:
-                width: 98
-                minWidth: 86
-            - id: icon_2035
-              component: icon
-              props:
-                name: chevron-right
-              size:
-                width: 16
-                minWidth: 16
-        - id: row_2039
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: button_2037
-              component: button
-              props:
-                label: Record or link payment
-                variant: primary
-                size: lg
+                    title: ""
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: paragraph_18330
+                      component: paragraph
+                      props:
+                        text: "Amount: Paid"
+                    - id: paragraph_18331
+                      component: paragraph
+                      props:
+                        text: "GBP: 100.00"
+                - id: section_18335
+                  component: section
+                  props:
+                    title: ""
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: paragraph_18333
+                      component: paragraph
+                      props:
+                        text: "Amount: Still due"
+                    - id: paragraph_18334
+                      component: paragraph
+                      props:
+                        text: "GBP: 140.00"
+            - id: section_2036
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
               interaction:
                 - type: navigation
-                  targetRoute: m_supplier_pay
-            - id: button_2038
+                  targetRoute: m_supplier_payment
+              children:
+                - id: stack_2033
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_2031
+                      component: text
+                      props:
+                        text: Payment · Main account
+                    - id: text_2032
+                      component: text
+                      props:
+                        text: 3 Nov · SP224A · linked existing bank transaction
+                        variant: meta
+                - id: text_2034
+                  component: text
+                  props:
+                    text: −£100.00
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_2035
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: row_2039
+              component: row
+              props:
+                gap: 12
+                wrap: true
+                align: center
+              children:
+                - id: button_2037
+                  component: button
+                  props:
+                    label: Record or link payment
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: m_supplier_pay
+                - id: button_2038
+                  component: button
+                  props:
+                    label: Original and reviewed fields
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: m_supplier_bill_source
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: supplier_224_paid
+              equals: false
+        - id: stack_3927
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: badge_3922
+              component: badge
+              props:
+                text: "Document: Ready"
+                variant: outline
+            - id: badge_3923
+              component: badge
+              props:
+                text: "Payment: Paid"
+                variant: outline
+            - id: paragraph_3924
+              component: paragraph
+              props:
+                text: £240.00 paid · £0.00 due
+            - id: table_3925
+              component: stack
+              props:
+                gap: 16
+              children:
+                - id: section_18338
+                  component: section
+                  props:
+                    title: ""
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: paragraph_18336
+                      component: paragraph
+                      props:
+                        text: "Payment: 3 November · SP224A"
+                    - id: paragraph_18337
+                      component: paragraph
+                      props:
+                        text: "GBP: 100.00"
+                - id: section_18341
+                  component: section
+                  props:
+                    title: ""
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: paragraph_18339
+                      component: paragraph
+                      props:
+                        text: "Payment: 4 November · SP224B"
+                    - id: paragraph_18340
+                      component: paragraph
+                      props:
+                        text: "GBP: 140.00"
+            - id: button_3926
               component: button
               props:
                 label: Original and reviewed fields
@@ -198,16 +276,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_bill_source
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: supplier_224_paid
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17806
+        - id: text_18342
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17807
+        - id: button_18343
           component: button
           props:
             label: Switch team
@@ -218,7 +302,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17808
+        - id: button_18344
           component: button
           props:
             label: Finance menu
@@ -237,44 +321,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_17785
+        - id: heading_18315
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_17786
+        - id: paragraph_18316
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_17787
+        - id: paragraph_18317
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_17788
+        - id: paragraph_18318
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_17789
+        - id: paragraph_18319
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_17790
+        - id: paragraph_18320
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_17791
+        - id: divider_18321
           component: divider
           props: {}
-        - id: heading_17792
+        - id: heading_18322
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17793
+        - id: paragraph_18323
           component: paragraph
           props:
             text: Studio Power · SP-224
-        - id: button_17779
+        - id: button_18309
           component: button
           props:
             label: Ask agent
@@ -287,7 +371,7 @@ page:
               value: Studio Power · SP-224 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17794
+        - id: button_18324
           component: button
           props:
             label: Close panel

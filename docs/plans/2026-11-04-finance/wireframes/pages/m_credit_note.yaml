@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14590
+        - id: row_15105
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14588
+            - id: button_15103
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts_page_2
-            - id: icon_14589
+            - id: icon_15104
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_14587
+            - id: heading_15102
               component: heading
               props:
                 text: OfficeLab · credit note
                 level: 1
               size:
                 width: 180
-            - id: button_14586
+            - id: button_15101
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14602
+        - id: divider_15117
           component: divider
           props: {}
         - id: badge_515
@@ -140,13 +140,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14603
+        - id: text_15118
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14604
+        - id: button_15119
           component: button
           props:
             label: Switch team
@@ -157,7 +157,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14605
+        - id: button_15120
           component: button
           props:
             label: Finance menu
@@ -176,44 +176,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_14591
+        - id: heading_15106
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14592
+        - id: paragraph_15107
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_14593
+        - id: paragraph_15108
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_14594
+        - id: paragraph_15109
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_14595
+        - id: paragraph_15110
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_14596
+        - id: paragraph_15111
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_14597
+        - id: divider_15112
           component: divider
           props: {}
-        - id: heading_14598
+        - id: heading_15113
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14599
+        - id: paragraph_15114
           component: paragraph
           props:
             text: OfficeLab · credit note
-        - id: button_14585
+        - id: button_15100
           component: button
           props:
             label: Ask agent
@@ -226,7 +226,7 @@ page:
               value: OfficeLab · credit note · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14600
+        - id: button_15115
           component: button
           props:
             label: Close panel

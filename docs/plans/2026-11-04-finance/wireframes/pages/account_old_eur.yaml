@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10000
+        - id: row_10416
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9998
+            - id: button_10414
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts_archived
-            - id: icon_9999
+            - id: icon_10415
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9997
+            - id: heading_10413
               component: heading
               props:
                 text: Old Euro account
                 level: 1
-            - id: button_9996
+            - id: button_10412
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account_old_eur
-        - id: divider_10007
+        - id: divider_10423
           component: divider
           props: {}
-        - id: split_10006
+        - id: split_10422
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10005
+            - id: stack_10421
               component: stack
               props:
                 gap: 20
@@ -86,7 +86,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: accounts_archived
-            - id: section_10004
+            - id: section_10420
               component: section
               props: {}
               surface: false
@@ -107,16 +107,16 @@ page:
                   sizeKey: help_size_account_old_eur
                   collapsedKey: help_account_old_eur
               children:
-                - id: heading_10001
+                - id: heading_10417
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10002
+                - id: paragraph_10418
                   component: paragraph
                   props:
                     text: Old Euro account
-                - id: button_9995
+                - id: button_10411
                   component: button
                   props:
                     label: Ask agent
@@ -141,7 +141,7 @@ page:
                       value: Old Euro account · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10003
+                - id: button_10419
                   component: button
                   props:
                     label: Close panel
@@ -155,13 +155,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10008
+        - id: text_10424
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10009
+        - id: button_10425
           component: button
           props:
             label: Switch team
@@ -172,7 +172,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10010
+        - id: nav_10426
           component: nav
           props:
             items:
@@ -198,7 +198,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10011
+        - id: nav_10427
           component: nav
           props:
             items:

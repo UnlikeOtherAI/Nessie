@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9317
+        - id: row_9733
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9315
+            - id: button_9731
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_upload
-            - id: icon_9316
+            - id: icon_9732
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9314
+            - id: heading_9730
               component: heading
               props:
                 text: Review Euro account import
                 level: 1
-            - id: button_9313
+            - id: button_9729
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_eur
-        - id: divider_9327
+        - id: divider_9743
           component: divider
           props: {}
-        - id: split_9326
+        - id: split_9742
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9325
+            - id: stack_9741
               component: stack
               props:
                 gap: 20
@@ -81,7 +81,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: import_eur_done
-            - id: section_9324
+            - id: section_9740
               component: section
               props: {}
               surface: false
@@ -102,31 +102,31 @@ page:
                   sizeKey: help_size_import_eur
                   collapsedKey: help_import_eur
               children:
-                - id: heading_9318
+                - id: heading_9734
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_9319
+                - id: paragraph_9735
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_9320
+                - id: divider_9736
                   component: divider
                   props: {}
-                - id: heading_9321
+                - id: heading_9737
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9322
+                - id: paragraph_9738
                   component: paragraph
                   props:
                     text: Review Euro account import
-                - id: button_9312
+                - id: button_9728
                   component: button
                   props:
                     label: Ask agent
@@ -151,7 +151,7 @@ page:
                       value: Review Euro account import · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9323
+                - id: button_9739
                   component: button
                   props:
                     label: Close panel
@@ -165,13 +165,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9328
+        - id: text_9744
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9329
+        - id: button_9745
           component: button
           props:
             label: Switch team
@@ -182,7 +182,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9330
+        - id: nav_9746
           component: nav
           props:
             items:
@@ -208,7 +208,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9331
+        - id: nav_9747
           component: nav
           props:
             items:

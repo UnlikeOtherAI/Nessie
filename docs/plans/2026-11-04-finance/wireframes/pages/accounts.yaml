@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5835
+        - id: row_6251
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_5833
+            - id: icon_6249
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5832
+            - id: heading_6248
               component: heading
               props:
                 text: Accounts
                 level: 1
-            - id: button_5834
+            - id: button_6250
               component: button
               props:
                 label: New account
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_new
-            - id: button_5831
+            - id: button_6247
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_accounts
-        - id: divider_5845
+        - id: divider_6261
           component: divider
           props: {}
-        - id: split_5844
+        - id: split_6260
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5843
+            - id: stack_6259
               component: stack
               props:
                 gap: 20
@@ -151,6 +151,12 @@ page:
                           component: icon
                           props:
                             name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: main_archived
+                          equals: false
                     - id: section_2801
                       component: section
                       props: {}
@@ -287,7 +293,50 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: exchange_rates
-            - id: section_5842
+                - id: section_4034
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: old_cash_account
+                  children:
+                    - id: stack_4031
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_4029
+                          component: text
+                          props:
+                            text: Old cash box
+                        - id: text_4030
+                          component: text
+                          props:
+                            text: Cash · GBP · restored · £0.00
+                            variant: meta
+                    - id: text_4032
+                      component: text
+                      props:
+                        text: Open
+                    - id: icon_4033
+                      component: icon
+                      props:
+                        name: chevron-right
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: old_cash_restored
+                      equals: true
+            - id: section_6258
               component: section
               props: {}
               surface: false
@@ -308,30 +357,30 @@ page:
                   sizeKey: help_size_accounts
                   collapsedKey: help_accounts
               children:
-                - id: heading_5836
+                - id: heading_6252
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5837
+                - id: paragraph_6253
                   component: paragraph
                   props:
                     text: >-
                       Accounts hold one currency each. Cash, bank, credit, debt, receivable, investment and
                       savings accounts share the same transaction controls.
-                - id: divider_5838
+                - id: divider_6254
                   component: divider
                   props: {}
-                - id: heading_5839
+                - id: heading_6255
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5840
+                - id: paragraph_6256
                   component: paragraph
                   props:
                     text: Accounts
-                - id: button_5830
+                - id: button_6246
                   component: button
                   props:
                     label: Ask agent
@@ -356,7 +405,7 @@ page:
                       value: Accounts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5841
+                - id: button_6257
                   component: button
                   props:
                     label: Close panel
@@ -370,13 +419,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5846
+        - id: text_6262
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5847
+        - id: button_6263
           component: button
           props:
             label: Switch team
@@ -387,7 +436,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5848
+        - id: nav_6264
           component: nav
           props:
             items:
@@ -413,7 +462,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5849
+        - id: nav_6265
           component: nav
           props:
             items:

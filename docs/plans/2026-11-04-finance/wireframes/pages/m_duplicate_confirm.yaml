@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14485
+        - id: row_15000
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14483
+            - id: button_14998
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicate_compare
-            - id: icon_14484
+            - id: icon_14999
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_14482
+            - id: heading_14997
               component: heading
               props:
                 text: Keep the first upload?
                 level: 1
               size:
                 width: 180
-            - id: button_14481
+            - id: button_14996
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14497
+        - id: divider_15012
           component: divider
           props: {}
         - id: paragraph_480
@@ -80,6 +80,10 @@ page:
                 variant: primary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: office_duplicate_decision
+                  value: duplicate
                 - type: navigation
                   targetRoute: m_receipt_duplicate
             - id: button_482
@@ -94,13 +98,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14498
+        - id: text_15013
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14499
+        - id: button_15014
           component: button
           props:
             label: Switch team
@@ -111,7 +115,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14500
+        - id: button_15015
           component: button
           props:
             label: Finance menu
@@ -130,44 +134,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_14486
+        - id: heading_15001
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14487
+        - id: paragraph_15002
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_14488
+        - id: paragraph_15003
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_14489
+        - id: paragraph_15004
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_14490
+        - id: paragraph_15005
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_14491
+        - id: paragraph_15006
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_14492
+        - id: divider_15007
           component: divider
           props: {}
-        - id: heading_14493
+        - id: heading_15008
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14494
+        - id: paragraph_15009
           component: paragraph
           props:
             text: Keep the first upload?
-        - id: button_14480
+        - id: button_14995
           component: button
           props:
             label: Ask agent
@@ -180,7 +184,7 @@ page:
               value: Keep the first upload? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14495
+        - id: button_15010
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22454
+        - id: row_23078
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22452
+            - id: button_23076
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22453
+            - id: icon_23077
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22451
+            - id: heading_23075
               component: heading
               props:
                 text: Access · review 3
                 level: 1
               size:
                 width: 180
-        - id: divider_22457
+        - id: divider_23081
           component: divider
           props: {}
-        - id: button_4451
+        - id: button_4871
           component: button
           props:
             label: Add Retail receipt
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_capture
-        - id: button_4452
+        - id: button_4872
           component: button
           props:
             label: Retail parking · review
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_receipt_review
-        - id: button_4453
+        - id: button_4873
           component: button
           props:
             label: Retail parking · ready

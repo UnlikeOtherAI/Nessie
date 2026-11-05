@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13461
+        - id: row_13971
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13459
+            - id: button_13969
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13460
+            - id: icon_13970
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13458
+            - id: heading_13968
               component: heading
               props:
                 text: Bookkeeping · review 5
                 level: 1
-        - id: divider_13464
+        - id: divider_13974
           component: divider
           props: {}
-        - id: button_4102
+        - id: button_4519
           component: button
           props:
             label: 2 November · transactions
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transactions_day
-        - id: button_4103
+        - id: button_4520
           component: button
           props:
             label: Studio · tagged transactions
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transactions_tag
-        - id: button_4104
+        - id: button_4521
           component: button
           props:
             label: Business accounts
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: business_accounts
-        - id: button_4105
+        - id: button_4522
           component: button
           props:
             label: New child account
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: child_account_new
-        - id: button_4106
+        - id: button_4523
           component: button
           props:
             label: Studio cash
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: child_account
-        - id: button_4107
+        - id: button_4524
           component: button
           props:
             label: Studio cash · new purchase
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: child_transaction_new
-        - id: button_4108
+        - id: button_4525
           component: button
           props:
             label: Studio cash · transactions
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: child_transactions
-        - id: button_4109
+        - id: button_4526
           component: button
           props:
             label: OfficeLab · receipt evidence
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transaction_evidence
-        - id: button_4110
+        - id: button_4527
           component: button
           props:
             label: Choose evidence for OfficeLab
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transaction_evidence_pick
-        - id: button_4111
+        - id: button_4528
           component: button
           props:
             label: Attach OfficeLab original
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transaction_evidence_attach
-        - id: button_4112
+        - id: button_4529
           component: button
           props:
             label: OfficeLab · evidence unlinked
@@ -151,7 +151,7 @@ page:
               value: false
             - type: navigation
               targetRoute: transaction_evidence_unlinked
-        - id: button_4113
+        - id: button_4530
           component: button
           props:
             label: Train ticket · 5 Oct

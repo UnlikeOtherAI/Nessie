@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20985
+        - id: row_21521
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20983
+            - id: button_21519
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_design_issued
-            - id: icon_20984
+            - id: icon_21520
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20982
+            - id: heading_21518
               component: heading
               props:
                 text: Send Design services INV-015
                 level: 1
               size:
                 width: 180
-            - id: button_20981
+            - id: button_21517
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20990
+        - id: divider_21526
           component: divider
           props: {}
         - id: table_3440
@@ -65,7 +65,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_20995
+            - id: section_21531
               component: section
               props:
                 title: ""
@@ -74,19 +74,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20991
+                - id: paragraph_21527
                   component: paragraph
                   props:
                     text: "Line: Design services"
-                - id: paragraph_20992
+                - id: paragraph_21528
                   component: paragraph
                   props:
                     text: "Net: £450.00"
-                - id: paragraph_20993
+                - id: paragraph_21529
                   component: paragraph
                   props:
                     text: "VAT: £90.00"
-                - id: paragraph_20994
+                - id: paragraph_21530
                   component: paragraph
                   props:
                     text: "Total: £540.00"
@@ -123,13 +123,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20996
+        - id: text_21532
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20997
+        - id: button_21533
           component: button
           props:
             label: Switch team
@@ -140,7 +140,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20998
+        - id: button_21534
           component: button
           props:
             label: Finance menu
@@ -159,16 +159,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20986
+        - id: heading_21522
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20987
+        - id: paragraph_21523
           component: paragraph
           props:
             text: Send Design services INV-015
-        - id: button_20980
+        - id: button_21516
           component: button
           props:
             label: Ask agent
@@ -181,7 +181,7 @@ page:
               value: Send Design services INV-015 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20988
+        - id: button_21524
           component: button
           props:
             label: Close panel

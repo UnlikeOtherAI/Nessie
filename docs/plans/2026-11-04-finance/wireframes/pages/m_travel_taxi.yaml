@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21221
+        - id: row_21757
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21219
+            - id: button_21755
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions_tag_travel
-            - id: icon_21220
+            - id: icon_21756
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21218
+            - id: heading_21754
               component: heading
               props:
                 text: Taxi · 22 Oct
                 level: 1
               size:
                 width: 180
-            - id: button_21217
+            - id: button_21753
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21226
+        - id: divider_21762
           component: divider
           props: {}
         - id: paragraph_3508
@@ -65,11 +65,11 @@ page:
           props:
             gap: 4
           children:
-            - id: paragraph_21227
+            - id: paragraph_21763
               component: paragraph
               props:
                 text: "Company card · GBP · Travel · £14.00 expense · October 2026 · tag "
-            - id: paragraph_21228
+            - id: paragraph_21764
               component: paragraph
               props:
                 text: "{{appState.travel_tag}}"
@@ -87,13 +87,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21229
+        - id: text_21765
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21230
+        - id: button_21766
           component: button
           props:
             label: Switch team
@@ -104,7 +104,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21231
+        - id: button_21767
           component: button
           props:
             label: Finance menu
@@ -123,16 +123,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21222
+        - id: heading_21758
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21223
+        - id: paragraph_21759
           component: paragraph
           props:
             text: Taxi · 22 Oct
-        - id: button_21216
+        - id: button_21752
           component: button
           props:
             label: Ask agent
@@ -145,7 +145,7 @@ page:
               value: Taxi · 22 Oct · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21224
+        - id: button_21760
           component: button
           props:
             label: Close panel

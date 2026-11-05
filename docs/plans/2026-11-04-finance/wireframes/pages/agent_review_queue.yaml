@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11096
+        - id: row_11512
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11094
+            - id: button_11510
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_queue
-            - id: icon_11095
+            - id: icon_11511
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11093
+            - id: heading_11509
               component: heading
               props:
                 text: CFO · review four documents
                 level: 1
-        - id: divider_11099
+        - id: divider_11515
           component: divider
           props: {}
         - id: paragraph_3153
@@ -97,18 +97,22 @@ page:
             variant: primary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: office_category_saved
+              value: true
             - type: navigation
               targetRoute: review_queue
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11100
+        - id: text_11516
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11101
+        - id: button_11517
           component: button
           props:
             label: Switch team
@@ -119,7 +123,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11102
+        - id: nav_11518
           component: nav
           props:
             items:
@@ -145,7 +149,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11103
+        - id: nav_11519
           component: nav
           props:
             items:

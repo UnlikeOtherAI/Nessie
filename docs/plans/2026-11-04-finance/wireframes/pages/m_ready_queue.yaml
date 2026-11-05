@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13891
+        - id: row_14409
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_13890
+            - id: icon_14408
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_13889
+            - id: heading_14407
               component: heading
               props:
                 text: Ready receipts
                 level: 1
               size:
                 width: 240
-            - id: button_13888
+            - id: button_14406
               component: button
               props:
                 label: Help / chat
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13903
+        - id: divider_14421
           component: divider
           props: {}
         - id: tab_bar_206
@@ -128,49 +128,115 @@ page:
                   size:
                     width: 16
                     minWidth: 16
-            - id: section_219
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: row
-                gap: 8
-                padding: 14
-                align: center
-              interaction:
-                - type: navigation
-                  targetRoute: m_receipt_ready_unlinked
+            - id: stack_4173
+              component: stack
+              props:
+                gap: 16
               children:
-                - id: stack_216
-                  component: stack
-                  props:
-                    gap: 4
-                  size:
-                    width: 100%
+                - id: section_4166
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 8
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: m_receipt_ready_linked
                   children:
-                    - id: text_214
+                    - id: stack_4163
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_4161
+                          component: text
+                          props:
+                            text: OfficeLab · OL-1082
+                        - id: text_4162
+                          component: text
+                          props:
+                            text: 2 Nov 2026 · Office supplies · linked to Main account
+                            variant: meta
+                    - id: text_4164
                       component: text
                       props:
-                        text: OfficeLab
-                    - id: text_215
+                        text: £120.00 · Ready
+                      size:
+                        width: 98
+                        minWidth: 86
+                    - id: icon_4165
+                      component: icon
+                      props:
+                        name: chevron-right
+                      size:
+                        width: 16
+                        minWidth: 16
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: true
+                - id: section_4172
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 8
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: m_receipt_ready_unlinked
+                  children:
+                    - id: stack_4169
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_4167
+                          component: text
+                          props:
+                            text: OfficeLab · OL-1082
+                        - id: text_4168
+                          component: text
+                          props:
+                            text: 2 Nov 2026 · Office supplies · no transaction linked
+                            variant: meta
+                    - id: text_4170
                       component: text
                       props:
-                        text: 2 Nov · £120.00 · no transaction linked yet
-                        variant: meta
-                - id: text_217
-                  component: text
-                  props:
-                    text: Ready
-                  size:
-                    width: 98
-                    minWidth: 86
-                - id: icon_218
-                  component: icon
-                  props:
-                    name: chevron-right
-                  size:
-                    width: 16
-                    minWidth: 16
+                        text: £120.00 · Ready
+                      size:
+                        width: 98
+                        minWidth: 86
+                    - id: icon_4171
+                      component: icon
+                      props:
+                        name: chevron-right
+                      size:
+                        width: 16
+                        minWidth: 16
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: false
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: office_ready
+                  equals: true
         - id: button_221
           component: button
           props:
@@ -180,16 +246,114 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_export
+        - id: section_4208
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_receipt_fx_ready
+          children:
+            - id: stack_4205
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_4203
+                  component: text
+                  props:
+                    text: Eurotrain · ET-432
+                - id: text_4204
+                  component: text
+                  props:
+                    text: 1 Nov · Travel · missing reporting rate
+                    variant: meta
+            - id: text_4206
+              component: text
+              props:
+                text: €49.00 · Ready
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_4207
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: euro_ready
+              equals: true
+        - id: section_4220
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_internet_ready
+          children:
+            - id: stack_4217
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_4215
+                  component: text
+                  props:
+                    text: Studio internet · SI-028
+                - id: text_4216
+                  component: text
+                  props:
+                    text: 28 Oct · Utilities
+                    variant: meta
+            - id: text_4218
+              component: text
+              props:
+                text: £48.00 · Ready
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_4219
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: internet_is_ready
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13904
+        - id: text_14422
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13905
+        - id: button_14423
           component: button
           props:
             label: Switch team
@@ -200,7 +364,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_13906
+        - id: button_14424
           component: button
           props:
             label: Finance menu
@@ -219,44 +383,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_13892
+        - id: heading_14410
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_13893
+        - id: paragraph_14411
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_13894
+        - id: paragraph_14412
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_13895
+        - id: paragraph_14413
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_13896
+        - id: paragraph_14414
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_13897
+        - id: paragraph_14415
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_13898
+        - id: divider_14416
           component: divider
           props: {}
-        - id: heading_13899
+        - id: heading_14417
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13900
+        - id: paragraph_14418
           component: paragraph
           props:
             text: Ready receipts
-        - id: button_13887
+        - id: button_14405
           component: button
           props:
             label: Ask agent
@@ -269,7 +433,7 @@ page:
               value: Ready receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13901
+        - id: button_14419
           component: button
           props:
             label: Close panel

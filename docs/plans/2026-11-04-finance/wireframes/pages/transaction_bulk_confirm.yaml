@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8496
+        - id: row_8912
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8494
+            - id: button_8910
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_bulk
-            - id: icon_8495
+            - id: icon_8911
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8493
+            - id: heading_8909
               component: heading
               props:
                 text: Apply transaction changes?
                 level: 1
-            - id: button_8492
+            - id: button_8908
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_bulk_confirm
-        - id: divider_8503
+        - id: divider_8919
           component: divider
           props: {}
-        - id: split_8502
+        - id: split_8918
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8501
+            - id: stack_8917
               component: stack
               props:
                 gap: 20
@@ -118,7 +118,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transactions
-            - id: section_8500
+            - id: section_8916
               component: section
               props: {}
               surface: false
@@ -139,16 +139,16 @@ page:
                   sizeKey: help_size_transaction_bulk_confirm
                   collapsedKey: help_transaction_bulk_confirm
               children:
-                - id: heading_8497
+                - id: heading_8913
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8498
+                - id: paragraph_8914
                   component: paragraph
                   props:
                     text: Apply transaction changes?
-                - id: button_8491
+                - id: button_8907
                   component: button
                   props:
                     label: Ask agent
@@ -173,7 +173,7 @@ page:
                       value: Apply transaction changes? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8499
+                - id: button_8915
                   component: button
                   props:
                     label: Close panel
@@ -187,13 +187,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8504
+        - id: text_8920
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_8505
+        - id: button_8921
           component: button
           props:
             label: Switch team
@@ -204,7 +204,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8506
+        - id: nav_8922
           component: nav
           props:
             items:
@@ -230,7 +230,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8507
+        - id: nav_8923
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19489
+        - id: row_20025
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19487
+            - id: button_20023
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_intake
-            - id: icon_19488
+            - id: icon_20024
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_19486
+            - id: heading_20022
               component: heading
               props:
                 text: Email attachment needs attention
                 level: 1
               size:
                 width: 180
-            - id: button_19485
+            - id: button_20021
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19494
+        - id: divider_20030
           component: divider
           props: {}
         - id: alert_3049
@@ -88,13 +88,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19495
+        - id: text_20031
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19496
+        - id: button_20032
           component: button
           props:
             label: Switch team
@@ -105,7 +105,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19497
+        - id: button_20033
           component: button
           props:
             label: Finance menu
@@ -124,16 +124,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19490
+        - id: heading_20026
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19491
+        - id: paragraph_20027
           component: paragraph
           props:
             text: The Studio inbox rejected a password-protected PDF
-        - id: button_19484
+        - id: button_20020
           component: button
           props:
             label: Ask agent
@@ -146,7 +146,7 @@ page:
               value: The Studio inbox rejected a password-protected PDF · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19492
+        - id: button_20028
           component: button
           props:
             label: Close panel

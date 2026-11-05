@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5748
+        - id: row_6164
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5746
+            - id: button_6162
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_5747
+            - id: icon_6163
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5745
+            - id: heading_6161
               component: heading
               props:
                 text: Transaction calendar
                 level: 1
-            - id: button_5744
+            - id: button_6160
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_calendar
-        - id: divider_5755
+        - id: divider_6171
           component: divider
           props: {}
-        - id: split_5754
+        - id: split_6170
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5753
+            - id: stack_6169
               component: stack
               props:
                 gap: 20
@@ -90,11 +90,11 @@ page:
                   props:
                     gap: 4
                   children:
-                    - id: paragraph_5756
+                    - id: paragraph_6172
                       component: paragraph
                       props:
                         text: "November 2026 · Main account · GBP · last selected day "
-                    - id: paragraph_5757
+                    - id: paragraph_6173
                       component: paragraph
                       props:
                         text: "{{appState.finance_day}}"
@@ -159,11 +159,22 @@ page:
                       props:
                         text: —
                     - id: button_3635
-                      component: button
-                      props:
-                        label: "1"
-                        variant: secondary
-                        size: sm
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
+                      size:
+                        width: 100%
+                        minWidth: 44
+                        height: 44
+                      children:
+                        - id: paragraph_4274
+                          component: paragraph
+                          props:
+                            text: "1"
                       interaction:
                         - type: set_state
                           scope: app
@@ -175,16 +186,23 @@ page:
                           value: "1"
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                      size:
-                        width: 100%
-                        minWidth: 44
-                        height: 44
                     - id: button_3636
-                      component: button
-                      props:
-                        label: "2"
-                        variant: secondary
-                        size: sm
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
+                      size:
+                        width: 100%
+                        minWidth: 44
+                        height: 44
+                      children:
+                        - id: paragraph_4276
+                          component: paragraph
+                          props:
+                            text: "2"
                       interaction:
                         - type: set_state
                           scope: app
@@ -196,16 +214,23 @@ page:
                           value: "2"
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                      size:
-                        width: 100%
-                        minWidth: 44
-                        height: 44
                     - id: button_3637
-                      component: button
-                      props:
-                        label: "3"
-                        variant: secondary
-                        size: sm
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
+                      size:
+                        width: 100%
+                        minWidth: 44
+                        height: 44
+                      children:
+                        - id: paragraph_4278
+                          component: paragraph
+                          props:
+                            text: "3"
                       interaction:
                         - type: set_state
                           scope: app
@@ -217,16 +242,23 @@ page:
                           value: "3"
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3638
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3638
-                      component: button
-                      props:
-                        label: "4"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4280
+                          component: paragraph
+                          props:
+                            text: "4"
                       interaction:
                         - type: set_state
                           scope: app
@@ -238,16 +270,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3639
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3639
-                      component: button
-                      props:
-                        label: "5"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4282
+                          component: paragraph
+                          props:
+                            text: "5"
                       interaction:
                         - type: set_state
                           scope: app
@@ -259,16 +298,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3640
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3640
-                      component: button
-                      props:
-                        label: "6"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4284
+                          component: paragraph
+                          props:
+                            text: "6"
                       interaction:
                         - type: set_state
                           scope: app
@@ -280,16 +326,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3641
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3641
-                      component: button
-                      props:
-                        label: "7"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4286
+                          component: paragraph
+                          props:
+                            text: "7"
                       interaction:
                         - type: set_state
                           scope: app
@@ -301,16 +354,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3642
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3642
-                      component: button
-                      props:
-                        label: "8"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4288
+                          component: paragraph
+                          props:
+                            text: "8"
                       interaction:
                         - type: set_state
                           scope: app
@@ -322,16 +382,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3643
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3643
-                      component: button
-                      props:
-                        label: "9"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4290
+                          component: paragraph
+                          props:
+                            text: "9"
                       interaction:
                         - type: set_state
                           scope: app
@@ -343,16 +410,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3644
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3644
-                      component: button
-                      props:
-                        label: "10"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4292
+                          component: paragraph
+                          props:
+                            text: "10"
                       interaction:
                         - type: set_state
                           scope: app
@@ -364,16 +438,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3645
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3645
-                      component: button
-                      props:
-                        label: "11"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4294
+                          component: paragraph
+                          props:
+                            text: "11"
                       interaction:
                         - type: set_state
                           scope: app
@@ -385,16 +466,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3646
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3646
-                      component: button
-                      props:
-                        label: "12"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4296
+                          component: paragraph
+                          props:
+                            text: "12"
                       interaction:
                         - type: set_state
                           scope: app
@@ -406,16 +494,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3647
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3647
-                      component: button
-                      props:
-                        label: "13"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4298
+                          component: paragraph
+                          props:
+                            text: "13"
                       interaction:
                         - type: set_state
                           scope: app
@@ -427,16 +522,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3648
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3648
-                      component: button
-                      props:
-                        label: "14"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4300
+                          component: paragraph
+                          props:
+                            text: "14"
                       interaction:
                         - type: set_state
                           scope: app
@@ -448,16 +550,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3649
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3649
-                      component: button
-                      props:
-                        label: "15"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4302
+                          component: paragraph
+                          props:
+                            text: "15"
                       interaction:
                         - type: set_state
                           scope: app
@@ -469,16 +578,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3650
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3650
-                      component: button
-                      props:
-                        label: "16"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4304
+                          component: paragraph
+                          props:
+                            text: "16"
                       interaction:
                         - type: set_state
                           scope: app
@@ -490,16 +606,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3651
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3651
-                      component: button
-                      props:
-                        label: "17"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4306
+                          component: paragraph
+                          props:
+                            text: "17"
                       interaction:
                         - type: set_state
                           scope: app
@@ -511,16 +634,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3652
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3652
-                      component: button
-                      props:
-                        label: "18"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4308
+                          component: paragraph
+                          props:
+                            text: "18"
                       interaction:
                         - type: set_state
                           scope: app
@@ -532,16 +662,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3653
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3653
-                      component: button
-                      props:
-                        label: "19"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4310
+                          component: paragraph
+                          props:
+                            text: "19"
                       interaction:
                         - type: set_state
                           scope: app
@@ -553,16 +690,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3654
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3654
-                      component: button
-                      props:
-                        label: "20"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4312
+                          component: paragraph
+                          props:
+                            text: "20"
                       interaction:
                         - type: set_state
                           scope: app
@@ -574,16 +718,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3655
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3655
-                      component: button
-                      props:
-                        label: "21"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4314
+                          component: paragraph
+                          props:
+                            text: "21"
                       interaction:
                         - type: set_state
                           scope: app
@@ -595,16 +746,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3656
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3656
-                      component: button
-                      props:
-                        label: "22"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4316
+                          component: paragraph
+                          props:
+                            text: "22"
                       interaction:
                         - type: set_state
                           scope: app
@@ -616,16 +774,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3657
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3657
-                      component: button
-                      props:
-                        label: "23"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4318
+                          component: paragraph
+                          props:
+                            text: "23"
                       interaction:
                         - type: set_state
                           scope: app
@@ -637,16 +802,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3658
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3658
-                      component: button
-                      props:
-                        label: "24"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4320
+                          component: paragraph
+                          props:
+                            text: "24"
                       interaction:
                         - type: set_state
                           scope: app
@@ -658,16 +830,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3659
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3659
-                      component: button
-                      props:
-                        label: "25"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4322
+                          component: paragraph
+                          props:
+                            text: "25"
                       interaction:
                         - type: set_state
                           scope: app
@@ -679,16 +858,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3660
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3660
-                      component: button
-                      props:
-                        label: "26"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4324
+                          component: paragraph
+                          props:
+                            text: "26"
                       interaction:
                         - type: set_state
                           scope: app
@@ -700,16 +886,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3661
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3661
-                      component: button
-                      props:
-                        label: "27"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4326
+                          component: paragraph
+                          props:
+                            text: "27"
                       interaction:
                         - type: set_state
                           scope: app
@@ -721,16 +914,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3662
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3662
-                      component: button
-                      props:
-                        label: "28"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4328
+                          component: paragraph
+                          props:
+                            text: "28"
                       interaction:
                         - type: set_state
                           scope: app
@@ -742,16 +942,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3663
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3663
-                      component: button
-                      props:
-                        label: "29"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4330
+                          component: paragraph
+                          props:
+                            text: "29"
                       interaction:
                         - type: set_state
                           scope: app
@@ -763,16 +970,23 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
+                    - id: button_3664
+                      component: section
+                      props: {}
+                      layout:
+                        type: row
+                        align: center
+                        justify: center
+                        padding: 8
                       size:
                         width: 100%
                         minWidth: 44
                         height: 44
-                    - id: button_3664
-                      component: button
-                      props:
-                        label: "30"
-                        variant: secondary
-                        size: sm
+                      children:
+                        - id: paragraph_4332
+                          component: paragraph
+                          props:
+                            text: "30"
                       interaction:
                         - type: set_state
                           scope: app
@@ -784,11 +998,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                      size:
-                        width: 100%
-                        minWidth: 44
-                        height: 44
-            - id: section_5752
+            - id: section_6168
               component: section
               props: {}
               surface: false
@@ -809,16 +1019,16 @@ page:
                   sizeKey: help_size_transaction_calendar
                   collapsedKey: help_transaction_calendar
               children:
-                - id: heading_5749
+                - id: heading_6165
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5750
+                - id: paragraph_6166
                   component: paragraph
                   props:
                     text: Transaction calendar
-                - id: button_5743
+                - id: button_6159
                   component: button
                   props:
                     label: Ask agent
@@ -843,7 +1053,7 @@ page:
                       value: Transaction calendar · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5751
+                - id: button_6167
                   component: button
                   props:
                     label: Close panel
@@ -857,13 +1067,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5758
+        - id: text_6174
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5759
+        - id: button_6175
           component: button
           props:
             label: Switch team
@@ -874,7 +1084,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5760
+        - id: nav_6176
           component: nav
           props:
             items:
@@ -900,7 +1110,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5761
+        - id: nav_6177
           component: nav
           props:
             items:

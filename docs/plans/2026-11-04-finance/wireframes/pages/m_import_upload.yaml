@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15903
+        - id: row_16433
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15901
+            - id: button_16431
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_15902
+            - id: icon_16432
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15900
+            - id: heading_16430
               component: heading
               props:
                 text: Import transactions
                 level: 1
               size:
                 width: 180
-            - id: button_15899
+            - id: button_16429
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15911
+        - id: divider_16441
           component: divider
           props: {}
         - id: stepper_1203
@@ -103,10 +103,10 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_mapping
-        - id: divider_15912
+        - id: divider_16442
           component: divider
           props: {}
-        - id: section_15914
+        - id: section_16444
           component: section
           props:
             title: "Prototype only: show another state"
@@ -115,7 +115,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_15913
+            - id: button_16443
               component: button
               props:
                 label: Excel worksheet choice
@@ -127,13 +127,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15915
+        - id: text_16445
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15916
+        - id: button_16446
           component: button
           props:
             label: Switch team
@@ -144,7 +144,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15917
+        - id: button_16447
           component: button
           props:
             label: Finance menu
@@ -163,31 +163,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_15904
+        - id: heading_16434
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15905
+        - id: paragraph_16435
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_15906
+        - id: divider_16436
           component: divider
           props: {}
-        - id: heading_15907
+        - id: heading_16437
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15908
+        - id: paragraph_16438
           component: paragraph
           props:
             text: Import transactions
-        - id: button_15898
+        - id: button_16428
           component: button
           props:
             label: Ask agent
@@ -200,7 +200,7 @@ page:
               value: Import transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15909
+        - id: button_16439
           component: button
           props:
             label: Close panel

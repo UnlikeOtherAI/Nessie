@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15606
+        - id: row_16121
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15604
+            - id: button_16119
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview
-            - id: icon_15605
+            - id: icon_16120
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15603
+            - id: heading_16118
               component: heading
               props:
                 text: Choose your overview
                 level: 1
               size:
                 width: 180
-            - id: button_15602
+            - id: button_16117
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15611
+        - id: divider_16126
           component: divider
           props: {}
         - id: paragraph_1061
@@ -142,13 +142,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15612
+        - id: text_16127
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15613
+        - id: button_16128
           component: button
           props:
             label: Switch team
@@ -159,7 +159,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15614
+        - id: button_16129
           component: button
           props:
             label: Finance menu
@@ -178,16 +178,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_15607
+        - id: heading_16122
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15608
+        - id: paragraph_16123
           component: paragraph
           props:
             text: Choose your overview
-        - id: button_15601
+        - id: button_16116
           component: button
           props:
             label: Ask agent
@@ -200,7 +200,7 @@ page:
               value: Choose your overview · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15609
+        - id: button_16124
           component: button
           props:
             label: Close panel

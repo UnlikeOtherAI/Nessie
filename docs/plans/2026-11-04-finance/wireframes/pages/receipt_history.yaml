@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5250
+        - id: row_5666
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5248
+            - id: button_4176
               component: button
               props:
                 label: Back
@@ -35,17 +35,64 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_5249
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: office_ready
+                  equals: false
+            - id: stack_4179
+              component: stack
+              props:
+                gap: 16
+              children:
+                - id: button_4177
+                  component: button
+                  props:
+                    label: Back
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_ready_linked
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: true
+                - id: button_4178
+                  component: button
+                  props:
+                    label: Back
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_ready_unlinked
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: false
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: office_ready
+                  equals: true
+            - id: icon_5665
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5247
+            - id: heading_5664
               component: heading
               props:
                 text: Receipt history
                 level: 1
-            - id: button_5246
+            - id: button_5663
               component: button
               props:
                 label: Help / chat
@@ -55,32 +102,30 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_history
-        - id: divider_5264
+        - id: divider_5680
           component: divider
           props: {}
-        - id: split_5263
+        - id: split_5679
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5262
+            - id: stack_5678
               component: stack
               props:
                 gap: 20
               children:
-                - id: tab_bar_455
-                  component: tab_bar
+                - id: badge_4180
+                  component: badge
                   props:
-                    tabs:
-                      - label: Details
-                        route: receipt_review
-                        active: false
-                      - label: Line items
-                        route: receipt_lines
-                        active: false
-                      - label: History
-                        route: receipt_history
-                        active: true
+                    text: Ready · Office supplies
+                    variant: outline
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: office_ready
+                      equals: true
                 - id: list_456
                   component: list
                   props:
@@ -103,7 +148,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: receipt_source
-            - id: section_5261
+            - id: section_5677
               component: section
               props: {}
               surface: false
@@ -124,44 +169,44 @@ page:
                   sizeKey: help_size_receipt_history
                   collapsedKey: help_receipt_history
               children:
-                - id: heading_5251
+                - id: heading_5667
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5252
+                - id: paragraph_5668
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_5253
+                - id: paragraph_5669
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_5254
+                - id: paragraph_5670
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_5255
+                - id: paragraph_5671
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_5256
+                - id: paragraph_5672
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_5257
+                - id: divider_5673
                   component: divider
                   props: {}
-                - id: heading_5258
+                - id: heading_5674
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5259
+                - id: paragraph_5675
                   component: paragraph
                   props:
                     text: Receipt history
-                - id: button_5245
+                - id: button_5662
                   component: button
                   props:
                     label: Ask agent
@@ -186,7 +231,7 @@ page:
                       value: Receipt history · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5260
+                - id: button_5676
                   component: button
                   props:
                     label: Close panel
@@ -200,13 +245,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5265
+        - id: text_5681
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5266
+        - id: button_5682
           component: button
           props:
             label: Switch team
@@ -217,7 +262,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5267
+        - id: nav_5683
           component: nav
           props:
             items:
@@ -243,7 +288,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5268
+        - id: nav_5684
           component: nav
           props:
             items:

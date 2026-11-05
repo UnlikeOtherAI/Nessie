@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5784
+        - id: row_6200
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5782
+            - id: button_6198
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transfer_new
-            - id: icon_5783
+            - id: icon_6199
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5781
+            - id: heading_6197
               component: heading
               props:
                 text: Record this transfer?
                 level: 1
-            - id: button_5780
+            - id: button_6196
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transfer_confirm
-        - id: divider_5791
+        - id: divider_6207
           component: divider
           props: {}
-        - id: split_5790
+        - id: split_6206
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5789
+            - id: stack_6205
               component: stack
               props:
                 gap: 20
@@ -112,7 +112,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transfer_new
-            - id: section_5788
+            - id: section_6204
               component: section
               props: {}
               surface: false
@@ -133,16 +133,16 @@ page:
                   sizeKey: help_size_transfer_confirm
                   collapsedKey: help_transfer_confirm
               children:
-                - id: heading_5785
+                - id: heading_6201
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5786
+                - id: paragraph_6202
                   component: paragraph
                   props:
                     text: Record this transfer?
-                - id: button_5779
+                - id: button_6195
                   component: button
                   props:
                     label: Ask agent
@@ -167,7 +167,7 @@ page:
                       value: Record this transfer? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5787
+                - id: button_6203
                   component: button
                   props:
                     label: Close panel
@@ -181,13 +181,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5792
+        - id: text_6208
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5793
+        - id: button_6209
           component: button
           props:
             label: Switch team
@@ -198,7 +198,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5794
+        - id: nav_6210
           component: nav
           props:
             items:
@@ -224,7 +224,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5795
+        - id: nav_6211
           component: nav
           props:
             items:

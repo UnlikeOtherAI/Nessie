@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12390
+        - id: row_12806
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12388
+            - id: button_12804
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: eurotrain_conflict
-            - id: icon_12389
+            - id: icon_12805
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12387
+            - id: heading_12803
               component: heading
               props:
                 text: Eurotrain · latest version
                 level: 1
-            - id: button_12386
+            - id: button_12802
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_eurotrain_latest
-        - id: divider_12397
+        - id: divider_12813
           component: divider
           props: {}
-        - id: split_12396
+        - id: split_12812
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12395
+            - id: stack_12811
               component: stack
               props:
                 gap: 20
@@ -88,7 +88,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: receipt_fx
-            - id: section_12394
+            - id: section_12810
               component: section
               props: {}
               surface: false
@@ -109,16 +109,16 @@ page:
                   sizeKey: help_size_eurotrain_latest
                   collapsedKey: help_eurotrain_latest
               children:
-                - id: heading_12391
+                - id: heading_12807
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12392
+                - id: paragraph_12808
                   component: paragraph
                   props:
                     text: Eurotrain · latest version
-                - id: button_12385
+                - id: button_12801
                   component: button
                   props:
                     label: Ask agent
@@ -143,7 +143,7 @@ page:
                       value: Eurotrain · latest version · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12393
+                - id: button_12809
                   component: button
                   props:
                     label: Close panel
@@ -157,13 +157,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12398
+        - id: text_12814
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12399
+        - id: button_12815
           component: button
           props:
             label: Switch team
@@ -174,7 +174,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12400
+        - id: nav_12816
           component: nav
           props:
             items:
@@ -200,7 +200,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12401
+        - id: nav_12817
           component: nav
           props:
             items:

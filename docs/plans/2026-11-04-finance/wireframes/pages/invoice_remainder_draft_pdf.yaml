@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13119
+        - id: row_13535
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13117
+            - id: button_13533
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_remainder_draft
-            - id: icon_13118
+            - id: icon_13534
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13116
+            - id: heading_13532
               component: heading
               props:
                 text: INV-015.pdf · £60.00
                 level: 1
-            - id: button_13115
+            - id: button_13531
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_remainder_draft_pdf
-        - id: divider_13126
+        - id: divider_13542
           component: divider
           props: {}
-        - id: split_13125
+        - id: split_13541
           component: split
           props:
             gap: 20
           children:
-            - id: stack_13124
+            - id: stack_13540
               component: stack
               props:
                 gap: 20
@@ -88,7 +88,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_remainder_draft
-            - id: section_13123
+            - id: section_13539
               component: section
               props: {}
               surface: false
@@ -109,16 +109,16 @@ page:
                   sizeKey: help_size_invoice_remainder_draft_pdf
                   collapsedKey: help_invoice_remainder_draft_pdf
               children:
-                - id: heading_13120
+                - id: heading_13536
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_13121
+                - id: paragraph_13537
                   component: paragraph
                   props:
                     text: INV-015.pdf · £60.00
-                - id: button_13114
+                - id: button_13530
                   component: button
                   props:
                     label: Ask agent
@@ -143,7 +143,7 @@ page:
                       value: INV-015.pdf · £60.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_13122
+                - id: button_13538
                   component: button
                   props:
                     label: Close panel
@@ -157,13 +157,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13127
+        - id: text_13543
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13128
+        - id: button_13544
           component: button
           props:
             label: Switch team
@@ -174,7 +174,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_13129
+        - id: nav_13545
           component: nav
           props:
             items:
@@ -200,7 +200,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_13130
+        - id: nav_13546
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14527
+        - id: row_15042
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14525
+            - id: button_15040
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicates
-            - id: icon_14526
+            - id: icon_15041
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_14524
+            - id: heading_15039
               component: heading
               props:
                 text: OfficeLab · email copy
                 level: 1
               size:
                 width: 180
-            - id: button_14523
+            - id: button_15038
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14539
+        - id: divider_15054
           component: divider
           props: {}
         - id: badge_489
@@ -106,13 +106,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14540
+        - id: text_15055
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14541
+        - id: button_15056
           component: button
           props:
             label: Switch team
@@ -123,7 +123,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14542
+        - id: button_15057
           component: button
           props:
             label: Finance menu
@@ -142,44 +142,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_14528
+        - id: heading_15043
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14529
+        - id: paragraph_15044
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_14530
+        - id: paragraph_15045
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_14531
+        - id: paragraph_15046
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_14532
+        - id: paragraph_15047
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_14533
+        - id: paragraph_15048
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_14534
+        - id: divider_15049
           component: divider
           props: {}
-        - id: heading_14535
+        - id: heading_15050
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14536
+        - id: paragraph_15051
           component: paragraph
           props:
             text: OfficeLab · email copy
-        - id: button_14522
+        - id: button_15037
           component: button
           props:
             label: Ask agent
@@ -192,7 +192,7 @@ page:
               value: OfficeLab · email copy · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14537
+        - id: button_15052
           component: button
           props:
             label: Close panel

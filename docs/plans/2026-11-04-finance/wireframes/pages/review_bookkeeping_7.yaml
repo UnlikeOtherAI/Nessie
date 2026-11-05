@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13479
+        - id: row_13989
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13477
+            - id: button_13987
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13478
+            - id: icon_13988
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13476
+            - id: heading_13986
               component: heading
               props:
                 text: Bookkeeping · review 7
                 level: 1
-        - id: divider_13482
+        - id: divider_13992
           component: divider
           props: {}
-        - id: button_4128
+        - id: button_4545
           component: button
           props:
             label: Link refund
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: calendar_refund
-        - id: button_4129
+        - id: button_4546
           component: button
           props:
             label: Studio Power · £100.00 payment
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: calendar_power_payment
-        - id: button_4130
+        - id: button_4547
           component: button
           props:
             label: OfficeLab · £120.00
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: tag_studio_transaction
-        - id: button_4131
+        - id: button_4548
           component: button
           props:
             label: Studio Power · £100.00 payment
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: tag_studio_power_payment
-        - id: button_4132
+        - id: button_4549
           component: button
           props:
             label: OfficeLab · £120.00
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: tag_november_transaction
-        - id: button_4133
+        - id: button_4550
           component: button
           props:
             label: Harbour Cafe · £24.60
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: tag_november_harbour_transaction
-        - id: button_4134
+        - id: button_4551
           component: button
           props:
             label: OfficeLab · £120.00
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: filtered_transaction
-        - id: button_4135
+        - id: button_4552
           component: button
           props:
             label: OfficeLab.pdf
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: evidence_view_edit_download
-        - id: button_4136
+        - id: button_4553
           component: button
           props:
             label: OfficeLab.pdf
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: evidence_view_edit_2_download
-        - id: button_4137
+        - id: button_4554
           component: button
           props:
             label: OfficeLab.pdf
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: evidence_view_new_download
-        - id: button_4138
+        - id: button_4555
           component: button
           props:
             label: OfficeLab.pdf
@@ -147,3 +147,12 @@ page:
           interaction:
             - type: navigation
               targetRoute: evidence_view_new_2_download
+        - id: button_4556
+          component: button
+          props:
+            label: Restore Main account?
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: main_account_restore

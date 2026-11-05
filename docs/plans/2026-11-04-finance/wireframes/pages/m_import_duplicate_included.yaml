@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20305
+        - id: row_20841
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20303
+            - id: button_20839
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_duplicates
-            - id: icon_20304
+            - id: icon_20840
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20302
+            - id: heading_20838
               component: heading
               props:
                 text: Review separate duplicate candidate
                 level: 1
               size:
                 width: 180
-            - id: button_20301
+            - id: button_20837
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20310
+        - id: divider_20846
           component: divider
           props: {}
         - id: paragraph_3250
@@ -71,7 +71,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_20314
+            - id: section_20850
               component: section
               props:
                 title: ""
@@ -80,19 +80,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20311
+                - id: paragraph_20847
                   component: paragraph
                   props:
                     text: "Entry: Studio Cleaners"
-                - id: paragraph_20312
+                - id: paragraph_20848
                   component: paragraph
                   props:
                     text: "Date: 3 Nov"
-                - id: paragraph_20313
+                - id: paragraph_20849
                   component: paragraph
                   props:
                     text: "Main account · GBP: −£64.00"
-            - id: section_20318
+            - id: section_20854
               component: section
               props:
                 title: ""
@@ -101,19 +101,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20315
+                - id: paragraph_20851
                   component: paragraph
                   props:
                     text: "Entry: Window Care"
-                - id: paragraph_20316
+                - id: paragraph_20852
                   component: paragraph
                   props:
                     text: "Date: 3 Nov"
-                - id: paragraph_20317
+                - id: paragraph_20853
                   component: paragraph
                   props:
                     text: "Main account · GBP: −£36.00"
-            - id: section_20322
+            - id: section_20858
               component: section
               props:
                 title: ""
@@ -122,19 +122,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20319
+                - id: paragraph_20855
                   component: paragraph
                   props:
                     text: "Entry: Desk Repairs"
-                - id: paragraph_20320
+                - id: paragraph_20856
                   component: paragraph
                   props:
                     text: "Date: 2 Nov"
-                - id: paragraph_20321
+                - id: paragraph_20857
                   component: paragraph
                   props:
                     text: "Main account · GBP: −£85.00"
-            - id: section_20326
+            - id: section_20862
               component: section
               props:
                 title: ""
@@ -143,19 +143,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20323
+                - id: paragraph_20859
                   component: paragraph
                   props:
                     text: "Entry: Printer Supplies"
-                - id: paragraph_20324
+                - id: paragraph_20860
                   component: paragraph
                   props:
                     text: "Date: 2 Nov"
-                - id: paragraph_20325
+                - id: paragraph_20861
                   component: paragraph
                   props:
                     text: "Main account · GBP: −£42.00"
-            - id: section_20330
+            - id: section_20866
               component: section
               props:
                 title: ""
@@ -164,15 +164,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20327
+                - id: paragraph_20863
                   component: paragraph
                   props:
                     text: "Entry: Studio Insurance"
-                - id: paragraph_20328
+                - id: paragraph_20864
                   component: paragraph
                   props:
                     text: "Date: 1 Nov"
-                - id: paragraph_20329
+                - id: paragraph_20865
                   component: paragraph
                   props:
                     text: "Main account · GBP: −£90.00"
@@ -181,7 +181,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_20334
+            - id: section_20870
               component: section
               props:
                 title: ""
@@ -190,15 +190,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20331
+                - id: paragraph_20867
                   component: paragraph
                   props:
                     text: "Additional entry: OfficeLab · OL-1082-B"
-                - id: paragraph_20332
+                - id: paragraph_20868
                   component: paragraph
                   props:
                     text: "Date: 2 Nov"
-                - id: paragraph_20333
+                - id: paragraph_20869
                   component: paragraph
                   props:
                     text: "GBP: −£120.00"
@@ -227,13 +227,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20335
+        - id: text_20871
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20336
+        - id: button_20872
           component: button
           props:
             label: Switch team
@@ -244,7 +244,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20337
+        - id: button_20873
           component: button
           props:
             label: Finance menu
@@ -263,16 +263,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20306
+        - id: heading_20842
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20307
+        - id: paragraph_20843
           component: paragraph
           props:
             text: Review separate duplicate candidate
-        - id: button_20300
+        - id: button_20836
           component: button
           props:
             label: Ask agent
@@ -285,7 +285,7 @@ page:
               value: Review separate duplicate candidate · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20308
+        - id: button_20844
           component: button
           props:
             label: Close panel

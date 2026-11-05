@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9411
+        - id: row_9827
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9409
+            - id: button_9825
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview_empty
-            - id: icon_9410
+            - id: icon_9826
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9408
+            - id: heading_9824
               component: heading
               props:
                 text: Suppliers
                 level: 1
-            - id: button_9407
+            - id: button_9823
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_suppliers_empty
-        - id: divider_9418
+        - id: divider_9834
           component: divider
           props: {}
-        - id: split_9417
+        - id: split_9833
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9416
+            - id: stack_9832
               component: stack
               props:
                 gap: 20
@@ -81,7 +81,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: supplier_new
-            - id: section_9415
+            - id: section_9831
               component: section
               props: {}
               surface: false
@@ -102,16 +102,16 @@ page:
                   sizeKey: help_size_suppliers_empty
                   collapsedKey: help_suppliers_empty
               children:
-                - id: heading_9412
+                - id: heading_9828
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9413
+                - id: paragraph_9829
                   component: paragraph
                   props:
                     text: Suppliers
-                - id: button_9406
+                - id: button_9822
                   component: button
                   props:
                     label: Ask agent
@@ -136,7 +136,7 @@ page:
                       value: Suppliers · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9414
+                - id: button_9830
                   component: button
                   props:
                     label: Close panel
@@ -150,13 +150,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9419
+        - id: text_9835
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9420
+        - id: button_9836
           component: button
           props:
             label: Switch team
@@ -167,7 +167,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9421
+        - id: nav_9837
           component: nav
           props:
             items:
@@ -193,7 +193,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9422
+        - id: nav_9838
           component: nav
           props:
             items:

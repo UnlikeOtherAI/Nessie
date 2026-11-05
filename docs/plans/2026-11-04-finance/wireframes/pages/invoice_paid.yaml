@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6403
+        - id: row_6819
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6401
+            - id: button_6817
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_6402
+            - id: icon_6818
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6400
+            - id: heading_6816
               component: heading
               props:
                 text: INV-014 · paid
                 level: 1
-            - id: button_6399
+            - id: button_6815
               component: button
               props:
                 label: Help / chat
@@ -55,74 +55,208 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_paid
-        - id: divider_6413
+        - id: divider_6829
           component: divider
           props: {}
-        - id: split_6412
+        - id: split_6828
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6411
+            - id: stack_6827
               component: stack
               props:
                 gap: 20
               children:
-                - id: badge_3726
-                  component: badge
+                - id: stack_3960
+                  component: stack
                   props:
-                    text: Paid
-                    variant: outline
-                - id: paragraph_3727
-                  component: paragraph
-                  props:
-                    text: £1,200.00 GBP received · £0.00 remaining.
+                    gap: 16
+                  children:
+                    - id: badge_3726
+                      component: badge
+                      props:
+                        text: Paid
+                        variant: outline
+                    - id: paragraph_3727
+                      component: paragraph
+                      props:
+                        text: £1,200.00 GBP received · £0.00 remaining.
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_014_overage
+                          equals: false
+                    - id: paragraph_3728
+                      component: paragraph
+                      props:
+                        text: >-
+                          INV-014: £1,200.00 allocated · £0.00 due. Actual cash received £1,250.00 (£450.00 +
+                          £800.00); £50.00 remains unallocated.
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_014_overage
+                          equals: true
+                    - id: button_3729
+                      component: button
+                      props:
+                        label: View payment history
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoice_history
+                    - id: button_3730
+                      component: button
+                      props:
+                        label: Back to invoices
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoices
+                    - id: button_3731
+                      component: button
+                      props:
+                        label: Credit or refund paid invoice
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: paid_invoice_credit
                   visibility:
                     condition:
                       type: state_equals
                       scope: app
-                      key: invoice_014_overage
+                      key: invoice_014_credited
                       equals: false
-                - id: paragraph_3728
-                  component: paragraph
+                - id: stack_3972
+                  component: stack
                   props:
-                    text: >-
-                      INV-014: £1,200.00 allocated · £0.00 due. Actual cash received £1,250.00 (£450.00 +
-                      £800.00); £50.00 remains unallocated.
+                    gap: 16
+                  children:
+                    - id: badge_3961
+                      component: badge
+                      props:
+                        text: Credited
+                        variant: outline
+                    - id: paragraph_3962
+                      component: paragraph
+                      props:
+                        text: >-
+                          INV-014 · Oak & Co · £1,200.00 full credit · £0.00 due. Original invoice, credit
+                          note and all payments remain linked.
+                    - id: paragraph_3963
+                      component: paragraph
+                      props:
+                        text: "Original payment: £450.00. Refundable cash: £450.00 GBP."
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_014_credit_kind
+                          equals: partial
+                    - id: paragraph_3964
+                      component: paragraph
+                      props:
+                        text: "Original allocated payments: £1,200.00. Refundable cash: £1,200.00 GBP."
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_014_credit_kind
+                          equals: full
+                    - id: paragraph_3965
+                      component: paragraph
+                      props:
+                        text: >-
+                          Actual receipts £450.00 + £800.00 = £1,250.00; the unallocated £50.00 remains
+                          customer credit.
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_014_overage
+                          equals: true
+                    - id: stack_3968
+                      component: stack
+                      props:
+                        gap: 16
+                      children:
+                        - id: button_3966
+                          component: button
+                          props:
+                            label: Record or link £450.00 refund
+                            variant: secondary
+                            size: lg
+                          interaction:
+                            - type: navigation
+                              targetRoute: customer_refund
+                          visibility:
+                            condition:
+                              type: state_equals
+                              scope: app
+                              key: invoice_014_credit_kind
+                              equals: partial
+                        - id: button_3967
+                          component: button
+                          props:
+                            label: Record or link £1,200.00 refund
+                            variant: secondary
+                            size: lg
+                          interaction:
+                            - type: navigation
+                              targetRoute: paid_refund_pick
+                          visibility:
+                            condition:
+                              type: state_equals
+                              scope: app
+                              key: invoice_014_credit_kind
+                              equals: full
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_014_credited
+                          equals: true
+                    - id: paragraph_3969
+                      component: paragraph
+                      props:
+                        text: Refund recorded and linked once. No refundable amount remains for this invoice.
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_014_refunded
+                          equals: true
+                    - id: button_3970
+                      component: button
+                      props:
+                        label: View invoice history
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoice_history
+                    - id: button_3971
+                      component: button
+                      props:
+                        label: Back to invoices
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoices
                   visibility:
                     condition:
                       type: state_equals
                       scope: app
-                      key: invoice_014_overage
+                      key: invoice_014_credited
                       equals: true
-                - id: button_3729
-                  component: button
-                  props:
-                    label: View payment history
-                    variant: secondary
-                    size: lg
-                  interaction:
-                    - type: navigation
-                      targetRoute: invoice_history
-                - id: button_3730
-                  component: button
-                  props:
-                    label: Back to invoices
-                    variant: secondary
-                    size: lg
-                  interaction:
-                    - type: navigation
-                      targetRoute: invoices
-                - id: button_3731
-                  component: button
-                  props:
-                    label: Credit or refund paid invoice
-                    variant: secondary
-                    size: lg
-                  interaction:
-                    - type: navigation
-                      targetRoute: paid_invoice_credit
-            - id: section_6410
+            - id: section_6826
               component: section
               props: {}
               surface: false
@@ -143,31 +277,31 @@ page:
                   sizeKey: help_size_invoice_paid
                   collapsedKey: help_invoice_paid
               children:
-                - id: heading_6404
+                - id: heading_6820
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6405
+                - id: paragraph_6821
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_6406
+                - id: divider_6822
                   component: divider
                   props: {}
-                - id: heading_6407
+                - id: heading_6823
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6408
+                - id: paragraph_6824
                   component: paragraph
                   props:
                     text: INV-014 · paid
-                - id: button_6398
+                - id: button_6814
                   component: button
                   props:
                     label: Ask agent
@@ -192,7 +326,7 @@ page:
                       value: INV-014 · paid · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6409
+                - id: button_6825
                   component: button
                   props:
                     label: Close panel
@@ -206,13 +340,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6414
+        - id: text_6830
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6415
+        - id: button_6831
           component: button
           props:
             label: Switch team
@@ -223,7 +357,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6416
+        - id: nav_6832
           component: nav
           props:
             items:
@@ -249,7 +383,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6417
+        - id: nav_6833
           component: nav
           props:
             items:

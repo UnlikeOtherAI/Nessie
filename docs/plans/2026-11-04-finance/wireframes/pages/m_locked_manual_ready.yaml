@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19573
+        - id: row_20109
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19571
+            - id: button_20107
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_locked_manual_review
-            - id: icon_19572
+            - id: icon_20108
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_19570
+            - id: heading_20106
               component: heading
               props:
                 text: RR-023 · manually reviewed
                 level: 1
               size:
                 width: 180
-            - id: button_19569
+            - id: button_20105
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19578
+        - id: divider_20114
           component: divider
           props: {}
         - id: badge_3077
@@ -92,13 +92,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19579
+        - id: text_20115
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19580
+        - id: button_20116
           component: button
           props:
             label: Switch team
@@ -109,7 +109,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19581
+        - id: button_20117
           component: button
           props:
             label: Finance menu
@@ -128,16 +128,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19574
+        - id: heading_20110
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19575
+        - id: paragraph_20111
           component: paragraph
           props:
             text: RR-023 · manually reviewed
-        - id: button_19568
+        - id: button_20104
           component: button
           props:
             label: Ask agent
@@ -150,7 +150,7 @@ page:
               value: RR-023 · manually reviewed · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19576
+        - id: button_20112
           component: button
           props:
             label: Close panel

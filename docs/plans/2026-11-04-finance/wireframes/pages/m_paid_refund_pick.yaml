@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20478
+        - id: row_21014
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20476
+            - id: button_21012
               component: button
               props:
                 label: Back
@@ -40,19 +40,19 @@ page:
                   value: true
                 - type: navigation
                   targetRoute: m_paid_invoice_credited
-            - id: icon_20477
+            - id: icon_21013
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20475
+            - id: heading_21011
               component: heading
               props:
                 text: Refund paid INV-014
                 level: 1
               size:
                 width: 180
-            - id: button_20474
+            - id: button_21010
               component: button
               props:
                 label: Chat
@@ -61,77 +61,112 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20483
+        - id: divider_21019
           component: divider
           props: {}
-        - id: paragraph_3295
-          component: paragraph
+        - id: stack_4007
+          component: stack
           props:
-            text: >-
-              Refundable amount £1,200.00 GBP. Link an existing bank refund before recording a new outgoing
-              movement.
-        - id: section_3301
-          component: section
-          props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 8
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: m_paid_refund_link
+            gap: 16
           children:
-            - id: stack_3298
-              component: stack
+            - id: paragraph_3295
+              component: paragraph
               props:
-                gap: 4
-              size:
-                width: 100%
+                text: >-
+                  Refundable amount £1,200.00 GBP. Link an existing bank refund before recording a new
+                  outgoing movement.
+            - id: section_3301
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_paid_refund_link
               children:
-                - id: text_3296
+                - id: stack_3298
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_3296
+                      component: text
+                      props:
+                        text: Oak & Co refund
+                    - id: text_3297
+                      component: text
+                      props:
+                        text: 5 Nov · Main account · not yet allocated
+                        variant: meta
+                - id: text_3299
                   component: text
                   props:
-                    text: Oak & Co refund
-                - id: text_3297
-                  component: text
+                    text: −£1,200.00
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_3300
+                  component: icon
                   props:
-                    text: 5 Nov · Main account · not yet allocated
-                    variant: meta
-            - id: text_3299
-              component: text
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: button_3302
+              component: button
               props:
-                text: −£1,200.00
-              size:
-                width: 98
-                minWidth: 86
-            - id: icon_3300
-              component: icon
-              props:
-                name: chevron-right
-              size:
-                width: 16
-                minWidth: 16
-        - id: button_3302
-          component: button
+                label: Record a new refund
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_paid_refund_new
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_refunded
+              equals: false
+        - id: stack_4010
+          component: stack
           props:
-            label: Record a new refund
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_paid_refund_new
+            gap: 16
+          children:
+            - id: paragraph_4008
+              component: paragraph
+              props:
+                text: This decision has already been recorded for INV-014.
+            - id: button_4009
+              component: button
+              props:
+                label: View recorded invoice
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_refunded
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20484
+        - id: text_21020
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20485
+        - id: button_21021
           component: button
           props:
             label: Switch team
@@ -142,7 +177,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20486
+        - id: button_21022
           component: button
           props:
             label: Finance menu
@@ -161,16 +196,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20479
+        - id: heading_21015
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20480
+        - id: paragraph_21016
           component: paragraph
           props:
             text: Refund paid INV-014
-        - id: button_20473
+        - id: button_21009
           component: button
           props:
             label: Ask agent
@@ -183,7 +218,7 @@ page:
               value: Refund paid INV-014 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20481
+        - id: button_21017
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22130
+        - id: row_22736
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22128
+            - id: button_22734
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22129
+            - id: icon_22735
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22127
+            - id: heading_22733
               component: heading
               props:
                 text: Receipts · review 9
                 level: 1
               size:
                 width: 180
-        - id: divider_22133
+        - id: divider_22739
           component: divider
           props: {}
-        - id: button_4025
+        - id: button_4438
           component: button
           props:
             label: RR-023 · review manual details
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_locked_manual_review
-        - id: button_4026
+        - id: button_4439
           component: button
           props:
             label: RR-023 · manually reviewed
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_locked_manual_ready
-        - id: button_4027
+        - id: button_4440
           component: button
           props:
             label: Retained original
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_damaged_original
-        - id: button_4028
+        - id: button_4441
           component: button
           props:
             label: Eurotrain · ET-432 changed
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_eurotrain_conflict
-        - id: button_4029
+        - id: button_4442
           component: button
           props:
             label: Kuwait supplies · check amount
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_kwd_precision_error
-        - id: button_4030
+        - id: button_4443
           component: button
           props:
             label: OfficeLab.pdf
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_source_download
-        - id: button_4031
+        - id: button_4444
           component: button
           props:
             label: OfficeLab.pdf
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_source_2_download
-        - id: button_4032
+        - id: button_4445
           component: button
           props:
             label: OfficeLab.pdf
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_linked_receipt_source_download
-        - id: button_4033
+        - id: button_4446
           component: button
           props:
             label: OfficeLab.pdf
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_linked_receipt_source_2_download
-        - id: button_4034
+        - id: button_4447
           component: button
           props:
             label: Shared receipts
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_readonly_receipts
-        - id: button_4035
+        - id: button_4448
           component: button
           props:
             label: Review new supplier payment
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_supplier_pay_new_confirm
-        - id: button_4036
+        - id: button_4449
           component: button
           props:
             label: Eurotrain · latest version

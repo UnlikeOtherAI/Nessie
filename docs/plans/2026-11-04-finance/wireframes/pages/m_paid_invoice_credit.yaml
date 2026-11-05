@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20450
+        - id: row_20986
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20448
+            - id: button_20984
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_paid
-            - id: icon_20449
+            - id: icon_20985
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20447
+            - id: heading_20983
               component: heading
               props:
                 text: Credit paid INV-014
                 level: 1
               size:
                 width: 180
-            - id: button_20446
+            - id: button_20982
               component: button
               props:
                 label: Chat
@@ -57,57 +57,104 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20455
+        - id: divider_20991
           component: divider
           props: {}
-        - id: paragraph_3577
-          component: paragraph
+        - id: stack_3995
+          component: stack
           props:
-            text: >-
-              Actual payments: £450.00 + £800.00 = £1,250.00. INV-014 has £1,200.00 allocated and £50.00
-              unallocated. Credit/refund this £1,200.00 invoice separately; the unallocated £50.00 remains
-              customer credit.
+            gap: 16
+          children:
+            - id: paragraph_3577
+              component: paragraph
+              props:
+                text: >-
+                  Actual payments: £450.00 + £800.00 = £1,250.00. INV-014 has £1,200.00 allocated and £50.00
+                  unallocated. Credit/refund this £1,200.00 invoice separately; the unallocated £50.00 remains
+                  customer credit.
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: invoice_014_overage
+                  equals: true
+            - id: paragraph_3291
+              component: paragraph
+              props:
+                text: >-
+                  Oak & Co paid £1,200.00 GBP in two payments (£450.00 + £750.00). A full £1,200.00 credit
+                  leaves £1,200.00 to refund; the original invoice and payments remain.
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: invoice_014_overage
+                  equals: false
+            - id: button_3292
+              component: button
+              props:
+                label: Record full £1,200.00 credit
+                variant: primary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: paid_credit_recorded
+                  value: true
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_014_credited
+                  value: true
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_014_credit_kind
+                  value: full
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_014_summary
+                  value: Credited · £1,200.00 refundable
+                - type: navigation
+                  targetRoute: m_paid_invoice_credited
           visibility:
             condition:
               type: state_equals
               scope: app
-              key: invoice_014_overage
-              equals: true
-        - id: paragraph_3291
-          component: paragraph
-          props:
-            text: >-
-              Oak & Co paid £1,200.00 GBP in two payments (£450.00 + £750.00). A full £1,200.00 credit leaves
-              £1,200.00 to refund; the original invoice and payments remain.
-          visibility:
-            condition:
-              type: state_equals
-              scope: app
-              key: invoice_014_overage
+              key: invoice_014_credited
               equals: false
-        - id: button_3292
-          component: button
+        - id: stack_3998
+          component: stack
           props:
-            label: Record full £1,200.00 credit
-            variant: primary
-            size: lg
-          interaction:
-            - type: set_state
+            gap: 16
+          children:
+            - id: paragraph_3996
+              component: paragraph
+              props:
+                text: This decision has already been recorded for INV-014.
+            - id: button_3997
+              component: button
+              props:
+                label: View recorded invoice
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice
+          visibility:
+            condition:
+              type: state_equals
               scope: app
-              stateKey: paid_credit_recorded
-              value: true
-            - type: navigation
-              targetRoute: m_paid_invoice_credited
+              key: invoice_014_credited
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20456
+        - id: text_20992
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20457
+        - id: button_20993
           component: button
           props:
             label: Switch team
@@ -118,7 +165,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20458
+        - id: button_20994
           component: button
           props:
             label: Finance menu
@@ -137,16 +184,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20451
+        - id: heading_20987
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20452
+        - id: paragraph_20988
           component: paragraph
           props:
             text: Credit paid INV-014
-        - id: button_20445
+        - id: button_20981
           component: button
           props:
             label: Ask agent
@@ -159,7 +206,7 @@ page:
               value: Credit paid INV-014 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20453
+        - id: button_20989
           component: button
           props:
             label: Close panel

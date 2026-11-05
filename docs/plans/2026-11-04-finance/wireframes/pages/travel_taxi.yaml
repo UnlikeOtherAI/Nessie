@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12445
+        - id: row_12861
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12443
+            - id: button_12859
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions_tag_travel
-            - id: icon_12444
+            - id: icon_12860
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12442
+            - id: heading_12858
               component: heading
               props:
                 text: Taxi · 22 Oct
                 level: 1
-            - id: button_12441
+            - id: button_12857
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_travel_taxi
-        - id: divider_12452
+        - id: divider_12868
           component: divider
           props: {}
-        - id: split_12451
+        - id: split_12867
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12450
+            - id: stack_12866
               component: stack
               props:
                 gap: 20
@@ -73,11 +73,11 @@ page:
                   props:
                     gap: 4
                   children:
-                    - id: paragraph_12453
+                    - id: paragraph_12869
                       component: paragraph
                       props:
                         text: "Company card · GBP · Travel · £14.00 expense · October 2026 · tag "
-                    - id: paragraph_12454
+                    - id: paragraph_12870
                       component: paragraph
                       props:
                         text: "{{appState.travel_tag}}"
@@ -92,7 +92,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transactions_tag_travel
-            - id: section_12449
+            - id: section_12865
               component: section
               props: {}
               surface: false
@@ -113,16 +113,16 @@ page:
                   sizeKey: help_size_travel_taxi
                   collapsedKey: help_travel_taxi
               children:
-                - id: heading_12446
+                - id: heading_12862
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12447
+                - id: paragraph_12863
                   component: paragraph
                   props:
                     text: Taxi · 22 Oct
-                - id: button_12440
+                - id: button_12856
                   component: button
                   props:
                     label: Ask agent
@@ -147,7 +147,7 @@ page:
                       value: Taxi · 22 Oct · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12448
+                - id: button_12864
                   component: button
                   props:
                     label: Close panel
@@ -161,13 +161,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12455
+        - id: text_12871
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12456
+        - id: button_12872
           component: button
           props:
             label: Switch team
@@ -178,7 +178,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12457
+        - id: nav_12873
           component: nav
           props:
             items:
@@ -204,7 +204,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12458
+        - id: nav_12874
           component: nav
           props:
             items:

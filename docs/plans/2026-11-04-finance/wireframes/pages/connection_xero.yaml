@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7525
+        - id: row_7941
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7523
+            - id: button_7939
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: connections
-            - id: icon_7524
+            - id: icon_7940
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7522
+            - id: heading_7938
               component: heading
               props:
                 text: Xero · Northstar Studio
                 level: 1
-            - id: button_7521
+            - id: button_7937
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_connection_xero
-        - id: divider_7532
+        - id: divider_7948
           component: divider
           props: {}
-        - id: split_7531
+        - id: split_7947
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7530
+            - id: stack_7946
               component: stack
               props:
                 gap: 20
@@ -113,7 +113,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: connection_checked
-            - id: section_7529
+            - id: section_7945
               component: section
               props: {}
               surface: false
@@ -134,16 +134,16 @@ page:
                   sizeKey: help_size_connection_xero
                   collapsedKey: help_connection_xero
               children:
-                - id: heading_7526
+                - id: heading_7942
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7527
+                - id: paragraph_7943
                   component: paragraph
                   props:
                     text: Xero · Northstar Studio
-                - id: button_7520
+                - id: button_7936
                   component: button
                   props:
                     label: Ask agent
@@ -168,7 +168,7 @@ page:
                       value: Xero · Northstar Studio · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7528
+                - id: button_7944
                   component: button
                   props:
                     label: Close panel
@@ -182,13 +182,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7533
+        - id: text_7949
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7534
+        - id: button_7950
           component: button
           props:
             label: Switch team
@@ -199,7 +199,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7535
+        - id: nav_7951
           component: nav
           props:
             items:
@@ -225,7 +225,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7536
+        - id: nav_7952
           component: nav
           props:
             items:

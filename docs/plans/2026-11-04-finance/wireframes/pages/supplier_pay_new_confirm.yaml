@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11518
+        - id: row_11934
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11516
+            - id: button_11932
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier_pay_new
-            - id: icon_11517
+            - id: icon_11933
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_11515
+            - id: heading_11931
               component: heading
               props:
                 text: Review new supplier payment
                 level: 1
-            - id: button_11514
+            - id: button_11930
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_pay_new_confirm
-        - id: divider_11525
+        - id: divider_11941
           component: divider
           props: {}
-        - id: split_11524
+        - id: split_11940
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11523
+            - id: stack_11939
               component: stack
               props:
                 gap: 20
@@ -81,6 +81,10 @@ page:
                     variant: primary
                     size: lg
                   interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: supplier_224_paid
+                      value: true
                     - type: navigation
                       targetRoute: supplier_bill_paid
                 - id: button_3266
@@ -92,7 +96,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: supplier_pay
-            - id: section_11522
+            - id: section_11938
               component: section
               props: {}
               surface: false
@@ -113,16 +117,16 @@ page:
                   sizeKey: help_size_supplier_pay_new_confirm
                   collapsedKey: help_supplier_pay_new_confirm
               children:
-                - id: heading_11519
+                - id: heading_11935
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11520
+                - id: paragraph_11936
                   component: paragraph
                   props:
                     text: Review new supplier payment
-                - id: button_11513
+                - id: button_11929
                   component: button
                   props:
                     label: Ask agent
@@ -147,7 +151,7 @@ page:
                       value: Review new supplier payment · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11521
+                - id: button_11937
                   component: button
                   props:
                     label: Close panel
@@ -161,13 +165,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11526
+        - id: text_11942
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11527
+        - id: button_11943
           component: button
           props:
             label: Switch team
@@ -178,7 +182,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11528
+        - id: nav_11944
           component: nav
           props:
             items:
@@ -204,7 +208,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11529
+        - id: nav_11945
           component: nav
           props:
             items:

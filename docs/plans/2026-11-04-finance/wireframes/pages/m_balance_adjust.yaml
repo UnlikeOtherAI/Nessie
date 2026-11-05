@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15118
+        - id: row_15633
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15116
+            - id: button_15631
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_edit
-            - id: icon_15117
+            - id: icon_15632
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15115
+            - id: heading_15630
               component: heading
               props:
                 text: Adjust recorded balance
                 level: 1
               size:
                 width: 180
-            - id: button_15114
+            - id: button_15629
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15123
+        - id: divider_15638
           component: divider
           props: {}
         - id: paragraph_822
@@ -108,13 +108,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15124
+        - id: text_15639
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15125
+        - id: button_15640
           component: button
           props:
             label: Switch team
@@ -125,7 +125,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15126
+        - id: button_15641
           component: button
           props:
             label: Finance menu
@@ -144,16 +144,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_15119
+        - id: heading_15634
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15120
+        - id: paragraph_15635
           component: paragraph
           props:
             text: Adjust recorded balance
-        - id: button_15113
+        - id: button_15628
           component: button
           props:
             label: Ask agent
@@ -166,7 +166,7 @@ page:
               value: Adjust recorded balance · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15121
+        - id: button_15636
           component: button
           props:
             label: Close panel

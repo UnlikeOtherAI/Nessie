@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5206
+        - id: row_5624
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5204
+            - id: button_4181
               component: button
               props:
                 label: Back
@@ -35,17 +35,64 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_5205
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: office_ready
+                  equals: false
+            - id: stack_4184
+              component: stack
+              props:
+                gap: 16
+              children:
+                - id: button_4182
+                  component: button
+                  props:
+                    label: Back
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_ready_linked
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: true
+                - id: button_4183
+                  component: button
+                  props:
+                    label: Back
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_ready_unlinked
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: false
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: office_ready
+                  equals: true
+            - id: icon_5623
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5203
+            - id: heading_5622
               component: heading
               props:
                 text: Original receipt
                 level: 1
-            - id: button_5201
+            - id: button_5620
               component: button
               props:
                 label: Ask agent
@@ -70,7 +117,7 @@ page:
                   value: Original receipt · Studio team
                 - type: navigation
                   targetRoute: agent_request
-        - id: divider_5218
+        - id: divider_5636
           component: divider
           props: {}
         - id: paragraph_446
@@ -99,15 +146,67 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_source_2
-            - id: button_449
-              component: button
+            - id: stack_4185
+              component: stack
               props:
-                label: Return to details
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: receipt_review
+                gap: 16
+              children:
+                - id: button_449
+                  component: button
+                  props:
+                    label: Return to details
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_review
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: office_ready
+                  equals: false
+            - id: stack_4188
+              component: stack
+              props:
+                gap: 16
+              children:
+                - id: button_4186
+                  component: button
+                  props:
+                    label: Return to reviewed receipt
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_ready_linked
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: true
+                - id: button_4187
+                  component: button
+                  props:
+                    label: Return to reviewed receipt
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_ready_unlinked
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: false
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: office_ready
+                  equals: true
         - id: button_3091
           component: button
           props:
@@ -120,13 +219,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5219
+        - id: text_5637
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5220
+        - id: button_5638
           component: button
           props:
             label: Switch team
@@ -137,7 +236,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5221
+        - id: nav_5639
           component: nav
           props:
             items:
@@ -163,7 +262,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5222
+        - id: nav_5640
           component: nav
           props:
             items:

@@ -56,6 +56,8 @@ async function run(browser, mobile) {
   const see = async value => assert(await visible(page.getByText(value, { exact: false })), `Missing visible content: ${value}`);
   const absent = async label => assert(!(await visible(page.getByText(label, { exact: true }))), `Forbidden action remains: ${label}`);
   const seeInput = async value => assert(await page.locator('input').evaluateAll((inputs,expected)=>inputs.some(input=>input.value===expected),value),`Missing input value: ${value}`);
+  const rowClick=async(label,target)=>{await page.getByRole('button').filter({hasText:label}).filter({visible:true}).click();await ready(target);await capture(target);};
+  const financeNav=async(label,target)=>{if(mobile)await click('Finance menu','finance_menu');await click(label,target);};
   const test = async (id, fn) => {
     currentCase=id;
     try { await fn(); results.push({ id: prefix + id, passed: true }); }
@@ -171,6 +173,35 @@ async function run(browser, mobile) {
   });
   for(const variant of [{prefix:'invoice_remainder',remove:'Remove Design services',first:'invoice_line_removed',draft:'Review remaining-line draft',total:'60.00'},{prefix:'invoice_design',remove:'Remove Printed handbook',first:'invoice_design_only',draft:'Review retained-line draft',total:'540.00'}])await test(`${variant.prefix}_back_preserves_lifecycle`,async()=>{
     await start('invoice_lines');await click(variant.remove,variant.first);await click(variant.draft,variant.prefix+'_draft');await click('View remaining-line PDF',variant.prefix+'_draft_pdf');await see('not issued');await click('Return to remaining-line invoice',variant.prefix+'_draft');await click('Review issue',variant.prefix+'_issue');await click('Issue £'+variant.total+' invoice',variant.prefix+'_issued');await click('Back','invoices');await page.getByRole('button').filter({hasText:'INV-015'}).click();await ready(variant.prefix+'_issued');await click('Review customer email',variant.prefix+'_send');await click('Back',variant.prefix+'_issued');await click('Review customer email',variant.prefix+'_send');await click('Send reviewed message',variant.prefix+'_sent');await click('Back',variant.prefix+'_issued');await see('Sent to accounts@oak.example');
+  });
+  for(const mode of ['existing','new'])await test(`supplier_${mode}_payment_reopens_paid`,async()=>{
+    await start('supplier_bill');await click('Record or link payment','supplier_pay');
+    if(mode==='existing'){await rowClick('Studio Power · SP224B','supplier_pay_confirm');await click('Confirm payment allocation','supplier_bill_paid');}
+    else{await click('Record a payment without a bank entry','supplier_pay_new');await click('Review payment','supplier_pay_new_confirm');await click('Create and allocate £140.00','supplier_bill_paid');}
+    await click('Back','supplier_bill');await see('£240.00 paid · £0.00 due');await absent('Record or link payment');await click('Back','receipts');await click('Studio Power · SP-224','supplier_bill');await see('£0.00 due');await financeNav('Suppliers','suppliers');await rowClick('Studio Power','supplier_power');await click('View supplier invoice','supplier_bill');await see('£0.00 due');await absent('Record or link payment');
+  });
+  for(const overage of [false,true])await test(`full_credit_refund_${overage?'overage':'standard'}_is_final`,async()=>{
+    if(overage){await start('payment_overage_review');await click('Allocate £750.00','payment_overage_done');await click('Return to invoice','invoice_paid');}
+    else{await start('payment_link_confirm');await click('Link payment','invoice_paid');}
+    await click('Credit or refund paid invoice','paid_invoice_credit');await click('Record full £1,200.00 credit','paid_invoice_credited');await click('Record or link £1,200.00 refund','paid_refund_pick');await click('Record a new refund','paid_refund_new');await click('Create and link refund','paid_refund_done');await click('Back','invoice');await see('Refund recorded and linked once');await absent('Record full £1,200.00 credit');await absent('Record or link £1,200.00 refund');if(overage)await see('unallocated £50.00');await click('Back to invoices','invoices');await rowClick('INV-014','invoice');await see('Credited');await see('Refund recorded and linked once');await click('View invoice history','invoice_history');await see('Refund recorded once');
+  });
+  await test('partial_invoice_credit_refund_is_final',async()=>{
+    await start('invoice_credit_review');await click('Confirm credit note','invoice_credited');await click('Record or link £450.00 refund','customer_refund');await click('Link an existing £450.00 refund','customer_refund_existing');await click('Link existing refund','customer_refund_done');await click('Back','invoice');await see('Original payment: £450.00');await see('Refund recorded and linked once');await absent('Record or link £450.00 refund');await click('Back to invoices','invoices');await rowClick('INV-014','invoice');await see('Refund recorded and linked once');
+  });
+  await test('archive_restore_account_lifecycle',async()=>{
+    await start('account');await click('Edit account','account_edit');await click('Archive account','account_archive');await click('Choose replacement for Studio rent','account_archive_replace');await click('Review archive','account_archive_confirm');await click('Archive account','account_archived_done');await click('Back to accounts','accounts');await absent('Main account');await click('Archived accounts','accounts_archived');await rowClick('Main account','account_archived_done');await see('£12,345.67');await financeNav('Scheduled entries','schedules');await rowClick('Studio rent','schedule');await see('Reserve bank');await financeNav('Accounts','accounts');await click('Archived accounts','accounts_archived');await rowClick('Main account','account_archived_done');await click('Restore Main account','main_account_restore');await click('Restore Main account','account');await see('Reconcile account');await click('Back','accounts');await click('Archived accounts','accounts_archived');await rowClick('Old cash box','account_restore');await click('Restore account','accounts');await rowClick('Old cash box','old_cash_account');await see('Restored');await click('Back to accounts','accounts');await click('Archived accounts','accounts_archived');await absent('Old cash box');
+  });
+  await test('receipt_ready_category_link_survives_lists',async()=>{
+    await start('receipt_review');await click('Mark ready','receipt_ready_unlinked');await click('History','receipt_history');await click('Back','receipt_ready_unlinked');await click('Back to all receipts','receipts');await rowClick('OfficeLab · OL-1082','receipt_ready_unlinked');await see('Office supplies');await click('Find matching transaction','receipt_match');await rowClick('OfficeLab · Main account','receipt_match_confirm');await click('Link receipt','transaction');await financeNav('Receipts','receipts');await click('Ready','ready_queue');await rowClick('OfficeLab · OL-1082','receipt_ready_linked');await see('Linked transaction');await click('History','receipt_history');await click('Back','receipt_ready_linked');await click('Back to all receipts','receipts');await click('Needs review','review_queue');await absent('OfficeLab · OL-1082');
+  });
+  await test('eurotrain_ready_survives_lists',async()=>{
+    await start('receipt_fx');await click('Mark ready in EUR','receipt_fx_ready');await click('Back to receipts','receipts');await rowClick('Eurotrain · ET-432','receipt_fx_ready');await see('€49.00');await financeNav('Receipts','receipts');await click('Needs review','review_queue');await absent('Eurotrain · ET-432');
+  });
+  await test('applied_category_survives_review_queue',async()=>{
+    await start('agent_review_queue');await click('Apply three reviewed category suggestions','review_queue');await see('Office supplies · compare source');await absent('2 Nov 2026 · category missing · compare source');await rowClick('OfficeLab · OL-1082','receipt_review');await see('Needs review');
+  });
+  await test('keep_duplicate_separate_survives_lists',async()=>{
+    await start('duplicate_compare');await click('Keep both as separate purchases','duplicate_separate');await click('Keep separate','duplicate_history');await see('kept both as separate purchases');await absent('OfficeLab · first upload kept');await click('Back to duplicate receipts','duplicates');await absent('OfficeLab · 2 documents');await financeNav('Receipts','receipts');await rowClick('OfficeLab · email copy','office_email_review');await see('kept this as a separate purchase');await click('Mark ready','office_email_ready');await click('Back to receipts','receipts');await rowClick('OfficeLab · email copy','office_email_ready');await see('Reviewed separate purchase');
   });
   await context.close();
 }

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7436
+        - id: row_7852
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7434
+            - id: button_7850
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_7435
+            - id: icon_7851
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7433
+            - id: heading_7849
               component: heading
               props:
                 text: Receipt intake
                 level: 1
-            - id: button_7432
+            - id: button_7848
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_intake
-        - id: divider_7443
+        - id: divider_7859
           component: divider
           props: {}
-        - id: split_7442
+        - id: split_7858
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7441
+            - id: stack_7857
               component: stack
               props:
                 gap: 20
@@ -173,7 +173,7 @@ page:
                   component: paragraph
                   props:
                     text: Messages from other teams and private mailboxes are not included automatically.
-            - id: section_7440
+            - id: section_7856
               component: section
               props: {}
               surface: false
@@ -194,16 +194,16 @@ page:
                   sizeKey: help_size_intake
                   collapsedKey: help_intake
               children:
-                - id: heading_7437
+                - id: heading_7853
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7438
+                - id: paragraph_7854
                   component: paragraph
                   props:
                     text: Studio receipt inbox · attachment intake only · permitted Studio mailbox
-                - id: button_7431
+                - id: button_7847
                   component: button
                   props:
                     label: Ask agent
@@ -228,7 +228,7 @@ page:
                       value: Studio receipt inbox · attachment intake only · permitted Studio mailbox · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7439
+                - id: button_7855
                   component: button
                   props:
                     label: Close panel
@@ -239,10 +239,10 @@ page:
                       scope: app
                       stateKey: help_intake
                       value: true
-        - id: divider_7444
+        - id: divider_7860
           component: divider
           props: {}
-        - id: section_7447
+        - id: section_7863
           component: section
           props:
             title: "Prototype only: show another state"
@@ -251,7 +251,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_7445
+            - id: button_7861
               component: button
               props:
                 label: Attachment accepted
@@ -260,7 +260,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: intake_accepted
-            - id: button_7446
+            - id: button_7862
               component: button
               props:
                 label: Attachment rejected
@@ -272,13 +272,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7448
+        - id: text_7864
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7449
+        - id: button_7865
           component: button
           props:
             label: Switch team
@@ -289,7 +289,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7450
+        - id: nav_7866
           component: nav
           props:
             items:
@@ -315,7 +315,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7451
+        - id: nav_7867
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20033
+        - id: row_20569
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20031
+            - id: button_20567
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_readonly_finance
-            - id: icon_20032
+            - id: icon_20568
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_20030
+            - id: heading_20566
               component: heading
               props:
                 text: Shared receipts
                 level: 1
               size:
                 width: 180
-            - id: button_20029
+            - id: button_20565
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20038
+        - id: divider_20574
           component: divider
           props: {}
         - id: paragraph_3185
@@ -110,13 +110,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20039
+        - id: text_20575
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20040
+        - id: button_20576
           component: button
           props:
             label: Switch team
@@ -127,7 +127,7 @@ page:
               targetRoute: m_readonly_teams
     - injectableId: mobile_menu_control
       content:
-        - id: button_20041
+        - id: button_20577
           component: button
           props:
             label: Finance menu
@@ -146,16 +146,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20034
+        - id: heading_20570
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20035
+        - id: paragraph_20571
           component: paragraph
           props:
             text: Shared receipts
-        - id: button_20028
+        - id: button_20564
           component: button
           props:
             label: Ask agent
@@ -168,7 +168,7 @@ page:
               value: Shared receipts · Studio team
             - type: navigation
               targetRoute: m_readonly_agent
-        - id: button_20036
+        - id: button_20572
           component: button
           props:
             label: Close panel

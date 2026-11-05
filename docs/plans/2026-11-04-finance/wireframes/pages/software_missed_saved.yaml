@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10153
+        - id: row_10569
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10151
+            - id: button_10567
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedules
-            - id: icon_10152
+            - id: icon_10568
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10150
+            - id: heading_10566
               component: heading
               props:
                 text: Software subscription · entry recorded
                 level: 1
-            - id: button_10149
+            - id: button_10565
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_software_missed_saved
-        - id: divider_10160
+        - id: divider_10576
           component: divider
           props: {}
-        - id: split_10159
+        - id: split_10575
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10158
+            - id: stack_10574
               component: stack
               props:
                 gap: 20
@@ -92,7 +92,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: schedules
-            - id: section_10157
+            - id: section_10573
               component: section
               props: {}
               surface: false
@@ -113,16 +113,16 @@ page:
                   sizeKey: help_size_software_missed_saved
                   collapsedKey: help_software_missed_saved
               children:
-                - id: heading_10154
+                - id: heading_10570
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10155
+                - id: paragraph_10571
                   component: paragraph
                   props:
                     text: Software subscription · entry recorded
-                - id: button_10148
+                - id: button_10564
                   component: button
                   props:
                     label: Ask agent
@@ -147,7 +147,7 @@ page:
                       value: Software subscription · entry recorded · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10156
+                - id: button_10572
                   component: button
                   props:
                     label: Close panel
@@ -161,13 +161,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10161
+        - id: text_10577
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10162
+        - id: button_10578
           component: button
           props:
             label: Switch team
@@ -178,7 +178,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10163
+        - id: nav_10579
           component: nav
           props:
             items:
@@ -204,7 +204,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10164
+        - id: nav_10580
           component: nav
           props:
             items:

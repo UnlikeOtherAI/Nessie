@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6443
+        - id: row_6859
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6441
+            - id: button_6857
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_cancel
-            - id: icon_6442
+            - id: icon_6858
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6440
+            - id: heading_6856
               component: heading
               props:
                 text: Credit INV-014
                 level: 1
-            - id: button_6439
+            - id: button_6855
               component: button
               props:
                 label: Help / chat
@@ -55,63 +55,98 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_credit
-        - id: divider_6453
+        - id: divider_6869
           component: divider
           props: {}
-        - id: split_6452
+        - id: split_6868
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6451
+            - id: stack_6867
               component: stack
               props:
                 gap: 20
               children:
-                - id: input_1023
-                  component: input
+                - id: stack_4003
+                  component: stack
                   props:
-                    label: Credit amount · GBP
-                    value: "1200.00"
-                    inputType: text
-                - id: input_1024
-                  component: input
-                  props:
-                    label: Reason
-                    value: Project cancelled
-                    inputType: text
-                - id: paragraph_1025
-                  component: paragraph
-                  props:
-                    text: >-
-                      The credit links to INV-014. A refund is recorded separately when money is returned; the
-                      £450.00 payment stays in history.
-                - id: row_1028
-                  component: row
-                  props:
-                    gap: 12
-                    wrap: true
-                    align: center
+                    gap: 16
                   children:
-                    - id: button_1026
+                    - id: input_1023
+                      component: input
+                      props:
+                        label: Credit amount · GBP
+                        value: "1200.00"
+                        inputType: text
+                    - id: input_1024
+                      component: input
+                      props:
+                        label: Reason
+                        value: Project cancelled
+                        inputType: text
+                    - id: paragraph_1025
+                      component: paragraph
+                      props:
+                        text: >-
+                          The credit links to INV-014. A refund is recorded separately when money is returned;
+                          the £450.00 payment stays in history.
+                    - id: row_1028
+                      component: row
+                      props:
+                        gap: 12
+                        wrap: true
+                        align: center
+                      children:
+                        - id: button_1026
+                          component: button
+                          props:
+                            label: Review credit note
+                            variant: primary
+                            size: lg
+                          interaction:
+                            - type: navigation
+                              targetRoute: invoice_credit_review
+                        - id: button_1027
+                          component: button
+                          props:
+                            label: Ask agent to prepare the credit
+                            variant: secondary
+                            size: lg
+                          interaction:
+                            - type: navigation
+                              targetRoute: agent_credit
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: invoice_014_credited
+                      equals: false
+                - id: stack_4006
+                  component: stack
+                  props:
+                    gap: 16
+                  children:
+                    - id: paragraph_4004
+                      component: paragraph
+                      props:
+                        text: This decision has already been recorded for INV-014.
+                    - id: button_4005
                       component: button
                       props:
-                        label: Review credit note
-                        variant: primary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: invoice_credit_review
-                    - id: button_1027
-                      component: button
-                      props:
-                        label: Ask agent to prepare the credit
+                        label: View recorded invoice
                         variant: secondary
                         size: lg
                       interaction:
                         - type: navigation
-                          targetRoute: agent_credit
-            - id: section_6450
+                          targetRoute: invoice
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: invoice_014_credited
+                      equals: true
+            - id: section_6866
               component: section
               props: {}
               surface: false
@@ -132,31 +167,31 @@ page:
                   sizeKey: help_size_invoice_credit
                   collapsedKey: help_invoice_credit
               children:
-                - id: heading_6444
+                - id: heading_6860
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6445
+                - id: paragraph_6861
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_6446
+                - id: divider_6862
                   component: divider
                   props: {}
-                - id: heading_6447
+                - id: heading_6863
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6448
+                - id: paragraph_6864
                   component: paragraph
                   props:
                     text: Credit INV-014
-                - id: button_6438
+                - id: button_6854
                   component: button
                   props:
                     label: Ask agent
@@ -181,7 +216,7 @@ page:
                       value: Credit INV-014 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6449
+                - id: button_6865
                   component: button
                   props:
                     label: Close panel
@@ -195,13 +230,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6454
+        - id: text_6870
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6455
+        - id: button_6871
           component: button
           props:
             label: Switch team
@@ -212,7 +247,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6456
+        - id: nav_6872
           component: nav
           props:
             items:
@@ -238,7 +273,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6457
+        - id: nav_6873
           component: nav
           props:
             items:

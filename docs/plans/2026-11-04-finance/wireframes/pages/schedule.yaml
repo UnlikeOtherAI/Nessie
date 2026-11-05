@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6686
+        - id: row_7102
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6684
+            - id: button_7100
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedules
-            - id: icon_6685
+            - id: icon_7101
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6683
+            - id: heading_7099
               component: heading
               props:
                 text: Studio rent
                 level: 1
-            - id: button_6682
+            - id: button_7098
               component: button
               props:
                 label: Help / chat
@@ -55,82 +55,166 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_schedule
-        - id: divider_6696
+        - id: divider_7112
           component: divider
           props: {}
-        - id: split_6695
+        - id: split_7111
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6694
+            - id: stack_7110
               component: stack
               props:
                 gap: 20
               children:
-                - id: badge_1153
-                  component: badge
+                - id: stack_4056
+                  component: stack
                   props:
-                    text: Active
-                    variant: outline
-                - id: table_1154
-                  component: table
-                  props:
-                    columns:
-                      - key: c0
-                        label: Setting
-                      - key: c1
-                        label: Value
-                    rows:
-                      - c0: Amount
-                        c1: £800.00 GBP
-                      - c0: Account
-                        c1: Main account
-                      - c0: Category
-                        c1: Rent
-                      - c0: Repeats
-                        c1: Monthly · day 1 · Europe/London
-                      - c0: Next entry
-                        c1: 1 December 2026
-                - id: row_1158
-                  component: row
-                  props:
-                    gap: 12
-                    wrap: true
-                    align: center
+                    gap: 16
                   children:
-                    - id: button_1155
-                      component: button
+                    - id: badge_1153
+                      component: badge
                       props:
-                        label: Edit schedule
-                        variant: secondary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: schedule_new
-                    - id: button_1156
-                      component: button
+                        text: Active
+                        variant: outline
+                    - id: table_1154
+                      component: table
                       props:
-                        label: Pause schedule
-                        variant: secondary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: schedule_paused
-                    - id: button_1157
-                      component: button
+                        columns:
+                          - key: c0
+                            label: Setting
+                          - key: c1
+                            label: Value
+                        rows:
+                          - c0: Amount
+                            c1: £800.00 GBP
+                          - c0: Account
+                            c1: Main account
+                          - c0: Category
+                            c1: Rent
+                          - c0: Repeats
+                            c1: Monthly · day 1 · Europe/London
+                          - c0: Next entry
+                            c1: 1 December 2026
+                    - id: row_1158
+                      component: row
                       props:
-                        label: View generated entries
-                        variant: secondary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: transactions
-                - id: paragraph_1159
-                  component: paragraph
+                        gap: 12
+                        wrap: true
+                        align: center
+                      children:
+                        - id: button_1155
+                          component: button
+                          props:
+                            label: Edit schedule
+                            variant: secondary
+                            size: lg
+                          interaction:
+                            - type: navigation
+                              targetRoute: schedule_new
+                        - id: button_1156
+                          component: button
+                          props:
+                            label: Pause schedule
+                            variant: secondary
+                            size: lg
+                          interaction:
+                            - type: navigation
+                              targetRoute: schedule_paused
+                        - id: button_1157
+                          component: button
+                          props:
+                            label: View generated entries
+                            variant: secondary
+                            size: lg
+                          interaction:
+                            - type: navigation
+                              targetRoute: transactions
+                    - id: paragraph_1159
+                      component: paragraph
+                      props:
+                        text: The next generated entry is checked for duplicates before it is recorded.
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: rent_replaced
+                      equals: false
+                - id: stack_4064
+                  component: stack
                   props:
-                    text: The next generated entry is checked for duplicates before it is recorded.
-            - id: section_6693
+                    gap: 16
+                  children:
+                    - id: badge_4057
+                      component: badge
+                      props:
+                        text: Active
+                        variant: outline
+                    - id: table_4058
+                      component: table
+                      props:
+                        columns:
+                          - key: c0
+                            label: Setting
+                          - key: c1
+                            label: Value
+                        rows:
+                          - c0: Amount
+                            c1: £800.00 GBP
+                          - c0: Account
+                            c1: Reserve bank
+                          - c0: Category
+                            c1: Rent
+                          - c0: Repeats
+                            c1: Monthly · day 1 · Europe/London
+                          - c0: Next entry
+                            c1: 1 December 2026
+                    - id: row_4059
+                      component: row
+                      props:
+                        gap: 12
+                        wrap: true
+                        align: center
+                      children:
+                        - id: button_4060
+                          component: button
+                          props:
+                            label: Edit schedule
+                            variant: secondary
+                            size: lg
+                          interaction:
+                            - type: navigation
+                              targetRoute: schedule_new
+                        - id: button_4061
+                          component: button
+                          props:
+                            label: Pause schedule
+                            variant: secondary
+                            size: lg
+                          interaction:
+                            - type: navigation
+                              targetRoute: schedule_paused
+                        - id: button_4062
+                          component: button
+                          props:
+                            label: View generated entries
+                            variant: secondary
+                            size: lg
+                          interaction:
+                            - type: navigation
+                              targetRoute: transactions
+                    - id: paragraph_4063
+                      component: paragraph
+                      props:
+                        text: The next generated entry is checked for duplicates before it is recorded.
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: rent_replaced
+                      equals: true
+            - id: section_7109
               component: section
               props: {}
               surface: false
@@ -151,31 +235,31 @@ page:
                   sizeKey: help_size_schedule
                   collapsedKey: help_schedule
               children:
-                - id: heading_6687
+                - id: heading_7103
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6688
+                - id: paragraph_7104
                   component: paragraph
                   props:
                     text: >-
                       Schedules create dated bookkeeping entries, not bank payments. Review the next
                       occurrences, currency and account before saving. Pausing leaves existing entries intact;
                       missed entries require an explicit decision.
-                - id: divider_6689
+                - id: divider_7105
                   component: divider
                   props: {}
-                - id: heading_6690
+                - id: heading_7106
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6691
+                - id: paragraph_7107
                   component: paragraph
                   props:
                     text: Studio rent
-                - id: button_6681
+                - id: button_7097
                   component: button
                   props:
                     label: Ask agent
@@ -200,7 +284,7 @@ page:
                       value: Studio rent · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6692
+                - id: button_7108
                   component: button
                   props:
                     label: Close panel
@@ -214,13 +298,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6697
+        - id: text_7113
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6698
+        - id: button_7114
           component: button
           props:
             label: Switch team
@@ -231,7 +315,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6699
+        - id: nav_7115
           component: nav
           props:
             items:
@@ -257,7 +341,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6700
+        - id: nav_7116
           component: nav
           props:
             items:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8813
+        - id: row_9229
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8811
+            - id: button_9227
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier_bill
-            - id: icon_8812
+            - id: icon_9228
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8810
+            - id: heading_9226
               component: heading
               props:
                 text: Studio Power · payment
                 level: 1
-            - id: button_8809
+            - id: button_9225
               component: button
               props:
                 label: Chat
@@ -55,61 +55,98 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_payment
-        - id: divider_8820
+        - id: divider_9236
           component: divider
           props: {}
-        - id: split_8819
+        - id: split_9235
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8818
+            - id: stack_9234
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_2045
-                  component: paragraph
+                - id: stack_3939
+                  component: stack
                   props:
-                    text: Main account · expense · 3 November 2026 · −£100.00 GBP
-                - id: section_2051
-                  component: section
-                  props: {}
-                  surface: false
-                  layout:
-                    type: row
-                    gap: 12
-                    padding: 14
-                    align: center
-                  interaction:
-                    - type: navigation
-                      targetRoute: supplier_bill
+                    gap: 16
                   children:
-                    - id: stack_2048
-                      component: stack
+                    - id: paragraph_2045
+                      component: paragraph
                       props:
-                        gap: 4
-                      size:
-                        width: 100%
+                        text: Main account · expense · 3 November 2026 · −£100.00 GBP
+                    - id: section_2051
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: supplier_bill
                       children:
-                        - id: text_2046
+                        - id: stack_2048
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_2046
+                              component: text
+                              props:
+                                text: Allocated to SP-224
+                            - id: text_2047
+                              component: text
+                              props:
+                                text: Supplier invoice total £240.00 · £140.00 still due
+                                variant: meta
+                        - id: text_2049
                           component: text
                           props:
-                            text: Allocated to SP-224
-                        - id: text_2047
-                          component: text
+                            text: Open invoice
+                        - id: icon_2050
+                          component: icon
                           props:
-                            text: Supplier invoice total £240.00 · £140.00 still due
-                            variant: meta
-                    - id: text_2049
-                      component: text
+                            name: chevron-right
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: supplier_224_paid
+                      equals: false
+                - id: stack_3942
+                  component: stack
+                  props:
+                    gap: 16
+                  children:
+                    - id: paragraph_3940
+                      component: paragraph
                       props:
-                        text: Open invoice
-                    - id: icon_2050
-                      component: icon
+                        text: >-
+                          SP-224 · £240.00 paid · £0.00 due. The original £100.00 and subsequent £140.00
+                          payment are retained.
+                    - id: button_3941
+                      component: button
                       props:
-                        name: chevron-right
-            - id: section_8817
+                        label: View supplier invoice
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: supplier_bill
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: supplier_224_paid
+                      equals: true
+            - id: section_9233
               component: section
               props: {}
               surface: false
@@ -130,16 +167,16 @@ page:
                   sizeKey: help_size_supplier_payment
                   collapsedKey: help_supplier_payment
               children:
-                - id: heading_8814
+                - id: heading_9230
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8815
+                - id: paragraph_9231
                   component: paragraph
                   props:
                     text: Studio Power · payment
-                - id: button_8808
+                - id: button_9224
                   component: button
                   props:
                     label: Ask agent
@@ -164,7 +201,7 @@ page:
                       value: Studio Power · payment · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8816
+                - id: button_9232
                   component: button
                   props:
                     label: Close panel
@@ -178,13 +215,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8821
+        - id: text_9237
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_8822
+        - id: button_9238
           component: button
           props:
             label: Switch team
@@ -195,7 +232,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8823
+        - id: nav_9239
           component: nav
           props:
             items:
@@ -221,7 +258,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8824
+        - id: nav_9240
           component: nav
           props:
             items:

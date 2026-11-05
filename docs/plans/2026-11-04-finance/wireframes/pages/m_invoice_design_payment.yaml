@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21037
+        - id: row_21573
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21035
+            - id: button_21571
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_design_issued
-            - id: icon_21036
+            - id: icon_21572
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21034
+            - id: heading_21570
               component: heading
               props:
                 text: Payment · Design services INV-015
                 level: 1
               size:
                 width: 180
-            - id: button_21033
+            - id: button_21569
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21042
+        - id: divider_21578
           component: divider
           props: {}
         - id: paragraph_3451
@@ -78,13 +78,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21043
+        - id: text_21579
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21044
+        - id: button_21580
           component: button
           props:
             label: Switch team
@@ -95,7 +95,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21045
+        - id: button_21581
           component: button
           props:
             label: Finance menu
@@ -114,16 +114,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21038
+        - id: heading_21574
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21039
+        - id: paragraph_21575
           component: paragraph
           props:
             text: Payment · Design services INV-015
-        - id: button_21032
+        - id: button_21568
           component: button
           props:
             label: Ask agent
@@ -136,7 +136,7 @@ page:
               value: Payment · Design services INV-015 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21040
+        - id: button_21576
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20357
+        - id: row_20893
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20355
+            - id: button_20891
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_pay_new
-            - id: icon_20356
+            - id: icon_20892
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_20354
+            - id: heading_20890
               component: heading
               props:
                 text: Review new supplier payment
                 level: 1
               size:
                 width: 180
-            - id: button_20353
+            - id: button_20889
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20362
+        - id: divider_20898
           component: divider
           props: {}
         - id: paragraph_3264
@@ -73,6 +73,10 @@ page:
             variant: primary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: supplier_224_paid
+              value: true
             - type: navigation
               targetRoute: m_supplier_bill_paid
         - id: button_3266
@@ -87,13 +91,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20363
+        - id: text_20899
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20364
+        - id: button_20900
           component: button
           props:
             label: Switch team
@@ -104,7 +108,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20365
+        - id: button_20901
           component: button
           props:
             label: Finance menu
@@ -123,16 +127,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20358
+        - id: heading_20894
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20359
+        - id: paragraph_20895
           component: paragraph
           props:
             text: Review new supplier payment
-        - id: button_20352
+        - id: button_20888
           component: button
           props:
             label: Ask agent
@@ -145,7 +149,7 @@ page:
               value: Review new supplier payment · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20360
+        - id: button_20896
           component: button
           props:
             label: Close panel

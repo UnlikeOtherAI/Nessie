@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18605
+        - id: row_19141
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18603
+            - id: button_19139
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_suppliers
-            - id: icon_18604
+            - id: icon_19140
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18602
+            - id: heading_19138
               component: heading
               props:
                 text: Studio Power
                 level: 1
               size:
                 width: 180
-            - id: button_18601
+            - id: button_19137
               component: button
               props:
                 label: Chat
@@ -57,75 +57,112 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18610
+        - id: divider_19146
           component: divider
           props: {}
-        - id: paragraph_2347
-          component: paragraph
+        - id: stack_3935
+          component: stack
           props:
-            text: Utilities · GBP
-        - id: section_2353
-          component: section
-          props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 8
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: m_supplier_bill
+            gap: 16
           children:
-            - id: stack_2350
-              component: stack
+            - id: paragraph_2347
+              component: paragraph
               props:
-                gap: 4
-              size:
-                width: 100%
+                text: Utilities · GBP
+            - id: section_2353
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_bill
               children:
-                - id: text_2348
+                - id: stack_2350
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_2348
+                      component: text
+                      props:
+                        text: SP-224
+                    - id: text_2349
+                      component: text
+                      props:
+                        text: 1 Nov · due 15 Nov · reviewed supplier invoice
+                        variant: meta
+                - id: text_2351
                   component: text
                   props:
-                    text: SP-224
-                - id: text_2349
-                  component: text
+                    text: £140.00 due
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_2352
+                  component: icon
                   props:
-                    text: 1 Nov · due 15 Nov · reviewed supplier invoice
-                    variant: meta
-            - id: text_2351
-              component: text
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: button_2354
+              component: button
               props:
-                text: £140.00 due
-              size:
-                width: 98
-                minWidth: 86
-            - id: icon_2352
-              component: icon
-              props:
-                name: chevron-right
-              size:
-                width: 16
-                minWidth: 16
-        - id: button_2354
-          component: button
+                label: View unpaid supplier invoices
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_payables
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: supplier_224_paid
+              equals: false
+        - id: stack_3938
+          component: stack
           props:
-            label: View unpaid supplier invoices
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_payables
+            gap: 16
+          children:
+            - id: paragraph_3936
+              component: paragraph
+              props:
+                text: >-
+                  SP-224 · £240.00 paid · £0.00 due. The original £100.00 and subsequent £140.00 payment are
+                  retained.
+            - id: button_3937
+              component: button
+              props:
+                label: View supplier invoice
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_bill
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: supplier_224_paid
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18611
+        - id: text_19147
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18612
+        - id: button_19148
           component: button
           props:
             label: Switch team
@@ -136,7 +173,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18613
+        - id: button_19149
           component: button
           props:
             label: Finance menu
@@ -155,16 +192,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18606
+        - id: heading_19142
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18607
+        - id: paragraph_19143
           component: paragraph
           props:
             text: Studio Power
-        - id: button_18600
+        - id: button_19136
           component: button
           props:
             label: Ask agent
@@ -177,7 +214,7 @@ page:
               value: Studio Power · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18608
+        - id: button_19144
           component: button
           props:
             label: Close panel

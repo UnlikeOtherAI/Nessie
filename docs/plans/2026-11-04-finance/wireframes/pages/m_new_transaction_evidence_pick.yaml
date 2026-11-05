@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21464
+        - id: row_22000
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21462
+            - id: button_21998
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_new
-            - id: icon_21463
+            - id: icon_21999
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21461
+            - id: heading_21997
               component: heading
               props:
                 text: Choose evidence for OfficeLab
                 level: 1
               size:
                 width: 180
-            - id: button_21460
+            - id: button_21996
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21469
+        - id: divider_22005
           component: divider
           props: {}
         - id: section_3400
@@ -119,13 +119,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21470
+        - id: text_22006
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21471
+        - id: button_22007
           component: button
           props:
             label: Switch team
@@ -136,7 +136,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21472
+        - id: button_22008
           component: button
           props:
             label: Finance menu
@@ -155,16 +155,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21465
+        - id: heading_22001
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21466
+        - id: paragraph_22002
           component: paragraph
           props:
             text: Choose evidence for OfficeLab
-        - id: button_21459
+        - id: button_21995
           component: button
           props:
             label: Ask agent
@@ -177,7 +177,7 @@ page:
               value: Choose evidence for OfficeLab · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21467
+        - id: button_22003
           component: button
           props:
             label: Close panel
