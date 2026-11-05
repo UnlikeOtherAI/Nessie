@@ -14,7 +14,8 @@ const miss = (input = 'no match'): RecordedToolResult =>
 const stop = async () => ({ decision: 'stop' as const, reason: 'No relevant new lead.', nextStep: 'Ask for the document location.' })
 
 test('normal lookup and failed search incur no continuation call', async () => {
-  for (const records of [{}, { first: miss() }, { failed: { ...miss(), success: false } }]) {
+  const cases: Array<Record<string, RecordedToolResult>> = [{}, { first: miss() }, { failed: { ...miss(), success: false } }]
+  for (const records of cases) {
     const controller = createDiscoveryContinuation()
     await controller.assess([call('next')], records, async () => { assert.fail('unnecessary classifier') })
     assert.equal(controller.deferred('kb_search', {}, 'next'), null)

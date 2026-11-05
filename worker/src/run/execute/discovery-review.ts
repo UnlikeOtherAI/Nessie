@@ -47,17 +47,17 @@ export const reviewDiscovery = async (input: {
   const state = JSON.parse(redactDetectedSecrets(JSON.stringify({ request, ...input.evidence }))) as Record<string, unknown>
   if (input.inference.decide) {
     try {
-    const answers = await input.inference.decide({
-      state,
-      questions: { continuation: decisionChoice(instructions, {
-        continue: 'The proposed calls have a concrete new prospect worth investigating for this request.',
-        review: 'The proposed calls repeat covered ground, lack a relevant lead, or need a written redirection.',
-      }) },
-      timeoutMs: 4000,
-    })
-    if (confidentChoice(answers, 'continuation', 0.9) === 'continue') {
-      return { decision: 'continue', reason: 'The proposed calls have a concrete new prospect.' }
-    }
+      const answers = await input.inference.decide({
+        state,
+        questions: { continuation: decisionChoice(instructions, {
+          continue: 'The proposed calls have a concrete new prospect worth investigating for this request.',
+          review: 'The proposed calls repeat covered ground, lack a relevant lead, or need a written redirection.',
+        }) },
+        timeoutMs: 4000,
+      })
+      if (confidentChoice(answers, 'continuation', 0.9) === 'continue') {
+        return { decision: 'continue', reason: 'The proposed calls have a concrete new prospect.' }
+      }
     } catch (error) {
       input.signal?.throwIfAborted()
       if (isRootAllowanceExhausted(error)) throw error
