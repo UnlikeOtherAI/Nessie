@@ -12,6 +12,7 @@ const objectId = z.string().min(1).max(200).describe('An object id from nessie_c
 const recordId = z.string().min(1).max(200).describe('A native CRM record id from the record list or create result.')
 const Scope = z.object({ kind: CrmRecordKindSchema, objectId: objectId.optional() }).strict()
 const Record = Scope.extend({ recordId })
+const Create = CrmRecordWriteSchema.required({ idempotencyKey: true })
 const Anchor = z.object({ objectId, recordId }).strict()
 const List = z.object({ kind: CrmRecordKindSchema, objectId: objectId.optional(),
   role: ClientProfileRoleSchema.optional(), query: z.string().trim().min(1).max(200).optional(),
@@ -57,13 +58,14 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_clients_crm_record_create', title: 'Create a CRM record', effect: 'write',
-    inputSchema: { ...Scope.shape, record: CrmRecordWriteSchema },
+    inputSchema: { ...Scope.shape, record: Create },
     description: 'Create a record using fields and authority/schema revisions from the live object schema. '
       + 'Structured opening hours, JSON and custom fields retain their schema types. Nothing is sent to customers. '
+      + 'Reuse its UUID idempotencyKey and exact original body after a lost response; do not issue a second key. '
       + 'A native confirmation or approval remains for a person to answer in Clients.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
       crm.records.write(context.actorContext, { ...scope, ...Scope.parse({ kind: input.kind,
-        objectId: input.objectId }) }, { ...CrmRecordWriteSchema.parse(input.record), operation: 'create' })),
+        objectId: input.objectId }) }, { ...Create.parse(input.record), operation: 'create' })),
   },
   {
     name: 'nessie_clients_crm_record_update', title: 'Update a CRM record', effect: 'write',

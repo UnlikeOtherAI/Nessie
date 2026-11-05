@@ -106,3 +106,19 @@ The exact-write fixtures also cover request deletion during judgement, current
 source-admission revocation and server-resolved native display-name/anchor
 changes before consumption. Real target reads retain their separate registry,
 human/team and native visibility checks; no model-supplied label is admitted.
+
+## Create-response recovery
+
+Public MCP create requires `record.idempotencyKey`, one UUID retained with the
+exact original body. Exercise accepted-create/lost-response and a retry after
+canonical finish bumped the authority cache revision: it must return the same
+native record id and leave one record. A changed value/target under that key
+must refuse; a new stale key is a fresh write and must also refuse. Revoking
+the current native read/authority grant must prevent replay from disclosing an
+old result. Internal creates instead bind the server-owned dispatch row and
+canonical argument hash; a forged tool-call id or changed body stops before CRM.
+
+The API/worker `test:clients-management` gates cover these controlled loss
+boundaries and preserve ordinary unknown-effect behavior. An unresolved double
+network loss is still unknown, never permission for a second key or deletion.
+The UI reviewer owns the routed headless create/reload/confirmation journeys.

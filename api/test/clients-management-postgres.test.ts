@@ -12,6 +12,7 @@ import { buildNessieMcpServer } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { commsStagesReaderFor } from '../src/routes/comms/overview.js'
 import { outreachWorld } from './outreach-fixture.js'
+import { clientsRecordCreateArgumentsHash } from '@nessie/runtime'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -24,7 +25,8 @@ dbTest('a live PA prepares native outreach wording and public MCP reads the same
     userId: seed.manager.id, role: 'user', content: 'Ulož mi prosím páteční text.' } })
   const run = await prisma.run.create({ data: { agentId: home.agentId, threadId: home.threadId,
     triggerMessageId: trigger.id, status: 'running' } })
-  for (const toolId of ['clients_template_manage', 'clients_crm_watch']) await prisma.toolRegistryEntry.create({ data: {
+  for (const toolId of ['clients_template_manage', 'clients_crm_watch', 'clients_crm_record_write'])
+    await prisma.toolRegistryEntry.create({ data: {
     organizationId: seed.organizationId, scopeKey: 'builtin', toolId, builtin: true, enabled: true,
     handlerKind: 'builtin', label: toolId, description: 'Isolated management fixture',
     overview: 'Isolated management fixture', safe: false,
@@ -79,6 +81,18 @@ dbTest('a live PA prepares native outreach wording and public MCP reads the same
   const watch = await client.callTool({ name: 'nessie_clients_crm_watch_get', arguments: { recordId: randomUUID() } })
   assert.equal(watch.isError, false)
   assert.deepEqual(JSON.parse((watch.content as { text: string }[])[0]!.text), { watch: null })
+  const crmInput = { action: 'create' as const, object: { kind: 'businesses' as const }, record: {
+    authorityVersion: 'v1', schemaVersion: 's1', values: { name: 'Exact café' } } }
+  const crmRequest: CommsContactAgentRequest = { agentId: home.agentId, runId: run.id, toolCallId: 'crm-call',
+    actorContext: { ...actor, actionContext: { ...actor.actionContext, toolId: 'clients_crm_record_write' } },
+    action: { operation: 'client_management', management: { tool: 'clients_crm_record_write', input: crmInput } } }
+  await assert.rejects(execute(crmRequest), /CRM_CREATE_DISPATCH_REQUIRED/)
+  await prisma.runToolEffect.create({ data: { runId: run.id, toolCallId: 'crm-call',
+    toolName: 'clients_crm_record_write', state: 'dispatched',
+    argumentsHash: clientsRecordCreateArgumentsHash(crmInput) } })
+  await assert.rejects(execute({ ...crmRequest, action: { operation: 'client_management', management: {
+    tool: 'clients_crm_record_write', input: { ...crmInput, record: { ...crmInput.record,
+      values: { name: 'Different body under original dispatch' } } } } } }), /CRM_CREATE_DISPATCH_REQUIRED/)
   await assert.rejects(prepareClientsManagementActor(deps, { ...request({ action: 'template_get',
     templateId: created.template.id }), actorContext: { ...actor, actionContext: { ...actor.actionContext,
       channelId: randomUUID() } } }, 'clients_template_manage'), /CLIENTS_MANAGEMENT_FORBIDDEN/)

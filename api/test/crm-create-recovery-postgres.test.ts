@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test, { type TestContext } from 'node:test'
+import { PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext, CrmField, CrmRecord } from '@nessie/schemas'
+import { createCrmRecordService } from '../src/services/comms/crm-records/service.js'
+import { CrmRecordError, type CrmRecordProvider } from '../src/services/comms/crm-records/provider.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+const world = async (t: TestContext) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const organization = await prisma.organization.create({ data: { externalOrgId: `create-org-${suffix}` } })
+  const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Create recovery' } })
+  const team = await prisma.team.create({ data: { projectId: project.id,
+    externalOrgId: organization.externalOrgId, externalTeamId: `create-team-${suffix}` } })
+  const authority = await prisma.commsCrmAuthority.create({ data: { organizationId: organization.id,
+    teamId: team.id, provider: 'deepcrm', connectionRef: 'recovery', externalOrgId: organization.externalOrgId,
+    externalTeamId: team.externalTeamId, objectType: 'person', displayNameAttribute: 'name' } })
+  t.after(async () => {
+    await prisma.commsCrmCreateAttempt.deleteMany({ where: { organizationId: organization.id } })
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.$disconnect()
+  })
+  const actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: randomUUID(), roles: ['member'] },
+    tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: suffix,
+      uoaTeamRoles: { [team.externalTeamId!]: 'member' }, uoaIdentity: { subject: `create-person-${suffix}`,
+        tokenVersion: 1, organizationId: organization.externalOrgId!, teamId: team.externalTeamId! } } }
+  const field: CrmField = { key: 'name', label: 'Name', description: '', type: 'text', multiple: false,
+    required: true, readOnly: false, custom: false, archivable: false, options: [], hasDefault: false }
+  const state = { loseNativeResponse: false, readAllowed: true, creates: 0, nativeKeys: [] as string[] }
+  const native = new Map<string, CrmRecord>()
+  const provider: CrmRecordProvider = { schema: async () => ({ objectId: 'company-object', objectType: 'company',
+    nameField: 'name', schemaVersion: 'schema-1', fields: [field] }),
+  list: async () => ({ records: [...native.values()], nextCursor: null }),
+  get: async id => {
+    if (!state.readAllowed) throw new CrmRecordError(403, 'CRM_UNAUTHORIZED')
+    const record = [...native.values()].find(row => row.id === id)
+    assert.ok(record); return record
+  },
+  create: async (values, key) => {
+    assert.ok(key?.startsWith('nessie:crm:create:'))
+    state.nativeKeys.push(key)
+    let record = native.get(key)
+    if (!record) {
+      state.creates += 1
+      record = { id: `record-${state.creates}`, displayName: String(values.name), values,
+        version: '1', redactedKeys: [] }
+      native.set(key, record)
+    }
+    if (state.loseNativeResponse) { state.loseNativeResponse = false; throw new Error('accepted response lost') }
+    return { state: 'done', recordId: record.id }
+  },
+  update: async () => { throw new Error('unexpected update') },
+  defineField: async () => { throw new Error('unexpected define') },
+  updateField: async () => { throw new Error('unexpected field update') },
+  archiveField: async () => { throw new Error('unexpected archive') } }
+  const service = createCrmRecordService({ prisma, encryptionKeyRing: 'isolated-recovery-key',
+    secretResolver: { resolve: async () => null },
+    deepCrm: { mcpUrl: 'https://crm.example.test/mcp', identity: null },
+    resolveProvider: async () => provider })
+  const scope = { kind: 'businesses' as const, provider: 'deepcrm' as const,
+    teamId: team.id, objectId: 'company-object' }
+  const body = { operation: 'create' as const, authorityVersion: authority.updatedAt.toISOString(),
+    schemaVersion: 'schema-1', values: { name: 'Falkirk accepted photo record' }, idempotencyKey: randomUUID() }
+  return { prisma, actor, authority, service, scope, body, state }
+}
+
+dbTest('lost native and canonical finish responses reconcile the original accepted record', async t => {
+  const f = await world(t)
+  f.state.loseNativeResponse = true
+  await assert.rejects(f.service.write(f.actor, f.scope, f.body), /accepted response lost/)
+  const pending = await f.prisma.commsCrmCreateAttempt.findFirstOrThrow({ where: { teamId: f.scope.teamId } })
+  assert.equal(pending.state, 'pending')
+  assert.equal(f.state.creates, 1)
+  const recovered = await f.service.write(f.actor, f.scope, f.body)
+  assert.deepEqual(recovered, { state: 'done', recordId: 'record-1' })
+  assert.equal(f.state.creates, 1)
+  assert.equal(f.state.nativeKeys.length, 2)
+  assert.equal(f.state.nativeKeys[0], f.state.nativeKeys[1])
+  const bumped = await f.prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: f.authority.id } })
+  assert.notEqual(bumped.updatedAt.toISOString(), f.body.authorityVersion)
+  // The caller lost `recovered` after canonical finish. Its exact original body still works.
+  assert.deepEqual(await f.service.write(f.actor, f.scope, f.body), recovered)
+  assert.equal(f.state.nativeKeys.length, 2, 'completed receipt uses a fresh native read, not another create')
+  const receipt = await f.prisma.commsCrmCreateAttempt.findUniqueOrThrow({ where: { id: pending.id } })
+  assert.equal(receipt.state, 'done')
+  assert.ok(!JSON.stringify(receipt).includes(f.body.values.name), 'receipt stores no CRM field values')
+})
+
+dbTest('key reuse cannot change values or target, or turn a stale fresh create into a replay', async t => {
+  const f = await world(t)
+  await f.service.write(f.actor, f.scope, f.body)
+  await assert.rejects(f.service.write(f.actor, f.scope, { ...f.body, values: { name: 'Another café' } }),
+    { code: 'CRM_CREATE_ATTEMPT_CHANGED' })
+  await assert.rejects(f.service.write(f.actor, { ...f.scope, objectId: 'other-object' }, f.body),
+    { code: 'CRM_CREATE_ATTEMPT_CHANGED' })
+  await assert.rejects(f.service.write(f.actor, f.scope, { ...f.body, idempotencyKey: randomUUID() }),
+    { code: 'CRM_AUTHORITY_CHANGED', createAttemptState: 'not_applied' })
+  assert.equal(f.state.creates, 1)
+})
+
+dbTest('recovery rechecks current native access and actual authority binding', async t => {
+  const f = await world(t)
+  await f.service.write(f.actor, f.scope, f.body)
+  f.state.readAllowed = false
+  await assert.rejects(f.service.write(f.actor, f.scope, f.body), { code: 'CRM_UNAUTHORIZED' })
+  f.state.readAllowed = true
+  await f.prisma.commsCrmAuthority.update({ where: { id: f.authority.id }, data: { connectionRef: 'switched' } })
+  await assert.rejects(f.service.write(f.actor, f.scope, f.body), { code: 'CRM_AUTHORITY_CHANGED' })
+  assert.equal(f.state.creates, 1)
+})
+
+dbTest('only a proved pre-dispatch refusal releases an attempt; pending native work never does', async t => {
+  const f = await world(t)
+  await assert.rejects(f.service.write(f.actor, f.scope, { ...f.body, values: { unknown_field: 'invalid' } }),
+    { code: 'CRM_FIELD_NOT_WRITABLE', createAttemptState: 'not_applied' })
+  assert.equal(f.state.creates, 0)
+  const terminal = await f.prisma.commsCrmCreateAttempt.findFirstOrThrow({ where: { teamId: f.scope.teamId } })
+  assert.equal(terminal.state, 'not_applied')
+  f.state.loseNativeResponse = true
+  await assert.rejects(f.service.write(f.actor, f.scope, { ...f.body, idempotencyKey: randomUUID() }),
+    error => error instanceof Error && !('createAttemptState' in error))
+  assert.equal(f.state.creates, 1)
+})

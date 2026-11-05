@@ -51,6 +51,7 @@ export type CommsContactAgentOperation = z.infer<typeof CommsContactAgentOperati
 export const CommsContactAgentRequestSchema = z.object({
   agentId: Uuid,
   runId: Uuid,
+  toolCallId: z.string().min(1).max(200).optional(),
   actorContext: AuthorizedActionContextSchema,
   action: CommsContactAgentOperationSchema,
 }).strict()
