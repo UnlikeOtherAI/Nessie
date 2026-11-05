@@ -116,7 +116,18 @@ try {
       })
       const page = await context.newPage()
       const errors = []
+      const diagnostics = []
+      const pending = new Set()
       page.on('pageerror', (error) => errors.push(error.stack ?? String(error)))
+      page.on('console', (message) => {
+        if (message.type() === 'error' || message.type() === 'warning') diagnostics.push(message.text())
+      })
+      page.on('request', (request) => pending.add(request))
+      page.on('requestfinished', (request) => pending.delete(request))
+      page.on('requestfailed', (request) => {
+        pending.delete(request)
+        diagnostics.push(`${new URL(request.url()).pathname}: ${request.failure()?.errorText}`)
+      })
       const name = `${viewport.name}-${refused ? 'refused' : 'created'}`
       const until = async (check, what) => {
         for (let tries = 0; tries < 300 && !check(); tries += 1) await page.waitForTimeout(100)
@@ -204,8 +215,11 @@ try {
         assert.deepEqual(errors, [])
         console.log(`PASS ${viewport.name} ${refused ? 'refused set lands on Credits and billing' : 'created and set'}`)
       } catch (error) {
+        await writeFile(resolve(proofDir, `${name}-document.html`), await page.content())
+
         await writeFile(resolve(proofDir, `${name}-diagnostic.txt`),
-          `${page.url()}\n${steps.join('\n')}\n${await page.locator('body').innerText()}\n${errors.join('\n')}`)
+          `${page.url()}\n${steps.join('\n')}\n${await page.locator('body').innerText()}\n${errors.join('\n')}\n`
+          + `${diagnostics.join('\n')}\nPending: ${[...pending].map((request) => new URL(request.url()).pathname).join('\n')}`)
         throw error
       } finally { await context.close() }
     }
