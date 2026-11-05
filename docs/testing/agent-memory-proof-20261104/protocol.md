@@ -311,3 +311,23 @@ ranking rule or permission is added. Verify a real memory_save and recall
 in a non-DM room preserves procedural and offers the full-body reader, while
 existing scope-boundary checks still apply. The running 6b40 study is not
 relabeled with this later projection repair.
+
+
+## Writer correction after the complete selection audit
+
+The completed 6b40 answers show two concrete writer failures. NF-01 repeat 1
+returned unanchored prose in content while putting the formatted workflow
+only in generalised, so no valid learned document was acquired. All three
+native original contents themselves omitted the observed folder year; this
+was not a storage redaction of an otherwise complete original. Clarify that
+learned content itself must have the existing anchored format, with the
+preference-only agentDocument/cardSlot fields null. Ask the original content
+to preserve non-secret observed conventions and slot bindings once in its
+evidence section instead of assuming a varying-value rule from one example.
+
+Keep the existing private-source identifiers, source audience, team-widening
+guards and generalised-text redaction rules. This does not permit private
+bindings in a broader copy. Keep the same writer/output limits and add no
+repair-model call. Validate new capture through the real local CLI and a
+normal browser creation flow before claiming the correction works. The old
+54 cases remain failed/inconclusive where recorded; confirmation is unread.
