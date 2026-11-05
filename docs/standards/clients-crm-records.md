@@ -375,3 +375,8 @@ ordinary public catalogue. Installation binds the exact reviewed proposal hash
 and authority/schema revisions and keeps the canonical administrator check.
 Neither adapter can accept a native continuation. No profile setup UI is
 restored, and saving a photo does not justify installing a whole profile.
+
+Directory failures distinguish an unconfigured record type, incompatible live
+schema and conflicting setup. They point to the existing assistant for review,
+not a removed setup page. A failed empty read never claims there are no
+records; the empty-state action returns only after a successful empty read.
