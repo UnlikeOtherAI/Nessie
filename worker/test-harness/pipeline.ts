@@ -15,6 +15,7 @@ import {
   PgQueueProvider,
   PgRealtimeTransport,
   recordInferenceUsage,
+  type ModelUsageSink,
 } from '@nessie/runtime'
 import {
   RunExecuteJobPayloadSchema,
@@ -218,14 +219,14 @@ export const startMockPipeline = async (
   const pgListener = createPgListener(databaseUrl)
   const queueProvider = new PgQueueProvider(pool, { listener: pgListener })
   const realtimeTransport = new PgRealtimeTransport(pool, databaseUrl)
+  const recordUsage: ModelUsageSink = (invocations, attribution) =>
+    recordInferenceUsage(prisma, { attribution, invocations })
   const modelClient = createModelClient(config.model, {
     systemComponent: input.systemComponent ?? 'mock-llm-harness',
     ...(input.useConfiguredEmbedding ? { embedding: config.embedding } : {}),
     // Live learning needs the same shared-client ledger as production: embedding
     // and utility calls outside executeRunJob otherwise disappear from ECO-01.
-    ...(input.recordModelUsage ? { recordUsage: async (invocations, attribution) => {
-      await recordInferenceUsage(prisma, { attribution, invocations })
-    } } : {}),
+    ...(input.recordModelUsage ? { recordUsage } : {}),
   })
 
   const deps: ExecutionDependencies = {
