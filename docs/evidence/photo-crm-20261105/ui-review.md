@@ -453,3 +453,59 @@ passed. The final manifest/table and complete per-side stdout now include the
 contact doorway, invalid-list recovery, lost initial confirmation and corrected
 blocked-save cases. Backend receipt/cache-drift acceptance is independently
 owned by the coordinator/MCP reviewer. No native build was run.
+
+## Round 6 — final independent UI audit
+
+Reviewed integrated revision
+`a0df0edfe91c704b40f9bd0fc8979f7c18965ffd`, after all five fix rounds.
+There are no remaining actionable UI simplicity or reachability findings in
+this review's scope. This was the sixth and final pass; no seventh round was
+started. `git diff 4ab934b734 HEAD -- admin/src` is empty, and the integrated
+original-base whitespace check passes. The latest receipt/confirmation and
+staged field-presentation contracts were read against the existing UI state
+machine. They retain the tested body/key, same-token initial-challenge recovery,
+explicit Confirm, lost-confirm original-POST reconciliation and safe-not-applied
+release. No renderer or contract mismatch was found that justified repeating
+unchanged browser suites.
+
+The existing Businesses/person record is the hours home; populated values are
+visible directly and More fields remains the optional-field doorway. Services
+stay on their channel; app, account and checked tools state the saved authority
+without clearing it. Template fields expose permitted native choices and name
+validation. Model failures use one truthful notice and the existing contextual
+assistant. Add business and Add contacts share the frozen-attempt form; their
+existing submit controls become Retry when required. The unknown-result notice
+and accurate keep-window-open failure text each name a real next action.
+No extra setup wizard, telemetry panel, debug identifier list or duplicate CRM
+view was introduced. Advanced model administration remains machine-only.
+
+Current implementation anchors at the reviewed revision:
+
+| Capability | File and symbol |
+| --- | --- |
+| Read-only hours | `CrmOpeningHoursInput.tsx:11`, `CrmOpeningHoursValue`; `CrmFieldControl.tsx:105` typed gate |
+| Preserved connector inspection | `ServiceCapabilityEditor.tsx:23`, `ConnectorPicker`; `endpoint-services.ts:26`, `withConnections` |
+| Native template field choice | `outreach-templates/FieldsSection.tsx:30`, `FieldsSection` |
+| Native field values | `outreach/record-fields.ts:46`, `createOutreachRecordFields` |
+| Truthful directory failures | `CrmDirectoryPage.tsx:203`, failed-empty branch |
+| Frozen create and confirmation | `use-crm-create-draft.ts:14`; `CreateCrmRecordForm.tsx:141`, feedback; `:147`, confirm |
+| Contact recovery doorway | `AddContactsDialog.tsx:203`, existing footer; `:287`, shared recovery callback |
+
+All source/evidence work for this reviewer is committed and pushed. The final
+comparison has 22 state/device rows and 40 images; every recorded image SHA-256
+was rechecked successfully. The final admin TypeScript, focused TS/MJS lint,
+seven-language translation checks and scoped controlled-provider browser flows
+passed on the permitted Windows Minis fallback. Earlier focused PostgreSQL
+outreach/services gates passed with zero skipped database cases, as recorded
+above. No native application build was needed or run.
+
+This is an independent UI/source and controlled-provider result. It does not
+claim that a real photo was parsed, that production Full Send accepted a write,
+that production native policy/approval succeeded, or that UI/MCP independently
+read back the real saved cafe. The coordinator owns that live acceptance and
+current integrated API/worker gates; the MCP reviewer owns remaining adapter
+coverage. The initial native challenge and cache-only confirmation source fixes
+are now present, but their actual native execution/maintenance results are not
+substituted by these browser fixtures. Maxis's partial prepared review worktree
+and both owned Minis review/baseline worktrees remain preserved for integration
+and evidence review; they are not silently cleaned before final delivery.
