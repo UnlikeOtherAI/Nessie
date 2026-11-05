@@ -4,6 +4,7 @@
 // test/query-key-invariants.test.ts.
 
 export const knowledgeKeys = {
+  packageConversation: (pageId: string) => ['knowledge-page', pageId, 'package-conversation'] as const,
   pageAll: ['knowledge-page'] as const,
   pagesAll: ['knowledge-pages'] as const,
   latestAll: ['knowledge-latest'] as const,

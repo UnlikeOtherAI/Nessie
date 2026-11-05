@@ -125,6 +125,9 @@ importers:
       '@nessie/website-chat':
         specifier: workspace:*
         version: link:../packages/website-chat
+      '@nessie/wireframes':
+        specifier: workspace:*
+        version: link:../packages/wireframes
       '@puckeditor/core':
         specifier: 0.23.0
         version: 0.23.0(@floating-ui/dom@1.8.0)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(immer@11.1.16)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(use-sync-external-store@1.6.0(react@19.2.4))
@@ -999,6 +1002,9 @@ importers:
       '@nessie/spreadsheet':
         specifier: workspace:*
         version: link:../spreadsheet
+      '@nessie/wireframes':
+        specifier: workspace:*
+        version: link:../wireframes
       '@prisma/client':
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
@@ -1408,6 +1414,19 @@ importers:
       vite:
         specifier: ^7.1.10
         version: 7.3.2(@types/node@22.20.1)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.48.0)(tsx@4.21.0)(yaml@2.9.0)
+
+  packages/wireframes:
+    dependencies:
+      js-yaml:
+        specifier: ^4.1.0
+        version: 4.1.1
+      wireframes:
+        specifier: github:UnlikeOtherAI/wireframes#f9d4ad51b4111b359483c1f8159189812662da8f
+        version: https://codeload.github.com/UnlikeOtherAI/wireframes/tar.gz/f9d4ad51b4111b359483c1f8159189812662da8f
+    devDependencies:
+      esbuild:
+        specifier: ^0.27.7
+        version: 0.27.7
 
   packages/xero-connect:
     dependencies:
@@ -4600,10 +4619,12 @@ packages:
   '@smithy/core@3.24.7':
     resolution: {integrity: sha512-KoUi4M1f3BG6kzN1FnCwL7oyFptTbyBJKjR6yhSib+JHRdUmM1o+VwsFtJ66NZCkCzVfJMWRHJNo0R0jznp0Pg==}
     engines: {node: '>=18.0.0'}
+    deprecated: Deprecated due to a bug in custom logger data redaction. See https://github.com/aws/aws-sdk-js-v3/issues/8393.
 
   '@smithy/core@3.33.3':
     resolution: {integrity: sha512-CsOeKq/9kA3y6VJHt+/+VTCtBaxJ4OTFpgrjIUhPpDIKxBci1k2bJaQASF2h/ELWrulGp+t97DZ0mevfAD8idg==}
     engines: {node: '>=18.0.0'}
+    deprecated: Deprecated due to a bug in custom logger data redaction. See https://github.com/aws/aws-sdk-js-v3/issues/8393.
 
   '@smithy/credential-provider-imds@4.3.9':
     resolution: {integrity: sha512-ZlfJ/4Fa3jYb+3eaohPfG9utX9HmdhFNcFtpoGAhUhdynAOmGXtmigbi7eEiONKM+ykHw8RwKuDEb85Lx7t7fA==}
@@ -9825,6 +9846,10 @@ packages:
     resolution: {integrity: sha512-hUrmaWBdVDcxvYqnyh09zunKzROWjbZTiNy8dBEjkS7ehEDQibXJ7XvlmtbwuTclUiIyN+CyXQD4Vmko8fNm8w==}
     engines: {node: '>=8'}
     hasBin: true
+
+  wireframes@https://codeload.github.com/UnlikeOtherAI/wireframes/tar.gz/f9d4ad51b4111b359483c1f8159189812662da8f:
+    resolution: {tarball: https://codeload.github.com/UnlikeOtherAI/wireframes/tar.gz/f9d4ad51b4111b359483c1f8159189812662da8f}
+    version: 1.0.0
 
   word-extractor@1.0.4:
     resolution: {integrity: sha512-PyAGZQ2gjnVA5kcZAOAxoYciCMaAvu0dbVlw/zxHphhy+3be8cDeYKHJPO8iedIM3Sx0arA/ugKTJyXhZNgo6g==}
@@ -19696,6 +19721,8 @@ snapshots:
     dependencies:
       siginfo: 2.0.0
       stackback: 0.0.2
+
+  wireframes@https://codeload.github.com/UnlikeOtherAI/wireframes/tar.gz/f9d4ad51b4111b359483c1f8159189812662da8f: {}
 
   word-extractor@1.0.4:
     dependencies:

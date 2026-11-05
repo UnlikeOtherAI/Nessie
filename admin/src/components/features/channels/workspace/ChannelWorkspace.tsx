@@ -155,6 +155,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     todosTabAvailable,
     visibleActiveTab,
   } = useChannelTab({
+    messagesOnly: Boolean(scope?.wireframeContext),
     activeChannel,
     boundAgents,
     conversationsColumnFits: conversationsColumn.fits,
@@ -251,6 +252,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
   }
 
   const messageSurface = useChannelMessageSurface({
+    wireframeContext: scope?.wireframeContext,
     activeChannel,
     activeThreadId,
     agents,
@@ -328,6 +330,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
         <div className={scope && (routeTool || messageSurface.replyThread.openRootMessageId)
           ? 'hidden' : 'flex min-h-0 min-w-0 flex-1'} ref={conversationsColumn.ref}>
           {details.screen ?? <ChannelConversationSurface
+            packageEditor={Boolean(scope?.wireframeContext)}
             header={scope?.header(chatToolHeaderActions({
               agents: chatToolAgents, hideConversations: true, onOpenTool: openToolScreen, single: true, t,
             }))}
@@ -484,7 +487,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
             setSelectedMessageAgent(null)
             onSelectAgent(agentId)
           }}
-          onSendAsFile={messageSurface.composer.sendAsFile}
+          onSendAsFile={scope?.wireframeContext ? undefined : messageSurface.composer.sendAsFile}
         />
         {!scope ? <Outlet /> : null}
       </section>

@@ -495,3 +495,5 @@ export * from './telephone-sms-admission.js'
 
 
 export * from './client-task-reminders.js'
+export { WIREFRAME_DESIGNER_BLUEPRINT, WIREFRAME_DESIGNER_SLUG } from './wireframe-designer.js'
+export { ensureWireframeConversation, isWireframeConversation } from './wireframe-conversation.js'

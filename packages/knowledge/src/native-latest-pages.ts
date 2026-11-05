@@ -52,7 +52,7 @@ type LatestSqlRow = {
   // *returned* `'spreadsheet'` — a raw query is not checked against this — and
   // the row then failed `KnowledgeVirtualRowSchema.parse`, so one spreadsheet
   // among the newest pages turned all of Latest into a 500.
-  kind: 'document' | 'file' | 'spreadsheet'
+  kind: KnowledgeVirtualRow['kind']
   title: string
   status: KnowledgePageStatus
   publishedVersionId: string | null
