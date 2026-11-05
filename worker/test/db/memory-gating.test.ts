@@ -186,6 +186,7 @@ runDatabaseTest('raw message capture indexes original text and source without ge
     assert.equal(generativeCalls.length, before, 'the raw copy needs no metadata or reasoning inference')
     const row = await prisma.thought.findUniqueOrThrow({ where: { id: saved.id } })
     assert.equal(row.content, content)
+    assert.equal(row.memoryCategory, 'fact', 'provenance-only metadata uses the existing unclassified fallback')
     assert.deepEqual(row.metadata, { memory_origin: 'user_authored_team_message', source_audience: 'channel',
       source_channel_id: room.channelId, source_message_id: message.id, source_thread_id: thread.id })
     const index = await pool.query('SELECT embedding IS NOT NULL AS indexed FROM thoughts WHERE id=$1', [saved.id])
