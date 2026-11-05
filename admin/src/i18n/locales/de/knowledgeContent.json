@@ -320,7 +320,13 @@
     "title": "Titel",
     "createError": "Das Wireframe konnte nicht erstellt werden. Versuche es erneut.",
     "cancel": "Abbrechen",
-    "create": "Erstellen"
+    "create": "Erstellen",
+    "files": "Dateien",
+    "components": "Komponenten",
+    "pages": "Seiten",
+    "retry": "Erneut versuchen",
+    "expand": "{{name}} aufklappen",
+    "collapse": "{{name}} zuklappen"
   },
   "shareLink": "Link teilen",
   "shareLinkCopied": "Link kopiert. Nur Personen mit Zugriff können ihn öffnen.",

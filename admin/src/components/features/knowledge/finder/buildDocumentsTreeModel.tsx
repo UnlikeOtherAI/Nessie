@@ -1,13 +1,11 @@
 import type { KnowledgeRoot, KnowledgeRootSpace } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
-import type { MouseEvent } from 'react'
 
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import type { IconName } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
 import { ProjectAvatar } from '../../../shared/ProjectAvatar'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
-import { familyForFilename } from '../../../shared/file-icons'
 import { MiddleTruncate } from '../../../shared/MiddleTruncate'
 import type {
   SidebarMenuChildren,
@@ -16,10 +14,12 @@ import type {
   SidebarMenuModel,
   SidebarMenuRow,
 } from '../../../shared/sidebar-menu'
+import { sidebarBranch } from '../../../shared/sidebar-menu'
+import { WireframeFileBranch } from '../wireframe/WireframeFileBranch'
 import { agentDocumentsSpaceDisplayName } from './agent-space-name'
 import type { FinderMenus } from './finder-menu-types'
 import type { FinderRootRow } from './FinderRootColumn'
-import { finderClickOpens, finderRowOpenGesture, type FinderRowProps } from './FinderRow'
+import { documentsTreeIcon, found, namedWith, pressedWith, type Kind } from './documents-tree-rows'
 import { NewFolderRow } from './NewFolderRow'
 import { pageExpansionId } from './useDocumentsTreeExpansion'
 
@@ -77,16 +77,6 @@ export type DocumentsTreeInput = {
   token: string | null
 }
 
-type Kind = NonNullable<FinderRowProps['kind']>
-
-/** A document's mark by what it is; a file's by what its name says it is. */
-export const documentsTreeIcon = (page: Pick<KnowledgePageRecord, 'kind' | 'title'>): IconName => {
-  if (page.kind === 'folder') return 'folder'
-  if (page.kind === 'spreadsheet') return 'spreadsheet'
-  if (page.kind === 'file' && familyForFilename(page.title) === 'image') return 'fileImage'
-  return 'fileText'
-}
-
 export type DocumentsTreePagesInput = Pick<
   DocumentsTreeInput,
   | 'browseTo'
@@ -105,25 +95,6 @@ export type DocumentsTreePagesInput = Pick<
   /** The row on screen: the open document, else the deepest folder browsed to. */
   selectedPageId: string | undefined
 }
-
-// Every click selects; which click *opens* is the row's gesture, and a click
-// that extends a selection opens nothing (`finderClickOpens`).
-const pressedWith = (desktop: boolean) => (kind: Kind, open: () => void) => (event: MouseEvent<HTMLElement>) => {
-  if (finderClickOpens(event, finderRowOpenGesture(kind, desktop),
-    (event.nativeEvent as PointerEvent | undefined)?.pointerType === 'touch')) open()
-}
-
-const found = (id: string, kind: Kind, variant: 'item' | 'root'): SidebarMenuRow['data'] => ({
-  'data-finder-kind': kind,
-  'data-finder-row': id,
-  'data-finder-tree-row': 'true',
-  'data-finder-variant': variant,
-})
-
-const namedWith = (t: TFunction<'knowledgeFinder'>) => (name: string) => ({
-  collapse: t('collapseRow', { name }),
-  expand: t('expandRow', { name }),
-})
 
 /**
  * A space's folders and documents under `parentPath`, with an open folder's
@@ -159,7 +130,7 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
       const path = [...parentPath, page.id]
       const kind: Kind = page.kind
       // A folder a new folder is being named in holds that field, empty or not.
-      const holds = input.createFolderColumnKey === `folder:${page.id}` || input.rowsIn(page.id).length > 0
+      const holds = page.kind === 'package' || input.createFolderColumnKey === `folder:${page.id}` || input.rowsIn(page.id).length > 0
       const open = holds && input.expandedPageIds.has(page.id)
       const draft = page.status === 'draft' && (page.kind === 'document' || page.kind === 'spreadsheet')
       const rowMenu = input.menus
@@ -188,7 +159,7 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
           if (page.kind === 'folder') input.browseTo(path)
           else input.onOpenDocument(page, path)
         }),
-        selection: page.id === selectedPageId ? 'current' : undefined,
+        selection: page.id === selectedPageId ? (page.kind === 'package' ? 'ancestor' : 'current') : undefined,
         // Published is the quiet default; a draft says so.
         trailing: draft ? (
           <Pill radius="chip" size="sm" title={t('draftNotPublished')} tone="warning" uppercase={false}>
@@ -196,7 +167,9 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
           </Pill>
         ) : undefined,
         ...(holds ? {
-          children: { items: open ? pages(path, `folder:${page.id}`) : [], status: 'ready' as const },
+          children: page.kind === 'package'
+            ? sidebarBranch(WireframeFileBranch, { packageId: page.id, spaceId: page.spaceId, documentPath: path })
+            : { items: open ? pages(path, `folder:${page.id}`) : [], status: 'ready' as const },
           expansion: {
             id: pageExpansionId(page.id),
             labels: named(page.title),
@@ -520,3 +493,5 @@ export const buildProjectDocumentsChildren = (input: ProjectDocumentsInput): Sid
     status: 'ready',
   }
 }
+
+export { documentsTreeIcon } from './documents-tree-rows'

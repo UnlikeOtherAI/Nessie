@@ -320,7 +320,13 @@
     "title": "Titolo",
     "createError": "Impossibile creare il wireframe. Riprova.",
     "cancel": "Annulla",
-    "create": "Crea"
+    "create": "Crea",
+    "files": "File",
+    "components": "Componenti",
+    "pages": "Pagine",
+    "retry": "Riprova",
+    "expand": "Espandi {{name}}",
+    "collapse": "Comprimi {{name}}"
   },
   "shareLink": "Condividi link",
   "shareLinkCopied": "Link copiato. Solo chi ha accesso può aprirlo.",

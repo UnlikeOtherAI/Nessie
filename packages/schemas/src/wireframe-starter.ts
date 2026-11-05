@@ -13,10 +13,12 @@ export const starterWireframe = (
     'templates.yaml': { documentType: 'templates', id: 'templates', templates: { main: {
       layout: { type: 'stack', gap: 16, padding: 24 }, regions: [
         { id: 'main', kind: 'slot' },
-        { id: 'footer', kind: 'persistent', children: [{ id: 'shared_footer', use: 'footer' }] },
+        { id: 'footer', kind: 'persistent', children: [{ id: 'shared_footer', use: 'shared.footer' }] },
       ],
     } } },
-    'components.yaml': { documentType: 'components', id: 'components', components: {
+    'components.yaml': { documentType: 'components', id: 'components',
+      imports: { shared: 'components/footer.yaml' }, components: {} },
+    'components/footer.yaml': { documentType: 'components', id: 'footer_components', components: {
       footer: { root: { id: 'footer', component: 'text', props: { text: labels.footer } } },
     } },
     ...Object.fromEntries(['home', 'about'].map((id, index) => [`pages/${id}.yaml`, {
