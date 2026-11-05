@@ -30,9 +30,18 @@ Inspected revision: `f327e99fb8d2f7dc1b916f19413ac15de94970fd`.
   an entitlement change or refusal retires their content generation. Existing
   prose that describes every restoration as waiting for live `/me` is stale.
 
-Astra at xhigh is independently auditing the platform constraints and preparing
-the implementation plan. Implementation decisions and measurements will be
-recorded here after that review.
+Astra at xhigh completed the independent code audit. Its plan requires a complete
+release inventory, atomic acceptance, one consent owner across every reload
+path, origin/authentication preservation, and native process-restart evidence.
+It explicitly rejects a service-worker-only completion claim without native
+engine and durability proof. It also identified the public host-resolution
+request that currently blocks router startup even when display snapshots exist.
+
+The first signed macOS 27.0 WebKit engine probe confirmed service-worker control,
+CacheStorage and localStorage survival across process exits at the same origin.
+Both `persisted()` and `persist()` returned false. That proves ordinary restart
+survival but does not establish durable ownership under storage pressure. The
+probe uses a separate app identity and never reads or clears daily Nessie's data.
 
 ## Acceptance and measurement
 

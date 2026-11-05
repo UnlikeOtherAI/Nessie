@@ -75,17 +75,21 @@ export const MobileAdminWebView = ({
     connectorAuthorizationAcknowledgement: true,
     fileExport: isNativeFileExportAvailable(),
   }
+  const bootstrapScript = `window.__nessieNativeAdminOrigin = ${JSON.stringify(new URL(sourceUri).origin)};\n`
+    + nativeShellInfoScript(shellInfo)
 
   return (
     <WebView
       allowsBackForwardNavigationGestures={NATIVE_BACK_FORWARD_GESTURES}
       domStorageEnabled
+      cacheEnabled
+      limitsNavigationsToAppBoundDomains={platform === 'ios'}
       // WebKit sizes the up/down/done bar over the keyboard for form pages; a
       // chat composer has no fields to step between, so it is only a band of
       // lost height on the iPhone and the iPad.
       hideKeyboardAccessoryView
-      injectedJavaScriptBeforeContentLoaded={wrapNativeWebViewScript(nativeShellInfoScript(shellInfo))}
-      injectedJavaScript={wrapNativeWebViewScript(`${nativeShellInfoScript(shellInfo)}\n${INJECTED}`)}
+      injectedJavaScriptBeforeContentLoaded={wrapNativeWebViewScript(bootstrapScript)}
+      injectedJavaScript={wrapNativeWebViewScript(`${bootstrapScript}\n${INJECTED}`)}
       key={webviewKey}
       // Calling the Personal Assistant captures audio in the WebView. Without
       // this the capture request is refused even once the OS has granted the

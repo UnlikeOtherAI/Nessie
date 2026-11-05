@@ -5,13 +5,7 @@ use tauri::{Theme, WebviewWindow};
 
 /// The desktop frame the admin paints is decided by the shell, never by a user
 /// agent string, so the platform is published before any other init script runs.
-const DESKTOP_INIT_SCRIPT: &str = concat!(
-    include_str!("desktop_notifications_init.js"),
-    // Both files end in an IIFE. A semicolon prevents the second one from
-    // being parsed as a call on the first one's undefined return value.
-    "\n;\n",
-    include_str!("desktop_build_freshness_init.js")
-);
+const DESKTOP_INIT_SCRIPT: &str = include_str!("desktop_notifications_init.js");
 
 /// Windows has no dock badge; its taskbar button carries a small overlay icon.
 #[cfg(windows)]
@@ -43,7 +37,8 @@ pub fn desktop_init_script(platform: &str) -> String {
     let literal = serde_json::to_string(platform)
         .expect("a platform literal must serialize as a JSON string");
     format!(
-        "window.__nessieDesktopPlatform = {literal};\nwindow.__nessieDirectUpdater = {};\nwindow.__nessieAppStore = {};\n{DESKTOP_INIT_SCRIPT}",
+        "window.__nessieDesktopPlatform = {literal};\nwindow.__nessieNativeAdminOrigin = {};\nwindow.__nessieDirectUpdater = {};\nwindow.__nessieAppStore = {};\n{DESKTOP_INIT_SCRIPT}",
+        serde_json::to_string(crate::PRODUCTION_ADMIN_URL).expect("the admin origin must serialize"),
         cfg!(feature = "direct-updater"),
         cfg!(feature = "app-store"),
     )
@@ -200,8 +195,8 @@ mod tests {
             .find("__nessieDesktopRequestNotificationPermission")
             .expect("the notification bridge must still be included");
         assert!(published < notifications);
-        assert!(script.contains("\n;\n"));
-        assert!(script.contains("__nessieBuildFreshnessInstalled"));
+        assert!(script.contains("__nessieNativeAdminOrigin"));
+        assert!(!script.contains("checkForFreshBuild"));
     }
 
     #[test]

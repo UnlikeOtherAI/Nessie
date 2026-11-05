@@ -1,4 +1,12 @@
 {
+  "adminUpdate": {
+    "title": "Nessie aktualisieren?",
+    "description": "Eine neue Version ist verfügbar. Die Aktualisierung lädt Nessie neu. Mit Abbrechen behalten Sie Ihre aktuelle Version.",
+    "update": "Aktualisieren",
+    "cancel": "Abbrechen",
+    "updating": "Wird aktualisiert…",
+    "failed": "Die Aktualisierung konnte nicht abgeschlossen werden. Ihre aktuelle Version ist weiterhin verfügbar. Versuchen Sie es erneut."
+  },
   "desktopUpdate": {
     "title": "Nessie aktualisieren?",
     "description": "Version {{version}} ist verfügbar (installiert ist {{currentVersion}}).",

@@ -1,0 +1,91 @@
+import { createServer } from 'node:http'
+import { readFile, stat } from 'node:fs/promises'
+import { extname, resolve, sep } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
+import { menuSavedReadFixture } from '../read-cache/menu-fixture.mjs'
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
+  '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.wasm': 'application/wasm',
+  '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' }
+
+/** Real HTTP fixtures preserve the engine cache; Playwright routing disables it. */
+export const serveAdminCache = async ({ directory, port = 0, latencyMs = 150, bytesPerSecond = 1_250_000 }) => {
+  let root = resolve(directory)
+  let offline = false
+  let corrupt = null
+  let fixture = menuSavedReadFixture()
+  const requests = []
+  const server = createServer(async (request, response) => {
+    try {
+      const url = new URL(request.url, `http://${request.headers.host}`)
+      const path = url.pathname
+      const record = { path, at: Date.now(), status: 200, bytes: 0, api: path.startsWith('/api/') }
+      requests.push(record)
+      if (offline && !record.api) {
+        record.status = 503; response.writeHead(503).end(); return
+      }
+      await delay(latencyMs)
+      if (record.api) {
+        const parts = []
+        for await (const part of request) parts.push(part)
+        const body = Buffer.concat(parts).toString('utf8')
+        await fixture.respond({
+          request: () => ({ url: () => url.href, method: () => request.method,
+            postDataJSON: () => JSON.parse(body) }),
+          fulfill: async ({ json, body, status = 200, contentType, headers = {} }) => {
+            const payload = Buffer.from(json !== undefined ? JSON.stringify(json) : body ?? '')
+            record.bytes = payload.length; record.status = status
+            response.writeHead(status, { 'Content-Type': contentType ?? 'application/json',
+              'Cache-Control': 'no-store', ...headers }).end(payload)
+          },
+        })
+        return
+      }
+      let file = resolve(root, `.${path}`)
+      if (file !== root && !file.startsWith(`${root}${sep}`)) { response.writeHead(404).end(); return }
+      let exists = await stat(file).catch(() => null)
+      if (!exists?.isFile()) {
+        if (path.startsWith('/admin-assets/') || path.startsWith('/native-admin-bundles/') || extname(path)) {
+          record.status = 404; response.writeHead(404).end(); return
+        }
+        file = resolve(root, 'index.html')
+        exists = await stat(file)
+      }
+      let bytes = await readFile(file)
+      const immutable = path.startsWith('/admin-assets/') || path.startsWith('/native-admin-bundles/')
+      const modified = exists.mtime.toUTCString()
+      if (request.headers['if-modified-since'] === modified && !immutable) {
+        record.status = 304; response.writeHead(304, { 'Last-Modified': modified }).end(); return
+      }
+      if (path === corrupt) bytes = Buffer.concat([bytes, Buffer.from('corrupt')])
+      record.bytes = bytes.length
+      response.writeHead(200, {
+        'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
+        'Content-Length': bytes.length, 'Last-Modified': modified,
+        'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
+      })
+      const size = 64 * 1024
+      for (let offset = 0; offset < bytes.length && !response.destroyed; offset += size) {
+        response.write(bytes.subarray(offset, offset + size))
+        if (offset + size < bytes.length) await delay(size / bytesPerSecond * 1000)
+      }
+      response.end()
+    } catch (error) {
+      if (!response.destroyed && !response.headersSent) response.writeHead(500).end(String(error))
+      else response.destroy(error)
+    }
+  })
+  await new Promise((done, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', done) })
+  const origin = `http://app.localhost:${server.address().port}`
+  return {
+    origin, requests,
+    useDirectory: (directory) => { root = resolve(directory) },
+    setOffline: (value) => { offline = value },
+    corrupt: (path) => { corrupt = path },
+    resetFixture: () => { fixture = menuSavedReadFixture() },
+    fixture: () => fixture,
+    resetRequests: () => { requests.length = 0 },
+    close: () => new Promise((done) => { server.closeAllConnections(); server.close(done) }),
+  }
+}

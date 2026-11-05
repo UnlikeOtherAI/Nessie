@@ -1,4 +1,12 @@
 {
+  "adminUpdate": {
+    "title": "Update Nessie?",
+    "description": "A new version is available. Update reloads Nessie. Cancel keeps your current version.",
+    "update": "Update",
+    "cancel": "Cancel",
+    "updating": "Updating…",
+    "failed": "The update could not be completed. Your current version is still available. Please try again."
+  },
   "desktopUpdate": {
     "title": "Update Nessie?",
     "description": "Version {{version}} is available (you have {{currentVersion}}).",

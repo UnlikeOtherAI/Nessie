@@ -1,3 +1,5 @@
+import { isNativeShell } from './tenant-navigation'
+
 const BUILD_CHECK_INTERVAL_MS = 5 * 60 * 1000
 const RELOAD_MARKER = 'nessie.buildFreshnessReloaded'
 const STALE_CHUNK_RELOAD_MARKER = 'nessie.staleChunkReloadedAt'
@@ -44,6 +46,7 @@ const browserPage: StaleBuildPage = {
  * would only loop. Returns whether it reloaded.
  */
 export const reloadForStaleBuild = (now = Date.now(), page: StaleBuildPage = browserPage): boolean => {
+  if (typeof window !== 'undefined' && isNativeShell()) return false
   if (staleBuildReloadPending) return true
   try {
     const storage = page.storage()
@@ -105,6 +108,7 @@ export const installBuildFreshnessCheck = () => {
   if (!import.meta.env.PROD || typeof window === 'undefined' || typeof document === 'undefined') {
     return
   }
+  if (isNativeShell()) return
 
   const freshnessWindow = window as FreshnessWindow
   if (freshnessWindow.__nessieBuildFreshnessInstalled) return

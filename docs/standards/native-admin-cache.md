@@ -1,0 +1,96 @@
+# Cached admin releases in native wrappers
+
+The native desktop and mobile shells retain an accepted admin release on the
+device, at the hosted admin origin. Ordinary browsers retain their existing
+freshness behaviour. Native caching does not change API authentication, cookies,
+UOA authority or selected-team admission.
+
+## Release and activation
+
+`admin/scripts/native-admin-bundle.mjs` inventories the final Vite output before
+precompression. It includes the entry document, public boot scripts, all lazy
+screens, locale catalogs, fonts, images, workers and WASM. Preview fixtures,
+source maps, compressed duplicates and service-worker implementation files are
+excluded. The entry carries its release ID. `/admin-version.json` is the small
+current pointer; `/native-admin-bundles/<id>.json` contains file paths, decoded
+byte lengths and SHA-256 hashes. The pointer is written last.
+
+`native-admin-cache-worker.js`, imported by the existing push service worker,
+downloads into a unique staging cache and verifies every file before recording
+a complete release. One IndexedDB transaction changes the accepted pointer.
+Partial downloads never become active. Files come only from the current admin
+origin, without credentials or redirects. API responses are never saved there.
+The previous release and releases pinned by open desktop windows remain
+available. Public filenames such as `boot-theme.js` come from the window's
+release, just like hashed chunks; an active-pointer change cannot mix them.
+
+The native startup loads the accepted entry and runtime files from the engine's
+disk cache. It independently requests the version pointer with a one-second
+timeout. Discovery never holds React, session restoration or the first paint.
+The first complete-cache download runs asynchronously after the first load;
+the app needs an online first load before that cache can serve a restart.
+
+## The person's decision
+
+The update dialog is shared by all native wrappers and is available on signed-in
+and sign-in routes. It offers Update and Cancel:
+
+- Cancel persists dismissal of that candidate and keeps the accepted version
+  across process restarts. A deliberate Full refresh or Cmd/Ctrl+R checks again
+  and can reopen the dismissed update.
+- Update downloads and verifies the selected release, commits it, then reloads
+  the complete document at the same route, query and fragment. A download or
+  integrity failure leaves the previous release selected and offers retry.
+
+Native renderer recovery and ordinary document reloads stay on the accepted
+release. The old native-injected automatic freshness checks are removed; the
+shared browser freshness and stale-chunk recovery do not silently update a
+native app. Installed older wrappers' shared freshness guard is claimed by the
+new admin before their injected checker can run.
+
+## Native platform configuration and limits
+
+iOS enables App-Bound Domains for the configured admin and sets
+`limitsNavigationsToAppBoundDomains` on the persistent WebView. System-browser
+OAuth and external links retain their existing transport. macOS uses WebKit's
+existing default persistent data store; Windows and Android use their existing
+engine profiles. No local origin or parallel authentication transport is added.
+
+CacheStorage and IndexedDB survive ordinary engine/app restarts, but remain
+subject to operating-system/browser storage policy. The app requests persistent
+storage where available; a refused request is not a guarantee. The initial
+signed macOS 27.0 engine probe retained both stores and loaded the cached document
+with the fixture server stopped, but WebKit returned false from `persist()`.
+Do not describe that probe as eviction-proof native filesystem ownership or as
+verification of a production Nessie binary. Missing files in an accepted release
+fail closed rather than being substituted from an unaccepted deployment.
+
+An indefinitely declined web release can also outlive API compatibility. This
+cache does not claim that every historical strict client schema remains
+compatible with all future server changes, and never treats that as consent to
+silently update.
+
+## Returning content and verification
+
+The wrapper publishes its configured canonical admin origin before bootstrap.
+Only that native origin skips public tenant-host discovery. Normal browsers and
+arbitrary tenant hosts retain discovery; API admission still decides access.
+Existing bearer-bound display snapshots and selected product-read snapshots
+can therefore render without the otherwise blocking hostname lookup. The
+allowlist and retirement rules remain in
+[arriving with content](../navigation/content-and-drafts.md).
+
+The focused package gate is `test:native-admin-cache` through Turbo with
+`DATABASE_URL` exported. Native/browser process-restart measurements use
+`admin/e2e/native-admin-cache/measure.mjs`, with an existing Chromium executable,
+this worktree's normal port resolver and synthetic HTTP fixtures served by a
+real server. Do not use Playwright routing: it disables the engine HTTP cache.
+Browser UI journeys remain local and headless, outside CI.
+
+The separate Developer ID signed macOS capability probe is
+`desktop/test/native-cache-probe/run-macos.sh`. It has its own app identity and
+never reads or clears daily Nessie's profile. Its `serve.py` fixture is loopback
+only. Set `NESSIE_CACHE_PROBE_URL`, `NESSIE_CACHE_PROBE_OUTPUT` and the server's
+`NESSIE_CACHE_PROBE_PORT` explicitly. Preserve results before removing the
+worktree. The native platform matrix, raw before/after measurements and remaining
+verification are recorded in the [implementation ledger](../plans/2026-11-05-native-admin-cache.md).
