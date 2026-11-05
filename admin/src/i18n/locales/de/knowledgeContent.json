@@ -274,7 +274,8 @@
     "chooseSpace": "Wählen Sie einen Dokumentenbereich",
     "space": "Bereich {{label}}",
     "spaceRoot": "Raumwurzel",
-    "chooseFile": "Wählen Sie eine Datei"
+    "chooseFile": "Wählen Sie eine Datei",
+    "chooseItem": "Dokument oder Ordner auswählen"
   },
   "readablePreview": {
     "title": "Lesbare Vorschau",
