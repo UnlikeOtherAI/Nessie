@@ -1,10 +1,10 @@
 import { AgentMessageNoticeSchema } from './agent-run-notice.js'
 import { z } from 'zod'
 
-import { AgentIdSchema, RunIdSchema, TaskIdSchema, ThreadIdSchema } from './ids.js'
+import { AgentIdSchema, RunIdSchema, TaskIdSchema, ThreadIdSchema } from '@nessie/executor-protocol/ids'
 import { AgentStatusSchema, RunStatusSchema } from './lifecycle.js'
-import { MessageRoleSchema } from './messaging.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { MessageRoleSchema } from '@nessie/executor-protocol/messaging'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * One image a tool call returned, as a person reads the call: the attachment

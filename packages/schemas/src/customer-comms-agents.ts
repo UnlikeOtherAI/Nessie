@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { MAX_PAGE_LIMIT } from './api.js'
+import { MAX_PAGE_LIMIT } from '@nessie/executor-protocol/api'
 
 import { AgentVisibilitySchema, ChannelRecordSchema } from './team-records.js'
 

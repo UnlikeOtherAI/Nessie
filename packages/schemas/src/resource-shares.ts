@@ -9,8 +9,8 @@ import {
   ResourceShareIdSchema,
   TaskFieldDefinitionIdSchema,
   TeamIdSchema,
-} from './ids.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+} from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 export const ResourceShareScopeSchema = z.enum(['project', 'board'])
 export type ResourceShareScope = z.infer<typeof ResourceShareScopeSchema>

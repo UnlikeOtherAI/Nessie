@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
 import { BoardSourceProviderSchema } from './board-sources.js'
-import { ProjectIdSchema } from './ids.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { ProjectIdSchema } from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * Ticket labels: board-scoped, coloured, optionally owned by a board source

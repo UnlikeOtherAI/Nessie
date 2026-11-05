@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-import { ChannelIdSchema, UserIdSchema } from './ids.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { ChannelIdSchema, UserIdSchema } from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * The people directory and the reader's own favourites, as `GET /api/users`

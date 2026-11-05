@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { FOLDER_SYNC_AUDIT_ACTIONS } from './executor-folder-sync.js'
+import { FOLDER_SYNC_AUDIT_ACTIONS } from '@nessie/executor-protocol/executor-folder-sync'
 
 export const AuditActionSchema = z.enum([
   'kb.page.ticket_linked',

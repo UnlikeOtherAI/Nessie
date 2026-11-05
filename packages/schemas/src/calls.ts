@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { ChannelIdSchema, UserIdSchema } from './ids.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { ChannelIdSchema, UserIdSchema } from '@nessie/executor-protocol/ids'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 export const CallParticipantRecordSchema = z.object({
   userId: UserIdSchema,

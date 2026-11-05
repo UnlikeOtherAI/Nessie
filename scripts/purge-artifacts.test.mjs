@@ -132,7 +132,8 @@ test('the purge workflow runs from main on a schedule with only the permission t
 })
 
 test('every uploaded artifact states its retention', async () => {
-  const files = ['ci.yml', 'desktop-ci.yml', 'desktop-linux.yml', 'desktop-windows.yml', 'executor-cli.yml', 'publish-apple-testflight.yml', 'release.yml']
+  const files = ['ci.yml', 'desktop-ci.yml', 'desktop-linux.yml', 'desktop-windows.yml',
+    '../../executor/.github/workflows/executor-cli.yml', 'publish-apple-testflight.yml', 'release.yml']
   for (const file of files) {
     for (const [jobName, job] of Object.entries((await workflow(file)).jobs)) {
       for (const step of job.steps ?? []) {

@@ -375,7 +375,7 @@ Each step is one PR and leaves a person with something they can reach.
 5. **Tab tools.** *Gain:* an agent lists, opens, selects and closes its own
    tabs by opaque handle and finds them again on its next run; another
    owner's handle answers as a missing tab. *Files:*
-   `builtin-browser-tools.ts`, `packages/schemas/src/executor.ts`,
+   `builtin-browser-tools.ts`, `executor/packages/protocol/src/executor.ts`,
    `browser-actions.ts`, `browser-tools.ts`, `agent-browser-tabs.ts`.
 
    **As built.** One verb, `browser_tabs`, with `list`, `open` (a blank tab,

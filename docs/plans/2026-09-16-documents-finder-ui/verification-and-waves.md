@@ -176,7 +176,7 @@ Owns:
   `<ts+2>_knowledge_page_shares/` ([data-and-api.md](data-and-api.md) §1–2).
 - `packages/schemas/src/knowledge-finder.ts` (new: every schema in
   data-and-api.md **and** transfer.md — `TransferPagesBodySchema`,
-  `TransferResultSchema`, the transfer status shape), `packages/schemas/src/knowledge.ts`
+  `TransferResultSchema`, the transfer status shape), `executor/packages/protocol/src/knowledge.ts`
   (`KnowledgePageKindSchema = ['document','file','folder']`),
   `packages/schemas/src/index.ts`, `packages/schemas/src/jobs.ts`
   (`KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES`, `KNOWLEDGE_TRANSFER_TOPIC`,

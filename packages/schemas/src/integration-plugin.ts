@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { NonEmptyStringSchema } from './schema-primitives.js'
+import { NonEmptyStringSchema } from '@nessie/executor-protocol/schema-primitives'
 
 // Integration plugin manifest + product-surface schemas. Split out of
 // `integrations.ts` (the product/account/usage record schemas) along the

@@ -1,7 +1,7 @@
 import { DeepWaterOutputTierSchema, DeepWaterResearchStagesSchema } from './deep-water-stages.js'
 import { z } from 'zod'
 
-import { PaginationMetaSchema } from './api.js'
+import { PaginationMetaSchema } from '@nessie/executor-protocol/api'
 import {
   DeepWaterBriefContextSchema,
   DeepWaterBriefMessageSchema,

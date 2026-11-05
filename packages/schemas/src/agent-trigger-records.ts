@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { AgentIdSchema, ChannelIdSchema, ThreadIdSchema } from './ids.js'
+import { AgentIdSchema, ChannelIdSchema, ThreadIdSchema } from '@nessie/executor-protocol/ids'
 import { AgentTriggerTypeSchema, RunStatusSchema } from './lifecycle.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 export const AgentTriggerStatusSchema = z.enum([
   'active',

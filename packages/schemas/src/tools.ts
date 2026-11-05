@@ -3,8 +3,8 @@ import { z } from 'zod'
 import {
   McpServerInstanceIdSchema,
 } from './mcp.js'
-import { ImplementedExecutorOperationKeySchema } from './executor.js'
-import { AgentIdSchema } from './ids.js'
+import { ImplementedExecutorOperationKeySchema } from '@nessie/executor-protocol/executor'
+import { AgentIdSchema } from '@nessie/executor-protocol/ids'
 
 /**
  * Tool registry contracts for the MCP universal connector (Slice B).

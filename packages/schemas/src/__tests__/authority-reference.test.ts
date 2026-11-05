@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { captureActorAuthorityReference, matchesActorAuthorityReference,
   restoreActorAuthorityReference } from '../authority-reference.js'
-import { ChannelIdSchema, UserIdSchema } from '../ids.js'
-import { AuthorizedActionContextSchema } from '../access-context.js'
+import { ChannelIdSchema, UserIdSchema } from '@nessie/executor-protocol/ids'
+import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 
 const id = '00000000-0000-4000-8000-000000000001'
 const source = () => AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: id, roles: ['member'] },

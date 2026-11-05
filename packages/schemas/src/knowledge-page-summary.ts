@@ -3,7 +3,7 @@ import { KnowledgeIndexingStateSchema, KnowledgePageTransferStateSchema } from '
 import {
   KnowledgePageKindSchema, KnowledgePageStatusSchema,
   KnowledgeSensitivityTierSchema, KnowledgeVisibilitySchema,
-} from './knowledge.js'
+} from '@nessie/executor-protocol/knowledge'
 
 const Uuid = z.string().uuid()
 

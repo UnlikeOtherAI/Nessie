@@ -1,11 +1,11 @@
 import { z } from 'zod'
 
-import { AuthorizedActionContextSchema } from './access-context.js'
+import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 import {
   DeepCrmApprovalContextSchema,
   DeepCrmApprovalResumeStateSchema,
 } from './deepcrm.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * What an approval is asking for, as a closed vocabulary.
