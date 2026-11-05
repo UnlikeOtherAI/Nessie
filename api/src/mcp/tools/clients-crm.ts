@@ -93,7 +93,9 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
     title: operation === 'define' ? 'Define a CRM field' : 'Edit a CRM field', effect: 'write',
     inputSchema: { ...Scope.shape, field: CrmFieldWriteSchema },
     description: 'Define or edit a native typed field with current authority/schema revisions. Requires the same '
-      + 'CRM manager authority as Fields. Native confirmations and approvals remain for a person in Clients.',
+      + 'CRM manager authority as Fields. Native confirmations and approvals retain their human decision checks. '
+      + 'After a lost Hours-definition response, read fresh schema and repeat the exact reviewed definition '
+      + 'with fresh revisions to reconcile product presentation; existing raw JSON alone is not completion.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
       crm.records.write(context.actorContext, { ...scope, ...Scope.parse({ kind: input.kind,
         objectId: input.objectId }) }, { ...CrmFieldWriteSchema.parse(input.field), operation })),

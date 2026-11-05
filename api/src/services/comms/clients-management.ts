@@ -19,6 +19,9 @@ import { submitWhatsAppVariant } from './whatsapp-templates/submit.js'
 import { OutreachError } from '@nessie/team-admin'
 import { CrmRecordError } from './crm-records/provider.js'
 import { clientsRecordCreateArgumentsHash } from '@nessie/runtime'
+import { listClientsChannels } from './channels.js'
+import { listContactLists } from './contact-lists/service.js'
+import { resolveCommsConversationScope } from './conversation-query.js'
 
 /** Bounded worker transport over the same application services as UI and public MCP. */
 export const createClientsManagementOperation = (deps: Parameters<typeof createOutreachServices>[0]) => {
@@ -90,6 +93,12 @@ export const createClientsManagementOperation = (deps: Parameters<typeof createO
     }
     const input = management.input
     switch (input.action) {
+      case 'channels_list': return listClientsChannels(deps.prisma, actor)
+      case 'contact_lists': {
+        const selected = await resolveCommsConversationScope(deps.prisma, actor, teamId)
+        if (!selected) throw new CrmRecordError(403, 'TEAM_NOT_CONNECTED')
+        return { lists: await listContactLists(services.contacts, actor, selected) }
+      }
       case 'batch_list': return listOutreachBatches(deps.prisma, scope,
         OutreachBatchListQuerySchema.parse(input.query ?? {}))
       case 'batch_get': return outreachBatchView(await loadOutreachBatch(deps.prisma, scope, input.batchId))

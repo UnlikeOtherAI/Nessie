@@ -40,7 +40,11 @@ test('management discovery carries nested canonical schemas and customer wakes c
       assert.match(schema, /whatsapp_submit/)
       assert.match(schema, /defaultLanguage/)
       assert.doesNotMatch(schema, /batch_send|batch_resume/)
-    } else if (id === 'clients_outreach_manage') assert.match(schema, /expectedRevision/)
+    } else if (id === 'clients_outreach_manage') {
+      assert.match(schema, /expectedRevision/)
+      assert.match(schema, /channels_list/)
+      assert.match(schema, /contact_lists/)
+    }
     else assert.match(schema, /action/)
     if (id === 'clients_crm_profile_write' || id === 'clients_crm_schema_write') {
       assert.equal(definition.requiresApproval, true)

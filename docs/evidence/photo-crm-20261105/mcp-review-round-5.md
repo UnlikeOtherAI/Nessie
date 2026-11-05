@@ -61,15 +61,44 @@ its product presentation after a fresh reviewed schema read only when all
 relevant native field identity/definition facts exactly match. A conflicting
 existing field refuses and the native definition is never issued twice.
 
-## Remaining round 5 work
+## Exact private preparation requests
 
-The approved primary exact-write proof can now be applied to bounded PA
-template/outreach/profile actions, preserving their own canonical targets and
-approval requirements. Native CRM decision adapters will be limited to the
-canonical native continuation family and sealed product-record confirmations.
-Generic publication, Send and `tool.invoke` approvals remain outside that
-surface. These remaining changes and their evidence will be added before the
-final independent round 6 review; no broad parity completion is claimed here.
+The primary one-use proof now covers canonical PA template/outreach/profile
+writes with family-owned target facts. Templates and settings perform no CRM
+authority lookup. Wording and HTML retain the canonical limits, without the
+photo scalar/16 KiB cap. The model judges the full exact request and values;
+unknown/foreign private authors, delegated or deleted triggers, revoked sources,
+changed arguments or target contracts still refuse. Profile actions consume
+their normal per-call approval first, and internal native self-confirmation
+remains impossible. Cancellation binds batch identity/revision without delivery
+counts or provider timestamps that change while the person asks to stop it.
+
+The existing outreach tool now has readonly channel/contact-list discovery.
+Public channel discovery was extracted unchanged to a domain service before
+internal reuse; contact lists reuse the existing selected-team service. Target
+resolution uses these services and canonical template/batch/profile/CRM reads.
+References to record audiences require their current canonical person-record
+read grant; templates used by a batch require the template read grant. Those
+prerequisites remain explicit entitlement checks. The generic source guard and
+customer Send/Resume paths are unchanged. Canonical DTOs conservatively add
+requester-private source evidence because they do not certify native visibility.
+
+Core private record writes deliberately keep the existing scalar/typed-Hours
+subset and 16 KiB exact proposal bound. Arbitrary JSON documents, file export,
+non-Hours schema edits and internal self-approval are not granted by this proof.
+Large record audiences may fail current reads, the utility model's context
+capacity or the 30-second consume deadline; they are never truncated or silently
+sent. Public human MCP and ordinary team-source canonical paths retain their
+full input contracts. No blanket private-workflow completion is claimed.
+
+New fixtures cover full-length HTML without CRM, exact template/source changes,
+settings revisions, changing delivery counts during cancellation and reviewed
+profile changes. PostgreSQL/SDK coverage compares internal/public channel and
+contact-list discovery and excludes another team. Profile mapping now uses the
+same exact Hours JSONB-order-independent schema comparison as typed records.
+Tool guidance explicitly describes fresh-schema/exact-definition recovery after
+a lost Hours-definition response. Changed-file ESLint, syntax and diff checks
+passed on Minis; execution and integrated typechecks remain coordinator-owned.
 
 ## Bounded public native decisions
 

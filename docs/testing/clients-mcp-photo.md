@@ -99,8 +99,11 @@ In Full Send, verify a person can save their own photographed hours from their
 PA conversation and read the exact saved typed field through both Clients and
 MCP. Also verify a third author's private source refuses without a CRM write.
 Schema changes still require the exact human approval and live administrator
-authority. Template/outreach/profile private writes remain a separately
-reported limitation until their own exact disclosure path is implemented.
+authority. The same gate covers template HTML beyond the photo proposal cap
+without a CRM binding, changed template wording/values, revoked sources,
+foreign authors, selected-team settings, cancellation during changing delivery
+counts and a changed reviewed profile. Profile per-call approval and the
+internal prohibition on native self-confirmation still apply.
 
 The exact-write fixtures also cover request deletion during judgement, current
 source-admission revocation and server-resolved native display-name/anchor

@@ -95,6 +95,11 @@ discover DeepCRM's native `mcp_crm_*` tools under their own agent/run provenance
 and the canonical `clients_crm_read/record_write/schema_write` product actions
 for typed fields and the Clients presentation. The latter use the same selected
 human/team and exact own-source disclosure contract as the product service.
+Canonical template/outreach/profile management uses the same one-use source
+proof with its own server-resolved target and canonical input limits; templates
+and settings do not require CRM configuration. Internal outreach additionally
+discovers the selected team's channels and contact lists through shared domain
+services. Native approval and customer Send remain separate human decisions.
 
 Each tool resolves the admitted selected team's live Clients membership and
 the canonical service rechecks the native CRM authority. The input cannot
