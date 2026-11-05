@@ -38,6 +38,7 @@ export type NewFileTypeContext = {
    * a host that does not mount them offers no spreadsheet row rather than a
    * row that opens nothing.
    */
+  openWireframeCreate?: (parentPageId: string | null) => void
   openSpreadsheetCreate?: (parentPageId: string | null) => void
   /**
    * Opens "Import spreadsheet…" for this folder — an `.xlsx`/`.csv`/`.tsv`
@@ -67,6 +68,7 @@ export type NewFileType = {
 }
 
 export const NEW_FILE_TYPES: NewFileType[] = [
+
   {
     description: 'A page you write here',
     icon: 'fileText',
@@ -83,6 +85,12 @@ export const NEW_FILE_TYPES: NewFileType[] = [
     inFolderLabel: 'New spreadsheet',
     invoke: ({ openSpreadsheetCreate, parentPageId }) => openSpreadsheetCreate?.(parentPageId),
     label: 'Spreadsheet',
+  },
+  {
+    available: ({ openWireframeCreate }) => Boolean(openWireframeCreate),
+    description: 'Clickable pages, edited together', icon: 'shapes', id: 'wireframe',
+    inFolderLabel: 'New wireframe', label: 'Wireframe',
+    invoke: ({ openWireframeCreate, parentPageId }) => openWireframeCreate?.(parentPageId),
   },
   {
     available: ({ openSpreadsheetImport }) => Boolean(openSpreadsheetImport),
@@ -135,6 +143,8 @@ const newFileTypeLabel = (
   where: 'under-new' | 'in-folder',
 ): string => {
   switch (id) {
+    case 'wireframe':
+      return finderText(where === 'in-folder' ? 'newWireframe' : 'wireframe', where === 'in-folder' ? 'New wireframe' : 'Wireframe')
     case 'document':
       return finderText(where === 'in-folder' ? 'newDocument' : 'document', where === 'in-folder' ? 'New document' : 'Document')
     case 'spreadsheet':

@@ -247,7 +247,14 @@ export const FinderRootColumn = ({
               kind="space"
               // One identity tile, never a folder glyph standing in for a
               // project that already has a picture.
-              leading={<ProjectAvatar size={20} token={token} />}
+              leading={(
+                <ProjectAvatar
+                  avatarAttachmentId={space.projectAvatarAttachmentId}
+                  avatarEmoji={space.projectAvatarEmoji}
+                  size={16}
+                  token={token}
+                />
+              )}
               title={space.projectName ?? space.name}
             />
           )

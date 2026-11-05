@@ -292,6 +292,8 @@
     "test:e2e:document-recovery": "node e2e/document-recovery/run.mjs",
     "test:e2e:docs-folder-welcome": "node e2e/docs-folder-welcome/run.mjs",
     "test:e2e:document-reader": "node e2e/document-reader/run.mjs",
+    "test:e2e:wireframe-packages": "node e2e/wireframe-packages/run.mjs",
+    "test:wireframe-packages": "node scripts/run-tests.mjs unit test/composer-send-attempt.test.ts test/finder-menu.test.ts test/knowledge-finder-tree-icons.test.ts",
     "test:e2e:agent-core-restore": "node --import tsx e2e/agent-core-restore/run.mjs",
     "test:e2e:agent-document-names": "node --import tsx e2e/agent-document-names/run.mjs",
     "test:e2e:archive-documents": "node e2e/archive-documents/run.mjs",
@@ -333,6 +335,7 @@
     "test:live-identity-readers": "node scripts/run-tests.mjs unit test/comms-dashboard-format.test.ts",
     "test:e2e:comms-identity-labels": "node e2e/comms/identity-labels.mjs",
     "test:e2e:knowledge-live-directory": "node e2e/knowledge-live-directory/run.mjs",
+    "test:e2e:docs-project-avatars": "node e2e/docs-project-avatars/run.mjs",
     "test:e2e:knowledge-identity": "node e2e/knowledge-identity/run.mjs",
     "test:e2e:live-directory": "node e2e/live-directory/run.mjs",
     "test:live-directory": "node scripts/run-tests.mjs unit test/live-directory.test.ts test/person-directory.test.ts test/knowledge-directory.test.ts test/clients-directory.test.ts test/task-identity-directory.test.ts test/spreadsheet-directory.test.ts test/spreadsheet-live.test.ts",
@@ -406,7 +409,8 @@
     "tailwindcss": "^4.2.2",
     "zod": "^3.25.76",
     "ajv": "^8.18.0",
-    "ajv-formats": "^3.0.1"
+    "ajv-formats": "^3.0.1",
+    "@nessie/wireframes": "workspace:*"
   },
   "devDependencies": {
     "@nessie/mock-llm": "workspace:*",

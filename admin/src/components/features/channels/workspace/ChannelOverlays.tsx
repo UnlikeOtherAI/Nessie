@@ -84,7 +84,7 @@ interface ChannelOverlaysProps {
   onCloseStartCallFailure: () => void
   onFinishCall: () => void
   onOpenAgentActivity: (agentId: string) => void
-  onSendAsFile: (text: string) => Promise<void>
+  onSendAsFile?: (text: string) => Promise<void>
 }
 
 /**
