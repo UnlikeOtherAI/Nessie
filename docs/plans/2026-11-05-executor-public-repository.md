@@ -3,6 +3,24 @@
 Status: implementation in progress. This document records the approved scope;
 it does not claim that a release or installed update has been verified.
 
+The public snapshot is on `codex/public-executor-20261105` in
+[`UnlikeOtherAI/nessie-executor`](https://github.com/UnlikeOtherAI/nessie-executor).
+Its standalone CI, including native Windows/macOS/Linux checks, passed at
+`a80c2f75aa8a2cabb6687dabf84198959557ee40`. Nessie's integration branch is
+`codex/executor-public-20261105`; neither migration PR has merged. Schema and
+runtime typechecks passed on Maxis. Integration checks and installed journeys
+are still outstanding. The new repository's Windows release signing setup
+uses the existing UnlikeOtherAI Artifact Signing identity on Minis. Its signing
+session requires renewal for `https://codesigning.azure.net/.default`; no new
+publisher identity, certificate or Microsoft Graph grant is needed for this path.
+
+Signed catalogue verification and durable local update-policy primitives are
+being prepared. Automatic installation, its native helper, settings, popup,
+reminders and the first transition release are **not delivered**. The public
+[update implementation guide](https://github.com/UnlikeOtherAI/nessie-executor/blob/codex/public-executor-20261105/docs/automatic-updates.md)
+records their ownership and release gates. Do not advertise automatic updating
+or publish an update channel from this source checkpoint.
+
 The executor's source, local controls, native custody helpers, sandbox tools,
 installers and releases belong to the public `UnlikeOtherAI/nessie-executor`
 repository. Nessie's server and product source remain private. The public

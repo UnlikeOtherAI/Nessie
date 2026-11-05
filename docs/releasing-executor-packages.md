@@ -1,5 +1,13 @@
 # Executor package distribution
 
+Standalone source and candidate builds now live in
+[`UnlikeOtherAI/nessie-executor`](https://github.com/UnlikeOtherAI/nessie-executor).
+Nessie's `executor/` directory is a pinned submodule. Initialize it before a
+build; make standalone changes and release candidates in the public repository.
+The instructions below describe existing package formats; the extraction and
+automatic-update rollout remains in progress under
+[the migration plan](plans/2026-11-05-executor-public-repository.md).
+
 The public installation home is [Install an executor](https://nessie.works/docs/executor-setup),
 linked from the website's documentation navigation and executor guide.
 The [README](../README.md) links there and to the

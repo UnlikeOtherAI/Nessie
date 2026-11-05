@@ -451,7 +451,7 @@ jobs:
       # Windows-native job that carries the MSI authoring tests.
       - name: Test the macOS installer authoring
         if: matrix.group == 'other' && steps.scope.outputs.test_leg == '1'
-        run: node --test executor/packaging/macos/dmg-plan.test.mjs
+        run: node --test executor/packaging/macos/dmg-plan.test.mjs scripts/executor-menu-bar-release.test.mjs scripts/executor-windows-packaging.test.mjs
 
       # Turbo replays an unchanged package's pass by itself. The API and worker
       # legs run a package script Turbo does not, so they are skipped the same
