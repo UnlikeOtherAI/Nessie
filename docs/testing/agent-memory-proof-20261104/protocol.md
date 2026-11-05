@@ -179,3 +179,19 @@ on resume, then run the ordinary fresh NF-08 question and store audit. This
 proves the durable controller and real summarizer; it does not claim that the
 browser's automatic governor hit the serving context limit. A failed floor,
 retention check or fresh recall remains a failure.
+
+## Browser selection: body reads and local decisions
+
+The real correction request emitted two memory_search queries in one assistant
+response, confirming the existing batch path. Local-agent private chats bypass
+Jev, so adding questions there would add a call on this path. Keep the normal
+structured tool turn; recommend limit 3 per question. No new question-array API
+or type gate is part of this change.
+
+After ordinary corrective feedback, the next missing-document answer used
+scope-qualified wording but spent seven calls, including a needless unloaded
+memory_read for a body already returned by search. Another used five calls.
+Label search bodies versus indexes. Plain bodies delivered by search enter the
+applied-memory ledger atomically and once per run; index descriptors alone do
+not. This closes the observed outcome-accounting gap. The manual correction is
+training data; its later trials are not an isolated estimate of the code fix.
