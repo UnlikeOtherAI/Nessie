@@ -1,0 +1,64 @@
+# CRM adversarial review
+
+Two rounds with a separate Sol agent reviewed the shipped DeepCRM-only storage,
+Monica-inspired person summaries, timeline, relationships and follow-ups, saved
+record watches and DeepCRM event filtering. The review used the scoped first-parent
+changes from Nessie PRs 1550, 1556 and 1558 and DeepCRM PR 9, then inspected the
+current owning source and its authorization boundaries. The second round found no
+remaining actionable defect in the repairs.
+
+## Findings and fixes
+
+- A temporary significant/custom model failure set a permanent criteria-stop
+  health. Saving again reset the baseline and skipped pending changes. Operational
+  failures now retry with the existing cursor and revision. Evidence failures,
+  explicit model/credit refusals and unknown paid outcomes retain their stop;
+  requester identity refusal retains its sign-in stop.
+- The native feed understood synthetic schema events, but real field mutations
+  did not write them. DeepCRM now commits compact affected-type events with the
+  metadata change, under the original author and provenance. Payloads contain no
+  field definitions or CRM values. Current schema-view, record and tenant policy
+  still apply.
+- Concurrent schema definitions within one transaction exposed a shared sequence
+  allocation race. The common allocator and schema-version increment now use
+  atomic `UPDATE ... RETURNING`; the regression keeps the concurrent operations.
+
+The parent independently inspected the native allocator, transaction boundaries,
+affected relation endpoints and filtering. Sol's second pass checked both repairs,
+their evaluations, and every changed desktop/phone screenshot. No new settings,
+storage selection, identity store or external-source monitor was added.
+
+## Browser evidence
+
+On Maxis, the real admin at `7259e4259ec6c17d2c5357167076b22bed7aa690`
+was clicked headlessly at 1280×900 and 390×900. A custom watch was saved, its
+temporary-check state was opened, and the dialog stayed open until the real query's
+30-second polling interval recovered it. Criteria, enabled state and revision stayed
+unchanged, with no additional Save or Reload request. Save, Pause and Cancel remained
+reachable. HTTP fixtures supply the upstream health transition; this is not a live
+provider fault injection.
+
+The matching base notice was captured from
+`a7a752b53210534275fd052b6c9852f9fd37090a`, with only the new runner overlaid.
+Product UI source, state, theme and viewports matched. The two notice states are
+the only visibly changed surface; unchanged record and conversation pages are not
+part of this screenshot set. Four images and their revision manifests are in
+`assets/crm-adversarial-20261105/` and are paired in the pull request.
+
+## Runtime evidence
+
+Nessie's real PostgreSQL sweep regression injects 429, 503 and transport errors at
+the judgement boundary, then recovers and delivers the pending group once without
+saving new settings. It also checks evidence, credit/access, identity and unknown-paid
+stops. Both worker database CI legs passed at `7259e4259e`.
+
+DeepCRM's complete lint, typecheck, build and PostgreSQL/MCP CI passed at
+`a6ed7cd58792df8d38ffb20baa739c7659fa9665` (run `41996039099`). The SDK probe performs
+actual field add, relabel and confirmed archive calls rather than inserting synthetic
+schema events. It also checks rollback, current policy, unrelated types, relation
+endpoints and concurrent sequence allocation.
+
+The older Maxis full-suite run at `3cba307` encountered widespread five-second
+timeouts while its nested workers were starved at BelowNormal priority; it is not
+a final-revision pass. Exact-revision CI evidence is separate from that local run.
+Production Fields-to-watch delivery follows deployment and is not claimed here.
