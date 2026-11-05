@@ -19,27 +19,27 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14293
+        - id: row_14413
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_14292
+            - id: icon_14412
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14291
+            - id: heading_14411
               component: heading
               props:
                 text: Finance menu
                 level: 1
-        - id: divider_14296
+        - id: divider_14416
           component: divider
           props: {}
-        - id: section_4953
+        - id: section_5072
           component: section
           props: {}
           surface: false
@@ -48,7 +48,7 @@ page:
             gap: 0
             separators: between
           children:
-            - id: section_4904
+            - id: section_5023
               component: section
               props: {}
               surface: false
@@ -61,31 +61,31 @@ page:
                 - type: navigation
                   targetRoute: overview
               children:
-                - id: stack_4901
+                - id: stack_5020
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_4899
+                    - id: text_5018
                       component: text
                       props:
                         text: Overview
-                    - id: text_4900
+                    - id: text_5019
                       component: text
                       props:
                         text: Open overview
                         variant: meta
-                - id: text_4902
+                - id: text_5021
                   component: text
                   props:
                     text: Open
-                - id: icon_4903
+                - id: icon_5022
                   component: icon
                   props:
                     name: chevron-right
-            - id: section_4910
+            - id: section_5029
               component: section
               props: {}
               surface: false
@@ -98,31 +98,31 @@ page:
                 - type: navigation
                   targetRoute: receipts
               children:
-                - id: stack_4907
+                - id: stack_5026
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_4905
+                    - id: text_5024
                       component: text
                       props:
                         text: Receipts
-                    - id: text_4906
+                    - id: text_5025
                       component: text
                       props:
                         text: Open receipts
                         variant: meta
-                - id: text_4908
+                - id: text_5027
                   component: text
                   props:
                     text: Open
-                - id: icon_4909
+                - id: icon_5028
                   component: icon
                   props:
                     name: chevron-right
-            - id: section_4916
+            - id: section_5035
               component: section
               props: {}
               surface: false
@@ -135,31 +135,31 @@ page:
                 - type: navigation
                   targetRoute: transactions
               children:
-                - id: stack_4913
+                - id: stack_5032
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_4911
+                    - id: text_5030
                       component: text
                       props:
                         text: Transactions
-                    - id: text_4912
+                    - id: text_5031
                       component: text
                       props:
                         text: Open transactions
                         variant: meta
-                - id: text_4914
+                - id: text_5033
                   component: text
                   props:
                     text: Open
-                - id: icon_4915
+                - id: icon_5034
                   component: icon
                   props:
                     name: chevron-right
-            - id: section_4922
+            - id: section_5041
               component: section
               props: {}
               surface: false
@@ -172,31 +172,31 @@ page:
                 - type: navigation
                   targetRoute: accounts
               children:
-                - id: stack_4919
+                - id: stack_5038
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_4917
+                    - id: text_5036
                       component: text
                       props:
                         text: Accounts
-                    - id: text_4918
+                    - id: text_5037
                       component: text
                       props:
                         text: Open accounts
                         variant: meta
-                - id: text_4920
+                - id: text_5039
                   component: text
                   props:
                     text: Open
-                - id: icon_4921
+                - id: icon_5040
                   component: icon
                   props:
                     name: chevron-right
-            - id: section_4928
+            - id: section_5047
               component: section
               props: {}
               surface: false
@@ -209,31 +209,31 @@ page:
                 - type: navigation
                   targetRoute: invoices
               children:
-                - id: stack_4925
+                - id: stack_5044
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_4923
+                    - id: text_5042
                       component: text
                       props:
                         text: Invoices
-                    - id: text_4924
+                    - id: text_5043
                       component: text
                       props:
                         text: Open invoices
                         variant: meta
-                - id: text_4926
+                - id: text_5045
                   component: text
                   props:
                     text: Open
-                - id: icon_4927
+                - id: icon_5046
                   component: icon
                   props:
                     name: chevron-right
-            - id: section_4934
+            - id: section_5053
               component: section
               props: {}
               surface: false
@@ -246,31 +246,31 @@ page:
                 - type: navigation
                   targetRoute: suppliers
               children:
-                - id: stack_4931
+                - id: stack_5050
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_4929
+                    - id: text_5048
                       component: text
                       props:
                         text: Suppliers
-                    - id: text_4930
+                    - id: text_5049
                       component: text
                       props:
                         text: Open suppliers
                         variant: meta
-                - id: text_4932
+                - id: text_5051
                   component: text
                   props:
                     text: Open
-                - id: icon_4933
+                - id: icon_5052
                   component: icon
                   props:
                     name: chevron-right
-            - id: section_4940
+            - id: section_5059
               component: section
               props: {}
               surface: false
@@ -283,31 +283,31 @@ page:
                 - type: navigation
                   targetRoute: schedules
               children:
-                - id: stack_4937
+                - id: stack_5056
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_4935
+                    - id: text_5054
                       component: text
                       props:
                         text: Scheduled entries
-                    - id: text_4936
+                    - id: text_5055
                       component: text
                       props:
                         text: Open scheduled entries
                         variant: meta
-                - id: text_4938
+                - id: text_5057
                   component: text
                   props:
                     text: Open
-                - id: icon_4939
+                - id: icon_5058
                   component: icon
                   props:
                     name: chevron-right
-            - id: section_4946
+            - id: section_5065
               component: section
               props: {}
               surface: false
@@ -320,31 +320,31 @@ page:
                 - type: navigation
                   targetRoute: reports
               children:
-                - id: stack_4943
+                - id: stack_5062
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_4941
+                    - id: text_5060
                       component: text
                       props:
                         text: Reports
-                    - id: text_4942
+                    - id: text_5061
                       component: text
                       props:
                         text: Open reports
                         variant: meta
-                - id: text_4944
+                - id: text_5063
                   component: text
                   props:
                     text: Open
-                - id: icon_4945
+                - id: icon_5064
                   component: icon
                   props:
                     name: chevron-right
-            - id: section_4952
+            - id: section_5071
               component: section
               props: {}
               surface: false
@@ -357,40 +357,40 @@ page:
                 - type: navigation
                   targetRoute: preferences
               children:
-                - id: stack_4949
+                - id: stack_5068
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_4947
+                    - id: text_5066
                       component: text
                       props:
                         text: Preferences
-                    - id: text_4948
+                    - id: text_5067
                       component: text
                       props:
                         text: Open preferences
                         variant: meta
-                - id: text_4950
+                - id: text_5069
                   component: text
                   props:
                     text: Open
-                - id: icon_4951
+                - id: icon_5070
                   component: icon
                   props:
                     name: chevron-right
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14297
+        - id: text_14417
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14298
+        - id: button_14418
           component: button
           props:
             label: Switch team
@@ -401,7 +401,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_14299
+        - id: nav_14419
           component: nav
           props:
             items:
@@ -427,7 +427,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_14300
+        - id: nav_14420
           component: nav
           props:
             items:

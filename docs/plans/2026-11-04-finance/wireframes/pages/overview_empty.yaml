@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6918
+        - id: row_7039
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_6917
+            - id: icon_7038
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6916
+            - id: heading_7037
               component: heading
               props:
                 text: Finance
                 level: 1
-            - id: button_6915
+            - id: button_7036
               component: button
               props:
                 label: Help / chat
@@ -46,15 +46,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_overview_empty
-        - id: divider_6928
+        - id: divider_7049
           component: divider
           props: {}
-        - id: split_6927
+        - id: split_7048
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6926
+            - id: stack_7047
               component: stack
               props:
                 gap: 20
@@ -98,7 +98,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: preferences
-            - id: section_6925
+            - id: section_7046
               component: section
               props: {}
               surface: false
@@ -119,28 +119,28 @@ page:
                   sizeKey: help_size_overview_empty
                   collapsedKey: help_overview_empty
               children:
-                - id: heading_6919
+                - id: heading_7040
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6920
+                - id: paragraph_7041
                   component: paragraph
                   props:
                     text: You are viewing the Studio team. Changing teams shows a separate Finance workspace.
-                - id: divider_6921
+                - id: divider_7042
                   component: divider
                   props: {}
-                - id: heading_6922
+                - id: heading_7043
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6923
+                - id: paragraph_7044
                   component: paragraph
                   props:
                     text: Finance
-                - id: button_6914
+                - id: button_7035
                   component: button
                   props:
                     label: Ask agent
@@ -165,7 +165,7 @@ page:
                       value: Finance · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6924
+                - id: button_7045
                   component: button
                   props:
                     label: Close panel
@@ -179,13 +179,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6929
+        - id: text_7050
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6930
+        - id: button_7051
           component: button
           props:
             label: Switch team
@@ -196,7 +196,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6931
+        - id: nav_7052
           component: nav
           props:
             items:
@@ -222,7 +222,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6932
+        - id: nav_7053
           component: nav
           props:
             items:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13917
+        - id: row_14037
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13915
+            - id: button_14035
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13916
+            - id: icon_14036
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13914
+            - id: heading_14034
               component: heading
               props:
                 text: Receipts · review 10
                 level: 1
-        - id: divider_13920
+        - id: divider_14040
           component: divider
           props: {}
-        - id: button_4451
+        - id: button_4570
           component: button
           props:
             label: OfficeLab scan · 1 page
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_single_processing
-        - id: button_4452
+        - id: button_4571
           component: button
           props:
             label: OfficeLab · captured receipt
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_single_review
-        - id: button_4453
+        - id: button_4572
           component: button
           props:
             label: Captured original · OfficeLab
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_single_source
-        - id: button_4454
+        - id: button_4573
           component: button
           props:
             label: OfficeLab scan · 2 pages
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_reordered_processing
-        - id: button_4455
+        - id: button_4574
           component: button
           props:
             label: OfficeLab · captured receipt
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_reordered_review
-        - id: button_4456
+        - id: button_4575
           component: button
           props:
             label: Captured original · OfficeLab
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_reordered_source
-        - id: button_4457
+        - id: button_4576
           component: button
           props:
             label: OfficeLab · attached original
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: evidence_view_edit
-        - id: button_4458
+        - id: button_4577
           component: button
           props:
             label: OfficeLab · attached original
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: evidence_view_edit_2
-        - id: button_4459
+        - id: button_4578
           component: button
           props:
             label: OfficeLab · attached original
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: evidence_view_new
-        - id: button_4460
+        - id: button_4579
           component: button
           props:
             label: OfficeLab · attached original
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: evidence_view_new_2
-        - id: button_4461
+        - id: button_4580
           component: button
           props:
             label: OfficeLab · separate email purchase
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: office_email_review
-        - id: button_4462
+        - id: button_4581
           component: button
           props:
             label: Email purchase · retained original

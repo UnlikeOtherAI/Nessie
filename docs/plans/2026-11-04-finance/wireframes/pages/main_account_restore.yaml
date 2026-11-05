@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13751
+        - id: row_13872
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13749
+            - id: button_13870
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_archived_done
-            - id: icon_13750
+            - id: icon_13871
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13748
+            - id: heading_13869
               component: heading
               props:
                 text: Restore Main account?
                 level: 1
-            - id: button_13747
+            - id: button_13868
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_main_account_restore
-        - id: divider_13758
+        - id: divider_13879
           component: divider
           props: {}
-        - id: split_13757
+        - id: split_13878
           component: split
           props:
             gap: 20
           children:
-            - id: stack_13756
+            - id: stack_13877
               component: stack
               props:
                 gap: 20
@@ -96,7 +96,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account_archived_done
-            - id: section_13755
+            - id: section_13876
               component: section
               props: {}
               surface: false
@@ -117,16 +117,16 @@ page:
                   sizeKey: help_size_main_account_restore
                   collapsedKey: help_main_account_restore
               children:
-                - id: heading_13752
+                - id: heading_13873
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_13753
+                - id: paragraph_13874
                   component: paragraph
                   props:
                     text: Restore Main account?
-                - id: button_13746
+                - id: button_13867
                   component: button
                   props:
                     label: Ask agent
@@ -151,7 +151,7 @@ page:
                       value: Restore Main account? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_13754
+                - id: button_13875
                   component: button
                   props:
                     label: Close panel
@@ -165,13 +165,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13759
+        - id: text_13880
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13760
+        - id: button_13881
           component: button
           props:
             label: Switch team
@@ -182,7 +182,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_13761
+        - id: nav_13882
           component: nav
           props:
             items:
@@ -208,7 +208,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_13762
+        - id: nav_13883
           component: nav
           props:
             items:

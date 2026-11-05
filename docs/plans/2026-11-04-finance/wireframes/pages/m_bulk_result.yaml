@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15216
+        - id: row_15338
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15214
+            - id: button_15336
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_15215
+            - id: icon_15337
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_15213
+            - id: heading_15335
               component: heading
               props:
                 text: 2 receipts updated
                 level: 1
               size:
                 width: 180
-            - id: button_15212
+            - id: button_15334
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15228
+        - id: divider_15350
           component: divider
           props: {}
         - id: alert_555
@@ -93,13 +93,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15229
+        - id: text_15351
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15230
+        - id: button_15352
           component: button
           props:
             label: Switch team
@@ -110,7 +110,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15231
+        - id: button_15353
           component: button
           props:
             label: Finance menu
@@ -129,44 +129,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_15217
+        - id: heading_15339
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15218
+        - id: paragraph_15340
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_15219
+        - id: paragraph_15341
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_15220
+        - id: paragraph_15342
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_15221
+        - id: paragraph_15343
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_15222
+        - id: paragraph_15344
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_15223
+        - id: divider_15345
           component: divider
           props: {}
-        - id: heading_15224
+        - id: heading_15346
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15225
+        - id: paragraph_15347
           component: paragraph
           props:
             text: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe
-        - id: button_15211
+        - id: button_15333
           component: button
           props:
             label: Ask agent
@@ -179,7 +179,7 @@ page:
               value: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15226
+        - id: button_15348
           component: button
           props:
             label: Close panel

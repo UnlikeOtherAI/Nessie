@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5502
+        - id: row_5623
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5500
+            - id: button_5621
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_5501
+            - id: icon_5622
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5499
+            - id: heading_5620
               component: heading
               props:
                 text: OfficeLab.pdf
                 level: 1
-            - id: button_5498
+            - id: button_5619
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_processing
-        - id: divider_5516
+        - id: divider_5637
           component: divider
           props: {}
-        - id: split_5515
+        - id: split_5636
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5514
+            - id: stack_5635
               component: stack
               props:
                 gap: 20
@@ -108,7 +108,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipts
-            - id: section_5513
+            - id: section_5634
               component: section
               props: {}
               surface: false
@@ -129,44 +129,44 @@ page:
                   sizeKey: help_size_receipt_processing
                   collapsedKey: help_receipt_processing
               children:
-                - id: heading_5503
+                - id: heading_5624
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5504
+                - id: paragraph_5625
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_5505
+                - id: paragraph_5626
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_5506
+                - id: paragraph_5627
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_5507
+                - id: paragraph_5628
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_5508
+                - id: paragraph_5629
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_5509
+                - id: divider_5630
                   component: divider
                   props: {}
-                - id: heading_5510
+                - id: heading_5631
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5511
+                - id: paragraph_5632
                   component: paragraph
                   props:
                     text: OfficeLab.pdf
-                - id: button_5497
+                - id: button_5618
                   component: button
                   props:
                     label: Ask agent
@@ -191,7 +191,7 @@ page:
                       value: OfficeLab.pdf · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5512
+                - id: button_5633
                   component: button
                   props:
                     label: Close panel
@@ -202,10 +202,10 @@ page:
                       scope: app
                       stateKey: help_receipt_processing
                       value: true
-        - id: divider_5517
+        - id: divider_5638
           component: divider
           props: {}
-        - id: section_5520
+        - id: section_5641
           component: section
           props:
             title: "Prototype only: show another state"
@@ -214,7 +214,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_5518
+            - id: button_5639
               component: button
               props:
                 label: Extraction completed
@@ -223,7 +223,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: button_5519
+            - id: button_5640
               component: button
               props:
                 label: Extraction delayed
@@ -235,13 +235,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5521
+        - id: text_5642
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5522
+        - id: button_5643
           component: button
           props:
             label: Switch team
@@ -252,7 +252,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5523
+        - id: nav_5644
           component: nav
           props:
             items:
@@ -278,7 +278,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5524
+        - id: nav_5645
           component: nav
           props:
             items:

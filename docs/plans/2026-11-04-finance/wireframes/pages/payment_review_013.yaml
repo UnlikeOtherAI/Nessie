@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10552
+        - id: row_10673
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10550
+            - id: button_10671
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: payment_new_013
-            - id: icon_10551
+            - id: icon_10672
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10549
+            - id: heading_10670
               component: heading
               props:
                 text: Review new payment · INV-013
                 level: 1
-            - id: button_10548
+            - id: button_10669
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_payment_review_013
-        - id: divider_10559
+        - id: divider_10680
           component: divider
           props: {}
-        - id: split_10558
+        - id: split_10679
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10557
+            - id: stack_10678
               component: stack
               props:
                 gap: 20
@@ -106,7 +106,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: payment_new_013
-            - id: section_10556
+            - id: section_10677
               component: section
               props: {}
               surface: false
@@ -127,16 +127,16 @@ page:
                   sizeKey: help_size_payment_review_013
                   collapsedKey: help_payment_review_013
               children:
-                - id: heading_10553
+                - id: heading_10674
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10554
+                - id: paragraph_10675
                   component: paragraph
                   props:
                     text: Review new payment · INV-013
-                - id: button_10547
+                - id: button_10668
                   component: button
                   props:
                     label: Ask agent
@@ -161,7 +161,7 @@ page:
                       value: Review new payment · INV-013 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10555
+                - id: button_10676
                   component: button
                   props:
                     label: Close panel
@@ -175,13 +175,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10560
+        - id: text_10681
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10561
+        - id: button_10682
           component: button
           props:
             label: Switch team
@@ -192,7 +192,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10562
+        - id: nav_10683
           component: nav
           props:
             items:
@@ -218,7 +218,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10563
+        - id: nav_10684
           component: nav
           props:
             items:

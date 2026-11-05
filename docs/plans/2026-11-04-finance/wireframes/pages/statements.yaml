@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6544
+        - id: row_6665
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6541
+            - id: button_6662
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account
-            - id: icon_6542
+            - id: icon_6663
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6540
+            - id: heading_6661
               component: heading
               props:
                 text: Main account · statements
                 level: 1
-            - id: button_6543
+            - id: button_6664
               component: button
               props:
                 label: Reconcile another statement
@@ -54,7 +54,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reconcile
-            - id: button_6539
+            - id: button_6660
               component: button
               props:
                 label: Chat
@@ -64,15 +64,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_statements
-        - id: divider_6551
+        - id: divider_6672
           component: divider
           props: {}
-        - id: split_6550
+        - id: split_6671
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6549
+            - id: stack_6670
               component: stack
               props:
                 gap: 20
@@ -151,7 +151,7 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_6548
+            - id: section_6669
               component: section
               props: {}
               surface: false
@@ -172,16 +172,16 @@ page:
                   sizeKey: help_size_statements
                   collapsedKey: help_statements
               children:
-                - id: heading_6545
+                - id: heading_6666
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6546
+                - id: paragraph_6667
                   component: paragraph
                   props:
                     text: Main account · statements
-                - id: button_6538
+                - id: button_6659
                   component: button
                   props:
                     label: Ask agent
@@ -206,7 +206,7 @@ page:
                       value: Main account · statements · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6547
+                - id: button_6668
                   component: button
                   props:
                     label: Close panel
@@ -220,13 +220,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6552
+        - id: text_6673
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6553
+        - id: button_6674
           component: button
           props:
             label: Switch team
@@ -237,7 +237,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6554
+        - id: nav_6675
           component: nav
           props:
             items:
@@ -263,7 +263,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6555
+        - id: nav_6676
           component: nav
           props:
             items:

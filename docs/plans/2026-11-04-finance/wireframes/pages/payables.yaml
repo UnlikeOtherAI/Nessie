@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10065
+        - id: row_10186
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10063
+            - id: button_10184
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_10064
+            - id: icon_10185
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10062
+            - id: heading_10183
               component: heading
               props:
                 text: Supplier invoices to pay
                 level: 1
-            - id: button_10061
+            - id: button_10182
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_payables
-        - id: divider_10075
+        - id: divider_10196
           component: divider
           props: {}
-        - id: split_10074
+        - id: split_10195
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10073
+            - id: stack_10194
               component: stack
               props:
                 gap: 20
@@ -161,7 +161,7 @@ page:
                       scope: app
                       key: supplier_224_paid
                       equals: true
-            - id: section_10072
+            - id: section_10193
               component: section
               props: {}
               surface: false
@@ -182,30 +182,30 @@ page:
                   sizeKey: help_size_payables
                   collapsedKey: help_payables
               children:
-                - id: heading_10066
+                - id: heading_10187
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_10067
+                - id: paragraph_10188
                   component: paragraph
                   props:
                     text: >-
                       Use this list to see supplier obligations. Link a payment already present in an account
                       before recording another one.
-                - id: divider_10068
+                - id: divider_10189
                   component: divider
                   props: {}
-                - id: heading_10069
+                - id: heading_10190
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10070
+                - id: paragraph_10191
                   component: paragraph
                   props:
                     text: Supplier invoices to pay
-                - id: button_10060
+                - id: button_10181
                   component: button
                   props:
                     label: Ask agent
@@ -230,7 +230,7 @@ page:
                       value: Supplier invoices to pay · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10071
+                - id: button_10192
                   component: button
                   props:
                     label: Close panel
@@ -244,13 +244,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10076
+        - id: text_10197
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10077
+        - id: button_10198
           component: button
           props:
             label: Switch team
@@ -261,7 +261,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10078
+        - id: nav_10199
           component: nav
           props:
             items:
@@ -287,7 +287,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10079
+        - id: nav_10200
           component: nav
           props:
             items:

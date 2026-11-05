@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20409
+        - id: row_20531
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20407
+            - id: button_20529
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_tags
-            - id: icon_20408
+            - id: icon_20530
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20406
+            - id: heading_20528
               component: heading
               props:
                 text: CFO · organise tags
                 level: 1
               size:
                 width: 180
-        - id: divider_20412
+        - id: divider_20534
           component: divider
           props: {}
         - id: paragraph_3565
@@ -62,7 +62,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_20416
+            - id: section_20538
               component: section
               props:
                 title: ""
@@ -71,19 +71,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20413
+                - id: paragraph_20535
                   component: paragraph
                   props:
                     text: "Record: Train ticket · 5 Oct"
-                - id: paragraph_20414
+                - id: paragraph_20536
                   component: paragraph
                   props:
                     text: "Account: Main account"
-                - id: paragraph_20415
+                - id: paragraph_20537
                   component: paragraph
                   props:
                     text: "Amount: £28.00"
-            - id: section_20420
+            - id: section_20542
               component: section
               props:
                 title: ""
@@ -92,19 +92,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20417
+                - id: paragraph_20539
                   component: paragraph
                   props:
                     text: "Record: Local transport · 18 Oct"
-                - id: paragraph_20418
+                - id: paragraph_20540
                   component: paragraph
                   props:
                     text: "Account: Main account"
-                - id: paragraph_20419
+                - id: paragraph_20541
                   component: paragraph
                   props:
                     text: "Amount: £15.00"
-            - id: section_20424
+            - id: section_20546
               component: section
               props:
                 title: ""
@@ -113,15 +113,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20421
+                - id: paragraph_20543
                   component: paragraph
                   props:
                     text: "Record: Taxi · 22 Oct"
-                - id: paragraph_20422
+                - id: paragraph_20544
                   component: paragraph
                   props:
                     text: "Account: Company card"
-                - id: paragraph_20423
+                - id: paragraph_20545
                   component: paragraph
                   props:
                     text: "Amount: £14.00"
@@ -150,13 +150,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20425
+        - id: text_20547
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20426
+        - id: button_20548
           component: button
           props:
             label: Switch team
@@ -167,7 +167,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20427
+        - id: button_20549
           component: button
           props:
             label: Finance menu

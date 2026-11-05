@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11629
+        - id: row_11750
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11627
+            - id: button_11748
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_xero
-            - id: icon_11628
+            - id: icon_11749
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11626
+            - id: heading_11747
               component: heading
               props:
                 text: Reconnect Northstar Studio Xero
                 level: 1
-        - id: divider_11632
+        - id: divider_11753
           component: divider
           props: {}
         - id: paragraph_3183
@@ -66,13 +66,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11633
+        - id: text_11754
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11634
+        - id: button_11755
           component: button
           props:
             label: Switch team
@@ -83,7 +83,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11635
+        - id: nav_11756
           component: nav
           props:
             items:
@@ -109,7 +109,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11636
+        - id: nav_11757
           component: nav
           props:
             items:

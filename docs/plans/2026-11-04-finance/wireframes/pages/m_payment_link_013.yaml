@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20921
+        - id: row_21043
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20919
+            - id: button_21041
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_payment_pick_013
-            - id: icon_20920
+            - id: icon_21042
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20918
+            - id: heading_21040
               component: heading
               props:
                 text: Link existing £300.00?
                 level: 1
               size:
                 width: 180
-            - id: button_20917
+            - id: button_21039
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20926
+        - id: divider_21048
           component: divider
           props: {}
         - id: paragraph_3275
@@ -78,13 +78,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20927
+        - id: text_21049
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20928
+        - id: button_21050
           component: button
           props:
             label: Switch team
@@ -95,7 +95,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20929
+        - id: button_21051
           component: button
           props:
             label: Finance menu
@@ -114,16 +114,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20922
+        - id: heading_21044
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20923
+        - id: paragraph_21045
           component: paragraph
           props:
             text: Link existing £300.00?
-        - id: button_20916
+        - id: button_21038
           component: button
           props:
             label: Ask agent
@@ -136,7 +136,7 @@ page:
               value: Link existing £300.00? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20924
+        - id: button_21046
           component: button
           props:
             label: Close panel

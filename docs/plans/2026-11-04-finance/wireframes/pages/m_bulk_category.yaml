@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15195
+        - id: row_15317
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15193
+            - id: button_15315
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_bulk
-            - id: icon_15194
+            - id: icon_15316
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_15192
+            - id: heading_15314
               component: heading
               props:
                 text: Change category
                 level: 1
               size:
                 width: 180
-            - id: button_15191
+            - id: button_15313
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15207
+        - id: divider_15329
           component: divider
           props: {}
         - id: paragraph_550
@@ -91,6 +91,10 @@ page:
                   scope: app
                   stateKey: office_category_saved
                   value: true
+                - type: set_state
+                  scope: app
+                  stateKey: harbour_category
+                  value: Office supplies
                 - type: navigation
                   targetRoute: m_bulk_result
             - id: button_553
@@ -105,13 +109,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15208
+        - id: text_15330
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15209
+        - id: button_15331
           component: button
           props:
             label: Switch team
@@ -122,7 +126,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15210
+        - id: button_15332
           component: button
           props:
             label: Finance menu
@@ -141,44 +145,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_15196
+        - id: heading_15318
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15197
+        - id: paragraph_15319
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_15198
+        - id: paragraph_15320
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_15199
+        - id: paragraph_15321
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_15200
+        - id: paragraph_15322
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_15201
+        - id: paragraph_15323
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_15202
+        - id: divider_15324
           component: divider
           props: {}
-        - id: heading_15203
+        - id: heading_15325
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15204
+        - id: paragraph_15326
           component: paragraph
           props:
             text: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe
-        - id: button_15190
+        - id: button_15312
           component: button
           props:
             label: Ask agent
@@ -191,7 +195,7 @@ page:
               value: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15205
+        - id: button_15327
           component: button
           props:
             label: Close panel

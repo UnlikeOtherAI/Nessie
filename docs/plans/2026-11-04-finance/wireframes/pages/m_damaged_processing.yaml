@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19748
+        - id: row_19870
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19746
+            - id: button_19868
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_failed
-            - id: icon_19747
+            - id: icon_19869
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_19745
+            - id: heading_19867
               component: heading
               props:
                 text: Processing receipt
                 level: 1
               size:
                 width: 180
-            - id: button_19744
+            - id: button_19866
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19753
+        - id: divider_19875
           component: divider
           props: {}
         - id: paragraph_3915
@@ -74,17 +74,17 @@ page:
           props:
             gap: 4
           children:
-            - id: paragraph_19754
+            - id: paragraph_19876
               component: paragraph
               props:
                 text: "Current source: "
-            - id: paragraph_19755
+            - id: paragraph_19877
               component: paragraph
               props:
                 text: "{{appState.damaged_source}}"
               stateBindings:
                 text: "{{appState.damaged_source}}"
-            - id: paragraph_19756
+            - id: paragraph_19878
               component: paragraph
               props:
                 text: >-
@@ -106,6 +106,10 @@ page:
             variant: secondary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: damaged_stage
+              value: Needs review
             - type: navigation
               targetRoute: m_damaged_review
         - id: button_2975
@@ -120,13 +124,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19757
+        - id: text_19879
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19758
+        - id: button_19880
           component: button
           props:
             label: Switch team
@@ -137,7 +141,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19759
+        - id: button_19881
           component: button
           props:
             label: Finance menu
@@ -156,16 +160,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19749
+        - id: heading_19871
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19750
+        - id: paragraph_19872
           component: paragraph
           props:
             text: Studio · document Damaged_scan.pdf · same retained document
-        - id: button_19743
+        - id: button_19865
           component: button
           props:
             label: Ask agent
@@ -178,7 +182,7 @@ page:
               value: Studio · document Damaged_scan.pdf · same retained document · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19751
+        - id: button_19873
           component: button
           props:
             label: Close panel

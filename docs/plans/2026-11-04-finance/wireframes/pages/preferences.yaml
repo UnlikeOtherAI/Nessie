@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7642
+        - id: row_7763
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_7641
+            - id: icon_7762
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7640
+            - id: heading_7761
               component: heading
               props:
                 text: Finance preferences
                 level: 1
-            - id: button_7639
+            - id: button_7760
               component: button
               props:
                 label: Help / chat
@@ -46,15 +46,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_preferences
-        - id: divider_7652
+        - id: divider_7773
           component: divider
           props: {}
-        - id: split_7651
+        - id: split_7772
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7650
+            - id: stack_7771
               component: stack
               props:
                 gap: 20
@@ -327,7 +327,7 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_7649
+            - id: section_7770
               component: section
               props: {}
               surface: false
@@ -348,30 +348,30 @@ page:
                   sizeKey: help_size_preferences
                   collapsedKey: help_preferences
               children:
-                - id: heading_7643
+                - id: heading_7764
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_7644
+                - id: paragraph_7765
                   component: paragraph
                   props:
                     text: >-
                       These settings affect this team’s financial records. Your UI language comes from your
                       existing Nessie account preference.
-                - id: divider_7645
+                - id: divider_7766
                   component: divider
                   props: {}
-                - id: heading_7646
+                - id: heading_7767
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7647
+                - id: paragraph_7768
                   component: paragraph
                   props:
                     text: Finance preferences
-                - id: button_7638
+                - id: button_7759
                   component: button
                   props:
                     label: Ask agent
@@ -396,7 +396,7 @@ page:
                       value: Finance preferences · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7648
+                - id: button_7769
                   component: button
                   props:
                     label: Close panel
@@ -410,13 +410,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7653
+        - id: text_7774
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7654
+        - id: button_7775
           component: button
           props:
             label: Switch team
@@ -427,7 +427,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7655
+        - id: nav_7776
           component: nav
           props:
             items:
@@ -453,7 +453,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7656
+        - id: nav_7777
           component: nav
           props:
             items:

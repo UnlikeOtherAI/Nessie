@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16711
+        - id: row_16833
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16709
+            - id: button_16831
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reports
-            - id: icon_16710
+            - id: icon_16832
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16708
+            - id: heading_16830
               component: heading
               props:
                 text: Account balances
                 level: 1
               size:
                 width: 180
-            - id: button_16707
+            - id: button_16829
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16716
+        - id: divider_16838
           component: divider
           props: {}
         - id: chart_1362
@@ -71,7 +71,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_16720
+            - id: section_16842
               component: section
               props:
                 title: ""
@@ -80,19 +80,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_16717
+                - id: paragraph_16839
                   component: paragraph
                   props:
                     text: "Account: Main account"
-                - id: paragraph_16718
+                - id: paragraph_16840
                   component: paragraph
                   props:
                     text: "Currency: GBP"
-                - id: paragraph_16719
+                - id: paragraph_16841
                   component: paragraph
                   props:
                     text: "Recorded balance: £12,345.67"
-            - id: section_16724
+            - id: section_16846
               component: section
               props:
                 title: ""
@@ -101,19 +101,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_16721
+                - id: paragraph_16843
                   component: paragraph
                   props:
                     text: "Account: Company card"
-                - id: paragraph_16722
+                - id: paragraph_16844
                   component: paragraph
                   props:
                     text: "Currency: GBP"
-                - id: paragraph_16723
+                - id: paragraph_16845
                   component: paragraph
                   props:
                     text: "Recorded balance: −£685.20"
-            - id: section_16728
+            - id: section_16850
               component: section
               props:
                 title: ""
@@ -122,19 +122,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_16725
+                - id: paragraph_16847
                   component: paragraph
                   props:
                     text: "Account: Euro account"
-                - id: paragraph_16726
+                - id: paragraph_16848
                   component: paragraph
                   props:
                     text: "Currency: EUR"
-                - id: paragraph_16727
+                - id: paragraph_16849
                   component: paragraph
                   props:
                     text: "Recorded balance: €2,300.00"
-            - id: section_16732
+            - id: section_16854
               component: section
               props:
                 title: ""
@@ -143,15 +143,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_16729
+                - id: paragraph_16851
                   component: paragraph
                   props:
                     text: "Account: Reserve bank"
-                - id: paragraph_16730
+                - id: paragraph_16852
                   component: paragraph
                   props:
                     text: "Currency: GBP"
-                - id: paragraph_16731
+                - id: paragraph_16853
                   component: paragraph
                   props:
                     text: "Recorded balance: £0.00"
@@ -171,13 +171,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16733
+        - id: text_16855
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16734
+        - id: button_16856
           component: button
           props:
             label: Switch team
@@ -188,7 +188,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16735
+        - id: button_16857
           component: button
           props:
             label: Finance menu
@@ -207,16 +207,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_16712
+        - id: heading_16834
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16713
+        - id: paragraph_16835
           component: paragraph
           props:
             text: Account balances
-        - id: button_16706
+        - id: button_16828
           component: button
           props:
             label: Ask agent
@@ -229,7 +229,7 @@ page:
               value: Account balances · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16714
+        - id: button_16836
           component: button
           props:
             label: Close panel

@@ -7,6 +7,9 @@ Finance interface proposal (WF prototype only): run
 preview with the environment described in the [proposal](../plans/2026-11-04-finance/README.md#reproduce-the-preview).
 It clicks desktop/phone routes and records screenshots; it does not run in CI,
 build Nessie applications, use a database or verify production Finance behavior.
+Run `node docs/plans/2026-11-04-finance/verify-journeys.cjs` with the same
+environment for receipt intake/review, evidence, financial outcomes and
+leave/reopen continuity; see the [journey audit](../plans/2026-11-04-finance/journey-audit.md).
 
 `test:web-gathering`: [public web gathering](web-gathering.md#verification-and-cost).
 `test:tool-results`: [tool-result bounds and retained originals](context-recovery-evaluation.md#deterministic-tool-result-gate).

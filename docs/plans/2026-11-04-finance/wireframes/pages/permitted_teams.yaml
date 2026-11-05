@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8736
+        - id: row_8857
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_8735
+            - id: icon_8856
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8734
+            - id: heading_8855
               component: heading
               props:
                 text: Choose an available team
                 level: 1
-        - id: divider_8739
+        - id: divider_8860
           component: divider
           props: {}
         - id: paragraph_1915

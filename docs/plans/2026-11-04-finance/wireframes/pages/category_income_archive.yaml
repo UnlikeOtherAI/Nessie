@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11747
+        - id: row_11868
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11745
+            - id: button_11866
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: category_income
-            - id: icon_11746
+            - id: icon_11867
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11744
+            - id: heading_11865
               component: heading
               props:
                 text: Archive Client income?
                 level: 1
-            - id: button_11743
+            - id: button_11864
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_category_income_archive
-        - id: divider_11754
+        - id: divider_11875
           component: divider
           props: {}
-        - id: split_11753
+        - id: split_11874
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11752
+            - id: stack_11873
               component: stack
               props:
                 gap: 20
@@ -90,7 +90,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: categories
-            - id: section_11751
+            - id: section_11872
               component: section
               props: {}
               surface: false
@@ -111,16 +111,16 @@ page:
                   sizeKey: help_size_category_income_archive
                   collapsedKey: help_category_income_archive
               children:
-                - id: heading_11748
+                - id: heading_11869
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11749
+                - id: paragraph_11870
                   component: paragraph
                   props:
                     text: Archive Client income?
-                - id: button_11742
+                - id: button_11863
                   component: button
                   props:
                     label: Ask agent
@@ -145,7 +145,7 @@ page:
                       value: Archive Client income? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11750
+                - id: button_11871
                   component: button
                   props:
                     label: Close panel
@@ -159,13 +159,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11755
+        - id: text_11876
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11756
+        - id: button_11877
           component: button
           props:
             label: Switch team
@@ -176,7 +176,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11757
+        - id: nav_11878
           component: nav
           props:
             items:
@@ -202,7 +202,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11758
+        - id: nav_11879
           component: nav
           props:
             items:

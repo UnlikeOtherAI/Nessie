@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13785
+        - id: row_13906
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13783
+            - id: button_13904
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_13784
+            - id: icon_13905
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_13782
+            - id: heading_13903
               component: heading
               props:
                 text: OfficeLab · separate email purchase
                 level: 1
-            - id: button_13781
+            - id: button_13902
               component: button
               props:
                 label: Chat
@@ -55,31 +55,31 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_office_email_review
-        - id: divider_13792
+        - id: divider_13913
           component: divider
           props: {}
-        - id: split_13791
+        - id: split_13912
           component: split
           props:
             gap: 20
           children:
-            - id: stack_13790
+            - id: stack_13911
               component: stack
               props:
                 gap: 20
               children:
-                - id: badge_4251
+                - id: badge_4256
                   component: badge
                   props:
                     text: Needs review
                     variant: outline
-                - id: paragraph_4252
+                - id: paragraph_4257
                   component: paragraph
                   props:
                     text: >-
                       OL-1082 · email copy · £120.00 GBP · category Office supplies. You kept this as a
                       separate purchase; compare its retained source before marking Ready.
-                - id: button_4253
+                - id: button_4258
                   component: button
                   props:
                     label: Decision history
@@ -88,7 +88,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: duplicate_history
-                - id: button_4254
+                - id: button_4259
                   component: button
                   props:
                     label: View retained original
@@ -97,7 +97,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: office_email_source
-                - id: button_4255
+                - id: button_4260
                   component: button
                   props:
                     label: Mark ready
@@ -110,7 +110,7 @@ page:
                       value: true
                     - type: navigation
                       targetRoute: office_email_ready
-            - id: section_13789
+            - id: section_13910
               component: section
               props: {}
               surface: false
@@ -131,16 +131,16 @@ page:
                   sizeKey: help_size_office_email_review
                   collapsedKey: help_office_email_review
               children:
-                - id: heading_13786
+                - id: heading_13907
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_13787
+                - id: paragraph_13908
                   component: paragraph
                   props:
                     text: OfficeLab · separate email purchase
-                - id: button_13780
+                - id: button_13901
                   component: button
                   props:
                     label: Ask agent
@@ -165,7 +165,7 @@ page:
                       value: OfficeLab · separate email purchase · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_13788
+                - id: button_13909
                   component: button
                   props:
                     label: Close panel
@@ -179,13 +179,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13793
+        - id: text_13914
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13794
+        - id: button_13915
           component: button
           props:
             label: Switch team
@@ -196,7 +196,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_13795
+        - id: nav_13916
           component: nav
           props:
             items:
@@ -222,7 +222,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_13796
+        - id: nav_13917
           component: nav
           props:
             items:

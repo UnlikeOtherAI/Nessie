@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10854
+        - id: row_10975
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10852
+            - id: button_10973
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: upload_partial
-            - id: icon_10853
+            - id: icon_10974
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10851
+            - id: heading_10972
               component: heading
               props:
                 text: Replace locked invoice
                 level: 1
-            - id: button_10850
+            - id: button_10971
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_locked_replace
-        - id: divider_10861
+        - id: divider_10982
           component: divider
           props: {}
-        - id: split_10860
+        - id: split_10981
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10859
+            - id: stack_10980
               component: stack
               props:
                 gap: 20
@@ -96,9 +96,17 @@ page:
                     variant: primary
                     size: lg
                   interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: locked_path
+                      value: unlocked
+                    - type: set_state
+                      scope: app
+                      stateKey: locked_stage
+                      value: Processing
                     - type: navigation
                       targetRoute: locked_processing
-            - id: section_10858
+            - id: section_10979
               component: section
               props: {}
               surface: false
@@ -119,16 +127,16 @@ page:
                   sizeKey: help_size_locked_replace
                   collapsedKey: help_locked_replace
               children:
-                - id: heading_10855
+                - id: heading_10976
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10856
+                - id: paragraph_10977
                   component: paragraph
                   props:
                     text: Replace locked invoice
-                - id: button_10849
+                - id: button_10970
                   component: button
                   props:
                     label: Ask agent
@@ -153,7 +161,7 @@ page:
                       value: Replace locked invoice · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10857
+                - id: button_10978
                   component: button
                   props:
                     label: Close panel
@@ -167,13 +175,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10862
+        - id: text_10983
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10863
+        - id: button_10984
           component: button
           props:
             label: Switch team
@@ -184,7 +192,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10864
+        - id: nav_10985
           component: nav
           props:
             items:
@@ -210,7 +218,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10865
+        - id: nav_10986
           component: nav
           props:
             items:

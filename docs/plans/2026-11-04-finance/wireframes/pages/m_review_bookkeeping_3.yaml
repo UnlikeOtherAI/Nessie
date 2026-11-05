@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22781
+        - id: row_22902
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22779
+            - id: button_22900
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22780
+            - id: icon_22901
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22778
+            - id: heading_22899
               component: heading
               props:
                 text: Bookkeeping · review 3
                 level: 1
               size:
                 width: 180
-        - id: divider_22784
+        - id: divider_22905
           component: divider
           props: {}
-        - id: button_4493
+        - id: button_4612
           component: button
           props:
             label: Adjust recorded balance
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_balance_adjust
-        - id: button_4494
+        - id: button_4613
           component: button
           props:
             label: Split OfficeLab transaction
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_office_split
-        - id: button_4495
+        - id: button_4614
           component: button
           props:
             label: Harbour Cafe · £24.60
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_harbour_transaction
-        - id: button_4496
+        - id: button_4615
           component: button
           props:
             label: Paper Depot refund · £24.60
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_main_refund
-        - id: button_4497
+        - id: button_4616
           component: button
           props:
             label: Software subscription · missed entry
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_software_missed_entry
-        - id: button_4498
+        - id: button_4617
           component: button
           props:
             label: Update selected transactions
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_bulk
-        - id: button_4499
+        - id: button_4618
           component: button
           props:
             label: Apply transaction changes?
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_bulk_confirm
-        - id: button_4500
+        - id: button_4619
           component: button
           props:
             label: 1 transaction updated
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_bulk_done
-        - id: button_4501
+        - id: button_4620
           component: button
           props:
             label: Studio Power · payment
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_supplier_payment
-        - id: button_4502
+        - id: button_4621
           component: button
           props:
             label: Record consulting income
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_income_new
-        - id: button_4503
+        - id: button_4622
           component: button
           props:
             label: Consulting income · £300.00
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_income_saved
-        - id: button_4504
+        - id: button_4623
           component: button
           props:
             label: Replace schedule account

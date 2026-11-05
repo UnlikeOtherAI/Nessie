@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9246
+        - id: row_9367
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9244
+            - id: button_9365
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier_bill
-            - id: icon_9245
+            - id: icon_9366
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9243
+            - id: heading_9364
               component: heading
               props:
                 text: Link payment · SP-224
                 level: 1
-            - id: button_9242
+            - id: button_9363
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_pay
-        - id: divider_9260
+        - id: divider_9381
           component: divider
           props: {}
-        - id: split_9259
+        - id: split_9380
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9258
+            - id: stack_9379
               component: stack
               props:
                 gap: 20
@@ -118,7 +118,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: supplier_pay_new
-            - id: section_9257
+            - id: section_9378
               component: section
               props: {}
               surface: false
@@ -139,44 +139,44 @@ page:
                   sizeKey: help_size_supplier_pay
                   collapsedKey: help_supplier_pay
               children:
-                - id: heading_9247
+                - id: heading_9368
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_9248
+                - id: paragraph_9369
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_9249
+                - id: paragraph_9370
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_9250
+                - id: paragraph_9371
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_9251
+                - id: paragraph_9372
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_9252
+                - id: paragraph_9373
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_9253
+                - id: divider_9374
                   component: divider
                   props: {}
-                - id: heading_9254
+                - id: heading_9375
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9255
+                - id: paragraph_9376
                   component: paragraph
                   props:
                     text: Link payment · SP-224
-                - id: button_9241
+                - id: button_9362
                   component: button
                   props:
                     label: Ask agent
@@ -201,7 +201,7 @@ page:
                       value: Link payment · SP-224 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9256
+                - id: button_9377
                   component: button
                   props:
                     label: Close panel
@@ -215,13 +215,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9261
+        - id: text_9382
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9262
+        - id: button_9383
           component: button
           props:
             label: Switch team
@@ -232,7 +232,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9263
+        - id: nav_9384
           component: nav
           props:
             items:
@@ -258,7 +258,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9264
+        - id: nav_9385
           component: nav
           props:
             items:

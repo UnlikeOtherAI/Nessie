@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14327
+        - id: row_14447
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14325
+            - id: button_14445
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_14326
+            - id: icon_14446
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_14324
+            - id: heading_14444
               component: heading
               props:
                 text: Receipts
                 level: 1
               size:
                 width: 180
-            - id: button_14323
+            - id: button_14443
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14339
+        - id: divider_14459
           component: divider
           props: {}
         - id: tab_bar_41
@@ -133,7 +133,7 @@ page:
                   size:
                     width: 16
                     minWidth: 16
-            - id: section_53
+            - id: section_4349
               component: section
               props: {}
               surface: false
@@ -146,36 +146,189 @@ page:
                 - type: navigation
                   targetRoute: m_receipt_failed
               children:
-                - id: stack_50
+                - id: stack_4346
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_48
+                    - id: text_4344
                       component: text
                       props:
                         text: Damaged_scan.pdf
-                    - id: text_49
+                    - id: text_4345
                       component: text
                       props:
-                        text: 29 Oct · original retained
+                        text: Paper Depot · retained original · Failed
                         variant: meta
-                - id: text_51
+                - id: text_4347
                   component: text
                   props:
                     text: Failed
                   size:
                     width: 98
                     minWidth: 86
-                - id: icon_52
+                - id: icon_4348
                   component: icon
                   props:
                     name: chevron-right
                   size:
                     width: 16
                     minWidth: 16
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: damaged_stage
+                  equals: Failed
+            - id: section_4355
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_damaged_processing
+              children:
+                - id: stack_4352
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_4350
+                      component: text
+                      props:
+                        text: Damaged_scan.pdf
+                    - id: text_4351
+                      component: text
+                      props:
+                        text: Paper Depot · retained original · Processing
+                        variant: meta
+                - id: text_4353
+                  component: text
+                  props:
+                    text: Processing
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_4354
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: damaged_stage
+                  equals: Processing
+            - id: section_4361
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_damaged_review
+              children:
+                - id: stack_4358
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_4356
+                      component: text
+                      props:
+                        text: Damaged_scan.pdf
+                    - id: text_4357
+                      component: text
+                      props:
+                        text: Paper Depot · retained original · Needs review
+                        variant: meta
+                - id: text_4359
+                  component: text
+                  props:
+                    text: Needs review
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_4360
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: damaged_stage
+                  equals: Needs review
+            - id: section_4367
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_damaged_ready
+              children:
+                - id: stack_4364
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_4362
+                      component: text
+                      props:
+                        text: Damaged_scan.pdf
+                    - id: text_4363
+                      component: text
+                      props:
+                        text: Paper Depot · PD-493 · £75.00 GBP · manually reviewed
+                        variant: meta
+                - id: text_4365
+                  component: text
+                  props:
+                    text: Ready
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_4366
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: damaged_stage
+                  equals: Ready
             - id: section_59
               component: section
               props: {}
@@ -225,7 +378,7 @@ page:
                   scope: app
                   key: internet_is_ready
                   equals: false
-            - id: section_4214
+            - id: section_4215
               component: section
               props: {}
               surface: false
@@ -238,30 +391,30 @@ page:
                 - type: navigation
                   targetRoute: m_internet_ready
               children:
-                - id: stack_4211
+                - id: stack_4212
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_4209
+                    - id: text_4210
                       component: text
                       props:
                         text: Studio internet · SI-028
-                    - id: text_4210
+                    - id: text_4211
                       component: text
                       props:
                         text: 28 Oct · Utilities
                         variant: meta
-                - id: text_4212
+                - id: text_4213
                   component: text
                   props:
                     text: £48.00 · Ready
                   size:
                     width: 98
                     minWidth: 86
-                - id: icon_4213
+                - id: icon_4214
                   component: icon
                   props:
                     name: chevron-right
@@ -340,13 +493,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14340
+        - id: text_14460
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14341
+        - id: button_14461
           component: button
           props:
             label: Switch team
@@ -357,7 +510,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14342
+        - id: button_14462
           component: button
           props:
             label: Finance menu
@@ -376,44 +529,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_14328
+        - id: heading_14448
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14329
+        - id: paragraph_14449
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_14330
+        - id: paragraph_14450
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_14331
+        - id: paragraph_14451
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_14332
+        - id: paragraph_14452
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_14333
+        - id: paragraph_14453
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_14334
+        - id: divider_14454
           component: divider
           props: {}
-        - id: heading_14335
+        - id: heading_14455
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14336
+        - id: paragraph_14456
           component: paragraph
           props:
             text: Receipts
-        - id: button_14322
+        - id: button_14442
           component: button
           props:
             label: Ask agent
@@ -426,7 +579,7 @@ page:
               value: Receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14337
+        - id: button_14457
           component: button
           props:
             label: Close panel

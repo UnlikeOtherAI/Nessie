@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19807
+        - id: row_19929
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19805
+            - id: button_19927
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_damaged_review
-            - id: icon_19806
+                  targetRoute: m_receipts_page_2
+            - id: icon_19928
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_19804
+            - id: heading_19926
               component: heading
               props:
                 text: Paper Depot · PD-493
                 level: 1
               size:
                 width: 180
-            - id: button_19803
+            - id: button_19925
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19812
+        - id: divider_19934
           component: divider
           props: {}
         - id: badge_2993
@@ -78,16 +78,25 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_damaged_review
+        - id: button_4452
+          component: button
+          props:
+            label: Back to receipts
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_receipts_page_2
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19813
+        - id: text_19935
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19814
+        - id: button_19936
           component: button
           props:
             label: Switch team
@@ -98,7 +107,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19815
+        - id: button_19937
           component: button
           props:
             label: Finance menu
@@ -117,16 +126,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19808
+        - id: heading_19930
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19809
+        - id: paragraph_19931
           component: paragraph
           props:
             text: Paper Depot · PD-493
-        - id: button_19802
+        - id: button_19924
           component: button
           props:
             label: Ask agent
@@ -139,7 +148,7 @@ page:
               value: Paper Depot · PD-493 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19810
+        - id: button_19932
           component: button
           props:
             label: Close panel

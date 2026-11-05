@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15126
+        - id: row_15248
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15124
+            - id: button_15246
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_ready_unlinked
-            - id: icon_15125
+            - id: icon_15247
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_15123
+            - id: heading_15245
               component: heading
               props:
                 text: Match receipt to transaction
                 level: 1
               size:
                 width: 180
-            - id: button_15122
+            - id: button_15244
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15138
+        - id: divider_15260
           component: divider
           props: {}
         - id: paragraph_526
@@ -144,13 +144,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15139
+        - id: text_15261
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15140
+        - id: button_15262
           component: button
           props:
             label: Switch team
@@ -161,7 +161,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15141
+        - id: button_15263
           component: button
           props:
             label: Finance menu
@@ -180,44 +180,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_15127
+        - id: heading_15249
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15128
+        - id: paragraph_15250
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_15129
+        - id: paragraph_15251
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_15130
+        - id: paragraph_15252
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_15131
+        - id: paragraph_15253
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_15132
+        - id: paragraph_15254
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_15133
+        - id: divider_15255
           component: divider
           props: {}
-        - id: heading_15134
+        - id: heading_15256
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15135
+        - id: paragraph_15257
           component: paragraph
           props:
             text: Match receipt to transaction
-        - id: button_15121
+        - id: button_15243
           component: button
           props:
             label: Ask agent
@@ -230,7 +230,7 @@ page:
               value: Match receipt to transaction · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15136
+        - id: button_15258
           component: button
           props:
             label: Close panel

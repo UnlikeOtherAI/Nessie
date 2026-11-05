@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19793
+        - id: row_19915
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19791
+            - id: button_19913
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_damaged_saved
-            - id: icon_19792
+            - id: icon_19914
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_19790
+            - id: heading_19912
               component: heading
               props:
                 text: Review receipt
                 level: 1
               size:
                 width: 180
-            - id: button_19789
+            - id: button_19911
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19798
+        - id: divider_19920
           component: divider
           props: {}
         - id: paragraph_3918
@@ -89,18 +89,22 @@ page:
             variant: primary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: damaged_stage
+              value: Ready
             - type: navigation
               targetRoute: m_damaged_ready
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19799
+        - id: text_19921
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19800
+        - id: button_19922
           component: button
           props:
             label: Switch team
@@ -111,7 +115,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19801
+        - id: button_19923
           component: button
           props:
             label: Finance menu
@@ -130,16 +134,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19794
+        - id: heading_19916
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19795
+        - id: paragraph_19917
           component: paragraph
           props:
             text: Studio · document Damaged_scan.pdf · same retained document
-        - id: button_19788
+        - id: button_19910
           component: button
           props:
             label: Ask agent
@@ -152,7 +156,7 @@ page:
               value: Studio · document Damaged_scan.pdf · same retained document · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19796
+        - id: button_19918
           component: button
           props:
             label: Close panel

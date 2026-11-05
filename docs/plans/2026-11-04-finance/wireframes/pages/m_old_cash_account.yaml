@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22608
+        - id: row_22730
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22606
+            - id: button_22728
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts
-            - id: icon_22607
+            - id: icon_22729
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22605
+            - id: heading_22727
               component: heading
               props:
                 text: Old cash box
                 level: 1
               size:
                 width: 180
-            - id: button_22604
+            - id: button_22726
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_22613
+        - id: divider_22735
           component: divider
           props: {}
         - id: badge_4046
@@ -85,13 +85,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_22614
+        - id: text_22736
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_22615
+        - id: button_22737
           component: button
           props:
             label: Switch team
@@ -102,7 +102,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_22616
+        - id: button_22738
           component: button
           props:
             label: Finance menu
@@ -121,16 +121,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_22609
+        - id: heading_22731
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_22610
+        - id: paragraph_22732
           component: paragraph
           props:
             text: Old cash box
-        - id: button_22603
+        - id: button_22725
           component: button
           props:
             label: Ask agent
@@ -143,7 +143,7 @@ page:
               value: Old cash box · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_22611
+        - id: button_22733
           component: button
           props:
             label: Close panel

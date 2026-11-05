@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13935
+        - id: row_14055
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13933
+            - id: button_14053
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13934
+            - id: icon_14054
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13932
+            - id: heading_14052
               component: heading
               props:
                 text: Bookkeeping · review 1
                 level: 1
-        - id: divider_13938
+        - id: divider_14058
           component: divider
           props: {}
-        - id: button_4467
+        - id: button_4586
           component: button
           props:
             label: Transactions
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transactions
-        - id: button_4468
+        - id: button_4587
           component: button
           props:
             label: Filter transactions
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transaction_filters
-        - id: button_4469
+        - id: button_4588
           component: button
           props:
             label: OfficeLab · £120.00
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transaction
-        - id: button_4470
+        - id: button_4589
           component: button
           props:
             label: New transaction
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transaction_new
-        - id: button_4471
+        - id: button_4590
           component: button
           props:
             label: Edit OfficeLab transaction
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transaction_edit
-        - id: button_4472
+        - id: button_4591
           component: button
           props:
             label: Remove transaction?
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transaction_delete
-        - id: button_4473
+        - id: button_4592
           component: button
           props:
             label: Split transaction
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transaction_split
-        - id: button_4474
+        - id: button_4593
           component: button
           props:
             label: Transaction location
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transaction_location
-        - id: button_4475
+        - id: button_4594
           component: button
           props:
             label: Transaction history
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transaction_history
-        - id: button_4476
+        - id: button_4595
           component: button
           props:
             label: Transaction calendar
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transaction_calendar
-        - id: button_4477
+        - id: button_4596
           component: button
           props:
             label: Transfer between accounts
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transfer_new
-        - id: button_4478
+        - id: button_4597
           component: button
           props:
             label: Record this transfer?

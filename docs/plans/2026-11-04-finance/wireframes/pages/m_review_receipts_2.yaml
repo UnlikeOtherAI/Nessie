@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22673
+        - id: row_22794
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22671
+            - id: button_22792
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22672
+            - id: icon_22793
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22670
+            - id: heading_22791
               component: heading
               props:
                 text: Receipts · review 2
                 level: 1
               size:
                 width: 180
-        - id: divider_22676
+        - id: divider_22797
           component: divider
           props: {}
-        - id: button_4347
+        - id: button_4466
           component: button
           props:
             label: OfficeLab · OL-1082
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_review
-        - id: button_4348
+        - id: button_4467
           component: button
           props:
             label: Enter receipt details
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_manual
-        - id: button_4349
+        - id: button_4468
           component: button
           props:
             label: OfficeLab · line items
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_lines
-        - id: button_4350
+        - id: button_4469
           component: button
           props:
             label: Add receipt line
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_line_new
-        - id: button_4351
+        - id: button_4470
           component: button
           props:
             label: OfficeLab · OL-1082 saved
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_saved
-        - id: button_4352
+        - id: button_4471
           component: button
           props:
             label: OfficeLab · OL-1082
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_ready_unlinked
-        - id: button_4353
+        - id: button_4472
           component: button
           props:
             label: Harbour Cafe · HC-018
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_ready
-        - id: button_4354
+        - id: button_4473
           component: button
           props:
             label: Edit reviewed receipt
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_edit_ready
-        - id: button_4355
+        - id: button_4474
           component: button
           props:
             label: Delete this receipt?
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_delete
-        - id: button_4356
+        - id: button_4475
           component: button
           props:
             label: Receipt deleted
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_deleted
-        - id: button_4357
+        - id: button_4476
           component: button
           props:
             label: OfficeLab.pdf
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_processing
-        - id: button_4358
+        - id: button_4477
           component: button
           props:
             label: Receipt processing failed

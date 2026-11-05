@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13872
+        - id: row_13992
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13870
+            - id: button_13990
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13871
+            - id: icon_13991
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13869
+            - id: heading_13989
               component: heading
               props:
                 text: Receipts · review 5
                 level: 1
-        - id: divider_13875
+        - id: divider_13995
           component: divider
           props: {}
-        - id: button_4386
+        - id: button_4505
           component: button
           props:
             label: Kuwait Supplies · amount review
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_kwd
-        - id: button_4387
+        - id: button_4506
           component: button
           props:
             label: Kuwait Supplies · ready
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_kwd_ready
-        - id: button_4388
+        - id: button_4507
           component: button
           props:
             label: Tokyo Stationery · amount review
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_jpy
-        - id: button_4389
+        - id: button_4508
           component: button
           props:
             label: Tokyo Stationery · ready
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_jpy_ready
-        - id: button_4390
+        - id: button_4509
           component: button
           props:
             label: Tokyo Stationery · check JPY amount
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_precision_error
-        - id: button_4391
+        - id: button_4510
           component: button
           props:
             label: Studio Power · SP-224
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: supplier_bill
-        - id: button_4392
+        - id: button_4511
           component: button
           props:
             label: Studio Power · reviewed invoice
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: supplier_bill_source
-        - id: button_4393
+        - id: button_4512
           component: button
           props:
             label: Link payment · SP-224
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: supplier_pay
-        - id: button_4394
+        - id: button_4513
           component: button
           props:
             label: Record supplier payment
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: supplier_pay_new
-        - id: button_4395
+        - id: button_4514
           component: button
           props:
             label: Apply £140.00 to SP-224?
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: supplier_pay_confirm
-        - id: button_4396
+        - id: button_4515
           component: button
           props:
             label: Studio Power · SP-224
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: supplier_bill_paid
-        - id: button_4397
+        - id: button_4516
           component: button
           props:
             label: Supplier invoices to pay

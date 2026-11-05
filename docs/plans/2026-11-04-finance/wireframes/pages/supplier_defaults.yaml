@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7027
+        - id: row_7148
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7025
+            - id: button_7146
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier
-            - id: icon_7026
+            - id: icon_7147
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7024
+            - id: heading_7145
               component: heading
               props:
                 text: OfficeLab · defaults
                 level: 1
-            - id: button_7023
+            - id: button_7144
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_defaults
-        - id: divider_7034
+        - id: divider_7155
           component: divider
           props: {}
-        - id: split_7033
+        - id: split_7154
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7032
+            - id: stack_7153
               component: stack
               props:
                 gap: 20
@@ -137,7 +137,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: intake
-            - id: section_7031
+            - id: section_7152
               component: section
               props: {}
               surface: false
@@ -158,16 +158,16 @@ page:
                   sizeKey: help_size_supplier_defaults
                   collapsedKey: help_supplier_defaults
               children:
-                - id: heading_7028
+                - id: heading_7149
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7029
+                - id: paragraph_7150
                   component: paragraph
                   props:
                     text: OfficeLab · defaults
-                - id: button_7022
+                - id: button_7143
                   component: button
                   props:
                     label: Ask agent
@@ -192,7 +192,7 @@ page:
                       value: OfficeLab · defaults · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7030
+                - id: button_7151
                   component: button
                   props:
                     label: Close panel
@@ -206,13 +206,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7035
+        - id: text_7156
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7036
+        - id: button_7157
           component: button
           props:
             label: Switch team
@@ -223,7 +223,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7037
+        - id: nav_7158
           component: nav
           props:
             items:
@@ -249,7 +249,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7038
+        - id: nav_7159
           component: nav
           props:
             items:

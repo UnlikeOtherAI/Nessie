@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16666
+        - id: row_16788
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_16665
+            - id: icon_16787
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16664
+            - id: heading_16786
               component: heading
               props:
                 text: Reports
                 level: 1
               size:
                 width: 240
-            - id: button_16663
+            - id: button_16785
               component: button
               props:
                 label: Help / chat
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16674
+        - id: divider_16796
           component: divider
           props: {}
         - id: grid_1303
@@ -284,13 +284,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16675
+        - id: text_16797
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16676
+        - id: button_16798
           component: button
           props:
             label: Switch team
@@ -301,7 +301,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16677
+        - id: button_16799
           component: button
           props:
             label: Finance menu
@@ -320,30 +320,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_16667
+        - id: heading_16789
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_16668
+        - id: paragraph_16790
           component: paragraph
           props:
             text: >-
               Reports name their date basis, source records and exclusions. Cash movement and invoice amounts
               are not added together.
-        - id: divider_16669
+        - id: divider_16791
           component: divider
           props: {}
-        - id: heading_16670
+        - id: heading_16792
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16671
+        - id: paragraph_16793
           component: paragraph
           props:
             text: Reports
-        - id: button_16662
+        - id: button_16784
           component: button
           props:
             label: Ask agent
@@ -356,7 +356,7 @@ page:
               value: Reports · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16672
+        - id: button_16794
           component: button
           props:
             label: Close panel

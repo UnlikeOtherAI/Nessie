@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18565
+        - id: row_18687
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18563
+            - id: button_18685
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_analysis_chart
-            - id: icon_18564
+            - id: icon_18686
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18562
+            - id: heading_18684
               component: heading
               props:
                 text: October travel · source entries
                 level: 1
               size:
                 width: 180
-            - id: button_18561
+            - id: button_18683
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18570
+        - id: divider_18692
           component: divider
           props: {}
         - id: paragraph_2764
@@ -69,7 +69,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_18575
+            - id: section_18697
               component: section
               props:
                 title: ""
@@ -78,23 +78,23 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_18571
+                - id: paragraph_18693
                   component: paragraph
                   props:
                     text: "Date: 5 Oct"
-                - id: paragraph_18572
+                - id: paragraph_18694
                   component: paragraph
                   props:
                     text: "Entry: Train ticket"
-                - id: paragraph_18573
+                - id: paragraph_18695
                   component: paragraph
                   props:
                     text: "Account: Main account"
-                - id: paragraph_18574
+                - id: paragraph_18696
                   component: paragraph
                   props:
                     text: "Expense: £28.00"
-            - id: section_18580
+            - id: section_18702
               component: section
               props:
                 title: ""
@@ -103,23 +103,23 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_18576
+                - id: paragraph_18698
                   component: paragraph
                   props:
                     text: "Date: 18 Oct"
-                - id: paragraph_18577
+                - id: paragraph_18699
                   component: paragraph
                   props:
                     text: "Entry: Local transport"
-                - id: paragraph_18578
+                - id: paragraph_18700
                   component: paragraph
                   props:
                     text: "Account: Main account"
-                - id: paragraph_18579
+                - id: paragraph_18701
                   component: paragraph
                   props:
                     text: "Expense: £15.00"
-            - id: section_18585
+            - id: section_18707
               component: section
               props:
                 title: ""
@@ -128,19 +128,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_18581
+                - id: paragraph_18703
                   component: paragraph
                   props:
                     text: "Date: 22 Oct"
-                - id: paragraph_18582
+                - id: paragraph_18704
                   component: paragraph
                   props:
                     text: "Entry: Taxi"
-                - id: paragraph_18583
+                - id: paragraph_18705
                   component: paragraph
                   props:
                     text: "Account: Company card"
-                - id: paragraph_18584
+                - id: paragraph_18706
                   component: paragraph
                   props:
                     text: "Expense: £14.00"
@@ -162,13 +162,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18586
+        - id: text_18708
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18587
+        - id: button_18709
           component: button
           props:
             label: Switch team
@@ -179,7 +179,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18588
+        - id: button_18710
           component: button
           props:
             label: Finance menu
@@ -198,16 +198,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18566
+        - id: heading_18688
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18567
+        - id: paragraph_18689
           component: paragraph
           props:
             text: October travel · source entries
-        - id: button_18560
+        - id: button_18682
           component: button
           props:
             label: Ask agent
@@ -220,7 +220,7 @@ page:
               value: October travel · source entries · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18568
+        - id: button_18690
           component: button
           props:
             label: Close panel

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12568
+        - id: row_12689
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12566
+            - id: button_12687
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_12567
+            - id: icon_12688
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12565
+            - id: heading_12686
               component: heading
               props:
                 text: INV-015 · current remaining-line state
                 level: 1
-            - id: button_12564
+            - id: button_12685
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_remainder_current
-        - id: divider_12575
+        - id: divider_12696
           component: divider
           props: {}
-        - id: split_12574
+        - id: split_12695
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12573
+            - id: stack_12694
               component: stack
               props:
                 gap: 20
@@ -124,7 +124,7 @@ page:
                       scope: app
                       key: invoice_015_status
                       equals: issued
-            - id: section_12572
+            - id: section_12693
               component: section
               props: {}
               surface: false
@@ -145,16 +145,16 @@ page:
                   sizeKey: help_size_invoice_remainder_current
                   collapsedKey: help_invoice_remainder_current
               children:
-                - id: heading_12569
+                - id: heading_12690
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12570
+                - id: paragraph_12691
                   component: paragraph
                   props:
                     text: INV-015 · current remaining-line state
-                - id: button_12563
+                - id: button_12684
                   component: button
                   props:
                     label: Ask agent
@@ -179,7 +179,7 @@ page:
                       value: INV-015 · current remaining-line state · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12571
+                - id: button_12692
                   component: button
                   props:
                     label: Close panel
@@ -193,13 +193,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12576
+        - id: text_12697
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12577
+        - id: button_12698
           component: button
           props:
             label: Switch team
@@ -210,7 +210,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12578
+        - id: nav_12699
           component: nav
           props:
             items:
@@ -236,7 +236,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12579
+        - id: nav_12700
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21773
+        - id: row_21895
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21771
+            - id: button_21893
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_tags
-            - id: icon_21772
+            - id: icon_21894
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21770
+            - id: heading_21892
               component: heading
               props:
                 text: November · tagged transactions
                 level: 1
               size:
                 width: 180
-            - id: button_21769
+            - id: button_21891
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21778
+        - id: divider_21900
           component: divider
           props: {}
         - id: paragraph_3848
@@ -420,13 +420,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21779
+        - id: text_21901
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21780
+        - id: button_21902
           component: button
           props:
             label: Switch team
@@ -437,7 +437,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21781
+        - id: button_21903
           component: button
           props:
             label: Finance menu
@@ -456,16 +456,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21774
+        - id: heading_21896
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21775
+        - id: paragraph_21897
           component: paragraph
           props:
             text: November · tagged transactions
-        - id: button_21768
+        - id: button_21890
           component: button
           props:
             label: Ask agent
@@ -478,7 +478,7 @@ page:
               value: November · tagged transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21776
+        - id: button_21898
           component: button
           props:
             label: Close panel

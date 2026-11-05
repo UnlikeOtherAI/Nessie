@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20095
+        - id: row_20217
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20093
+            - id: button_20215
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_locked_manual
-            - id: icon_20094
+            - id: icon_20216
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_20092
+            - id: heading_20214
               component: heading
               props:
                 text: RR-023 · review manual details
                 level: 1
               size:
                 width: 180
-            - id: button_20091
+            - id: button_20213
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20100
+        - id: divider_20222
           component: divider
           props: {}
         - id: badge_3072
@@ -87,6 +87,10 @@ page:
             variant: primary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: locked_stage
+              value: Ready
             - type: navigation
               targetRoute: m_locked_manual_ready
         - id: button_3076
@@ -101,13 +105,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20101
+        - id: text_20223
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20102
+        - id: button_20224
           component: button
           props:
             label: Switch team
@@ -118,7 +122,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20103
+        - id: button_20225
           component: button
           props:
             label: Finance menu
@@ -137,16 +141,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20096
+        - id: heading_20218
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20097
+        - id: paragraph_20219
           component: paragraph
           props:
             text: RR-023 · review manual details
-        - id: button_20090
+        - id: button_20212
           component: button
           props:
             label: Ask agent
@@ -159,7 +163,7 @@ page:
               value: RR-023 · review manual details · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20098
+        - id: button_20220
           component: button
           props:
             label: Close panel

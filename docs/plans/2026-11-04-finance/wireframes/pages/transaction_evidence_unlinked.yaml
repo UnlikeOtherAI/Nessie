@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12347
+        - id: row_12468
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12345
+            - id: button_12466
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_evidence
-            - id: icon_12346
+            - id: icon_12467
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12344
+            - id: heading_12465
               component: heading
               props:
                 text: OfficeLab · evidence unlinked
                 level: 1
-            - id: button_12343
+            - id: button_12464
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_evidence_unlinked
-        - id: divider_12354
+        - id: divider_12475
           component: divider
           props: {}
-        - id: split_12353
+        - id: split_12474
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12352
+            - id: stack_12473
               component: stack
               props:
                 gap: 20
@@ -92,7 +92,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transaction_edit
-            - id: section_12351
+            - id: section_12472
               component: section
               props: {}
               surface: false
@@ -113,16 +113,16 @@ page:
                   sizeKey: help_size_transaction_evidence_unlinked
                   collapsedKey: help_transaction_evidence_unlinked
               children:
-                - id: heading_12348
+                - id: heading_12469
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12349
+                - id: paragraph_12470
                   component: paragraph
                   props:
                     text: OfficeLab · evidence unlinked
-                - id: button_12342
+                - id: button_12463
                   component: button
                   props:
                     label: Ask agent
@@ -147,7 +147,7 @@ page:
                       value: OfficeLab · evidence unlinked · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12350
+                - id: button_12471
                   component: button
                   props:
                     label: Close panel
@@ -161,13 +161,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12355
+        - id: text_12476
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12356
+        - id: button_12477
           component: button
           props:
             label: Switch team
@@ -178,7 +178,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12357
+        - id: nav_12478
           component: nav
           props:
             items:
@@ -204,7 +204,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12358
+        - id: nav_12479
           component: nav
           props:
             items:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13213
+        - id: row_13334
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13211
+            - id: button_13332
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions_calendar_day
-            - id: icon_13212
+            - id: icon_13333
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13210
+            - id: heading_13331
               component: heading
               props:
                 text: Studio rent · £800.00
                 level: 1
-            - id: button_13209
+            - id: button_13330
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_calendar_rent_transaction
-        - id: divider_13220
+        - id: divider_13341
           component: divider
           props: {}
-        - id: split_13219
+        - id: split_13340
           component: split
           props:
             gap: 20
           children:
-            - id: stack_13218
+            - id: stack_13339
               component: stack
               props:
                 gap: 20
@@ -94,7 +94,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account
-            - id: section_13217
+            - id: section_13338
               component: section
               props: {}
               surface: false
@@ -115,16 +115,16 @@ page:
                   sizeKey: help_size_calendar_rent_transaction
                   collapsedKey: help_calendar_rent_transaction
               children:
-                - id: heading_13214
+                - id: heading_13335
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_13215
+                - id: paragraph_13336
                   component: paragraph
                   props:
                     text: Studio rent · £800.00
-                - id: button_13208
+                - id: button_13329
                   component: button
                   props:
                     label: Ask agent
@@ -149,7 +149,7 @@ page:
                       value: Studio rent · £800.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_13216
+                - id: button_13337
                   component: button
                   props:
                     label: Close panel
@@ -163,13 +163,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13221
+        - id: text_13342
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13222
+        - id: button_13343
           component: button
           props:
             label: Switch team
@@ -180,7 +180,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_13223
+        - id: nav_13344
           component: nav
           props:
             items:
@@ -206,7 +206,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_13224
+        - id: nav_13345
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16020
+        - id: row_16142
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16018
+            - id: button_16140
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_16019
+            - id: icon_16141
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16017
+            - id: heading_16139
               component: heading
               props:
                 text: INV-014 · paid
                 level: 1
               size:
                 width: 180
-            - id: button_16016
+            - id: button_16138
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16028
+        - id: divider_16150
           component: divider
           props: {}
         - id: stack_3960
@@ -251,13 +251,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16029
+        - id: text_16151
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16030
+        - id: button_16152
           component: button
           props:
             label: Switch team
@@ -268,7 +268,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16031
+        - id: button_16153
           component: button
           props:
             label: Finance menu
@@ -287,31 +287,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_16021
+        - id: heading_16143
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_16022
+        - id: paragraph_16144
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_16023
+        - id: divider_16145
           component: divider
           props: {}
-        - id: heading_16024
+        - id: heading_16146
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16025
+        - id: paragraph_16147
           component: paragraph
           props:
             text: INV-014 · paid
-        - id: button_16015
+        - id: button_16137
           component: button
           props:
             label: Ask agent
@@ -324,7 +324,7 @@ page:
               value: INV-014 · paid · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16026
+        - id: button_16148
           component: button
           props:
             label: Close panel

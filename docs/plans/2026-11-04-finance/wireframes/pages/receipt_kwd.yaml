@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9055
+        - id: row_9176
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9053
+            - id: button_9174
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_9054
+            - id: icon_9175
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9052
+            - id: heading_9173
               component: heading
               props:
                 text: Kuwait Supplies · amount review
                 level: 1
-            - id: button_9051
+            - id: button_9172
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_kwd
-        - id: divider_9069
+        - id: divider_9190
           component: divider
           props: {}
-        - id: split_9068
+        - id: split_9189
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9067
+            - id: stack_9188
               component: stack
               props:
                 gap: 20
@@ -107,7 +107,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_kwd_ready
-            - id: section_9066
+            - id: section_9187
               component: section
               props: {}
               surface: false
@@ -128,44 +128,44 @@ page:
                   sizeKey: help_size_receipt_kwd
                   collapsedKey: help_receipt_kwd
               children:
-                - id: heading_9056
+                - id: heading_9177
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_9057
+                - id: paragraph_9178
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_9058
+                - id: paragraph_9179
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_9059
+                - id: paragraph_9180
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_9060
+                - id: paragraph_9181
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_9061
+                - id: paragraph_9182
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_9062
+                - id: divider_9183
                   component: divider
                   props: {}
-                - id: heading_9063
+                - id: heading_9184
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9064
+                - id: paragraph_9185
                   component: paragraph
                   props:
                     text: Kuwait Supplies · amount review
-                - id: button_9050
+                - id: button_9171
                   component: button
                   props:
                     label: Ask agent
@@ -190,7 +190,7 @@ page:
                       value: Kuwait Supplies · amount review · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9065
+                - id: button_9186
                   component: button
                   props:
                     label: Close panel
@@ -201,10 +201,10 @@ page:
                       scope: app
                       stateKey: help_receipt_kwd
                       value: true
-        - id: divider_9070
+        - id: divider_9191
           component: divider
           props: {}
-        - id: section_9072
+        - id: section_9193
           component: section
           props:
             title: "Prototype only: show another state"
@@ -213,7 +213,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_9071
+            - id: button_9192
               component: button
               props:
                 label: Invalid precision
@@ -225,13 +225,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9073
+        - id: text_9194
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9074
+        - id: button_9195
           component: button
           props:
             label: Switch team
@@ -242,7 +242,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9075
+        - id: nav_9196
           component: nav
           props:
             items:
@@ -268,7 +268,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9076
+        - id: nav_9197
           component: nav
           props:
             items:

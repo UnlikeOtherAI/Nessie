@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13487
+        - id: row_13608
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13485
+            - id: button_13606
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: evidence_view_new
-            - id: icon_13486
+            - id: icon_13607
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13484
+            - id: heading_13605
               component: heading
               props:
                 text: OfficeLab.pdf
                 level: 1
-        - id: divider_13490
+        - id: divider_13611
           component: divider
           props: {}
         - id: paragraph_3738
@@ -66,13 +66,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13491
+        - id: text_13612
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13492
+        - id: button_13613
           component: button
           props:
             label: Switch team
@@ -83,7 +83,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_13493
+        - id: nav_13614
           component: nav
           props:
             items:
@@ -109,7 +109,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_13494
+        - id: nav_13615
           component: nav
           props:
             items:

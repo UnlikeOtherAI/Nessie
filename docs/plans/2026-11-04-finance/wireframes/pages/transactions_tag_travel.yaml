@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12897
+        - id: row_13018
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12895
+            - id: button_13016
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: tags
-            - id: icon_12896
+            - id: icon_13017
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12894
+            - id: heading_13015
               component: heading
               props:
                 text: Tagged travel transactions
                 level: 1
-            - id: button_12893
+            - id: button_13014
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions_tag_travel
-        - id: divider_12904
+        - id: divider_13025
           component: divider
           props: {}
-        - id: split_12903
+        - id: split_13024
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12902
+            - id: stack_13023
               component: stack
               props:
                 gap: 20
@@ -73,11 +73,11 @@ page:
                   props:
                     gap: 4
                   children:
-                    - id: paragraph_12905
+                    - id: paragraph_13026
                       component: paragraph
                       props:
                         text: "Selected tag: "
-                    - id: paragraph_12906
+                    - id: paragraph_13027
                       component: paragraph
                       props:
                         text: "{{appState.travel_tag}}"
@@ -207,7 +207,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: tags
-            - id: section_12901
+            - id: section_13022
               component: section
               props: {}
               surface: false
@@ -228,16 +228,16 @@ page:
                   sizeKey: help_size_transactions_tag_travel
                   collapsedKey: help_transactions_tag_travel
               children:
-                - id: heading_12898
+                - id: heading_13019
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12899
+                - id: paragraph_13020
                   component: paragraph
                   props:
                     text: Tagged travel transactions
-                - id: button_12892
+                - id: button_13013
                   component: button
                   props:
                     label: Ask agent
@@ -262,7 +262,7 @@ page:
                       value: Tagged travel transactions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12900
+                - id: button_13021
                   component: button
                   props:
                     label: Close panel
@@ -276,13 +276,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12907
+        - id: text_13028
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12908
+        - id: button_13029
           component: button
           props:
             label: Switch team
@@ -293,7 +293,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12909
+        - id: nav_13030
           component: nav
           props:
             items:
@@ -319,7 +319,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12910
+        - id: nav_13031
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15042
+        - id: row_15164
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15040
+            - id: button_15162
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicates
-            - id: icon_15041
+            - id: icon_15163
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_15039
+            - id: heading_15161
               component: heading
               props:
                 text: OfficeLab · email copy
                 level: 1
               size:
                 width: 180
-            - id: button_15038
+            - id: button_15160
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15054
+        - id: divider_15176
           component: divider
           props: {}
         - id: badge_489
@@ -69,7 +69,7 @@ page:
           component: paragraph
           props:
             text: You chose First upload as the document to keep. This copy is excluded from spending totals.
-        - id: button_491
+        - id: button_4228
           component: button
           props:
             label: Open kept receipt
@@ -77,7 +77,54 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_receipt_ready_unlinked
+              targetRoute: m_receipt_review
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: office_ready
+              equals: false
+        - id: stack_4231
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: button_4229
+              component: button
+              props:
+                label: Open kept receipt
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_ready_linked
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: evidence_linked
+                  equals: true
+            - id: button_4230
+              component: button
+              props:
+                label: Open kept receipt
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_ready_unlinked
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: evidence_linked
+                  equals: false
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: office_ready
+              equals: true
         - id: row_494
           component: row
           props:
@@ -106,13 +153,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15055
+        - id: text_15177
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15056
+        - id: button_15178
           component: button
           props:
             label: Switch team
@@ -123,7 +170,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15057
+        - id: button_15179
           component: button
           props:
             label: Finance menu
@@ -142,44 +189,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_15043
+        - id: heading_15165
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15044
+        - id: paragraph_15166
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_15045
+        - id: paragraph_15167
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_15046
+        - id: paragraph_15168
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_15047
+        - id: paragraph_15169
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_15048
+        - id: paragraph_15170
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_15049
+        - id: divider_15171
           component: divider
           props: {}
-        - id: heading_15050
+        - id: heading_15172
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15051
+        - id: paragraph_15173
           component: paragraph
           props:
             text: OfficeLab · email copy
-        - id: button_15037
+        - id: button_15159
           component: button
           props:
             label: Ask agent
@@ -192,7 +239,7 @@ page:
               value: OfficeLab · email copy · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15052
+        - id: button_15174
           component: button
           props:
             label: Close panel

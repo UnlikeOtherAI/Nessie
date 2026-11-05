@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14542
+        - id: row_14662
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14540
+            - id: button_14660
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_14541
+            - id: icon_14661
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_14539
+            - id: heading_14659
               component: heading
               props:
                 text: One file needs attention
                 level: 1
               size:
                 width: 180
-            - id: button_14538
+            - id: button_14658
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14554
+        - id: divider_14674
           component: divider
           props: {}
         - id: alert_273
@@ -108,13 +108,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14555
+        - id: text_14675
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14556
+        - id: button_14676
           component: button
           props:
             label: Switch team
@@ -125,7 +125,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14557
+        - id: button_14677
           component: button
           props:
             label: Finance menu
@@ -144,44 +144,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_14543
+        - id: heading_14663
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14544
+        - id: paragraph_14664
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_14545
+        - id: paragraph_14665
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_14546
+        - id: paragraph_14666
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_14547
+        - id: paragraph_14667
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_14548
+        - id: paragraph_14668
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_14549
+        - id: divider_14669
           component: divider
           props: {}
-        - id: heading_14550
+        - id: heading_14670
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14551
+        - id: paragraph_14671
           component: paragraph
           props:
             text: One file needs attention
-        - id: button_14537
+        - id: button_14657
           component: button
           props:
             label: Ask agent
@@ -194,7 +194,7 @@ page:
               value: One file needs attention · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14552
+        - id: button_14672
           component: button
           props:
             label: Close panel
