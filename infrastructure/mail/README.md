@@ -96,3 +96,24 @@ For an incident, also run the actual service on the mail host and probe the
 public hostname from outside that host. Exercise Apple Mail's Check for New
 Mail when the Mac is accessible. Authentication and delivery are separate from
 TLS; do not claim an authenticated send/receive test unless one was performed.
+
+## Verification on 5 November 2026
+
+The eleven focused safety and recovery tests passed on Fedora 44 (Python 3.14,
+OpenSSL 3.5) and the production Ubuntu host (Python 3.12, OpenSSL 3). Fedora was
+used only for this bounded Linux test; it hosted no application service.
+The systemd units verified successfully on the Ubuntu host with Docker installed.
+
+The installed service activated the immutable certificate, verified the live
+ports, and returned success. A second reconciliation reported healthy with no
+reload. An empty source directory produced an error while preserving the
+active default, and a subsequent check passed. The old cron invocation was
+removed and every unrelated cron line was retained. The container start time
+remained 04:00:04 UTC throughout the repair.
+
+External checks from the Mac verified the public chain and the same
+fingerprint on 993, 465, 587, and 25. Apple Mail's Check for New Mail command
+completed, and its window had no certificate warning sheet afterward. This
+does not claim an authenticated SMTP submission or controlled delivery test.
+The optional IMAP STARTTLS port 143 refused connections from the Mac; it is not
+part of the advertised service settings above.
