@@ -13,6 +13,11 @@ test('management inputs are bounded product actions and cannot contain caller au
   assert.equal(clientsOutreachActionWrites('template_list'), false)
   assert.equal(clientsOutreachActionWrites('batch_review'), true)
   assert.equal(clientsOutreachActionWrites('whatsapp_submit'), true)
+  assert.equal(ClientsManagementOperationSchema.safeParse({ operation: 'client_management',
+    management: { tool: 'clients_crm_record_write', input: { action: 'create', object: { kind: 'businesses' },
+      record: { authorityVersion: 'v1', schemaVersion: 's1', values: { name: 'Cafe' },
+        idempotencyKey: '11111111-1111-4111-8111-111111111111' } } } }).success, false,
+  'internal create identity cannot be supplied by a model')
 })
 
 test('template schemas retain multilingual wording without interpreting its meaning', () => {

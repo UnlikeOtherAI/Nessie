@@ -23,6 +23,9 @@ test('the bounded CRM surface exposes typed product actions without native forwa
   assert.ok(tools.every(tool => !('teamId' in tool.inputSchema) && !('provider' in tool.inputSchema)))
   assert.ok(tools.some(tool => tool.name === 'nessie_clients_crm_catalog_get' && tool.effect === 'read'))
   assert.ok(tools.some(tool => tool.name === 'nessie_clients_crm_record_update' && tool.effect === 'write'))
+  const create = tools.find(tool => tool.name === 'nessie_clients_crm_record_create')!
+  assert.equal(create.inputSchema.record!.safeParse({ authorityVersion: 'v1', schemaVersion: 's1',
+    values: { name: 'Missing key' } }).success, false, 'new public creates require a stable caller UUID')
 })
 
 dbTest('public MCP edits typed records with team, scope and version checks', async t => {
@@ -118,13 +121,20 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
     sat: { state: 'intervals', intervals: [{ start: 540, end: 960, endDayOffset: 0 }] },
     sun: { state: 'closed', intervals: [] },
   } }
-  const created = await call('record_create', { ...selected,
-    record: { authorityVersion: schema.authorityVersion, schemaVersion: schema.schemaVersion,
-      values: { name: 'Falkirk test café', opening_hours: hours } } })
+  const createInput = { ...selected, record: { idempotencyKey: randomUUID(),
+    authorityVersion: schema.authorityVersion, schemaVersion: schema.schemaVersion,
+    values: { name: 'Falkirk test café', opening_hours: hours } } }
+  const created = await call('record_create', createInput)
   assert.equal(created.isError, false, JSON.stringify(created.payload))
   assert.equal(created.payload.recordId, 'cafe')
   const read = await call('record_get', { ...selected, recordId: 'cafe' })
   assert.deepEqual(read.payload.record.values.opening_hours, hours)
+  assert.deepEqual((await call('record_create', createInput)).payload, created.payload,
+    'exact create replay reads the accepted record after canonical finish changed its cache revision')
+  assert.equal(nativeWrites, 1)
+  const collision = await call('record_create', { ...createInput, record: { ...createInput.record,
+    values: { name: 'Changed payload under accepted key', opening_hours: hours } } })
+  assert.equal(collision.payload.code, 'CRM_CREATE_ATTEMPT_CHANGED')
   const stale = await call('record_update', { ...selected, recordId: 'cafe',
     record: { authorityVersion: schema.authorityVersion, schemaVersion: schema.schemaVersion,
       version: '1', values: { name: 'Stale overwrite' } } })
@@ -146,7 +156,8 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
   assert.equal(foreign.payload.code, 'TEAM_NOT_CONNECTED')
   assert.ok(readTeams.every(id => id === team.id))
   const approval = await call('record_create', { ...selected,
-    record: { authorityVersion: current.authorityVersion, schemaVersion: current.schemaVersion,
+    record: { idempotencyKey: randomUUID(), authorityVersion: current.authorityVersion,
+      schemaVersion: current.schemaVersion,
       values: { name: 'Native approval' } } })
   assert.deepEqual(approval.payload, { state: 'approval_required' })
   assert.equal(rows.size, 1, 'native approval is not replayed or confirmed by the MCP adapter')
