@@ -17,6 +17,7 @@ import { admitRunAttachmentRead } from '../first-party-attachments.js'
 import { EmailAttachmentIdsSchema } from '@nessie/schemas'
 import { applyToolStandingConsent } from './tool-standing-consent.js'
 import { maybeAuthorizeDisclosureShare } from './disclosure-share-authorization.js'
+import { authorizeCrmWriteDisclosure } from './crm-write-disclosure.js'
 import { runBrowserWriteTarget } from '../browser-cloud/browser-session-target.js'
 import { blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
 import { BROWSER_GRANT_REVOKED_MESSAGE, browserGrantRevoked } from './browser-grant-gate.js'
@@ -449,19 +450,32 @@ export const authorizeToolExecution = async (
         }),
       }
     }
-    return {
-      decision: 'allow',
-      executionArgs,
+    // Preserve the existing approved-send return shape. CRM additionally needs
+    // its own exact disclosure capability after the approval was consumed.
+    if (toolName !== 'clients_crm_record_write' && toolName !== 'clients_crm_schema_write') return {
+      decision: 'allow', executionArgs, toolActorContext,
       ...(resumedGmail ? { gmailDraftSendApproved: true as const } : {}),
       ...(resumedPublication ? { ticketPublicationReceipt: resumedPublication.receipt } : {}),
-      toolActorContext,
     }
   }
 
+  const crmDisclosure = auth.consumeApprovalProof === false ? { status: 'unneeded' as const }
+    : await authorizeCrmWriteDisclosure({ prisma, actorContext: toolActorContext,
+      agentId: context.agent.id, runId: context.run.id, threadId: context.run.threadId,
+      messageId: auth.resumeState?.messageId ?? context.run.triggerMessageId ?? '',
+      channelId: context.channel.id, organizationId: context.channel.organizationId,
+      teamId: context.channel.owningTeamId ?? toolActorContext.tenant.teamId ?? '',
+      toolCallId, toolName, args: executionArgs, sources: context.consumedSources,
+      liveRequester: auth.liveRequester === true, parentAgentId: auth.parentAgentId, runUtility: auth.runUtility })
+  if (crmDisclosure.status === 'denied') return { decision: 'deny', result: toolDeniedResult(toolName, args, {
+    message: 'This CRM write needs an exact request from the person who authored its private sources.',
+    reason: 'private_conversation_disclosure_required',
+  }) }
   return {
     decision: 'allow',
     ...(hostedEmailSend ? { hostedEmailSend } : {}),
     ...(disclosureShareAuthorized ? { disclosureShareAuthorized: true as const } : {}),
+    ...(crmDisclosure.status === 'authorized' ? { crmWriteDisclosurePermit: crmDisclosure.permit } : {}),
     executionArgs,
     toolActorContext,
   }

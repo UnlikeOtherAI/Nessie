@@ -17,6 +17,7 @@ export type ToolAuthorizationDecision =
   gmailDraftSendApproved?: true
       ticketPublicationReceipt?: TicketPublicationReceipt
       disclosureShareAuthorized?: true
+      crmWriteDisclosurePermit?: import('./crm-write-disclosure.js').CrmWriteDisclosurePermit
       toolActorContext: ToolActorContext
     }
   | { decision: 'deny'; result: AgenticToolResult }
