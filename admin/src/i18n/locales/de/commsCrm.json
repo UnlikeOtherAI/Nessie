@@ -1234,7 +1234,7 @@
     },
     "health": {
       "ok": "Neue gespeicherte Änderungen werden beobachtet.",
-      "unavailable": "DeepCRM ist nicht verfügbar. Die Beobachtung versucht es automatisch erneut.",
+      "unavailable": "Änderungen können gerade nicht geprüft werden. Die Überwachung versucht es automatisch erneut.",
       "needs_sign_in": "Diese Beobachtung wurde gestoppt, weil Ihr Zugriff auf diesen Datensatz erneuert werden muss. Speichern und fortsetzen, um sie wieder zu starten.",
       "agent_unavailable": "Der gewählte Agent ist nicht verfügbar. Wählen Sie einen anderen Agenten oder eine Nachricht an sich selbst.",
       "criteria_unavailable": "Die Modellprüfung erfordert Aufmerksamkeit. Prüfen Sie Modellzugriff oder Kriterien und speichern Sie erneut."
