@@ -9,8 +9,9 @@ test('required fields follow each selected language, including regional fallback
   const template = await f.prisma.messageTemplate.create({ data: { organizationId: f.organization.id,
     teamId: f.team.id, name: 'Language fields', nameKey: 'language fields', purpose: 'service', defaultLanguage: 'en',
     mergeFields: [{ key: 'coupon', source: 'custom', label: 'Coupon' }], variants: { create: [
-      { channel: 'email', language: 'en', body: 'Hi {{first_name}}', approvalState: 'not_required' },
-      { channel: 'email', language: 'fr', body: 'Bonjour {{first_name}} {{coupon}}', approvalState: 'not_required' },
+      { channel: 'email', language: 'en', subject: 'Hello', body: 'Hi {{first_name}}', approvalState: 'not_required' },
+      { channel: 'email', language: 'fr', subject: 'Bonjour {{coupon}}', body: 'Bonjour {{first_name}} {{coupon}}',
+        approvalState: 'not_required' },
     ] } } })
   for (const [address, language] of [['english@example.test', 'en-GB'], ['french@example.test', 'fr']] as const) {
     const contact = await f.prisma.commsContact.create({ data: { organizationId: f.organization.id,
