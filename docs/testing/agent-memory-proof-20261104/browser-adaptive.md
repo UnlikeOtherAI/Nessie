@@ -304,3 +304,15 @@ were stopped; data, local model services and original failures were preserved.
 See [compact audited records](browser-continuation-149.json),
 [the exact-location answer](evidence/continuation-149-answer.jpg) and
 [the preceding qualified miss](evidence/continuation-149-miss.jpg).
+
+## Combined-source browser check
+
+After integrating main, source44a passed the registered one-shot memory and
+published-file flow in 98.577 seconds with eight successful calls. The complete
+929-character procedure was delivered before the exact published read. The
+model-generated publishedOnly string True was accepted by the repaired parser;
+the actual returned link opened empty personality.md Version 1. Zero document
+write calls ran. Full details, costs and limits are in the
+[combined-source report](integration-44a.md) and [curated audit](integration-44a.json).
+This explicit memory request is not a new autonomous-recall or learning-benefit
+sample. All earlier failures and the 54-case no-harm failure remain intact.

@@ -18,3 +18,8 @@ Environment: Chrome on Minis; API and local Strata/Ollama on Maxis; private
 copied PostgreSQL fixture on Minis through an SSH loopback tunnel. Paid
 inference was zero. No production Remember rollout or native-app release
 was performed.
+
+The [source44a answer](integration-44a-answer.jpg) shows the registered final
+integration conversation. The returned link was clicked and its actual empty
+Version 1 file verified through fresh DOM state; no final-file screenshot was
+captured in this phase. See [integration verification](../integration-44a.md).
