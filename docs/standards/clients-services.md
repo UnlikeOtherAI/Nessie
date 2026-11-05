@@ -19,6 +19,12 @@ contract the code keeps.
   nothing runs without a standing grant from someone who still manages the
   channel, or a manager's Approve.
 
+In the channel's service editor, browsing connected apps preserves the saved
+account and selected tools. Choosing a different account explicitly clears its
+tool selection. A matching live app exposes the saved account label and checked
+tools; an unavailable account keeps the current connection and its saved tool
+names visible without inventing a label or widening the grant.
+
 ## Data model
 
 `api/prisma/schema.prisma`, migration `20261103120000_comms_endpoint_services`:

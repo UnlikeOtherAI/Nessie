@@ -18,10 +18,11 @@ import { useCrmIdentity } from './records'
 
 export type { CustomerKey, CustomerSummary, CustomerAuthorities, CustomerPage }
 
-export const useCustomerAuthorities = () => {
+export const useCustomerAuthorities = (enabled = true) => {
   const api = useApiClient()
   const identity = useCrmIdentity()
   return useQuery<CustomerAuthorities>({
+    enabled,
     queryKey: commsCrmKeys.authoritiesFor(identity),
     placeholderData: undefined,
     queryFn: async () => CommsCustomerAuthoritiesSchema.parse(await api.get('/api/comms/crm-authorities')),
