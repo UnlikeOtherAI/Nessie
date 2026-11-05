@@ -4,6 +4,7 @@ import { useId, type ReactNode } from 'react'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import {
   clientJsonForm,
+  ClientOpeningHoursSchema,
   isLifecycleField,
   type ClientOpeningHours,
   ClientRecordReferenceSchema,
@@ -15,7 +16,7 @@ import { CrmReadOnlyValue } from './CrmReadOnlyValue'
 import { CrmCompositeInputs } from './CrmCompositeInputs'
 import { CrmJsonInputs } from './CrmJsonInputs'
 import { CrmMultiValueInput } from './CrmMultiValueInput'
-import { CrmOpeningHoursInput } from './CrmOpeningHoursInput'
+import { CrmOpeningHoursInput, CrmOpeningHoursValue } from './CrmOpeningHoursInput'
 import { CrmReferenceInput } from './CrmReferenceInput'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../../shared/FormField'
@@ -101,6 +102,7 @@ export const CrmFieldControl = ({
 }) => {
   const { t } = useTranslation('commsCrm')
   const readOnly = field.readOnly || redacted
+  const hours = readOnly && !redacted && field.type === 'hours' ? ClientOpeningHoursSchema.safeParse(value) : null
   const json = field.type === 'json' ? clientJsonForm(field.config?.schema) : null
   const text = displayValue(value)
   const label = isLifecycleField(field.key) ? t('lifecycle.label') : usesTemplateLabel(field) ? t(`fieldNames.${field.key}`, { defaultValue: field.label }) : field.label
@@ -190,6 +192,8 @@ export const CrmFieldControl = ({
   const control = readOnly ? (
     redacted ? (
       <p className="py-2 text-sm text-[color:var(--tx2)]">{t('fields.restricted')}</p>
+    ) : hours?.success ? (
+      <CrmOpeningHoursValue value={hours.data} />
     ) : field.type === 'reference' && scope ? (
       <div className="grid gap-2">
         {(Array.isArray(value) ? value : [value]).map((item, index) => {
