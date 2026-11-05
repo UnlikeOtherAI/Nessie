@@ -59,14 +59,15 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
       redirect(wireframeFileTarget(route.location, page.id, path), { state: route.location.state })
     }
   }, [present, path, route.path, route.location, page.id, redirect])
-  const html = useMemo(() => {
-    if (!project || !path) return ''
+  const filePreview = useMemo(() => {
+    if (!project || !path) return { html: '', error: false }
     try {
-      if (pageId) return wireframePreviewHtml(project, pageId)
+      if (pageId) return { html: wireframePreviewHtml(project, pageId), error: false }
       const preview = componentPreview(project, path)
-      return preview ? wireframePreviewHtml(preview.project, preview.pageId) : ''
-    } catch { return '' }
+      return { html: preview ? wireframePreviewHtml(preview.project, preview.pageId) : '', error: false }
+    } catch { return { html: '', error: true } }
   }, [project, pageId, path])
+  const html = filePreview.html
   const presence = useCollaborationPresence({ resourceId: present ? page.id : undefined, surface: 'wireframe',
     canWrite, location: { mode: chatOpen ? 'editing' : 'viewing', anchor: path ? { kind: 'file', path } : null },
     lane: 'external', laneStatus })
@@ -121,7 +122,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
             {!externalFiles ? <WireframeFiles packageId={page.id} spaceId={page.spaceId} compact={compact}
               open={filesOpen} onClose={() => setFilesOpen(false)} /> : null}
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            {preview?.error || !project ? <p role="alert" className="p-4">{t('wireframe.invalid')}</p> : <>
+            {preview?.error || filePreview.error || !project ? <p role="alert" className="p-4">{t('wireframe.invalid')}</p> : <>
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:var(--sep)] px-3 py-2">
                 <span className="min-w-0 truncate text-sm" title={path}>{path?.slice(8)}</span>
                 <TabBar ariaLabel={t('wireframe.style')} role="radiogroup" value={project?.content.settings.mode ?? 'card'}

@@ -9,6 +9,7 @@ export interface DocumentMap {
   sitemap: Record<string, unknown> | null
   templates: Record<string, unknown> | null
   components: Record<string, unknown> | null
+  componentRegistriesByFile?: Map<string, Record<string, unknown>>
   componentRegistriesByPage?: Map<string, Record<string, unknown>>
   pages: Map<string, Record<string, unknown>>
   datasets: Map<string, Record<string, unknown>>
@@ -35,3 +36,5 @@ export function buildRuntimeJs(options: {
   pageStateDefaults: Record<string, unknown>
   platform: string
 }): string
+
+export function assertComponentExpansion(roots: unknown[], definitions: Record<string, unknown>, maxNodes?: number): number

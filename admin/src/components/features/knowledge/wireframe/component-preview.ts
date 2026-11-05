@@ -1,4 +1,4 @@
-import { parseProject, parseYaml, renderProject } from '@nessie/wireframes'
+import { assertComponentExpansion, parseProject, parseYaml, renderProject } from '@nessie/wireframes'
 import type { RenderedWireframe } from './render'
 
 const object = (value: unknown): Record<string, unknown> =>
@@ -17,7 +17,12 @@ export const componentPreview = (project: RenderedWireframe, path: string): {
   const unique = (base: string, occupied: (value: string) => boolean) => {
     let value = base; while (occupied(value)) value += '_preview'; return value
   }
-  const alias = unique('nessie_preview', value => aliases.has(value))
+  const registry = project.parsed.documentMap.componentRegistriesByFile?.get(path.slice(8)) ?? {}
+  assertComponentExpansion(Object.values(registry), registry)
+  const componentIds = [...(project.parsed.documentMap.componentRegistriesByPage?.values() ?? [])]
+    .flatMap(definitions => Object.keys(definitions))
+  const alias = unique('nessie_preview', value => aliases.has(value)
+    || componentIds.some(id => id === value || id.startsWith(`${value}.`)))
   const pageId = unique('nessie_preview', value => project.parsed.documentMap.pages.has(value) || Object.hasOwn(files, `pages/${value}.yaml`))
   const templatesEntry = Object.entries(files).find(([name]) => object(parseYaml(files[name]!)).documentType === 'templates')
   if (!templatesEntry) return null
