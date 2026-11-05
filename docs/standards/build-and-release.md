@@ -12,6 +12,29 @@ summary and points here; **this file is the rule.**
 
 ## Desktop bundles
 
+### Signing from Minis through SSH
+
+UnlikeOtherAI's existing Azure Artifact Signing publisher and certificate
+profile are also the public executor's Windows identity. The new repository
+contains the same non-secret endpoint, account, profile and expected signer
+EKU variables; it receives no copied Azure token or Nessie federated credential.
+
+Windows Web Account Manager can reject an SSH logon with `ERROR_NO_TOKEN`
+even while the person's desktop session has a working Azure CLI sign-in.
+Do not infer an expired account from that error. Run the lightweight signing
+step in the existing interactive Minis session, with a hidden process and a
+dedicated ignored artifacts directory. A one-shot task must run as that same
+local person and be removed only after its result has been recorded. Preserve
+the unsigned input and verify its source SHA and digest before signing a copy.
+Use the installed PowerShell executable's real path when its WindowsApps
+execution alias cannot run over SSH. Native compilation stays on Maxis.
+
+The signed output still needs the exact legal publisher, timestamp,
+profile-specific EKU and independent `signtool verify /pa /all /tw`, then a
+verified SHA-256 after transfer. This path proved signing the public source's
+native helper; it does not establish MSI installation, runtime custody or an
+automatic update journey.
+
 - **Verification is scoped to the current task's changed component.** Native
   app builds, installer compilation and device installation are required only
   when that component's own source or build inputs changed, or the user
