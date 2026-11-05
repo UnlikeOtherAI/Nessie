@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15040
+        - id: row_15086
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4190
+            - id: button_4236
               component: button
               props:
                 label: Back
@@ -42,12 +42,12 @@ page:
                   scope: app
                   key: office_ready
                   equals: false
-            - id: stack_4193
+            - id: stack_4239
               component: stack
               props:
                 gap: 16
               children:
-                - id: button_4191
+                - id: button_4237
                   component: button
                   props:
                     label: Back
@@ -62,7 +62,7 @@ page:
                       scope: app
                       key: evidence_linked
                       equals: true
-                - id: button_4192
+                - id: button_4238
                   component: button
                   props:
                     label: Back
@@ -83,19 +83,19 @@ page:
                   scope: app
                   key: office_ready
                   equals: true
-            - id: icon_15039
+            - id: icon_15085
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_15038
+            - id: heading_15084
               component: heading
               props:
                 text: Original receipt · page 2
                 level: 1
               size:
                 width: 180
-            - id: button_15036
+            - id: button_15082
               component: button
               props:
                 label: Ask agent
@@ -120,7 +120,7 @@ page:
                   value: Original receipt · page 2 · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-        - id: divider_15052
+        - id: divider_15098
           component: divider
           props: {}
         - id: image_451
@@ -144,7 +144,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_source
-            - id: stack_4194
+            - id: stack_4240
               component: stack
               props:
                 gap: 16
@@ -164,12 +164,12 @@ page:
                   scope: app
                   key: office_ready
                   equals: false
-            - id: stack_4197
+            - id: stack_4243
               component: stack
               props:
                 gap: 16
               children:
-                - id: button_4195
+                - id: button_4241
                   component: button
                   props:
                     label: Return to reviewed receipt
@@ -184,7 +184,7 @@ page:
                       scope: app
                       key: evidence_linked
                       equals: true
-                - id: button_4196
+                - id: button_4242
                   component: button
                   props:
                     label: Return to reviewed receipt
@@ -217,13 +217,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15053
+        - id: text_15099
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15054
+        - id: button_15100
           component: button
           props:
             label: Switch team
@@ -234,7 +234,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15055
+        - id: button_15101
           component: button
           props:
             label: Finance menu

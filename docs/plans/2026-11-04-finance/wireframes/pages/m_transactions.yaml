@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15359
+        - id: row_15405
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_15357
+            - id: icon_15403
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15356
+            - id: heading_15402
               component: heading
               props:
                 text: Transactions
                 level: 1
               size:
                 width: 240
-            - id: button_15358
+            - id: button_15404
               component: button
               props:
                 label: New transaction
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_new
-            - id: button_15355
+            - id: button_15401
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15367
+        - id: divider_15413
           component: divider
           props: {}
         - id: row_561
@@ -487,10 +487,10 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_bulk
-        - id: divider_15368
+        - id: divider_15414
           component: divider
           props: {}
-        - id: section_15371
+        - id: section_15417
           component: section
           props:
             title: "Prototype only: show another state"
@@ -499,7 +499,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_15369
+            - id: button_15415
               component: button
               props:
                 label: No search matches
@@ -508,7 +508,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions_no_matches
-            - id: button_15370
+            - id: button_15416
               component: button
               props:
                 label: Another list page
@@ -520,13 +520,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15372
+        - id: text_15418
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15373
+        - id: button_15419
           component: button
           props:
             label: Switch team
@@ -537,7 +537,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15374
+        - id: button_15420
           component: button
           props:
             label: Finance menu
@@ -556,30 +556,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_15360
+        - id: heading_15406
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15361
+        - id: paragraph_15407
           component: paragraph
           props:
             text: >-
               Transactions record money in and out. Transfers move money between your accounts and do not
               count as income or spending.
-        - id: divider_15362
+        - id: divider_15408
           component: divider
           props: {}
-        - id: heading_15363
+        - id: heading_15409
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15364
+        - id: paragraph_15410
           component: paragraph
           props:
             text: Transactions
-        - id: button_15354
+        - id: button_15400
           component: button
           props:
             label: Ask agent
@@ -592,7 +592,7 @@ page:
               value: Transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15365
+        - id: button_15411
           component: button
           props:
             label: Close panel

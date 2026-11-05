@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21220
+        - id: row_21250
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21218
+            - id: button_21248
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_calendar
-            - id: icon_21219
+            - id: icon_21249
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21217
+            - id: heading_21247
               component: heading
               props:
                 text: 2 November · transactions
                 level: 1
               size:
                 width: 180
-            - id: button_21216
+            - id: button_21246
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21225
+        - id: divider_21255
           component: divider
           props: {}
         - id: paragraph_3324
@@ -119,13 +119,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21226
+        - id: text_21256
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21227
+        - id: button_21257
           component: button
           props:
             label: Switch team
@@ -136,7 +136,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21228
+        - id: button_21258
           component: button
           props:
             label: Finance menu
@@ -155,16 +155,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21221
+        - id: heading_21251
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21222
+        - id: paragraph_21252
           component: paragraph
           props:
             text: 2 November · transactions
-        - id: button_21215
+        - id: button_21245
           component: button
           props:
             label: Ask agent
@@ -177,7 +177,7 @@ page:
               value: 2 November · transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21223
+        - id: button_21253
           component: button
           props:
             label: Close panel

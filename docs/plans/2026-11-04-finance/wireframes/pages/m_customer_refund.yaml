@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19311
+        - id: row_19357
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19309
+            - id: button_19355
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_credited
-            - id: icon_19310
+            - id: icon_19356
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19308
+            - id: heading_19354
               component: heading
               props:
                 text: Record refund · INV-014
                 level: 1
               size:
                 width: 180
-            - id: button_19307
+            - id: button_19353
               component: button
               props:
                 label: Chat
@@ -57,10 +57,10 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19316
+        - id: divider_19362
           component: divider
           props: {}
-        - id: stack_4019
+        - id: stack_4025
           component: stack
           props:
             gap: 16
@@ -124,16 +124,16 @@ page:
               scope: app
               key: invoice_014_refunded
               equals: false
-        - id: stack_4022
+        - id: stack_4028
           component: stack
           props:
             gap: 16
           children:
-            - id: paragraph_4020
+            - id: paragraph_4026
               component: paragraph
               props:
                 text: This decision has already been recorded for INV-014.
-            - id: button_4021
+            - id: button_4027
               component: button
               props:
                 label: View recorded invoice
@@ -151,13 +151,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19317
+        - id: text_19363
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19318
+        - id: button_19364
           component: button
           props:
             label: Switch team
@@ -168,7 +168,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19319
+        - id: button_19365
           component: button
           props:
             label: Finance menu
@@ -187,16 +187,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19312
+        - id: heading_19358
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19313
+        - id: paragraph_19359
           component: paragraph
           props:
             text: Record refund · INV-014
-        - id: button_19306
+        - id: button_19352
           component: button
           props:
             label: Ask agent
@@ -209,7 +209,7 @@ page:
               value: Record refund · INV-014 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19314
+        - id: button_19360
           component: button
           props:
             label: Close panel

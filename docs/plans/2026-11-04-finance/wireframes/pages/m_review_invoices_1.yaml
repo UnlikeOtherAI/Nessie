@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22974
+        - id: row_23004
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22972
+            - id: button_23002
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22973
+            - id: icon_23003
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22971
+            - id: heading_23001
               component: heading
               props:
                 text: Invoices · review 1
                 level: 1
               size:
                 width: 180
-        - id: divider_22977
+        - id: divider_23007
           component: divider
           props: {}
-        - id: button_4702
+        - id: button_4748
           component: button
           props:
             label: Invoices
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoices
-        - id: button_4703
+        - id: button_4749
           component: button
           props:
             label: Filter invoices
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_filters
-        - id: button_4704
+        - id: button_4750
           component: button
           props:
             label: New invoice
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_new
-        - id: button_4705
+        - id: button_4751
           component: button
           props:
             label: Choose customer
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_customer_picker
-        - id: button_4706
+        - id: button_4752
           component: button
           props:
             label: INV-015 · Oak & Co
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_draft
-        - id: button_4707
+        - id: button_4753
           component: button
           props:
             label: Invoice preview
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_preview
-        - id: button_4708
+        - id: button_4754
           component: button
           props:
             label: Issue INV-015?
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_issue
-        - id: button_4709
+        - id: button_4755
           component: button
           props:
             label: INV-015 · Oak & Co
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_issued
-        - id: button_4710
+        - id: button_4756
           component: button
           props:
             label: INV-014 · Oak & Co
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice
-        - id: button_4711
+        - id: button_4757
           component: button
           props:
             label: Record invoice payment
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_payment_new
-        - id: button_4712
+        - id: button_4758
           component: button
           props:
             label: Invoice payment · £450.00
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_payment
-        - id: button_4713
+        - id: button_4759
           component: button
           props:
             label: INV-014 · paid

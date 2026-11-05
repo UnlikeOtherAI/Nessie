@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14954
+        - id: row_15000
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_14953
+            - id: icon_14999
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_14952
+            - id: heading_14998
               component: heading
               props:
                 text: Receipt problems
                 level: 1
               size:
                 width: 240
-            - id: button_14951
+            - id: button_14997
               component: button
               props:
                 label: Help / chat
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14966
+        - id: divider_15012
           component: divider
           props: {}
         - id: tab_bar_415
@@ -81,7 +81,7 @@ page:
             gap: 0
             separators: between
           children:
-            - id: section_4373
+            - id: section_4419
               component: section
               props: {}
               surface: false
@@ -94,30 +94,30 @@ page:
                 - type: navigation
                   targetRoute: m_receipt_failed
               children:
-                - id: stack_4370
+                - id: stack_4416
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_4368
+                    - id: text_4414
                       component: text
                       props:
                         text: Damaged_scan.pdf
-                    - id: text_4369
+                    - id: text_4415
                       component: text
                       props:
                         text: Paper Depot · retained original · Failed
                         variant: meta
-                - id: text_4371
+                - id: text_4417
                   component: text
                   props:
                     text: Failed
                   size:
                     width: 98
                     minWidth: 86
-                - id: icon_4372
+                - id: icon_4418
                   component: icon
                   props:
                     name: chevron-right
@@ -216,7 +216,7 @@ page:
                   size:
                     width: 16
                     minWidth: 16
-        - id: paragraph_4386
+        - id: paragraph_4432
           component: paragraph
           props:
             text: Damaged_scan.pdf has been reviewed and is available in Ready receipts.
@@ -229,13 +229,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14967
+        - id: text_15013
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14968
+        - id: button_15014
           component: button
           props:
             label: Switch team
@@ -246,7 +246,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14969
+        - id: button_15015
           component: button
           props:
             label: Finance menu
@@ -265,44 +265,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_14955
+        - id: heading_15001
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14956
+        - id: paragraph_15002
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_14957
+        - id: paragraph_15003
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_14958
+        - id: paragraph_15004
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_14959
+        - id: paragraph_15005
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_14960
+        - id: paragraph_15006
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_14961
+        - id: divider_15007
           component: divider
           props: {}
-        - id: heading_14962
+        - id: heading_15008
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14963
+        - id: paragraph_15009
           component: paragraph
           props:
             text: Receipt problems
-        - id: button_14950
+        - id: button_14996
           component: button
           props:
             label: Ask agent
@@ -315,7 +315,7 @@ page:
               value: Receipt problems · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14964
+        - id: button_15010
           component: button
           props:
             label: Close panel

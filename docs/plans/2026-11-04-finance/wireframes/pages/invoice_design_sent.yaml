@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12774
+        - id: row_12820
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12772
+            - id: button_12818
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_design_issued
-            - id: icon_12773
+            - id: icon_12819
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12771
+            - id: heading_12817
               component: heading
               props:
                 text: INV-015 · sent · £540.00
                 level: 1
-            - id: button_12770
+            - id: button_12816
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_sent
-        - id: divider_12781
+        - id: divider_12827
           component: divider
           props: {}
-        - id: split_12780
+        - id: split_12826
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12779
+            - id: stack_12825
               component: stack
               props:
                 gap: 20
@@ -109,7 +109,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_design_sent_pdf
-            - id: section_12778
+            - id: section_12824
               component: section
               props: {}
               surface: false
@@ -130,16 +130,16 @@ page:
                   sizeKey: help_size_invoice_design_sent
                   collapsedKey: help_invoice_design_sent
               children:
-                - id: heading_12775
+                - id: heading_12821
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12776
+                - id: paragraph_12822
                   component: paragraph
                   props:
                     text: INV-015 · sent · £540.00
-                - id: button_12769
+                - id: button_12815
                   component: button
                   props:
                     label: Ask agent
@@ -164,7 +164,7 @@ page:
                       value: INV-015 · sent · £540.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12777
+                - id: button_12823
                   component: button
                   props:
                     label: Close panel
@@ -178,13 +178,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12782
+        - id: text_12828
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12783
+        - id: button_12829
           component: button
           props:
             label: Switch team
@@ -195,7 +195,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12784
+        - id: nav_12830
           component: nav
           props:
             items:
@@ -221,7 +221,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12785
+        - id: nav_12831
           component: nav
           props:
             items:

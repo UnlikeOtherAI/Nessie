@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22947
+        - id: row_22977
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22945
+            - id: button_22975
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22946
+            - id: icon_22976
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22944
+            - id: heading_22974
               component: heading
               props:
                 text: Bookkeeping · review 8
                 level: 1
               size:
                 width: 180
-        - id: divider_22950
+        - id: divider_22980
           component: divider
           props: {}
-        - id: button_4677
+        - id: button_4723
           component: button
           props:
             label: Old cash box

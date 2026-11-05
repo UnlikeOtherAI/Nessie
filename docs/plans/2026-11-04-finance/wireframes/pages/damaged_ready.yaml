@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10941
+        - id: row_10987
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10939
+            - id: button_10985
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts_page_2
-            - id: icon_10940
+            - id: icon_10986
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10938
+            - id: heading_10984
               component: heading
               props:
                 text: Paper Depot · PD-493
                 level: 1
-            - id: button_10937
+            - id: button_10983
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_damaged_ready
-        - id: divider_10948
+        - id: divider_10994
           component: divider
           props: {}
-        - id: split_10947
+        - id: split_10993
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10946
+            - id: stack_10992
               component: stack
               props:
                 gap: 20
@@ -86,7 +86,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: damaged_review
-                - id: button_4452
+                - id: button_4498
                   component: button
                   props:
                     label: Back to receipts
@@ -95,7 +95,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: receipts_page_2
-            - id: section_10945
+            - id: section_10991
               component: section
               props: {}
               surface: false
@@ -116,16 +116,16 @@ page:
                   sizeKey: help_size_damaged_ready
                   collapsedKey: help_damaged_ready
               children:
-                - id: heading_10942
+                - id: heading_10988
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10943
+                - id: paragraph_10989
                   component: paragraph
                   props:
                     text: Paper Depot · PD-493
-                - id: button_10936
+                - id: button_10982
                   component: button
                   props:
                     label: Ask agent
@@ -150,7 +150,7 @@ page:
                       value: Paper Depot · PD-493 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10944
+                - id: button_10990
                   component: button
                   props:
                     label: Close panel
@@ -164,13 +164,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10949
+        - id: text_10995
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10950
+        - id: button_10996
           component: button
           props:
             label: Switch team
@@ -181,7 +181,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10951
+        - id: nav_10997
           component: nav
           props:
             items:
@@ -207,7 +207,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10952
+        - id: nav_10998
           component: nav
           props:
             items:

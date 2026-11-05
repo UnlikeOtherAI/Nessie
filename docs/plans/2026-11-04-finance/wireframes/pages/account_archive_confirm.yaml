@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10135
+        - id: row_10181
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10133
+            - id: button_10179
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_archive_replace
-            - id: icon_10134
+            - id: icon_10180
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10132
+            - id: heading_10178
               component: heading
               props:
                 text: Archive Main account?
                 level: 1
-            - id: button_10131
+            - id: button_10177
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account_archive_confirm
-        - id: divider_10142
+        - id: divider_10188
           component: divider
           props: {}
-        - id: split_10141
+        - id: split_10187
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10140
+            - id: stack_10186
               component: stack
               props:
                 gap: 20
@@ -107,7 +107,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: account
-            - id: section_10139
+            - id: section_10185
               component: section
               props: {}
               surface: false
@@ -128,16 +128,16 @@ page:
                   sizeKey: help_size_account_archive_confirm
                   collapsedKey: help_account_archive_confirm
               children:
-                - id: heading_10136
+                - id: heading_10182
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10137
+                - id: paragraph_10183
                   component: paragraph
                   props:
                     text: Archive Main account?
-                - id: button_10130
+                - id: button_10176
                   component: button
                   props:
                     label: Ask agent
@@ -162,7 +162,7 @@ page:
                       value: Archive Main account? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10138
+                - id: button_10184
                   component: button
                   props:
                     label: Close panel
@@ -176,13 +176,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10143
+        - id: text_10189
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10144
+        - id: button_10190
           component: button
           props:
             label: Switch team
@@ -193,7 +193,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10145
+        - id: nav_10191
           component: nav
           props:
             items:
@@ -219,7 +219,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10146
+        - id: nav_10192
           component: nav
           props:
             items:

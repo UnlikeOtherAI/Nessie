@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12757
+        - id: row_12803
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12755
+            - id: button_12801
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_design_issued
-            - id: icon_12756
+            - id: icon_12802
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12754
+            - id: heading_12800
               component: heading
               props:
                 text: Send Design services INV-015
                 level: 1
-            - id: button_12753
+            - id: button_12799
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_send
-        - id: divider_12764
+        - id: divider_12810
           component: divider
           props: {}
-        - id: split_12763
+        - id: split_12809
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12762
+            - id: stack_12808
               component: stack
               props:
                 gap: 20
@@ -119,7 +119,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_design_send_pdf
-            - id: section_12761
+            - id: section_12807
               component: section
               props: {}
               surface: false
@@ -140,16 +140,16 @@ page:
                   sizeKey: help_size_invoice_design_send
                   collapsedKey: help_invoice_design_send
               children:
-                - id: heading_12758
+                - id: heading_12804
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12759
+                - id: paragraph_12805
                   component: paragraph
                   props:
                     text: Send Design services INV-015
-                - id: button_12752
+                - id: button_12798
                   component: button
                   props:
                     label: Ask agent
@@ -174,7 +174,7 @@ page:
                       value: Send Design services INV-015 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12760
+                - id: button_12806
                   component: button
                   props:
                     label: Close panel
@@ -188,13 +188,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12765
+        - id: text_12811
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12766
+        - id: button_12812
           component: button
           props:
             label: Switch team
@@ -205,7 +205,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12767
+        - id: nav_12813
           component: nav
           props:
             items:
@@ -231,7 +231,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12768
+        - id: nav_12814
           component: nav
           props:
             items:

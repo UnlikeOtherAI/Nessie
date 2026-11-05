@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14334
+        - id: row_14380
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14332
+            - id: button_14378
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_14333
+            - id: icon_14379
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14331
+            - id: heading_14377
               component: heading
               props:
                 text: Agents · review 2
                 level: 1
-        - id: divider_14337
+        - id: divider_14383
           component: divider
           props: {}
-        - id: button_4939
+        - id: button_4985
           component: button
           props:
             label: Invoice message sent
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_sent
-        - id: button_4940
+        - id: button_4986
           component: button
           props:
             label: The agent cannot access this
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_denied
-        - id: button_4941
+        - id: button_4987
           component: button
           props:
             label: Prepare credit note · INV-014
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_credit
-        - id: button_4942
+        - id: button_4988
           component: button
           props:
             label: Finance conversation
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_received
-        - id: button_4943
+        - id: button_4989
           component: button
           props:
             label: Review reminder · INV-013
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_reminder
-        - id: button_4944
+        - id: button_4990
           component: button
           props:
             label: INV-013 · reminder sent
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: reminder_sent
-        - id: button_4945
+        - id: button_4991
           component: button
           props:
             label: Personal assistant · conversation
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_personal
-        - id: button_4946
+        - id: button_4992
           component: button
           props:
             label: Prepare OfficeLab draft bill
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_xero
-        - id: button_4947
+        - id: button_4993
           component: button
           props:
             label: CFO · explain OL-1082
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: readonly_agent
-        - id: button_4948
+        - id: button_4994
           component: button
           props:
             label: CFO · invoice PDF
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_pdf_request
-        - id: button_4949
+        - id: button_4995
           component: button
           props:
             label: INV-015.pdf
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_pdf_ready
-        - id: button_4950
+        - id: button_4996
           component: button
           props:
             label: CFO · income and spending

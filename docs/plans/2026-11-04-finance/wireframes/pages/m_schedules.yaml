@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16379
+        - id: row_16425
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_16377
+            - id: icon_16423
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16376
+            - id: heading_16422
               component: heading
               props:
                 text: Scheduled entries
                 level: 1
               size:
                 width: 240
-            - id: button_16378
+            - id: button_16424
               component: button
               props:
                 label: New schedule
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedule_new
-            - id: button_16375
+            - id: button_16421
               component: button
               props:
                 label: Help / chat
@@ -57,10 +57,10 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16387
+        - id: divider_16433
           component: divider
           props: {}
-        - id: stack_4065
+        - id: stack_4071
           component: stack
           props:
             gap: 16
@@ -170,16 +170,16 @@ page:
               scope: app
               key: rent_replaced
               equals: false
-        - id: stack_4080
+        - id: stack_4086
           component: stack
           props:
             gap: 16
           children:
-            - id: paragraph_4066
+            - id: paragraph_4072
               component: paragraph
               props:
                 text: Schedules record entries. They do not send payments to a bank.
-            - id: section_4067
+            - id: section_4073
               component: section
               props: {}
               surface: false
@@ -188,7 +188,7 @@ page:
                 gap: 0
                 separators: between
               children:
-                - id: section_4068
+                - id: section_4074
                   component: section
                   props: {}
                   surface: false
@@ -201,37 +201,37 @@ page:
                     - type: navigation
                       targetRoute: m_schedule
                   children:
-                    - id: stack_4069
+                    - id: stack_4075
                       component: stack
                       props:
                         gap: 4
                       size:
                         width: 100%
                       children:
-                        - id: text_4070
+                        - id: text_4076
                           component: text
                           props:
                             text: Studio rent
-                        - id: text_4071
+                        - id: text_4077
                           component: text
                           props:
                             text: £800.00 GBP · Reserve bank · monthly on the 1st
                             variant: meta
-                    - id: text_4072
+                    - id: text_4078
                       component: text
                       props:
                         text: "Next: 1 December"
                       size:
                         width: 98
                         minWidth: 86
-                    - id: icon_4073
+                    - id: icon_4079
                       component: icon
                       props:
                         name: chevron-right
                       size:
                         width: 16
                         minWidth: 16
-                - id: section_4074
+                - id: section_4080
                   component: section
                   props: {}
                   surface: false
@@ -244,30 +244,30 @@ page:
                     - type: navigation
                       targetRoute: m_schedule_failed
                   children:
-                    - id: stack_4075
+                    - id: stack_4081
                       component: stack
                       props:
                         gap: 4
                       size:
                         width: 100%
                       children:
-                        - id: text_4076
+                        - id: text_4082
                           component: text
                           props:
                             text: Software subscription
-                        - id: text_4077
+                        - id: text_4083
                           component: text
                           props:
                             text: €29.00 EUR · Old Euro account · monthly
                             variant: meta
-                    - id: text_4078
+                    - id: text_4084
                       component: text
                       props:
                         text: Needs attention
                       size:
                         width: 98
                         minWidth: 86
-                    - id: icon_4079
+                    - id: icon_4085
                       component: icon
                       props:
                         name: chevron-right
@@ -280,10 +280,10 @@ page:
               scope: app
               key: rent_replaced
               equals: true
-        - id: divider_16388
+        - id: divider_16434
           component: divider
           props: {}
-        - id: section_16391
+        - id: section_16437
           component: section
           props:
             title: "Prototype only: show another state"
@@ -292,7 +292,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_16389
+            - id: button_16435
               component: button
               props:
                 label: No search matches
@@ -301,7 +301,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules_no_matches
-            - id: button_16390
+            - id: button_16436
               component: button
               props:
                 label: Another list page
@@ -313,13 +313,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16392
+        - id: text_16438
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16393
+        - id: button_16439
           component: button
           props:
             label: Switch team
@@ -330,7 +330,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16394
+        - id: button_16440
           component: button
           props:
             label: Finance menu
@@ -349,31 +349,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_16380
+        - id: heading_16426
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_16381
+        - id: paragraph_16427
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: divider_16382
+        - id: divider_16428
           component: divider
           props: {}
-        - id: heading_16383
+        - id: heading_16429
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16384
+        - id: paragraph_16430
           component: paragraph
           props:
             text: Scheduled entries
-        - id: button_16374
+        - id: button_16420
           component: button
           props:
             label: Ask agent
@@ -386,7 +386,7 @@ page:
               value: Scheduled entries · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16385
+        - id: button_16431
           component: button
           props:
             label: Close panel

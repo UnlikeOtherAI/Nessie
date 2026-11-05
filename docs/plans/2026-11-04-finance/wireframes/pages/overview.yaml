@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7020
+        - id: row_7066
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_7018
+            - id: icon_7064
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7017
+            - id: heading_7063
               component: heading
               props:
                 text: Finance
                 level: 1
-            - id: button_7019
+            - id: button_7065
               component: button
               props:
                 label: Add receipt
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: upload
-            - id: button_7016
+            - id: button_7062
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_overview
-        - id: divider_7030
+        - id: divider_7076
           component: divider
           props: {}
-        - id: split_7029
+        - id: split_7075
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7028
+            - id: stack_7074
               component: stack
               props:
                 gap: 20
@@ -253,7 +253,7 @@ page:
                               component: icon
                               props:
                                 name: chevron-right
-            - id: section_7027
+            - id: section_7073
               component: section
               props: {}
               surface: false
@@ -274,30 +274,30 @@ page:
                   sizeKey: help_size_overview
                   collapsedKey: help_overview
               children:
-                - id: heading_7021
+                - id: heading_7067
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_7022
+                - id: paragraph_7068
                   component: paragraph
                   props:
                     text: >-
                       Reports count each transaction once. Receipts and invoices are evidence or amounts due;
                       linking them adds no money movement. Transfers are excluded from income and spending.
-                - id: divider_7023
+                - id: divider_7069
                   component: divider
                   props: {}
-                - id: heading_7024
+                - id: heading_7070
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7025
+                - id: paragraph_7071
                   component: paragraph
                   props:
                     text: Finance
-                - id: button_7015
+                - id: button_7061
                   component: button
                   props:
                     label: Ask agent
@@ -322,7 +322,7 @@ page:
                       value: Finance · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7026
+                - id: button_7072
                   component: button
                   props:
                     label: Close panel
@@ -336,13 +336,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7031
+        - id: text_7077
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7032
+        - id: button_7078
           component: button
           props:
             label: Switch team
@@ -353,7 +353,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7033
+        - id: nav_7079
           component: nav
           props:
             items:
@@ -379,7 +379,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7034
+        - id: nav_7080
           component: nav
           props:
             items:

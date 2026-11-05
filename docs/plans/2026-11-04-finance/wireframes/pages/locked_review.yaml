@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11009
+        - id: row_11055
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11007
+            - id: button_11053
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: locked_processing
-            - id: icon_11008
+            - id: icon_11054
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_11006
+            - id: heading_11052
               component: heading
               props:
                 text: Locked_invoice · review
                 level: 1
-            - id: button_11005
+            - id: button_11051
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_locked_review
-        - id: divider_11016
+        - id: divider_11062
           component: divider
           props: {}
-        - id: split_11015
+        - id: split_11061
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11014
+            - id: stack_11060
               component: stack
               props:
                 gap: 20
@@ -137,7 +137,7 @@ page:
                       value: Ready
                     - type: navigation
                       targetRoute: locked_ready
-            - id: section_11013
+            - id: section_11059
               component: section
               props: {}
               surface: false
@@ -158,16 +158,16 @@ page:
                   sizeKey: help_size_locked_review
                   collapsedKey: help_locked_review
               children:
-                - id: heading_11010
+                - id: heading_11056
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11011
+                - id: paragraph_11057
                   component: paragraph
                   props:
                     text: Locked_invoice · review
-                - id: button_11004
+                - id: button_11050
                   component: button
                   props:
                     label: Ask agent
@@ -192,7 +192,7 @@ page:
                       value: Locked_invoice · review · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11012
+                - id: button_11058
                   component: button
                   props:
                     label: Close panel
@@ -206,13 +206,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11017
+        - id: text_11063
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11018
+        - id: button_11064
           component: button
           props:
             label: Switch team
@@ -223,7 +223,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11019
+        - id: nav_11065
           component: nav
           props:
             items:
@@ -249,7 +249,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11020
+        - id: nav_11066
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20161
+        - id: row_20207
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20159
+            - id: button_20205
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload_invalid
-            - id: icon_20160
+            - id: icon_20206
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_20158
+            - id: heading_20204
               component: heading
               props:
                 text: Uploading valid file
                 level: 1
               size:
                 width: 180
-            - id: button_20157
+            - id: button_20203
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20166
+        - id: divider_20212
           component: divider
           props: {}
         - id: paragraph_3053
@@ -78,13 +78,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20167
+        - id: text_20213
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20168
+        - id: button_20214
           component: button
           props:
             label: Switch team
@@ -95,7 +95,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20169
+        - id: button_20215
           component: button
           props:
             label: Finance menu
@@ -114,16 +114,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20162
+        - id: heading_20208
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20163
+        - id: paragraph_20209
           component: paragraph
           props:
             text: Uploading valid file
-        - id: button_20156
+        - id: button_20202
           component: button
           props:
             label: Ask agent
@@ -136,7 +136,7 @@ page:
               value: Uploading valid file · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20164
+        - id: button_20210
           component: button
           props:
             label: Close panel

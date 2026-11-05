@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10152
+        - id: row_10198
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10150
+            - id: button_10196
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts
-            - id: icon_10151
+            - id: icon_10197
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10149
+            - id: heading_10195
               component: heading
               props:
                 text: Main account · archived
                 level: 1
-            - id: button_10148
+            - id: button_10194
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account_archived_done
-        - id: divider_10159
+        - id: divider_10205
           component: divider
           props: {}
-        - id: split_10158
+        - id: split_10204
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10157
+            - id: stack_10203
               component: stack
               props:
                 gap: 20
@@ -102,7 +102,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: accounts
-                - id: button_4042
+                - id: button_4048
                   component: button
                   props:
                     label: Restore Main account
@@ -111,7 +111,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: main_account_restore
-            - id: section_10156
+            - id: section_10202
               component: section
               props: {}
               surface: false
@@ -132,16 +132,16 @@ page:
                   sizeKey: help_size_account_archived_done
                   collapsedKey: help_account_archived_done
               children:
-                - id: heading_10153
+                - id: heading_10199
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10154
+                - id: paragraph_10200
                   component: paragraph
                   props:
                     text: Main account · archived
-                - id: button_10147
+                - id: button_10193
                   component: button
                   props:
                     label: Ask agent
@@ -166,7 +166,7 @@ page:
                       value: Main account · archived · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10155
+                - id: button_10201
                   component: button
                   props:
                     label: Close panel
@@ -180,13 +180,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10160
+        - id: text_10206
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10161
+        - id: button_10207
           component: button
           props:
             label: Switch team
@@ -197,7 +197,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10162
+        - id: nav_10208
           component: nav
           props:
             items:
@@ -223,7 +223,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10163
+        - id: nav_10209
           component: nav
           props:
             items:

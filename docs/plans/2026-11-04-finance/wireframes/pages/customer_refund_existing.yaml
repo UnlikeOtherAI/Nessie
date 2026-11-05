@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12259
+        - id: row_12305
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12257
+            - id: button_12303
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: customer_refund
-            - id: icon_12258
+            - id: icon_12304
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12256
+            - id: heading_12302
               component: heading
               props:
                 text: Link existing Oak refund
                 level: 1
-            - id: button_12255
+            - id: button_12301
               component: button
               props:
                 label: Chat
@@ -55,20 +55,20 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_customer_refund_existing
-        - id: divider_12266
+        - id: divider_12312
           component: divider
           props: {}
-        - id: split_12265
+        - id: split_12311
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12264
+            - id: stack_12310
               component: stack
               props:
                 gap: 20
               children:
-                - id: stack_4023
+                - id: stack_4029
                   component: stack
                   props:
                     gap: 16
@@ -102,16 +102,16 @@ page:
                       scope: app
                       key: invoice_014_refunded
                       equals: false
-                - id: stack_4026
+                - id: stack_4032
                   component: stack
                   props:
                     gap: 16
                   children:
-                    - id: paragraph_4024
+                    - id: paragraph_4030
                       component: paragraph
                       props:
                         text: This decision has already been recorded for INV-014.
-                    - id: button_4025
+                    - id: button_4031
                       component: button
                       props:
                         label: View recorded invoice
@@ -126,7 +126,7 @@ page:
                       scope: app
                       key: invoice_014_refunded
                       equals: true
-            - id: section_12263
+            - id: section_12309
               component: section
               props: {}
               surface: false
@@ -147,16 +147,16 @@ page:
                   sizeKey: help_size_customer_refund_existing
                   collapsedKey: help_customer_refund_existing
               children:
-                - id: heading_12260
+                - id: heading_12306
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12261
+                - id: paragraph_12307
                   component: paragraph
                   props:
                     text: Link existing Oak refund
-                - id: button_12254
+                - id: button_12300
                   component: button
                   props:
                     label: Ask agent
@@ -181,7 +181,7 @@ page:
                       value: Link existing Oak refund · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12262
+                - id: button_12308
                   component: button
                   props:
                     label: Close panel
@@ -195,13 +195,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12267
+        - id: text_12313
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12268
+        - id: button_12314
           component: button
           props:
             label: Switch team
@@ -212,7 +212,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12269
+        - id: nav_12315
           component: nav
           props:
             items:
@@ -238,7 +238,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12270
+        - id: nav_12316
           component: nav
           props:
             items:

@@ -198,7 +198,7 @@ async function run(browser, mobile) {
     await start('receipt_fx');await click('Mark ready in EUR','receipt_fx_ready');await click('Back to receipts','receipts');await rowClick('Eurotrain · ET-432','receipt_fx_ready');await see('€49.00');await financeNav('Receipts','receipts');await page.locator('.wf-tab').filter({hasText:'Needs review'}).click();await ready('review_queue');await capture('review_queue');await absent('Eurotrain · ET-432');
   });
   await test('applied_category_survives_review_queue',async()=>{
-    await start('agent_review_queue');await click('Apply three reviewed category suggestions','review_queue');await see('Office supplies · compare source');await absent('2 Nov 2026 · category missing · compare source');await rowClick('OfficeLab · OL-1082','receipt_review');await see('Needs review');
+    await start('agent_review_queue');await click('Apply reviewed category suggestions','review_queue');await see('Office supplies · compare source');await absent('2 Nov 2026 · category missing · compare source');await rowClick('OfficeLab · OL-1082','receipt_review');await see('Needs review');
   });
   await test('keep_duplicate_separate_survives_lists',async()=>{
     await start('duplicate_compare');await click('Keep both as separate purchases','duplicate_separate');await click('Keep separate','duplicate_history');await see('kept both as separate purchases');await absent('OfficeLab · first upload kept');await click('Back to duplicate receipts','duplicates');await absent('OfficeLab · 2 documents');await financeNav('Receipts','receipts');await rowClick('OfficeLab · email copy','office_email_review');await see('kept this as a separate purchase');await click('Mark ready','office_email_ready');await click('Back to receipts','receipts');await rowClick('OfficeLab · email copy','office_email_ready');await see('Reviewed separate purchase');
@@ -208,6 +208,15 @@ async function run(browser, mobile) {
   });
   await test('unlocked_receipt_reopens_ready',async()=>{
     await start('locked_replace');await click('Upload unlocked copy','locked_processing');await click('Review extracted document','locked_review');await click('Mark ready','locked_ready');await financeNav('Receipts','receipts');await rowClick('Locked_invoice · RR-023','locked_ready');await see('£180.00');await see('Ready');
+  });
+  await test('linked_receipt_rereview_preserves_evidence',async()=>{
+    await start('receipt_ready_linked');await click('Edit receipt','linked_receipt_edit');await click('Save for review','receipt_saved');await click('Continue reviewing','receipt_review');await click('Mark ready','receipt_ready_linked');await see('Linked transaction');await click('Back to all receipts','receipts');await rowClick('OfficeLab · OL-1082','receipt_ready_linked');await see('Linked transaction');
+  });
+  await test('review_proposal_excludes_completed_documents',async()=>{
+    await start('receipt_review');await click('Mark ready','receipt_ready_unlinked');await click('Back to all receipts','receipts');await rowClick('Eurotrain · ET-432','receipt_fx');await click('Mark ready in EUR','receipt_fx_ready');await financeNav('Receipts','receipts');await click('Duplicates','duplicates');await rowClick('OfficeLab · 2 documents','duplicate_compare');await click('Review duplicate decision','duplicate_confirm');await click('Confirm duplicate','receipt_duplicate');await financeNav('Receipts','receipts');await page.locator('.wf-tab').filter({hasText:'Needs review'}).click();await ready('review_queue');await capture('review_queue');await absent('OfficeLab · Email copy');await click('Ask agent to review current queue','agent_review_queue');await absent('OL-1082 · propose Office supplies; compare totals with retained original.');await absent('ET-432 · propose Travel; keep EUR and resolve the reporting rate separately.');await absent('OfficeLab email copy · resolve likely duplicate before applying a category.');await see('SI-028');
+  });
+  await test('replacement_schedule_edit_keeps_reserve',async()=>{
+    await start('account_archive_confirm');await click('Archive account','account_archived_done');await financeNav('Scheduled entries','schedules');await rowClick('Studio rent','schedule');await click('Edit schedule','schedule_new');const account=page.locator('.wf-field').filter({has:page.getByText('Account',{exact:true})}).filter({visible:true}).locator('select');assert.equal(await account.inputValue(),'Reserve bank · GBP');assert(!(await account.locator('option').allTextContents()).some(value=>value.includes('Main account')));await click('Save schedule','schedule');await see('Reserve bank');
   });
   await context.close();
 }

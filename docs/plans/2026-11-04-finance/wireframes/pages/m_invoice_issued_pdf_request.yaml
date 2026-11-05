@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22692
+        - id: row_22722
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22690
+            - id: button_22720
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_issued_preview
-            - id: icon_22691
+            - id: icon_22721
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22689
+            - id: heading_22719
               component: heading
               props:
                 text: CFO · issued invoice PDF
                 level: 1
               size:
                 width: 180
-        - id: divider_22695
+        - id: divider_22725
           component: divider
           props: {}
         - id: paragraph_3138
@@ -73,13 +73,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_22696
+        - id: text_22726
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_22697
+        - id: button_22727
           component: button
           props:
             label: Switch team
@@ -90,7 +90,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_22698
+        - id: button_22728
           component: button
           props:
             label: Finance menu

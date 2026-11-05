@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7730
+        - id: row_7776
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7728
+            - id: button_7774
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_7729
+            - id: icon_7775
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7727
+            - id: heading_7773
               component: heading
               props:
                 text: Income and spending did not load
                 level: 1
-            - id: button_7726
+            - id: button_7772
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_report_failed
-        - id: divider_7737
+        - id: divider_7783
           component: divider
           props: {}
-        - id: split_7736
+        - id: split_7782
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7735
+            - id: stack_7781
               component: stack
               props:
                 gap: 20
@@ -98,7 +98,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: reports
-            - id: section_7734
+            - id: section_7780
               component: section
               props: {}
               surface: false
@@ -119,16 +119,16 @@ page:
                   sizeKey: help_size_report_failed
                   collapsedKey: help_report_failed
               children:
-                - id: heading_7731
+                - id: heading_7777
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7732
+                - id: paragraph_7778
                   component: paragraph
                   props:
                     text: Income and spending did not load
-                - id: button_7725
+                - id: button_7771
                   component: button
                   props:
                     label: Ask agent
@@ -153,7 +153,7 @@ page:
                       value: Income and spending did not load · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7733
+                - id: button_7779
                   component: button
                   props:
                     label: Close panel
@@ -167,13 +167,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7738
+        - id: text_7784
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7739
+        - id: button_7785
           component: button
           props:
             label: Switch team
@@ -184,7 +184,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7740
+        - id: nav_7786
           component: nav
           props:
             items:
@@ -210,7 +210,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7741
+        - id: nav_7787
           component: nav
           props:
             items:

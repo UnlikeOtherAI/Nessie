@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22730
+        - id: row_22760
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22728
+            - id: button_22758
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts
-            - id: icon_22729
+            - id: icon_22759
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22727
+            - id: heading_22757
               component: heading
               props:
                 text: Old cash box
                 level: 1
               size:
                 width: 180
-            - id: button_22726
+            - id: button_22756
               component: button
               props:
                 label: Chat
@@ -57,23 +57,23 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_22735
+        - id: divider_22765
           component: divider
           props: {}
-        - id: badge_4046
+        - id: badge_4052
           component: badge
           props:
             text: Cash · GBP · Active
             variant: outline
-        - id: paragraph_4047
+        - id: paragraph_4053
           component: paragraph
           props:
             text: Restored · balance £0.00 · retained historical entries are unchanged.
-        - id: paragraph_4048
+        - id: paragraph_4054
           component: paragraph
           props:
             text: No new transactions in this sample.
-        - id: button_4049
+        - id: button_4055
           component: button
           props:
             label: Back to accounts
@@ -85,13 +85,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_22736
+        - id: text_22766
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_22737
+        - id: button_22767
           component: button
           props:
             label: Switch team
@@ -102,7 +102,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_22738
+        - id: button_22768
           component: button
           props:
             label: Finance menu
@@ -121,16 +121,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_22731
+        - id: heading_22761
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_22732
+        - id: paragraph_22762
           component: paragraph
           props:
             text: Old cash box
-        - id: button_22725
+        - id: button_22755
           component: button
           props:
             label: Ask agent
@@ -143,7 +143,7 @@ page:
               value: Old cash box · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_22733
+        - id: button_22763
           component: button
           props:
             label: Close panel

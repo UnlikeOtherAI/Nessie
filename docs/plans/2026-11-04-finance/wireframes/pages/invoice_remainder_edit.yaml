@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12485
+        - id: row_12531
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12483
+            - id: button_12529
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_line_removed
-            - id: icon_12484
+            - id: icon_12530
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12482
+            - id: heading_12528
               component: heading
               props:
                 text: INV-015 · edit Printed handbook
                 level: 1
-            - id: button_12481
+            - id: button_12527
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_remainder_edit
-        - id: divider_12492
+        - id: divider_12538
           component: divider
           props: {}
-        - id: split_12491
+        - id: split_12537
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12490
+            - id: stack_12536
               component: stack
               props:
                 gap: 20
@@ -115,7 +115,7 @@ page:
                       value: Draft · £60.00
                     - type: navigation
                       targetRoute: invoice_remainder_draft
-            - id: section_12489
+            - id: section_12535
               component: section
               props: {}
               surface: false
@@ -136,16 +136,16 @@ page:
                   sizeKey: help_size_invoice_remainder_edit
                   collapsedKey: help_invoice_remainder_edit
               children:
-                - id: heading_12486
+                - id: heading_12532
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12487
+                - id: paragraph_12533
                   component: paragraph
                   props:
                     text: INV-015 · edit Printed handbook
-                - id: button_12480
+                - id: button_12526
                   component: button
                   props:
                     label: Ask agent
@@ -170,7 +170,7 @@ page:
                       value: INV-015 · edit Printed handbook · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12488
+                - id: button_12534
                   component: button
                   props:
                     label: Close panel
@@ -184,13 +184,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12493
+        - id: text_12539
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12494
+        - id: button_12540
           component: button
           props:
             label: Switch team
@@ -201,7 +201,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12495
+        - id: nav_12541
           component: nav
           props:
             items:
@@ -227,7 +227,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12496
+        - id: nav_12542
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16086
+        - id: row_16132
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16084
+            - id: button_16130
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_16085
+            - id: icon_16131
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16083
+            - id: heading_16129
               component: heading
               props:
                 text: INV-014 · Oak & Co
                 level: 1
               size:
                 width: 180
-            - id: button_16082
+            - id: button_16128
               component: button
               props:
                 label: Help / chat
@@ -57,10 +57,10 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16094
+        - id: divider_16140
           component: divider
           props: {}
-        - id: stack_3947
+        - id: stack_3953
           component: stack
           props:
             gap: 16
@@ -253,7 +253,7 @@ page:
               props:
                 gap: 16
               children:
-                - id: section_16099
+                - id: section_16145
                   component: section
                   props:
                     title: ""
@@ -262,19 +262,19 @@ page:
                     type: stack
                     gap: 12
                   children:
-                    - id: paragraph_16095
+                    - id: paragraph_16141
                       component: paragraph
                       props:
                         text: "Line: Design services"
-                    - id: paragraph_16096
+                    - id: paragraph_16142
                       component: paragraph
                       props:
                         text: "Net: £1,000.00"
-                    - id: paragraph_16097
+                    - id: paragraph_16143
                       component: paragraph
                       props:
                         text: "Tax: £200.00"
-                    - id: paragraph_16098
+                    - id: paragraph_16144
                       component: paragraph
                       props:
                         text: "Total: £1,200.00"
@@ -299,23 +299,23 @@ page:
               scope: app
               key: invoice_014_credited
               equals: false
-        - id: stack_3959
+        - id: stack_3965
           component: stack
           props:
             gap: 16
           children:
-            - id: badge_3948
+            - id: badge_3954
               component: badge
               props:
                 text: Credited
                 variant: outline
-            - id: paragraph_3949
+            - id: paragraph_3955
               component: paragraph
               props:
                 text: >-
                   INV-014 · Oak & Co · £1,200.00 full credit · £0.00 due. Original invoice, credit note and
                   all payments remain linked.
-            - id: paragraph_3950
+            - id: paragraph_3956
               component: paragraph
               props:
                 text: "Original payment: £450.00 GBP; retained in history."
@@ -325,7 +325,7 @@ page:
                   scope: app
                   key: invoice_014_credit_kind
                   equals: partial
-            - id: paragraph_3951
+            - id: paragraph_3957
               component: paragraph
               props:
                 text: "Original allocated payments: £1,200.00 GBP; retained in history."
@@ -335,7 +335,7 @@ page:
                   scope: app
                   key: invoice_014_credit_kind
                   equals: full
-            - id: paragraph_3952
+            - id: paragraph_3958
               component: paragraph
               props:
                 text: >-
@@ -347,12 +347,12 @@ page:
                   scope: app
                   key: invoice_014_overage
                   equals: true
-            - id: stack_3955
+            - id: stack_3961
               component: stack
               props:
                 gap: 16
               children:
-                - id: button_3953
+                - id: button_3959
                   component: button
                   props:
                     label: Record or link £450.00 refund
@@ -367,7 +367,7 @@ page:
                       scope: app
                       key: invoice_014_credit_kind
                       equals: partial
-                - id: button_3954
+                - id: button_3960
                   component: button
                   props:
                     label: Record or link £1,200.00 refund
@@ -388,7 +388,7 @@ page:
                   scope: app
                   key: invoice_014_refunded
                   equals: false
-            - id: paragraph_3956
+            - id: paragraph_3962
               component: paragraph
               props:
                 text: Refund recorded and linked once. No refundable amount remains for this invoice.
@@ -398,7 +398,7 @@ page:
                   scope: app
                   key: invoice_014_refunded
                   equals: true
-            - id: button_3957
+            - id: button_3963
               component: button
               props:
                 label: View invoice history
@@ -407,7 +407,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_history
-            - id: button_3958
+            - id: button_3964
               component: button
               props:
                 label: Back to invoices
@@ -425,13 +425,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16100
+        - id: text_16146
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16101
+        - id: button_16147
           component: button
           props:
             label: Switch team
@@ -442,7 +442,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16102
+        - id: button_16148
           component: button
           props:
             label: Finance menu
@@ -461,31 +461,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_16087
+        - id: heading_16133
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_16088
+        - id: paragraph_16134
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_16089
+        - id: divider_16135
           component: divider
           props: {}
-        - id: heading_16090
+        - id: heading_16136
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16091
+        - id: paragraph_16137
           component: paragraph
           props:
             text: INV-014 · Oak & Co
-        - id: button_16081
+        - id: button_16127
           component: button
           props:
             label: Ask agent
@@ -498,7 +498,7 @@ page:
               value: INV-014 · Oak & Co · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16092
+        - id: button_16138
           component: button
           props:
             label: Close panel
