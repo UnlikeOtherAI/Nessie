@@ -23,3 +23,9 @@ The [source44a answer](integration-44a-answer.jpg) shows the registered final
 integration conversation. The returned link was clicked and its actual empty
 Version 1 file verified through fresh DOM state; no final-file screenshot was
 captured in this phase. See [integration verification](../integration-44a.md).
+
+The source60a [answer](context-60a-answer.jpg) and
+[opened file](context-60a-opened-final.jpg) are fresh captures from the
+same-message regression after the context checkpoint merge. The initial
+folder-transition image is retained locally and excluded from these links.
+See the [source60a report](../context-60a.md).
