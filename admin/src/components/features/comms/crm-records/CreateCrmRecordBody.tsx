@@ -27,7 +27,7 @@ export const NoCrmNotice = ({ canConfigure, onLeave, teamId }: {
           <Link
             className="admin-button admin-button-secondary"
             onClick={onLeave}
-            to={`/comms/crm-settings?team=${encodeURIComponent(teamId)}`}
+            to={`/admin/apps/deep-crm?team=${encodeURIComponent(teamId)}`}
           >
             {t('create.configure')}
           </Link>

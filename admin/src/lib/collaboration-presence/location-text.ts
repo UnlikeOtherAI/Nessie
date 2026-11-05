@@ -22,6 +22,7 @@ export const locationText = (location: CollabLocation, t: PresenceTranslate): st
   if (location.mode === 'idle') return t('location.idle')
   const { anchor } = location
   if (!anchor) return t(`location.${location.mode}.whole`)
+  if (anchor.kind === 'file') return t(`location.${location.mode}.section`, { heading: anchor.path })
   if (anchor.kind === 'section') {
     return t(`location.${location.mode}.section`, { heading: anchor.headingText })
   }

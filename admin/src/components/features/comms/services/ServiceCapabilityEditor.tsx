@@ -1,0 +1,139 @@
+import { useId, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { CommsServiceCalendarOperation, CommsServiceCapabilityKind } from '@nessie/schemas'
+
+import { Checkbox } from '../../../primitives/Checkbox'
+import { TabBar } from '../../../primitives/TabBar'
+import { FormField } from '../../../shared/FormField'
+import { Input, Select, Textarea } from '../../../shared/FormControls'
+import { useApp, useApps } from '../../../../facades/apps/hooks'
+import { useCommsConnections } from '../../../../facades/connections/hooks'
+import type { DraftIssue, ServiceDraft } from './service-draft'
+
+const KINDS: readonly CommsServiceCapabilityKind[] = ['team_browser', 'connector', 'calendar']
+const OPERATIONS: readonly CommsServiceCalendarOperation[] = ['freebusy', 'create']
+
+type Props = {
+  draft: ServiceDraft
+  issue: DraftIssue | undefined
+  onChange: (patch: Partial<ServiceDraft>) => void
+}
+
+/** A connected app's account and the tools of it the job may call. */
+const ConnectorPicker = ({ draft, onChange }: Omit<Props, 'issue'>) => {
+  const { t } = useTranslation('comms')
+  const apps = useApps({ installed: true })
+  const [slug, setSlug] = useState('')
+  const app = useApp(slug || undefined)
+  const installed = (apps.data?.response.apps ?? []).filter((item) => item.slug)
+  const connections = app.data?.connections ?? []
+  const tools = app.data?.capabilities.tools ?? []
+  const toggleTool = (name: string, on: boolean) => onChange({
+    toolNames: on ? [...draft.toolNames, name] : draft.toolNames.filter((item) => item !== name),
+  })
+  if (apps.isSuccess && installed.length === 0) {
+    return <p className="text-sm text-[color:var(--tx3)]">{t('services.dialog.noApps')}</p>
+  }
+  return (
+    <div className="grid gap-3">
+      <FormField label={t('services.dialog.app')}>
+        <Select onChange={(event) => { setSlug(event.target.value); onChange({ instanceId: '', toolNames: [] }) }}
+          value={slug}>
+          <option value="">{draft.instanceId && !slug ? t('services.dialog.currentConnection')
+            : t('services.dialog.chooseApp')}</option>
+          {installed.map((item) => <option key={item.id} value={item.slug ?? ''}>{item.displayName}</option>)}
+        </Select>
+      </FormField>
+      {slug ? (
+        <FormField label={t('services.dialog.connection')}>
+          <Select onChange={(event) => onChange({ instanceId: event.target.value })} value={draft.instanceId}>
+            <option value="">{t('services.dialog.chooseAccount')}</option>
+            {connections.map((connection) => (
+              <option key={connection.id} value={connection.id}>{connection.displayName}</option>
+            ))}
+          </Select>
+        </FormField>
+      ) : null}
+      {slug && tools.length > 0 ? (
+        <fieldset className="grid gap-1">
+          <legend className="form-field-label">{t('services.dialog.tools')}</legend>
+          {tools.map((tool) => (
+            <Checkbox checked={draft.toolNames.includes(tool.name)} description={tool.description} key={tool.name}
+              label={tool.name} onChange={(on) => toggleTool(tool.name, on)} />
+          ))}
+        </fieldset>
+      ) : null}
+      {!slug && draft.toolNames.length > 0 ? (
+        <p className="text-xs text-[color:var(--tx3)]">{draft.toolNames.join(', ')}</p>
+      ) : null}
+    </div>
+  )
+}
+
+/** One Google account of the person's, one of its calendars, and what the job may do there. */
+const CalendarPicker = ({ draft, onChange }: Omit<Props, 'issue'>) => {
+  const { t } = useTranslation('comms')
+  const connections = useCommsConnections()
+  const accounts = (connections.data?.connections ?? []).filter((connection) => connection.provider === 'google')
+  const toggle = (operation: CommsServiceCalendarOperation, on: boolean) => onChange({
+    operations: on ? [...draft.operations, operation] : draft.operations.filter((item) => item !== operation),
+  })
+  return (
+    <div className="grid gap-3">
+      {connections.isSuccess && accounts.length === 0 ? (
+        <p className="text-sm text-[color:var(--tx3)]">{t('services.dialog.noCalendarAccounts')}</p>
+      ) : (
+        <FormField label={t('services.dialog.calendarAccount')}>
+          <Select onChange={(event) => onChange({ accountId: event.target.value })} value={draft.accountId}>
+            <option value="">{t('services.dialog.chooseAccount')}</option>
+            {accounts.map((account) => (
+              <option key={account.id} value={account.id}>{account.externalUserId}</option>
+            ))}
+          </Select>
+        </FormField>
+      )}
+      <FormField help={t('services.dialog.calendarIdHelp')} label={t('services.dialog.calendarId')}>
+        <Input onChange={(event) => onChange({ calendarId: event.target.value })} value={draft.calendarId} />
+      </FormField>
+      <fieldset className="grid gap-1">
+        <legend className="form-field-label">{t('services.dialog.operations')}</legend>
+        {OPERATIONS.map((operation) => (
+          <Checkbox checked={draft.operations.includes(operation)} key={operation}
+            label={t(`services.dialog.operationChoices.${operation}`)} onChange={(on) => toggle(operation, on)} />
+        ))}
+      </fieldset>
+    </div>
+  )
+}
+
+/**
+ * What the job may use, and nothing else: the team's signed-in browser on the
+ * websites named, the chosen tools of one connected app, or one calendar.
+ */
+export const ServiceCapabilityEditor = ({ draft, issue, onChange }: Props) => {
+  const { t } = useTranslation('comms')
+  const headingId = useId()
+  return (
+    <div aria-labelledby={headingId} className="grid gap-3" data-testid="service-capability" role="group">
+      <span className="form-field-label" id={headingId}>{t('services.dialog.capability')}</span>
+      <TabBar ariaLabel={t('services.dialog.capability')} onChange={(kind) => onChange({ kind })} role="radiogroup"
+        items={KINDS.map((kind) => ({ label: t(`services.dialog.kinds.${kind}`), value: kind }))} touchTarget
+        value={draft.kind} />
+      {draft.kind === 'team_browser' ? (
+        <FormField help={t('services.dialog.originsHelp')} label={t('services.dialog.origins')}>
+          <Textarea onChange={(event) => onChange({ origins: event.target.value })} rows={3}
+            placeholder="https://booking.example.com" value={draft.origins} />
+        </FormField>
+      ) : draft.kind === 'connector' ? (
+        <ConnectorPicker draft={draft} onChange={onChange} />
+      ) : (
+        <CalendarPicker draft={draft} onChange={onChange} />
+      )}
+      {issue ? (
+        <p className="text-xs text-[color:var(--danger-text)]">
+          {t(`services.issues.capability.${issue.code}`, { value: issue.value })}
+        </p>
+      ) : null}
+    </div>
+  )
+}

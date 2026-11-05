@@ -128,7 +128,7 @@ export const buildKnowledgeRoot = async (
         ...teamContentProjectWhere(team.teamId),
         ...(accessible === 'all' ? {} : { id: { in: accessible } }),
       },
-      select: { id: true, name: true },
+      select: { id: true, name: true, avatarEmoji: true, avatarAttachmentId: true },
     }),
     // Personal spaces are excluded by the same flag GET /spaces uses; the
     // viewer's own is already above, and nobody else's is readable at space
@@ -217,7 +217,11 @@ export const buildKnowledgeRoot = async (
       return {
         projectId: project.id,
         projectName: project.name,
-        space: toRootSpace(space, project.name),
+        space: {
+          ...toRootSpace(space, project.name),
+          projectAvatarEmoji: project.avatarEmoji,
+          projectAvatarAttachmentId: project.avatarAttachmentId,
+        },
       }
     })
     .sort((left, right) => left.projectName.localeCompare(right.projectName))

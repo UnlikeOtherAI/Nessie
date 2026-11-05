@@ -1,6 +1,7 @@
 import {
   AgentMentionSchema,
   RunCreditBudgetIntentSchema,
+  WireframeAuthoringContextSchema,
   detectSecrets,
   type AgentMention,
   type RunCreditBudgetIntent,
@@ -117,12 +118,14 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
     ? undefined
     : RunCreditBudgetIntentSchema.safeParse(rawAttempt.creditBudgetIntent)
   const rawExtras = rawAttempt && isRecord(rawAttempt.extras) ? rawAttempt.extras : null
+  const wireframeContext = WireframeAuthoringContextSchema.safeParse(rawExtras?.wireframeContext)
   const extras: SendMessageThreadExtras | null = rawExtras
     ? {
       ...(typeof rawExtras.rootMessageId === 'string' ? { rootMessageId: rawExtras.rootMessageId } : {}),
       ...(typeof rawExtras.alsoSendToChannel === 'boolean'
         ? { alsoSendToChannel: rawExtras.alsoSendToChannel } : {}),
       ...(rawExtras.requiresConfirmation === true ? { requiresConfirmation: true } : {}),
+      ...(wireframeContext.success ? { wireframeContext: wireframeContext.data } : {}),
       ...(z.string().uuid().safeParse(rawExtras.kelpieDeviceId).success
         ? { kelpieDeviceId: rawExtras.kelpieDeviceId as string } : {}),
     }

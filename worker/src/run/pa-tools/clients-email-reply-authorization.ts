@@ -1,17 +1,20 @@
 import type { Prisma } from '@prisma/client'
-import { prepareCommsQuestionReplyAuthority, type CommsQuestionReplyReceipt } from '@nessie/team-admin'
+import { prepareCommsReleasedReplyAuthority, type CommsQuestionReplyReceipt } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { evaluateClientsSendGate } from '../execute/clients-send-gate.js'
 import { hasDispatchedClientsDraftApproval } from './clients-draft-approval.js'
 import { runConversationId } from './clients-conversations.js'
 
-/** Human Send remains mandatory except for one fresh, explicitly shared customer answer. */
+/**
+ * Human Send remains mandatory except for one fresh, explicitly shared
+ * customer answer, or one fresh wake telling a settled customer service result.
+ */
 export const clientsEmailReplyAuthorizer = (
   context: BuiltinToolRuntimeContext,
   args: Record<string, unknown>,
   receipt: CommsQuestionReplyReceipt,
 ) => {
-  let questionAuthority: Awaited<ReturnType<typeof prepareCommsQuestionReplyAuthority>> = null
+  let questionAuthority: Awaited<ReturnType<typeof prepareCommsReleasedReplyAuthority>> = null
   return async (tx?: Prisma.TransactionClient): Promise<boolean> => {
     const client = tx ? tx as typeof context.prisma : context.prisma
     if (await hasDispatchedClientsDraftApproval({ ...context, prisma: client }, args)) return true
@@ -26,7 +29,7 @@ export const clientsEmailReplyAuthorizer = (
     }, { args, purpose }, { humanAuthority: context.humanAuthorityAdmission,
       assuranceResolver: context.uoaAssuranceResolver })
     if (decision.required) return false
-    questionAuthority = await prepareCommsQuestionReplyAuthority(context.prisma, {
+    questionAuthority = await prepareCommsReleasedReplyAuthority(context.prisma, {
       organizationId: context.channel.organizationId, agentId: context.agentId, runId: context.run.id,
       conversationId: conversationId ?? undefined, purpose, receipt,
     }, { humanAuthority: context.humanAuthorityAdmission, assuranceResolver: context.uoaAssuranceResolver })

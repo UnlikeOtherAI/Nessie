@@ -21,6 +21,8 @@ export const knownCapabilities = (model: ObservedOllamaModel): ObservedLocalMode
   if (model.capabilities.includes('tools')) capabilities.add('tools')
   if (model.capabilities.includes('structured_output')) capabilities.add('json_schema')
   if (model.capabilities.includes('thinking')) capabilities.add('thinking')
+  // Ollama's transport remains text-only; owner-configured OpenAI endpoints implement inline images.
+  if (model.identitySource === 'owner_configuration' && model.capabilities.includes('vision')) capabilities.add('vision')
   return [...capabilities]
 }
 
@@ -77,7 +79,7 @@ export const capabilityFor = (
   supportsEmbeddings: false,
   supportsModelDiscovery: true,
   supportsStreaming: true,
-  supportsVision: false,
+  supportsVision: knownCapabilities(model).includes('vision'),
   systemPromptMode: 'native' as const,
   toolCallingMode: knownCapabilities(model).includes('tools') ? 'native' as const : 'disabled' as const,
   toolResultMode: 'native-tool-message' as const,

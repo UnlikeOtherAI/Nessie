@@ -29,9 +29,10 @@ on:
       - "pnpm-lock.yaml"
       - "package.json"
       - "pnpm-workspace.yaml"
-      - "turbo.json"
       - "tsconfig.json"
       - "tsconfig.base.json"
+      - "!**/turbo.json"
+      - "!**/turbo.jsonc"
   workflow_dispatch:
 
 # One edge build at a time and never cancelled: under merge traffic a

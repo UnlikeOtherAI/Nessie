@@ -758,15 +758,15 @@
       },
       "clients_read": {
         "label": "Read Clients",
-        "detail": "See the customer conversations, contacts, contact lists, newsletters and form submissions you can see."
+        "detail": "Read customer conversations, contacts, lists, newsletters and forms, plus outreach batches, message templates and channel services you can access."
       },
       "clients_write": {
         "label": "Work in Clients",
-        "detail": "Add notes, take, assign and close conversations, keep contact lists and prepare newsletters. A person still sends every newsletter."
+        "detail": "Manage conversations and contact lists, prepare newsletters and outreach batches, and manage message templates and channel services. A person still sends every newsletter."
       },
       "clients_send": {
         "label": "Message customers",
-        "detail": "Reply to customers and start email or SMS conversations as you. Customers receive these. Off unless you turn it on."
+        "detail": "Reply or start email/SMS conversations, and send or resume reviewed outreach batches as you. Customers receive these. Off unless you turn it on."
       },
       "website_tools": {
         "label": "Use website tools",

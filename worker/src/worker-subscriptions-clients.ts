@@ -4,6 +4,7 @@ import { executePersonalSmsReply } from './control/personal-sms-reply.js'
 import { createMetaGraphClient, readMetaAppConfig } from '@nessie/comms-meta'
 import { createDeepCrmSubjectToolCall } from '@nessie/mcp-manage'
 import {
+  CLIENTS_SERVICE_START_JOB,
   COMMS_AGENT_WAKE_TOPIC,
   COMMS_ATTACHMENT_SYNC_TOPIC,
   CommsAttachmentSyncJobPayloadSchema,
@@ -27,6 +28,7 @@ import { resolveCommsSmsRuntime } from '@nessie/team-admin'
 
 import { wakeClientsConversation, queueClientsReplyRun, prepareClientsReplyAuthority } from './control/clients-reply-run.js'
 import { importCommsMetaHistoryJob } from './control/comms-meta-history.js'
+import { startClientsServiceRequest } from './control/clients-service-start.js'
 import { sweepCommsMetaConnections, verifyCommsMetaConnection } from './control/comms-meta-verify.js'
 import { processCommsMetaWebhookJob, type CommsMetaJobDeps } from './control/comms-meta-webhook.js'
 import { syncCommsMessageAttachments } from './control/comms-attachments/sync.js'
@@ -181,6 +183,18 @@ export const registerWorkerClientsSubscriptions = (
     COMMS_AGENT_WAKE_TOPIC,
     async (job) => {
       await wakeClientsConversation(prisma, CommsAgentWakeJobPayloadSchema.parse(job.payload), {
+        humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver,
+      })
+    },
+    { signal: abortSignal },
+  )
+
+  // A customer service request's run starts: on its standing grant, or on a
+  // manager's Approve (docs/standards/clients-services.md → "The service run").
+  subscribe(
+    CLIENTS_SERVICE_START_JOB,
+    async (job) => {
+      await startClientsServiceRequest(prisma, job.payload, {
         humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver,
       })
     },

@@ -212,16 +212,15 @@ live in `executor/windows-common`; run its tests as well as each native host.
   changes neither a package's public types nor runtime module resolution.
   Nothing imports the API, so its build emits JavaScript only: no
   declarations, declaration maps or build info.
-- **The API typecheck stays on sources, and is the largest compiler in the
-  repository.** `api/tsconfig.json` is also what an editor loads, and the Type
-  Check job builds only `schemas`, `config` and `runtime`. So it checks the API
-  with every dependency's source, including the whole embedded worker, which
-  arrives through the single `import('@nessie/worker')` in `api/src/index.ts`.
-  It holds about 4.0 GiB of its 5 GiB (Node 22, 1.9 M types). When it nears the
-  allowance, the next step is not a raise. Give Type Check the declarations:
-  build `--filter=@nessie/api^...` in that job and check the API against
-  `api/tsconfig.build.json`, as the build does. That costs building those
-  packages in Type Check as well.
+- **The API typecheck also uses dependency declarations.** The supported Turbo
+  task checks `api/tsconfig.build.json` with `--noEmit`, after both `^typecheck`
+  and `^build`. Dependencies retain their own source checks and their typecheck
+  hashes; their builds provide the declarations before the API check starts.
+  `api/tsconfig.json` remains the source-based editor configuration. Checking
+  every dependency's source again in the API program, including the embedded
+  worker, exceeded the 5 GiB compiler allowance in CI on 2026-11-04. The
+  declaration boundary avoids that duplicate work without raising the limit.
+  Run API typechecks through Turbo so both prerequisites are satisfied.
 - **`getPrismaClient` constructs the client at its default type.** It used to
   pass an object literal to `new PrismaClient(…)`. The constructor inferred a
   narrower options type, and assigning that `PrismaClient<{ log: … }>` to the

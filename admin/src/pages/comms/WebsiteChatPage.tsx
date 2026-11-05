@@ -28,6 +28,7 @@ import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useCommsEndpointAgents } from '../../facades/comms/agents'
 import { useWebsiteChatWidget } from '../../facades/comms/website-chat'
 import { WebsiteChatAnswersSection } from './WebsiteChatAnswersSection'
+import { ChannelServicesSection } from '../../components/features/comms/services/ChannelServicesSection'
 
 /**
  * The steps and the preview stand side by side from this content width: a
@@ -137,6 +138,7 @@ export const WebsiteChatPageBody = ({ endpoint, fixture, widget }: {
               <WebsiteChatLookSection editor={editor} />
               <WebsiteChatIntakeSection editor={editor} />
               <WebsiteChatAnswersSection editor={editor} endpoint={endpoint} />
+              <ChannelServicesSection endpoint={endpoint} />
               <WebsiteChatLimitsSection editor={editor} />
               <WebsiteChatInstallSection editor={editor} endpointId={endpoint.id} />
               {endpoint.canManage ? <WebsiteChatRemoveSection endpointId={endpoint.id} label={draft.label} /> : null}

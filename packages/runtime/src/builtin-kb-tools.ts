@@ -1,4 +1,5 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
+import { WIREFRAME_TOOL_DEFINITIONS } from './builtin-wireframe-tools.js'
 import { DOCUMENT_READ_CONTROL_DESCRIPTION, DOCUMENT_READ_CONTROL_PROPERTIES } from './builtin-document-controls.js'
 
 // Read-only knowledge-base discovery tools shared by every agent (not gated
@@ -415,6 +416,7 @@ export const KB_PUBLISH_REQUEST_TOOL_DEFINITION: BuiltinToolDefinition = {
 }
 
 export const KB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  ...WIREFRAME_TOOL_DEFINITIONS,
   KB_SEARCH_TOOL_DEFINITION,
   KB_PAGE_READ_TOOL_DEFINITION,
   KB_PAGE_PRESENCE_TOOL_DEFINITION,

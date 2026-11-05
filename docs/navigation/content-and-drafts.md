@@ -264,7 +264,7 @@ unsent state.
 const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving } =
   useDraft<T>(key, {
     initial,                                  // the baseline; equal to it = nothing to store
-    local: { debounceMs: 300 },               // localStorage buffer (default 300 ms)
+    local: { debounceMs: 300 },               // localStorage buffer (default 300 ms; page hide flushes it)
     server: { debounceMs: 2000, save },       // where an endpoint exists (default 2 s)
     isEmpty,                                  // optional: what "nothing to store" means
     revive,                                   // optional: storage is untrusted input

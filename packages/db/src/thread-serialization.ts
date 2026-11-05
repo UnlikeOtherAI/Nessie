@@ -3,6 +3,7 @@ import {
   AGENT_REMINDER_PURPOSE,
   AuthorizedActionContextSchema,
   CLIENTS_REPLY_PURPOSE,
+  CLIENTS_SERVICE_PURPOSE,
   DEEP_WATER_DELIVERY_PURPOSE,
   EMAIL_TRIGGER_REPLY_PURPOSE,
   GLOBAL_AGENT_BRIEF_PURPOSE,
@@ -40,9 +41,10 @@ export type { ThreadRunClaimOutcome } from './thread-run-claim.js'
 // including the budget-gate block), the terminal path batches ordinary pending
 // rows in arrival order. Rows whose purpose is in `DRAINS_ALONE_PURPOSES` —
 // mailbox deliveries (peer-delegated briefs, task-set deliveries, plan and
-// workflow step mail), global-agent briefs, ticket-work and reminder wakes and DeepWater
-// delivery wakes — drain one at a time, each as its own follow-up run under its
-// own actor context, principal and reply root. No message is lost across a
+// workflow step mail), global-agent briefs, ticket-work and reminder wakes, DeepWater
+// delivery wakes, customer reply wakes and customer service runs — drain one
+// at a time, each as its own follow-up run under its own actor context,
+// principal and reply root. No message is lost across a
 // worker crash: the row is the pending marker, and the periodic
 // `sweepPendingThreadMessages` re-poll enqueues the follow-up for any pair
 // whose run disappeared without draining (crash between terminal update and
@@ -112,6 +114,7 @@ const DRAINS_ALONE_PURPOSES: ReadonlySet<string> = new Set([
   AGENT_REMINDER_PURPOSE,
   DEEP_WATER_DELIVERY_PURPOSE,
   CLIENTS_REPLY_PURPOSE,
+  CLIENTS_SERVICE_PURPOSE,
   EMAIL_TRIGGER_REPLY_PURPOSE,
 ])
 
