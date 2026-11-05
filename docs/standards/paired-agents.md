@@ -80,7 +80,7 @@ connects each client is in [connecting MCP clients](../connecting-mcp-clients.md
 
 ## CRM records and fields
 
-The sixteen `nessie_clients_crm_*` tools adapt the Clients CRM application
+The bounded `nessie_clients_crm_*` tools adapt the Clients CRM application
 services: catalogue and object schema; record search/read/create/update; field
 define/edit/archive; object definition; relationship list/write/pending; native
 timeline/context and note/interaction writes. Values follow each object's live
@@ -91,17 +91,35 @@ These are bounded product operations under the credential's human authority,
 as the other public Clients tools are. They are not an arbitrary DeepCRM MCP
 proxy and do not impersonate a Nessie agent. The credential's identifier stays
 audit attribution, never an invented DeepCRM agent identity. Internal agents
-continue to discover DeepCRM's native `mcp_crm_*` tools under their own agent
-and run provenance.
+discover DeepCRM's native `mcp_crm_*` tools under their own agent/run provenance
+and the canonical `clients_crm_read/record_write/schema_write` product actions
+for typed fields and the Clients presentation. The latter use the same selected
+human/team and exact own-source disclosure contract as the product service.
 
 Each tool resolves the admitted selected team's live Clients membership and
 the canonical service rechecks the native CRM authority. The input cannot
 override that team or choose another provider. Reads require `clients_read`;
 writes require `clients_write` plus the human's normal record/schema rights.
 Writes retain the live authority/schema/record revision checks. A failed or
-redacted read cannot become a writable value. Native confirmation and approval
-results stay pending: there is no MCP confirmation/continuation tool. The
-program must report that a person needs to complete the action in Clients.
+redacted read cannot become a writable value. Product-record confirmation uses
+`nessie_clients_crm_record_confirm`, with only a sealed actor/subject/scope/native
+target-bound continuation and explicit `confirmed:true`; it accepts no raw tool
+arguments or substituted request state. Current rights and exact native schema
+remain required, and exact-create recovery retains the original attempt key.
+
+`nessie_clients_crm_decision_list/get/answer` reaches only the existing native
+`deepcrm.tool.continue` approval family. It reuses canonical selected-team
+visibility, current human UOA standing and decision/effect services. Native
+confirmation belongs to its original person; approval requires a different
+human with the native required admin/owner role. Device-grant attribution stays
+on the actor, never an invented agent identity. Generic `tool.invoke`, document
+publication and customer-send approvals are not exposed by these tools; their
+separate human-decision boundaries remain. Internal PAs cannot self-approve.
+
+An explicitly confirmed public profile advance can answer only the existing
+reviewed setup's native confirmation through canonical `profile.advance`, with
+current admin rights, setup owner/subject, proposal/schema and native checks.
+Its internal PA counterpart still cannot accept a native continuation itself.
 The schema and fields screens remain their owning UI surfaces.
 
 `nessie_clients_task_search/list/get/people/create/change` mirrors Clients →
@@ -309,8 +327,8 @@ conversation note, claim and update routes and tools share
   Send admits only the exact completed review revision. MCP cannot resolve a
   human approval card. Service setup cannot grant an app, browser or calendar
   connection; the existing writer validates each named resource.
-- CRM business/location records and structured opening hours use DeepCRM's
-  native MCP tools under the same selected UOA team. Nessie does not introduce
+- CRM business/location records and structured opening hours use canonical
+  Clients product actions and DeepCRM's native MCP under the same selected UOA team. Nessie does not introduce
   a second CRM store or substitute a generic note for typed hours. Photo
   interpretation belongs to the model; see the [photo journey](../testing/clients-mcp-photo.md).
 - Linking, merging and splitting contacts, imports, channel setup and every

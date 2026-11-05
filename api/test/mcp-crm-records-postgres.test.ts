@@ -18,8 +18,10 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 test('the bounded CRM surface exposes typed product actions without native forwarding or approval bypass', () => {
   const tools = clientsCrmTools()
-  assert.equal(tools.length, 16)
-  assert.ok(tools.every(tool => !/continue|confirm|tool_call/u.test(tool.name)))
+  assert.equal(tools.length, 17)
+  assert.ok(tools.every(tool => !/tool_call/u.test(tool.name)))
+  const confirmation = tools.find(tool => tool.name === 'nessie_clients_crm_record_confirm')!
+  assert.deepEqual(Object.keys(confirmation.inputSchema).sort(), ['confirmation', 'kind', 'objectId'])
   assert.ok(tools.every(tool => !('teamId' in tool.inputSchema) && !('provider' in tool.inputSchema)))
   assert.ok(tools.some(tool => tool.name === 'nessie_clients_crm_catalog_get' && tool.effect === 'read'))
   assert.ok(tools.some(tool => tool.name === 'nessie_clients_crm_record_update' && tool.effect === 'write'))
@@ -110,7 +112,7 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
   }
   const { client, call } = await connect(['clients_read', 'clients_write'])
   const listed = await client.listTools()
-  assert.equal(listed.tools.filter(tool => tool.name.startsWith('nessie_clients_crm_')).length, 24)
+  assert.equal(listed.tools.filter(tool => tool.name.startsWith('nessie_clients_crm_')).length, 28)
   const selected = { kind: 'businesses', objectId: 'company-object' }
   const schema = (await call('schema_get', selected)).payload
   assert.equal(schema.authorityVersion, authority.updatedAt.toISOString())
@@ -131,6 +133,10 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
   assert.deepEqual(read.payload.record.values.opening_hours, hours)
   assert.deepEqual((await call('record_create', createInput)).payload, created.payload,
     'exact create replay reads the accepted record after canonical finish changed its cache revision')
+  assert.equal(nativeWrites, 1)
+  const invalidContinuation = await call('record_confirm', { ...selected,
+    confirmation: { continuation: 'not-a-sealed-native-decision', confirmed: true } })
+  assert.equal(invalidContinuation.payload.code, 'CRM_CONFIRMATION_INVALID')
   assert.equal(nativeWrites, 1)
   const collision = await call('record_create', { ...createInput, record: { ...createInput.record,
     values: { name: 'Changed payload under accepted key', opening_hours: hours } } })
