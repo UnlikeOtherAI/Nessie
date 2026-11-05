@@ -56,6 +56,11 @@ export const exerciseLiveRetention = async (harness: HarnessContext, org: ArmOrg
     if (result.status !== 'completed' || typeof result.finalAnswer !== 'string') {
       throw new LiveRetentionFailure(`Live retention ${kind} inference did not complete.`)
     }
+    const outputs = result.invocations.filter(call => ['chat', 'completion'].includes(call.operationType))
+      .map(call => call.usage.outputTokens)
+    if (!outputs.length || outputs.some(tokens => tokens == null || !Number.isFinite(tokens) || tokens > 1200)) {
+      throw new LiveRetentionFailure(`Live retention ${kind} output budget was unmeasured or exceeded 1200 tokens.`)
+    }
     return result.finalAnswer
   }
   const check = async (stage: string, messages: ProviderMessage[]): Promise<void> => {
