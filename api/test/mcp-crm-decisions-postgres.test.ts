@@ -8,6 +8,10 @@ import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { actorFor, routeApp, seedParkedDeepCrmApproval, withDeepCrmSeed } from './deepcrm-postgres-fixture.js'
 
 withDeepCrmSeed('public MCP native CRM decisions preserve exact human, role and team predicates', async s => {
+  await s.prisma.project.update({ where: { id: s.projectId }, data: { teamId: s.teamId } })
+  const otherProject = await s.prisma.project.create({ data: { organizationId: s.organizationId,
+    teamId: s.otherTeamId, name: 'Other CRM decision team' } })
+  await s.prisma.team.update({ where: { id: s.otherTeamId }, data: { projectId: otherProject.id } })
   const confirmation = await seedParkedDeepCrmApproval(s, { kind: 'confirm', requester: s.member })
   const approval = await seedParkedDeepCrmApproval(s, { kind: 'approval', requester: s.member, requiredRole: 'owner' })
   const credentialIds = new Map([s.owner, s.admin, s.member].map(person => [person.id, randomUUID()]))
