@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Mhux bots. Sħab veri tat-tim.",
-    "text": "Kull aġent ta’ Nessie huwa membru sħiħ tat-tim tiegħek. Għandu l-indirizz tal-email tiegħu, jingħaqad mal-kanali u mad-DMs, jaħdem ma’ aġenti oħra u man-nies tiegħek, u jwieġeb għal dak li jagħmel.",
+    "text": "Kull aġent ta’ Nessie huwa membru sħiħ tat-tim tiegħek. Jista’ jkollu l-indirizz tal-email tiegħu, numru tat-telefon u WhatsApp, jingħaqad mal-kanali u mad-DMs, jaħdem ma’ aġenti oħra u man-nies tiegħek, u jwieġeb għal dak li jagħmel.",
     "cards": {
       "mail": {
-        "title": "L-indirizz tal-email tiegħu",
+        "title": "Email, telefon u WhatsApp",
         "text": "Il-klijenti u l-kollegi jiktbuhulu bħal ma jiktbu lil kulħadd.",
         "demo": {
           "from": "Hannah Becker",

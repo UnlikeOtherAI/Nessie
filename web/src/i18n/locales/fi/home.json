@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Ei botteja. Oikeita tiimiläisiä.",
-    "text": "Jokainen Nessie-agentti on tiimisi täysivaltainen jäsen. Sillä on oma sähköpostiosoite, se liittyy kanaviin ja yksityisviesteihin, tekee yhteistyötä muiden agenttien ja ihmistesi kanssa ja vastaa tekemisistään.",
+    "text": "Jokainen Nessie-agentti on tiimisi täysivaltainen jäsen. Sillä voi olla oma sähköpostiosoite, puhelinnumero ja WhatsApp, se liittyy kanaviin ja yksityisviesteihin, tekee yhteistyötä muiden agenttien ja ihmistesi kanssa ja vastaa tekemisistään.",
     "cards": {
       "mail": {
-        "title": "Oma sähköpostiosoite",
+        "title": "Sähköposti, puhelin ja WhatsApp",
         "text": "Asiakkaat ja kollegat kirjoittavat sille kuten kenelle tahansa.",
         "demo": {
           "from": "Hannah Becker",
