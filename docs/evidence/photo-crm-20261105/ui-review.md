@@ -1,0 +1,127 @@
+# Full Send CRM interface review
+
+The saved hours belong on the existing location record, reached through
+Clients → Businesses → Locations → the cafe. A new photo-processing screen,
+extraction log or technical status panel would add no useful decision to this
+task. The photo, the agent's answer, and independently readable record values
+are sufficient evidence.
+
+## Scope and evidence
+
+Review started from clean revision `a7a752b53210534275fd052b6c9852f9fd37090a`
+in the dedicated `codex/photo-crm-ui-review-20261105` worktree. Source review
+covers the native DeepCRM record adapter, directory/detail routes, opening-hours
+controls, channel services, outreach batch setup/review and template fields.
+The UI design, navigation and Unslop instructions were read.
+
+I inspected these existing PR #1547 fixture screenshots in
+`docs/evidence/crm-20261104/after/`: `doorways/{desktop-record,phone-record,
+phone-clients-setup-guide}.png`, `services/{phone-add-dialog-empty,
+desktop-channel-services,phone-inbox-requests}.png`, and
+`outreach/{home-first-time-1280,batch-draft-390,template-whatsapp-390,
+template-email-read-wording-390,dialog-review-390}.png`. The manifest identifies
+their capture source, viewport and provider-fixture boundary. This is a targeted
+review of those states, not a new claim to have inspected all 124 pairs.
+
+No production record was read or changed by this reviewer. The coordinator
+owns the signed-in Full Send browser and the live photo-to-CRM acceptance test.
+The older screenshots alone do not verify the deployed native CRM, actual
+photo extraction or the final cafe record.
+
+## Round 1 — readable hours
+
+**[P2, fixed in `2605f8083e`] A read-only viewer received storage structure
+instead of opening times.** At the review base,
+`admin/src/components/features/comms/crm-records/CrmFieldControl.tsx:186`
+sent every non-reference read-only field through `CrmReadOnlyValue`.
+`CrmReadOnlyValue:9–28` prints numeric values and untranslated object keys.
+Reproduction: open a location with a typed hours field that the reader cannot
+edit. Monday 08:00–17:00 becomes nested `mon`, `state`, `intervals`,
+`start: 480`, `end: 1020`, `endDayOffset: 0`. A person cannot check the sign's
+times without decoding the storage format.
+
+The bounded fix uses `CrmOpeningHoursValue` in the existing hours module and
+the existing field renderer. It shows the time zone, translated weekdays and
+states, local clock intervals, next-day closings and dated exceptions. It uses
+existing translations and adds no route, save action, open-now claim or
+semantic inference over arbitrary JSON. Redacted values remain Restricted.
+Empty or malformed values retain the existing generic display.
+
+**Important source contract:**
+`api/src/services/comms/crm-records/deepcrm.ts:103–109` exposes native JSON as
+typed `hours` only when the profile presentation explicitly identifies hours
+and the native JSON schema exactly matches `clientOpeningHoursJsonSchema()`.
+The fix preserves this boundary. A generic JSON field called `opening_hours`
+is not enough to claim the typed interface is working.
+
+The focused browser journey is `admin/e2e/crm-records/hours-readback.mjs`.
+Verification and paired screenshots are recorded below after execution.
+
+## Round 2 — actionable setup controls
+
+**[P2, pending] Inspecting a saved connector service clears its account and
+tools.** `ServiceCapabilityEditor.tsx:28–45`, `ConnectorPicker`, starts its app
+choice at an empty string even when `draft.instanceId` is saved. The only label
+is Current connection; the account picker and tool checkboxes are hidden.
+Selecting the correct app immediately sets `instanceId: ''` and `toolNames:
+[]`. Reproduction: Channels → a channel → Services → Edit an existing
+connected-app service → select its app. Merely trying to inspect the setup
+destroys the draft's saved scope. `ServiceRow.tsx:27–28` only says Connected
+app: N tools, so the row does not identify the account either.
+
+Smallest remedy: keep browsing app choices separate from choosing a new
+account; preserve the saved connection and checked tools while inspecting its
+app. Resolve a live permitted account label where available and retain an
+explicit current-connection option when it is unavailable. Do not broaden the
+saved tool grant or create another connection-management screen. This finding
+is source-confirmed; the existing screenshot does not show its edit state.
+
+**[P2, pending] Template fields require internal CRM keys and hide invalid
+names behind a disabled button.** `outreach-templates/FieldsSection.tsx:35–36`
+accepts CRM keys by a spelling regex; lines 91–100 show a free-text CRM field
+input and disable Add without an inline reason. Reproduction: Outreach →
+Templates → a template → Fields → From a CRM field. A person has to know the
+native attribute key. Entering Name derives the reserved key `name` and leaves
+Add disabled without saying it already exists. The same happens for a
+duplicate generated key.
+
+Smallest remedy: use the existing Select control with the selected team's
+live permitted contact fields and existing query/error states. Explain
+reserved, duplicate or unusable generated names beside Field name; keep the
+native key as the stored source. Do not copy CRM field definitions into a
+second durable store. This finding is source-confirmed, not production-tested.
+
+## Elements retained deliberately
+
+The location record and its Details tab provide the home and doorway for
+hours. A populated hours field appears with the other valued fields; it does
+not need a separate menu item. The selected team remains the data boundary.
+
+Services stay on the channel where the manager decides what the replying
+agent may do. Its name, procedure, customer-supplied details, allowed resource,
+effect, identity requirement and approval choice each determine execution.
+The limits are already folded. Today's count appears only after use; failure,
+missing-sign-in and lost-authority notices carry a recovery action. They are
+not generic operational dashboards.
+
+Outreach's first-time explanation ends with New batch; its review dialog shows
+the actual recipient count, exclusions, language-specific wording, timing and
+cost before Send. The phone screenshots keep review buttons reachable. Those
+elements support an actual sending decision. Reusable wording stays separate
+from sending and remains available in the reply composer. No extra UI is
+needed for the photo test.
+
+## Verification record
+
+Round 1 source: `2605f8083e`. Maxis preparation was attempted in the reviewer's
+dedicated `D:\Worktrees\nessie\photo-crm-ui-review-20261105` detached worktree.
+Before installation Maxis reported 12.2% CPU and 58,473 MB available RAM.
+During the cached dependency scan it reported a disk queue of 40, cumulative
+disk busy time of 1001.6%, and only 15,697 MB available RAM. The coordinator
+confirmed the permitted Minis fallback. Only this reviewer's installer process
+tree was stopped; no shared service or another worktree was changed.
+
+Local fixture checks and screenshot inspection are pending. No native build,
+package, install or release is part of this UI change. The live Full Send
+photo → native DeepCRM → MCP/UI readback criterion is independently owned by
+the coordinator and remains unclaimed here.
