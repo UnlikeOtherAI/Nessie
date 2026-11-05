@@ -14,6 +14,10 @@ Locations doorway and typed readback at desktop and phone widths; see
 [CRM record checks](../clients-crm-records.md). Fixtures do not establish live
 Full Send or native DeepCRM acceptance.
 
+Context admission and completed-tool recovery: `turbo run test:context-recovery
+--filter=@nessie/worker --concurrency=2` with an exclusive migrated `DATABASE_URL`;
+see [context continuation integrity](../working-context-continuations.md#context-admission-recovery).
+
 Internal/public Clients management and exact own-source CRM write admission use
 `test:clients-management` on schemas, worker and API through Turbo, with a
 migrated `DATABASE_URL`. This includes held-tool routing, SDK discovery/readback,

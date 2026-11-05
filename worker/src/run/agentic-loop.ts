@@ -453,6 +453,9 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     // The batch is closed: every result is in the transcript, so from here a
     // snapshot resumes at the next iteration rather than re-entering this one.
     markDispatchBoundary(null)
+    // Context admission commits separately. Preserve this exact closed exchange
+    // first, including persisted ToolCall IDs, if admission or its next checkpoint fails.
+    await checkpoint()
     if (await input.checkWorkSettled?.()) return finish(null, lastAssistantText, await cancellationRequested())
     if (machineWait) {
       await persistMachineWaitContext(input, messages, checkpoint)
