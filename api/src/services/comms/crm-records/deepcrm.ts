@@ -344,10 +344,11 @@ export const createDeepCrmRecordProvider = (input: {
       await schema()
       return record(raw, response.links)
     },
-    async create(values) {
+    async create(values, idempotencyKey) {
       return mutate('crm_record_create', {
         object_type: input.objectType,
         data: await data(values),
+        ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
       })
     },
     async update(id, values, version) {
