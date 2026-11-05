@@ -65,6 +65,13 @@ request state cannot be supplied. A decision acknowledgement alone does not
 prove a mutation completed: read its native result back. Internal PAs cannot
 approve their own actions.
 
+Object, relationship and journal confirmations have their own public MCP
+doorways: `nessie_clients_crm_object_confirm/relation_confirm/journal_confirm`.
+Exercise the canonical sealed token for each family, then refuse another
+family's token or a changed record. The management gate runs the canonical
+journal and native object PostgreSQL suites through the public SDK as well as
+their existing revoked-human, hidden-record and changed-schema checks.
+
 Pair a test program through the normal device or OAuth flow. Keep credentials
 in memory and out of logs. Call the real `/mcp` endpoint with the SDK, discover
 tools with `tools/list`, and perform the same work the UI exercises:

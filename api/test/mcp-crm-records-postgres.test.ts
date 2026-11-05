@@ -18,10 +18,19 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 test('the bounded CRM surface exposes typed product actions without native forwarding or approval bypass', () => {
   const tools = clientsCrmTools()
-  assert.equal(tools.length, 17)
+  assert.equal(tools.length, 20)
   assert.ok(tools.every(tool => !/tool_call/u.test(tool.name)))
   const confirmation = tools.find(tool => tool.name === 'nessie_clients_crm_record_confirm')!
   assert.deepEqual(Object.keys(confirmation.inputSchema).sort(), ['confirmation', 'kind', 'objectId'])
+  for (const family of ['object', 'relation', 'journal']) {
+    const tool = tools.find(entry => entry.name === `nessie_clients_crm_${family}_confirm`)!
+    assert.equal(tool.effect, 'write')
+    assert.deepEqual(Object.keys(tool.inputSchema).sort(), family === 'object' ? ['confirmation']
+      : ['confirmation', 'objectId', 'recordId'])
+    assert.equal(tool.inputSchema.confirmation!.safeParse({ continuation: 'opaque', confirmed: false }).success, false)
+    assert.equal(tool.inputSchema.confirmation!.safeParse({ continuation: 'opaque', confirmed: true,
+      tool: 'crm_record_delete', args: {} }).success, false)
+  }
   assert.ok(tools.every(tool => !('teamId' in tool.inputSchema) && !('provider' in tool.inputSchema)))
   assert.ok(tools.some(tool => tool.name === 'nessie_clients_crm_catalog_get' && tool.effect === 'read'))
   assert.ok(tools.some(tool => tool.name === 'nessie_clients_crm_record_update' && tool.effect === 'write'))
@@ -112,7 +121,7 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
   }
   const { client, call } = await connect(['clients_read', 'clients_write'])
   const listed = await client.listTools()
-  assert.equal(listed.tools.filter(tool => tool.name.startsWith('nessie_clients_crm_')).length, 28)
+  assert.equal(listed.tools.filter(tool => tool.name.startsWith('nessie_clients_crm_')).length, 31)
   const selected = { kind: 'businesses', objectId: 'company-object' }
   const schema = (await call('schema_get', selected)).payload
   assert.equal(schema.authorityVersion, authority.updatedAt.toISOString())
