@@ -3,10 +3,6 @@
 Photo input, private-source recovery and read-only CRM hours follow
 [photo and CRM gates](focused-gates/photo-and-crm.md).
 
-Context admission and completed-tool recovery: `turbo run test:context-recovery
---filter=@nessie/worker --concurrency=2` with an exclusive migrated `DATABASE_URL`;
-see [context continuation integrity](working-context-continuations.md#context-admission-recovery).
-
 Finance WF prototype: `node docs/plans/2026-11-04-finance/verify-prototype.cjs`
 checks desktop/phone routes, actions and layout. `node docs/plans/2026-11-04-finance/verify-journeys.cjs`
 checks intake, evidence, financial outcomes and leave/reopen continuity.
