@@ -342,3 +342,20 @@ runtime design and browser criteria are in [discovery-proposal.md](discovery-pro
 with requests registered in [adaptive-browser-plan.json](adaptive-browser-plan.json).
 This amendment does not change the learning study's arms, margins, graders,
 selection rule or confirmation seeds.
+
+## 5 November: episode provenance and reviewer capacity
+
+The 341 browser investigation completed but falsely treated earlier requested
+lookups as documents it had read. Deterministic episodes began with Run completed
+for and the task title; their qualified final reply came after the long request
+and could fall outside bounded recall. Put the unverified agent reply first in
+new episodes. Mark both legacy and new episodes as unverified reports at recall
+and search presentation; an exact read preserves its original bytes and adds
+the same evidence warning. No stored episode or failed run is rewritten.
+
+Two 600-token optional critic calls exhausted their capacity on reasoning and
+returned no verdict. They were fully metered after the empty-response repair.
+Use a 1,200-token critic ceiling prospectively, still at most four calls, with
+no repair call. Main-task output and learning-study limits, scoring, margins,
+and confirmation rules stay unchanged. Preserve all earlier attempts and
+register new source-specific browser follow-ups before their first calls.

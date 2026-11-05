@@ -8,8 +8,9 @@ import type {
 
 /**
  * The deterministic episode a run leaves: what was asked and how it went,
- * written without a model call. A completed run's reply proves its outcome; a
- * failed or cancelled run's episode records where it stopped and which tools
+ * written without a model call. A completed run's reply records an unverified
+ * agent report, not proof of task success. A failed or cancelled episode records
+ * where it stopped and which tools
  * it tried, so a later run can learn from the failure
  * (docs/standards/disclosure-boundaries.md → "Learning after a run").
  */
@@ -69,9 +70,10 @@ export const buildEpisodicCandidate = (
   const userMessage = triggerOf(run, messages)
 
   const parts = [
-    `Run completed for ${buildTaskDescription(run)}.`,
-    userMessage ? `User asked: ${truncateText(userMessage.content)}.` : null,
-    assistantMessage ? `Agent outcome: ${truncateText(assistantMessage.content)}.` : null,
+    // Bounded recall must retain a qualified miss before the much longer request.
+    `Agent reply (unverified): ${truncateText(assistantMessage.content)}.`,
+    `Run execution completed for ${buildTaskDescription(run)}.`,
+    userMessage ? `User requested: ${truncateText(userMessage.content)}.` : null,
   ].filter((part): part is string => Boolean(part))
 
   return {

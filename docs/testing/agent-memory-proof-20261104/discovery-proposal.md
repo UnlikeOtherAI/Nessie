@@ -36,7 +36,10 @@ reviewer's suggestion. A stop defers further broad discovery until a real
 document lead or a fresh human steer. Exact-ID reads and all other authorised
 work retain their existing gates, including document creation after a miss.
 
-At most four reviews are requested per stalled phase. A separate ceiling of 24
+At most four reviews are requested per stalled phase, with a 1,200-token
+output ceiling each. Earlier 600-token trials exhausted their capacity on
+reasoning; their invalid verdicts and failed runs remain recorded.
+A separate ceiling of 24
 broad discovery executions after the first empty search contains prolonged
 unproductive work, including oversized batches. It is not a six-call task cap.
 Catalogue listings cannot reset the phase. Handler-established readable search

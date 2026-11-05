@@ -8,7 +8,7 @@ import { confinedInternalEventRun } from '../execute/internal-event-run-setup.js
 import { learnedShownByThoughts } from '../execute/learned-recall.js'
 import { recallMemories } from '../execute/memory.js'
 import { memoryIndexEntry } from '../execute/memory-index.js'
-import { memoryRecordKind } from '../memory-record-kind.js'
+import { memoryEvidenceBody, memoryRecordKind } from '../memory-record-kind.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveRunTeamId } from './access.js'
 import { buildChannelLink } from './tool-output.js'
@@ -130,7 +130,7 @@ export const runMemorySearchTool = async (
       const learning = learningMetadataOf(memory.metadata)
       const record = learning?.kind ?? memoryRecordKind(memory.metadata)
       const content = learning ? `${memoryIndexEntry(memory).text}. State: ${learning.state}. `
-        + 'Open its body with memory_read before applying it.' : memory.content.trim()
+        + 'Open its body with memory_read before applying it.' : memoryEvidenceBody(memory)
       const text = content.length > MAX_RESULT_CHARACTERS ? `${content.slice(0, MAX_RESULT_CHARACTERS - 3)}...` : content
       const learnedAt = new Date(memory.createdAt)
       return `${index + 1}. [memoryId=${memory.id}; learned=${Number.isNaN(learnedAt.getTime()) ? memory.createdAt : learnedAt.toISOString().slice(0, 10)}; `
