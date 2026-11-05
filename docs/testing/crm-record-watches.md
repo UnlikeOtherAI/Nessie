@@ -33,3 +33,12 @@ catalog or record response, reach the same eye/dialog, pause without native
 metadata, reload the paused preference and retry the record before resuming.
 The loading case holds native reads open, shows a loading notice without Retry,
 and pauses through the independent preferences API before releasing those reads.
+
+`pnpm --filter @nessie/admin test:e2e:crm-watch-recovery` clicks a saved custom watch
+on desktop and phone, renders its temporary-check notice, and keeps the dialog open
+until its ordinary polling recovers. It asserts that criteria, revision and write
+count stay unchanged: recovery needs no Save or new watch. `CRM_WATCH_BEFORE=1`
+captures the matching base notice. The database watch gate runs the real locked
+sweep through 429, 503 and transport failures, then delivers the pending group
+exactly once. Evidence failures, credit/access refusals and unknown paid outcomes
+remain stopped with one notice and no further model attempt.

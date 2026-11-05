@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient, type Prisma } from '@prisma/client'
+import { Pool } from 'pg'
+import { ProviderHttpError } from '@nessie/runtime'
 import { captureActorAuthorityReference, type AuthorizedActionContext, type CrmWatchEvent } from '@nessie/schemas'
-import { checkCrmRecordWatch, type CrmRecordWatchDeps } from '../../src/control/crm-record-watch.js'
-import { judgeCrmRecordWatch } from '../../src/control/crm-record-watch-judge.js'
+import { checkCrmRecordWatch, runCrmRecordWatchSweep,
+  type CrmRecordWatchDeps } from '../../src/control/crm-record-watch.js'
+import { CrmWatchCriteriaError, judgeCrmRecordWatch } from '../../src/control/crm-record-watch-judge.js'
 import { deleteThreadQueueJobs, runDatabaseTest } from './support.js'
 
 runDatabaseTest('record watches deliver once, retry intact, fence edits and report revoked access', async t => {
@@ -106,10 +109,70 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
   assert.match(kickoff.content, new RegExp(watch.recordId))
   assert.equal(await prisma.run.count({ where: { agentId: target.id, threadId: kickoff.threadId } }), 1)
   assert.equal(await count(), 3)
+
+  // An owned historical clock makes this real sweep independent of other
+  // fixtures' normally dated watches, without editing their rows or cursors.
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+  t.after(() => pool.end())
+  let now = new Date('2000-01-01T00:00:00Z')
+  const resetCriterion = () => prisma.commsCrmRecordWatch.update({ where: { id: watch.id },
+    data: { enabled: true, level: 'custom', criteria: 'Dej vedet, az se zmeni nazev.', target: 'me',
+      agentId: null, health: 'ok', cursor: '10', revision: { increment: 1 },
+      nextCheckAt: new Date(now.getTime() - 1) } })
+  for (const failure of [new ProviderHttpError('Temporary rate limit', { statusCode: 429 }),
+    new ProviderHttpError('Temporary outage', { statusCode: 503 }), new Error('Temporary transport failure')]) {
+    const configuration = await resetCriterion()
+    events = [{ ...event('11'), group_id: randomUUID() }]
+    let attempts = 0
+    const retryDeps: CrmRecordWatchDeps = { ...deps, pool, now: () => now, judge: async () => {
+      attempts += 1
+      if (attempts === 1) throw failure
+      return { match: true, sufficientEvidence: true, summary: 'Firma změnila název.' }
+    } }
+    const beforeRetry = await count()
+    await runCrmRecordWatchSweep(retryDeps)
+    let pending = await load()
+    assert.equal(pending.health, 'unavailable')
+    assert.equal(pending.cursor, '10', 'a temporary judge failure retains the pending change')
+    assert.equal(pending.revision, configuration.revision)
+    assert.equal(await count(), beforeRetry, 'temporary failures do not send a stopped-watch notice')
+    now = new Date(now.getTime() + 60_000)
+    await runCrmRecordWatchSweep(retryDeps)
+    pending = await load()
+    assert.equal(pending.health, 'ok')
+    assert.equal(pending.cursor, '20')
+    assert.equal(pending.revision, configuration.revision, 'recovery needs no Save or new baseline')
+    assert.equal(attempts, 2)
+    assert.equal(await count(), beforeRetry + 1)
+    now = new Date(now.getTime() + 30_000)
+    await runCrmRecordWatchSweep(retryDeps)
+    assert.equal(await count(), beforeRetry + 1, 'the recovered change is delivered exactly once')
+  }
+  for (const failure of [new CrmWatchCriteriaError('CRM_WATCH_EVIDENCE_TOO_LARGE'),
+    new CrmWatchCriteriaError('CRM_WATCH_EVIDENCE_INSUFFICIENT'),
+    Object.assign(new Error('Unknown paid outcome'), { rootInferenceUsageUnknown: true, statusCode: 503 }),
+    new ProviderHttpError('Model access refused', { statusCode: 403 }),
+    new ProviderHttpError('Credits unavailable', { statusCode: 429, creditRefusal: 'ledger' })]) {
+    await resetCriterion()
+    let attempts = 0
+    const stoppedDeps: CrmRecordWatchDeps = { ...deps, pool, now: () => now, judge: async () => {
+      attempts += 1; throw failure
+    } }
+    const beforeStop = await count()
+    await runCrmRecordWatchSweep(stoppedDeps)
+    assert.equal((await load()).health, 'criteria_unavailable')
+    assert.equal((await load()).cursor, '10')
+    now = new Date(now.getTime() + 60_000)
+    await runCrmRecordWatchSweep(stoppedDeps)
+    assert.equal(attempts, 1, 'evidence, access and unknown-spend stops never trigger another paid attempt')
+    assert.equal(await count(), beforeStop + 1, 'one actionable stop notice')
+  }
+
+  const beforeRevocation = await count()
   await prisma.teamMember.deleteMany({ where: { teamId: team.id, userId: user.id } })
   const revoked = await load()
   await checkCrmRecordWatch(deps, revoked)
   await checkCrmRecordWatch(deps, revoked)
   assert.equal((await load()).health, 'needs_sign_in')
-  assert.equal(await count(), 4, 'one actionable health notice, even on replay')
+  assert.equal(await count(), beforeRevocation + 1, 'one actionable health notice, even on replay')
 })

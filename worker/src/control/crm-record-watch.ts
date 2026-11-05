@@ -6,7 +6,7 @@ import { CrmWatchConfigSchema, type CrmWatchEvent, type AuthorizedActionContext 
 import type { PrismaClient } from '@prisma/client'
 import type { DeepCrmConnection } from '../run/deepcrm-transport.js'
 import { readCrmWatchFeed, type CrmWatchWithAuthority } from './crm-record-watch-feed.js'
-import { judgeCrmRecordWatch } from './crm-record-watch-judge.js'
+import { CrmWatchCriteriaError, crmWatchJudgementHealth, judgeCrmRecordWatch } from './crm-record-watch-judge.js'
 import { deliverCrmRecordWatch } from './crm-record-watch-delivery.js'
 
 type Feed = Awaited<ReturnType<typeof readCrmWatchFeed>>
@@ -70,7 +70,7 @@ const completeTail = async (read: (cursor: string) => Promise<Feed>, first: CrmW
     through = next.next_cursor
     if (!next.has_more) return { events, through, more: false }
   }
-  throw new Error('CRM_WATCH_EVIDENCE_TOO_LARGE')
+  throw new CrmWatchCriteriaError('CRM_WATCH_EVIDENCE_TOO_LARGE')
 }
 
 const persistGroup = async (deps: CrmRecordWatchDeps, watch: CrmWatchWithAuthority,
@@ -147,7 +147,7 @@ export const checkCrmRecordWatch = async (deps: CrmRecordWatchDeps, watch: CrmWa
       }
       decision = await (deps.judge ?? judgeCrmRecordWatch)(deps, { actor, config: parsed.data,
         events, requestId: `crm-watch:${watch.id}:${watch.revision}:${groupKey(events[0]!)}` })
-    } catch { await setHealth(deps, watch, 'criteria_unavailable', now); return }
+    } catch (error) { await setHealth(deps, watch, crmWatchJudgementHealth(error), now); return }
     const next = events.at(-1)!.seq
     try {
       if (!await persistGroup(deps, watch, authority, actor, { expectedCursor: cursor, cursor: next,
