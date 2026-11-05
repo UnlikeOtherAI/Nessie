@@ -1476,7 +1476,7 @@ importers:
         version: 4.1.1
       wireframes:
         specifier: github:UnlikeOtherAI/wireframes#e47bc449dc220b088a00985b3faf7d446e3255bb
-        version: git+https://git@github.com:UnlikeOtherAI/wireframes.git#e47bc449dc220b088a00985b3faf7d446e3255bb
+        version: https://codeload.github.com/UnlikeOtherAI/wireframes/tar.gz/e47bc449dc220b088a00985b3faf7d446e3255bb
     devDependencies:
       esbuild:
         specifier: ^0.27.7
@@ -10142,8 +10142,8 @@ packages:
     engines: {node: '>=8'}
     hasBin: true
 
-  wireframes@git+https://git@github.com:UnlikeOtherAI/wireframes.git#e47bc449dc220b088a00985b3faf7d446e3255bb:
-    resolution: {commit: e47bc449dc220b088a00985b3faf7d446e3255bb, repo: git@github.com:UnlikeOtherAI/wireframes.git, type: git}
+  wireframes@https://codeload.github.com/UnlikeOtherAI/wireframes/tar.gz/e47bc449dc220b088a00985b3faf7d446e3255bb:
+    resolution: {tarball: https://codeload.github.com/UnlikeOtherAI/wireframes/tar.gz/e47bc449dc220b088a00985b3faf7d446e3255bb}
     version: 1.0.0
 
   word-extractor@1.0.4:
@@ -20294,7 +20294,7 @@ snapshots:
       siginfo: 2.0.0
       stackback: 0.0.2
 
-  wireframes@git+https://git@github.com:UnlikeOtherAI/wireframes.git#e47bc449dc220b088a00985b3faf7d446e3255bb: {}
+  wireframes@https://codeload.github.com/UnlikeOtherAI/wireframes/tar.gz/e47bc449dc220b088a00985b3faf7d446e3255bb: {}
 
   word-extractor@1.0.4:
     dependencies:

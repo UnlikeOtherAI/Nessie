@@ -163,7 +163,8 @@ function workflowBuildRecipe(text, platform) {
 }
 
 // Configuration controls selected tasks; it never selects CI or native release work.
-export const isTurboConfiguration = (file) => /(?:^|\/)turbo\.jsonc?$/.test(file);
+export const isTurboConfiguration = (file) => /(?:^|\/)turbo\.jsonc?$/.test(file)
+  || file === 'executor/scripts/turbo.public.json';
 
 export function nativeConfigurationChanged(file, before, after, platform = 'windows') {
   if (isTurboConfiguration(file)) return false;

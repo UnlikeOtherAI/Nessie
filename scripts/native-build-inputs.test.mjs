@@ -28,9 +28,12 @@ test('server/browser contracts never select native packaging or releases', () =>
     assert.deepEqual(filterNativeInputs([...browserContracts, 'executor/packages/protocol/src/executor.ts'], () => null, () => null, platform, release),
     ['executor/packages/protocol/src/executor.ts']);
   }
-  const files = execFileSync('git', ['ls-files', '--', 'desktop', 'executor', 'executor/packages/executor-console',
+  const privateFiles = execFileSync('git', ['ls-files', '--', 'desktop', 'executor/packages/executor-console',
     'packages/db', 'packages/runtime', 'executor/packages/local-inference-host'], { cwd: root, encoding: 'utf8' })
-    .split(/\r?\n/).filter(file => /\.(?:[cm]?js|tsx?)$/.test(file)
+    .split(/\r?\n/).filter(Boolean);
+  const publicFiles = execFileSync('git', ['-C', 'executor', 'ls-files'], { cwd: root, encoding: 'utf8' })
+    .split(/\r?\n/).filter(Boolean).map(file => `executor/${file}`);
+  const files = [...privateFiles, ...publicFiles].filter(file => /\.(?:[cm]?js|tsx?)$/.test(file)
       && !/(?:^|\/)(?:test|tests|e2e)\/|\.test\./.test(file));
   for (const file of files) assert.doesNotMatch(readFileSync(new URL(file, root), 'utf8'),
     browserContractUse,
