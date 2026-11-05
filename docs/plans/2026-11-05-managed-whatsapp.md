@@ -1,6 +1,7 @@
 # Managed WhatsApp in Clients
 
-Status: **requested; provider research complete, implementation outstanding**.
+Status: **Meta provider enrollment and signup configuration created;
+App Review draft not submitted; customer integration outstanding**.
 On 5 November 2026 the user required WhatsApp registration to happen inside
 Nessie, with the same managed provider and credit arrangement as Twilio SMS.
 The existing Meta number registration is recorded in
@@ -42,8 +43,11 @@ Nessie's product decisions.
 
 - [Tech Provider integration](https://www.twilio.com/docs/whatsapp/isv/tech-provider-program/integration-guide)
   requires Meta Tech Provider approval and a Twilio Partner Solution. The
-  current guide calls for a **new Meta app**, so the existing multi-use Nessie
-  app must not be repurposed without resolving that provider requirement.
+  current guide calls for a **new Meta app**. The dedicated **Nessie Connect**
+  app `1836481177503953` and Embedded Signup configuration `4975975682629424`
+  were created in the verified business portfolio, preserving the existing
+  multi-use app and number. [The setup record](../testing/whatsapp-setup.md)
+  distinguishes these completed steps from the outstanding review requirements.
 - The first sender requires **Embedded Signup V4**. The current V4-specific
   instructions require an OTP even for the first Twilio SMS-capable number;
   earlier generic wording about skipping verification must not be used as

@@ -37,6 +37,62 @@ Playwright against Chrome on Ondrej's Mac mini, connected over SSH.
 The test sender is a provider resource, not a production Clients channel.
 No Meta user profile, credential or browser session was copied into Nessie.
 
+## Managed provider app configured
+
+The follow-up setup on 5 November created a separate **Nessie Connect** Meta
+app, ID `1836481177503953`, in the same verified Unlikeotherai business
+portfolio. The original Nessie app and its registered number were preserved.
+
+- The app is identified as a Tech Provider and has started **independent
+  WhatsApp Tech Provider** onboarding. Business verification reads **Approved**.
+  Tech Provider approval itself is not complete.
+- Basic settings persisted after reload: domain `nessie.works`, category
+  **Business and pages**, website `https://nessie.works/`, privacy policy
+  `https://nessie.works/privacy`, terms `https://nessie.works/terms`, and deletion
+  instructions at the privacy policy's verified rights/contact section.
+- **Nessie WhatsApp connection**, configuration ID `4975975682629424`, was
+  created with **WhatsApp Embedded Signup**, WhatsApp Cloud API and Marketing
+  Messages API for WhatsApp. It selects a system-user token with the default
+  60-day expiry, WhatsApp accounts only, and exactly
+  `whatsapp_business_management` and `whatsapp_business_messaging`.
+  Creating this configuration did not generate an access token.
+- Facebook Login for Business settings persisted after reload: client OAuth,
+  web OAuth, embedded-browser OAuth and JavaScript SDK enabled; HTTPS and
+  strict redirect matching enabled. The exact redirect URI and SDK origin are
+  `https://nessie.works/`, with no wildcard organisation domains.
+- App Review draft `1836483680837036` contains the messaging and account
+  management use descriptions. It also has a reviewer-instructions draft
+  distinguishing UOA account authentication from Meta business-asset consent.
+  The actual App Review page reads **Not submitted**, and Submit is disabled.
+  The onboarding overview's **In review** badge does not establish submission.
+- Required permission API tests each show **0 of 1**. Sending/receiving and
+  template-creation recordings have not been made or uploaded. A controlled
+  WhatsApp recipient readable in the app or WhatsApp Web was requested.
+- The data-handling declaration awaits the responsible legal entity and the
+  company's national-security disclosure history and processes. The public
+  policy names the Czech s.r.o.; the verified Meta portfolio has UK business
+  details. These facts must be resolved rather than guessed or copied from
+  another app. The published policy is labelled draft and also still describes
+  old durable identity mirrors; reconcile it with the current identity standard
+  before treating it as an accurate account of the integration.
+- Meta's icon upload returns HTTP 200 with error `1357032`, **Something went
+  wrong**. Both the existing 512 px PNG and a 1024 px rendering of the canonical
+  `assets/logo/nessie-icon-dark.svg` failed. The latter also failed using an
+  actual file on the Mac through Chrome's native file-selection protocol.
+  The error is not evidence of a successful icon upload. The task-owned Mac
+  file is `/tmp/nessie-meta-provider-1836481177503953-icon.png`.
+
+A read-only production Twilio audit confirmed that its US1 parent account is
+**active**, type **Full**, and owns the existing SMS number. The v2 sender list
+with required `Channel=whatsapp` returned HTTP 200 and no senders. No subaccount
+was created, number moved, callback changed or paid message sent. The Twilio
+Partner Solution request follows Meta approval; it has not been submitted.
+
+The new public Meta app/configuration IDs are operator setup evidence. They
+have not been installed as unused host variables or presented as a configured
+Nessie transport. No customer onboarding code or WhatsApp billing was added by
+these dashboard changes.
+
 ## Completing the managed connection
 
 The user requires the same managed arrangement as Twilio SMS: customers connect
