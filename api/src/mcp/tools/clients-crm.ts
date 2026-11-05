@@ -1,0 +1,152 @@
+import {
+  ClientProfileRoleSchema, CrmFieldArchiveSchema, CrmFieldWriteSchema, CrmJournalQuerySchema,
+  CrmJournalWriteSchema, CrmObjectDefineWriteSchema, CrmRecordKindSchema, CrmRecordWriteSchema,
+  CrmRelationWriteSchema,
+} from '@nessie/schemas'
+import { z } from 'zod'
+
+import { withCrm } from './clients-crm-access.js'
+import type { McpToolDefinition } from '../tool-context.js'
+
+const objectId = z.string().min(1).max(200).describe('An object id from nessie_clients_crm_catalog_get.')
+const recordId = z.string().min(1).max(200).describe('A native CRM record id from the record list or create result.')
+const Scope = z.object({ kind: CrmRecordKindSchema, objectId: objectId.optional() }).strict()
+const Record = Scope.extend({ recordId })
+const Anchor = z.object({ objectId, recordId }).strict()
+const List = z.object({ kind: CrmRecordKindSchema, objectId: objectId.optional(),
+  role: ClientProfileRoleSchema.optional(), query: z.string().trim().min(1).max(200).optional(),
+  cursor: z.string().max(2048).optional(), limit: z.number().int().min(1).max(100).default(25) }).strict()
+const Relations = z.object({ relationId: z.string().min(1).max(200), direction: z.enum(['from', 'to']),
+  history: z.boolean().optional(), cursor: z.string().max(2048).optional(),
+  limit: z.number().int().min(1).max(100).default(25) }).strict()
+
+/** Dynamic object/field values follow the live schema; no café-specific or duplicate CRM model. */
+export const clientsCrmTools = (): McpToolDefinition[] => [
+  {
+    name: 'nessie_clients_crm_catalog_get', title: 'Read the CRM model', effect: 'read', inputSchema: {},
+    description: 'Read this selected team’s native CRM objects, fields, relations and authority/schema revisions. '
+      + 'Start here, then read an object schema before writing. CRM values remain in DeepCRM.',
+    run: context => withCrm(context, 'clients_read', (crm, scope) =>
+      crm.authority.catalog(context.actorContext, scope)),
+  },
+  {
+    name: 'nessie_clients_crm_schema_get', title: 'Read a CRM object schema', effect: 'read',
+    inputSchema: Scope.shape,
+    description: 'Read editable fields, typed value constraints, redaction and current revisions for a CRM object. '
+      + 'Use kind objects with objectId for custom objects; contacts and businesses use the team’s standard mapping.',
+    run: (context, input) => withCrm(context, 'clients_read', (crm, scope) =>
+      crm.records.schema(context.actorContext, { ...scope, ...Scope.parse(input) })),
+  },
+  {
+    name: 'nessie_clients_crm_record_list', title: 'Find CRM records', effect: 'read', inputSchema: List.shape,
+    description: 'Search or page through records in this selected team’s CRM, including businesses and custom objects. '
+      + 'Read scopes for unavailable/forbidden results; a failed provider read is not an empty customer list.',
+    run: (context, input) => withCrm(context, 'clients_read', (crm, scope) => {
+      const { kind, ...query } = List.parse(input)
+      return crm.records.list(context.actorContext, kind, { ...query, teamId: scope.teamId })
+    }),
+  },
+  {
+    name: 'nessie_clients_crm_record_get', title: 'Read a CRM record', effect: 'read', inputSchema: Record.shape,
+    description: 'Read a permitted CRM record and its live field schema, with version and redacted keys. '
+      + 'Read this again after a write to verify what was saved.',
+    run: (context, input) => withCrm(context, 'clients_read', (crm, scope) => {
+      const { recordId: id, ...object } = Record.parse(input)
+      return crm.records.get(context.actorContext, { ...scope, ...object }, id)
+    }),
+  },
+  {
+    name: 'nessie_clients_crm_record_create', title: 'Create a CRM record', effect: 'write',
+    inputSchema: { ...Scope.shape, record: CrmRecordWriteSchema },
+    description: 'Create a record using fields and authority/schema revisions from the live object schema. '
+      + 'Structured opening hours, JSON and custom fields retain their schema types. Nothing is sent to customers. '
+      + 'A native confirmation or approval remains for a person to answer in Clients.',
+    run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
+      crm.records.write(context.actorContext, { ...scope, ...Scope.parse({ kind: input.kind,
+        objectId: input.objectId }) }, { ...CrmRecordWriteSchema.parse(input.record), operation: 'create' })),
+  },
+  {
+    name: 'nessie_clients_crm_record_update', title: 'Update a CRM record', effect: 'write',
+    inputSchema: { ...Record.shape, record: CrmRecordWriteSchema },
+    description: 'Change only the named CRM values using the authority/schema and record versions last read. '
+      + 'Native schema, redaction, identity and conflict checks are the same as the record editor’s. '
+      + 'A native confirmation or approval remains for a person to answer in Clients.',
+    run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
+      crm.records.write(context.actorContext, { ...scope, ...Scope.parse({ kind: input.kind,
+        objectId: input.objectId }) }, { ...CrmRecordWriteSchema.parse(input.record), operation: 'update',
+        recordId: recordId.parse(input.recordId) })),
+  },
+  ...(['define', 'edit'] as const).map((operation): McpToolDefinition => ({
+    name: operation === 'define' ? 'nessie_clients_crm_field_define' : 'nessie_clients_crm_field_update',
+    title: operation === 'define' ? 'Define a CRM field' : 'Edit a CRM field', effect: 'write',
+    inputSchema: { ...Scope.shape, field: CrmFieldWriteSchema },
+    description: 'Define or edit a native typed field with current authority/schema revisions. Requires the same '
+      + 'CRM manager authority as Fields. Native confirmations and approvals remain for a person in Clients.',
+    run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
+      crm.records.write(context.actorContext, { ...scope, ...Scope.parse({ kind: input.kind,
+        objectId: input.objectId }) }, { ...CrmFieldWriteSchema.parse(input.field), operation })),
+  })),
+  {
+    name: 'nessie_clients_crm_field_archive', title: 'Archive a CRM field', effect: 'write',
+    inputSchema: { ...Scope.shape, fieldKey: z.string().min(1).max(200), archive: CrmFieldArchiveSchema },
+    description: 'Archive an archivable CRM field with explicit confirmed:true and current revisions. '
+      + 'The canonical field rules still protect standard and required fields.',
+    run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
+      crm.records.write(context.actorContext, { ...scope, ...Scope.parse({ kind: input.kind,
+        objectId: input.objectId }) }, { ...CrmFieldArchiveSchema.parse(input.archive), operation: 'archive',
+        fieldKey: z.string().min(1).max(200).parse(input.fieldKey) })),
+  },
+  {
+    name: 'nessie_clients_crm_object_define', title: 'Define a CRM object', effect: 'write',
+    inputSchema: { definition: CrmObjectDefineWriteSchema },
+    description: 'Define a custom CRM object with the same manager authority and schema revision checks as Fields. '
+      + 'Any native confirmation or approval remains for a person in Clients.',
+    run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
+      crm.objects.define(context.actorContext, scope, CrmObjectDefineWriteSchema.parse(input.definition))),
+  },
+  {
+    name: 'nessie_clients_crm_relations_list', title: 'Read CRM relationships', effect: 'read',
+    inputSchema: { ...Anchor.shape, query: Relations },
+    description: 'Read permitted links from one CRM record by a live catalogue relation and direction, '
+      + 'with cursor pagination.',
+    run: (context, input) => withCrm(context, 'clients_read', (crm, scope) =>
+      crm.relations.list(context.actorContext, scope, objectId.parse(input.objectId), recordId.parse(input.recordId),
+        Relations.parse(input.query))),
+  },
+  {
+    name: 'nessie_clients_crm_relation_write', title: 'Change a CRM relationship', effect: 'write',
+    inputSchema: { ...Anchor.shape, relation: CrmRelationWriteSchema },
+    description: 'Link, unlink or replace a relationship using the catalogue schema and revision checks. '
+      + 'Native confirmation and recovery rules are preserved; read pending for an interrupted change.',
+    run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
+      crm.relations.write(context.actorContext, scope, objectId.parse(input.objectId), recordId.parse(input.recordId),
+        CrmRelationWriteSchema.parse(input.relation))),
+  },
+  {
+    name: 'nessie_clients_crm_relation_pending_get', title: 'Read pending CRM relationship work', effect: 'read',
+    inputSchema: Anchor.shape,
+    description: 'Read the canonical pending relationship state without cancelling, confirming or replaying it.',
+    run: (context, input) => withCrm(context, 'clients_read', (crm, scope) =>
+      crm.relations.pending(context.actorContext, scope, objectId.parse(input.objectId),
+        recordId.parse(input.recordId))),
+  },
+  ...(['timeline', 'context'] as const).map((kind): McpToolDefinition => ({
+    name: `nessie_clients_crm_${kind}_get`,
+    title: kind === 'timeline' ? 'Read a CRM timeline' : 'Read CRM relationship context',
+    effect: 'read', inputSchema: { ...Anchor.shape, query: CrmJournalQuerySchema.optional() },
+    description: 'Read permitted native CRM notes/interactions or typed relationship context for one record, '
+      + 'a page at a time.',
+    run: (context, input) => withCrm(context, 'clients_read', (crm, scope) =>
+      crm.journal.read(context.actorContext, { ...scope, ...Anchor.parse({ objectId: input.objectId,
+        recordId: input.recordId }) }, kind, CrmJournalQuerySchema.parse(input.query ?? {}))),
+  })),
+  {
+    name: 'nessie_clients_crm_journal_add', title: 'Add a CRM note or interaction', effect: 'write',
+    inputSchema: { ...Anchor.shape, entry: CrmJournalWriteSchema },
+    description: 'Record a native note or interaction with its idempotency key and current revisions. '
+      + 'Logging an email does not send mail. Native confirmations and approvals remain for a person in Clients.',
+    run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
+      crm.journal.write(context.actorContext, { ...scope, ...Anchor.parse({ objectId: input.objectId,
+        recordId: input.recordId }) }, CrmJournalWriteSchema.parse(input.entry))),
+  },
+]

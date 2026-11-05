@@ -29,6 +29,24 @@ const DESTINATION = {
 
 const scope = (scopeType: string, scopeId: string): BasisScope => ({ scopeId, scopeType })
 
+test('an exact server source-permission refusal cannot poison a repaired photo retry', () => {
+  const channel = { id: 'private-room', visibility: 'private' }
+  const message = { agentId: 'agent-1', role: 'assistant', userId: null, onBehalfOfUserId: null,
+    content: 'local_source_permission', metadata: {
+      postedByRunId: '2f1f9c56-bd57-4bf2-bd5a-6015c57d68dd', agentFailureNotice: { key: 'local_source_permission' },
+    }, basisScopes: [scope('channel', channel.id)],
+    disclosureSources: [{ sourceChannelId: channel.id, sourceAuthorUserId: null }] }
+  assert.deepEqual(conversationTurnLineage(message, channel), { basisScopes: [], disclosureSources: [] })
+  for (const ordinary of [{ ...message, content: 'private words' }, { ...message, metadata: null },
+    { ...message, role: 'user', agentId: null, userId: 'human-1' },
+    { ...message, metadata: { ...message.metadata, agentFailureNotice: {
+      key: 'local_source_permission', extra: 'private words',
+    } } }]) {
+    assert.ok(conversationTurnLineage(ordinary, channel).disclosureSources
+      .some(source => source.sourceAuthorUserId === null))
+  }
+})
+
 test('a server funding refusal does not poison later private-source access', () => {
   const runId = '2f1f9c56-bd57-4bf2-bd5a-6015c57d68dd'
   const message = { agentId: 'agent-1', role: 'assistant', userId: null, onBehalfOfUserId: null,
