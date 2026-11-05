@@ -336,3 +336,49 @@ The final PR comparison is being recaptured against actual original base
 round screenshots above. This evidence refresh is not an additional review
 round. It uses only final visibly changed states, matching theme, locale,
 viewport and fixture input; the unchanged company-hours route is excluded.
+
+## Final PR evidence against the original base
+
+The final browser runs both exited 0. The final comparison is
+[the two-column screenshot table](final/screenshots.md), with
+[the complete manifest and SHA-256 hashes](final/manifest.json). It contains
+20 state/device rows: read-only hours, initially inspectable saved connector,
+reserved field names, native field choices and metadata failure, three CRM
+model failures, uncertain creation, and blocked recovery storage. Sixteen rows
+have actual-original-base Before captures; the four new failure-state rows
+explicitly have no prior equivalent. The final initial connector state already
+shows its app/account/checked tools, so an identical post-selection image is
+not duplicated. No unchanged navigation or company-hours record is included.
+
+The Before run used the dedicated baseline worktree at
+`a7a752b53210534275fd052b6c9852f9fd37090a`, with evaluation scripts copied
+in and no application-source edits. After rendered the source committed as
+`f03669d3b4` during the run; its startup HEAD was `a091608aeb` and the
+manifest records that honestly. No renderer source changed after capture.
+The only subsequent source change adds the pending-human regression case.
+The source snapshots, theme, locale, viewport and HTTP fixture boundary are
+recorded in the manifest. Historical round screenshots above remain historical
+evidence and are not the PR's comparison set.
+
+Durable complete stdout and per-suite exits are
+[Before](final/before/run.log) and [After](final/after/run.log). The final After
+run includes accepted native-confirmation response loss, and the supplemental
+pending-human case verifies reconciliation can preserve the original
+continuation for explicit Confirm. No automatic confirmation occurred.
+
+Reproduction on Minis from the owned review worktree:
+
+```powershell
+$env:NESSIE_API_PORT='5514'
+$env:NESSIE_ADMIN_PORT='5515'
+$env:NESSIE_CRM_PERSON_E2E_FIXTURE='1'
+$env:CRM_FINAL_SHOTS_DIR='<absolute evidence path>/final/after'
+node admin/e2e/crm-records/final-review.mjs
+```
+
+The Before run uses the owned original-base worktree, ports 5516/5517,
+`CRM_REVIEW_SIDE=before`, and its matching final/before output directory.
+The wrapper verifies HTTP 200/Vite HMR, reuses only its own Vite server, runs
+the four headless routed suites, records their outcomes and stops its server.
+Native persistence, installed executor/photo acceptance and receipt/authority
+failure-path verification remain the coordinator/backend reviewer's work.

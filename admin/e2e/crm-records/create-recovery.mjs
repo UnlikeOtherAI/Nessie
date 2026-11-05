@@ -135,6 +135,8 @@ const confirmation = async (browser, lost = false) => {
         return route.fulfill({ contentType: 'application/json',
           body: JSON.stringify({ data: { state: 'done', recordId: createdId } }) })
       }
+      if (lost === 'pending' && continued === 1) return route.fulfill({ contentType: 'application/json',
+        body: JSON.stringify({ data: { state: 'approval_required' } }) })
       original = request
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data:
         { state: 'confirmation', continuation: 'reviewed-create', message: 'Create this business?' } }) })
@@ -142,6 +144,8 @@ const confirmation = async (browser, lost = false) => {
     if (request.method() === 'POST' && path.endsWith('/continue')) {
       continued++
       assert.deepEqual(request.postDataJSON(), { continuation: 'reviewed-create', confirmed: true })
+      if (lost === 'pending' && continued === 1) return route.abort('failed')
+      if (lost === 'pending') return fixture.respond(route, original)
       if (lost) return fixture.respond({ fulfill: async answer => {
         createdId = JSON.parse(answer.body).data.recordId
         await route.abort('failed')
@@ -179,13 +183,18 @@ const confirmation = async (browser, lost = false) => {
       await page.getByRole('button', { name: 'Add business', exact: true }).first().click()
       dialog = page.getByRole('dialog', { name: 'Add business', exact: true })
       await dialog.getByRole('button', { name: 'Retry', exact: true }).click()
+      if (lost === 'pending') {
+        await dialog.getByRole('button', { name: 'Confirm', exact: true }).waitFor()
+        assert.equal(continued, 1)
+        await dialog.getByRole('button', { name: 'Confirm', exact: true }).click()
+      }
       await page.getByRole('heading', { name: 'Confirmed cafe', exact: true }).waitFor()
       assert.equal(fixture.writes.length, 1)
-      assert(page.url().endsWith('/' + createdId))
+      assert(page.url().endsWith('/' + (createdId || 'created-1')))
     }
     await dialog.waitFor({ state: 'hidden' })
-    assert.equal(continued, 1)
-    console.log(lost ? 'PASS accepted confirmation response loss reconciles original create; no second Confirm'
+    assert.equal(continued, lost === 'pending' ? 2 : 1)
+    console.log(lost === 'pending' ? 'PASS unresolved confirmation reconciles pending state before explicit Confirm' : lost ? 'PASS accepted confirmation response loss reconciles original create; no second Confirm'
       : 'PASS create confirmation retained after dismiss/reload; only explicit Confirm continues')
   } finally { await context.close() }
 }
@@ -194,9 +203,14 @@ const admin = await startAdmin()
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 try {
   await warmAdmin(browser, '/comms/businesses')
-  for (const width of [1280, 390]) {
+  for (const width of process.env.CRM_CREATE_PENDING_ONLY === '1' ? [] : [1280, 390]) {
     await walk(browser, width)
     if (fixed) await walk(browser, width, true)
   }
-  if (fixed) { await refused(browser); await confirmation(browser); await confirmation(browser, true) }
+  if (fixed) {
+    if (process.env.CRM_CREATE_PENDING_ONLY !== '1') {
+      await refused(browser); await confirmation(browser); await confirmation(browser, true)
+    }
+    await confirmation(browser, 'pending')
+  }
 } finally { await browser.close(); await admin.stop() }
