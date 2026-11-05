@@ -69,3 +69,13 @@ setup failures and healthy recovery. `CRM_HOURS_COMPANY=1` on
 an empty advanced profile mapping. These are HTTP fixtures, not a claim of
 native persistence. Use the worktree port resolver and existing CRM source
 fixture aliases; never run UI gates in CI.
+
+`node admin/e2e/crm-records/create-recovery.mjs` is a local-only headless
+ordinary Businesses → Add business journey at desktop/phone sizes. It models
+accepted creation with two lost responses, a cache-only authority bump, normal
+retry, reload/reopen and eventual same-record recovery; exactly one creation
+is allowed. It also checks blocked draft storage prevents dispatch, explicit
+not-applied proof permits correction with a new key, and dismissed/reopened
+native confirmation continues only after an explicit Confirm. The fixture is
+an HTTP boundary; native attempt-receipt gates must establish server recovery.
+`CRM_CREATE_EXPECT_FIXED=0` captures the prior lost-draft failure.

@@ -324,7 +324,8 @@
       "contacts": "Alguien con quien hablas. Quien escribe a un canal se añade solo; aquí añades a alguien a mano.",
       "businesses": "Una empresa a la que vendes: un prospecto o un cliente. Sus personas y lugares se vinculan a ella.",
       "location": "Un lugar de una empresa: una tienda, una oficina, una sede."
-    }
+    },
+    "recovery": "Esta solicitud de creación está esperando un resultado. Reintentar comprueba la misma solicitud. Sus datos seguirán bloqueados hasta que se conozca el resultado."
   },
   "businesses": {
     "title": "Empresas",

@@ -328,7 +328,8 @@
       "contacts": "Někdo, s kým mluvíte. Lidé, kteří napíší na kanál, se přidávají sami; tady přidáte někoho ručně.",
       "businesses": "Firma, které prodáváte: zájemce nebo klient. Její lidé a místa se k ní propojí.",
       "location": "Místo, které firma má: obchod, kancelář, provozovna."
-    }
+    },
+    "recovery": "Čekáme na výsledek vytvoření záznamu. Opakování ověří stejný požadavek. Údaje zůstanou uzamčené, dokud nebude výsledek znám."
   },
   "businesses": {
     "title": "Firmy",

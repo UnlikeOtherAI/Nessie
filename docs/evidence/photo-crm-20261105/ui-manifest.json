@@ -306,6 +306,64 @@
         "file": "after/after-CRM_MODEL_CONFLICT-390.png",
         "sha256": "5dde1c54c98a3e6a8fe63e9f93ed55a00bdd71f97a0946dbb3ac2297a73210e3"
       }
+    },
+    {
+      "state": "create-lost-response",
+      "width": 1280,
+      "height": 900,
+      "baseRevision": "7b452d350a",
+      "rendererRevision": "511f357140",
+      "before": {
+        "file": "before/before-create-lost-response-1280.png",
+        "sha256": "0474c2f685d14681b7f994a522913af46aef0abd219a6dad8a00a35014519de8"
+      },
+      "after": {
+        "file": "after/after-create-lost-response-1280.png",
+        "sha256": "1a75fbfd9ce6562edfd97a9ab66c8c96a21cf418421019623ee15ad943adee2e"
+      }
+    },
+    {
+      "state": "create-storage-blocked",
+      "width": 1280,
+      "height": 900,
+      "baseRevision": "7b452d350a",
+      "rendererRevision": "511f357140",
+      "after": {
+        "file": "after/after-create-storage-blocked-1280.png",
+        "sha256": "44e13385ca7f7239843423b30604e7d5b5cca7f31137913d211bebfc59691dab"
+      },
+      "before": {
+        "note": "New required-local-recovery refusal; no prior equivalent"
+      }
+    },
+    {
+      "state": "create-lost-response",
+      "width": 390,
+      "height": 900,
+      "baseRevision": "7b452d350a",
+      "rendererRevision": "511f357140",
+      "before": {
+        "file": "before/before-create-lost-response-390.png",
+        "sha256": "89f0b2668c2c7433abe687985d2013b8d863ef8c118daf8bfc0e32f0cd98a161"
+      },
+      "after": {
+        "file": "after/after-create-lost-response-390.png",
+        "sha256": "13b7fa3c2d5a8f7049eb6980699362df1caeac33d9c2aa31957db2c1d848cfca"
+      }
+    },
+    {
+      "state": "create-storage-blocked",
+      "width": 390,
+      "height": 900,
+      "baseRevision": "7b452d350a",
+      "rendererRevision": "511f357140",
+      "after": {
+        "file": "after/after-create-storage-blocked-390.png",
+        "sha256": "fcdc10bbfa3bc33950b08a8a1679f41a03bb51bbaf84bf64ee91668bb3aea3af"
+      },
+      "before": {
+        "note": "New required-local-recovery refusal; no prior equivalent"
+      }
     }
   ]
 }
