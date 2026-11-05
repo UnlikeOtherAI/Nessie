@@ -31,3 +31,5 @@ without an eligible agent has an explicit Message me recovery path.
 Cold-load outage checks open both person and business URLs without a native
 catalog or record response, reach the same eye/dialog, pause without native
 metadata, reload the paused preference and retry the record before resuming.
+The loading case holds native reads open, shows a loading notice without Retry,
+and pauses through the independent preferences API before releasing those reads.

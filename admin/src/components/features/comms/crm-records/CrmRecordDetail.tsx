@@ -152,6 +152,7 @@ export const CrmRecordDetail = ({ below, kind }: {
         title={detail?.record.displayName ?? summary?.displayName ?? t('detail.title')}
       />
       {watchOpen && watchScope ? <CrmRecordWatchDialog key={`${identity}:${watchScope.teamId}:${recordId}`}
+        recordLoading={authorities.isLoading || query.isLoading}
         source={watchSource} onClose={() => setWatchOpen(false)} /> : null}
       <PageBody>
         <QueryState

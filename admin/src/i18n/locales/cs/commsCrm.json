@@ -1208,6 +1208,7 @@
     "watching": "Změny se sledují",
     "needsAttention": "Sledování vyžaduje pozornost",
     "title": "Sledování změn",
+    "recordLoading": "Načítání záznamu…",
     "recordUnavailable": "Záznam se nepodařilo načíst. Sledování můžete pozastavit, ale před jeho změnou nebo obnovením bude nutné záznam načíst.",
     "recordUnavailablePaused": "Záznam se nepodařilo načíst. Před změnou nebo obnovením sledování ho zkuste znovu načíst.",
     "recordUnavailableNew": "Záznam se nepodařilo načíst. Před spuštěním sledování ho zkuste znovu načíst.",

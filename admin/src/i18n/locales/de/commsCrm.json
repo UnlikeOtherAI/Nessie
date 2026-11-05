@@ -1194,6 +1194,7 @@
     "watching": "Änderungen werden beobachtet",
     "needsAttention": "Beobachtung erfordert Aufmerksamkeit",
     "title": "Änderungen beobachten",
+    "recordLoading": "Datensatz wird geladen…",
     "recordUnavailable": "Dieser Datensatz konnte nicht geladen werden. Sie können die Beobachtung pausieren, müssen den Datensatz aber laden, bevor Sie sie ändern oder fortsetzen.",
     "recordUnavailablePaused": "Dieser Datensatz konnte nicht geladen werden. Versuchen Sie es erneut, bevor Sie die Beobachtung ändern oder fortsetzen.",
     "recordUnavailableNew": "Dieser Datensatz konnte nicht geladen werden. Versuchen Sie es erneut, bevor Sie eine Beobachtung starten.",

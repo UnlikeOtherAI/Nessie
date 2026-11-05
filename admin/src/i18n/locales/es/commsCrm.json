@@ -1194,6 +1194,7 @@
     "watching": "Cambios vigilados",
     "needsAttention": "La vigilancia necesita atención",
     "title": "Vigilar cambios",
+    "recordLoading": "Cargando el registro…",
     "recordUnavailable": "No se pudo cargar este registro. Puedes pausar el seguimiento, pero tendrás que cargar el registro antes de cambiarlo o reanudarlo.",
     "recordUnavailablePaused": "No se pudo cargar este registro. Vuelve a intentarlo antes de cambiar o reanudar el seguimiento.",
     "recordUnavailableNew": "No se pudo cargar este registro. Vuelve a intentarlo antes de iniciar un seguimiento.",

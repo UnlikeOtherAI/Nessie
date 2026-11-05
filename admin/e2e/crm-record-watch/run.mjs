@@ -168,6 +168,7 @@ try {
       assert.equal(fixture.writes.at(-1).schemaVersion, undefined)
       await page.reload()
       await page.getByRole('button', { name: 'Watch paused', exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Retry', exact: true }).first().waitFor()
       if (name === 'business') await take('business-outage-paused-header')
       await open()
       await page.getByText('This record couldn’t be loaded. Retry to load it before changing or resuming this watch.',
@@ -187,6 +188,20 @@ try {
       assert.equal(fixture.current(recordId).enabled, true)
       console.log(`${width}: cold ${name} outage pause, reload and recovery passed`)
     }
+    fixture.holdRecords()
+    try {
+      await page.goto(business)
+      await page.getByRole('button', { name: 'Watching changes', exact: true }).waitFor()
+      await open()
+      await page.getByText('Loading the record…', { exact: true }).waitFor()
+      assert.equal(await dialog.getByRole('button', { name: 'Retry', exact: true }).count(), 0)
+      assert.equal(await dialog.getByRole('button', { name: 'Save watch', exact: true }).isEnabled(), false)
+      await take('business-watch-loading')
+      await dialog.getByRole('button', { name: 'Pause watch', exact: true }).click()
+      await dialog.waitFor({ state: 'hidden' })
+      assert.equal(fixture.current().enabled, false)
+      console.log(`${width}: pause works before native reads respond`)
+    } finally { fixture.releaseRecords() }
     fixture.removeWatch('company-1')
     fixture.setRecordOutage(true)
     await page.goto(business)
