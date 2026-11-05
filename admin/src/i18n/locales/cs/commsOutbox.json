@@ -1,0 +1,102 @@
+{
+  "title": "K odeslání",
+  "views": {
+    "to_review": "Ke kontrole",
+    "with_agent": "U agenta",
+    "sent": "Odesláno",
+    "skipped": "Přeskočeno"
+  },
+  "menu": {
+    "count_one": "{{count}} zpráva",
+    "count_few": "{{count}} zprávy",
+    "count_other": "{{count}} zpráv",
+    "requests": "Požadavky"
+  },
+  "queue": {
+    "count_one": "{{count}} zpráva",
+    "count_few": "{{count}} zprávy",
+    "count_other": "{{count}} zpráv",
+    "requestChip": "Požadavek: {{request}}",
+    "resize": "Změnit šířku seznamu"
+  },
+  "empty": {
+    "firstTitle": "Zatím není co kontrolovat",
+    "firstBody": "Když agenta požádáte, aby zprávy připravil, ale neodesílal – třeba představení pro každou hospodu, kterou najde –, každá na vás počká tady i s důvody a podklady agenta. Nic neodejde, dokud nestisknete Odeslat.",
+    "to_review": "Všechny zprávy jsou vyřízené. Nové se tu objeví, jakmile je agenti připraví.",
+    "with_agent": "U agenta teď není žádná zpráva. Zpráva, kterou vrátíte s poznámkou, tu počká, dokud ji agent nepřepíše.",
+    "sent": "Odsud se zatím nic neodeslalo.",
+    "skipped": "Žádná zpráva nebyla přeskočena."
+  },
+  "row": {
+    "rewritten": "Přepsáno",
+    "edited": "Upraveno"
+  },
+  "reader": {
+    "title": "Zpráva",
+    "select": "Vyberte zprávu ke kontrole.",
+    "via": "{{channel}} · připravil agent {{agent}} {{time}}"
+  },
+  "brief": {
+    "title": "Proč tato zpráva",
+    "hide": "Skrýt",
+    "show": "Zobrazit",
+    "to": "Komu",
+    "reasonBy": "Proč je agent {{agent}} vybral",
+    "findings": "Co zjistil",
+    "source": "(zdroj: {{title}})",
+    "evidence": "Podklady ({{count}})",
+    "folded": "Důvody a podklady agenta"
+  },
+  "evidence": {
+    "kinds": {
+      "conversation": "Konverzace",
+      "dashboard": "Dashboard",
+      "document": "Dokument",
+      "file": "Soubor",
+      "link": "Webová stránka",
+      "record": "Kontakt",
+      "research": "Výzkumná zpráva"
+    },
+    "openExternal": "{{title}} (otevře se na nové kartě)"
+  },
+  "message": {
+    "label": "Zpráva k odeslání",
+    "title": "Zpráva",
+    "subject": "Předmět",
+    "body": "Text",
+    "edited": "Tuto zprávu jste upravili.",
+    "restore": "Použít verzi agenta",
+    "length_one": "{{count}} znak",
+    "length_few": "{{count}} znaky",
+    "length_other": "{{count}} znaků",
+    "smsLength_one": "{{count}} znak · {{parts}} × SMS",
+    "smsLength_few": "{{count}} znaky · {{parts}} × SMS",
+    "smsLength_other": "{{count}} znaků · {{parts}} × SMS"
+  },
+  "actions": {
+    "skip": "Přeskočit",
+    "sendBack": "Vrátit agentovi…",
+    "send": "Odeslat",
+    "restore": "Vrátit do Ke kontrole"
+  },
+  "notice": {
+    "justSent": "Odesláno: {{name}}. Toto je další zpráva.",
+    "rewritten": "Agent {{agent}} zprávu přepsal podle vaší poznámky:",
+    "withAgent": "Zpráva byla vrácena agentovi {{agent}} {{time}} ({{by}}) s poznámkou níže. Po přepsání se vrátí do Ke kontrole; nic nebylo odesláno.",
+    "sent": "Odesláno {{time}} ({{by}}).",
+    "openConversation": "Otevřít konverzaci",
+    "skipped": "Přeskočeno {{time}} ({{by}}). Nic nebylo odesláno."
+  },
+  "sendBack": {
+    "title": "Vrátit agentovi {{agent}}",
+    "lead": "Napište, co změnit. Agent {{agent}} zprávu přepíše a ta se vrátí do Ke kontrole i s vaší poznámkou.",
+    "note": "Co se má změnit?",
+    "noteHelp": "Například: „Neuváděj cenu – pozvi je raději na ochutnávku.“",
+    "every_one": "Poslat tuto poznámku i s {{count}} další zprávou, která z tohoto požadavku čeká",
+    "every_few": "Poslat tuto poznámku i s {{count}} dalšími zprávami, které z tohoto požadavku čekají",
+    "every_other": "Poslat tuto poznámku i s {{count}} dalšími zprávami, které z tohoto požadavku čekají",
+    "everyHelp": "Každá se přepíše podle stejné poznámky a vrátí se ke kontrole.",
+    "cancel": "Zrušit",
+    "submit": "Vrátit"
+  }
+}
