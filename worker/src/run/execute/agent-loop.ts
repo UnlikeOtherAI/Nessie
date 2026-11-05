@@ -9,6 +9,7 @@ import {
 } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { runAgenticLoop, type LoopResult } from '../agentic-loop.js'
+import { reviewDiscovery } from './discovery-review.js'
 import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
 import { buildContextPlan } from '../context-window.js'
 import { createRunToolCatalog, launchedExecutorOperationIds, restoreRunCatalog } from '../tool-catalog-adapter.js'
@@ -460,6 +461,10 @@ export const runExecutionAgentLoop = async (
       conversation: input.conversation, invocationSink: input.invocationSink,
       steeringRequesterUserId: input.steeringRequesterUserId,
       thinkingRecorder: input.thinkingRecorder, normalizeToolName,
+    }),
+    reviewDiscovery: (messages, evidence) => reviewDiscovery({
+      inference: input.inference, initialMessages: input.initialMessages, messages, evidence,
+      invocationSink: input.invocationSink, ...(input.runSignal ? { signal: input.runSignal } : {}),
     }),
     executeTool: retainedEffects.executeTool,
     initialMessages: recoveredMessages ?? input.initialMessages,
