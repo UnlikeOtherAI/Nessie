@@ -1,5 +1,9 @@
 # Focused verification gates
 
+Read-only CRM opening hours: the local headless `node
+admin/e2e/crm-records/hours-readback.mjs` journey covers the existing Locations
+doorway and typed readback at desktop and phone widths; see [CRM record checks](clients-crm-records.md).
+
 Local vision uses the executor `test:local-openai` and worker `test:local-inference-lifecycle` Turbo gates; their database requirements and separate live photo check follow the [endpoint contract](../plans/2026-10-09-executor-openai-endpoints.md#images).
 
 Finance interface proposal (WF prototype only): run
