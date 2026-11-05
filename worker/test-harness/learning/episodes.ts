@@ -127,7 +127,14 @@ export const consolidateEpisodes = async (context: HarnessContext, fixture: Lear
           createMemoryCandidateExtractor({ prisma: context.prisma, ledgerIdentity: context.deps.ledgerIdentity,
             runInference: async (...args: Parameters<typeof runInferenceGraph>) => {
               const result = await runInferenceGraph(...args)
+              const request = args[1]
               context.acquisitionTraces?.push({ key: `${freeze.key}/${index}`, status: result.status,
+                sourceRunId: payload.runId,
+                requestedParameters: { model: request.agent.model ?? null, provider: request.agent.provider ?? null,
+                  temperature: request.modelConfig.temperature ?? null,
+                  reasoningEffort: request.reasoningEffort ?? null,
+                  maxOutputTokens: request.maxOutputTokensOverride ?? null,
+                  responseFormat: request.responseFormat?.type ?? null },
                 output: typeof result.finalAnswer === 'string' ? result.finalAnswer : null })
               return result
             } },

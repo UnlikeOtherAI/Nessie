@@ -11,8 +11,10 @@ export type HarnessMode = 'mock' | 'live'
 
 export type HarnessContext = {
   retentionTraces?: Array<Record<string, unknown>>
-  /** Fixture-only completed writer answers; never product telemetry. */
-  acquisitionTraces?: Array<{ key: string; status: string; output: string | null }>
+  /** Fixture-only writer settings and answers; never credentials or product telemetry. */
+  acquisitionTraces?: Array<{ key: string; status: string; output: string | null; sourceRunId?: string
+    requestedParameters?: { model: string | null; provider: string | null; temperature: number | null
+      reasoningEffort: string | null; maxOutputTokens: number | null; responseFormat: string | null } }>
   contextWindowTokens?: number
   lexicalOnly: boolean
   mode: HarnessMode
