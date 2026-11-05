@@ -168,3 +168,22 @@ for en-GB, en-US, cs, de, fr, it and es; the fix adds no new strings.
 package, install or release is part of this UI change. The live Full Send
 photo → native DeepCRM → MCP/UI readback criterion is independently owned by
 the coordinator and remains unclaimed here.
+
+## Paired screenshots
+
+Only the changed record-hours field, service editor and template-field states appear here.
+
+| State and device | Before | After |
+| --- | --- | --- |
+| read-only opening hours · desktop | ![Before](before/before-hours-1280.png) | ![After](after/after-hours-1280.png) |
+| read-only opening hours · phone | ![Before](before/before-hours-390.png) | ![After](after/after-hours-390.png) |
+| connector-open · desktop | ![Before](before/before-connector-open-1280.png) | ![After](after/after-connector-open-1280.png) |
+| connector-inspect · desktop | ![Before](before/before-connector-inspect-1280.png) | ![After](after/after-connector-inspect-1280.png) |
+| template-reserved-name · desktop | ![Before](before/before-template-reserved-name-1280.png) | ![After](after/after-template-reserved-name-1280.png) |
+| template-crm-field · desktop | ![Before](before/before-template-crm-field-1280.png) | ![After](after/after-template-crm-field-1280.png) |
+| template-crm-unavailable · desktop | New live field-metadata failure state; no prior equivalent. | ![After](after/after-template-crm-unavailable-1280.png) |
+| connector-open · phone | ![Before](before/before-connector-open-390.png) | ![After](after/after-connector-open-390.png) |
+| connector-inspect · phone | ![Before](before/before-connector-inspect-390.png) | ![After](after/after-connector-inspect-390.png) |
+| template-reserved-name · phone | ![Before](before/before-template-reserved-name-390.png) | ![After](after/after-template-reserved-name-390.png) |
+| template-crm-field · phone | ![Before](before/before-template-crm-field-390.png) | ![After](after/after-template-crm-field-390.png) |
+| template-crm-unavailable · phone | New live field-metadata failure state; no prior equivalent. | ![After](after/after-template-crm-unavailable-390.png) |

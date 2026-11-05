@@ -72,9 +72,10 @@ export const createOutreachRecordFields = (
         const key = field.source.slice(4)
         if (record.redactedKeys.includes(key)) continue
         const definition = schema.fields.find((item) => item.key === key)
+        const fact = Object.hasOwn(SUMMARY_FACTS, key) ? SUMMARY_FACTS[key] : undefined
         // Preserve previously supported summary aliases; native values and redaction take precedence.
         const value = definition && isOutreachCrmField(definition)
-          ? outreachNativeFieldValue(definition, record.values[key]) : SUMMARY_FACTS[key]?.(summary)
+          ? outreachNativeFieldValue(definition, record.values[key]) : fact?.(summary)
         if (value?.trim() && value.length <= 500) values[field.key] = value.trim()
       }
       return values
