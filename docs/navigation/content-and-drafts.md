@@ -7,7 +7,9 @@ client for each admitted API origin, person, organisation and real team. A
 team switch retires the previous content generation synchronously, before the
 replacement session is rendered. Returning to the first team creates a fresh
 generation. Its saved read cache is namespaced by that team's identity; it is
-restored only after the current session has been verified.
+restored from the admitted session, or its exact bearer-bound startup display
+snapshot while the live session check runs. A refused or changed session retires
+that generation before replacement content appears.
 
 Content requests, query and mutation callbacks, redirects, streams and fetched
 image bytes retain their initiating generation. A retired generation cannot
@@ -46,8 +48,10 @@ and the first page of each Channels conversation summary. Shared schemas in
 Agent, Channel, Personal Assistant and board-task DTOs are never hydrated from a
 partial saved record. Their complete screens continue to read the live API.
 
-A live `/me` response admits restoration before authenticated children mount.
-The saved scope is a SHA256 digest of the API/person/team binding and live
+A live `/me` response, or the exact bearer/account-slot/API-origin-bound startup
+display snapshot, supplies restoration before authenticated children mount. The
+live session check still runs immediately and replaces or withdraws that display.
+The saved scope is a SHA256 digest of the API/person/team binding and its
 entitlement fingerprint; the transient fingerprint input is never written.
 Human profiles, organisation/team hierarchy, memberships and permission fields
 are excluded, including nested fields. People, team and organisation query

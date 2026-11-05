@@ -4,6 +4,7 @@ import { AppProvider } from './providers/AppProvider'
 import { TeamOpeningCard } from './components/primitives/TeamOpeningCard'
 import { initializeLocalization } from './i18n/i18n'
 import { installBuildFreshnessCheck } from './lib/build-freshness'
+import { installNativeAdminCache } from './lib/native-admin-cache'
 import { disableWebviewZoom } from './lib/disable-zoom'
 import { installReloadShortcut } from './lib/reload-shortcut'
 import { installErrorReporting } from './lib/error-reporting'
@@ -17,6 +18,7 @@ import '@nessie/sign-in-surface/story.css'
 // locking out pinch/keyboard zoom.
 installReloadShortcut()
 disableWebviewZoom()
+installNativeAdminCache()
 installBuildFreshnessCheck()
 const reportError = installErrorReporting(import.meta.env.VITE_SENTRY_DSN)
 // Register the service worker (web push + notification clicks). Guarded for

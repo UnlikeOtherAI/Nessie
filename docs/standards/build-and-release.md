@@ -69,7 +69,11 @@ accepted it, since a successful bundle build does not prove CSP delivery.
 
 ## Hosted admin across a deploy
 
-Each admin image serves only its own build's fingerprinted `/assets/`, and a
+Native wrappers use the complete accepted-release cache and explicit Update/Cancel
+flow described in [native admin caching](native-admin-cache.md). The automatic
+freshness recovery below applies to ordinary browser tabs.
+
+Each admin image serves only its own build's fingerprinted `/admin-assets/`, and a
 blue-green swap removes the previous build's files. A tab left open across a
 deploy keeps running the old build until `admin/src/lib/build-freshness.ts`
 notices the new asset signature (on focus, visibility and a five-minute

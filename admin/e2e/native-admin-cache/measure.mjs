@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { chromium } from 'playwright-core'
+import { agents } from '../read-cache/menu-fixture.mjs'
+import { serveAdminCache } from './server.mjs'
+import { resolveAdminPort } from '../../../scripts/dev-ports.mjs'
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
+const output = resolve(process.env.NATIVE_ADMIN_CACHE_EVIDENCE ?? resolve(repoRoot, '.nessie/testing/native-admin-cache'))
+const directory = resolve(process.env.NATIVE_ADMIN_CACHE_DIST ?? resolve(repoRoot, 'admin/dist'))
+const runs = Number(process.env.NATIVE_ADMIN_CACHE_RUNS ?? 10)
+const profile = resolve(output, 'profile')
+const fixture = await serveAdminCache({ directory, port: resolveAdminPort() })
+const token = `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({
+  exp: Math.floor(Date.now() / 1000) + 86400,
+})).toString('base64url')}.fixture-only-signature`
+const records = []
+await mkdir(output, { recursive: true })
+
+const launch = async () => {
+  const context = await chromium.launchPersistentContext(profile, {
+    executablePath: process.env.CHROMIUM_PATH || undefined,
+    headless: true, viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', locale: 'en-GB',
+    args: ['--host-resolver-rules=MAP app.localhost 127.0.0.1'],
+  })
+  // Structural native facts and the synthetic session are supplied before the
+  // actual app's entry runs. Its QueryClient, storage and worker are unchanged.
+  await context.addInitScript(({ token, agentIds }) => {
+    window.__nessieNativeShell = { platform: 'android', formFactor: 'ipad' }
+    window.ReactNativeWebView = { postMessage: () => undefined }
+    window.__nessieNativeAdminOrigin = location.origin
+    if (!localStorage.getItem('nessie.admin.token')) localStorage.setItem('nessie.admin.token', token)
+    localStorage.setItem('nessie.sidebar.agent-conversations-expanded',
+      JSON.stringify(Object.fromEntries(agentIds.map((id) => [id, true]))))
+  }, { token, agentIds: agents.map((agent) => agent.id) })
+  return context
+}
+
+try {
+  for (let run = 0; run <= runs; run++) {
+    const context = await launch()
+    const page = context.pages()[0] ?? await context.newPage()
+    page.setDefaultTimeout(60_000)
+    fixture.resetRequests()
+    const started = performance.now()
+    await page.goto(`${fixture.origin}/channels`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
+    await page.getByText('CTO conversation 1', { exact: true }).filter({ visible: true }).first().waitFor()
+    const usableMs = performance.now() - started
+    const timing = await page.evaluate(() => ({
+      navigation: performance.getEntriesByType('navigation').map((entry) => entry.toJSON()),
+      paints: performance.getEntriesByType('paint').map((entry) => entry.toJSON()),
+      cacheBytes: Object.keys(localStorage).filter((key) => key.endsWith(':nessie.read-cache.v2'))
+        .reduce((sum, key) => sum + localStorage.getItem(key).length, 0),
+      release: document.querySelector('meta[name="nessie-admin-release"]')?.content ?? null,
+    }))
+    if (run === 0) {
+      await page.waitForFunction(() => Object.keys(localStorage).some((key) =>
+        key.endsWith(':nessie.read-cache.v2') && localStorage.getItem(key).includes('CTO conversation 1')))
+      if (timing.release) await page.waitForFunction(async (version) => {
+        const registration = await navigator.serviceWorker.getRegistration()
+        if (!registration?.active) return false
+        return new Promise((done) => {
+          const channel = new MessageChannel()
+          const timeout = setTimeout(() => { channel.port1.close(); done(false) }, 1000)
+          channel.port1.onmessage = (event) => {
+            clearTimeout(timeout); channel.port1.close(); done(event.data.active === version)
+          }
+          registration.active.postMessage({ type: 'nessie.native-admin-cache', action: 'status', version }, [channel.port2])
+        })
+      }, timing.release, { timeout: 180_000 })
+    }
+    records.push({ run, usableMs, ...timing, requests: fixture.requests.map((request) => ({ ...request })) })
+    await page.goto('about:blank') // pagehide flushes the actual product snapshot.
+    await context.close() // Terminates the browser process; storageState cannot preserve HTTP/SW caches.
+    assert.equal(fixture.fixture().unexpected.length, 0, 'fixture covers every real app API request')
+    process.stdout.write(`${JSON.stringify({ run, usableMs, release: timing.release,
+      staticRequests: records.at(-1).requests.filter((request) => !request.api).length })}\n`)
+  }
+  await writeFile(resolve(output, 'measurements.json'), JSON.stringify({ directory, origin: fixture.origin,
+    revision: process.env.NATIVE_ADMIN_CACHE_REVISION, requestDelayMs: 150, bytesPerSecond: 1_250_000, records }, null, 2))
+} finally { await fixture.close() }

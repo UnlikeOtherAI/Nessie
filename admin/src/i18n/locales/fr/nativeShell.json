@@ -1,4 +1,12 @@
 {
+  "adminUpdate": {
+    "title": "Mettre Nessie à jour ?",
+    "description": "Une nouvelle version est disponible. La mise à jour recharge Nessie. Annuler conserve votre version actuelle.",
+    "update": "Mettre à jour",
+    "cancel": "Annuler",
+    "updating": "Mise à jour…",
+    "failed": "La mise à jour n’a pas pu être terminée. Votre version actuelle reste disponible. Réessayez."
+  },
   "desktopUpdate": {
     "title": "Mettre Nessie à jour ?",
     "description": "La version {{version}} est disponible (vous utilisez la version {{currentVersion}}).",
