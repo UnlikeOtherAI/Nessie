@@ -70,7 +70,7 @@ const actorContextFor = (
 })
 
 const BASE_INSTRUCTION = [
-  'Return JSON only.',
+  'Return one compact JSON object only. Prefer one well-supported candidate to a verbose list.',
   'Extract durable knowledge, experiences, decisions, procedures, templates, examples and preferences worth remembering.',
   'Judge meaning in the language used. Do not translate or romanize content.',
   'Every candidate must cite only message ids from the supplied messages.',
@@ -91,7 +91,7 @@ const BASE_INSTRUCTION = [
   'For learned documents, content itself must use this anchored format; agentDocument and cardSlot must be null.',
   'Steps contain exact backticked tool-call templates with named {parameter} slots and expected observations.',
   'Never copy run-specific values into inputs or steps; evidence ids belong only in Evidence and limitations.',
-  'Keep observed non-secret task conventions and literal slot bindings once in Evidence and limitations of the original content. Do not infer that a value varies from one example.',
+  'For conventions such as folder paths, keep every observed non-secret literal slot binding once in original Evidence and limitations, even when Steps use parameters. Do not infer variation from one example. Generalised text removes private bindings.',
   'Preconditions say when to refuse; Recovery says when to stop. Generalised text must keep the same valid format.',
   'For a preference, subject says whether it is about the person or about how the agent works;',
   'a person\'s cardSlot is form_of_address, language, tone or answer_format when it is one of those, else null;',
@@ -207,6 +207,7 @@ export const createMemoryCandidateExtractor = (
     modelConfig,
     organizationId: input.origin.organizationId,
     reasoningEffort: 'low',
+    responseFormat: { type: 'json_object' },
     requestHeadersForProvider: createProviderRequestHeadersResolver({
       attribution: input.origin,
       ledgerIdentity: deps.ledgerIdentity,
