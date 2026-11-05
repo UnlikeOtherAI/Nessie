@@ -1,14 +1,48 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider, type SpaceViewer } from '@nessie/knowledge'
 import {
   addTaskDocumentLink, boardDocumentViewer, listTaskDocumentLinks, removeTaskDocumentLink,
   TaskDocumentLinkError, type TaskDocumentLinkContext,
 } from '@nessie/team-admin'
 import { buildTransferApp, contextFor, seedTransferWorld, teardownTransferWorld, transferAs } from './knowledge-transfers-support.js'
+import { createRouteHarness } from './task-activity-route-harness.js'
+import { registerTaskDocumentLinkRoutes } from '../src/routes/task-document-links.js'
+import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('the ticket route gates reads and writes and refreshes other viewers after linking and unlinking', async () => {
+  const prisma = new PrismaClient()
+  const provider = createNativeKnowledgeProvider(prisma)
+  const h = await createRouteHarness(prisma, [(app, deps) =>
+    registerTaskDocumentLinkRoutes(app, { ...deps, knowledgeProvider: provider })])
+  try {
+    await seedDefaultPolicies(prisma, h.ids.organizationId, h.ids.memberId)
+    const space = await prisma.knowledgeSpace.create({ data: { organizationId: h.ids.organizationId,
+      projectId: h.ids.projectId, visibility: 'organization', name: 'Handbook', createdBy: h.ids.memberId } })
+    const page = await provider.createPage({ organizationId: h.ids.organizationId, spaceId: space.id,
+      title: 'Release guide', authorId: h.ids.memberId, authorType: 'user', createdBy: h.ids.memberId })
+    const url = `/api/knowledge-base/tasks/${h.ids.taskId}/links`
+    const added = await h.app.inject({ method: 'POST', url, payload: { pageId: page.id } })
+    assert.equal(added.statusCode, 200, added.body)
+    assert.equal(added.json().data.status, 'linked')
+    h.as(h.ids.secondMemberId)
+    const listed = await h.app.inject({ method: 'GET', url })
+    assert.equal(listed.statusCode, 200, listed.body)
+    assert.equal(listed.json().data[0].page.title, page.title)
+    h.as(h.ids.outsiderId)
+    assert.equal((await h.app.inject({ method: 'GET', url })).statusCode, 404)
+    assert.equal((await h.app.inject({ method: 'DELETE', url: `${url}/${page.id}` })).statusCode, 404)
+    h.as(h.ids.memberId)
+    const removed = await h.app.inject({ method: 'DELETE', url: `${url}/${page.id}` })
+    assert.equal(removed.statusCode, 200, removed.body)
+    assert.equal(h.published.filter((entry) => entry.event === 'task.activity').length, 2)
+    assert.ok(await provider.getPage(h.ids.organizationId, page.id))
+  } finally { await h.close(); await prisma.$disconnect() }
+})
 
 test('the board viewer carries no creator, personal, admin or other-project privileges', () => {
   const viewer: SpaceViewer = { baseEntitled: true, bypass: true, organizationRole: 'owner',
@@ -106,7 +140,8 @@ dbTest('personal access asks for a copy; confirming copies the entire folder int
     assert.equal(children.length, 1)
     assert.notEqual(children[0]!.id, original.id)
     assert.equal(children[0]!.spaceId, result.destination.spaceId)
-    assert.equal((await context.provider.getPage(seed.organizationId, copyId))?.parentPageId, result.destination.parentPageId)
+    assert.equal((await context.provider.getPage(seed.organizationId, copyId))?.parentPageId,
+      result.destination.parentPageId)
     await context.provider.updatePage(original.id, { organizationId: seed.organizationId,
       body: '<p>Later change</p>', authorId: seed.ownerId, authorType: 'user' })
     assert.equal((await context.provider.getPage(seed.organizationId, children[0]!.id))?.latestVersion?.body,

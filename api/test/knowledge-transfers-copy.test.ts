@@ -25,7 +25,7 @@ dbTest('spreadsheet copy includes unsnapshotted edits, opens independently, and 
       pageId: original.id, clientOpId: randomUUID(), actor: { type: 'user', id: seed.ownerId, displayName: 'Owner' },
       attribution: attributionFromActorContext(contextFor(seed, seed.ownerId, 'owner')),
       source: { kind: 'server', mutate: (model) => { model.setUserInput(0, 1, 1, text) } },
-    }, { cellCount: 1, affectedSheets: [0] })
+    }, { cellCount: 1, sheetIndexes: [0], structuralKind: null, touched: [] })
     await edit('Before copy')
     const response = await transferAs(app, 'owner', { operation: 'copy', pageIds: [original.id],
       target: { spaceId: seed.projectSpaceId, parentPageId: null }, acknowledged: true })
@@ -35,7 +35,7 @@ dbTest('spreadsheet copy includes unsnapshotted edits, opens independently, and 
     assert.equal(head.headSeq, 0n)
     assert.equal(await seed.prisma.spreadsheetOpBatch.count({ where: { pageId: copiedId } }), 0)
     const workbook = loadWorkbook(head.hotSnapshot)
-    assert.equal(workbook.model.getFormattedCellValue(0, 1, 1), 'Before copy')
+    assert.equal(workbook.model.formattedValue(0, 1, 1), 'Before copy')
     const copied = await provider.getPage(seed.organizationId, copiedId)
     assert.ok(copied?.latestVersion?.attachmentId)
     assert.match(copied.latestVersion.body ?? '', /Before copy/)
@@ -58,13 +58,16 @@ dbTest('a missing source file rolls back the copy instead of leaving a document 
       uploaderId: seed.ownerId, scope: { projectId: seed.projectId, teamId: seed.teamId, spaceId: seed.personalSpaceId },
       filename: 'research.txt', mime: 'text/plain', body: Readable.from(['Research']) })
     const page = await provider.createPage({ organizationId: seed.organizationId, spaceId: seed.personalSpaceId,
-      title: 'Research file', kind: 'file', authorType: 'user', authorId: seed.ownerId, createdBy: seed.ownerId })
+      title: 'Research file', kind: 'file', authorType: 'user',
+      authorId: seed.ownerId, createdBy: seed.ownerId })
     await provider.addFileVersion({ organizationId: seed.organizationId, pageId: page.id,
       attachmentId: stored.attachment.id, authorType: 'user', authorId: seed.ownerId })
     seed.blobs.clear()
     const response = await transferAs(app, 'owner', { operation: 'copy', pageIds: [page.id],
       target: { spaceId: seed.projectSpaceId, parentPageId: null }, acknowledged: true })
     assert.equal(response.statusCode, 400, response.body)
-    assert.equal(await seed.prisma.knowledgePage.count({ where: { spaceId: seed.projectSpaceId, title: page.title } }), 0)
+    assert.equal(await seed.prisma.knowledgePage.count({
+      where: { spaceId: seed.projectSpaceId, title: page.title },
+    }), 0)
   } finally { await app.close(); await teardownTransferWorld(seed) }
 })

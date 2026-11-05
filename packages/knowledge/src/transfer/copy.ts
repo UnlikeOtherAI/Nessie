@@ -59,6 +59,8 @@ export type PlanTransferCopyInput = {
   /** Wired by the caller so a copied published document enqueues its embed job
    * inside this same transaction, exactly as an ordinary save does. */
   providerOptions?: NativeKnowledgeProviderOptions
+  /** Committed parent mappings from earlier batches of this copy. */
+  copiedPageIds?: ReadonlyMap<string, string>
 }
 
 type SourceVersionRow = {
@@ -112,7 +114,7 @@ export const planTransferCopy = async (
 ): Promise<TransferCopyPlan> => {
   const space = input.targetSpace
   const idMap: TransferCopyPlan['idMap'] = []
-  const newIdBySourceId = new Map<string, string>()
+  const newIdBySourceId = new Map(input.copiedPageIds)
   const attachmentWork: TransferCopyAttachmentWork[] = []
   // A copy is a new page each: a sync client learns every one of them.
   const changes: KnowledgeChangeInput[] = []
@@ -134,6 +136,7 @@ export const planTransferCopy = async (
     const parentPageId = node.isRoot
       ? input.parentPageId
       : (node.parentPageId ? newIdBySourceId.get(node.parentPageId) ?? null : null)
+    if (!node.isRoot && !parentPageId) throw new Error('Copied parent is unavailable')
     const position = node.isRoot ? rootPosition : source.position
     if (node.isRoot) rootPosition += 1
 

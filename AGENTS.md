@@ -247,8 +247,6 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 
 ## Verification
 
-Ticket document/folder linking and explicit independent copies follow [ticket activity](docs/standards/ticket-activity.md#internal-document-and-folder-links).
-
 The per-feature focused Turbo gates and headless journeys are catalogued in
 [docs/testing/focused-gates.md](docs/testing/focused-gates.md) (including the opt-in [UI catalog](docs/design-system/catalog.md)); find every
 component the diff touches there before verifying, and add a new gate there,
@@ -561,7 +559,7 @@ when one changes, the same turn updates it, not this section.
   labels belong to the ticket's home board (`Task.boardId ??` the project
   default) and follow a moved ticket by name; sync replaces only source-owned
   labels and never imports a narrower-audience comment.
-  Read [`docs/standards/ticket-activity.md`](docs/standards/ticket-activity.md)
+  For ticket activity, internal document/folder links and explicit copies, read [`docs/standards/ticket-activity.md`](docs/standards/ticket-activity.md)
   before writing code here.
 - **Ticket workflows.** Project Manager configures assignment and column rules
   from Configure Board Settings; one written workflow guides every ticket type,

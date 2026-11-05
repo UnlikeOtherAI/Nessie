@@ -92,7 +92,7 @@
     "test:clients-email": "node scripts/run-tests.mjs unit test/comms-agent-mode-policy.test.ts test/comms-channel-presentation.test.ts test/clients-email-approval-presentation.test.ts",
     "test:sms-inbox": "node scripts/run-tests.mjs unit test/sms-inbox-label.test.ts",
     "test:outreach": "node scripts/run-tests.mjs unit \"test/outreach-*.test.ts\" test/clients-menu-model.test.ts test/comms-menu.test.ts test/newsletter-model.test.ts test/navigation-surfaces-total.test.ts test/query-key-invariants.test.ts test/route-code-splitting.test.ts test/comms-connect-navigation.test.ts test/mutation-feedback.test.ts test/site-agent-pilot.test.ts",
-    "test:clients-ownership":"node scripts/run-tests.mjs unit test/clients-menu-model.test.ts test/navigation-surfaces-total.test.ts test/sidebar-tree.test.ts test/clients-mailbox-order.test.ts test/comms-connect-navigation.test.ts test/query-key-invariants.test.ts test/route-code-splitting.test.ts",
+    "test:clients-ownership": "node scripts/run-tests.mjs unit test/clients-menu-model.test.ts test/navigation-surfaces-total.test.ts test/sidebar-tree.test.ts test/clients-mailbox-order.test.ts test/comms-connect-navigation.test.ts test/query-key-invariants.test.ts test/route-code-splitting.test.ts",
     "test:index-pagination": "node scripts/run-tests.mjs unit test/page-size-preference.test.ts test/paged-list-cursor-trail.test.ts test/thread-read-invalidation.test.ts",
     "test:e2e:pagination-preferences": "node e2e/pagination-preferences/run.mjs",
     "test:e2e:index-consistency": "node e2e/index-consistency/run.mjs",
@@ -352,7 +352,8 @@
     "test:crm-storage": "node --import tsx --test test/admin-menu-model.test.ts test/add-contacts-model.test.ts test/comms-crm-setup-errors.test.ts test/personal-settings-navigation.test.ts test/deep-crm-readiness-copy.test.ts",
     "test:e2e:crm-person": "node e2e/crm-person/run.mjs",
     "test:e2e:crm-storage": "node e2e/crm-storage/run.mjs",
-    "test:e2e:crm-record-watch": "node e2e/crm-record-watch/run.mjs"
+    "test:e2e:crm-record-watch": "node e2e/crm-record-watch/run.mjs",
+    "test:e2e:ticket-document-links": "node e2e/task-dialog/document-links-run.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

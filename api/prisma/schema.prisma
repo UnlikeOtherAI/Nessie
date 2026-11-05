@@ -2156,7 +2156,6 @@ model Project {
   statusRules              UserStatusRule[]
   tasks                    Task[]
   outcomeJobs              OutcomeJob[]
-  documentLinks            TaskDocumentLink[]
   boards                   Board[]
   taskFieldDefinitions     TaskFieldDefinition[]
   boardSources             BoardSource[]
@@ -7328,6 +7327,7 @@ model Task {
   embedding               TaskEmbedding?
   agentWork               AgentTicketWork[]
   outcomeJobs              OutcomeJob[]
+  documentLinks            TaskDocumentLink[]
 
   @@index([agentId, status])
   @@index([organizationId, status])

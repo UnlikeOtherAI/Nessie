@@ -17,5 +17,6 @@ export const createTaskDocumentsFixture = (
     documents.push(page)
     calls.push({ method: 'POST', path: `/api/knowledge-base/tasks/${taskId}/files`, body: { title: page.title } })
   }
-  return { get: () => structuredClone(documents), uploaded }
+  return { get: () => structuredClone(documents), uploaded,
+    copied: (page: typeof documents[number]) => { documents.push(page) } }
 }
