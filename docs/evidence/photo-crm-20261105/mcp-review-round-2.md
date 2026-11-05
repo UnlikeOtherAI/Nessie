@@ -60,3 +60,10 @@ UI/MCP acceptance are pending coordinator verification; none is claimed here.
 The owning UI surfaces remain Clients → Outreach/Templates, Tasks and each
 record's fields and eye control. This change adds machine doorways to those
 existing services and no new screen.
+
+Coordinator execution found two fixture-contract errors: the registry seed
+omitted its required overview, and a foreign-team assertion used a connection
+whose tools do not accept a team selector. The corrected SDK fixture declares
+two connected teams, supplies the ordinary selected team on calls and verifies
+the canonical `TEAM_NOT_CONNECTED` refusal for the excluded team. No runtime
+response fallback was added.

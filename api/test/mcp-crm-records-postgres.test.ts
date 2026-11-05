@@ -36,6 +36,8 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
     externalOrgId, externalTeamId: `mcp-crm-team-${suffix}` } })
   const hiddenTeam = await prisma.team.create({ data: { projectId: project.id,
     externalOrgId, externalTeamId: `mcp-crm-hidden-${suffix}` } })
+  const connectedTeam = await prisma.team.create({ data: { projectId: project.id,
+    externalOrgId, externalTeamId: `mcp-crm-connected-${suffix}` } })
   const authority = await prisma.commsCrmAuthority.create({ data: {
     organizationId: organization.id, teamId: team.id, provider: 'deepcrm', connectionRef: 'mcp-crm-test',
     externalOrgId, externalTeamId: team.externalTeamId, objectType: 'person', displayNameAttribute: 'name',
@@ -85,14 +87,19 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
     resolveProvider: async input => { readTeams.push(input.authority.teamId); return provider } })
   const connect = async (scopes: AgentAccessScope[]) => {
     const context = { actorContext: actor, prisma, scopes, clients: { crm: { records } } } as unknown as McpToolContext
-    const server = buildNessieMcpServer({ teams: [], contextIn: async () => ({ context }) })
+    const server = buildNessieMcpServer({ teams: [team, connectedTeam].map(selected => ({ home: selected.id === team.id,
+      teamId: selected.id, projectId: project.id, name: selected.id })), contextIn: async selected => {
+      assert.equal(selected?.teamId, team.id)
+      return { context }
+    } })
     const client = new Client({ name: 'crm-record-mcp-test', version: '1' })
     const [caller, service] = InMemoryTransport.createLinkedPair()
     await server.connect(service)
     await client.connect(caller)
     t.after(async () => { await client.close(); await server.close() })
     const call = async (name: string, args: Record<string, unknown>) => {
-      const response = await client.callTool({ name: `nessie_clients_crm_${name}`, arguments: args })
+      const response = await client.callTool({ name: `nessie_clients_crm_${name}`,
+        arguments: { teamId: team.id, ...args } })
       return { isError: Boolean(response.isError),
         payload: JSON.parse((response.content as { text: string }[])[0]!.text) }
     }
