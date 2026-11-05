@@ -299,3 +299,15 @@ variant's own convention. B0/B3/B5 have no acquired-memory requirement. Bump
 the adapter grader version to 3. Preserve the running 6b40 records and its
 legacy verdicts; publish this separate failed audit without relabelling
 them. No confirmation reader has run, and no success margin is relaxed.
+
+
+## Scoped saved-procedure projection parity
+
+Self-review found that the ordinary scoped-search result also omitted the
+stored memory_type; the canonical personal path was not the only affected
+projection. Carry that existing column through the existing joined scoped
+query and memory mapper, and through exact lookup. No new query, classifier,
+ranking rule or permission is added. Verify a real memory_save and recall
+in a non-DM room preserves procedural and offers the full-body reader, while
+existing scope-boundary checks still apply. The running 6b40 study is not
+relabeled with this later projection repair.
