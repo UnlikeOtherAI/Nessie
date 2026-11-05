@@ -391,6 +391,9 @@ export const CommsEndpointServiceRecordSchema = z.object({
   procedure: z.string(),
   fields: CommsServiceFieldsSchema,
   capability: CommsServiceCapabilitySchema,
+  /** Live caller-visible app/account context; never persisted on the service. */
+  connectorContext: z.object({ instanceId: z.string().uuid(), appKey: z.string(),
+    appName: z.string(), accountName: z.string() }).strict().nullable().optional(),
   effect: CommsServiceEffectSchema,
   identity: CommsServiceIdentitySchema,
   approval: CommsServiceApprovalSchema,

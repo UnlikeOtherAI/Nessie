@@ -43,6 +43,7 @@ export type ServiceDraft = {
   /** Websites a team-browser service may open, one per line. */
   origins: string
   instanceId: string
+  connectorContext?: CommsEndpointServiceRecord['connectorContext']
   toolNames: string[]
   accountId: string
   calendarId: string
@@ -101,6 +102,7 @@ export const draftFromRecord = (record: CommsEndpointServiceRecord): ServiceDraf
     kind: capability.kind,
     origins: capability.kind === 'team_browser' ? capability.origins.join('\n') : '',
     instanceId: capability.kind === 'connector' ? capability.instanceId : '',
+    connectorContext: record.connectorContext,
     toolNames: capability.kind === 'connector' ? [...capability.toolNames] : [],
     accountId: capability.kind === 'calendar' ? capability.accountId : '',
     calendarId: capability.kind === 'calendar' ? capability.calendarId : 'primary',
