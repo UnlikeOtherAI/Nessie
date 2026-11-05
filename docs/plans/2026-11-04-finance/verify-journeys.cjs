@@ -204,7 +204,7 @@ async function run(browser, mobile) {
     await start('duplicate_compare');await click('Keep both as separate purchases','duplicate_separate');await click('Keep separate','duplicate_history');await see('kept both as separate purchases');await absent('OfficeLab · first upload kept');await click('Back to duplicate receipts','duplicates');await absent('OfficeLab · 2 documents');await financeNav('Receipts','receipts');await rowClick('OfficeLab · email copy','office_email_review');await see('kept this as a separate purchase');await click('Mark ready','office_email_ready');await click('Back to receipts','receipts');await rowClick('OfficeLab · email copy','office_email_ready');await see('Reviewed separate purchase');
   });
   await test('recovered_damaged_receipt_reopens_ready',async()=>{
-    await start('receipt_failed');await click('Enter details manually','damaged_manual');await click('Save for review','damaged_saved');await click('Review entered details','damaged_review');await click('Mark ready','damaged_ready');await click('Back to receipts','receipts_page_2');await rowClick('Damaged_scan.pdf','damaged_ready');await see('Ready');await see('£75.00');await financeNav('Receipts','receipts');await click('Problems','problems');await absent('Retry available');
+    await start('receipt_failed');await click('Enter details manually','damaged_manual');await click('Save for review','damaged_saved');await click('Continue reviewing','damaged_review');await click('Mark ready','damaged_ready');await click('Back to receipts','receipts_page_2');await rowClick('Damaged_scan.pdf','damaged_ready');await see('Ready');await see('£75.00');await financeNav('Receipts','receipts');await click('Problems','problems');await absent('Retry available');
   });
   await test('unlocked_receipt_reopens_ready',async()=>{
     await start('locked_replace');await click('Upload unlocked copy','locked_processing');await click('Review extracted document','locked_review');await click('Mark ready','locked_ready');await financeNav('Receipts','receipts');await rowClick('Locked_invoice · RR-023','locked_ready');await see('£180.00');await see('Ready');
@@ -220,4 +220,3 @@ async function run(browser, mobile) {
   console.log(JSON.stringify({ passed: results.length, errors }, null, 2));
   if (errors.length) process.exitCode = 1;
 })().catch(error => { console.error(error); process.exitCode = 1; });
-
