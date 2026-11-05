@@ -155,8 +155,20 @@ export const checkCrmRecordWatch = async (deps: CrmRecordWatchDeps, watch: CrmWa
       const needsLabel = decision.match && watch.target === 'me' && !decision.summary
         && events.some(event => event.kind === 'schema')
         && !events.some(event => event.record?.id === watch.recordId && event.record.display_name)
-      const recordLabel = needsLabel
-        ? await (deps.readRecordLabel ?? readCrmWatchRecordLabel)(deps.connection, watch, actor) : undefined
+      const admittedLabel = page.changes.find(event => event.record?.id === watch.recordId)?.record?.display_name
+      let recordLabel = needsLabel ? admittedLabel
+        || await (deps.readRecordLabel ?? readCrmWatchRecordLabel)(deps.connection, watch, actor) : undefined
+      if (recordLabel === null) {
+        // Missing/merged live records must not block later lifecycle events. Re-admit
+        // the pending facts before sending a pointer, since NOT_FOUND can also hide
+        // a record whose current visibility changed. Never use a survivor's label.
+        const current = await read(cursor)
+        if (!events.every(event => current.changes.some(latest => latest.id === event.id))) {
+          await setHealth(deps, watch, 'unavailable', now); return
+        }
+        recordLabel = current.changes.find(event => event.record?.id === watch.recordId)?.record?.display_name
+          || watch.recordId
+      }
       if (!await persistGroup(deps, watch, authority, actor, { expectedCursor: cursor, cursor: next,
         events, ...decision, recordLabel, now })) return
     } catch (error) {

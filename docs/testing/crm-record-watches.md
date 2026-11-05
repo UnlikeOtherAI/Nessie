@@ -46,3 +46,8 @@ remain stopped with one notice and no further model attempt.
 Native schema events have no record snapshot. The sweep regression verifies a current
 authorized display-name read for personal notices, retry without cursor loss when
 that read fails, Markdown escaping, and no extra read on a quiet sweep or agent target.
+Schema-before-delete/merge cases retain both pending groups, while changed visibility
+between the live read and delivery must pass fresh native feed admission.
+The paginated schema-before-erase case advances both pages without recovering an
+erased name. The tool-boundary regression checks NOT_FOUND/ERASED, denied/malformed
+answers, and explicit `redirected_from` proof for merge survivors.
