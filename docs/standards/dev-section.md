@@ -62,19 +62,42 @@ same way, with the control plane's clock beside it.
 
 Three rules hold throughout, and they are the whole design:
 
-1. **Absent means the machine did not say, never zero.** Platforms differ:
-   NVIDIA cards answer `nvidia-smi` anywhere, Apple Silicon answers the IO
-   registry without privilege, AMD and Intel on Linux answer sysfs, and a
-   Windows PC without a discrete card answers neither. A probe that fails,
+1. **Absent means the machine did not say, never zero.** A probe that fails,
    times out or does not exist leaves its field out. A silent "0% GPU" on a
    machine that is pinned is worse than an empty space, because a person acts
-   on a number.
+   on a number. The probes, none of which needs elevation:
+
+   | Platform | Load | Video memory | Adapter name |
+   | --- | --- | --- | --- |
+   | NVIDIA, anywhere | `nvidia-smi` | yes | yes |
+   | macOS | `ioreg` IOAccelerator `Device Utilization %` | in-use only (one shared pool) | `model`, e.g. "Apple M4" |
+   | Windows, other | busiest GPU engine performance counter | no | busiest PCI video controller |
+   | Linux, AMD | `gpu_busy_percent` | yes | card number |
+   | Linux, Intel | time out of the RC6 idle state | no | "Integrated graphics" |
+
+   Two of these are easy to get subtly wrong, and both were:
+
+   - **Windows lists virtual display drivers as video controllers.** Taking
+     the first one named a build box's AMD Radeon "USB Mobile Monitor Virtual
+     Display". A real card is on the PCI bus and reports its memory; the
+     busiest such one is the answer.
+   - **macOS `model` is the chip, `IOGLBundleName` is its renderer.** The
+     second reads "AppleMetalOpenGLRenderer", which tells a person nothing.
 2. **It never reports what is running.** No process names, no window titles,
    no paths, no per-application figures — only the machine's own totals.
    People share build boxes, and the load is what answers "can I send work
    there now" without saying whose work is already there. That is why anyone
    who may see the computer is answered it, not only its administrators.
-3. **It costs the heartbeat nothing it cannot afford.** Everything cheap is
+3. **Memory is asked for properly, because `os.freemem()` lies on two
+   platforms.** macOS counts only untouched pages as free, so `total - free`
+   reads 99% on an idle Mac; Linux has the same problem with cache. macOS is
+   read from `vm_stat` as active + wired + compressed, which is Activity
+   Monitor's figure, and Linux from `/proc/meminfo` `MemAvailable`. Windows'
+   `os.freemem()` is already the available figure and matches
+   `Win32_OperatingSystem` exactly. A machine reported as out of memory when
+   it is idle is the worst kind of wrong number, because somebody would route
+   work away from it.
+4. **It costs the heartbeat nothing it cannot afford.** Everything cheap is
    read in-process from `os`; the graphics probe, the one thing that needs a
    child process, runs on a slow clock of its own, is answered from its last
    reading in between, and stops trying after three failures in a row.
@@ -127,6 +150,12 @@ list is where that question is asked.
 column exists to make: live work is listed while parked work waits behind its
 own fold, and the watch screen's only text field is the terminal library's own
 accessibility helper, into which typing changes nothing.
+
+The sampler has been run against real hardware on macOS (`Apple M4`, GPU 34%,
+2.7 GB in use, memory 80% rather than the 99.7% `os.freemem()` claimed) and on
+Windows (`AMD Radeon 780M Graphics`, 11%). **The Linux paths — AMD
+`gpu_busy_percent` and the Intel RC6 fallback — have not been run on a real
+machine**; umac was offline.
 
 This gate is catalogued here rather than in
 [focused gates](../testing/focused-gates.md), which is at its 1000-line cap:
