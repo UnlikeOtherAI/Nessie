@@ -1,5 +1,7 @@
 # Focused verification gates
 
+Local vision uses the executor `test:local-openai` and worker `test:local-inference-lifecycle` Turbo gates; their database requirements and separate live photo check follow the [endpoint contract](../plans/2026-10-09-executor-openai-endpoints.md#images).
+
 Finance interface proposal (WF prototype only): run
 `node docs/plans/2026-11-04-finance/verify-prototype.cjs` against the local WF
 preview with the environment described in the [proposal](../plans/2026-11-04-finance/README.md#reproduce-the-preview).
@@ -363,6 +365,9 @@ See [auth, session and tenancy focused gates](auth-session-focused-gates.md) for
 UOA authority, live person display, session renewal, menu loading and tenant entry.
 
 ## Mail and Clients
+
+Customer services, outreach batches and templates use
+[their focused gates](focused-gates/customer-services-and-outreach.md).
 
 Mail processing, attachments, sender inboxes, Clients composition and Gmail Send recovery
 follow the [mail verification checklist](../standards/testing.md#mail-verification),

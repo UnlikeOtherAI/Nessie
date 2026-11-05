@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { CrmAuthorityCatalog } from '../src/services/comms/crm-records/authority-provider.js'
 import { createDeepCrmJournal } from '../src/services/comms/crm-records/deepcrm-journal.js'
-import type { DeepCrmHumanCall } from '../src/services/comms/deepcrm-human-call.js'
+import type { DeepCrmHumanCall } from '@nessie/mcp-manage'
 
 const ok = (structuredContent: unknown) => ({ content: [], structuredContent })
 const current: CrmAuthorityCatalog = {

@@ -10,6 +10,7 @@ import {
   type ToolCatalog,
 } from '@nessie/runtime'
 import {
+  CLIENTS_SERVICE_RESULT_TOOL_ID,
   defineInternalEvent,
   FINANCE_RESEARCH_REQUESTED_EVENT as FINANCE,
   registerInternalEventFixture,
@@ -163,7 +164,7 @@ test('a trusted event\'s wake holds its policy\'s tools and the result tool; any
   assert.deepEqual([...withheldForInternalEvent(null)], [EVENT_RESULT_SUBMIT_TOOL_ID])
   assert.deepEqual(
     [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true })],
-    [EVENT_RESULT_SUBMIT_TOOL_ID],
+    [EVENT_RESULT_SUBMIT_TOOL_ID, CLIENTS_SERVICE_RESULT_TOOL_ID],
   )
 })
 

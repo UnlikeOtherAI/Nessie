@@ -40,6 +40,13 @@ export const CommsAttentionAlertJobPayloadSchema = z.discriminatedUnion('reason'
     revision: z.number().int().positive(),
     agentId: z.string().uuid().nullable(),
   }),
+  z.object({
+    /** A customer service paused itself (docs/standards/clients-services.md): a manager saves it again. */
+    reason: z.literal('service_paused'),
+    serviceId: z.string().uuid(),
+    /** The pause's own timestamp: each self-pause is one transition. */
+    pausedAt: z.string().datetime(),
+  }),
 ])
 export type CommsAttentionAlertJobPayload = z.infer<typeof CommsAttentionAlertJobPayloadSchema>
 

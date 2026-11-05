@@ -70,7 +70,8 @@ export const observeLocalOpenAiModels = async (
   return config.models.filter((model) => ids.has(model.id)).map((model) => ({
     name: model.id, manifestDigest: localOpenAiManifestDigest(config, model),
     identitySource: 'owner_configuration', modelRevision: model.revision,
-    capabilities: ['completion', ...(model.tools ? ['tools'] : []), ...(model.thinking ? ['thinking'] : [])],
+    capabilities: ['completion', ...(model.tools ? ['tools'] : []), ...(model.thinking ? ['thinking'] : []),
+      ...(model.vision ? ['vision'] : [])],
     numCtxCap: model.contextLength, maxOutputTokens: model.maxOutputTokens,
     remoteHost: null, remoteModel: null, sizeBytes: null,
   }))
@@ -98,6 +99,6 @@ export const createLocalOpenAiBackend = (
     }
     yield* streamLocalOpenAiChat({ ...input,
       attempt: { ...input.attempt, maxOutputTokens: input.attempt.maxOutputTokens ?? selected.maxOutputTokens },
-      config, fetchImpl, thinkingModel: selected.thinking })
+      config, fetchImpl, thinkingModel: selected.thinking, visionModel: selected.vision === true })
   },
 })

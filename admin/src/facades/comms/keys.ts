@@ -6,6 +6,7 @@ export const customerCommsKeys = {
   draftApproval: (id: string) => ['customer-comms', 'conversation', id, 'draft-approval'] as const,
   conversation: (id: string) => ['customer-comms', 'conversation', id] as const,
   crmSuggestions: (id: string) => ['customer-comms', 'conversation', id, 'crm-suggestions'] as const,
+  conversationServiceRequests: (id: string) => ['customer-comms', 'conversation', id, 'service-requests'] as const,
   sender: (teamKey: string | null, identityId: string, anchorId: string, endpointId?: string) =>
     ['customer-comms', 'sender', teamKey, identityId, anchorId, endpointId] as const,
   messages: (id: string) => ['customer-comms', 'messages', id] as const,
@@ -21,6 +22,7 @@ export const customerCommsKeys = {
   accountActivityHistory: (id: string) => ['customer-comms', 'account-activity-history', id] as const,
   endpointAgents: (id: string) => ['customer-comms', 'endpoint-agents', id] as const,
   endpointAgentCandidates: (id: string) => ['customer-comms', 'endpoint-agent-candidates', id] as const,
+  endpointServices: (id: string) => ['customer-comms', 'endpoint-services', id] as const,
   metaStatus: () => ['customer-comms', 'meta', 'status'] as const,
   websiteChat: (endpointId: string) => ['customer-comms', 'website-chat', endpointId] as const,
   websiteChatFolders: (endpointId: string) => ['customer-comms', 'website-chat', endpointId, 'folders'] as const,
@@ -29,6 +31,16 @@ export const customerCommsKeys = {
   countsRoot: ['customer-comms', 'counts'] as const,
   counts: (teamId: string) => ['customer-comms', 'counts', teamId] as const,
   stageCounts: (teamId: string) => ['customer-comms', 'counts', 'stages', teamId] as const,
+
+  // Clients › Outreach: a send, a cancel or a resume refreshes the list, the
+  // open batch, its recipients and every doorway that names a batch at once.
+  outreach: ['customer-comms', 'outreach'] as const,
+  outreachBatches: (filter: string) => ['customer-comms', 'outreach', 'batches', filter] as const,
+  outreachBatch: (id: string) => ['customer-comms', 'outreach', 'batch', id] as const,
+  outreachRecipients: (id: string, state: string, query: string) =>
+    ['customer-comms', 'outreach', 'batch', id, 'recipients', state, query] as const,
+  outreachTemplates: (channel: string) => ['customer-comms', 'outreach', 'templates', channel] as const,
+  outreachTemplate: (id: string) => ['customer-comms', 'outreach', 'template', id] as const,
 
   // Everything the Dashboard draws sits under one root, so Refresh refetches
   // exactly the cards on screen and nothing else.

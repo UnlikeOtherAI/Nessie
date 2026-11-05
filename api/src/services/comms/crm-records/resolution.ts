@@ -1,6 +1,6 @@
 import { ClientProfileMappingSchema, type CrmRecordKind } from '@nessie/schemas'
 import type { SecretResolver } from '@nessie/mcp-manage'
-import { createDeepCrmHumanCall } from '../deepcrm-human-call.js'
+import { createDeepCrmHumanCall } from '@nessie/mcp-manage'
 import type { CustomerViewer, DeepCrmConnection } from '../customer-provider-resolution.js'
 import { CustomerProviderError, type CustomerAuthority } from '@nessie/team-admin'
 import { createDeepCrmAuthorityProvider } from './deepcrm-authority.js'

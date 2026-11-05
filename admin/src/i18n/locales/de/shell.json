@@ -76,7 +76,9 @@
       "backAiModels": "Zurück zu KI-Modelle",
       "skills": "Fähigkeiten",
       "toolFeedback": "Feedback zu Systemwerkzeugen",
-      "backContactForms": "Zurück zu Kontaktformularen"
+      "backContactForms": "Zurück zu Kontaktformularen",
+      "backTemplates": "Zurück zu Vorlagen",
+      "backOutreach": "Zurück zu Outreach"
     },
     "projectsRail": "Projekte",
     "helpAndFeedback": "Hilfe und Feedback"
