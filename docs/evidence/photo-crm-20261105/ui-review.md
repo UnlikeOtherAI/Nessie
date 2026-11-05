@@ -382,3 +382,74 @@ The wrapper verifies HTTP 200/Vite HMR, reuses only its own Vite server, runs
 the four headless routed suites, records their outcomes and stops its server.
 Native persistence, installed executor/photo acceptance and receipt/authority
 failure-path verification remain the coordinator/backend reviewer's work.
+
+## Round 5 — integrated ordinary doorways
+
+Reviewed integrated source `7fdff5a2c158db64d964e9e7b3b4627f3310fa89`.
+Its renderer source matches the prior captured UI; receipt/schema changes
+were reviewed at their canonical boundary without repeating unchanged suites.
+
+**[P2, fixed] Add contacts hides the named recovery action.** The supported
+People → Add contacts → By hand doorway hosts the shared record form with an
+external footer. `CreateCrmRecordForm` hides its own buttons for a `formId`
+host, while `AddContactsDialog` still labelled its button Add contact after
+an uncertain result. The body told the person to Retry, but no Retry was
+visible. `AddContactsDialog.tsx:203` now uses the shared form's recovery
+state to relabel that existing button; an incomplete unrelated list choice
+cannot disable reconciliation. `CreateCrmRecordBody` forwards the optional
+state callback; no new panel, route or control was added.
+
+The routed typed-person fixture passed at both widths with first/last name,
+visible Retry, preserved original values/body/key and the same resulting
+person with one creation. The actual original-base run also passed and exposed
+the lost draft. Additional incomplete-list and lost-initial-confirmation
+checks are running at this source checkpoint. Admin TypeScript, changed-file
+ESLint and seven-language translation lint passed; the final post-checkpoint
+TypeScript rerun is in progress. Terminal CRs in four owned files were
+normalised to LF as requested by the integrated whitespace check.
+
+An initial HubSpot concern was disproved by the actual supported boundary:
+`resolution.ts:17` and this standard's connector-only contract already refuse
+historical HubSpot CRM storage. No retired provider path was restored. Mock
+HubSpot success is not evidence of supported native storage.
+
+No further UI reachability or unnecessary-element finding was identified in
+this pass after checking the hours record/Fields/More fields doors, channel
+Services, template fields, ordinary Add business and Add contacts, and the
+existing header assistant for model failures. The inline recovery sentence
+and existing Retry/Confirm controls explain or resolve actual blocked work.
+Native initial-challenge response loss and pending-confirmation/cache-only
+revision recovery remain backend findings owned by the MCP reviewer; this is
+not a claim that the overall native audit is clean.
+
+Round 5 completed UI checks: typed-person recovery passed desktop and phone,
+including an incomplete unrelated list choice that cannot block Retry. The
+lost-initial-confirmation case passed: original POST returned the same retained
+challenge, no automatic Confirm or new native challenge occurred, and explicit
+Confirm completed once. These remain HTTP fixtures; native receipt/token
+retention and maintenance are separately verified by the coordinator.
+
+Visual review removed the redundant unclassified failure notice beside the
+specific held-attempt recovery instruction. Named refusal/reconnect feedback
+remains. The coordinator also caught inaccurate draft wording when the required
+local flush fails: the details are only in memory. The form now uses a plain
+seven-language message, “Your details could not be saved. Keep this window open
+and try again.” Neither pre-dispatch catch echoes an exception. The targeted
+blocked-storage rerun passed both widths with zero dispatch, editable words,
+no obsolete durable-draft claim and no raw exception text. Only those two
+visibly changed failure images were recaptured. The new contact Retry state
+has matching actual-original-base pairs for desktop and phone.
+
+The final comparison now contains 22 state/device rows. Unchanged final
+states keep their verified captures; contact Retry and corrected blocked-save
+copy use the final Round 5 source. Current changed-file TS/MJS lint,
+translations and whitespace checks pass for the UI-owned files. The integrated
+base whitespace audit separately reports terminal CRs in two sibling-owned
+worker/runtime files; they were reported to the coordinator and not edited here.
+
+Round 5 final renderer: `4ab934b734`. Final admin TypeScript passed; focused
+TS/MJS lint, all seven-language translations and UI-owned whitespace checks
+passed. The final manifest/table and complete per-side stdout now include the
+contact doorway, invalid-list recovery, lost initial confirmation and corrected
+blocked-save cases. Backend receipt/cache-drift acceptance is independently
+owned by the coordinator/MCP reviewer. No native build was run.

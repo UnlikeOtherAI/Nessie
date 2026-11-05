@@ -325,7 +325,8 @@
       "businesses": "Ein Unternehmen, an das Sie verkaufen: Interessent oder Kunde. Seine Personen und Standorte hängen daran.",
       "location": "Ein Ort eines Unternehmens: ein Laden, ein Büro, eine Niederlassung."
     },
-    "recovery": "Für diesen Erstellungsauftrag steht das Ergebnis noch aus. Wiederholen prüft denselben Auftrag. Die Angaben bleiben gesperrt, bis das Ergebnis feststeht."
+    "recovery": "Für diesen Erstellungsauftrag steht das Ergebnis noch aus. Wiederholen prüft denselben Auftrag. Die Angaben bleiben gesperrt, bis das Ergebnis feststeht.",
+    "keepOpen": "Die Angaben konnten nicht gespeichert werden. Lass dieses Fenster geöffnet und versuche es erneut."
   },
   "businesses": {
     "title": "Unternehmen",

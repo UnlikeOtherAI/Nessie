@@ -325,7 +325,8 @@
       "businesses": "A company you sell to: a prospect or a client. Its people and places link to it.",
       "location": "A place a business has: a shop, an office, a site."
     },
-    "recovery": "This create request is awaiting a result. Retry checks the same request. Its details stay locked until the outcome is known."
+    "recovery": "This create request is awaiting a result. Retry checks the same request. Its details stay locked until the outcome is known.",
+    "keepOpen": "Your details could not be saved. Keep this window open and try again."
   },
   "businesses": {
     "title": "Businesses",

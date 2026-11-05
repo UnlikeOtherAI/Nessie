@@ -58,6 +58,7 @@ export const CreateCrmRecordBody = ({
   onCreated,
   onLeave,
   onPendingChange,
+  onRecoveryChange,
   scope: explicitScope,
   submitLabel,
 }: {
@@ -76,6 +77,7 @@ export const CreateCrmRecordBody = ({
   onCreated: (id: string, schema: CrmObject, name: string) => void
   onLeave: () => void
   onPendingChange: (pending: boolean) => void
+  onRecoveryChange?: (recovering: boolean) => void
   scope?: CrmScope | undefined
   /** The new record's button, where the host names what it makes. */
   submitLabel?: string | undefined
@@ -111,6 +113,7 @@ export const CreateCrmRecordBody = ({
                   onCancel={onCancel}
                   onCreated={(id, name) => onCreated(id, schema, name)}
                   onPendingChange={onPendingChange}
+                  onRecoveryChange={onRecoveryChange}
                   schema={schema}
                   submitLabel={submitLabel}
                 />
