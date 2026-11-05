@@ -72,6 +72,8 @@ fixture's Vite process; ordinary production bundles omit the fixture entry.
 `test:e2e:outbox` retains the original design fixture, including the illustrative
 WhatsApp screen. WhatsApp is refused by production preparation because the
 existing Clients stack has no WhatsApp sender; this journey does not certify it.
+The current Meta registration state and remaining transport prerequisites are
+recorded in [WhatsApp setup](whatsapp-setup.md).
 
 ## Revision and evidence
 
