@@ -35,8 +35,8 @@ export const componentPreview = (project: RenderedWireframe, path: string): {
   const parsed = parseProject(files)
   const components = parsed.documentMap.componentRegistriesByPage?.get(pageId)
   if (!components) throw new Error('The component preview registry is unavailable')
-  assertComponentExpansion([parsed.documentMap.pages.get(pageId), object(object(parsed.documentMap.templates).templates)[templateId]],
-    components)
+  const template = object(object(parsed.documentMap.templates).templates)[templateId]
+  assertComponentExpansion([parsed.documentMap.pages.get(pageId), template], components)
   return { pageId, project: { ...project, parsed,
     rendered: renderProject(files, { mode: project.content.settings.mode }) } }
 }

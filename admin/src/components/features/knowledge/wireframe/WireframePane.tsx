@@ -25,7 +25,8 @@ import { WireframeConversation } from './WireframeConversation'
 import { renderWireframePackage, wireframePreviewHtml } from './render'
 
 export default function WireframePane({ page, canWrite, screen, hideNavigation, onBack, filesInMenu = false }: {
-  filesInMenu?: boolean; page: KnowledgePageRecord; canWrite: boolean; screen?: boolean; hideNavigation?: boolean; onBack?: () => void
+  filesInMenu?: boolean; page: KnowledgePageRecord; canWrite: boolean; screen?: boolean
+  hideNavigation?: boolean; onBack?: () => void
 }) {
   const { t } = useTranslation('knowledgeContent')
   const { token } = useAuthSession()
@@ -33,7 +34,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   const cache = useQueryClient()
   const [host, setHost] = useState<HTMLElement | null>(null)
   const present = usePanePresent(host)
-  const route = useWireframeFileRoute(page.id)
+  const { location, path: selectedPath, select: selectFile } = useWireframeFileRoute(page.id)
   const redirect = useRedirect()
   const compact = useNavigationLayout() === 'single'
   const externalFiles = filesInMenu && !compact
@@ -51,14 +52,14 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
     catch { return { project: null, error: true } }
   }, [body])
   const project = preview?.project
-  const path = route.path && project?.content.files[route.path] !== undefined
-    ? route.path : project?.defaultPage ? project.paths.get(project.defaultPage) : undefined
+  const path = selectedPath && project?.content.files[selectedPath] !== undefined
+    ? selectedPath : project?.defaultPage ? project.paths.get(project.defaultPage) : undefined
   const pageId = [...(project?.paths ?? [])].find(([, file]) => file === path)?.[0]
   useEffect(() => {
-    if (present && path && route.path !== path) {
-      redirect(wireframeFileTarget(route.location, page.id, path), { state: route.location.state })
+    if (present && path && selectedPath !== path) {
+      redirect(wireframeFileTarget(location, page.id, path), { state: location.state })
     }
-  }, [present, path, route.path, route.location, page.id, redirect])
+  }, [present, path, selectedPath, location, page.id, redirect])
   const filePreview = useMemo(() => {
     if (!project || !path) return { html: '', error: false }
     try {
@@ -86,18 +87,18 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   useEffect(() => registerScrollTo(location => {
     if (location.anchor?.kind !== 'file') return
     const targetPath = location.anchor.path
-    if (project?.content.files[targetPath] !== undefined) route.select(targetPath)
-  }), [registerScrollTo, project, route.select])
+    if (project?.content.files[targetPath] !== undefined) selectFile(targetPath)
+  }), [registerScrollTo, project, selectFile])
   useEffect(() => {
     const navigate = (event: MessageEvent) => {
       if (event.source !== iframe.current?.contentWindow || event.data?.type !== 'wf:navigate') return
       const target = project?.routePages.get(event.data.routeId)
       const file = target ? project?.paths.get(target) : undefined
-      if (file) route.select(file)
+      if (file) selectFile(file)
     }
     window.addEventListener('message', navigate)
     return () => window.removeEventListener('message', navigate)
-  }, [project, route.select])
+  }, [project, selectFile])
   useLocalBack({ active: chatOpen, id: 'overlay:wireframe-editor', label: t('wireframe.back'),
     onBack: () => setChatOpen(false), priority: 40 })
   return <div ref={setHost} className="h-full min-h-0" data-testid="wireframe-pane">

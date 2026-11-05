@@ -231,7 +231,8 @@ try {
       assert.deepEqual(errors, [])
       assert.deepEqual(securityErrors, [])
       results.push({ width, navigation: true, sharedStyle: true, sharedComponent: true,
-        conflictRecovery: true, reconnect: true, privateChat: true, fileMenu: true, componentPreview: true, reloadAndBack: true, errors })
+        conflictRecovery: true, reconnect: true, privateChat: true, fileMenu: true,
+        componentPreview: true, reloadAndBack: true, errors })
     } catch (error) {
       await capture('failure').catch(() => {})
       await writeFile(resolve(output, `failure-${width}.json`), JSON.stringify({
