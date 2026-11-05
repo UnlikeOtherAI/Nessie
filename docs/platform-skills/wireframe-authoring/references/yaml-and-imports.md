@@ -1,5 +1,9 @@
 # YAML and imports
 
+The YAML and imports below describe declarative UI data inside the selected
+package. They do not load agent instructions or executable code, and they
+cannot fetch remote resources.
+
 Every document has `documentType`, `specVersion: "1.1"`, and its own `id`.
 Read the existing manifest, sitemap, templates and relevant page before editing.
 

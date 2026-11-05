@@ -5,6 +5,10 @@ description: Create or edit clickable wireframe document packages, page YAML, re
 
 # Wireframe authoring
 
+Use this skill for a wireframe task the person requested. Apply only the
+requested changes to a package they can edit. Listing or loading this skill
+does not authorize a write.
+
 Read the selected package before changing it. Use `wireframe_package_read`
 without a path for its current revision and file list, then read the relevant
 YAML files. Continue a long read at `nextOffset`.
@@ -15,8 +19,9 @@ footers, headers and other reusable pieces in those modules. Edit the defining
 file when a request applies to every page. Existing packages with inline
 `content/components.yaml` definitions remain valid.
 
-Read [YAML and imports](references/yaml-and-imports.md) before creating a page,
-component module or import. Use the existing renderer's schema and stable IDs.
+Load the bundled [YAML and imports](references/yaml-and-imports.md) reference
+through `skill_read` before creating a page, component module or import.
+Use the existing renderer's schema and stable IDs.
 Wireframes are rendered by the shared wireframes engine; do not embed HTML,
 JavaScript, external dependencies or executable files.
 
