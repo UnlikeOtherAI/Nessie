@@ -74,7 +74,7 @@ page:
         - id: paragraph_3986
           component: paragraph
           props:
-            text: "Original payment: £450.00. Refundable cash: £450.00 GBP."
+            text: "Original payment: £450.00 GBP; retained in history."
           visibility:
             condition:
               type: state_equals
@@ -84,7 +84,7 @@ page:
         - id: paragraph_3987
           component: paragraph
           props:
-            text: "Original allocated payments: £1,200.00. Refundable cash: £1,200.00 GBP."
+            text: "Original allocated payments: £1,200.00 GBP; retained in history."
           visibility:
             condition:
               type: state_equals
