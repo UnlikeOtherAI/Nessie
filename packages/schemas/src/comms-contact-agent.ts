@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { ClientTasksAgentActionSchema } from './client-tasks.js'
+import { ClientsManagementOperationSchema } from './clients-management.js'
 
 import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 import { CommsContactAssignInputSchema } from './comms-contacts.js'
@@ -10,6 +11,7 @@ const Uuid = z.string().uuid()
 
 /** Worker-to-API request. The model cannot supply the actor, team, or request id. */
 export const CommsContactAgentOperationSchema = z.discriminatedUnion('operation', [
+  ClientsManagementOperationSchema,
   ...ClientTasksAgentActionSchema.options,
   z.object({ operation: z.literal('identity_lookup'),
     identityId: Uuid.optional(), query: z.string().trim().min(1).max(200).optional() })
@@ -49,6 +51,7 @@ export type CommsContactAgentOperation = z.infer<typeof CommsContactAgentOperati
 export const CommsContactAgentRequestSchema = z.object({
   agentId: Uuid,
   runId: Uuid,
+  toolCallId: z.string().min(1).max(200).optional(),
   actorContext: AuthorizedActionContextSchema,
   action: CommsContactAgentOperationSchema,
 }).strict()

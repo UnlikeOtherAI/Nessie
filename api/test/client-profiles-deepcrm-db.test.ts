@@ -8,6 +8,7 @@ import { createDeepCrmAuthorityProvider } from '../src/services/comms/crm-record
 import type { CrmProfileDeps } from '../src/services/comms/crm-records/access.js'
 import type { DeepCrmHumanCall } from '@nessie/mcp-manage'
 import { clientOpeningHoursJsonSchema } from '../src/services/comms/crm-records/profile-definitions.js'
+import { connectCrmConfirmationFixture } from './mcp-crm-confirmation-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest(
@@ -169,7 +170,9 @@ dbTest(
     assert.equal(created, false)
     version = 1
     const freshService = createCrmObjectDefinitionService(deps)
-    const done = await freshService.confirm(actor, scope, pending.continuation)
+    const mcp = await connectCrmConfirmationFixture(t, prisma, () => actor, { objects: freshService })
+    const done = await mcp.call('object_confirm', {
+      confirmation: { continuation: pending.continuation, confirmed: true } })
     assert.deepEqual(done, { state: 'done', objectId: 'actual-vehicle-id' })
     const writes = calls.filter((entry) => entry.tool === 'crm_object_type_define')
     assert.equal(writes.length, 2)

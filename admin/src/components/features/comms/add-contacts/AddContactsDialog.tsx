@@ -58,6 +58,7 @@ const AddContactsFlow = ({
   importId, initialListId, onBatchId, onClose, onOpenList, onReset, scope,
 }: Omit<AddContactsDialogProps, 'open'> & { scope: string }) => {
   const { t, i18n } = useTranslation('commsCrm')
+  const { t: common } = useTranslation('common')
   const number = (value: number) => new Intl.NumberFormat(i18n.language).format(value)
   const navigate = useOpenRoute()
   const { pushToast } = useToasts()
@@ -91,6 +92,7 @@ const AddContactsFlow = ({
   const [columns, setColumns] = useState<'mapping' | 'sheet' | null>(null)
   const [seeing, setSeeing] = useState(false)
   const [formPending, setFormPending] = useState(false)
+  const [formRecovery, setFormRecovery] = useState(false)
   const [listPending, setListPending] = useState(false)
   const [localError, setLocalError] = useState<string | null>(null)
   const [reading, setReading] = useState<Reading | null>(null)
@@ -197,8 +199,8 @@ const AddContactsFlow = ({
         <FormActions>
           <button className={secondary} disabled={formPending} onClick={close} type="button">{t('add.cancel')}</button>
           {way === 'hand' ? (
-            <button className={primary} disabled={formPending || nameTaken || !canAdd(1, list)} form={formId} type="submit">
-              {t(formPending ? 'create.pending' : 'create.submit')}
+            <button className={primary} disabled={formPending || (!formRecovery && (nameTaken || !canAdd(1, list)))} form={formId} type="submit">
+              {formRecovery && !formPending ? common('retry') : t(formPending ? 'create.pending' : 'create.submit')}
             </button>
           ) : way === 'paste' ? (
             <button className={primary} disabled={text.trim().length === 0 || busy}
@@ -282,6 +284,7 @@ const AddContactsFlow = ({
                 onCreated={(id, schema) => void created(id, schema)}
                 onLeave={onClose}
                 onPendingChange={setFormPending}
+                onRecoveryChange={setFormRecovery}
               />
             ) : way === 'import' ? (
               <ImportSourcePanel choice={choice} disabled={busy} fileError={error && fileSource ? t(error) : undefined}

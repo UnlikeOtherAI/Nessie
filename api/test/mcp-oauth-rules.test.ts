@@ -114,8 +114,14 @@ test('a tool declares what it does, and reads are never presented as writes', ()
 
 test('every MCP tool that only looks is declared a read', async () => {
   const { nessieMcpTools } = await import('../src/mcp/server.js')
+  // These established operation names are read-only without a read suffix.
+  // Profile review only returns a proposal; outreach batch review changes state.
+  const readNamesWithoutReadSuffix = new Set([
+    'nessie_clients_task_search', 'nessie_clients_task_people', 'nessie_clients_crm_profile_review',
+  ])
   for (const tool of nessieMcpTools()) {
     const looksOnly = /_(list|get|read|read_range|export|describe|find|inspect)$/.test(tool.name)
+      || readNamesWithoutReadSuffix.has(tool.name)
     assert.equal(tool.effect === 'read', looksOnly, `${tool.name} is declared ${tool.effect}`)
   }
 })

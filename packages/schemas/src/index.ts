@@ -307,6 +307,8 @@ export * from './document-limits.js'
 export * from './document-package.js'
 
 export * from './client-tasks.js'
+export * from './clients-management.js'
+export * from './clients-crm-management.js'
 export * from './crm-journal.js'
 export * from './crm-record-watch.js'
 export * from './tool-group-evaluation.js'

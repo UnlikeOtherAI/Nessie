@@ -18,6 +18,7 @@ import { sweepExpiredImportSourceSessions } from './comms/import-sources/session
 import { sweepExecutorPairingCodes } from '@nessie/executor-manage'
 import { executorPairingAudit } from './executor-pairing-audit.js'
 import { sweepAgentAuthorizations } from './mcp-agent/authorization-sweep.js'
+import { sweepExpiredCrmCreateChallenges } from './comms/crm-records/create-attempt-cleanup.js'
 
 /**
  * Horizontal-scaling invariant 2 (docs/standards/horizontal-scaling/overview.md, audit
@@ -52,6 +53,7 @@ const runApprovalSweep = async (
   try {
     await withSweepLock(lockPool, APPROVAL_SWEEP_LOCK, async () => {
       await sweepExpiredApprovals(prisma)
+      await sweepExpiredCrmCreateChallenges(prisma)
       if (fileService) await cleanupTicketCommentPublications(prisma, fileService, new Date(), realtime?.realtimeHub)
     })
   } catch {

@@ -12,7 +12,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 
 import type { ArmSpec } from './arms.js'
-import type { LearningFixture } from './fixtures/index.js'
+import { exposedGoldProcedure, type LearningFixture } from './fixtures/index.js'
 import { installWorldConnector, type WorldConnector } from './world-connector.js'
 import { seedScope, type SeedScope } from '../pipeline.js'
 
@@ -48,7 +48,7 @@ const publishGoldSkill = async (
   const skill = await createPlatformSkill(prisma, author.id, { slug: `learning-${fixture.id.toLowerCase()}-${suffix}`,
     name: fixture.title, description: `How to do this task (${fixture.id} gold procedure).`, categoryId: category.id })
   await createPlatformSkillPage(prisma, author.id, skill.id, { kind: 'document', title: 'SKILL.md',
-    body: fixture.goldProcedure })
+    body: exposedGoldProcedure(fixture) })
   const { snapshot } = await draftPlatformSkillSnapshot(prisma, skill.id)
   await prisma.catalogContentReview.create({ data: { subjectId: skill.id, subjectKind: 'skill_bundle',
     digest: catalogContentDigest(snapshot), snapshot: snapshot as Prisma.InputJsonValue, requestKey: randomUUID(),
@@ -69,7 +69,7 @@ export const seedArmOrganization = async (prisma: PrismaClient, input: {
   repeat: number
   agentModel?: AgentModel
 }): Promise<ArmOrganization> => {
-  const scope = await seedScope(prisma, `learning-${input.fixture.id}-${input.arm.id}-r${input.repeat}`)
+  const scope = await seedScope(prisma, 'learning-eval')
   // The arm's policy first: the connector grant below adds its own entries to it.
   // The agent is bound to its room, as an agent a team talks to is.
   await prisma.agent.update({ where: { id: scope.agentId }, data: {

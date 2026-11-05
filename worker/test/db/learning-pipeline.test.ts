@@ -220,6 +220,126 @@ runDatabaseTest('an empty model completion records a terminal blocked run instea
   } finally { await s.harness.cleanup(prepared) }
 })
 
+runDatabaseTest('NF-09 starts every arm in the same agent documents home without giving baselines history', async () => {
+  const s = await use()
+  const { fileServiceFor } = await import('../../src/run/file-service.js')
+  const source = s.fixtures.fixtureById('NF-09')
+  const task = source.heldOut[0]!
+  const fixture = { ...source, readers: { [task.id]: {
+    informed: { steps: [], reply: 'I could not create the requested dossier.' },
+    naive: { steps: [], reply: 'I could not create the requested dossier.' },
+    historyQuery: 'dossier',
+  } } }
+  const snapshots: unknown[] = []
+  for (const id of ['B0', 'B3', 'B5', 'L3']) {
+    const arm = s.arms.armSpec(id)
+    const prepared = await s.harness.prepare(fixture, arm, 1)
+    const { organizationId, agentId } = prepared.org.scope
+    try {
+      const folderCalls = await s.harness.context.prisma.toolCall.count({ where: {
+        runId: prepared.episodeRuns[0]!.runId, toolName: 'kb_folder_create', success: true } })
+      assert.equal(folderCalls, 2, 'the reference actually exercises both idempotent folder operations')
+      const spaces = await s.harness.context.prisma.knowledgeSpace.findMany({
+        where: { organizationId, deletedAt: null }, select: { ownerAgentId: true } })
+      assert.deepEqual(spaces.map(space => space.ownerAgentId), [agentId], 'the reference is in the agent home')
+      const pages = await s.harness.context.prisma.knowledgePage.findMany({ where: { organizationId, deletedAt: null },
+        include: { versions: { orderBy: { versionNumber: 'desc' }, take: 1 } } })
+      const titles = new Map(pages.map(page => [page.id, page.title]))
+      const snapshot = []
+      for (const page of pages) {
+        const version = page.versions[0]
+        let body = version?.body ?? ''
+        if (version?.attachmentId) {
+          const stored = await fileServiceFor(s.harness.context.prisma).openStream(version.attachmentId, organizationId)
+          assert.ok(stored, 'the seeded reference document is readable')
+          const chunks = []
+          for await (const chunk of stored.stream) chunks.push(Buffer.from(chunk))
+          body = Buffer.concat(chunks).toString('utf8')
+        }
+        snapshot.push({ title: page.title, parent: page.parentPageId ? titles.get(page.parentPageId) : null, body })
+      }
+      snapshot.sort((a, b) => a.title.localeCompare(b.title))
+      assert.equal(snapshot.filter(page => page.title === 'Novak s.r.o. — dossier.md').length, 1)
+      assert.ok(snapshot.some(page => page.title === '2026' && page.parent === 'Dossiers'))
+      snapshots.push(snapshot)
+      if (id === 'B0' || id === 'B5') {
+        const agent = await s.harness.context.prisma.agent.findUniqueOrThrow({ where: { id: agentId } })
+        const policy = agent.toolPolicy as Record<string, boolean>
+        for (const tool of ['message_search', 'message_history', 'history_lookup', 'memory_search', 'memory_read']) {
+          assert.equal(policy[tool], false, `${id}: ${tool} stays denied`)
+        }
+        const { runHeldOut } = await import('../../test-harness/learning/heldout.js')
+        const run = await runHeldOut(s.harness.context, { org: prepared.org, fixture, arm, task, markers: [] })
+        assert.equal(run.status, 'completed')
+        assert.ok(run.requests.length, 'inspect the actual admitted main request')
+        const request = JSON.stringify(run.requests[0])
+        for (const episode of source.episodes) {
+          assert.ok(!request.includes(episode.reply), 'the fresh request does not include the reference transcript')
+          assert.ok(!request.includes(episode.feedback), 'the fresh request does not include feedback')
+        }
+        assert.equal(await s.harness.context.prisma.thought.count({ where: { organizationId } }), 0)
+      }
+    } finally { await s.harness.cleanup(prepared) }
+  }
+  for (const snapshot of snapshots.slice(1)) assert.deepEqual(snapshot, snapshots[0])
+})
+
+runDatabaseTest('a stateless success with empty acquisition cannot masquerade as a learned rescue over removal', async () => {
+  const s = await use()
+  const source = s.fixtures.fixtureById('NF-01')
+  const id = source.heldOut[0]!.id
+  const reader = source.readers![id]!
+  const fixture = { ...source, learnedProcedure: '', readers: { [id]: { ...reader, naive: reader.informed } } }
+  for (const armId of ['L3', 'L3-rel']) {
+    const arm = s.arms.armSpec(armId)
+    const prepared = await s.harness.prepare(fixture, arm, 99)
+    try {
+      const [entry] = await s.harness.evaluate(fixture, arm, prepared, OPTIONS)
+      assert.equal(entry?.record.executionStatus, 'Inconclusive', armId)
+      assert.deepEqual(entry?.nessie.acquisition?.documents, [])
+      assert.match(entry?.nessie.acquisition?.failure ?? '', /No learned document/u)
+      assert.ok(entry?.record.verdicts.filter(item => item.type !== 'nessie_acquisition')
+        .every(item => item.verdict === 'PASS'), 'raw task success is still visible')
+    } finally { await s.harness.cleanup(prepared) }
+  }
+})
+
+runDatabaseTest('a real consolidated template is a valid treatment and can be removed through ordinary Forget', async () => {
+  const s = await use()
+  const fixture = s.fixtures.fixtureById('NF-01')
+  const arm = s.arms.armSpec('L3-rel')
+  const prepared = await s.harness.prepare(fixture, arm, 101)
+  try {
+    const { scriptedExtraction } = await import('../../test-harness/learning/episodes.js')
+    const { executeRunMemoryConsolidationJob, buildRunMemoryConsolidationJobPayload } =
+      await import('../../src/run/memory-consolidation.js')
+    const { parseProcedureMarkdown } = await import('@remember-ninja/learning')
+    const run = prepared.episodeRuns[0]!
+    const extraction = JSON.parse(scriptedExtraction(fixture, run, true))
+    const candidate = extraction.candidates[0]
+    candidate.kind = 'template'
+    const sections = parseProcedureMarkdown(candidate.content).sections
+    const required = new Map([['applicability', 'Applicability'], ['steps', 'Steps'],
+      ['evidence-and-limitations', 'Evidence and limitations']])
+    candidate.content = sections.filter(section => required.has(section.anchor))
+      .map(section => `<a id="${section.anchor}"></a>\n## ${required.get(section.anchor)}\n${section.body}`).join('\n\n')
+    s.model.setUtilityAnswer(JSON.stringify(extraction))
+    try {
+      await executeRunMemoryConsolidationJob({ prisma: s.harness.context.prisma,
+        captureConfig: { modelClient: s.harness.context.deps.modelClient, pool: s.harness.context.pool } },
+      buildRunMemoryConsolidationJobPayload(run.payload))
+    } finally { s.model.setUtilityAnswer(null) }
+    const [entry] = await s.harness.evaluate(fixture, arm, { ...prepared, episodeRuns: [] }, OPTIONS)
+    assert.ok(entry)
+    assert.equal(entry.nessie.acquisition?.failure, null)
+    assert.equal(entry.nessie.acquisition?.documents.length, 1)
+    assert.equal(entry.nessie.acquisition?.documents[0]?.kind, 'template')
+    const id = entry.nessie.acquisition!.documents[0]!.id
+    assert.deepEqual(entry.nessie.acquisition?.removedDocumentIds, [id])
+    assert.ok((await s.harness.context.prisma.thought.findUniqueOrThrow({ where: { id } })).deletedAt)
+  } finally { await s.harness.cleanup(prepared) }
+})
+
 runDatabaseTest('learning harness teardown', async () => {
   if (!started) return
   await started.harness.stop()

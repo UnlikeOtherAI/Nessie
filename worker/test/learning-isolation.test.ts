@@ -8,7 +8,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import test from 'node:test'
 
-import { LEARNING_FIXTURES } from '../test-harness/learning/fixtures/index.js'
+import { exposedGoldProcedure, exposedToolName, LEARNING_FIXTURES } from '../test-harness/learning/fixtures/index.js'
 import { episodeScenario, readerScenarios } from '../test-harness/learning/mock-model.js'
 import { answerStrings } from '../test-harness/learning/verify.js'
 
@@ -61,5 +61,18 @@ test('irrelevant procedures are length-matched to the learned ones (L3+irr)', ()
     const ratio = fixture.irrelevantProcedure.length / fixture.learnedProcedure.length
     assert.ok(ratio > 0.8 && ratio < 1.25, `${fixture.id}: ${fixture.irrelevantProcedure.length} vs ${fixture.learnedProcedure.length}`)
     assert.ok(fixture.learnedProcedure.length <= 320, `${fixture.id}: today's extraction keeps 320 characters`)
+  }
+})
+
+test('expert procedures name the actual connector operations without adding task answers', () => {
+  for (const fixture of LEARNING_FIXTURES.filter(item => item.world)) {
+    const delivered = exposedGoldProcedure(fixture)
+    for (const tool of fixture.world!.tools) {
+      if (fixture.goldProcedure.includes(tool.name)) {
+        assert.ok(delivered.includes(exposedToolName(tool.name)))
+        assert.ok(!delivered.includes(tool.name), 'no non-exposed operation name remains in the expert instructions')
+      }
+    }
+    for (const answer of answerStrings(fixture)) assert.ok(!delivered.includes(answer), answer)
   }
 })

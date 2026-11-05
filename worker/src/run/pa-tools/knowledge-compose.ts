@@ -243,6 +243,7 @@ export const runKbDocumentComposeTool = async (
           ? ' Another executor took this run over while the document was being filed, so the '
             + 'document window may still show it as interrupted; the document itself is saved.'
           : ''),
+      knowledgeDiscovery: { kind: 'write' },
       toolName: 'kb_document_compose',
     }
   } catch (error) {

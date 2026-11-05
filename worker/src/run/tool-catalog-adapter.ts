@@ -1,6 +1,7 @@
 import {
   TOOL_CATEGORIES,
 } from '@nessie/schemas'
+import { zodToJsonSchema } from 'zod-to-json-schema'
 import {
   ToolCatalog,
   capabilityPurposeBrief,
@@ -29,7 +30,10 @@ export const builtinCatalogOperations = (
     capabilityLabel: category.label,
     capabilityBrief: category.id === 'web' ? WEB_GATHERING_BRIEF : category.discoveryBrief,
     ...(category.id === 'web' ? webOperationGroup(tool.id) : {}),
-    descriptor: { toolName: tool.id, description: tool.description, inputSchema: tool.parameters },
+    descriptor: { toolName: tool.id, description: tool.description,
+      inputSchema: tool.deriveParametersFromInputSchema && tool.inputSchema
+        ? { ...tool.parameters, ...zodToJsonSchema(tool.inputSchema, { $refStrategy: 'none' }), type: 'object' }
+        : tool.parameters },
     summary: tool.summary,
   }
 })
@@ -221,6 +225,9 @@ export const runCatalogMembers = (input: RunCatalogInput): {
 export const createRunToolCatalog = (input: RunCatalogInput): ToolCatalog => {
   const { operations, guides } = runCatalogMembers(input)
   const catalog = new ToolCatalog(operations, undefined, guides)
+  // The first ordinary model turn can choose a focused recall directly.
+  // Membership, capability selection and schema limits still apply.
+  if (catalog.hasOperation('memory_search')) catalog.execute({ action: 'load', operationIds: ['memory_search'] })
   // An admitted procedure should cost one read, not a model-led discovery walk.
   // Membership and the schema budget still apply; dispatch rechecks the source.
   if (input.hasProcedureIndex && catalog.hasOperation('memory_read')) {
@@ -231,8 +238,14 @@ export const createRunToolCatalog = (input: RunCatalogInput): ToolCatalog => {
 
 /** Checkpoints capture the catalog and recorded calls in one durable state write. */
 export const restoreRunCatalog = (catalog: ToolCatalog, resume: LoopResumeState): void => {
+  const readerOffered = catalog.isActive('memory_read')
   const availability = catalog.snapshot().revision.split(':')[0]
   if (resume.activeCatalogRevision?.split(':')[0] === availability) {
     catalog.restore(resume.activeToolIds ?? [])
+  }
+  // Current source-checked indexes still need their already-authorized reader
+  // when resuming a checkpoint written before the index was recognised.
+  if (readerOffered && !catalog.isActive('memory_read')) {
+    catalog.execute({ action: 'load', operationIds: ['memory_read'] })
   }
 }

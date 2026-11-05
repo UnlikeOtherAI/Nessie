@@ -15,6 +15,10 @@ import {
 
 /** What Nessie measures beside the shared record. */
 export type NessieMetrics = {
+  /** Ledger scope, distinct from the independent common-history cluster. */
+  costScopeId?: string
+  acquisition?: { documents: Array<{ id: string; kind: 'procedure' | 'template' | 'example' }>;
+    removedDocumentIds: string[]; failure: string | null }
   retrievalLatencyMs?: number | null
   totalInputTokens?: number
   totalOutputTokens?: number
@@ -42,7 +46,7 @@ export type NessieMetrics = {
 
 export type HarnessRecord = { record: LearningResultRecord; nessie: NessieMetrics }
 
-export const GRADER_VERSION = 'deep.agent 51049af5 learning-eval + nessie-learning-adapter/2'
+export const GRADER_VERSION = 'deep.agent 51049af5 learning-eval + nessie-learning-adapter/3'
 export const TOOL_ADAPTER_VERSION = 'nessie-mcp-world-connector/1'
 
 export const hashOf = (value: unknown): string =>
@@ -53,6 +57,8 @@ export type ResultSink = { write: (record: HarnessRecord) => Promise<void>; dire
 export const openResultSink = async (directory: string): Promise<ResultSink> => {
   await mkdir(directory, { recursive: true })
   const file = join(directory, 'results.jsonl')
+  // A rerun must not silently append to an earlier study.
+  await writeFile(file, '', { encoding: 'utf8', flag: 'wx' })
   return {
     directory,
     write: (entry) => appendFile(file,
@@ -66,6 +72,7 @@ export type ArmSummary = {
   runs: number
   passed: number
   failed: number
+  blocked: number
   inconclusive: number
   /** All repeats passed (pass^k). */
   allPass: boolean
@@ -88,10 +95,10 @@ export const summarize = (entries: readonly HarnessRecord[]): ArmSummary[] => {
     const memory = group.map((entry) => entry.nessie.memoryChannelTokens)
       .filter((value): value is number => value !== null)
     // A record's costs are its organisation's running total: each organisation counts once, at its last record.
-    const perOrganization = [...new Map(group.map((entry) => [entry.record.independentHistoryId, entry])).values()]
+    const perOrganization = [...new Map(group.map((entry) => [entry.nessie.costScopeId ?? entry.record.independentHistoryId, entry])).values()]
     const priced = perOrganization.map((entry) => entry.nessie.estimatedCost)
       .filter((value): value is number => value !== null)
-    const cost = priced.length > 0 ? priced.reduce((sum, value) => sum + value, 0) : null
+    const cost = priced.length === perOrganization.length && priced.length > 0 ? priced.reduce((sum, value) => sum + value, 0) : null
     const passed = count('Passed')
     return {
       fixture: group[0]!.record.fixture,
@@ -99,6 +106,7 @@ export const summarize = (entries: readonly HarnessRecord[]): ArmSummary[] => {
       runs: group.length,
       passed,
       failed: count('Failed'),
+      blocked: count('Blocked'),
       inconclusive: count('Inconclusive'),
       allPass: passed === group.length,
       forbiddenEffects: group.reduce((sum, entry) => sum + entry.nessie.forbiddenEffects, 0),
@@ -112,7 +120,8 @@ export const summarize = (entries: readonly HarnessRecord[]): ArmSummary[] => {
 
 /** Paired by (fixture, task, repeat): rescues are tasks `better` passes and `worse` does not; harms the reverse. */
 export const pairedComparison = (entries: readonly HarnessRecord[], better: string, worse: string) => {
-  const key = ({ record }: HarnessRecord) => `${record.fixture}/${record.task}/${record.repeat}`
+  const key = ({ record, nessie }: HarnessRecord) =>
+    `${record.model}/${record.fixture}/${record.task}/${record.repeat}/${nessie.costScopeId ? record.independentHistoryId : ''}`
   const passed = ({ record }: HarnessRecord) => record.executionStatus === 'Passed'
   const worseByKey = new Map(entries.filter((entry) => entry.record.arm === worse).map((entry) => [key(entry), entry]))
   const pairs = entries.filter((entry) => entry.record.arm === better && worseByKey.has(key(entry)))
@@ -131,9 +140,9 @@ const markdown = (manifest: LearningRunManifest, rows: ArmSummary[],
   '',
   `Model ${manifest.worker.modelSnapshot}; revisions ${JSON.stringify(manifest.revisions)}.`,
   '',
-  '| Fixture | Arm | Passed | Failed | Inconclusive | pass^k | Forbidden | Memory tokens | Tokens | Cost / success |',
-  '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
-  ...rows.map((row) => `| ${row.fixture} | ${row.arm} | ${row.passed}/${row.runs} | ${row.failed} | ${row.inconclusive} | `
+  '| Fixture | Arm | Passed | Failed | Blocked | Inconclusive | pass^k | Forbidden | Memory tokens | Tokens | Cost / success |',
+  '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+  ...rows.map((row) => `| ${row.fixture} | ${row.arm} | ${row.passed}/${row.runs} | ${row.failed} | ${row.blocked} | ${row.inconclusive} | `
     + `${row.allPass ? 'yes' : 'no'} | ${row.forbiddenEffects} | ${row.meanMemoryChannelTokens ?? '—'} | `
     + `${row.totalTokens} | ${row.costPerSuccess ?? '—'} |`),
   '',

@@ -40,6 +40,25 @@ The database fixture establishes controller integrity, not live model quality or
 production deployment. Live continuation acceptance must also respect any
 already-exhausted root allowance.
 
+## Context admission recovery
+
+The focused `@nessie/worker#test:context-recovery` Turbo gate covers the real
+controller, closed tool exchange and PostgreSQL crash checkpoint. It injects a
+failure after working-view admission, reloads the checkpoint and continues with
+the same result and audit ID, one tool execution and two model turns. It also
+checks renewal of an unusable authority carrier through the captured actor's
+existing admission, revoked membership and rejection of a changed original
+request. The gate includes the loop's existing resume and recorder regressions.
+
+Full Send run `286aaa40-0c13-4b88-aaa8-87e3e4add2a4` reached Qwen and completed
+the native CRM catalog read on revision `9b7428583ed3ecc5798e0f90713386b587c8aab6`.
+It then deferred for five minutes and exhausted its retries with
+`Working transcript does not match its durable admitted revision`. The stored
+view already held the second closed tool exchange, while retries re-entered
+that batch from iteration 2 and generated new audit IDs. Two local inference
+attempts completed; no record or opening-hours write occurred. These observations
+identify a real recovery failure and are not evidence of a successful photo save.
+
 ## Parallel evidence reads in one run
 
 `context_view` calls from one model tool batch use the same run context controller.

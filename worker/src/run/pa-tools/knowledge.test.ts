@@ -51,6 +51,16 @@ test('kb_search degrades to lexical-only search when embed() throws', async () =
   assert.match(result.outputPreview, /No knowledge-base pages matched/)
 })
 
+test('empty search distinguishes an unscoped search from a scoped miss without claiming absence', async () => {
+  const context = makeContext(buildFakePrisma())
+  const broad = await runKbSearchTool(context, { query: 'missing memo' })
+  assert.match(broad.outputPreview, /across spaces; no space, project or ticket filter/i)
+  assert.match(broad.outputPreview, /not proof that no document exists/)
+  const scoped = await runKbSearchTool(context, { query: 'missing memo', spaceId: 'space-1', taskId: 'task-1' })
+  assert.match(scoped.outputPreview, /filters: space, ticket/)
+  assert.doesNotMatch(scoped.outputPreview, /across spaces/)
+})
+
 test('kb_page_read denies an agent viewer when the page itself is restricted', async () => {
   const page = buildPageRow({ sensitivityTier: 'restricted' })
   const space = buildSpaceRow({ visibility: 'organization' })
