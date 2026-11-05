@@ -180,8 +180,11 @@ runDatabaseTest('ordinary recall omits the current captured request and preserve
       userId: s.devId, content: thought.content } })
     const earlier = await message()
     const current = await message()
-    const metadata = (source: string) => ({ memory_origin: 'user_authored_team_message', source_message_id: source })
-    await prisma.thought.update({ where: { id }, data: { metadata: metadata(earlier.id) } })
+    const metadata = (source: string) => ({ memory_origin: 'user_authored_team_message', source_message_id: source,
+      source_channel_id: room.channelId, source_thread_id: thread.id, source_audience: 'channel' })
+    await prisma.thought.update({ where: { id }, data: { metadata: metadata(earlier.id), ownerType: 'user',
+      ownerId: s.devId, userId: s.devId, audienceType: 'user', audienceId: s.devId, visibility: 'private',
+      threadId: thread.id, memoryCategory: 'intent' } })
     const previous = await toolRun(prisma, pool, s, room, { live: true, userId: s.devId, messageId: current.id })
     const history = await runMemorySearchTool(previous.context, { query: 'spend', limit: 20 })
     assert.ok(memoryIdsIn(history).includes(id))
