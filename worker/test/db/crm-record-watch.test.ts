@@ -98,21 +98,49 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
     target: 'me', agentId: null }, events: [{ ...event('13', 'unlink'), relation_type: 'task_about' }],
     actor, requestId: randomUUID() })
   assert.equal(judged.match, false)
+  await prisma.commsCrmRecordWatch.update({ where: { id: watch.id }, data: { cursor: '10' } })
+  events = [{ ...event('11', 'schema'), group_id: randomUUID(), record: null,
+    attribute: null, old_value: null, new_value: { object_type: 'company', schema_version: 2 } }]
+  let labelReads = 0, labelUnavailable = true
+  deps.readRecordLabel = async (_connection, current, admittedActor) => {
+    labelReads += 1
+    assert.equal(current.recordId, watch.recordId)
+    assert.equal(admittedActor.actor.actorId, user.id)
+    if (labelUnavailable) throw new Error('temporary current-record read failure')
+    return 'Test [business](https://untrusted.invalid)'
+  }
+  await checkCrmRecordWatch(deps, await load())
+  assert.equal((await load()).cursor, '10', 'a failed current label read preserves the schema event')
+  assert.equal((await load()).health, 'unavailable')
+  assert.equal(await count(), 2, 'no anonymous schema notice on a failed read')
+  labelUnavailable = false
+  await checkCrmRecordWatch(deps, await load())
+  assert.equal(await count(), 3)
+  assert.equal(labelReads, 2)
+  const schemaReceipt = await prisma.commsCrmWatchDelivery.findFirstOrThrow({
+    where: { watchId: watch.id }, orderBy: { createdAt: 'desc' } })
+  const schemaNotice = await prisma.message.findUniqueOrThrow({ where: { id: schemaReceipt.id } })
+  assert.ok(schemaNotice.content.includes('Test \\[business\\]\\(https://untrusted.invalid\\)'))
+  assert.equal(schemaNotice.content.includes('PRIVATE HUMAN VALUE'), false)
+  await checkCrmRecordWatch(deps, await load())
+  assert.equal(labelReads, 2, 'quiet sweeps do not read the current record')
   const target = await prisma.agent.create({ data: { organizationId: org.id, teamId: team.id,
     projectId: project.id, ownerUserId: user.id, name: 'Account watcher',
     agentKind: 'shared', visibility: 'team' } })
   await prisma.commsCrmRecordWatch.update({ where: { id: watch.id }, data: { cursor: '10',
     revision: { increment: 1 }, level: 'any', target: 'agent', agentId: target.id } })
-  events = [{ ...event('11'), group_id: randomUUID() }]
+  events = [{ ...event('11', 'schema'), group_id: randomUUID(), record: null }]
   await checkCrmRecordWatch(deps, await load())
   const agentReceipt = await prisma.commsCrmWatchDelivery.findFirstOrThrow({
     where: { watchId: watch.id }, orderBy: { createdAt: 'desc' } })
   const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: agentReceipt.id } })
   assert.equal(kickoff.role, 'system')
   assert.equal(kickoff.content.includes('PRIVATE HUMAN VALUE'), false)
+  assert.equal(kickoff.content.includes('untrusted.invalid'), false)
+  assert.equal(labelReads, 2, 'agent notifications receive references without a human label read')
   assert.match(kickoff.content, new RegExp(watch.recordId))
   assert.equal(await prisma.run.count({ where: { agentId: target.id, threadId: kickoff.threadId } }), 1)
-  assert.equal(await count(), 3)
+  assert.equal(await count(), 4)
 
   // An owned historical clock makes this real sweep independent of other
   // fixtures' normally dated watches, without editing their rows or cursors.

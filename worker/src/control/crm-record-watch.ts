@@ -5,7 +5,7 @@ import { prepareSavedActorAuthority, type HumanAuthorityAdmission, type LedgerId
 import { CrmWatchConfigSchema, type CrmWatchEvent, type AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { DeepCrmConnection } from '../run/deepcrm-transport.js'
-import { readCrmWatchFeed, type CrmWatchWithAuthority } from './crm-record-watch-feed.js'
+import { readCrmWatchFeed, readCrmWatchRecordLabel, type CrmWatchWithAuthority } from './crm-record-watch-feed.js'
 import { CrmWatchCriteriaError, crmWatchJudgementHealth, judgeCrmRecordWatch } from './crm-record-watch-judge.js'
 import { deliverCrmRecordWatch } from './crm-record-watch-delivery.js'
 
@@ -14,6 +14,7 @@ export type CrmRecordWatchDeps = {
   prisma: PrismaClient; pool: SweepLockPool; connection: DeepCrmConnection;
   humanAuthorityAdmission?: HumanAuthorityAdmission; ledgerIdentity?: LedgerIdentityService | null;
   readFeed?: typeof readCrmWatchFeed; judge?: typeof judgeCrmRecordWatch;
+  readRecordLabel?: typeof readCrmWatchRecordLabel;
   prepareAuthority?: typeof prepareSavedActorAuthority; now?: () => Date;
 }
 const groupKey = (event: CrmWatchEvent) => event.group_id ?? event.id
@@ -76,7 +77,7 @@ const completeTail = async (read: (cursor: string) => Promise<Feed>, first: CrmW
 const persistGroup = async (deps: CrmRecordWatchDeps, watch: CrmWatchWithAuthority,
   authority: PreparedSavedActorAuthority, actor: AuthorizedActionContext,
   input: { expectedCursor: string; cursor: string; events: CrmWatchEvent[]; match: boolean;
-    summary: string; now: Date }): Promise<boolean> => deps.prisma.$transaction(async tx => {
+    summary: string; recordLabel?: string; now: Date }): Promise<boolean> => deps.prisma.$transaction(async tx => {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`crm-watch:${watch.userId}:${watch.recordId}`}, 0))`
   const current = await tx.commsCrmRecordWatch.findFirst({ where: { id: watch.id,
     organizationId: watch.organizationId, teamId: watch.teamId, userId: watch.userId,
@@ -90,6 +91,7 @@ const persistGroup = async (deps: CrmRecordWatchDeps, watch: CrmWatchWithAuthori
       const deliveryId = randomUUID()
       await tx.commsCrmWatchDelivery.create({ data: { id: deliveryId, watchId: watch.id, eventKey } })
       const label = input.events.find(event => event.record?.id === watch.recordId)?.record?.display_name
+        || input.recordLabel
       const summary = input.summary || (label ? label.slice(0, 500).replace(/([\\`*_{}[\]()<>])/gu, '\\$1') : '')
       await deliverCrmRecordWatch(tx, { watch: current, actor, deliveryId, summary,
         eventIds: input.events.map(event => event.id), structure: watch.level === 'structure' })
@@ -150,8 +152,13 @@ export const checkCrmRecordWatch = async (deps: CrmRecordWatchDeps, watch: CrmWa
     } catch (error) { await setHealth(deps, watch, crmWatchJudgementHealth(error), now); return }
     const next = events.at(-1)!.seq
     try {
+      const needsLabel = decision.match && watch.target === 'me' && !decision.summary
+        && events.some(event => event.kind === 'schema')
+        && !events.some(event => event.record?.id === watch.recordId && event.record.display_name)
+      const recordLabel = needsLabel
+        ? await (deps.readRecordLabel ?? readCrmWatchRecordLabel)(deps.connection, watch, actor) : undefined
       if (!await persistGroup(deps, watch, authority, actor, { expectedCursor: cursor, cursor: next,
-        events, ...decision, now })) return
+        events, ...decision, recordLabel, now })) return
     } catch (error) {
       await setHealth(deps, watch, error instanceof Error && error.message === 'CRM_WATCH_AGENT_UNAVAILABLE'
         ? 'agent_unavailable' : 'unavailable', now); return

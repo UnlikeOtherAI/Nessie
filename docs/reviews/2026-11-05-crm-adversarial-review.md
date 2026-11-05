@@ -1,6 +1,6 @@
 # CRM adversarial review
 
-Two rounds with a separate Sol agent reviewed the shipped DeepCRM-only storage,
+The first two rounds with a separate Sol agent reviewed the shipped DeepCRM-only storage,
 Monica-inspired person summaries, timeline, relationships and follow-ups, saved
 record watches and DeepCRM event filtering. The review used the scoped first-parent
 changes from Nessie PRs 1550, 1556 and 1558 and DeepCRM PR 9, then inspected the
@@ -22,6 +22,11 @@ remaining actionable defect in the repairs.
 - Concurrent schema definitions within one transaction exposed a shared sequence
   allocation race. The common allocator and schema-version increment now use
   atomic `UPDATE ... RETURNING`; the regression keeps the concurrent operations.
+- Production field add, relabel and archive each delivered a structural notice,
+  but the compact schema event left its business name blank. A third usability pass
+  addressed this: personal notices resolve the current authorized display name,
+  escape it and retain the pending cursor if that read fails. Agent notices remain
+  references only, with no extra human record read or durable label cache.
 
 The parent independently inspected the native allocator, transaction boundaries,
 affected relation endpoints and filtering. Sol's second pass checked both repairs,
@@ -63,4 +68,10 @@ timeouts, expired transactions and one PostgreSQL connection failure. Nested
 workers were also starved at BelowNormal priority; this does not establish the
 cause of every failure, and the run is not a final-revision pass. Exact-revision
 CI evidence is separate from that local run.
-Production Fields-to-watch delivery follows deployment and is not claimed here.
+Production DeepCRM `4b36421288493df4f262519a8b98df1cc651feba` passed API/worker
+image and health checks. In the signed-in internal browser, Fields add, relabel and
+archive each delivered a new structural-watch message; Open record reached the
+correct synthetic business. Archive cancellation kept the field, final archive
+hid it, and the verification watch was paused. Nessie was still `a7a752b53210`
+during this producer check, so it exposed the missing-label issue described above;
+post-repair delivery is recorded in the pull request after deployment.
