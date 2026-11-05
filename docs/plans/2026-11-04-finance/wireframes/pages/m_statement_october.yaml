@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13330
+        - id: row_19561
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13328
+            - id: button_19559
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_statements
-            - id: icon_13329
+            - id: icon_19560
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13327
+            - id: heading_19558
               component: heading
               props:
                 text: October statement
                 level: 1
               size:
                 width: 180
-            - id: button_13326
+            - id: button_19557
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13335
+        - id: divider_19566
           component: divider
           props: {}
         - id: badge_2719
@@ -162,10 +162,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13336
+        - id: text_19567
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_19568
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_19569
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -176,16 +198,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13331
+        - id: heading_19562
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13332
+        - id: paragraph_19563
           component: paragraph
           props:
             text: October statement
-        - id: button_13325
+        - id: button_19556
           component: button
           props:
             label: Ask agent
@@ -198,7 +220,7 @@ page:
               value: October statement · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13333
+        - id: button_19564
           component: button
           props:
             label: Close panel

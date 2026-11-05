@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10512
+        - id: row_16242
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10510
+            - id: button_16240
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice
-            - id: icon_10511
+            - id: icon_16241
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10509
+            - id: heading_16239
               component: heading
               props:
                 text: INV-014 · history
                 level: 1
               size:
                 width: 180
-            - id: button_10508
+            - id: button_16238
               component: button
               props:
                 label: Help / chat
@@ -57,19 +57,82 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10520
+        - id: divider_16250
           component: divider
           props: {}
-        - id: paragraph_1982
+        - id: paragraph_4033
           component: paragraph
           props:
-            text: 4 November · £750.00 GBP payment linked · remaining £0.00
+            text: Full credit recorded against INV-014 · £1,200.00. Original payments retained.
           visibility:
             condition:
               type: state_equals
               scope: app
-              key: invoice_014_paid
+              key: invoice_014_credited
               equals: true
+        - id: paragraph_4034
+          component: paragraph
+          props:
+            text: Refund recorded once and linked to the credit note.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_refunded
+              equals: true
+        - id: paragraph_3574
+          component: paragraph
+          props:
+            text: >-
+              4 November · actual incoming bank entry £800.00. £750.00 allocated to INV-014; £50.00 remains
+              unallocated. Earlier £450.00 payment retained.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_overage
+              equals: true
+        - id: paragraph_3575
+          component: paragraph
+          props:
+            text: "Full credit recorded: £1,200.00; original invoice and payments retained."
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: paid_credit_recorded
+              equals: true
+        - id: paragraph_3576
+          component: paragraph
+          props:
+            text: "Linked refund: £1,200.00 outgoing, 5 November; original payments and credit remain."
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: paid_refund_recorded
+              equals: true
+        - id: stack_3573
+          component: stack
+          props:
+            gap: 12
+          children:
+            - id: paragraph_1982
+              component: paragraph
+              props:
+                text: 4 November · £750.00 GBP payment linked · remaining £0.00
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: invoice_014_standard_paid
+                  equals: true
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_overage
+              equals: false
         - id: list_1029
           component: list
           props:
@@ -84,10 +147,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10521
+        - id: text_16251
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_16252
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_16253
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -98,31 +183,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10513
+        - id: heading_16243
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10514
+        - id: paragraph_16244
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_10515
+        - id: divider_16245
           component: divider
           props: {}
-        - id: heading_10516
+        - id: heading_16246
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10517
+        - id: paragraph_16247
           component: paragraph
           props:
             text: INV-014 · history
-        - id: button_10507
+        - id: button_16237
           component: button
           props:
             label: Ask agent
@@ -135,7 +220,7 @@ page:
               value: INV-014 · history · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10518
+        - id: button_16248
           component: button
           props:
             label: Close panel

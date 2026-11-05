@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9321
+        - id: row_14872
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9319
+            - id: button_14870
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_ready_queue
-            - id: icon_9320
+            - id: icon_14871
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9318
+            - id: heading_14869
               component: heading
               props:
                 text: Harbour Cafe · HC-018
                 level: 1
               size:
                 width: 180
-            - id: button_9317
+            - id: button_14868
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9333
+        - id: divider_14884
           component: divider
           props: {}
         - id: badge_360
@@ -66,9 +66,20 @@ page:
             text: Ready
             variant: outline
         - id: paragraph_361
-          component: paragraph
+          component: stack
           props:
-            text: 1 November 2026 · £24.60 GBP · Meals
+            gap: 4
+          children:
+            - id: paragraph_14885
+              component: paragraph
+              props:
+                text: "1 November 2026 · £24.60 GBP · "
+            - id: paragraph_14886
+              component: paragraph
+              props:
+                text: "{{appState.harbour_category}}"
+              stateBindings:
+                text: "{{appState.harbour_category}}"
         - id: section_368
           component: section
           props:
@@ -153,10 +164,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9334
+        - id: text_14887
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_14888
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_14889
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -167,44 +200,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_9322
+        - id: heading_14873
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9323
+        - id: paragraph_14874
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_9324
+        - id: paragraph_14875
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_9325
+        - id: paragraph_14876
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_9326
+        - id: paragraph_14877
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_9327
+        - id: paragraph_14878
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_9328
+        - id: divider_14879
           component: divider
           props: {}
-        - id: heading_9329
+        - id: heading_14880
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9330
+        - id: paragraph_14881
           component: paragraph
           props:
             text: Harbour Cafe · HC-018
-        - id: button_9316
+        - id: button_14867
           component: button
           props:
             label: Ask agent
@@ -217,7 +250,7 @@ page:
               value: Harbour Cafe · HC-018 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9331
+        - id: button_14882
           component: button
           props:
             label: Close panel

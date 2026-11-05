@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11996
+        - id: row_18016
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11994
+            - id: button_3487
               component: button
               props:
                 label: Back
@@ -36,54 +36,177 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_11995
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: finance_actor
+                  equals: CFO
+            - id: button_3488
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_personal
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: finance_actor
+                  equals: Personal assistant
+            - id: icon_18015
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11993
+            - id: heading_18014
               component: heading
               props:
-                text: CFO · request received
+                text: Finance conversation
                 level: 1
               size:
                 width: 180
-        - id: divider_11999
+        - id: divider_18019
           component: divider
           props: {}
-        - id: text_1907
-          component: text
+        - id: paragraph_3477
+          component: stack
+          props:
+            gap: 4
+          children:
+            - id: paragraph_18025
+              component: paragraph
+              props:
+                text: "Agent: "
+            - id: paragraph_18026
+              component: paragraph
+              props:
+                text: "{{appState.finance_actor}}"
+              stateBindings:
+                text: "{{appState.finance_actor}}"
+        - id: paragraph_3132
+          component: paragraph
           props:
             text: "{{appState.finance_context}}"
           stateBindings:
             text: "{{appState.finance_context}}"
-        - id: paragraph_1908
+        - id: paragraph_3133
           component: paragraph
           props:
-            text: >-
-              Your message stays in this conversation with the current team and record selection. In
-              production the agent responds to your request; this prototype shows the representative review,
-              file and chart paths below.
-        - id: row_1913
-          component: row
+            text: Your request remains attached to this record or selection in the current team.
+        - id: paragraph_3134
+          component: stack
           props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 4
           children:
-            - id: button_1912
+            - id: paragraph_18027
+              component: paragraph
+              props:
+                text: "Requested action: "
+            - id: paragraph_18028
+              component: paragraph
+              props:
+                text: "{{appState.finance_task}}"
+              stateBindings:
+                text: "{{appState.finance_task}}"
+        - id: button_3136
+          component: button
+          props:
+            label: Continue conversation
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_request
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: finance_actor
+              equals: CFO
+        - id: button_3137
+          component: button
+          props:
+            label: Continue conversation
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_personal
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: finance_actor
+              equals: Personal assistant
+        - id: divider_18020
+          component: divider
+          props: {}
+        - id: section_18024
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_18021
               component: button
               props:
-                label: Back to message
-                variant: secondary
+                label: Receipt-category proposal for three selected receipts
+                variant: link
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_agent_request
+                  targetRoute: m_agent_review
+            - id: button_18022
+              component: button
+              props:
+                label: File request for ready receipts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_export
+            - id: button_18023
+              component: button
+              props:
+                label: Custom chart request
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_chart
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12000
+        - id: text_18029
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_18030
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_18031
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu

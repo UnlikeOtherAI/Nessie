@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6415
+        - id: row_8365
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6413
+            - id: button_8363
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_issued
-            - id: icon_6414
+            - id: icon_8364
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6412
+            - id: heading_8362
               component: heading
               props:
                 text: Send invoice to Oak & Co
                 level: 1
-        - id: divider_6418
+        - id: divider_8368
           component: divider
           props: {}
         - id: paragraph_1713
@@ -97,15 +97,6 @@ page:
                   value: true
                 - type: navigation
                   targetRoute: agent_sent
-            - id: button_1718
-              component: button
-              props:
-                label: Edit message
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: agent_request
             - id: button_1719
               component: button
               props:
@@ -115,16 +106,57 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_issued
+        - id: divider_8369
+          component: divider
+          props: {}
+        - id: section_8372
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_8370
+              component: button
+              props:
+                label: Delivery response lost
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoice_delivery_uncertain
+            - id: button_8371
+              component: button
+              props:
+                label: Mailbox access rejected
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoice_delivery_failed
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6419
+        - id: text_8373
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_8374
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6420
+        - id: nav_8375
           component: nav
           props:
             items:
@@ -150,7 +182,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6421
+        - id: nav_8376
           component: nav
           props:
             items:

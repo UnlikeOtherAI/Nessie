@@ -62,9 +62,9 @@ No production Finance code or live flag mutation before user review. No embedded
 
 WF CLI schema validation and static build must pass. Headless Playwright must visit every route, click each navigation/action edge and check relevant multi-step journeys at 1280px and 390px. Review findings and adopted/deferred decisions are recorded alongside the prototype. Screenshots are evidence of this mock interface only; they do not prove backend functionality.
 
-The prototype contains 330 named screens and states, including the grouped review index, each with desktop and phone routes. The review map links every state; ordinary navigation starts at Finance overview. Error examples and fixed asynchronous outcomes live in the review map or a labelled prototype strip, separate from proposed product controls.
+The prototype contains 547 named screens and states, including the grouped review index, each with desktop and phone routes. The review map links every state; ordinary navigation starts at Finance overview. Error examples and fixed asynchronous outcomes live in the review map or a labelled prototype strip, separate from proposed product controls.
 
-This is a scenario prototype. Forms accept edits, but most Continue/Save actions open a curated sample outcome rather than calculating or storing arbitrary input. Invoice send/payment examples retain their illustrated status during navigation. Chat demonstrates request, proposal, approval and file outcomes; it does not invoke a live agent. Sample file previews do not generate real exports. These limits must not be represented as completed production capabilities.
+This is a scenario prototype. Forms accept edits, but most Continue/Save actions open a curated sample outcome rather than calculating or storing arbitrary input. The named receipt review/category/duplicate decisions, evidence links, account archive/restore, invoice lifecycle, supplier payments and customer credit/refund examples retain their illustrated outcomes during navigation. Chat demonstrates request, proposal, approval and file outcomes; it does not invoke a live agent. Sample file previews do not generate real exports. These limits must not be represented as completed production capabilities.
 
 ### Reproduce the preview
 
@@ -84,3 +84,15 @@ For a focused correction, set `WF_REVIEW_ROUTE_IDS` to comma-separated route IDs
 without the `m_` prefix. Both desktop and phone variants run, followed by the
 invoice and access-loss journeys. Record the preceding full run and the focused
 revision separately; a focused result is not a new full-suite pass.
+For the full sweep, optional `WF_REVIEW_SHARDS=4` uses four isolated browser
+contexts per viewport on Maxis. Every independent edge starts from its source
+fixture; the continuous journey suite owns stateful multi-step checks.
+
+Run `node docs/plans/2026-11-04-finance/verify-journeys.cjs` with the same
+environment for continuous record-specific journeys, including leave/reopen,
+recovery, actor and team continuity. Each case starts a fresh prototype session;
+steps within a case preserve its state. Optional `WF_CAPTURE_MANIFEST` names a
+JSON file with `captureIds` for visibly changed routes only. This limits
+screenshots, while geometry and journey assertions still run on every visited
+screen. See [the journey audit](journey-audit.md) for the upstream benchmark,
+review rounds and current verification.

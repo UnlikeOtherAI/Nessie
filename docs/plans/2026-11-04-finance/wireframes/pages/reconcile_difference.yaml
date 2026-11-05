@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4796
+        - id: row_6645
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4794
+            - id: button_6643
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reconcile_match
-            - id: icon_4795
+            - id: icon_6644
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4793
+            - id: heading_6642
               component: heading
               props:
                 text: Resolve £24.60 difference
                 level: 1
-            - id: button_4792
+            - id: button_6641
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_difference
-        - id: divider_4803
+        - id: divider_6652
           component: divider
           props: {}
-        - id: split_4802
+        - id: split_6651
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4801
+            - id: stack_6650
               component: stack
               props:
                 gap: 20
@@ -144,7 +144,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transaction_new
-            - id: section_4800
+            - id: section_6649
               component: section
               props: {}
               surface: false
@@ -165,16 +165,16 @@ page:
                   sizeKey: help_size_reconcile_difference
                   collapsedKey: help_reconcile_difference
               children:
-                - id: heading_4797
+                - id: heading_6646
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4798
+                - id: paragraph_6647
                   component: paragraph
                   props:
                     text: Resolve £24.60 difference
-                - id: button_4791
+                - id: button_6640
                   component: button
                   props:
                     label: Ask agent
@@ -185,9 +185,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Resolve £24.60 difference · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Resolve £24.60 difference · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4799
+                - id: button_6648
                   component: button
                   props:
                     label: Close panel
@@ -201,13 +213,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4804
+        - id: text_6653
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_6654
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4805
+        - id: nav_6655
           component: nav
           props:
             items:
@@ -233,7 +256,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4806
+        - id: nav_6656
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13354
+        - id: row_19589
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13352
+            - id: button_19587
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_13353
+            - id: icon_19588
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13351
+            - id: heading_19586
               component: heading
               props:
                 text: INV-013 · paid
                 level: 1
               size:
                 width: 180
-            - id: button_13350
+            - id: button_19585
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13359
+        - id: divider_19594
           component: divider
           props: {}
         - id: badge_2775
@@ -81,10 +81,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13360
+        - id: text_19595
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_19596
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_19597
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -95,16 +117,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13355
+        - id: heading_19590
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13356
+        - id: paragraph_19591
           component: paragraph
           props:
             text: INV-013 · paid
-        - id: button_13349
+        - id: button_19584
           component: button
           props:
             label: Ask agent
@@ -117,7 +139,7 @@ page:
               value: INV-013 · paid · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13357
+        - id: button_19592
           component: button
           props:
             label: Close panel

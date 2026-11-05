@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13758
+        - id: row_23214
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13756
+            - id: button_23212
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_13757
+            - id: icon_23213
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13755
+            - id: heading_23211
               component: heading
               props:
                 text: Access · review 1
                 level: 1
               size:
                 width: 180
-        - id: divider_13761
+        - id: divider_23217
           component: divider
           props: {}
-        - id: button_3260
+        - id: button_5013
           component: button
           props:
             label: Finance is unavailable
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_finance_off
-        - id: button_3261
+        - id: button_5014
           component: button
           props:
             label: Your access changed
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_access_lost
-        - id: button_3262
+        - id: button_5015
           component: button
           props:
             label: Switch team
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_team_switch
-        - id: button_3263
+        - id: button_5016
           component: button
           props:
             label: Finance · Retail team
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_team_other
-        - id: button_3264
+        - id: button_5017
           component: button
           props:
             label: OfficeLab · changes not saved
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_offline
-        - id: button_3265
+        - id: button_5018
           component: button
           props:
             label: OfficeLab · OL-1082 · view only
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_permission_readonly
-        - id: button_3266
+        - id: button_5019
           component: button
           props:
             label: Choose an available team
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_permitted_teams
-        - id: button_3267
+        - id: button_5020
           component: button
           props:
             label: Set up Retail Finance
@@ -123,3 +123,39 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_setup
+        - id: button_5021
+          component: button
+          props:
+            label: Available team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_switch
+        - id: button_5022
+          component: button
+          props:
+            label: Finance menu · Retail
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_menu
+        - id: button_5023
+          component: button
+          props:
+            label: Receipts · Retail
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_receipts
+        - id: button_5024
+          component: button
+          props:
+            label: Transactions · Retail
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_transactions

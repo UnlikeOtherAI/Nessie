@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4190
+        - id: row_6003
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4188
+            - id: button_6001
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_queue
-            - id: icon_4189
+            - id: icon_6002
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4187
+            - id: heading_6000
               component: heading
               props:
                 text: Eurotrain · ET-432
                 level: 1
-            - id: button_4186
+            - id: button_5999
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_fx
-        - id: divider_4204
+        - id: divider_6017
           component: divider
           props: {}
-        - id: split_4203
+        - id: split_6016
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4202
+            - id: stack_6015
               component: stack
               props:
                 gap: 20
@@ -111,6 +111,10 @@ page:
                         variant: primary
                         size: lg
                       interaction:
+                        - type: set_state
+                          scope: app
+                          stateKey: euro_ready
+                          value: true
                         - type: navigation
                           targetRoute: receipt_fx_ready
                     - id: button_1996
@@ -122,7 +126,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: exchange_rates
-            - id: section_4201
+            - id: section_6014
               component: section
               props: {}
               surface: false
@@ -143,44 +147,44 @@ page:
                   sizeKey: help_size_receipt_fx
                   collapsedKey: help_receipt_fx
               children:
-                - id: heading_4191
+                - id: heading_6004
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4192
+                - id: paragraph_6005
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_4193
+                - id: paragraph_6006
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_4194
+                - id: paragraph_6007
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_4195
+                - id: paragraph_6008
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_4196
+                - id: paragraph_6009
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_4197
+                - id: divider_6010
                   component: divider
                   props: {}
-                - id: heading_4198
+                - id: heading_6011
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4199
+                - id: paragraph_6012
                   component: paragraph
                   props:
                     text: Eurotrain · ET-432
-                - id: button_4185
+                - id: button_5998
                   component: button
                   props:
                     label: Ask agent
@@ -191,9 +195,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Eurotrain · ET-432 · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Eurotrain · ET-432 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4200
+                - id: button_6013
                   component: button
                   props:
                     label: Close panel
@@ -207,13 +223,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4205
+        - id: text_6018
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_6019
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4206
+        - id: nav_6020
           component: nav
           props:
             items:
@@ -239,7 +266,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4207
+        - id: nav_6021
           component: nav
           props:
             items:

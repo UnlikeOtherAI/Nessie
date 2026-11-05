@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7717
+        - id: row_9749
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7715
+            - id: button_9747
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: templates
-            - id: icon_7716
+            - id: icon_9748
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7714
+            - id: heading_9746
               component: heading
               props:
                 text: Income template
                 level: 1
-            - id: button_7713
+            - id: button_9745
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_template_income
-        - id: divider_7727
+        - id: divider_9759
           component: divider
           props: {}
-        - id: split_7726
+        - id: split_9758
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7725
+            - id: stack_9757
               component: stack
               props:
                 gap: 20
@@ -78,7 +78,7 @@ page:
                   component: input
                   props:
                     label: Payer
-                    value: Oak & Co
+                    value: Harbour Studio
                     inputType: text
                 - id: select_2198
                   component: select
@@ -126,7 +126,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: income_new
-            - id: section_7724
+            - id: section_9756
               component: section
               props: {}
               surface: false
@@ -147,31 +147,31 @@ page:
                   sizeKey: help_size_template_income
                   collapsedKey: help_template_income
               children:
-                - id: heading_7718
+                - id: heading_9750
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_7719
+                - id: paragraph_9751
                   component: paragraph
                   props:
                     text: >-
                       Schedules create dated bookkeeping entries, not bank payments. Review the next
                       occurrences, currency and account before saving. Pausing leaves existing entries intact;
                       missed entries require an explicit decision.
-                - id: divider_7720
+                - id: divider_9752
                   component: divider
                   props: {}
-                - id: heading_7721
+                - id: heading_9753
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7722
+                - id: paragraph_9754
                   component: paragraph
                   props:
                     text: Income template
-                - id: button_7712
+                - id: button_9744
                   component: button
                   props:
                     label: Ask agent
@@ -182,9 +182,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Income template · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Income template · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7723
+                - id: button_9755
                   component: button
                   props:
                     label: Close panel
@@ -198,13 +210,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7728
+        - id: text_9760
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_9761
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7729
+        - id: nav_9762
           component: nav
           props:
             items:
@@ -230,7 +253,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7730
+        - id: nav_9763
           component: nav
           props:
             items:

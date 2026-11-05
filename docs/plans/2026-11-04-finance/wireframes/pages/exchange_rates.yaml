@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5972
+        - id: row_7886
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5970
+            - id: button_7884
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_5971
+            - id: icon_7885
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5969
+            - id: heading_7883
               component: heading
               props:
                 text: Exchange rates
                 level: 1
-            - id: button_5968
+            - id: button_7882
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_exchange_rates
-        - id: divider_5979
+        - id: divider_7893
           component: divider
           props: {}
-        - id: split_5978
+        - id: split_7892
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5977
+            - id: stack_7891
               component: stack
               props:
                 gap: 20
@@ -124,6 +124,20 @@ page:
                         variant: secondary
                         size: lg
                       interaction:
+                        - type: set_state
+                          scope: app
+                          stateKey: finance_context
+                          value: >-
+                            Studio · EUR → GBP · dated 2 November 2026 · original EUR values retained · Studio
+                            team
+                        - type: set_state
+                          scope: app
+                          stateKey: finance_task
+                          value: Ask agent to find a rate
+                        - type: set_state
+                          scope: app
+                          stateKey: finance_actor
+                          value: CFO
                         - type: navigation
                           targetRoute: agent_request
                 - id: paragraph_2443
@@ -132,7 +146,7 @@ page:
                     text: >-
                       Amounts without a rate stay out of GBP totals. Original amounts and currencies do not
                       change.
-            - id: section_5976
+            - id: section_7890
               component: section
               props: {}
               surface: false
@@ -153,16 +167,16 @@ page:
                   sizeKey: help_size_exchange_rates
                   collapsedKey: help_exchange_rates
               children:
-                - id: heading_5973
+                - id: heading_7887
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5974
+                - id: paragraph_7888
                   component: paragraph
                   props:
-                    text: Exchange rates
-                - id: button_5967
+                    text: Studio · EUR → GBP · dated 2 November 2026 · original EUR values retained
+                - id: button_7881
                   component: button
                   props:
                     label: Ask agent
@@ -172,10 +186,26 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Exchange rates · Studio team
+                      value: >-
+                        Studio · EUR → GBP · dated 2 November 2026 · original EUR values retained · Studio
+                        team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: >-
+                        Studio · EUR → GBP · dated 2 November 2026 · original EUR values retained · Studio
+                        team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5975
+                - id: button_7889
                   component: button
                   props:
                     label: Close panel
@@ -189,13 +219,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5980
+        - id: text_7894
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_7895
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5981
+        - id: nav_7896
           component: nav
           props:
             items:
@@ -221,7 +262,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5982
+        - id: nav_7897
           component: nav
           props:
             items:
