@@ -5,7 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { CrmWatchWriteSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { createCrmRecordWatchService } from '../src/services/comms/crm-records/watch.js'
 import { createDeepCrmAuthorityProvider } from '../src/services/comms/crm-records/deepcrm-authority.js'
-import type { DeepCrmHumanCall } from '../src/services/comms/deepcrm-human-call.js'
+import type { DeepCrmHumanCall } from '@nessie/mcp-manage'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('watch settings admit exact records, fence concurrent edits and resume from a fresh cursor', async t => {
