@@ -173,12 +173,18 @@ test('pairing, signed control traffic, and selected-folder enforcement work end 
       }
       if (path === '/api/executor-daemon/heartbeat') {
         assert.equal(body.connectionEpoch, connectionEpoch)
+        // The daemon signs whichever optional reports it had to send, each
+        // joining the payload exactly when present — `localMcp`, the folder
+        // sync summary, the machine's own load. Reconstructing from a fixed
+        // list meant a daemon that learned to report one more thing failed
+        // this check rather than the contract failing, so mirror the real
+        // intake: verify what arrived, minus the signature itself.
+        const { signature: heartbeatSignature, ...heartbeat } = body
         assertSignature(publicKey, 'nessie.executor.daemon.heartbeat.v1', {
+          ...heartbeat,
           connectionEpoch,
           executorId: body.executorId,
-          ...(body.localMcp === undefined ? {} : { localMcp: body.localMcp }),
-          observedAt: body.observedAt,
-        }, body.signature)
+        }, heartbeatSignature)
         send(response, { connectionEpoch, status: 'online' })
         return
       }
