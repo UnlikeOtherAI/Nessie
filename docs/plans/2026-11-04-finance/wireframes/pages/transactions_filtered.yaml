@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11534
+        - id: row_11535
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11532
+            - id: button_11533
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_filters
-            - id: icon_11533
+            - id: icon_11534
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11531
+            - id: heading_11532
               component: heading
               props:
                 text: Transactions · £120.00 GBP
                 level: 1
-            - id: button_11530
+            - id: button_11531
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions_filtered
-        - id: divider_11541
+        - id: divider_11542
           component: divider
           props: {}
-        - id: split_11540
+        - id: split_11541
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11539
+            - id: stack_11540
               component: stack
               props:
                 gap: 20
@@ -127,7 +127,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transactions
-            - id: section_11538
+            - id: section_11539
               component: section
               props: {}
               surface: false
@@ -148,16 +148,16 @@ page:
                   sizeKey: help_size_transactions_filtered
                   collapsedKey: help_transactions_filtered
               children:
-                - id: heading_11535
+                - id: heading_11536
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11536
+                - id: paragraph_11537
                   component: paragraph
                   props:
                     text: Transactions · £120.00 GBP
-                - id: button_11529
+                - id: button_11530
                   component: button
                   props:
                     label: Ask agent
@@ -182,7 +182,7 @@ page:
                       value: Transactions · £120.00 GBP · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11537
+                - id: button_11538
                   component: button
                   props:
                     label: Close panel
@@ -196,13 +196,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11542
+        - id: text_11543
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11543
+        - id: button_11544
           component: button
           props:
             label: Switch team
@@ -213,7 +213,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11544
+        - id: nav_11545
           component: nav
           props:
             items:
@@ -239,7 +239,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11545
+        - id: nav_11546
           component: nav
           props:
             items:

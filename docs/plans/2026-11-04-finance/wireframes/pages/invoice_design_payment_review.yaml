@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12078
+        - id: row_12079
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12076
+            - id: button_12077
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_design_payment
-            - id: icon_12077
+            - id: icon_12078
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12075
+            - id: heading_12076
               component: heading
               props:
                 text: Review £540.00 incoming entry
                 level: 1
-            - id: button_12074
+            - id: button_12075
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_payment_review
-        - id: divider_12085
+        - id: divider_12086
           component: divider
           props: {}
-        - id: split_12084
+        - id: split_12085
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12083
+            - id: stack_12084
               component: stack
               props:
                 gap: 20
@@ -95,7 +95,7 @@ page:
                       value: Paid · £0.00 outstanding · £540.00 invoice
                     - type: navigation
                       targetRoute: invoice_design_paid
-            - id: section_12082
+            - id: section_12083
               component: section
               props: {}
               surface: false
@@ -116,16 +116,16 @@ page:
                   sizeKey: help_size_invoice_design_payment_review
                   collapsedKey: help_invoice_design_payment_review
               children:
-                - id: heading_12079
+                - id: heading_12080
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12080
+                - id: paragraph_12081
                   component: paragraph
                   props:
                     text: Review £540.00 incoming entry
-                - id: button_12073
+                - id: button_12074
                   component: button
                   props:
                     label: Ask agent
@@ -150,7 +150,7 @@ page:
                       value: Review £540.00 incoming entry · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12081
+                - id: button_12082
                   component: button
                   props:
                     label: Close panel
@@ -164,13 +164,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12086
+        - id: text_12087
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12087
+        - id: button_12088
           component: button
           props:
             label: Switch team
@@ -181,7 +181,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12088
+        - id: nav_12089
           component: nav
           props:
             items:
@@ -207,7 +207,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12089
+        - id: nav_12090
           component: nav
           props:
             items:

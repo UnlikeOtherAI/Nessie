@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11857
+        - id: row_11858
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11855
+            - id: button_11856
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_remainder_issued
-            - id: icon_11856
+            - id: icon_11857
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11854
+            - id: heading_11855
               component: heading
               props:
                 text: Payment · remaining-line INV-015
                 level: 1
-            - id: button_11853
+            - id: button_11854
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_remainder_payment
-        - id: divider_11864
+        - id: divider_11865
           component: divider
           props: {}
-        - id: split_11863
+        - id: split_11864
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11862
+            - id: stack_11863
               component: stack
               props:
                 gap: 20
@@ -83,7 +83,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_remainder_payment_review
-            - id: section_11861
+            - id: section_11862
               component: section
               props: {}
               surface: false
@@ -104,16 +104,16 @@ page:
                   sizeKey: help_size_invoice_remainder_payment
                   collapsedKey: help_invoice_remainder_payment
               children:
-                - id: heading_11858
+                - id: heading_11859
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11859
+                - id: paragraph_11860
                   component: paragraph
                   props:
                     text: Payment · remaining-line INV-015
-                - id: button_11852
+                - id: button_11853
                   component: button
                   props:
                     label: Ask agent
@@ -138,7 +138,7 @@ page:
                       value: Payment · remaining-line INV-015 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11860
+                - id: button_11861
                   component: button
                   props:
                     label: Close panel
@@ -152,13 +152,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11865
+        - id: text_11866
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11866
+        - id: button_11867
           component: button
           props:
             label: Switch team
@@ -169,7 +169,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11867
+        - id: nav_11868
           component: nav
           props:
             items:
@@ -195,7 +195,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11868
+        - id: nav_11869
           component: nav
           props:
             items:

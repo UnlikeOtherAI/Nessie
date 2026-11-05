@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15438
+        - id: row_15439
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15436
+            - id: button_15437
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_templates
-            - id: icon_15437
+            - id: icon_15438
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15435
+            - id: heading_15436
               component: heading
               props:
                 text: Transaction template
                 level: 1
               size:
                 width: 180
-            - id: button_15434
+            - id: button_15435
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15446
+        - id: divider_15447
           component: divider
           props: {}
         - id: select_2192
@@ -157,13 +157,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15447
+        - id: text_15448
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15448
+        - id: button_15449
           component: button
           props:
             label: Switch team
@@ -174,7 +174,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15449
+        - id: button_15450
           component: button
           props:
             label: Finance menu
@@ -193,31 +193,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_15439
+        - id: heading_15440
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15440
+        - id: paragraph_15441
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: divider_15441
+        - id: divider_15442
           component: divider
           props: {}
-        - id: heading_15442
+        - id: heading_15443
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15443
+        - id: paragraph_15444
           component: paragraph
           props:
             text: Transaction template
-        - id: button_15433
+        - id: button_15434
           component: button
           props:
             label: Ask agent
@@ -230,7 +230,7 @@ page:
               value: Transaction template · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15444
+        - id: button_15445
           component: button
           props:
             label: Close panel

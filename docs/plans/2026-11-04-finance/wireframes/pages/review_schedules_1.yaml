@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13150
+        - id: row_13151
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13148
+            - id: button_13149
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13149
+            - id: icon_13150
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13147
+            - id: heading_13148
               component: heading
               props:
                 text: Schedules · review 1
                 level: 1
-        - id: divider_13153
+        - id: divider_13154
           component: divider
           props: {}
-        - id: button_4084
+        - id: button_4085
           component: button
           props:
             label: Scheduled entries
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: schedules
-        - id: button_4085
+        - id: button_4086
           component: button
           props:
             label: Studio rent
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: schedule
-        - id: button_4086
+        - id: button_4087
           component: button
           props:
             label: Scheduled entry
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: schedule_new
-        - id: button_4087
+        - id: button_4088
           component: button
           props:
             label: Studio rent · paused
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: schedule_paused
-        - id: button_4088
+        - id: button_4089
           component: button
           props:
             label: Resume Studio rent
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: schedule_resume
-        - id: button_4089
+        - id: button_4090
           component: button
           props:
             label: Software subscription · needs attention
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: schedule_failed
-        - id: button_4090
+        - id: button_4091
           component: button
           props:
             label: Transaction templates
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: templates
-        - id: button_4091
+        - id: button_4092
           component: button
           props:
             label: Transaction template
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: template_edit
-        - id: button_4092
+        - id: button_4093
           component: button
           props:
             label: Software subscription
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: software_schedule_edit
-        - id: button_4093
+        - id: button_4094
           component: button
           props:
             label: Software subscription · paused
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: software_schedule_paused
-        - id: button_4094
+        - id: button_4095
           component: button
           props:
             label: Software subscription · active
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: software_schedule_fixed
-        - id: button_4095
+        - id: button_4096
           component: button
           props:
             label: Weekly entry

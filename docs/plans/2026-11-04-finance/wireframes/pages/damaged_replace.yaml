@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10216
+        - id: row_10217
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10214
+            - id: button_10215
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_failed
-            - id: icon_10215
+            - id: icon_10216
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10213
+            - id: heading_10214
               component: heading
               props:
                 text: Replace Damaged_scan.pdf
                 level: 1
-            - id: button_10212
+            - id: button_10213
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_damaged_replace
-        - id: divider_10223
+        - id: divider_10224
           component: divider
           props: {}
-        - id: split_10222
+        - id: split_10223
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10221
+            - id: stack_10222
               component: stack
               props:
                 gap: 20
@@ -102,7 +102,7 @@ page:
                       value: Damaged_scan_clear.jpg
                     - type: navigation
                       targetRoute: damaged_processing
-            - id: section_10220
+            - id: section_10221
               component: section
               props: {}
               surface: false
@@ -123,16 +123,16 @@ page:
                   sizeKey: help_size_damaged_replace
                   collapsedKey: help_damaged_replace
               children:
-                - id: heading_10217
+                - id: heading_10218
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10218
+                - id: paragraph_10219
                   component: paragraph
                   props:
                     text: Replace Damaged_scan.pdf
-                - id: button_10211
+                - id: button_10212
                   component: button
                   props:
                     label: Ask agent
@@ -157,7 +157,7 @@ page:
                       value: Replace Damaged_scan.pdf · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10219
+                - id: button_10220
                   component: button
                   props:
                     label: Close panel
@@ -171,13 +171,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10224
+        - id: text_10225
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10225
+        - id: button_10226
           component: button
           props:
             label: Switch team
@@ -188,7 +188,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10226
+        - id: nav_10227
           component: nav
           props:
             items:
@@ -214,7 +214,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10227
+        - id: nav_10228
           component: nav
           props:
             items:

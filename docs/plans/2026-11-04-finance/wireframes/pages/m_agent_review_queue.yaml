@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19440
+        - id: row_19441
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19438
+            - id: button_19439
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_queue
-            - id: icon_19439
+            - id: icon_19440
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19437
+            - id: heading_19438
               component: heading
               props:
                 text: CFO · review four documents
                 level: 1
               size:
                 width: 180
-        - id: divider_19443
+        - id: divider_19444
           component: divider
           props: {}
         - id: paragraph_3153
@@ -62,7 +62,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_19447
+            - id: section_19448
               component: section
               props:
                 title: ""
@@ -71,19 +71,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_19444
-                  component: paragraph
-                  props:
-                    text: "Document: OL-1082"
                 - id: paragraph_19445
                   component: paragraph
                   props:
-                    text: "Proposal: Office supplies"
+                    text: "Document: OL-1082"
                 - id: paragraph_19446
                   component: paragraph
                   props:
+                    text: "Proposal: Office supplies"
+                - id: paragraph_19447
+                  component: paragraph
+                  props:
                     text: "Unresolved: Compare totals with original"
-            - id: section_19451
+            - id: section_19452
               component: section
               props:
                 title: ""
@@ -92,19 +92,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_19448
-                  component: paragraph
-                  props:
-                    text: "Document: ET-432"
                 - id: paragraph_19449
                   component: paragraph
                   props:
-                    text: "Proposal: Travel"
+                    text: "Document: ET-432"
                 - id: paragraph_19450
                   component: paragraph
                   props:
+                    text: "Proposal: Travel"
+                - id: paragraph_19451
+                  component: paragraph
+                  props:
                     text: "Unresolved: Currency retained"
-            - id: section_19455
+            - id: section_19456
               component: section
               props:
                 title: ""
@@ -113,19 +113,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_19452
-                  component: paragraph
-                  props:
-                    text: "Document: SI-028"
                 - id: paragraph_19453
                   component: paragraph
                   props:
-                    text: "Proposal: Utilities"
+                    text: "Document: SI-028"
                 - id: paragraph_19454
                   component: paragraph
                   props:
+                    text: "Proposal: Utilities"
+                - id: paragraph_19455
+                  component: paragraph
+                  props:
                     text: "Unresolved: Confirm supplier"
-            - id: section_19459
+            - id: section_19460
               component: section
               props:
                 title: ""
@@ -134,15 +134,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_19456
-                  component: paragraph
-                  props:
-                    text: "Document: Email copy"
                 - id: paragraph_19457
                   component: paragraph
                   props:
-                    text: "Proposal: No category change"
+                    text: "Document: Email copy"
                 - id: paragraph_19458
+                  component: paragraph
+                  props:
+                    text: "Proposal: No category change"
+                - id: paragraph_19459
                   component: paragraph
                   props:
                     text: "Unresolved: Resolve likely duplicate"
@@ -171,13 +171,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19460
+        - id: text_19461
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19461
+        - id: button_19462
           component: button
           props:
             label: Switch team
@@ -188,7 +188,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19462
+        - id: button_19463
           component: button
           props:
             label: Finance menu

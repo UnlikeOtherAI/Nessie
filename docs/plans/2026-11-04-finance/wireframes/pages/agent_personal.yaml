@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9646
+        - id: row_9647
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9644
+            - id: button_9645
               component: button
               props:
                 label: Back
@@ -35,19 +35,25 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview
-            - id: icon_9645
+            - id: icon_9646
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9643
+            - id: heading_9644
               component: heading
               props:
                 text: Personal assistant · conversation
                 level: 1
-        - id: divider_9649
+        - id: divider_9650
           component: divider
           props: {}
+        - id: paragraph_3478
+          component: paragraph
+          props:
+            text: "{{appState.finance_context}}"
+          stateBindings:
+            text: "{{appState.finance_context}}"
         - id: paragraph_2506
           component: paragraph
           props:
@@ -90,13 +96,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9650
+        - id: text_9651
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9651
+        - id: button_9652
           component: button
           props:
             label: Switch team
@@ -107,7 +113,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9652
+        - id: nav_9653
           component: nav
           props:
             items:
@@ -133,7 +139,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9653
+        - id: nav_9654
           component: nav
           props:
             items:

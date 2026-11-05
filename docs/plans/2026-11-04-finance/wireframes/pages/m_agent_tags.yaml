@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19416
+        - id: row_19417
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19414
+            - id: button_19415
               component: button
               props:
                 label: Back
@@ -36,33 +36,33 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_tags
-            - id: icon_19415
+            - id: icon_19416
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19413
+            - id: heading_19414
               component: heading
               props:
                 text: CFO · organise tags
                 level: 1
               size:
                 width: 180
-        - id: divider_19419
+        - id: divider_19420
           component: divider
           props: {}
-        - id: paragraph_3564
+        - id: paragraph_3565
           component: paragraph
           props:
             text: >-
               Rename Business travel → Work travel on these three actual October transactions. Amounts and
               categories do not change.
-        - id: table_3565
+        - id: table_3566
           component: stack
           props:
             gap: 16
           children:
-            - id: section_19423
+            - id: section_19424
               component: section
               props:
                 title: ""
@@ -71,19 +71,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_19420
-                  component: paragraph
-                  props:
-                    text: "Record: Train ticket · 5 Oct"
                 - id: paragraph_19421
                   component: paragraph
                   props:
-                    text: "Account: Main account"
+                    text: "Record: Train ticket · 5 Oct"
                 - id: paragraph_19422
                   component: paragraph
                   props:
+                    text: "Account: Main account"
+                - id: paragraph_19423
+                  component: paragraph
+                  props:
                     text: "Amount: £28.00"
-            - id: section_19427
+            - id: section_19428
               component: section
               props:
                 title: ""
@@ -92,19 +92,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_19424
-                  component: paragraph
-                  props:
-                    text: "Record: Local transport · 18 Oct"
                 - id: paragraph_19425
                   component: paragraph
                   props:
-                    text: "Account: Main account"
+                    text: "Record: Local transport · 18 Oct"
                 - id: paragraph_19426
                   component: paragraph
                   props:
+                    text: "Account: Main account"
+                - id: paragraph_19427
+                  component: paragraph
+                  props:
                     text: "Amount: £15.00"
-            - id: section_19431
+            - id: section_19432
               component: section
               props:
                 title: ""
@@ -113,19 +113,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_19428
-                  component: paragraph
-                  props:
-                    text: "Record: Taxi · 22 Oct"
                 - id: paragraph_19429
                   component: paragraph
                   props:
-                    text: "Account: Company card"
+                    text: "Record: Taxi · 22 Oct"
                 - id: paragraph_19430
                   component: paragraph
                   props:
+                    text: "Account: Company card"
+                - id: paragraph_19431
+                  component: paragraph
+                  props:
                     text: "Amount: £14.00"
-        - id: button_3566
+        - id: button_3567
           component: button
           props:
             label: Keep current tags
@@ -134,7 +134,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_tags
-        - id: button_3567
+        - id: button_3568
           component: button
           props:
             label: Apply reviewed tag rename
@@ -150,13 +150,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19432
+        - id: text_19433
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19433
+        - id: button_19434
           component: button
           props:
             label: Switch team
@@ -167,7 +167,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19434
+        - id: button_19435
           component: button
           props:
             label: Finance menu

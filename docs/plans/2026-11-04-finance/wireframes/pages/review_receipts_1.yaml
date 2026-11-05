@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12898
+        - id: row_12899
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12896
+            - id: button_12897
               component: button
               props:
                 label: Back
@@ -35,28 +35,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_12897
+            - id: icon_12898
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12895
+            - id: heading_12896
               component: heading
               props:
                 text: Receipts · review 1
                 level: 1
-        - id: divider_12901
+        - id: divider_12902
           component: divider
           props: {}
-        - id: button_3741
-          component: button
-          props:
-            label: Receipts
-            variant: link
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: receipts
         - id: button_3742
           component: button
           props:
@@ -65,8 +56,17 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: receipts_page_2
+              targetRoute: receipts
         - id: button_3743
+          component: button
+          props:
+            label: Receipts
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: receipts_page_2
+        - id: button_3744
           component: button
           props:
             label: Filter receipts
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_filters
-        - id: button_3744
+        - id: button_3745
           component: button
           props:
             label: OfficeLab receipts
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_filtered
-        - id: button_3745
+        - id: button_3746
           component: button
           props:
             label: Needs review
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: review_queue
-        - id: button_3746
+        - id: button_3747
           component: button
           props:
             label: Ready receipts
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: ready_queue
-        - id: button_3747
+        - id: button_3748
           component: button
           props:
             label: Receipts
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_empty
-        - id: button_3748
+        - id: button_3749
           component: button
           props:
             label: Add receipts
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: upload
-        - id: button_3749
+        - id: button_3750
           component: button
           props:
             label: Scan receipt
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan
-        - id: button_3750
+        - id: button_3751
           component: button
           props:
             label: Check your scan
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_check
-        - id: button_3751
+        - id: button_3752
           component: button
           props:
             label: Uploading receipts
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: upload_progress
-        - id: button_3752
+        - id: button_3753
           component: button
           props:
             label: One file needs attention

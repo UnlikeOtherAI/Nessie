@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20891
+        - id: row_20892
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20889
+            - id: button_20890
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_retail_empty
-            - id: icon_20890
+            - id: icon_20891
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20888
+            - id: heading_20889
               component: heading
               props:
                 text: Finance · Retail ready
                 level: 1
               size:
                 width: 180
-        - id: divider_20894
+        - id: divider_20895
           component: divider
           props: {}
-        - id: paragraph_3610
+        - id: paragraph_3611
           component: paragraph
           props:
             text: >-
               Retail Finance is configured in GBP. Begin with this team’s first account or receipt; no Studio
               records were copied.
-        - id: button_3611
+        - id: button_3612
           component: button
           props:
             label: Add Retail account
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_account_new
-        - id: button_3612
+        - id: button_3613
           component: button
           props:
             label: Add Retail receipt
@@ -78,13 +78,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20895
+        - id: text_20896
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_20896
+        - id: button_20897
           component: button
           props:
             label: Switch team
@@ -95,7 +95,7 @@ page:
               targetRoute: m_retail_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20897
+        - id: button_20898
           component: button
           props:
             label: Finance menu

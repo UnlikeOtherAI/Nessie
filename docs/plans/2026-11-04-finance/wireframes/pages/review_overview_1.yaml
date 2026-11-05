@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13132
+        - id: row_13133
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13130
+            - id: button_13131
               component: button
               props:
                 label: Back
@@ -35,28 +35,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13131
+            - id: icon_13132
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13129
+            - id: heading_13130
               component: heading
               props:
                 text: Overview · review 1
                 level: 1
-        - id: divider_13135
+        - id: divider_13136
           component: divider
           props: {}
-        - id: button_4066
-          component: button
-          props:
-            label: Finance
-            variant: link
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: overview
         - id: button_4067
           component: button
           props:
@@ -65,8 +56,17 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: overview_empty
+              targetRoute: overview
         - id: button_4068
+          component: button
+          props:
+            label: Finance
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: overview_empty
+        - id: button_4069
           component: button
           props:
             label: Choose your overview
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: overview_customise
-        - id: button_4069
+        - id: button_4070
           component: button
           props:
             label: Finance · Retail team

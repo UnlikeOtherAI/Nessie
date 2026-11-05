@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6267
+        - id: row_6268
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6265
+            - id: button_6266
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice
-            - id: icon_6266
+            - id: icon_6267
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6264
+            - id: heading_6265
               component: heading
               props:
                 text: INV-014 · history
                 level: 1
-            - id: button_6263
+            - id: button_6264
               component: button
               props:
                 label: Help / chat
@@ -55,20 +55,20 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_history
-        - id: divider_6277
+        - id: divider_6278
           component: divider
           props: {}
-        - id: split_6276
+        - id: split_6277
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6275
+            - id: stack_6276
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3573
+                - id: paragraph_3574
                   component: paragraph
                   props:
                     text: >-
@@ -80,7 +80,7 @@ page:
                       scope: app
                       key: invoice_014_overage
                       equals: true
-                - id: paragraph_3574
+                - id: paragraph_3575
                   component: paragraph
                   props:
                     text: "Full credit recorded: £1,200.00; original invoice and payments retained."
@@ -90,7 +90,7 @@ page:
                       scope: app
                       key: paid_credit_recorded
                       equals: true
-                - id: paragraph_3575
+                - id: paragraph_3576
                   component: paragraph
                   props:
                     text: "Linked refund: £1,200.00 outgoing, 5 November; original payments and credit remain."
@@ -100,7 +100,7 @@ page:
                       scope: app
                       key: paid_refund_recorded
                       equals: true
-                - id: stack_3572
+                - id: stack_3573
                   component: stack
                   props:
                     gap: 12
@@ -132,7 +132,7 @@ page:
                         text: £1,200.00 GBP · due 15 November · issued by you
                       - title: Draft created
                         text: Design services · customer Oak & Co
-            - id: section_6274
+            - id: section_6275
               component: section
               props: {}
               surface: false
@@ -153,31 +153,31 @@ page:
                   sizeKey: help_size_invoice_history
                   collapsedKey: help_invoice_history
               children:
-                - id: heading_6268
+                - id: heading_6269
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6269
+                - id: paragraph_6270
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_6270
+                - id: divider_6271
                   component: divider
                   props: {}
-                - id: heading_6271
+                - id: heading_6272
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6272
+                - id: paragraph_6273
                   component: paragraph
                   props:
                     text: INV-014 · history
-                - id: button_6262
+                - id: button_6263
                   component: button
                   props:
                     label: Ask agent
@@ -202,7 +202,7 @@ page:
                       value: INV-014 · history · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6273
+                - id: button_6274
                   component: button
                   props:
                     label: Close panel
@@ -216,13 +216,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6278
+        - id: text_6279
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6279
+        - id: button_6280
           component: button
           props:
             label: Switch team
@@ -233,7 +233,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6280
+        - id: nav_6281
           component: nav
           props:
             items:
@@ -259,7 +259,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6281
+        - id: nav_6282
           component: nav
           props:
             items:

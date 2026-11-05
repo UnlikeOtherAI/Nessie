@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20077
+        - id: row_20078
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20075
+            - id: button_20076
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_customer_refund
-            - id: icon_20076
+            - id: icon_20077
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20074
+            - id: heading_20075
               component: heading
               props:
                 text: Link existing Oak refund
                 level: 1
               size:
                 width: 180
-            - id: button_20073
+            - id: button_20074
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20082
+        - id: divider_20083
           component: divider
           props: {}
         - id: paragraph_3310
@@ -78,13 +78,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20083
+        - id: text_20084
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20084
+        - id: button_20085
           component: button
           props:
             label: Switch team
@@ -95,7 +95,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20085
+        - id: button_20086
           component: button
           props:
             label: Finance menu
@@ -114,16 +114,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20078
+        - id: heading_20079
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20079
+        - id: paragraph_20080
           component: paragraph
           props:
             text: Link existing Oak refund
-        - id: button_20072
+        - id: button_20073
           component: button
           props:
             label: Ask agent
@@ -136,7 +136,7 @@ page:
               value: Link existing Oak refund · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20080
+        - id: button_20081
           component: button
           props:
             label: Close panel

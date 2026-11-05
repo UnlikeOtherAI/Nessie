@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13267
+        - id: row_13268
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13265
+            - id: button_13266
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13266
+            - id: icon_13267
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13264
+            - id: heading_13265
               component: heading
               props:
                 text: Access · review 1
                 level: 1
-        - id: divider_13270
+        - id: divider_13271
           component: divider
           props: {}
-        - id: button_4231
+        - id: button_4232
           component: button
           props:
             label: Finance is unavailable
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: finance_off
-        - id: button_4232
+        - id: button_4233
           component: button
           props:
             label: Your access changed
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: access_lost
-        - id: button_4233
+        - id: button_4234
           component: button
           props:
             label: Switch team
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: team_switch
-        - id: button_4234
+        - id: button_4235
           component: button
           props:
             label: Finance · Retail team
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: team_other
-        - id: button_4235
+        - id: button_4236
           component: button
           props:
             label: OfficeLab · changes not saved
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: offline
-        - id: button_4236
+        - id: button_4237
           component: button
           props:
             label: OfficeLab · OL-1082 · view only
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: permission_readonly
-        - id: button_4237
+        - id: button_4238
           component: button
           props:
             label: Choose an available team
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: permitted_teams
-        - id: button_4238
+        - id: button_4239
           component: button
           props:
             label: Set up Retail Finance
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: retail_setup
-        - id: button_4239
+        - id: button_4240
           component: button
           props:
             label: Available team
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: retail_switch
-        - id: button_4240
+        - id: button_4241
           component: button
           props:
             label: Finance menu · Retail
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: retail_menu
-        - id: button_4241
+        - id: button_4242
           component: button
           props:
             label: Receipts · Retail
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: retail_receipts
-        - id: button_4242
+        - id: button_4243
           component: button
           props:
             label: Transactions · Retail

@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15141
+        - id: row_15142
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_15140
+            - id: icon_15141
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15139
+            - id: heading_15140
               component: heading
               props:
                 text: Finance
                 level: 1
               size:
                 width: 240
-            - id: button_15138
+            - id: button_15139
               component: button
               props:
                 label: Help / chat
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15149
+        - id: divider_15150
           component: divider
           props: {}
         - id: empty_state_1056
@@ -93,13 +93,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15150
+        - id: text_15151
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15151
+        - id: button_15152
           component: button
           props:
             label: Switch team
@@ -110,7 +110,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15152
+        - id: button_15153
           component: button
           props:
             label: Finance menu
@@ -129,28 +129,28 @@ page:
         - escape
         - button
       content:
-        - id: heading_15142
+        - id: heading_15143
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15143
+        - id: paragraph_15144
           component: paragraph
           props:
             text: You are viewing the Studio team. Changing teams shows a separate Finance workspace.
-        - id: divider_15144
+        - id: divider_15145
           component: divider
           props: {}
-        - id: heading_15145
+        - id: heading_15146
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15146
+        - id: paragraph_15147
           component: paragraph
           props:
             text: Finance
-        - id: button_15137
+        - id: button_15138
           component: button
           props:
             label: Ask agent
@@ -163,7 +163,7 @@ page:
               value: Finance · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15147
+        - id: button_15148
           component: button
           props:
             label: Close panel

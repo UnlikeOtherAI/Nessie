@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21457
+        - id: row_21458
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21455
+            - id: button_21456
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_21456
+            - id: icon_21457
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21454
+            - id: heading_21455
               component: heading
               props:
                 text: Receipts · review 8
                 level: 1
               size:
                 width: 180
-        - id: divider_21460
+        - id: divider_21461
           component: divider
           props: {}
-        - id: button_3832
+        - id: button_3833
           component: button
           props:
             label: Review captured page
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_scan_one_page
-        - id: button_3833
+        - id: button_3834
           component: button
           props:
             label: Review page order
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_scan_reordered
-        - id: button_3834
+        - id: button_3835
           component: button
           props:
             label: Camera unavailable
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_scan_denied
-        - id: button_3835
+        - id: button_3836
           component: button
           props:
             label: Some files cannot be uploaded
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_upload_invalid
-        - id: button_3836
+        - id: button_3837
           component: button
           props:
             label: Checking upload result
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_upload_interrupted
-        - id: button_3837
+        - id: button_3838
           component: button
           props:
             label: OfficeLab.pdf · still processing
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_processing_delayed
-        - id: button_3838
+        - id: button_3839
           component: button
           props:
             label: Email attachment accepted
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_intake_accepted
-        - id: button_3839
+        - id: button_3840
           component: button
           props:
             label: Email attachment needs attention
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_intake_rejected
-        - id: button_3840
+        - id: button_3841
           component: button
           props:
             label: Uploading valid file
@@ -132,15 +132,6 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_upload_valid_subset
-        - id: button_3841
-          component: button
-          props:
-            label: Original · RR-023
-            variant: link
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_locked_source
         - id: button_3842
           component: button
           props:
@@ -149,8 +140,17 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_locked_ready_source
+              targetRoute: m_locked_source
         - id: button_3843
+          component: button
+          props:
+            label: Original · RR-023
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_locked_ready_source
+        - id: button_3844
           component: button
           props:
             label: Locked_invoice.pdf · manual details

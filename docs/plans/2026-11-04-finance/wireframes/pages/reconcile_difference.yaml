@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5863
+        - id: row_5864
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5861
+            - id: button_5862
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reconcile_match
-            - id: icon_5862
+            - id: icon_5863
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5860
+            - id: heading_5861
               component: heading
               props:
                 text: Resolve £24.60 difference
                 level: 1
-            - id: button_5859
+            - id: button_5860
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_difference
-        - id: divider_5870
+        - id: divider_5871
           component: divider
           props: {}
-        - id: split_5869
+        - id: split_5870
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5868
+            - id: stack_5869
               component: stack
               props:
                 gap: 20
@@ -144,7 +144,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transaction_new
-            - id: section_5867
+            - id: section_5868
               component: section
               props: {}
               surface: false
@@ -165,16 +165,16 @@ page:
                   sizeKey: help_size_reconcile_difference
                   collapsedKey: help_reconcile_difference
               children:
-                - id: heading_5864
+                - id: heading_5865
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5865
+                - id: paragraph_5866
                   component: paragraph
                   props:
                     text: Resolve £24.60 difference
-                - id: button_5858
+                - id: button_5859
                   component: button
                   props:
                     label: Ask agent
@@ -199,7 +199,7 @@ page:
                       value: Resolve £24.60 difference · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5866
+                - id: button_5867
                   component: button
                   props:
                     label: Close panel
@@ -213,13 +213,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5871
+        - id: text_5872
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5872
+        - id: button_5873
           component: button
           props:
             label: Switch team
@@ -230,7 +230,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5873
+        - id: nav_5874
           component: nav
           props:
             items:
@@ -256,7 +256,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5874
+        - id: nav_5875
           component: nav
           props:
             items:

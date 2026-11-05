@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20049
+        - id: row_20050
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20047
+            - id: button_20048
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_paid_refund_pick
-            - id: icon_20048
+            - id: icon_20049
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20046
+            - id: heading_20047
               component: heading
               props:
                 text: Review new refund
                 level: 1
               size:
                 width: 180
-            - id: button_20045
+            - id: button_20046
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20054
+        - id: divider_20055
           component: divider
           props: {}
         - id: paragraph_3305
@@ -82,13 +82,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20055
+        - id: text_20056
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20056
+        - id: button_20057
           component: button
           props:
             label: Switch team
@@ -99,7 +99,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20057
+        - id: button_20058
           component: button
           props:
             label: Finance menu
@@ -118,16 +118,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20050
+        - id: heading_20051
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20051
+        - id: paragraph_20052
           component: paragraph
           props:
             text: Review new refund
-        - id: button_20044
+        - id: button_20045
           component: button
           props:
             label: Ask agent
@@ -140,7 +140,7 @@ page:
               value: Review new refund · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20052
+        - id: button_20053
           component: button
           props:
             label: Close panel

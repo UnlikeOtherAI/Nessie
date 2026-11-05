@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7611
+        - id: row_7612
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7609
+            - id: button_7610
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_7610
+            - id: icon_7611
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7608
+            - id: heading_7609
               component: heading
               props:
                 text: CFO · tool access
                 level: 1
-            - id: button_7607
+            - id: button_7608
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_agent_access
-        - id: divider_7618
+        - id: divider_7619
           component: divider
           props: {}
-        - id: split_7617
+        - id: split_7618
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7616
+            - id: stack_7617
               component: stack
               props:
                 gap: 20
@@ -142,7 +142,7 @@ page:
                           value: CFO
                         - type: navigation
                           targetRoute: agent_request
-            - id: section_7615
+            - id: section_7616
               component: section
               props: {}
               surface: false
@@ -163,16 +163,16 @@ page:
                   sizeKey: help_size_agent_access
                   collapsedKey: help_agent_access
               children:
-                - id: heading_7612
+                - id: heading_7613
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7613
+                - id: paragraph_7614
                   component: paragraph
                   props:
                     text: CFO · tool access
-                - id: button_7606
+                - id: button_7607
                   component: button
                   props:
                     label: Ask agent
@@ -197,7 +197,7 @@ page:
                       value: CFO · tool access · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7614
+                - id: button_7615
                   component: button
                   props:
                     label: Close panel
@@ -211,13 +211,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7619
+        - id: text_7620
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7620
+        - id: button_7621
           component: button
           props:
             label: Switch team
@@ -228,7 +228,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7621
+        - id: nav_7622
           component: nav
           props:
             items:
@@ -254,7 +254,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7622
+        - id: nav_7623
           component: nav
           props:
             items:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12299
+        - id: row_12300
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12297
+            - id: button_12298
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: scan_one_page
-            - id: icon_12298
+            - id: icon_12299
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12296
+            - id: heading_12297
               component: heading
               props:
                 text: OfficeLab scan · 1 page
                 level: 1
-            - id: button_12295
+            - id: button_12296
               component: button
               props:
                 label: Chat
@@ -55,29 +55,29 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_scan_single_processing
-        - id: divider_12306
+        - id: divider_12307
           component: divider
           props: {}
-        - id: split_12305
+        - id: split_12306
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12304
+            - id: stack_12305
               component: stack
               props:
                 gap: 20
               children:
-                - id: badge_3577
+                - id: badge_3578
                   component: badge
                   props:
                     text: Processing
                     variant: outline
-                - id: paragraph_3578
+                - id: paragraph_3579
                   component: paragraph
                   props:
                     text: "Captured source: 1 page · receipt front only. The selected page set is retained exactly."
-                - id: button_3579
+                - id: button_3580
                   component: button
                   props:
                     label: Review captured receipt
@@ -86,7 +86,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: scan_single_review
-            - id: section_12303
+            - id: section_12304
               component: section
               props: {}
               surface: false
@@ -107,16 +107,16 @@ page:
                   sizeKey: help_size_scan_single_processing
                   collapsedKey: help_scan_single_processing
               children:
-                - id: heading_12300
+                - id: heading_12301
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12301
+                - id: paragraph_12302
                   component: paragraph
                   props:
                     text: OfficeLab scan · 1 page
-                - id: button_12294
+                - id: button_12295
                   component: button
                   props:
                     label: Ask agent
@@ -141,7 +141,7 @@ page:
                       value: OfficeLab scan · 1 page · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12302
+                - id: button_12303
                   component: button
                   props:
                     label: Close panel
@@ -155,13 +155,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12307
+        - id: text_12308
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12308
+        - id: button_12309
           component: button
           props:
             label: Switch team
@@ -172,7 +172,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12309
+        - id: nav_12310
           component: nav
           props:
             items:
@@ -198,7 +198,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12310
+        - id: nav_12311
           component: nav
           props:
             items:

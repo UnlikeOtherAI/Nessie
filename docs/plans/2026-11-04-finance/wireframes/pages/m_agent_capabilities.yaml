@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16241
+        - id: row_16242
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16239
+            - id: button_16240
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_16240
+            - id: icon_16241
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16238
+            - id: heading_16239
               component: heading
               props:
                 text: What the agent can do
                 level: 1
               size:
                 width: 180
-        - id: divider_16244
+        - id: divider_16245
           component: divider
           props: {}
         - id: paragraph_1621
@@ -288,13 +288,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16245
+        - id: text_16246
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16246
+        - id: button_16247
           component: button
           props:
             label: Switch team
@@ -305,7 +305,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16247
+        - id: button_16248
           component: button
           props:
             label: Finance menu

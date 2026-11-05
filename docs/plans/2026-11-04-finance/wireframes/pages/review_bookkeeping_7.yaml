@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13042
+        - id: row_13043
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13040
+            - id: button_13041
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13041
+            - id: icon_13042
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13039
+            - id: heading_13040
               component: heading
               props:
                 text: Bookkeeping · review 7
                 level: 1
-        - id: divider_13045
+        - id: divider_13046
           component: divider
           props: {}
-        - id: button_3948
+        - id: button_3949
           component: button
           props:
             label: Link refund
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: calendar_refund
-        - id: button_3949
+        - id: button_3950
           component: button
           props:
             label: Studio Power · £100.00 payment
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: calendar_power_payment
-        - id: button_3950
+        - id: button_3951
           component: button
           props:
             label: OfficeLab · £120.00
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: tag_studio_transaction
-        - id: button_3951
+        - id: button_3952
           component: button
           props:
             label: Studio Power · £100.00 payment
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: tag_studio_power_payment
-        - id: button_3952
+        - id: button_3953
           component: button
           props:
             label: OfficeLab · £120.00
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: tag_november_transaction
-        - id: button_3953
+        - id: button_3954
           component: button
           props:
             label: Harbour Cafe · £24.60
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: tag_november_harbour_transaction
-        - id: button_3954
+        - id: button_3955
           component: button
           props:
             label: OfficeLab · £120.00
@@ -111,15 +111,6 @@ page:
           interaction:
             - type: navigation
               targetRoute: filtered_transaction
-        - id: button_3955
-          component: button
-          props:
-            label: OfficeLab.pdf
-            variant: link
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: evidence_view_edit_download
         - id: button_3956
           component: button
           props:
@@ -128,7 +119,7 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: evidence_view_edit_2_download
+              targetRoute: evidence_view_edit_download
         - id: button_3957
           component: button
           props:
@@ -137,8 +128,17 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: evidence_view_new_download
+              targetRoute: evidence_view_edit_2_download
         - id: button_3958
+          component: button
+          props:
+            label: OfficeLab.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: evidence_view_new_download
+        - id: button_3959
           component: button
           props:
             label: OfficeLab.pdf
