@@ -39,9 +39,8 @@ runDatabaseTest('context boundaries renew the captured human and still refuse re
       assert.equal(messages.at(-1)?.content, request)
       await controller.prepare(messages)
       const before = await readContextView(pipeline.prisma, seeded.runId)
-      await pipeline.prisma.teamMember.deleteMany({ where: { teamId: scope.teamId, userId: scope.userId } })
-      await pipeline.prisma.organizationMember.deleteMany({ where: { organizationId: scope.organizationId,
-        userId: scope.userId } })
+      await pipeline.prisma.organizationMember.updateMany({ where: { organizationId: scope.organizationId,
+        userId: scope.userId }, data: { deactivatedAt: new Date() } })
       await assert.rejects(controller.prepare(messages), HumanAuthorityDeferredError)
       assert.deepEqual(await readContextView(pipeline.prisma, seeded.runId), before)
     })
