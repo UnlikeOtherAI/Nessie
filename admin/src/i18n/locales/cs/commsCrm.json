@@ -1253,6 +1253,7 @@
     "pausedLabel": "Sledování pozastaveno",
     "stopped": "Sledování zastaveno",
     "retrying": "Obnovování sledování",
-    "startHelp": "Sledování zahrnuje jen změny uložené po jeho spuštění."
+    "startHelp": "Sledování zahrnuje jen změny uložené po jeho spuštění.",
+    "noAgents": "Nejsou zde dostupní žádní agenti. Vyberte „Poslat mi zprávu“."
   }
 }

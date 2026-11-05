@@ -19,6 +19,7 @@ try {
   await warmAdmin(browser, '/comms/customers')
   for (const [width, height] of [[1280, 900], [390, 900], ...before ? [] : [[390, 660]]]) {
     const fixture = createWatchFixture()
+    fixture.setAgentsAvailable(false)
     const { page, context } = await createCommsPage(browser, fixture, width, height)
     active = page
     page.setDefaultTimeout(60_000)
@@ -26,9 +27,16 @@ try {
     page.on('pageerror', error => errors.push(String(error)))
     const short = height === 660
     const take = async name => {
-      if (short && !['custom-agent', 'changed-elsewhere'].includes(name)) return
+      if (short && !['custom-agent', 'changed-elsewhere', 'save-retry'].includes(name)) return
       await settled(page)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+      if (short && (name === 'changed-elsewhere' || name === 'save-retry')) {
+        const action = page.getByRole('button', { name: name === 'changed-elsewhere' ? 'Reload latest settings' : 'Save watch', exact: true })
+        assert.equal(await action.evaluate(element => {
+          const rect = element.getBoundingClientRect()
+          return rect.top >= 0 && rect.bottom <= innerHeight
+        }), true, 'recovery action is visible on a short phone without another scroll')
+      }
       await page.screenshot({ path: resolve(shots, `${before ? 'before' : 'after'}-${width}${short ? '-short' : ''}-${name}.png`), fullPage: true })
       evidence.push({ width, height, name, url: page.url() })
       console.log(`${width}: ${name}`)
@@ -53,23 +61,31 @@ try {
     assert.equal(await page.getByRole('button', { name: 'Start watching', exact: true }).isEnabled(), false)
     await take('custom-empty')
     await page.getByLabel('Which changes?', { exact: true }).selectOption('any')
+    await page.getByLabel('Who should be told?', { exact: true }).selectOption('agent')
+    await page.getByText('No agents are available here. Choose Message me.', { exact: true }).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Start watching', exact: true }).isEnabled(), false)
+    await take('no-agents')
+    await page.getByLabel('Who should be told?', { exact: true }).selectOption('me')
     await page.getByRole('button', { name: 'Start watching', exact: true }).click()
     await dialog.waitFor({ state: 'hidden' })
     assert.equal(fixture.current().enabled, true)
+    fixture.setAgentsAvailable(true)
     await page.reload()
     await page.getByRole('button', { name: 'Watching changes', exact: true }).waitFor()
     await take('watching')
     await open()
     await page.getByLabel('Which changes?', { exact: true }).selectOption('custom')
-    await page.getByLabel('What are you looking for?', { exact: true }).fill('Dej vědět, až změní majitele — i překlep v zadání zvládni.')
+    await page.getByLabel('What are you looking for?').fill('Dej vědět, až změní majitele — i překlep v zadání zvládni.')
     await page.getByLabel('Who should be told?', { exact: true }).selectOption('agent')
+    await page.getByPlaceholder('Choose an agent').waitFor()
+    await take('choose-agent')
     await page.getByPlaceholder('Choose an agent').fill('Account')
     await page.getByRole('button', { name: /Account watcher/ }).click()
     await take('custom-agent')
     fixture.setFailure('UNAVAILABLE')
     await page.getByRole('button', { name: 'Save watch', exact: true }).click()
     await page.getByRole('alert').waitFor()
-    assert.match(await page.getByLabel('What are you looking for?', { exact: true }).inputValue(), /Dej vědět/)
+    assert.match(await page.getByLabel('What are you looking for?').inputValue(), /Dej vědět/)
     await take('save-retry')
     fixture.setFailure(null)
     await page.getByRole('button', { name: 'Save watch', exact: true }).click()
@@ -81,6 +97,7 @@ try {
     await page.getByRole('button', { name: 'Save watch', exact: true }).click()
     await page.getByRole('button', { name: 'Reload latest settings', exact: true }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Save watch', exact: true }).isEnabled(), false)
+    assert.equal(await page.getByRole('button', { name: 'Pause watch', exact: true }).isEnabled(), false)
     await take('changed-elsewhere')
     await page.getByRole('button', { name: 'Reload latest settings', exact: true }).click()
     await page.waitForFunction(() => document.querySelector('select')?.value === 'structure')

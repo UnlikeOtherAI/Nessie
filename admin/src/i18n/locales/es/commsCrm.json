@@ -1239,6 +1239,7 @@
     "pausedLabel": "Vigilancia pausada",
     "stopped": "Vigilancia detenida",
     "retrying": "Reintentando",
-    "startHelp": "Solo se incluyen los cambios guardados después de iniciar la vigilancia."
+    "startHelp": "Solo se incluyen los cambios guardados después de iniciar la vigilancia.",
+    "noAgents": "No hay agentes disponibles aquí. Elige « Enviarme un mensaje »."
   }
 }

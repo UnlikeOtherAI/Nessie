@@ -1239,6 +1239,7 @@
     "pausedLabel": "Beobachtung pausiert",
     "stopped": "Beobachtung gestoppt",
     "retrying": "Erneuter Versuch",
-    "startHelp": "Nur Änderungen, die nach dem Start der Beobachtung gespeichert werden, sind enthalten."
+    "startHelp": "Nur Änderungen, die nach dem Start der Beobachtung gespeichert werden, sind enthalten.",
+    "noAgents": "Hier sind keine Agenten verfügbar. Wählen Sie „Mir eine Nachricht senden“."
   }
 }

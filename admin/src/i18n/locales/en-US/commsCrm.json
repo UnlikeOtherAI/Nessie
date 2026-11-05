@@ -1239,6 +1239,7 @@
     "pausedLabel": "Watch paused",
     "stopped": "Watch stopped",
     "retrying": "Watch retrying",
-    "startHelp": "Only changes saved after you start watching are included."
+    "startHelp": "Only changes saved after you start watching are included.",
+    "noAgents": "No agents are available here. Choose Message me."
   }
 }
