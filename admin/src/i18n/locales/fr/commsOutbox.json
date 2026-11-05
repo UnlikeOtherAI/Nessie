@@ -35,6 +35,7 @@
     "via": "{{channel}} · préparé par {{agent}} {{time}}"
   },
   "brief": {
+    "from": "De",
     "title": "Pourquoi ce message",
     "hide": "Masquer",
     "show": "Afficher",
@@ -62,8 +63,8 @@
     "title": "Message",
     "subject": "Objet",
     "body": "Texte",
-    "edited": "Vous l'avez modifié.",
-    "restore": "Utiliser la version de l'agent",
+    "edited": "Vous avez modifié ce message.",
+    "restore": "Annuler mes modifications",
     "length_one": "{{count}} caractère",
     "length_other": "{{count}} caractères",
     "smsLength_one": "{{count}} caractère · {{parts}} × SMS",
@@ -72,11 +73,13 @@
   "actions": {
     "skip": "Ignorer",
     "sendBack": "Renvoyer à l'agent…",
-    "send": "Envoyer",
-    "restore": "Remettre dans À vérifier"
+    "restore": "Revoir",
+    "sendEmail": "Envoyer l'e-mail",
+    "sendWhatsapp": "Envoyer sur WhatsApp",
+    "sendSms": "Envoyer le SMS"
   },
   "notice": {
-    "justSent": "Envoyé à {{name}}. Voici le suivant.",
+    "justSent": "Envoyé à {{name}}. Voici maintenant {{next}}.",
     "rewritten": "{{agent}} l'a réécrit après votre note :",
     "withAgent": "{{by}} l'a renvoyé à {{agent}} {{time}} avec la note ci-dessous. Il reviendra dans À vérifier une fois réécrit ; rien n'a été envoyé.",
     "sent": "Envoyé par {{by}} {{time}}.",
@@ -88,10 +91,10 @@
     "lead": "Dites ce qu'il faut changer. {{agent}} réécrit le message, qui revient dans À vérifier avec votre note.",
     "note": "Que faut-il changer ?",
     "noteHelp": "Par exemple : « N'indique pas le prix — invite-les plutôt à une dégustation. »",
-    "every_one": "Envoyer aussi cette note avec l'autre message en attente de cette demande ({{count}})",
-    "every_other": "Envoyer aussi cette note avec les {{count}} autres messages en attente de cette demande",
-    "everyHelp": "Chacun est réécrit avec la même note et revient pour vérification.",
+    "everyHelp": "Chacun est réécrit et revient ici pour que vous le vérifiiez.",
     "cancel": "Annuler",
-    "submit": "Renvoyer"
+    "submit": "Renvoyer",
+    "every_one": "Utiliser aussi cette note pour l'autre message en attente de cette demande ({{count}})",
+    "every_other": "Utiliser aussi cette note pour les {{count}} autres messages en attente de cette demande"
   }
 }

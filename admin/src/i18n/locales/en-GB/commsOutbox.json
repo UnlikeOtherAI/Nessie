@@ -35,6 +35,7 @@
     "via": "{{channel}} · prepared by {{agent}} {{time}}"
   },
   "brief": {
+    "from": "From",
     "title": "Why this message",
     "hide": "Hide",
     "show": "Show",
@@ -62,8 +63,8 @@
     "title": "Message",
     "subject": "Subject",
     "body": "Text",
-    "edited": "You changed this.",
-    "restore": "Use the agent's version",
+    "edited": "You edited this message.",
+    "restore": "Undo my edits",
     "length_one": "{{count}} character",
     "length_other": "{{count}} characters",
     "smsLength_one": "{{count}} character · {{parts}} × SMS",
@@ -72,11 +73,13 @@
   "actions": {
     "skip": "Skip",
     "sendBack": "Send back to agent…",
-    "send": "Send",
-    "restore": "Move back to To review"
+    "restore": "Review again",
+    "sendEmail": "Send email",
+    "sendWhatsapp": "Send WhatsApp",
+    "sendSms": "Send text"
   },
   "notice": {
-    "justSent": "Sent to {{name}}. This is the next one.",
+    "justSent": "Sent to {{name}}. Now showing {{next}}.",
     "rewritten": "{{agent}} rewrote this after your note:",
     "withAgent": "{{by}} sent this back to {{agent}} {{time}} with the note below. It returns to To review once rewritten; nothing has been sent.",
     "sent": "Sent by {{by}} {{time}}.",
@@ -88,10 +91,10 @@
     "lead": "Say what to change. {{agent}} rewrites the message and it comes back to To review with your note beside it.",
     "note": "What should change?",
     "noteHelp": "For example: “Don't quote the price — invite them to a tasting instead.”",
-    "every_one": "Send this note with the {{count}} other message waiting from this request too",
-    "every_other": "Send this note with the {{count}} other messages waiting from this request too",
-    "everyHelp": "Each is rewritten with the same note and comes back for review.",
+    "everyHelp": "Each one is rewritten and comes back here for you to review.",
     "cancel": "Cancel",
-    "submit": "Send back"
+    "submit": "Send back",
+    "every_one": "Also use this note for the {{count}} other message waiting from this request",
+    "every_other": "Also use this note for the {{count}} other messages waiting from this request"
   }
 }

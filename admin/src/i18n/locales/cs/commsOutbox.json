@@ -37,6 +37,7 @@
     "via": "{{channel}} · připravil agent {{agent}} {{time}}"
   },
   "brief": {
+    "from": "Od",
     "title": "Proč tato zpráva",
     "hide": "Skrýt",
     "show": "Zobrazit",
@@ -65,7 +66,7 @@
     "subject": "Předmět",
     "body": "Text",
     "edited": "Tuto zprávu jste upravili.",
-    "restore": "Použít verzi agenta",
+    "restore": "Zrušit mé úpravy",
     "length_one": "{{count}} znak",
     "length_few": "{{count}} znaky",
     "length_other": "{{count}} znaků",
@@ -76,11 +77,13 @@
   "actions": {
     "skip": "Přeskočit",
     "sendBack": "Vrátit agentovi…",
-    "send": "Odeslat",
-    "restore": "Vrátit do Ke kontrole"
+    "restore": "Znovu zkontrolovat",
+    "sendEmail": "Odeslat e-mail",
+    "sendWhatsapp": "Odeslat přes WhatsApp",
+    "sendSms": "Odeslat SMS"
   },
   "notice": {
-    "justSent": "Odesláno: {{name}}. Toto je další zpráva.",
+    "justSent": "Odesláno: {{name}}. Teď se zobrazuje {{next}}.",
     "rewritten": "Agent {{agent}} zprávu přepsal podle vaší poznámky:",
     "withAgent": "Zpráva byla vrácena agentovi {{agent}} {{time}} ({{by}}) s poznámkou níže. Po přepsání se vrátí do Ke kontrole; nic nebylo odesláno.",
     "sent": "Odesláno {{time}} ({{by}}).",
@@ -92,11 +95,11 @@
     "lead": "Napište, co změnit. Agent {{agent}} zprávu přepíše a ta se vrátí do Ke kontrole i s vaší poznámkou.",
     "note": "Co se má změnit?",
     "noteHelp": "Například: „Neuváděj cenu – pozvi je raději na ochutnávku.“",
-    "every_one": "Poslat tuto poznámku i s {{count}} další zprávou, která z tohoto požadavku čeká",
-    "every_few": "Poslat tuto poznámku i s {{count}} dalšími zprávami, které z tohoto požadavku čekají",
-    "every_other": "Poslat tuto poznámku i s {{count}} dalšími zprávami, které z tohoto požadavku čekají",
-    "everyHelp": "Každá se přepíše podle stejné poznámky a vrátí se ke kontrole.",
+    "everyHelp": "Každá se přepíše a vrátí se sem ke kontrole.",
     "cancel": "Zrušit",
-    "submit": "Vrátit"
+    "submit": "Vrátit",
+    "every_one": "Použít tuto poznámku i pro {{count}} další zprávu, která z tohoto požadavku čeká",
+    "every_few": "Použít tuto poznámku i pro {{count}} další zprávy, které z tohoto požadavku čekají",
+    "every_other": "Použít tuto poznámku i pro {{count}} dalších zpráv, které z tohoto požadavku čekají"
   }
 }

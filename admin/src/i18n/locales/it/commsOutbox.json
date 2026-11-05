@@ -35,6 +35,7 @@
     "via": "{{channel}} · preparato da {{agent}} {{time}}"
   },
   "brief": {
+    "from": "Da",
     "title": "Perché questo messaggio",
     "hide": "Nascondi",
     "show": "Mostra",
@@ -62,8 +63,8 @@
     "title": "Messaggio",
     "subject": "Oggetto",
     "body": "Testo",
-    "edited": "L'hai modificato.",
-    "restore": "Usa la versione dell'agente",
+    "edited": "Hai modificato questo messaggio.",
+    "restore": "Annulla le mie modifiche",
     "length_one": "{{count}} carattere",
     "length_other": "{{count}} caratteri",
     "smsLength_one": "{{count}} carattere · {{parts}} × SMS",
@@ -72,11 +73,13 @@
   "actions": {
     "skip": "Salta",
     "sendBack": "Rimanda all'agente…",
-    "send": "Invia",
-    "restore": "Rimetti in Da controllare"
+    "restore": "Rivedi",
+    "sendEmail": "Invia email",
+    "sendWhatsapp": "Invia su WhatsApp",
+    "sendSms": "Invia SMS"
   },
   "notice": {
-    "justSent": "Inviato a {{name}}. Ecco il prossimo.",
+    "justSent": "Inviato a {{name}}. Ora vedi {{next}}.",
     "rewritten": "{{agent}} l'ha riscritto dopo la tua nota:",
     "withAgent": "{{by}} l'ha rimandato a {{agent}} {{time}} con la nota qui sotto. Torna in Da controllare una volta riscritto; non è stato inviato nulla.",
     "sent": "Inviato da {{by}} {{time}}.",
@@ -88,10 +91,10 @@
     "lead": "Di' cosa cambiare. {{agent}} riscrive il messaggio, che torna in Da controllare con la tua nota accanto.",
     "note": "Cosa deve cambiare?",
     "noteHelp": "Per esempio: «Non indicare il prezzo: invitali piuttosto a una degustazione.»",
-    "every_one": "Invia questa nota anche con l'altro messaggio in attesa di questa richiesta ({{count}})",
-    "every_other": "Invia questa nota anche con gli altri {{count}} messaggi in attesa di questa richiesta",
-    "everyHelp": "Ognuno viene riscritto con la stessa nota e torna da controllare.",
+    "everyHelp": "Ognuno viene riscritto e torna qui perché tu lo controlli.",
     "cancel": "Annulla",
-    "submit": "Rimanda"
+    "submit": "Rimanda",
+    "every_one": "Usa questa nota anche per l'altro messaggio in attesa di questa richiesta ({{count}})",
+    "every_other": "Usa questa nota anche per gli altri {{count}} messaggi in attesa di questa richiesta"
   }
 }

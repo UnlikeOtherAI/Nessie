@@ -59,6 +59,8 @@ export type OutboxItem = {
     seed: string
   }
   agent: { id: string; name: string }
+  /** The team's account it leaves from: an address, or a number and its name. */
+  from: string
   preparedAt: string
   /** The agent's own words on why this person, and why now. */
   reason: string

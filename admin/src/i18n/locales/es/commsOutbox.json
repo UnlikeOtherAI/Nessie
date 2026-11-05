@@ -35,6 +35,7 @@
     "via": "{{channel}} · preparado por {{agent}} {{time}}"
   },
   "brief": {
+    "from": "De",
     "title": "Por qué este mensaje",
     "hide": "Ocultar",
     "show": "Mostrar",
@@ -62,8 +63,8 @@
     "title": "Mensaje",
     "subject": "Asunto",
     "body": "Texto",
-    "edited": "Lo has cambiado.",
-    "restore": "Usar la versión del agente",
+    "edited": "Has editado este mensaje.",
+    "restore": "Deshacer mis cambios",
     "length_one": "{{count}} carácter",
     "length_other": "{{count}} caracteres",
     "smsLength_one": "{{count}} carácter · {{parts}} × SMS",
@@ -72,11 +73,13 @@
   "actions": {
     "skip": "Omitir",
     "sendBack": "Devolver al agente…",
-    "send": "Enviar",
-    "restore": "Volver a Por revisar"
+    "restore": "Revisar de nuevo",
+    "sendEmail": "Enviar correo",
+    "sendWhatsapp": "Enviar por WhatsApp",
+    "sendSms": "Enviar SMS"
   },
   "notice": {
-    "justSent": "Enviado a {{name}}. Aquí tienes el siguiente.",
+    "justSent": "Enviado a {{name}}. Ahora ves {{next}}.",
     "rewritten": "{{agent}} lo reescribió después de tu nota:",
     "withAgent": "{{by}} lo devolvió a {{agent}} {{time}} con la nota de abajo. Vuelve a Por revisar cuando esté reescrito; no se ha enviado nada.",
     "sent": "Enviado por {{by}} {{time}}.",
@@ -88,10 +91,10 @@
     "lead": "Di qué hay que cambiar. {{agent}} reescribe el mensaje y vuelve a Por revisar con tu nota al lado.",
     "note": "¿Qué debería cambiar?",
     "noteHelp": "Por ejemplo: «No menciones el precio; invítalos mejor a una cata».",
-    "every_one": "Enviar también esta nota con el otro mensaje pendiente de esta solicitud ({{count}})",
-    "every_other": "Enviar también esta nota con los otros {{count}} mensajes pendientes de esta solicitud",
-    "everyHelp": "Cada uno se reescribe con la misma nota y vuelve para revisión.",
+    "everyHelp": "Cada uno se reescribe y vuelve aquí para que lo revises.",
     "cancel": "Cancelar",
-    "submit": "Devolver"
+    "submit": "Devolver",
+    "every_one": "Usar también esta nota para el otro mensaje pendiente de esta solicitud ({{count}})",
+    "every_other": "Usar también esta nota para los otros {{count}} mensajes pendientes de esta solicitud"
   }
 }
