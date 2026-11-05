@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19439
+        - id: row_19485
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19437
+            - id: button_19483
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview
-            - id: icon_19438
+            - id: icon_19484
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19436
+            - id: heading_19482
               component: heading
               props:
                 text: Personal assistant · conversation
                 level: 1
               size:
                 width: 180
-        - id: divider_19442
+        - id: divider_19488
           component: divider
           props: {}
         - id: paragraph_3478
@@ -99,13 +99,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19443
+        - id: text_19489
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19444
+        - id: button_19490
           component: button
           props:
             label: Switch team
@@ -116,7 +116,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19445
+        - id: button_19491
           component: button
           props:
             label: Finance menu

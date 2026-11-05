@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12157
+        - id: row_12203
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12155
+            - id: button_12201
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_paid
-            - id: icon_12156
+            - id: icon_12202
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12154
+            - id: heading_12200
               component: heading
               props:
                 text: Credit paid INV-014
                 level: 1
-            - id: button_12153
+            - id: button_12199
               component: button
               props:
                 label: Chat
@@ -55,20 +55,20 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_paid_invoice_credit
-        - id: divider_12164
+        - id: divider_12210
           component: divider
           props: {}
-        - id: split_12163
+        - id: split_12209
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12162
+            - id: stack_12208
               component: stack
               props:
                 gap: 20
               children:
-                - id: stack_3995
+                - id: stack_4001
                   component: stack
                   props:
                     gap: 16
@@ -129,16 +129,16 @@ page:
                       scope: app
                       key: invoice_014_credited
                       equals: false
-                - id: stack_3998
+                - id: stack_4004
                   component: stack
                   props:
                     gap: 16
                   children:
-                    - id: paragraph_3996
+                    - id: paragraph_4002
                       component: paragraph
                       props:
                         text: This decision has already been recorded for INV-014.
-                    - id: button_3997
+                    - id: button_4003
                       component: button
                       props:
                         label: View recorded invoice
@@ -153,7 +153,7 @@ page:
                       scope: app
                       key: invoice_014_credited
                       equals: true
-            - id: section_12161
+            - id: section_12207
               component: section
               props: {}
               surface: false
@@ -174,16 +174,16 @@ page:
                   sizeKey: help_size_paid_invoice_credit
                   collapsedKey: help_paid_invoice_credit
               children:
-                - id: heading_12158
+                - id: heading_12204
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12159
+                - id: paragraph_12205
                   component: paragraph
                   props:
                     text: Credit paid INV-014
-                - id: button_12152
+                - id: button_12198
                   component: button
                   props:
                     label: Ask agent
@@ -208,7 +208,7 @@ page:
                       value: Credit paid INV-014 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12160
+                - id: button_12206
                   component: button
                   props:
                     label: Close panel
@@ -222,13 +222,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12165
+        - id: text_12211
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12166
+        - id: button_12212
           component: button
           props:
             label: Switch team
@@ -239,7 +239,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12167
+        - id: nav_12213
           component: nav
           props:
             items:
@@ -265,7 +265,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12168
+        - id: nav_12214
           component: nav
           props:
             items:

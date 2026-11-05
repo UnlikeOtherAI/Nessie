@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6880
+        - id: row_6926
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6878
+            - id: button_6924
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_6879
+            - id: icon_6925
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6877
+            - id: heading_6923
               component: heading
               props:
                 text: INV-014 · Oak & Co
                 level: 1
-            - id: button_6876
+            - id: button_6922
               component: button
               props:
                 label: Help / chat
@@ -55,20 +55,20 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice
-        - id: divider_6890
+        - id: divider_6936
           component: divider
           props: {}
-        - id: split_6889
+        - id: split_6935
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6888
+            - id: stack_6934
               component: stack
               props:
                 gap: 20
               children:
-                - id: stack_3947
+                - id: stack_3953
                   component: stack
                   props:
                     gap: 16
@@ -288,23 +288,23 @@ page:
                       scope: app
                       key: invoice_014_credited
                       equals: false
-                - id: stack_3959
+                - id: stack_3965
                   component: stack
                   props:
                     gap: 16
                   children:
-                    - id: badge_3948
+                    - id: badge_3954
                       component: badge
                       props:
                         text: Credited
                         variant: outline
-                    - id: paragraph_3949
+                    - id: paragraph_3955
                       component: paragraph
                       props:
                         text: >-
                           INV-014 · Oak & Co · £1,200.00 full credit · £0.00 due. Original invoice, credit
                           note and all payments remain linked.
-                    - id: paragraph_3950
+                    - id: paragraph_3956
                       component: paragraph
                       props:
                         text: "Original payment: £450.00 GBP; retained in history."
@@ -314,7 +314,7 @@ page:
                           scope: app
                           key: invoice_014_credit_kind
                           equals: partial
-                    - id: paragraph_3951
+                    - id: paragraph_3957
                       component: paragraph
                       props:
                         text: "Original allocated payments: £1,200.00 GBP; retained in history."
@@ -324,7 +324,7 @@ page:
                           scope: app
                           key: invoice_014_credit_kind
                           equals: full
-                    - id: paragraph_3952
+                    - id: paragraph_3958
                       component: paragraph
                       props:
                         text: >-
@@ -336,12 +336,12 @@ page:
                           scope: app
                           key: invoice_014_overage
                           equals: true
-                    - id: stack_3955
+                    - id: stack_3961
                       component: stack
                       props:
                         gap: 16
                       children:
-                        - id: button_3953
+                        - id: button_3959
                           component: button
                           props:
                             label: Record or link £450.00 refund
@@ -356,7 +356,7 @@ page:
                               scope: app
                               key: invoice_014_credit_kind
                               equals: partial
-                        - id: button_3954
+                        - id: button_3960
                           component: button
                           props:
                             label: Record or link £1,200.00 refund
@@ -377,7 +377,7 @@ page:
                           scope: app
                           key: invoice_014_refunded
                           equals: false
-                    - id: paragraph_3956
+                    - id: paragraph_3962
                       component: paragraph
                       props:
                         text: Refund recorded and linked once. No refundable amount remains for this invoice.
@@ -387,7 +387,7 @@ page:
                           scope: app
                           key: invoice_014_refunded
                           equals: true
-                    - id: button_3957
+                    - id: button_3963
                       component: button
                       props:
                         label: View invoice history
@@ -396,7 +396,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: invoice_history
-                    - id: button_3958
+                    - id: button_3964
                       component: button
                       props:
                         label: Back to invoices
@@ -411,7 +411,7 @@ page:
                       scope: app
                       key: invoice_014_credited
                       equals: true
-            - id: section_6887
+            - id: section_6933
               component: section
               props: {}
               surface: false
@@ -432,31 +432,31 @@ page:
                   sizeKey: help_size_invoice
                   collapsedKey: help_invoice
               children:
-                - id: heading_6881
+                - id: heading_6927
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6882
+                - id: paragraph_6928
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_6883
+                - id: divider_6929
                   component: divider
                   props: {}
-                - id: heading_6884
+                - id: heading_6930
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6885
+                - id: paragraph_6931
                   component: paragraph
                   props:
                     text: INV-014 · Oak & Co
-                - id: button_6875
+                - id: button_6921
                   component: button
                   props:
                     label: Ask agent
@@ -481,7 +481,7 @@ page:
                       value: INV-014 · Oak & Co · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6886
+                - id: button_6932
                   component: button
                   props:
                     label: Close panel
@@ -495,13 +495,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6891
+        - id: text_6937
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6892
+        - id: button_6938
           component: button
           props:
             label: Switch team
@@ -512,7 +512,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6893
+        - id: nav_6939
           component: nav
           props:
             items:
@@ -538,7 +538,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6894
+        - id: nav_6940
           component: nav
           props:
             items:

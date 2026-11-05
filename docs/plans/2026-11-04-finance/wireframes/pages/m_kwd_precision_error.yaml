@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20288
+        - id: row_20334
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20286
+            - id: button_20332
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_20287
+            - id: icon_20333
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_20285
+            - id: heading_20331
               component: heading
               props:
                 text: Kuwait supplies · check amount
                 level: 1
               size:
                 width: 180
-            - id: button_20284
+            - id: button_20330
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20300
+        - id: divider_20346
           component: divider
           props: {}
         - id: alert_3497
@@ -85,13 +85,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20301
+        - id: text_20347
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20302
+        - id: button_20348
           component: button
           props:
             label: Switch team
@@ -102,7 +102,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20303
+        - id: button_20349
           component: button
           props:
             label: Finance menu
@@ -121,44 +121,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_20289
+        - id: heading_20335
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_20290
+        - id: paragraph_20336
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_20291
+        - id: paragraph_20337
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_20292
+        - id: paragraph_20338
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_20293
+        - id: paragraph_20339
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_20294
+        - id: paragraph_20340
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_20295
+        - id: divider_20341
           component: divider
           props: {}
-        - id: heading_20296
+        - id: heading_20342
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20297
+        - id: paragraph_20343
           component: paragraph
           props:
             text: Kuwait supplies · check amount
-        - id: button_20283
+        - id: button_20329
           component: button
           props:
             label: Ask agent
@@ -171,7 +171,7 @@ page:
               value: Kuwait supplies · check amount · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20298
+        - id: button_20344
           component: button
           props:
             label: Close panel

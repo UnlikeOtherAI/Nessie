@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6285
+        - id: row_6331
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6283
+            - id: button_6329
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_6284
+            - id: icon_6330
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6282
+            - id: heading_6328
               component: heading
               props:
                 text: Transaction calendar
                 level: 1
-            - id: button_6281
+            - id: button_6327
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_calendar
-        - id: divider_6292
+        - id: divider_6338
           component: divider
           props: {}
-        - id: split_6291
+        - id: split_6337
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6290
+            - id: stack_6336
               component: stack
               props:
                 gap: 20
@@ -90,11 +90,11 @@ page:
                   props:
                     gap: 4
                   children:
-                    - id: paragraph_6293
+                    - id: paragraph_6339
                       component: paragraph
                       props:
                         text: "November 2026 · Main account · GBP · last selected day "
-                    - id: paragraph_6294
+                    - id: paragraph_6340
                       component: paragraph
                       props:
                         text: "{{appState.finance_day}}"
@@ -171,7 +171,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4284
+                        - id: paragraph_4330
                           component: paragraph
                           props:
                             text: "1"
@@ -199,7 +199,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4286
+                        - id: paragraph_4332
                           component: paragraph
                           props:
                             text: "2"
@@ -227,7 +227,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4288
+                        - id: paragraph_4334
                           component: paragraph
                           props:
                             text: "3"
@@ -255,7 +255,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4290
+                        - id: paragraph_4336
                           component: paragraph
                           props:
                             text: "4"
@@ -283,7 +283,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4292
+                        - id: paragraph_4338
                           component: paragraph
                           props:
                             text: "5"
@@ -311,7 +311,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4294
+                        - id: paragraph_4340
                           component: paragraph
                           props:
                             text: "6"
@@ -339,7 +339,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4296
+                        - id: paragraph_4342
                           component: paragraph
                           props:
                             text: "7"
@@ -367,7 +367,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4298
+                        - id: paragraph_4344
                           component: paragraph
                           props:
                             text: "8"
@@ -395,7 +395,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4300
+                        - id: paragraph_4346
                           component: paragraph
                           props:
                             text: "9"
@@ -423,7 +423,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4302
+                        - id: paragraph_4348
                           component: paragraph
                           props:
                             text: "10"
@@ -451,7 +451,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4304
+                        - id: paragraph_4350
                           component: paragraph
                           props:
                             text: "11"
@@ -479,7 +479,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4306
+                        - id: paragraph_4352
                           component: paragraph
                           props:
                             text: "12"
@@ -507,7 +507,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4308
+                        - id: paragraph_4354
                           component: paragraph
                           props:
                             text: "13"
@@ -535,7 +535,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4310
+                        - id: paragraph_4356
                           component: paragraph
                           props:
                             text: "14"
@@ -563,7 +563,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4312
+                        - id: paragraph_4358
                           component: paragraph
                           props:
                             text: "15"
@@ -591,7 +591,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4314
+                        - id: paragraph_4360
                           component: paragraph
                           props:
                             text: "16"
@@ -619,7 +619,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4316
+                        - id: paragraph_4362
                           component: paragraph
                           props:
                             text: "17"
@@ -647,7 +647,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4318
+                        - id: paragraph_4364
                           component: paragraph
                           props:
                             text: "18"
@@ -675,7 +675,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4320
+                        - id: paragraph_4366
                           component: paragraph
                           props:
                             text: "19"
@@ -703,7 +703,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4322
+                        - id: paragraph_4368
                           component: paragraph
                           props:
                             text: "20"
@@ -731,7 +731,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4324
+                        - id: paragraph_4370
                           component: paragraph
                           props:
                             text: "21"
@@ -759,7 +759,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4326
+                        - id: paragraph_4372
                           component: paragraph
                           props:
                             text: "22"
@@ -787,7 +787,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4328
+                        - id: paragraph_4374
                           component: paragraph
                           props:
                             text: "23"
@@ -815,7 +815,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4330
+                        - id: paragraph_4376
                           component: paragraph
                           props:
                             text: "24"
@@ -843,7 +843,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4332
+                        - id: paragraph_4378
                           component: paragraph
                           props:
                             text: "25"
@@ -871,7 +871,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4334
+                        - id: paragraph_4380
                           component: paragraph
                           props:
                             text: "26"
@@ -899,7 +899,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4336
+                        - id: paragraph_4382
                           component: paragraph
                           props:
                             text: "27"
@@ -927,7 +927,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4338
+                        - id: paragraph_4384
                           component: paragraph
                           props:
                             text: "28"
@@ -955,7 +955,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4340
+                        - id: paragraph_4386
                           component: paragraph
                           props:
                             text: "29"
@@ -983,7 +983,7 @@ page:
                         minWidth: 44
                         height: 44
                       children:
-                        - id: paragraph_4342
+                        - id: paragraph_4388
                           component: paragraph
                           props:
                             text: "30"
@@ -998,7 +998,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-            - id: section_6289
+            - id: section_6335
               component: section
               props: {}
               surface: false
@@ -1019,16 +1019,16 @@ page:
                   sizeKey: help_size_transaction_calendar
                   collapsedKey: help_transaction_calendar
               children:
-                - id: heading_6286
+                - id: heading_6332
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6287
+                - id: paragraph_6333
                   component: paragraph
                   props:
                     text: Transaction calendar
-                - id: button_6280
+                - id: button_6326
                   component: button
                   props:
                     label: Ask agent
@@ -1053,7 +1053,7 @@ page:
                       value: Transaction calendar · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6288
+                - id: button_6334
                   component: button
                   props:
                     label: Close panel
@@ -1067,13 +1067,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6295
+        - id: text_6341
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6296
+        - id: button_6342
           component: button
           props:
             label: Switch team
@@ -1084,7 +1084,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6297
+        - id: nav_6343
           component: nav
           props:
             items:
@@ -1110,7 +1110,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6298
+        - id: nav_6344
           component: nav
           props:
             items:

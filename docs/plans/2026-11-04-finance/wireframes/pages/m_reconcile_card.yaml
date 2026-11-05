@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17803
+        - id: row_17849
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17801
+            - id: button_17847
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_card
-            - id: icon_17802
+            - id: icon_17848
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_17800
+            - id: heading_17846
               component: heading
               props:
                 text: Reconcile Company card
                 level: 1
               size:
                 width: 180
-            - id: button_17799
+            - id: button_17845
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17808
+        - id: divider_17854
           component: divider
           props: {}
         - id: paragraph_1853
@@ -88,13 +88,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17809
+        - id: text_17855
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17810
+        - id: button_17856
           component: button
           props:
             label: Switch team
@@ -105,7 +105,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17811
+        - id: button_17857
           component: button
           props:
             label: Finance menu
@@ -124,16 +124,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17804
+        - id: heading_17850
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17805
+        - id: paragraph_17851
           component: paragraph
           props:
             text: Reconcile Company card
-        - id: button_17798
+        - id: button_17844
           component: button
           props:
             label: Ask agent
@@ -146,7 +146,7 @@ page:
               value: Reconcile Company card · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17806
+        - id: button_17852
           component: button
           props:
             label: Close panel

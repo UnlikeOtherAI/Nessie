@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10169
+        - id: row_10215
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10167
+            - id: button_10213
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_eur
-            - id: icon_10168
+            - id: icon_10214
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10166
+            - id: heading_10212
               component: heading
               props:
                 text: Euro cloud services · €29.00
                 level: 1
-            - id: button_10165
+            - id: button_10211
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_eur_cloud_transaction
-        - id: divider_10176
+        - id: divider_10222
           component: divider
           props: {}
-        - id: split_10175
+        - id: split_10221
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10174
+            - id: stack_10220
               component: stack
               props:
                 gap: 20
@@ -87,7 +87,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: exchange_rates
-            - id: section_10173
+            - id: section_10219
               component: section
               props: {}
               surface: false
@@ -108,16 +108,16 @@ page:
                   sizeKey: help_size_eur_cloud_transaction
                   collapsedKey: help_eur_cloud_transaction
               children:
-                - id: heading_10170
+                - id: heading_10216
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10171
+                - id: paragraph_10217
                   component: paragraph
                   props:
                     text: Euro cloud services · €29.00
-                - id: button_10164
+                - id: button_10210
                   component: button
                   props:
                     label: Ask agent
@@ -142,7 +142,7 @@ page:
                       value: Euro cloud services · €29.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10172
+                - id: button_10218
                   component: button
                   props:
                     label: Close panel
@@ -156,13 +156,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10177
+        - id: text_10223
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10178
+        - id: button_10224
           component: button
           props:
             label: Switch team
@@ -173,7 +173,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10179
+        - id: nav_10225
           component: nav
           props:
             items:
@@ -199,7 +199,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10180
+        - id: nav_10226
           component: nav
           props:
             items:

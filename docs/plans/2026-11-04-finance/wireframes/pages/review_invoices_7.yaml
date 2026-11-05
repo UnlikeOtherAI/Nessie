@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14199
+        - id: row_14245
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14197
+            - id: button_14243
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_14198
+            - id: icon_14244
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14196
+            - id: heading_14242
               component: heading
               props:
                 text: Invoices · review 7
                 level: 1
-        - id: divider_14202
+        - id: divider_14248
           component: divider
           props: {}
-        - id: button_4780
+        - id: button_4826
           component: button
           props:
             label: INV-015 · paid · £540.00
@@ -73,7 +73,7 @@ page:
               value: Paid · £0.00 outstanding · £540.00 invoice
             - type: navigation
               targetRoute: invoice_design_paid
-        - id: button_4781
+        - id: button_4827
           component: button
           props:
             label: INV-015 · current Design services state
@@ -82,7 +82,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_design_current
-        - id: button_4782
+        - id: button_4828
           component: button
           props:
             label: Invoice payment · £450.00
@@ -91,7 +91,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: calendar_invoice_payment
-        - id: button_4783
+        - id: button_4829
           component: button
           props:
             label: INV-015.pdf · £60.00
@@ -100,7 +100,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_remainder_draft_pdf
-        - id: button_4784
+        - id: button_4830
           component: button
           props:
             label: INV-015.pdf · £60.00
@@ -109,7 +109,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_remainder_issue_pdf
-        - id: button_4785
+        - id: button_4831
           component: button
           props:
             label: INV-015.pdf · £60.00
@@ -118,7 +118,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_remainder_issued_pdf
-        - id: button_4786
+        - id: button_4832
           component: button
           props:
             label: INV-015.pdf · £60.00
@@ -127,7 +127,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_remainder_send_pdf
-        - id: button_4787
+        - id: button_4833
           component: button
           props:
             label: INV-015.pdf · £60.00
@@ -136,7 +136,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_remainder_sent_pdf
-        - id: button_4788
+        - id: button_4834
           component: button
           props:
             label: INV-015.pdf · £540.00
@@ -145,7 +145,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_design_draft_pdf
-        - id: button_4789
+        - id: button_4835
           component: button
           props:
             label: INV-015.pdf · £540.00
@@ -154,7 +154,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_design_issue_pdf
-        - id: button_4790
+        - id: button_4836
           component: button
           props:
             label: INV-015.pdf · £540.00
@@ -163,7 +163,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_design_issued_pdf
-        - id: button_4791
+        - id: button_4837
           component: button
           props:
             label: INV-015.pdf · £540.00

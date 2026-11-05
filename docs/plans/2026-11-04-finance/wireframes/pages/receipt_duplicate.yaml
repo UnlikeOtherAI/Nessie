@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5906
+        - id: row_5952
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5904
+            - id: button_5950
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: duplicates
-            - id: icon_5905
+            - id: icon_5951
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5903
+            - id: heading_5949
               component: heading
               props:
                 text: OfficeLab · email copy
                 level: 1
-            - id: button_5902
+            - id: button_5948
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_duplicate
-        - id: divider_5920
+        - id: divider_5966
           component: divider
           props: {}
-        - id: split_5919
+        - id: split_5965
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5918
+            - id: stack_5964
               component: stack
               props:
                 gap: 20
@@ -79,7 +79,7 @@ page:
                     text: >-
                       You chose First upload as the document to keep. This copy is excluded from spending
                       totals.
-                - id: button_4228
+                - id: button_4274
                   component: button
                   props:
                     label: Open kept receipt
@@ -94,12 +94,12 @@ page:
                       scope: app
                       key: office_ready
                       equals: false
-                - id: stack_4231
+                - id: stack_4277
                   component: stack
                   props:
                     gap: 16
                   children:
-                    - id: button_4229
+                    - id: button_4275
                       component: button
                       props:
                         label: Open kept receipt
@@ -114,7 +114,7 @@ page:
                           scope: app
                           key: evidence_linked
                           equals: true
-                    - id: button_4230
+                    - id: button_4276
                       component: button
                       props:
                         label: Open kept receipt
@@ -160,7 +160,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: duplicate_history
-            - id: section_5917
+            - id: section_5963
               component: section
               props: {}
               surface: false
@@ -181,44 +181,44 @@ page:
                   sizeKey: help_size_receipt_duplicate
                   collapsedKey: help_receipt_duplicate
               children:
-                - id: heading_5907
+                - id: heading_5953
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5908
+                - id: paragraph_5954
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_5909
+                - id: paragraph_5955
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_5910
+                - id: paragraph_5956
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_5911
+                - id: paragraph_5957
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_5912
+                - id: paragraph_5958
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_5913
+                - id: divider_5959
                   component: divider
                   props: {}
-                - id: heading_5914
+                - id: heading_5960
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5915
+                - id: paragraph_5961
                   component: paragraph
                   props:
                     text: OfficeLab · email copy
-                - id: button_5901
+                - id: button_5947
                   component: button
                   props:
                     label: Ask agent
@@ -243,7 +243,7 @@ page:
                       value: OfficeLab · email copy · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5916
+                - id: button_5962
                   component: button
                   props:
                     label: Close panel
@@ -257,13 +257,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5921
+        - id: text_5967
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5922
+        - id: button_5968
           component: button
           props:
             label: Switch team
@@ -274,7 +274,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5923
+        - id: nav_5969
           component: nav
           props:
             items:
@@ -300,7 +300,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5924
+        - id: nav_5970
           component: nav
           props:
             items:

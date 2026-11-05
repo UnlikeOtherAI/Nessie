@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19999
+        - id: row_20045
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19997
+            - id: button_20043
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_locked_review
-            - id: icon_19998
+            - id: icon_20044
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_19996
+            - id: heading_20042
               component: heading
               props:
                 text: Riverside Repairs · RR-023
                 level: 1
               size:
                 width: 180
-            - id: button_19995
+            - id: button_20041
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20004
+        - id: divider_20050
           component: divider
           props: {}
         - id: badge_3016
@@ -92,13 +92,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20005
+        - id: text_20051
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20006
+        - id: button_20052
           component: button
           props:
             label: Switch team
@@ -109,7 +109,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20007
+        - id: button_20053
           component: button
           props:
             label: Finance menu
@@ -128,16 +128,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20000
+        - id: heading_20046
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20001
+        - id: paragraph_20047
           component: paragraph
           props:
             text: Riverside Repairs · RR-023
-        - id: button_19994
+        - id: button_20040
           component: button
           props:
             label: Ask agent
@@ -150,7 +150,7 @@ page:
               value: Riverside Repairs · RR-023 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20002
+        - id: button_20048
           component: button
           props:
             label: Close panel

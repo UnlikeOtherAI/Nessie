@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_23091
+        - id: row_23121
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_23089
+            - id: button_23119
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_23090
+            - id: icon_23120
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_23088
+            - id: heading_23118
               component: heading
               props:
                 text: Imports · review 2
                 level: 1
               size:
                 width: 180
-        - id: divider_23094
+        - id: divider_23124
           component: divider
           props: {}
-        - id: button_4852
+        - id: button_4898
           component: button
           props:
             label: Map debit and credit columns
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_debit_credit
-        - id: button_4853
+        - id: button_4899
           component: button
           props:
             label: Choose statement worksheet
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_sheet
-        - id: button_4854
+        - id: button_4900
           component: button
           props:
             label: Check statement currency
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_currency_error
-        - id: button_4855
+        - id: button_4901
           component: button
           props:
             label: Review Euro account import
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_eur
-        - id: button_4856
+        - id: button_4902
           component: button
           props:
             label: Euro statement imported
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_eur_done
-        - id: button_4857
+        - id: button_4903
           component: button
           props:
             label: Studio Cleaners · reconciled entry
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_imported_cleaner_locked
-        - id: button_4858
+        - id: button_4904
           component: button
           props:
             label: Review corrected import
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_corrected
-        - id: button_4859
+        - id: button_4905
           component: button
           props:
             label: Import 6 transactions?
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_confirm_corrected
-        - id: button_4860
+        - id: button_4906
           component: button
           props:
             label: 6 transactions imported
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_result_corrected
-        - id: button_4861
+        - id: button_4907
           component: button
           props:
             label: Review separate duplicate candidate
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_duplicate_included
-        - id: button_4862
+        - id: button_4908
           component: button
           props:
             label: 6 reviewed rows imported
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_duplicate_done
-        - id: button_4863
+        - id: button_4909
           component: button
           props:
             label: Review import · row 8 excluded

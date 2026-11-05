@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12055
+        - id: row_12101
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12053
+            - id: button_12099
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier_pay_new
-            - id: icon_12054
+            - id: icon_12100
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12052
+            - id: heading_12098
               component: heading
               props:
                 text: Review new supplier payment
                 level: 1
-            - id: button_12051
+            - id: button_12097
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_pay_new_confirm
-        - id: divider_12062
+        - id: divider_12108
           component: divider
           props: {}
-        - id: split_12061
+        - id: split_12107
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12060
+            - id: stack_12106
               component: stack
               props:
                 gap: 20
@@ -96,7 +96,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: supplier_pay
-            - id: section_12059
+            - id: section_12105
               component: section
               props: {}
               surface: false
@@ -117,16 +117,16 @@ page:
                   sizeKey: help_size_supplier_pay_new_confirm
                   collapsedKey: help_supplier_pay_new_confirm
               children:
-                - id: heading_12056
+                - id: heading_12102
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12057
+                - id: paragraph_12103
                   component: paragraph
                   props:
                     text: Review new supplier payment
-                - id: button_12050
+                - id: button_12096
                   component: button
                   props:
                     label: Ask agent
@@ -151,7 +151,7 @@ page:
                       value: Review new supplier payment · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12058
+                - id: button_12104
                   component: button
                   props:
                     label: Close panel
@@ -165,13 +165,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12063
+        - id: text_12109
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12064
+        - id: button_12110
           component: button
           props:
             label: Switch team
@@ -182,7 +182,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12065
+        - id: nav_12111
           component: nav
           props:
             items:
@@ -208,7 +208,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12066
+        - id: nav_12112
           component: nav
           props:
             items:

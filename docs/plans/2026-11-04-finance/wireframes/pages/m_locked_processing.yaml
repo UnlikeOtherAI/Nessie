@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19971
+        - id: row_20017
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19969
+            - id: button_20015
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_locked_replace
-            - id: icon_19970
+            - id: icon_20016
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_19968
+            - id: heading_20014
               component: heading
               props:
                 text: Invoice processing
                 level: 1
               size:
                 width: 180
-            - id: button_19967
+            - id: button_20013
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19976
+        - id: divider_20022
           component: divider
           props: {}
         - id: badge_3004
@@ -87,13 +87,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19977
+        - id: text_20023
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19978
+        - id: button_20024
           component: button
           props:
             label: Switch team
@@ -104,7 +104,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19979
+        - id: button_20025
           component: button
           props:
             label: Finance menu
@@ -123,16 +123,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19972
+        - id: heading_20018
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19973
+        - id: paragraph_20019
           component: paragraph
           props:
             text: Invoice processing
-        - id: button_19966
+        - id: button_20012
           component: button
           props:
             label: Ask agent
@@ -145,7 +145,7 @@ page:
               value: Invoice processing · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19974
+        - id: button_20020
           component: button
           props:
             label: Close panel

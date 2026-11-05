@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21122
+        - id: row_21152
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21120
+            - id: button_21150
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice
-            - id: icon_21121
+            - id: icon_21151
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21119
+            - id: heading_21149
               component: heading
               props:
                 text: INV-014 · credit recorded
                 level: 1
               size:
                 width: 180
-            - id: button_21118
+            - id: button_21148
               component: button
               props:
                 label: Chat
@@ -57,21 +57,21 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21127
+        - id: divider_21157
           component: divider
           props: {}
-        - id: badge_3973
+        - id: badge_3979
           component: badge
           props:
             text: Credited
             variant: outline
-        - id: paragraph_3974
+        - id: paragraph_3980
           component: paragraph
           props:
             text: >-
               INV-014 · Oak & Co · £1,200.00 full credit · £0.00 due. Original invoice, credit note and all
               payments remain linked.
-        - id: paragraph_3975
+        - id: paragraph_3981
           component: paragraph
           props:
             text: "Original payment: £450.00 GBP; retained in history."
@@ -81,7 +81,7 @@ page:
               scope: app
               key: invoice_014_credit_kind
               equals: partial
-        - id: paragraph_3976
+        - id: paragraph_3982
           component: paragraph
           props:
             text: "Original allocated payments: £1,200.00 GBP; retained in history."
@@ -91,7 +91,7 @@ page:
               scope: app
               key: invoice_014_credit_kind
               equals: full
-        - id: paragraph_3977
+        - id: paragraph_3983
           component: paragraph
           props:
             text: Actual receipts £450.00 + £800.00 = £1,250.00; the unallocated £50.00 remains customer credit.
@@ -101,12 +101,12 @@ page:
               scope: app
               key: invoice_014_overage
               equals: true
-        - id: stack_3980
+        - id: stack_3986
           component: stack
           props:
             gap: 16
           children:
-            - id: button_3978
+            - id: button_3984
               component: button
               props:
                 label: Record or link £450.00 refund
@@ -121,7 +121,7 @@ page:
                   scope: app
                   key: invoice_014_credit_kind
                   equals: partial
-            - id: button_3979
+            - id: button_3985
               component: button
               props:
                 label: Record or link £1,200.00 refund
@@ -142,7 +142,7 @@ page:
               scope: app
               key: invoice_014_refunded
               equals: false
-        - id: paragraph_3981
+        - id: paragraph_3987
           component: paragraph
           props:
             text: Refund recorded and linked once. No refundable amount remains for this invoice.
@@ -152,7 +152,7 @@ page:
               scope: app
               key: invoice_014_refunded
               equals: true
-        - id: button_3982
+        - id: button_3988
           component: button
           props:
             label: View invoice history
@@ -161,7 +161,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_history
-        - id: button_3983
+        - id: button_3989
           component: button
           props:
             label: Back to invoices
@@ -173,13 +173,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21128
+        - id: text_21158
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21129
+        - id: button_21159
           component: button
           props:
             label: Switch team
@@ -190,7 +190,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21130
+        - id: button_21160
           component: button
           props:
             label: Finance menu
@@ -209,16 +209,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21123
+        - id: heading_21153
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21124
+        - id: paragraph_21154
           component: paragraph
           props:
             text: INV-014 · credit recorded
-        - id: button_21117
+        - id: button_21147
           component: button
           props:
             label: Ask agent
@@ -231,7 +231,7 @@ page:
               value: INV-014 · credit recorded · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21125
+        - id: button_21155
           component: button
           props:
             label: Close panel

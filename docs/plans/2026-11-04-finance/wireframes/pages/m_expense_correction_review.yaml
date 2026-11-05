@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20837
+        - id: row_20867
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20835
+            - id: button_20865
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_expense_correction
-            - id: icon_20836
+            - id: icon_20866
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20834
+            - id: heading_20864
               component: heading
               props:
                 text: Review OfficeLab correction
                 level: 1
               size:
                 width: 180
-            - id: button_20833
+            - id: button_20863
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20842
+        - id: divider_20872
           component: divider
           props: {}
         - id: table_3232
@@ -65,7 +65,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_20846
+            - id: section_20876
               component: section
               props:
                 title: ""
@@ -74,19 +74,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20843
+                - id: paragraph_20873
                   component: paragraph
                   props:
                     text: "Record: Original OL-1082"
-                - id: paragraph_20844
+                - id: paragraph_20874
                   component: paragraph
                   props:
                     text: "Movement: −£120.00 on 2 Nov"
-                - id: paragraph_20845
+                - id: paragraph_20875
                   component: paragraph
                   props:
                     text: "Category: Office supplies"
-            - id: section_20850
+            - id: section_20880
               component: section
               props:
                 title: ""
@@ -95,15 +95,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20847
+                - id: paragraph_20877
                   component: paragraph
                   props:
                     text: "Record: Linked correction"
-                - id: paragraph_20848
+                - id: paragraph_20878
                   component: paragraph
                   props:
                     text: "Movement: +£5.00 on 5 Nov"
-                - id: paragraph_20849
+                - id: paragraph_20879
                   component: paragraph
                   props:
                     text: "Category: Office supplies"
@@ -125,13 +125,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20851
+        - id: text_20881
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20852
+        - id: button_20882
           component: button
           props:
             label: Switch team
@@ -142,7 +142,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20853
+        - id: button_20883
           component: button
           props:
             label: Finance menu
@@ -161,16 +161,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20838
+        - id: heading_20868
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20839
+        - id: paragraph_20869
           component: paragraph
           props:
             text: Review OfficeLab correction
-        - id: button_20832
+        - id: button_20862
           component: button
           props:
             label: Ask agent
@@ -183,7 +183,7 @@ page:
               value: Review OfficeLab correction · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20840
+        - id: button_20870
           component: button
           props:
             label: Close panel

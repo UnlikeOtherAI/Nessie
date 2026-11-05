@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14019
+        - id: row_14065
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14017
+            - id: button_14063
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_14018
+            - id: icon_14064
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14016
+            - id: heading_14062
               component: heading
               props:
                 text: Receipts · review 8
                 level: 1
-        - id: divider_14022
+        - id: divider_14068
           component: divider
           props: {}
-        - id: button_4544
+        - id: button_4590
           component: button
           props:
             label: Review captured page
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_one_page
-        - id: button_4545
+        - id: button_4591
           component: button
           props:
             label: Review page order
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_reordered
-        - id: button_4546
+        - id: button_4592
           component: button
           props:
             label: Camera unavailable
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_denied
-        - id: button_4547
+        - id: button_4593
           component: button
           props:
             label: Some files cannot be uploaded
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: upload_invalid
-        - id: button_4548
+        - id: button_4594
           component: button
           props:
             label: Checking upload result
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: upload_interrupted
-        - id: button_4549
+        - id: button_4595
           component: button
           props:
             label: OfficeLab.pdf · still processing
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: processing_delayed
-        - id: button_4550
+        - id: button_4596
           component: button
           props:
             label: Email attachment accepted
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: intake_accepted
-        - id: button_4551
+        - id: button_4597
           component: button
           props:
             label: Email attachment needs attention
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: intake_rejected
-        - id: button_4552
+        - id: button_4598
           component: button
           props:
             label: Uploading valid file
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: upload_valid_subset
-        - id: button_4553
+        - id: button_4599
           component: button
           props:
             label: Original · RR-023
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: locked_source
-        - id: button_4554
+        - id: button_4600
           component: button
           props:
             label: Original · RR-023
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: locked_ready_source
-        - id: button_4555
+        - id: button_4601
           component: button
           props:
             label: Enter invoice details

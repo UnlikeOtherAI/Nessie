@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19776
+        - id: row_19822
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19774
+            - id: button_19820
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_ready_linked
-            - id: icon_19775
+            - id: icon_19821
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_19773
+            - id: heading_19819
               component: heading
               props:
                 text: OfficeLab · original
                 level: 1
               size:
                 width: 180
-            - id: button_19771
+            - id: button_19817
               component: button
               props:
                 label: Ask agent
@@ -73,7 +73,7 @@ page:
                   value: OfficeLab · original · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-        - id: divider_19788
+        - id: divider_19834
           component: divider
           props: {}
         - id: paragraph_446
@@ -123,13 +123,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19789
+        - id: text_19835
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19790
+        - id: button_19836
           component: button
           props:
             label: Switch team
@@ -140,7 +140,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19791
+        - id: button_19837
           component: button
           props:
             label: Finance menu

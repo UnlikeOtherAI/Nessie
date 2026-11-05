@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21979
+        - id: row_22009
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21977
+            - id: button_22007
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_scan_reordered
-            - id: icon_21978
+            - id: icon_22008
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_21976
+            - id: heading_22006
               component: heading
               props:
                 text: OfficeLab scan · 2 pages
                 level: 1
               size:
                 width: 180
-            - id: button_21975
+            - id: button_22005
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21984
+        - id: divider_22014
           component: divider
           props: {}
         - id: badge_3589
@@ -83,13 +83,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21985
+        - id: text_22015
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21986
+        - id: button_22016
           component: button
           props:
             label: Switch team
@@ -100,7 +100,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21987
+        - id: button_22017
           component: button
           props:
             label: Finance menu
@@ -119,16 +119,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21980
+        - id: heading_22010
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21981
+        - id: paragraph_22011
           component: paragraph
           props:
             text: OfficeLab scan · 2 pages
-        - id: button_21974
+        - id: button_22004
           component: button
           props:
             label: Ask agent
@@ -141,7 +141,7 @@ page:
               value: OfficeLab scan · 2 pages · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21982
+        - id: button_22012
           component: button
           props:
             label: Close panel

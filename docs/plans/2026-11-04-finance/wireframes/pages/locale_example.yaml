@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7820
+        - id: row_7866
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7818
+            - id: button_7864
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_locale
-            - id: icon_7819
+            - id: icon_7865
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7817
+            - id: heading_7863
               component: heading
               props:
                 text: Locale example · Czech
                 level: 1
-            - id: button_7816
+            - id: button_7862
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_locale_example
-        - id: divider_7827
+        - id: divider_7873
           component: divider
           props: {}
-        - id: split_7826
+        - id: split_7872
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7825
+            - id: stack_7871
               component: stack
               props:
                 gap: 20
@@ -100,7 +100,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account_locale
-            - id: section_7824
+            - id: section_7870
               component: section
               props: {}
               surface: false
@@ -121,16 +121,16 @@ page:
                   sizeKey: help_size_locale_example
                   collapsedKey: help_locale_example
               children:
-                - id: heading_7821
+                - id: heading_7867
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7822
+                - id: paragraph_7868
                   component: paragraph
                   props:
                     text: Locale example · Czech
-                - id: button_7815
+                - id: button_7861
                   component: button
                   props:
                     label: Ask agent
@@ -155,7 +155,7 @@ page:
                       value: Locale example · Czech · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7823
+                - id: button_7869
                   component: button
                   props:
                     label: Close panel
@@ -169,13 +169,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7828
+        - id: text_7874
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7829
+        - id: button_7875
           component: button
           props:
             label: Switch team
@@ -186,7 +186,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7830
+        - id: nav_7876
           component: nav
           props:
             items:
@@ -212,7 +212,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7831
+        - id: nav_7877
           component: nav
           props:
             items:

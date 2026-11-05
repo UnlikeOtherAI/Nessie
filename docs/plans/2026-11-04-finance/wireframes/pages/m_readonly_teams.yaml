@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20727
+        - id: row_20757
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_20726
+            - id: icon_20756
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20725
+            - id: heading_20755
               component: heading
               props:
                 text: Current shared team
                 level: 1
               size:
                 width: 240
-        - id: divider_20730
+        - id: divider_20760
           component: divider
           props: {}
         - id: paragraph_3196
@@ -58,13 +58,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20731
+        - id: text_20761
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20732
+        - id: button_20762
           component: button
           props:
             label: Switch team
@@ -75,7 +75,7 @@ page:
               targetRoute: m_readonly_teams
     - injectableId: mobile_menu_control
       content:
-        - id: button_20733
+        - id: button_20763
           component: button
           props:
             label: Finance menu

@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5183
+        - id: row_5229
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_5182
+            - id: icon_5228
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5181
+            - id: heading_5227
               component: heading
               props:
                 text: Needs review
                 level: 1
-            - id: button_5180
+            - id: button_5226
               component: button
               props:
                 label: Help / chat
@@ -46,15 +46,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_review_queue
-        - id: divider_5197
+        - id: divider_5243
           component: divider
           props: {}
-        - id: split_5196
+        - id: split_5242
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5195
+            - id: stack_5241
               component: stack
               props:
                 gap: 20
@@ -93,12 +93,12 @@ page:
                     gap: 0
                     separators: between
                   children:
-                    - id: stack_4146
+                    - id: stack_4169
                       component: stack
                       props:
                         gap: 16
                       children:
-                        - id: section_4139
+                        - id: section_4162
                           component: section
                           props: {}
                           surface: false
@@ -111,27 +111,27 @@ page:
                             - type: navigation
                               targetRoute: receipt_review
                           children:
-                            - id: stack_4136
+                            - id: stack_4159
                               component: stack
                               props:
                                 gap: 4
                               size:
                                 width: 100%
                               children:
-                                - id: text_4134
+                                - id: text_4157
                                   component: text
                                   props:
                                     text: OfficeLab · OL-1082
-                                - id: text_4135
+                                - id: text_4158
                                   component: text
                                   props:
                                     text: 2 Nov 2026 · category missing · compare source
                                     variant: meta
-                            - id: text_4137
+                            - id: text_4160
                               component: text
                               props:
                                 text: £120.00 · Needs review
-                            - id: icon_4138
+                            - id: icon_4161
                               component: icon
                               props:
                                 name: chevron-right
@@ -141,7 +141,7 @@ page:
                               scope: app
                               key: office_category_saved
                               equals: false
-                        - id: section_4145
+                        - id: section_4168
                           component: section
                           props: {}
                           surface: false
@@ -154,27 +154,27 @@ page:
                             - type: navigation
                               targetRoute: receipt_review
                           children:
-                            - id: stack_4142
+                            - id: stack_4165
                               component: stack
                               props:
                                 gap: 4
                               size:
                                 width: 100%
                               children:
-                                - id: text_4140
+                                - id: text_4163
                                   component: text
                                   props:
                                     text: OfficeLab · OL-1082
-                                - id: text_4141
+                                - id: text_4164
                                   component: text
                                   props:
                                     text: 2 Nov 2026 · Office supplies · compare source
                                     variant: meta
-                            - id: text_4143
+                            - id: text_4166
                               component: text
                               props:
                                 text: £120.00 · Needs review
-                            - id: icon_4144
+                            - id: icon_4167
                               component: icon
                               props:
                                 name: chevron-right
@@ -313,16 +313,76 @@ page:
                       component: icon
                       props:
                         name: chevron-right
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: office_duplicate_decision
+                      equals: pending
+                - id: stack_4178
+                  component: stack
+                  props:
+                    gap: 16
+                  children:
+                    - id: section_4177
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: office_email_review
+                      children:
+                        - id: stack_4174
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_4172
+                              component: text
+                              props:
+                                text: OfficeLab · email copy
+                            - id: text_4173
+                              component: text
+                              props:
+                                text: Separate purchase · compare source and fields
+                                variant: meta
+                        - id: text_4175
+                          component: text
+                          props:
+                            text: Needs review
+                        - id: icon_4176
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: office_email_is_ready
+                          equals: false
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: office_duplicate_decision
+                      equals: separate
                 - id: button_205
                   component: button
                   props:
-                    label: Ask an agent to review these 4
+                    label: Ask agent to review current queue
                     variant: secondary
                     size: lg
                   interaction:
                     - type: navigation
                       targetRoute: agent_review_queue
-                - id: button_4147
+                - id: button_4170
                   component: button
                   props:
                     label: Review OfficeLab
@@ -337,7 +397,7 @@ page:
                       scope: app
                       key: office_ready
                       equals: false
-                - id: button_4148
+                - id: button_4171
                   component: button
                   props:
                     label: Review Eurotrain
@@ -352,7 +412,7 @@ page:
                       scope: app
                       key: euro_ready
                       equals: false
-                - id: section_4379
+                - id: section_4425
                   component: section
                   props: {}
                   surface: false
@@ -365,27 +425,27 @@ page:
                     - type: navigation
                       targetRoute: damaged_review
                   children:
-                    - id: stack_4376
+                    - id: stack_4422
                       component: stack
                       props:
                         gap: 4
                       size:
                         width: 100%
                       children:
-                        - id: text_4374
+                        - id: text_4420
                           component: text
                           props:
                             text: Damaged_scan.pdf
-                        - id: text_4375
+                        - id: text_4421
                           component: text
                           props:
                             text: Paper Depot · retained original · Needs review
                             variant: meta
-                    - id: text_4377
+                    - id: text_4423
                       component: text
                       props:
                         text: Needs review
-                    - id: icon_4378
+                    - id: icon_4424
                       component: icon
                       props:
                         name: chevron-right
@@ -395,12 +455,12 @@ page:
                       scope: app
                       key: damaged_stage
                       equals: Needs review
-                - id: stack_4438
+                - id: stack_4484
                   component: stack
                   props:
                     gap: 16
                   children:
-                    - id: section_4431
+                    - id: section_4477
                       component: section
                       props: {}
                       surface: false
@@ -413,27 +473,27 @@ page:
                         - type: navigation
                           targetRoute: locked_review
                       children:
-                        - id: stack_4428
+                        - id: stack_4474
                           component: stack
                           props:
                             gap: 4
                           size:
                             width: 100%
                           children:
-                            - id: text_4426
+                            - id: text_4472
                               component: text
                               props:
                                 text: Locked_invoice · RR-023
-                            - id: text_4427
+                            - id: text_4473
                               component: text
                               props:
                                 text: Riverside Repairs · £180.00 GBP · unlocked replacement
                                 variant: meta
-                        - id: text_4429
+                        - id: text_4475
                           component: text
                           props:
                             text: Needs review
-                        - id: icon_4430
+                        - id: icon_4476
                           component: icon
                           props:
                             name: chevron-right
@@ -443,7 +503,7 @@ page:
                           scope: app
                           key: locked_path
                           equals: unlocked
-                    - id: section_4437
+                    - id: section_4483
                       component: section
                       props: {}
                       surface: false
@@ -456,29 +516,29 @@ page:
                         - type: navigation
                           targetRoute: locked_manual_review
                       children:
-                        - id: stack_4434
+                        - id: stack_4480
                           component: stack
                           props:
                             gap: 4
                           size:
                             width: 100%
                           children:
-                            - id: text_4432
+                            - id: text_4478
                               component: text
                               props:
                                 text: Locked_invoice · RR-023
-                            - id: text_4433
+                            - id: text_4479
                               component: text
                               props:
                                 text: >-
                                   Riverside Repairs · £180.00 GBP · paper reviewed, encrypted original
                                   retained
                                 variant: meta
-                        - id: text_4435
+                        - id: text_4481
                           component: text
                           props:
                             text: Needs review
-                        - id: icon_4436
+                        - id: icon_4482
                           component: icon
                           props:
                             name: chevron-right
@@ -494,7 +554,7 @@ page:
                       scope: app
                       key: locked_stage
                       equals: Needs review
-            - id: section_5194
+            - id: section_5240
               component: section
               props: {}
               surface: false
@@ -515,44 +575,44 @@ page:
                   sizeKey: help_size_review_queue
                   collapsedKey: help_review_queue
               children:
-                - id: heading_5184
+                - id: heading_5230
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5185
+                - id: paragraph_5231
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_5186
+                - id: paragraph_5232
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_5187
+                - id: paragraph_5233
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_5188
+                - id: paragraph_5234
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_5189
+                - id: paragraph_5235
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_5190
+                - id: divider_5236
                   component: divider
                   props: {}
-                - id: heading_5191
+                - id: heading_5237
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5192
+                - id: paragraph_5238
                   component: paragraph
                   props:
                     text: Needs review
-                - id: button_5179
+                - id: button_5225
                   component: button
                   props:
                     label: Ask agent
@@ -577,7 +637,7 @@ page:
                       value: Needs review · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5193
+                - id: button_5239
                   component: button
                   props:
                     label: Close panel
@@ -591,13 +651,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5198
+        - id: text_5244
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5199
+        - id: button_5245
           component: button
           props:
             label: Switch team
@@ -608,7 +668,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5200
+        - id: nav_5246
           component: nav
           props:
             items:
@@ -634,7 +694,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5201
+        - id: nav_5247
           component: nav
           props:
             items:

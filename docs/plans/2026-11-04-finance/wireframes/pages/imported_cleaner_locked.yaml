@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10554
+        - id: row_10600
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10552
+            - id: button_10598
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_undo_result
-            - id: icon_10553
+            - id: icon_10599
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10551
+            - id: heading_10597
               component: heading
               props:
                 text: Studio Cleaners · reconciled entry
                 level: 1
-            - id: button_10550
+            - id: button_10596
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_imported_cleaner_locked
-        - id: divider_10561
+        - id: divider_10607
           component: divider
           props: {}
-        - id: split_10560
+        - id: split_10606
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10559
+            - id: stack_10605
               component: stack
               props:
                 gap: 20
@@ -92,7 +92,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: import_undo_result
-            - id: section_10558
+            - id: section_10604
               component: section
               props: {}
               surface: false
@@ -113,16 +113,16 @@ page:
                   sizeKey: help_size_imported_cleaner_locked
                   collapsedKey: help_imported_cleaner_locked
               children:
-                - id: heading_10555
+                - id: heading_10601
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10556
+                - id: paragraph_10602
                   component: paragraph
                   props:
                     text: Studio Cleaners · reconciled entry
-                - id: button_10549
+                - id: button_10595
                   component: button
                   props:
                     label: Ask agent
@@ -147,7 +147,7 @@ page:
                       value: Studio Cleaners · reconciled entry · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10557
+                - id: button_10603
                   component: button
                   props:
                     label: Close panel
@@ -161,13 +161,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10562
+        - id: text_10608
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10563
+        - id: button_10609
           component: button
           props:
             label: Switch team
@@ -178,7 +178,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10564
+        - id: nav_10610
           component: nav
           props:
             items:
@@ -204,7 +204,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10565
+        - id: nav_10611
           component: nav
           props:
             items:

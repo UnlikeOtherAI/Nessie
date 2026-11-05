@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17733
+        - id: row_17779
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17731
+            - id: button_17777
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_17732
+            - id: icon_17778
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_17730
+            - id: heading_17776
               component: heading
               props:
                 text: Harbour Cafe · £24.60
                 level: 1
               size:
                 width: 180
-            - id: button_17729
+            - id: button_17775
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17738
+        - id: divider_17784
           component: divider
           props: {}
         - id: badge_1800
@@ -140,13 +140,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17739
+        - id: text_17785
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17740
+        - id: button_17786
           component: button
           props:
             label: Switch team
@@ -157,7 +157,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17741
+        - id: button_17787
           component: button
           props:
             label: Finance menu
@@ -176,16 +176,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17734
+        - id: heading_17780
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17735
+        - id: paragraph_17781
           component: paragraph
           props:
             text: Harbour Cafe · £24.60
-        - id: button_17728
+        - id: button_17774
           component: button
           props:
             label: Ask agent
@@ -198,7 +198,7 @@ page:
               value: Harbour Cafe · £24.60 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17736
+        - id: button_17782
           component: button
           props:
             label: Close panel

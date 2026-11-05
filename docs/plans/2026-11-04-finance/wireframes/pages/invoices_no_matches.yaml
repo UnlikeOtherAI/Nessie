@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10016
+        - id: row_10062
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10014
+            - id: button_10060
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_10015
+            - id: icon_10061
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10013
+            - id: heading_10059
               component: heading
               props:
                 text: No matching invoices
                 level: 1
-            - id: button_10012
+            - id: button_10058
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoices_no_matches
-        - id: divider_10023
+        - id: divider_10069
           component: divider
           props: {}
-        - id: split_10022
+        - id: split_10068
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10021
+            - id: stack_10067
               component: stack
               props:
                 gap: 20
@@ -87,7 +87,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoices
-            - id: section_10020
+            - id: section_10066
               component: section
               props: {}
               surface: false
@@ -108,16 +108,16 @@ page:
                   sizeKey: help_size_invoices_no_matches
                   collapsedKey: help_invoices_no_matches
               children:
-                - id: heading_10017
+                - id: heading_10063
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10018
+                - id: paragraph_10064
                   component: paragraph
                   props:
                     text: No matching invoices
-                - id: button_10011
+                - id: button_10057
                   component: button
                   props:
                     label: Ask agent
@@ -142,7 +142,7 @@ page:
                       value: No matching invoices · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10019
+                - id: button_10065
                   component: button
                   props:
                     label: Close panel
@@ -156,13 +156,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10024
+        - id: text_10070
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10025
+        - id: button_10071
           component: button
           props:
             label: Switch team
@@ -173,7 +173,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10026
+        - id: nav_10072
           component: nav
           props:
             items:
@@ -199,7 +199,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10027
+        - id: nav_10073
           component: nav
           props:
             items:

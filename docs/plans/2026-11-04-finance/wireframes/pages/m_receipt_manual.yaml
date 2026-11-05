@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14706
+        - id: row_14752
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14704
+            - id: button_14750
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload
-            - id: icon_14705
+            - id: icon_14751
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_14703
+            - id: heading_14749
               component: heading
               props:
                 text: Enter receipt details
                 level: 1
               size:
                 width: 180
-            - id: button_14702
+            - id: button_14748
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14718
+        - id: divider_14764
           component: divider
           props: {}
         - id: paragraph_305
@@ -193,13 +193,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14719
+        - id: text_14765
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14720
+        - id: button_14766
           component: button
           props:
             label: Switch team
@@ -210,7 +210,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14721
+        - id: button_14767
           component: button
           props:
             label: Finance menu
@@ -229,44 +229,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_14707
+        - id: heading_14753
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14708
+        - id: paragraph_14754
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_14709
+        - id: paragraph_14755
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_14710
+        - id: paragraph_14756
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_14711
+        - id: paragraph_14757
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_14712
+        - id: paragraph_14758
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_14713
+        - id: divider_14759
           component: divider
           props: {}
-        - id: heading_14714
+        - id: heading_14760
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14715
+        - id: paragraph_14761
           component: paragraph
           props:
             text: Enter receipt details
-        - id: button_14701
+        - id: button_14747
           component: button
           props:
             label: Ask agent
@@ -279,7 +279,7 @@ page:
               value: Enter receipt details · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14716
+        - id: button_14762
           component: button
           props:
             label: Close panel

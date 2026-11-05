@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13054
+        - id: row_13100
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13052
+            - id: button_13098
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: scan_one_page
-            - id: icon_13053
+            - id: icon_13099
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_13051
+            - id: heading_13097
               component: heading
               props:
                 text: OfficeLab scan · 1 page
                 level: 1
-            - id: button_13050
+            - id: button_13096
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_scan_single_processing
-        - id: divider_13061
+        - id: divider_13107
           component: divider
           props: {}
-        - id: split_13060
+        - id: split_13106
           component: split
           props:
             gap: 20
           children:
-            - id: stack_13059
+            - id: stack_13105
               component: stack
               props:
                 gap: 20
@@ -86,7 +86,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: scan_single_review
-            - id: section_13058
+            - id: section_13104
               component: section
               props: {}
               surface: false
@@ -107,16 +107,16 @@ page:
                   sizeKey: help_size_scan_single_processing
                   collapsedKey: help_scan_single_processing
               children:
-                - id: heading_13055
+                - id: heading_13101
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_13056
+                - id: paragraph_13102
                   component: paragraph
                   props:
                     text: OfficeLab scan · 1 page
-                - id: button_13049
+                - id: button_13095
                   component: button
                   props:
                     label: Ask agent
@@ -141,7 +141,7 @@ page:
                       value: OfficeLab scan · 1 page · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_13057
+                - id: button_13103
                   component: button
                   props:
                     label: Close panel
@@ -155,13 +155,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13062
+        - id: text_13108
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13063
+        - id: button_13109
           component: button
           props:
             label: Switch team
@@ -172,7 +172,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_13064
+        - id: nav_13110
           component: nav
           props:
             items:
@@ -198,7 +198,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_13065
+        - id: nav_13111
           component: nav
           props:
             items:

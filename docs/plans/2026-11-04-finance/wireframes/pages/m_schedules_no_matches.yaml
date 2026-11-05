@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19162
+        - id: row_19208
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19160
+            - id: button_19206
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: icon_19161
+            - id: icon_19207
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19159
+            - id: heading_19205
               component: heading
               props:
                 text: No matching scheduled entries
                 level: 1
               size:
                 width: 180
-            - id: button_19158
+            - id: button_19204
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19167
+        - id: divider_19213
           component: divider
           props: {}
         - id: input_2296
@@ -82,13 +82,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19168
+        - id: text_19214
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19169
+        - id: button_19215
           component: button
           props:
             label: Switch team
@@ -99,7 +99,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19170
+        - id: button_19216
           component: button
           props:
             label: Finance menu
@@ -118,16 +118,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19163
+        - id: heading_19209
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19164
+        - id: paragraph_19210
           component: paragraph
           props:
             text: No matching scheduled entries
-        - id: button_19157
+        - id: button_19203
           component: button
           props:
             label: Ask agent
@@ -140,7 +140,7 @@ page:
               value: No matching scheduled entries · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19165
+        - id: button_19211
           component: button
           props:
             label: Close panel

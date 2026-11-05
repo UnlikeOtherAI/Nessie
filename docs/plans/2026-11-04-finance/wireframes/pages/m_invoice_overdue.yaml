@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19365
+        - id: row_19411
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19363
+            - id: button_19409
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_19364
+            - id: icon_19410
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19362
+            - id: heading_19408
               component: heading
               props:
                 text: INV-013 · overdue
                 level: 1
               size:
                 width: 180
-            - id: button_19361
+            - id: button_19407
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19370
+        - id: divider_19416
           component: divider
           props: {}
         - id: badge_2452
@@ -74,7 +74,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_19373
+            - id: section_19419
               component: section
               props:
                 title: ""
@@ -83,11 +83,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_19371
+                - id: paragraph_19417
                   component: paragraph
                   props:
                     text: "Line: Consulting"
-                - id: paragraph_19372
+                - id: paragraph_19418
                   component: paragraph
                   props:
                     text: "Total: £300.00 GBP"
@@ -128,13 +128,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19374
+        - id: text_19420
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19375
+        - id: button_19421
           component: button
           props:
             label: Switch team
@@ -145,7 +145,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19376
+        - id: button_19422
           component: button
           props:
             label: Finance menu
@@ -164,16 +164,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19366
+        - id: heading_19412
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19367
+        - id: paragraph_19413
           component: paragraph
           props:
             text: INV-013 · overdue
-        - id: button_19360
+        - id: button_19406
           component: button
           props:
             label: Ask agent
@@ -186,7 +186,7 @@ page:
               value: INV-013 · overdue · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19368
+        - id: button_19414
           component: button
           props:
             label: Close panel

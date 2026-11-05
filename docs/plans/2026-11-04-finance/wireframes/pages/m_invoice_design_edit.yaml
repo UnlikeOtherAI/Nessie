@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21558
+        - id: row_21588
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21556
+            - id: button_21586
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_design_only
-            - id: icon_21557
+            - id: icon_21587
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21555
+            - id: heading_21585
               component: heading
               props:
                 text: Edit retained Design services
                 level: 1
               size:
                 width: 180
-            - id: button_21554
+            - id: button_21584
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21563
+        - id: divider_21593
           component: divider
           props: {}
         - id: input_3460
@@ -110,13 +110,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21564
+        - id: text_21594
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21565
+        - id: button_21595
           component: button
           props:
             label: Switch team
@@ -127,7 +127,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21566
+        - id: button_21596
           component: button
           props:
             label: Finance menu
@@ -146,16 +146,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21559
+        - id: heading_21589
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21560
+        - id: paragraph_21590
           component: paragraph
           props:
             text: Edit retained Design services
-        - id: button_21553
+        - id: button_21583
           component: button
           props:
             label: Ask agent
@@ -168,7 +168,7 @@ page:
               value: Edit retained Design services · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21561
+        - id: button_21591
           component: button
           props:
             label: Close panel

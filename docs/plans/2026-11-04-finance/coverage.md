@@ -359,7 +359,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Agents | INV-015.pdf | invoice_pdf_ready |
 | Agents | CFO · income and spending | agent_report_request |
 | Agents | CFO · organise tags | agent_tags |
-| Agents | CFO · review four documents | agent_review_queue |
+| Agents | CFO · review current documents | agent_review_queue |
 | Agents | Check invoice delivery | invoice_delivery_uncertain |
 | Agents | Check reminder delivery | reminder_uncertain |
 | Agents | Check Xero draft | xero_delivery_uncertain |

@@ -1141,6 +1141,7 @@ appState:
   damaged_stage: Failed
   locked_stage: none
   locked_path: unlocked
+  office_review_linked: false
 contexts:
   desktop:
     minWidth: 768

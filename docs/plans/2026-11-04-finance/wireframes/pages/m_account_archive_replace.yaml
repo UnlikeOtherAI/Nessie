@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19190
+        - id: row_19236
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19188
+            - id: button_19234
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_archive
-            - id: icon_19189
+            - id: icon_19235
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19187
+            - id: heading_19233
               component: heading
               props:
                 text: Replace schedule account
                 level: 1
               size:
                 width: 180
-            - id: button_19186
+            - id: button_19232
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19195
+        - id: divider_19241
           component: divider
           props: {}
         - id: paragraph_2305
@@ -87,13 +87,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19196
+        - id: text_19242
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19197
+        - id: button_19243
           component: button
           props:
             label: Switch team
@@ -104,7 +104,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19198
+        - id: button_19244
           component: button
           props:
             label: Finance menu
@@ -123,16 +123,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19191
+        - id: heading_19237
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19192
+        - id: paragraph_19238
           component: paragraph
           props:
             text: Replace schedule account
-        - id: button_19185
+        - id: button_19231
           component: button
           props:
             label: Ask agent
@@ -145,7 +145,7 @@ page:
               value: Replace schedule account · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19193
+        - id: button_19239
           component: button
           props:
             label: Close panel

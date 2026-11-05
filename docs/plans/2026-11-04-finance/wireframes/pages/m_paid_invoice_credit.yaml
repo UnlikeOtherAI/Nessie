@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21108
+        - id: row_21138
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21106
+            - id: button_21136
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_paid
-            - id: icon_21107
+            - id: icon_21137
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21105
+            - id: heading_21135
               component: heading
               props:
                 text: Credit paid INV-014
                 level: 1
               size:
                 width: 180
-            - id: button_21104
+            - id: button_21134
               component: button
               props:
                 label: Chat
@@ -57,10 +57,10 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21113
+        - id: divider_21143
           component: divider
           props: {}
-        - id: stack_3995
+        - id: stack_4001
           component: stack
           props:
             gap: 16
@@ -121,16 +121,16 @@ page:
               scope: app
               key: invoice_014_credited
               equals: false
-        - id: stack_3998
+        - id: stack_4004
           component: stack
           props:
             gap: 16
           children:
-            - id: paragraph_3996
+            - id: paragraph_4002
               component: paragraph
               props:
                 text: This decision has already been recorded for INV-014.
-            - id: button_3997
+            - id: button_4003
               component: button
               props:
                 label: View recorded invoice
@@ -148,13 +148,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21114
+        - id: text_21144
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21115
+        - id: button_21145
           component: button
           props:
             label: Switch team
@@ -165,7 +165,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21116
+        - id: button_21146
           component: button
           props:
             label: Finance menu
@@ -184,16 +184,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21109
+        - id: heading_21139
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21110
+        - id: paragraph_21140
           component: paragraph
           props:
             text: Credit paid INV-014
-        - id: button_21103
+        - id: button_21133
           component: button
           props:
             label: Ask agent
@@ -206,7 +206,7 @@ page:
               value: Credit paid INV-014 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21111
+        - id: button_21141
           component: button
           props:
             label: Close panel

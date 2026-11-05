@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13872
+        - id: row_13918
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13870
+            - id: button_13916
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_archived_done
-            - id: icon_13871
+            - id: icon_13917
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13869
+            - id: heading_13915
               component: heading
               props:
                 text: Restore Main account?
                 level: 1
-            - id: button_13868
+            - id: button_13914
               component: button
               props:
                 label: Chat
@@ -55,26 +55,26 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_main_account_restore
-        - id: divider_13879
+        - id: divider_13925
           component: divider
           props: {}
-        - id: split_13878
+        - id: split_13924
           component: split
           props:
             gap: 20
           children:
-            - id: stack_13877
+            - id: stack_13923
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_4043
+                - id: paragraph_4049
                   component: paragraph
                   props:
                     text: >-
                       Allow new GBP entries again. Existing history and the replacement Reserve-bank rent
                       schedule are retained.
-                - id: button_4044
+                - id: button_4050
                   component: button
                   props:
                     label: Restore Main account
@@ -87,7 +87,7 @@ page:
                       value: false
                     - type: navigation
                       targetRoute: account
-                - id: button_4045
+                - id: button_4051
                   component: button
                   props:
                     label: Keep archived
@@ -96,7 +96,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account_archived_done
-            - id: section_13876
+            - id: section_13922
               component: section
               props: {}
               surface: false
@@ -117,16 +117,16 @@ page:
                   sizeKey: help_size_main_account_restore
                   collapsedKey: help_main_account_restore
               children:
-                - id: heading_13873
+                - id: heading_13919
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_13874
+                - id: paragraph_13920
                   component: paragraph
                   props:
                     text: Restore Main account?
-                - id: button_13867
+                - id: button_13913
                   component: button
                   props:
                     label: Ask agent
@@ -151,7 +151,7 @@ page:
                       value: Restore Main account? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_13875
+                - id: button_13921
                   component: button
                   props:
                     label: Close panel
@@ -165,13 +165,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13880
+        - id: text_13926
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13881
+        - id: button_13927
           component: button
           props:
             label: Switch team
@@ -182,7 +182,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_13882
+        - id: nav_13928
           component: nav
           props:
             items:
@@ -208,7 +208,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_13883
+        - id: nav_13929
           component: nav
           props:
             items:

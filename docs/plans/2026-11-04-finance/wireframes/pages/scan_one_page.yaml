@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11077
+        - id: row_11123
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11075
+            - id: button_11121
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: scan_pages
-            - id: icon_11076
+            - id: icon_11122
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_11074
+            - id: heading_11120
               component: heading
               props:
                 text: Review captured page
                 level: 1
-            - id: button_11073
+            - id: button_11119
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_scan_one_page
-        - id: divider_11084
+        - id: divider_11130
           component: divider
           props: {}
-        - id: split_11083
+        - id: split_11129
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11082
+            - id: stack_11128
               component: stack
               props:
                 gap: 20
@@ -90,7 +90,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: scan_single_processing
-            - id: section_11081
+            - id: section_11127
               component: section
               props: {}
               surface: false
@@ -111,16 +111,16 @@ page:
                   sizeKey: help_size_scan_one_page
                   collapsedKey: help_scan_one_page
               children:
-                - id: heading_11078
+                - id: heading_11124
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11079
+                - id: paragraph_11125
                   component: paragraph
                   props:
                     text: Review captured page
-                - id: button_11072
+                - id: button_11118
                   component: button
                   props:
                     label: Ask agent
@@ -145,7 +145,7 @@ page:
                       value: Review captured page · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11080
+                - id: button_11126
                   component: button
                   props:
                     label: Close panel
@@ -159,13 +159,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11085
+        - id: text_11131
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11086
+        - id: button_11132
           component: button
           props:
             label: Switch team
@@ -176,7 +176,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11087
+        - id: nav_11133
           component: nav
           props:
             items:
@@ -202,7 +202,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11088
+        - id: nav_11134
           component: nav
           props:
             items:

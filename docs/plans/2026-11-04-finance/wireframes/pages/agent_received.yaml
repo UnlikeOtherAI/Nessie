@@ -19,7 +19,7 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8836
+        - id: row_8882
           component: row
           props:
             gap: 12
@@ -56,17 +56,17 @@ page:
                   scope: app
                   key: finance_actor
                   equals: Personal assistant
-            - id: icon_8835
+            - id: icon_8881
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8834
+            - id: heading_8880
               component: heading
               props:
                 text: Finance conversation
                 level: 1
-        - id: divider_8839
+        - id: divider_8885
           component: divider
           props: {}
         - id: paragraph_3477
@@ -74,11 +74,11 @@ page:
           props:
             gap: 4
           children:
-            - id: paragraph_8845
+            - id: paragraph_8891
               component: paragraph
               props:
                 text: "Agent: "
-            - id: paragraph_8846
+            - id: paragraph_8892
               component: paragraph
               props:
                 text: "{{appState.finance_actor}}"
@@ -99,11 +99,11 @@ page:
           props:
             gap: 4
           children:
-            - id: paragraph_8847
+            - id: paragraph_8893
               component: paragraph
               props:
                 text: "Requested action: "
-            - id: paragraph_8848
+            - id: paragraph_8894
               component: paragraph
               props:
                 text: "{{appState.finance_task}}"
@@ -139,10 +139,10 @@ page:
               scope: app
               key: finance_actor
               equals: Personal assistant
-        - id: divider_8840
+        - id: divider_8886
           component: divider
           props: {}
-        - id: section_8844
+        - id: section_8890
           component: section
           props:
             title: "Prototype only: show another state"
@@ -151,7 +151,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_8841
+            - id: button_8887
               component: button
               props:
                 label: Receipt-category proposal for three selected receipts
@@ -160,7 +160,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_review
-            - id: button_8842
+            - id: button_8888
               component: button
               props:
                 label: File request for ready receipts
@@ -169,7 +169,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_export
-            - id: button_8843
+            - id: button_8889
               component: button
               props:
                 label: Custom chart request
@@ -181,13 +181,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8849
+        - id: text_8895
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_8850
+        - id: button_8896
           component: button
           props:
             label: Switch team
@@ -198,7 +198,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8851
+        - id: nav_8897
           component: nav
           props:
             items:
@@ -224,7 +224,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8852
+        - id: nav_8898
           component: nav
           props:
             items:
