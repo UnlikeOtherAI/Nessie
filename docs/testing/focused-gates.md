@@ -1,32 +1,6 @@
 # Focused verification gates
 
-Stripe seat-provider verification: `node scripts/verify-stripe-seat-lifecycle.mjs
-acct_... --create-test-data` uses the authenticated Stripe CLI in the explicitly
-named sandbox, creates isolated tagged test-clock data, and checks immediate
-payment, anniversary renewal, prorated additions, replay and removal without
-credit, declined additions and renewals, recovery, cancellation and minimum-charge carry-forward. Classic
-billing is explicit; a final `flexible` argument reproduces the replacement-seat
-counterexample. `classic 299` verifies the stored EUR 2.99 tariff; omitting the
-amount uses the provisional EUR 3 test. `classic 299 gbp` and `classic 399 usd`
-exercise the other stored prices. `NESSIE_BILLING_EVAL_OUTPUT` saves a new JSONL
-evidence file and refuses to overwrite one. `STRIPE_CLI_PATH` selects the installed executable. It never runs in
-CI, never passes `--live`, and retains failed fixtures for inspection. This is
-provider verification only, not the Nessie/UOA signup or invitation journey;
-see [automatic seat billing](../plans/2026-11-04-automatic-seat-billing.md).
-
-The [billing evaluation matrix](billing-evaluation.md) separates Stripe provider
-evidence, UOA database tests, Nessie's funding lanes and hosted user journeys.
-`node scripts/eval-billing-authority.mjs UOA_WORKTREE NEW_OUTPUT_DIRECTORY
-[unit|integration]` runs UOA's complete billing suite with a dedicated loopback
-`DATABASE_URL` whose name contains `billing_eval` or `billing_audit`. It records
-the source revision and every case, enables the funding database gates and fails
-on skipped tests or incomplete reports. It never runs in CI or against hosted data.
-
-`test:billing-funding` on `@nessie/worker` exercises Ledger refusal followed by
-personal-subscription success, disconnect without paid fallback, local inference
-and funding pins. Pair it with runtime's `test:provider-admission`; both run
-through Turbo with `DATABASE_URL` exported. Their provider/DB doubles do not
-establish a hosted credit-reservation or card-payment pass.
+[Stripe, UOA database, Nessie funding and billing browser evaluations](billing-evaluation.md).
 
 Finance interface proposal (WF prototype only): run
 `node docs/plans/2026-11-04-finance/verify-prototype.cjs` against the local WF
