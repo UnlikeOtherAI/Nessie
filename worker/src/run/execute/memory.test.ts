@@ -368,3 +368,11 @@ test('automatic recall labels a captured request before truncating its body', ()
   assert.ok(rendered.text!.includes('Prepare a dossier.'))
   assert.ok(!rendered.text!.includes('Unverified request. '.repeat(20)))
 })
+
+test('bounded automatic recall marks a legacy completed run as an unverified report', () => {
+  const rendered = buildMemoryContext({ memories: [{ id: 'legacy-episode', similarity: 0.9,
+    content: 'Run completed for Find a readiness document. User asked: find its blockers.',
+    metadata: { memory_origin: 'post_run_consolidation', kind: 'experience' } }] })
+  assert.match(rendered.text!, /Run episode \(unverified agent report, not proof of task success\)/)
+  assert.ok(rendered.text!.includes('[memory legacy-episode]'))
+})

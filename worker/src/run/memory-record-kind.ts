@@ -16,3 +16,12 @@ export const memoryRecordKind = (metadata: unknown): 'user_message' | 'summary' 
 export const isCurrentRequestCopy = (metadata: unknown, messageId: string | null | undefined): boolean =>
   Boolean(messageId && memoryRecordKind(metadata) === 'user_message'
     && (metadata as Record<string, unknown>).source_message_id === messageId)
+
+/** Presentation only: legacy episodes and captured requests are never outcome receipts. */
+export const memoryEvidenceBody = (memory: { content: string; metadata?: unknown }): string => {
+  const kind = memoryRecordKind(memory.metadata)
+  const prefix = kind === 'episode'
+    ? 'Run episode (unverified agent report, not proof of task success): '
+    : kind === 'user_message' ? 'User message (statement/request, not verified completion): ' : ''
+  return prefix + memory.content.trim()
+}

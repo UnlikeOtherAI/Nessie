@@ -88,7 +88,7 @@ test('review labels and format diagnostics reach the first durable metering writ
       id: 'empty-review', model: 'mock-model', choices: [{ index: 0,
         message: { role: 'assistant', content: '', reasoning_content: 'Incomplete private reasoning.' },
         finish_reason: 'length' }],
-      usage: { prompt_tokens: 20, completion_tokens: 600, total_tokens: 620 },
+      usage: { prompt_tokens: 20, completion_tokens: 1200, total_tokens: 1220 },
     }), { status: 200, headers: { 'content-type': 'application/json' } })
     if (rejectProvider) return new Response(JSON.stringify({ error: {
       message: `Primary fixture rejection ${diagnosticSecret}`, type: 'invalid_request_error', code: 'invalid_request',
@@ -199,7 +199,7 @@ test('review labels and format diagnostics reach the first durable metering writ
   assert.equal(requestModels.length, beforeOptional + 1, 'no repair or retry call is added')
   assert.equal(optionalSink.length, 1)
   const emptyRow = ledger.get(optionalSink[0]!.invocationId)!
-  assert.equal(emptyRow.totalTokens, 620, 'reasoning-only usage remains fully charged')
+  assert.equal(emptyRow.totalTokens, 1220, 'reasoning-only usage remains fully charged')
   assert.equal(emptyRow.metadata.responseEmpty, true)
   assert.equal(emptyRow.metadata.reviewKind, 'discovery_continuation')
   assert.equal(emptyRow.metadata.discoveryVerdict, 'invalid')
