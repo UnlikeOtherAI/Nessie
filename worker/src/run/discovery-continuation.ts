@@ -7,6 +7,7 @@ import { summarizeToolInput } from './tool-util.js'
 export type KnowledgeDiscovery =
   | { kind: 'search'; matches: number }
   | { kind: 'read' }
+  | { kind: 'write' }
   | { kind: 'deferred' }
 
 export type DiscoveryVerdict = {
@@ -23,6 +24,7 @@ export type DiscoveryReviewEvidence = {
 export type DiscoveryContinuationState = {
   ignoredThrough?: string
   anchor?: string
+  lastWrite?: string
   reviews: number
   allowedThrough: number
   stopped?: string
@@ -56,11 +58,13 @@ export const createDiscoveryContinuation = (
       if (index >= 0) entries = entries.slice(index + 1)
     }
     let anchor: string | undefined
+    let lastWrite: string | undefined
     let misses = 0
     let count = 0
     for (const [id, result] of entries) {
       const fact = result.knowledgeDiscovery
-      if (result.success && (fact?.kind === 'read' || fact?.kind === 'search' && fact.matches > 0)) {
+      if (normalize(result.toolName) === 'kb_document_compose') lastWrite = id
+      if (result.success && (fact?.kind === 'read' || fact?.kind === 'write' || fact?.kind === 'search' && fact.matches > 0)) {
         anchor = id
         misses = 0
         count = 0
@@ -71,6 +75,14 @@ export const createDiscoveryContinuation = (
     }
     if (anchor !== state.anchor) {
       state = { ignoredThrough: state.ignoredThrough, anchor, reviews: 0, allowedThrough: 0, pending: { ids } }
+    }
+    if (lastWrite !== state.lastWrite) {
+      // An attempted write changes the recovery question, even if its outcome
+      // is uncertain. Keep the discovery count/review allowance, but reconsider
+      // a cached stop against the new evidence instead of blocking read-back.
+      state.lastWrite = lastWrite
+      delete state.stopped
+      state.allowedThrough = 0
     }
     const proposed = calls.filter(call => !records[call.toolCallId] && broad(normalize(call.toolName)))
     if (!proposed.length || !misses) return

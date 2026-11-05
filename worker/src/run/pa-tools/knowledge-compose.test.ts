@@ -175,6 +175,7 @@ test('compose auto-publishes an agent-owned document when nothing was consumed',
   assert.doesNotMatch(result.outputPreview, /link=/)
   assert.equal(harness.createCalls.length, 1)
   assert.equal(harness.publishCalls.length, 1)
+  assert.deepEqual(result.knowledgeDiscovery, { kind: 'write' })
   assert.match(result.outputPreview, /published in that private space/)
 })
 

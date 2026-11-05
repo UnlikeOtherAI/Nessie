@@ -30,6 +30,9 @@ const instructions = 'Critically review the proposed knowledge discovery, after 
   + 'Redirect when a specific better next search or exact read is supported by evidence; suggest it briefly. '
   + 'Stop when further broad discovery has no justified prospect. Never infer global nonexistence from search misses. '
   + 'Do not block exact reads or the remaining authorised creation/update work. '
+  + 'Allow a scoped read-back to verify or recover an attempted write. A previous empty search cannot '
+  + 'establish the outcome of a later write. Never suggest repeating a write whose outcome is uncertain '
+  + 'until its receipt or read-back establishes that it did not happen. '
   + 'Return only JSON: {"decision":"continue|redirect|stop","reason":"brief critical reason",'
   + '"nextStep":"optional specific next action"}. Keep the whole answer under 100 words.'
 
