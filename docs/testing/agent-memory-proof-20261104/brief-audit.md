@@ -26,3 +26,7 @@ The [browser report](browser-adaptive.md), [learning report](learning-results.md
 [actual screenshots](evidence/README.md) contain source revisions, environments,
 attempts, failures and scope limits. The original success margins and the
 sealed confirmation seeds are unchanged.
+
+The latest-main merge was separately rebuilt and exercised through the ordinary
+composer and returned link; see the [combined-source verification](integration-44a.md).
+This adds no learning-benefit cohort and changes no original grade.
