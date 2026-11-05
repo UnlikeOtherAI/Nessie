@@ -13,16 +13,13 @@ export const componentPreview = (project: RenderedWireframe, path: string): {
   const module = object(parseYaml(source, path))
   if (module.documentType !== 'components' || !Object.keys(object(module.components)).length) return null
   const files = Object.fromEntries(Object.entries(project.content.files).map(([name, body]) => [name.slice(8), body]))
-  const aliases = new Set(Object.values(files).flatMap(body => Object.keys(object(object(parseYaml(body)).imports))))
   const unique = (base: string, occupied: (value: string) => boolean) => {
     let value = base; while (occupied(value)) value += '_preview'; return value
   }
-  const registry = project.parsed.documentMap.componentRegistriesByFile?.get(path.slice(8)) ?? {}
-  assertComponentExpansion(Object.keys(object(module.components)).map(id => registry[id]), registry)
-  const componentIds = [...(project.parsed.documentMap.componentRegistriesByPage?.values() ?? [])]
-    .flatMap(definitions => Object.keys(definitions))
-  const alias = unique('nessie_preview', value => aliases.has(value)
-    || componentIds.some(id => id === value || id.startsWith(`${value}.`)))
+  const registry = project.parsed.documentMap.componentRegistriesByFile?.get(path.slice(8))
+  if (!registry) throw new Error('The selected component module is unavailable')
+  assertComponentExpansion(registry.componentIds.map(id => registry.components[id]), registry.components)
+  const alias = registry.namespace
   const pageId = unique('nessie_preview', value => project.parsed.documentMap.pages.has(value) || Object.hasOwn(files, `pages/${value}.yaml`))
   const templatesEntry = Object.entries(files).find(([name]) => object(parseYaml(files[name]!)).documentType === 'templates')
   if (!templatesEntry) return null
@@ -35,6 +32,11 @@ export const componentPreview = (project: RenderedWireframe, path: string): {
     imports: { [alias]: `../${path.slice(8)}` }, page: { template: templateId, viewport: { device: 'web' },
       slots: [{ slotId: 'body', content: Object.keys(object(module.components)).map((id, index) =>
         ({ id: `preview_${index}`, use: `${alias}.${id}` })) }] } })
-  return { pageId, project: { ...project, parsed: parseProject(files),
+  const parsed = parseProject(files)
+  const components = parsed.documentMap.componentRegistriesByPage?.get(pageId)
+  if (!components) throw new Error('The component preview registry is unavailable')
+  assertComponentExpansion([parsed.documentMap.pages.get(pageId), object(object(parsed.documentMap.templates).templates)[templateId]],
+    components)
+  return { pageId, project: { ...project, parsed,
     rendered: renderProject(files, { mode: project.content.settings.mode }) } }
 }

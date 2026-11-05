@@ -126,3 +126,28 @@ test('module validation preserves references to project components', () => {
   validateWireframePackage(content)
   for (const html of render(content.files).pages.values()) assert.match(html, /Global label/)
 })
+
+test('unused module validation measures global references without local shadowing', () => {
+  const content = starter()
+  const root = JSON.parse(content.files['content/components.yaml']!)
+  root.components.global0 = { root: { id: 'leaf', component: 'text', props: { text: 'Global leaf' } } }
+  for (let i = 1; i <= 7; i++) root.components[`global${i}`] = { root: { id: `node${i}`, component: 'section',
+    children: [0, 1].map(n => ({ id: `instance${n}`, use: `global${i - 1}` })) } }
+  root.components.global_wrapper = { root: { id: 'wrapper', use: 'global7' } }
+  content.files['content/components.yaml'] = JSON.stringify(root)
+  content.files['content/components/unused.yaml'] = JSON.stringify({ documentType: 'components', id: 'unused', components: {
+    global7: { root: { id: 'local', component: 'text', props: { text: 'Module leaf' } } },
+    footer: { root: { id: 'footer', component: 'section', children: Array.from({ length: 64 }, (_, i) =>
+      ({ id: `wrapper${i}`, use: 'global_wrapper' })) } },
+  } })
+  assert.throws(() => validateWireframePackage(content), /too large/)
+})
+
+test('unused circular and unknown component references are rejected before any preview renders', () => {
+  for (const use of ['missing', 'loop']) {
+    const content = starter()
+    content.files['content/components/unused.yaml'] = JSON.stringify({ documentType: 'components', id: 'unused',
+      components: { loop: { root: { id: 'loop', use } } } })
+    assert.throws(() => validateWireframePackage(content), /Unknown component|Circular/)
+  }
+})
