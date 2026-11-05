@@ -309,3 +309,15 @@ API TypeScript is running. The screenshot pairs cover only lost-response
 creation; blocked recovery storage is a new failure state without an old
 equivalent. Healthy creation and the existing confirmation layout are unchanged
 and are intentionally not captured.
+
+Round 4 renderer: `511f357140`. The API TypeScript check found an existing
+integration error outside these UI changes in `clients-management-authority.ts:67`
+(`string | null` assigned to `string`); reported to the coordinator and MCP reviewer.
+No API TypeScript pass is claimed for that revision.
+
+| Round 4 state and device | Before | After |
+| --- | --- | --- |
+| create-lost-response · desktop | ![Before](before/before-create-lost-response-1280.png) | ![After](after/after-create-lost-response-1280.png) |
+| create-storage-blocked · desktop | New recovery-storage refusal; no prior equivalent. | ![After](after/after-create-storage-blocked-1280.png) |
+| create-lost-response · phone | ![Before](before/before-create-lost-response-390.png) | ![After](after/after-create-lost-response-390.png) |
+| create-storage-blocked · phone | New recovery-storage refusal; no prior equivalent. | ![After](after/after-create-storage-blocked-390.png) |
