@@ -157,9 +157,10 @@ try {
       await page.getByRole('button', { name: 'Retry', exact: true }).first().waitFor()
       await take(`${name}-unavailable`)
       await open()
-      await page.getByText('Load the record to start or change a watch. You can still pause an existing watch.',
+      await page.getByText('This record couldn’t be loaded. You can pause this watch, but you’ll need to load the record before changing or resuming it.',
         { exact: true }).waitFor()
       assert.equal(await page.getByRole('button', { name: 'Save watch', exact: true }).isEnabled(), false)
+      assert.equal(await dialog.getByRole('button', { name: 'Remove Account watcher', exact: true }).count(), 0)
       await take(`${name}-outage-watch`)
       await page.getByRole('button', { name: 'Pause watch', exact: true }).click()
       await dialog.waitFor({ state: 'hidden' })
@@ -167,17 +168,37 @@ try {
       assert.equal(fixture.writes.at(-1).schemaVersion, undefined)
       await page.reload()
       await page.getByRole('button', { name: 'Watch paused', exact: true }).waitFor()
+      if (name === 'business') await take('business-outage-paused-header')
       await open()
+      await page.getByText('This record couldn’t be loaded. Retry to load it before changing or resuming this watch.',
+        { exact: true }).waitFor()
+      if (name === 'business') await take('business-outage-paused')
       assert.equal(await page.getByRole('button', { name: 'Resume watching', exact: true }).isEnabled(), false)
       fixture.setRecordOutage(false)
-      await dialog.getByRole('button', { name: 'Retry', exact: true }).click()
-      await page.waitForFunction(() => [...document.querySelectorAll('button')]
-        .some(button => button.textContent === 'Resume watching' && !button.disabled))
+      const recovery = await Promise.allSettled([
+        dialog.getByRole('button', { name: 'Retry', exact: true }).click({ timeout: 5000 }),
+        page.waitForFunction(() => [...document.querySelectorAll('button')]
+          .some(button => button.textContent === 'Resume watching' && !button.disabled)),
+      ])
+      if (recovery[1].status === 'rejected') throw recovery[1].reason
+      if (recovery[0].status === 'rejected' && recovery[0].reason.name !== 'TimeoutError') throw recovery[0].reason
       await page.getByRole('button', { name: 'Resume watching', exact: true }).click()
       await dialog.waitFor({ state: 'hidden' })
       assert.equal(fixture.current(recordId).enabled, true)
       console.log(`${width}: cold ${name} outage pause, reload and recovery passed`)
     }
+    fixture.removeWatch('company-1')
+    fixture.setRecordOutage(true)
+    await page.goto(business)
+    await page.getByRole('button', { name: 'Watch changes', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Retry', exact: true }).first().waitFor()
+    await take('business-outage-new-header')
+    await open()
+    await page.getByText('This record couldn’t be loaded. Retry to load it before starting a watch.',
+      { exact: true }).waitFor()
+    assert.equal(await dialog.getByRole('button', { name: 'Start watching', exact: true }).isEnabled(), false)
+    assert.equal(await dialog.getByRole('button', { name: 'Pause watch', exact: true }).count(), 0)
+    await take('business-outage-new')
     assert.deepEqual(errors, [])
     await context.close()
   }

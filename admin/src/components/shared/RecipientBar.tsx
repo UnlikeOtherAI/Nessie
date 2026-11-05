@@ -194,12 +194,13 @@ export const RecipientBar = ({
                 key={recipientKey(recipient)}
                 className={[
                   'flex max-w-full items-center gap-1 rounded-md',
-                  'bg-[color:var(--overlay)] px-2 py-1 text-sm text-[color:var(--tx)]',
+                  'bg-[color:var(--overlay)] px-2 py-1 text-sm',
+                  single && disabled ? 'text-[color:var(--tx3)]' : 'text-[color:var(--tx)]',
                 ].join(' ')}
               >
                 <span className="truncate">{name}</span>
                 {agent ? <AgentVisibilityPill visibility={agent.visibility} /> : null}
-                <button
+                {!(single && disabled) ? <button
                   aria-label={t('removeNamed', { name })}
                   className="flex h-4 w-4 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--overlay-strong)] hover:text-[color:var(--tx)]"
                   disabled={disabled}
@@ -207,7 +208,7 @@ export const RecipientBar = ({
                   type="button"
                 >
                   ×
-                </button>
+                </button> : null}
               </span>
             )
           })}

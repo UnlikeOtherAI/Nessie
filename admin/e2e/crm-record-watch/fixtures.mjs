@@ -16,6 +16,7 @@ export const createWatchFixture = () => {
   return { ...base, writes, agentId, current, setAgentsAvailable: value => { agentsAvailable = value },
     setRecordOutage: value => { recordOutage = value },
     seedWatch: (id, objectId) => { watches.set(id, { ...current(), objectId, enabled: true, revision: 1 }) },
+    removeWatch: id => { watches.delete(id) },
     driftMetadata: kind => { metadata[`${kind}Version`] = `native-${kind}-2` },
     setFailure: value => { failure = value }, setReadFailure: value => { readFailure = value },
     changeElsewhere: () => { const watch = current(); watches.set(companyId,
