@@ -180,6 +180,13 @@ test('adding a focused package test does not rebuild its native consumers', () =
     after.replace('tsc', 'tsc --new-flag')), true);
 });
 
+test('the public executor lint and artwork tools are outside the installed native payload', () => {
+  const before = JSON.stringify({ name: '@nessie/executor', devDependencies: { eslint: '1', sharp: '1', esbuild: '1' } });
+  const toolsOnly = before.replace('eslint":"1', 'eslint":"2').replace('sharp":"1', 'sharp":"2');
+  assert.equal(nativeConfigurationChanged('executor/package.json', before, toolsOnly), false);
+  assert.equal(nativeConfigurationChanged('executor/package.json', before, before.replace('esbuild":"1', 'esbuild":"2')), true);
+});
+
 test('desktop script changes select only the platform that runs them', () => {
   const before = JSON.stringify({ scripts: { 'tauri:build:linux': 'tauri build',
     'prepare:executor-runtime': 'node prepare.mjs', 'tauri:build:appstore': 'appstore' } });

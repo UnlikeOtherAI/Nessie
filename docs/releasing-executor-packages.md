@@ -49,14 +49,14 @@ SHA-256 digests. Never point a Homebrew formula, cask or WinGet manifest at
 
 ## Build candidates without publishing
 
-**Build Executor CLI** (`.github/workflows/executor-cli.yml`) is manually
+**Build Executor CLI** (`UnlikeOtherAI/nessie-executor` → `.github/workflows/executor-cli.yml`) is manually
 dispatched with a stable three-part version. Its default builds Linux with a
 temporary verification key. `macos=true` includes the signed Mac CLI;
 `release_signing=true` selects the production Linux repository key.
 The workflow has read-only repository permission and uploads artifacts only.
 
 ```sh
-gh workflow run executor-cli.yml --ref main -f version=1.0.0
+gh workflow run executor-cli.yml --repo UnlikeOtherAI/nessie-executor --ref main -f version=1.0.0
 ```
 
 It produces DEB, RPM, a repository archive and candidate provenance. The Mac
@@ -69,16 +69,18 @@ configuration. Checkout's temporary home does not carry that setting into shell
 steps; without it, Go's VCS stamping and candidate provenance cannot read the
 source revision. Keep this check before builds and preserve VCS stamping.
 
-For a native Linux build, use Node 22, pnpm, Go 1.24+, Rust with the
+The following standalone commands run in a public executor checkout. For a
+native Linux build, use Node 22, pnpm, Go 1.24+, Rust with the
 `x86_64-unknown-linux-musl` target, musl-tools, GnuPG, apt-utils, rpm and
 createrepo-c. Install the checksum-pinned nFPM using
-`sh executor/packaging/linux/install-nfpm.sh /path/to/tools`.
-After dependency installation and Prisma generation, lint/typecheck/build
-`@nessie/executor...` through Turbo, then build the Rust helper with
-`cargo build --release --target x86_64-unknown-linux-musl --manifest-path executor/native/Cargo.toml`.
+`sh packaging/linux/install-nfpm.sh /path/to/tools`.
+After dependency installation, lint/typecheck/build through
+`pnpm exec turbo run lint typecheck build --root-turbo-json=scripts/turbo.public.json`,
+then build the Rust helper with
+`cargo build --release --target x86_64-unknown-linux-musl --manifest-path native/Cargo.toml`.
 Set `NESSIE_EXECUTOR_NATIVE_HELPER_PATH` to that binary and
 `NESSIE_EXECUTOR_VERSION` to the release version, then run
-`node executor/packaging/linux/build-packages.mjs`.
+`node packaging/linux/build-packages.mjs`. No private checkout or Prisma is needed.
 The legacy `build-deb.mjs` entry point still produces the existing desktop
 workflow's DEB path.
 
@@ -91,7 +93,7 @@ key, signs APT and RPM metadata, exports only the public key, then signs
 packages or metadata from another version.
 
 The local SIWC installed journey builds a separate, unsigned mock-provider RPM
-with `node executor/test/fixtures/build-installed-personal-chatgpt.mjs`. It uses
+with `node test/fixtures/build-installed-personal-chatgpt.mjs` in the public checkout. It uses
 the same immutable Linux payload producer, with the fixture entry selected only
 at build time. It runs only in a dedicated `nessie-chatgpt-fixture-*` OS account;
 never publish it, sign it with production keys, or install it over another
@@ -181,13 +183,13 @@ updates as separate actions.
    an upgrade that preserves local state.
 3. Create the immutable `executor-v<version>` tag at that exact source commit.
    Push the tag, then run:
-   `NESSIE_EXECUTOR_VERSION=<version> node executor/packaging/cli/publish.mjs /path/to/candidates`.
+   `NESSIE_EXECUTOR_VERSION=<version> node packaging/cli/publish.mjs /path/to/candidates` in the public checkout.
    The publisher verifies each manifest's GitHub artifact attestation against
    the CLI build workflow on `main`, the exact source commit and GitHub-hosted
    runners. Only production builds attest their manifests; changing a local
    signing label or payload invalidates this proof. It also checks unchanged
-   payload hashes, the matching tag, and successful main CI plus Desktop CI.
-   It sets `--latest=false` so it cannot replace the desktop updater's latest release.
+   payload hashes, the matching tag, and successful main CI in the public repository.
+   It sets `--latest=false`; publishing metadata never enables an automatic update channel.
 4. Deploy the signed repository snapshot. Commit the generated formula to the
    tap through a PR; run `brew audit --strict`, install it and run `brew test`.
    Merge after verification.

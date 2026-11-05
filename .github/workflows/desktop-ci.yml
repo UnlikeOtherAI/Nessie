@@ -344,7 +344,7 @@ jobs:
         if: steps.scope.outputs.windows_native == '1'
         shell: pwsh
         run: |
-          $package = Get-ChildItem dist -Filter 'NessieExecutor_*_x64.msi' | Select-Object -First 1
+          $package = Get-ChildItem executor/dist -Filter 'NessieExecutor_*_x64.msi' | Select-Object -First 1
           if (-not $package) { throw 'the Windows executor build did not produce an MSI' }
           & executor/packaging/windows/installer-smoke.ps1 -PackagePath $package.FullName
 
