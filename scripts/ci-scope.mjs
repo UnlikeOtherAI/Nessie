@@ -188,7 +188,8 @@ export function scopesForFiles(files, full = false, nativeFiles = { desktop: fil
   const smoke = apiTests || workerTests;
   return {
     code,
-    desktop: full || nativeFiles.desktop.some((file) => !isDocs(file) && !isOtherPlatformInput(file)
+    desktop: full || nativeFiles.desktop.some((file) => !isTurboConfiguration(file)
+      && !isDocs(file) && !isOtherPlatformInput(file)
       && (matchesPrefix(file, DESKTOP_PREFIXES) || DESKTOP_BUILD_FILES.includes(file)
         || matchesPrefix(file, GLOBAL_PREFIXES))),
     windows_native: full || nativeFiles.windows_native.some(isWindowsNative),
