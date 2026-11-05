@@ -1,6 +1,6 @@
 import type { PrismaClient, CommsCrmAuthority } from '@prisma/client'
 import type { SecretResolver } from '@nessie/mcp-manage'
-import { openSecret, sealSecret, type EncryptionKeyRingInput } from '@nessie/runtime'
+import { sealSecret, type EncryptionKeyRingInput } from '@nessie/runtime'
 import type {
   AuthorizedActionContext,
   CrmRecordKind,
@@ -9,8 +9,7 @@ import type {
   AuditAction,
   ClientProfileRole,
 } from '@nessie/schemas'
-import { ClientRecordReferenceSchema, CrmFieldDefinitionSchema, TeamIdSchema, isLifecycleField } from '@nessie/schemas'
-import { z } from 'zod'
+import { TeamIdSchema, isLifecycleField } from '@nessie/schemas'
 import { MAX_LIFECYCLE_STAGES } from '@nessie/team-admin'
 import { emitAuditEvent } from '../../audit.js'
 import { canConfigureTeamCrm } from '../../deepcrm-readiness.js'
@@ -24,6 +23,9 @@ import { resolveCrmAuthorityProvider } from './resolution.js'
 import { readProfileMapping } from './access.js'
 import { validateProfileValues } from './profile-values.js'
 import { createCrmCreateAttempts, type CrmCreateDispatch } from './create-attempt.js'
+import { fieldPresentationAfterMutation } from './field-presentation.js'
+import { createCrmConfirmation } from './confirmation.js'
+import { CRM_CONFIRMATION_PURPOSE, type CrmFinishInput } from './confirmation-state.js'
 
 /** A delegated DeepCRM search may hide an existing row; its native unique
  * constraint must still reject a duplicate create across record ACLs. */
@@ -51,31 +53,6 @@ export type CrmWrite = {
   | { operation: 'define' | 'edit'; field: CrmFieldDefinition }
   | { operation: 'archive'; fieldKey: string }
 )
-const Pending = z.object({
-  scope: z.object({
-    kind: z.enum(['contacts', 'businesses', 'objects']),
-    provider: z.literal('deepcrm'),
-    teamId: z.string(),
-    objectId: z.string().optional(),
-  }),
-  organizationId: z.string(),
-  actorId: z.string(),
-  subject: z.string(),
-  expires: z.number(),
-  authorityVersion: z.string(),
-  schemaVersion: z.string(),
-  createAttemptId: z.string().uuid().optional(),
-  operation: z.enum(['create', 'update', 'define', 'edit', 'archive']),
-  recordId: z.string().optional(),
-  canonicalValues: z.record(z.unknown()).optional(),
-  canonicalField: CrmFieldDefinitionSchema.optional(),
-  canonicalObject: z.object({ id: z.string(), type: z.string() }).optional(),
-  fieldKeys: z.array(z.string()),
-  tool: z.string(),
-  args: z.record(z.unknown()),
-  requestState: z.string(),
-})
-const PURPOSE = 'comms.crm.confirmation'
 const ACTIONS: Readonly<Record<CrmWrite['operation'], AuditAction>> = {
   create: 'comms.crm.record_created',
   update: 'comms.crm.record_updated',
@@ -122,20 +99,12 @@ export const createCrmRecordService = (deps: {
     actor: AuthorizedActionContext,
     scope: CrmScope,
     authority: CommsCrmAuthority,
-    input: {
-      operation: CrmWrite['operation']
-      schemaVersion: string
-      fieldKeys: string[]
-      recordId?: string
-      canonicalValues?: Record<string, unknown>
-      canonicalField?: CrmFieldDefinition
-      canonicalObject?: { id: string; type: string }
-      createAttemptId?: string
-    },
+    input: CrmFinishInput,
     result: CrmProviderMutation,
   ): Promise<CrmMutationResult> => {
     if (result.state === 'confirmation') {
       if (scope.provider !== 'deepcrm') throw new CrmRecordError(502, 'CRM_INVALID_RESPONSE')
+      const expires = Date.now() + 14 * 60_000
       const continuation = sealSecret(
         deps.encryptionKeyRing,
         JSON.stringify({
@@ -143,34 +112,28 @@ export const createCrmRecordService = (deps: {
           organizationId: actor.tenant.organizationId,
           actorId: actor.actor.actorId,
           subject: actor.actionContext.uoaIdentity?.subject ?? '',
-          expires: Date.now() + 14 * 60_000,
+          expires,
           authorityVersion: authority.updatedAt.toISOString(),
           ...input,
           tool: result.tool,
           args: result.args,
           requestState: result.requestState,
+          challengeMessage: result.message,
         }),
-        PURPOSE,
+        CRM_CONFIRMATION_PURPOSE,
       )
+      if (input.createAttemptId) {
+        const saved = await deps.prisma.commsCrmCreateAttempt.updateMany({
+          where: { id: input.createAttemptId, organizationId: actor.tenant.organizationId,
+            teamId: scope.teamId, actorId: actor.actor.actorId, authorityId: authority.id },
+          data: { state: 'awaiting_human', pendingToken: continuation, pendingTokenExpiresAt: new Date(expires) } })
+        if (saved.count !== 1) throw new CrmRecordError(409, 'CRM_CONFIRMATION_INVALID')
+      }
       return { state: 'confirmation', message: result.message, continuation }
     }
     if (result.state === 'done') {
-      const existingMapping = readProfileMapping(authority)
-      if (input.canonicalField && input.canonicalObject && (
-        input.canonicalField.options.some((option) => option.icon || option.color)
-        || existingMapping?.optionStyles?.length
-      )) {
-        const object = input.canonicalObject
-        const mapping = existingMapping ?? { version: 1 as const, objects: {}, relations: {}, presentations: [] }
-        mapping.optionStyles = [
-          ...(mapping.optionStyles ?? []).filter((item) =>
-            item.objectId !== object.id || item.fieldKey !== input.canonicalField!.key),
-          ...input.canonicalField.options.filter((option) => option.icon || option.color).map((option) => ({
-            objectId: object.id, objectType: object.type, fieldKey: input.canonicalField!.key,
-            optionKey: option.value, ...(option.icon ? { icon: option.icon } : {}),
-            ...(option.color ? { color: option.color } : {}),
-          })),
-        ]
+      const mapping = fieldPresentationAfterMutation(authority, scope.provider, input)
+      if (mapping) {
         await deps.prisma.commsCrmAuthority.update({ where: { id: authority.id },
           data: { profileModel: mapping as import('@prisma/client').Prisma.InputJsonValue } })
       }
@@ -196,7 +159,8 @@ export const createCrmRecordService = (deps: {
       if (input.createAttemptId && result.recordId) await deps.prisma.commsCrmCreateAttempt.updateMany({
         where: { id: input.createAttemptId, organizationId: actor.tenant.organizationId,
           teamId: scope.teamId, actorId: actor.actor.actorId, authorityId: authority.id },
-        data: { state: 'done', recordId: result.recordId, finishedAt: new Date() } })
+        data: { state: 'done', recordId: result.recordId, finishedAt: new Date(),
+          pendingToken: null, pendingTokenExpiresAt: null } })
     }
     return result
   }
@@ -327,40 +291,6 @@ export const createCrmRecordService = (deps: {
             if (existing) throw new CrmRecordError(409, 'CRM_FIELD_EXISTS')
             if (input.field.type === 'select' && input.field.options.length === 0)
               throw new CrmRecordError(400, 'CRM_FIELD_VALUE_INVALID')
-            if (
-              ['hours', 'currency', 'location', 'personal_name', 'decimal'].includes(input.field.type) ||
-              (scope.provider === 'hubspot' &&
-                !['reference', 'select', 'number', 'boolean', 'date', 'datetime'].includes(
-                  input.field.type,
-                ) &&
-                (input.field.multiple || ['email', 'url', 'phone'].includes(input.field.type)))
-            ) {
-              const mapping = readProfileMapping(authority) ?? {
-                version: 1 as const,
-                objects: {},
-                relations: {},
-                presentations: [],
-              }
-              mapping.presentations = mapping.presentations.filter(
-                (item) => item.objectId !== schema.objectId || item.fieldKey !== input.field.key,
-              )
-              mapping.presentations.push({
-                objectId: schema.objectId,
-                fieldKey: input.field.key,
-                type: input.field.type as (typeof mapping.presentations)[number]['type'],
-                multiple: input.field.multiple,
-                ...(input.field.type === 'hours' ? { model: 'opening_hours' as const } : {}),
-              })
-              authority.profileModel = mapping as import('@prisma/client').Prisma.JsonValue
-              authority.updatedAt = new Date(Math.max(Date.now(), authority.updatedAt.getTime() + 1))
-              await deps.prisma.commsCrmAuthority.update({
-                where: { id: authority.id },
-                data: {
-                  profileModel: mapping as import('@prisma/client').Prisma.InputJsonValue,
-                  updatedAt: authority.updatedAt,
-                },
-              })
-            }
             result = await provider.defineField(input.field)
           } else {
             const lifecycleEdit = input.operation === 'edit' && existing?.type === 'select'
@@ -393,7 +323,8 @@ export const createCrmRecordService = (deps: {
             operation: input.operation,
             schemaVersion: schema.schemaVersion,
             fieldKeys: keys,
-            ...(createDispatch ? { createAttemptId: createDispatch.receiptId } : {}),
+            ...(createDispatch ? { createAttemptId: createDispatch.receiptId,
+              createInputHash: createDispatch.inputHash } : {}),
             ...('values' in input
               ? { canonicalValues: input.values }
               : 'field' in input
@@ -409,90 +340,7 @@ export const createCrmRecordService = (deps: {
           dispatch?.effectId, perform)
         : locked(actor, scope, input.authorityVersion, perform)
     },
-    async confirm(
-      actor: AuthorizedActionContext,
-      scope: CrmScope,
-      continuation: string,
-    ): Promise<CrmMutationResult> {
-      let pending: z.infer<typeof Pending>
-      try {
-        pending = Pending.parse(JSON.parse(openSecret(deps.encryptionKeyRing, continuation, PURPOSE)))
-      } catch {
-        throw new CrmRecordError(400, 'CRM_CONFIRMATION_INVALID')
-      }
-      if (
-        pending.actorId !== actor.actor.actorId ||
-        pending.organizationId !== actor.tenant.organizationId ||
-        pending.subject !== actor.actionContext.uoaIdentity?.subject ||
-        pending.expires <= Date.now() ||
-        pending.scope.teamId !== scope.teamId ||
-        pending.scope.kind !== scope.kind ||
-        pending.scope.provider !== scope.provider ||
-        pending.scope.objectId !== scope.objectId
-      ) {
-        throw new CrmRecordError(403, 'CRM_CONFIRMATION_INVALID')
-      }
-      return locked(actor, scope, pending.authorityVersion, async (authority) => {
-        const schema = await schemaFor(actor, scope, authority)
-        if (schema.schemaVersion !== pending.schemaVersion)
-          throw new CrmRecordError(409, 'CRM_SCHEMA_CHANGED')
-        if (['define', 'edit', 'archive'].includes(pending.operation) && !schema.canConfigure) {
-          throw new CrmRecordError(403, 'CRM_SCHEMA_FORBIDDEN')
-        }
-        const provider = await providerFor(actor, scope, authority)
-        if (pending.operation === 'update') {
-          const record = await provider.get(pending.recordId ?? '')
-          if (record.version !== String(pending.args.expected_version))
-            throw new CrmRecordError(409, 'CRM_RECORD_CHANGED')
-          if (
-            pending.fieldKeys.some(
-              (key) =>
-                record.redactedKeys.includes(key) ||
-                schema.fields.find((field) => field.key === key)?.readOnly !== false,
-            )
-          ) {
-            throw new CrmRecordError(403, 'CRM_FIELD_NOT_WRITABLE')
-          }
-        }
-        if (pending.canonicalValues) {
-          const current = pending.operation === 'update' ? await provider.get(pending.recordId!) : undefined
-          validateCrmValues(schema, pending.canonicalValues, current)
-          const authorityProvider = await authorityProviderFor(actor, authority)
-          await validateProfileValues({
-            objectId: schema.objectId,
-            record: current,
-            values: pending.canonicalValues,
-            mapping: readProfileMapping(authority),
-            provider: authorityProvider,
-          })
-          for (const field of schema.fields.filter(
-            (item) => item.type === 'reference' && Object.hasOwn(pending.canonicalValues!, item.key),
-          )) {
-            const value = pending.canonicalValues[field.key]
-            for (const raw of Array.isArray(value) ? value : value ? [value] : []) {
-              const reference = ClientRecordReferenceSchema.parse(raw)
-              const target = await (
-                await authorityProvider.record(reference.objectId)
-              ).get(reference.recordId)
-              if (target.id !== reference.recordId) throw new CrmRecordError(409, 'CRM_REFERENCE_CHANGED')
-            }
-          }
-        }
-        if (!provider.continue) throw new CrmRecordError(400, 'CRM_CONFIRMATION_INVALID')
-        if (pending.createAttemptId) await deps.prisma.commsCrmCreateAttempt.updateMany({
-          where: { id: pending.createAttemptId, actorId: actor.actor.actorId, authorityId: authority.id },
-          data: { state: 'pending' } })
-        return finish(
-          actor,
-          scope,
-          authority,
-          pending,
-          await provider.continue(pending.tool, pending.args, {
-            requestState: pending.requestState,
-            inputResponses: { confirm: { action: 'accept', content: { confirmed: true } } },
-          }),
-        )
-      })
-    },
+    confirm: createCrmConfirmation({ ...deps, authorityFor, locked, schemaFor, providerFor,
+      authorityProviderFor, finish }),
   }
 }

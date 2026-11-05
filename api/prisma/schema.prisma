@@ -14361,6 +14361,9 @@ model CommsCrmCreateAttempt {
   objectId         String   @map("object_id")
   schemaVersion    String   @map("schema_version")
   state            String   @default("pending")
+  /// Encrypted original pending-operation arguments, cleared after original expiry; never a record cache.
+  pendingToken     String?  @map("pending_token")
+  pendingTokenExpiresAt DateTime? @map("pending_token_expires_at")
   recordId         String?  @map("record_id")
   createdAt        DateTime @default(now()) @map("created_at")
   finishedAt       DateTime? @map("finished_at")
@@ -14368,6 +14371,7 @@ model CommsCrmCreateAttempt {
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade, map: "crm_create_attempt_team_fk")
 
   @@unique([organizationId, teamId, actorId, key], map: "crm_create_attempt_scope_key")
+  @@index([pendingTokenExpiresAt], map: "crm_create_pending_token_expiry_idx")
   @@map("comms_crm_create_attempts")
 }
 
