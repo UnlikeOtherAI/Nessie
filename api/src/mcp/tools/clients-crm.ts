@@ -62,7 +62,7 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
     description: 'Create a record using fields and authority/schema revisions from the live object schema. '
       + 'Structured opening hours, JSON and custom fields retain their schema types. Nothing is sent to customers. '
       + 'Reuse its UUID idempotencyKey and exact original body after a lost response; do not issue a second key. '
-      + 'A native confirmation or approval remains for a person to answer in Clients.',
+      + 'A granting human may use record_confirm for its sealed confirmation; native approval uses decision_answer.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
       crm.records.write(context.actorContext, { ...scope, ...Scope.parse({ kind: input.kind,
         objectId: input.objectId }) }, { ...Create.parse(input.record), operation: 'create' })),
@@ -82,7 +82,7 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
     inputSchema: { ...Record.shape, record: CrmRecordWriteSchema },
     description: 'Change only the named CRM values using the authority/schema and record versions last read. '
       + 'Native schema, redaction, identity and conflict checks are the same as the record editor’s. '
-      + 'A native confirmation or approval remains for a person to answer in Clients.',
+      + 'A granting human may use record_confirm for its sealed confirmation; native approval uses decision_answer.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
       crm.records.write(context.actorContext, { ...scope, ...Scope.parse({ kind: input.kind,
         objectId: input.objectId }) }, { ...CrmRecordWriteSchema.parse(input.record), operation: 'update',
@@ -114,7 +114,7 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
     name: 'nessie_clients_crm_object_define', title: 'Define a CRM object', effect: 'write',
     inputSchema: { definition: CrmObjectDefineWriteSchema },
     description: 'Define a custom CRM object with the same manager authority and schema revision checks as Fields. '
-      + 'Any native confirmation or approval remains for a person in Clients.',
+      + 'Native human confirmation and approval requirements remain.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
       crm.objects.define(context.actorContext, scope, CrmObjectDefineWriteSchema.parse(input.definition))),
   },
@@ -158,7 +158,7 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
     name: 'nessie_clients_crm_journal_add', title: 'Add a CRM note or interaction', effect: 'write',
     inputSchema: { ...Anchor.shape, entry: CrmJournalWriteSchema },
     description: 'Record a native note or interaction with its idempotency key and current revisions. '
-      + 'Logging an email does not send mail. Native confirmations and approvals remain for a person in Clients.',
+      + 'Logging an email does not send mail. Native human confirmation and approval requirements remain.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
       crm.journal.write(context.actorContext, { ...scope, ...Anchor.parse({ objectId: input.objectId,
         recordId: input.recordId }) }, CrmJournalWriteSchema.parse(input.entry))),
