@@ -88,7 +88,7 @@ export const startLearningHarness = async (input: {
   agentModel?: AgentModel
 }): Promise<LearningHarness> => {
   const pipeline = await startMockPipeline({ workers: 0, systemComponent: 'learning-eval-harness',
-    useConfiguredEmbedding: input.mode === 'live' })
+    useConfiguredEmbedding: input.mode === 'live', recordModelUsage: input.mode === 'live' })
   const worlds = createWorldRegistry()
   const extractionCache: ExtractionCache = new Map()
   const context: HarnessContext = {

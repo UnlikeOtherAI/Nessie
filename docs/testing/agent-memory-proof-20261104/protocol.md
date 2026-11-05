@@ -268,3 +268,18 @@ entry cap and the exact reference; body search results remain body reads.
 Validate the complete source/body through normal browser use on the final
 build. The ongoing 6b40 study remains on its original source and is not
 relabeled as testing this later repair.
+
+
+## Shared-client usage accounting correction
+
+The frozen 6b40 campaign's first 40 completed cases had 645 ledger rows but
+no embedding rows. Source inspection found the live harness shared model
+client lacked production's recordInferenceUsage callback. Add it in the live
+lane for embeddings and utility calls outside executeRunJob; retain the
+scripted lane's existing behavior. Verify both calls with a local provider
+and inspect the subsequent real CLI ledger. This changes accounting, not
+task objectives, scores or budgets. The old campaign remains on 6b40: its
+embedding usage is unmeasured, not zero. Separate scripted replay chat usage
+from actual acquisition and reader usage in the final lifecycle report; model
+names alone cannot distinguish those phases. Do not claim the original
+full-lifecycle cost gate passed from the incomplete totals.
