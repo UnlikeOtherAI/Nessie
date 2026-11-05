@@ -996,3 +996,9 @@ isolated `DATABASE_URL`. Rendered checks use the local-only
 Saved record watch database gates and the local headless journey follow [watch verification](crm-record-watches.md).
 [Person overview and journal verification](crm-person.md) covers the CRM gate,
 employment-link policy, local browser journey and manual follow-up checks.
+
+Ticket document/folder links use `test:ticket-documents` through Turbo on
+`@nessie/api` with an exclusive migrated `DATABASE_URL`. It covers live links,
+unlinking, board-versus-person access, revocation, folder copies, independent
+spreadsheet heads and missing-file rollback. The headless task-dialog document
+journey covers selecting, linking, copy confirmation/cancellation and recovery.

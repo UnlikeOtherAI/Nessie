@@ -519,7 +519,20 @@
       "published": "Published",
       "archived": "Archived",
       "draft": "Draft"
-    }
+    },
+    "linkExisting": "Link document or folder",
+    "selectDocument": "Document or folder",
+    "link": "Link",
+    "cancelLink": "Cancel",
+    "noBoardAccess": "This board doesn’t have access.",
+    "copyWarning": "Make a copy of “{{name}}” in this ticket’s project? Everyone with access to the project will be able to read the copy. It will contain the current contents, including files inside a folder. Later changes to the original and its version history won’t carry over.",
+    "makeCopy": "Make a copy",
+    "copying": "Copying…",
+    "linkError": "Could not link this document. Please try again.",
+    "loadLinksError": "Could not load linked documents.",
+    "linkUnavailable": "Unavailable",
+    "linked": "Linked",
+    "removeLink": "Remove link to {{name}}"
   },
   "taskFields": {
     "noOptions": "No options yet.",

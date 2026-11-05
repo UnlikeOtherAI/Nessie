@@ -78,7 +78,7 @@ export const assertEngineMatches = (head: SpreadsheetHeadRow): void => {
  * model rebuilt.
  */
 export const modelAtHead = async (
-  deps: SpreadsheetServiceDeps,
+  deps: Pick<SpreadsheetServiceDeps, 'cache'>,
   tx: Queryable,
   head: SpreadsheetHeadRow,
 ): Promise<SpreadsheetWorkbook> => {

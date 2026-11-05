@@ -247,6 +247,8 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 
 ## Verification
 
+Ticket document/folder linking and explicit independent copies follow [ticket activity](docs/standards/ticket-activity.md#internal-document-and-folder-links).
+
 The per-feature focused Turbo gates and headless journeys are catalogued in
 [docs/testing/focused-gates.md](docs/testing/focused-gates.md) (including the opt-in [UI catalog](docs/design-system/catalog.md)); find every
 component the diff touches there before verifying, and add a new gate there,

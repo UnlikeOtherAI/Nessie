@@ -519,7 +519,20 @@
       "published": "Pubblicato",
       "archived": "Archiviato",
       "draft": "Bozza"
-    }
+    },
+    "linkExisting": "Collega documento o cartella",
+    "selectDocument": "Documento o cartella",
+    "link": "Collega",
+    "cancelLink": "Annulla",
+    "noBoardAccess": "Questa bacheca non ha accesso.",
+    "copyWarning": "Creare una copia di «{{name}}» nel progetto di questa attività? Tutte le persone che hanno accesso al progetto potranno leggere la copia. Conterrà il contenuto attuale, inclusi i file di una cartella. Le modifiche successive all’originale e la sua cronologia delle versioni non verranno trasferite.",
+    "makeCopy": "Crea una copia",
+    "copying": "Copia in corso…",
+    "linkError": "Impossibile collegare il documento. Riprova.",
+    "loadLinksError": "Impossibile caricare i documenti collegati.",
+    "linkUnavailable": "Non disponibile",
+    "linked": "Collegato",
+    "removeLink": "Rimuovi il collegamento a {{name}}"
   },
   "taskFields": {
     "noOptions": "Nessuna opzione per ora.",
