@@ -24,3 +24,6 @@ so the global toast does not repeat it. New watches, resumes and saves start fro
 now; both paused and stopped gaps are skipped. Model-based criteria disclose team
 credit use. The journey includes significant/custom-empty states, unobscured
 paused/stopped headers and a 390×660 recovery check.
+The short-phone checks assert that Save/Reload is visible immediately after a
+failure. Both Save and Pause are disabled during a settings conflict. A team
+without an eligible agent has an explicit Message me recovery path.

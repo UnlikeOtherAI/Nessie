@@ -1239,6 +1239,7 @@
     "pausedLabel": "Monitoraggio in pausa",
     "stopped": "Monitoraggio interrotto",
     "retrying": "Nuovo tentativo",
-    "startHelp": "Sono incluse solo le modifiche salvate dopo l’avvio del monitoraggio."
+    "startHelp": "Sono incluse solo le modifiche salvate dopo l’avvio del monitoraggio.",
+    "noAgents": "Qui non ci sono agenti disponibili. Scegli « Inviami un messaggio »."
   }
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { CrmWatchConfigSchema, type CrmRecordWatch, type CrmWatchConfig } from '@nessie/schemas'
@@ -20,6 +20,10 @@ const WatchForm = ({ watch, update, targets, onClose, onReload }: { watch: CrmRe
   const [draft, setDraft] = useState<CrmWatchConfig>(() => watch ? { enabled: watch.enabled,
     level: watch.level, criteria: watch.criteria, target: watch.target, agentId: watch.agentId } : defaults)
   const [revision] = useState(watch?.revision ?? null)
+  const actions = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (update.isError) actions.current?.scrollIntoView({ block: 'nearest' })
+  }, [update.error, update.isError])
   const agents = useAgents({ enabled: draft.target === 'agent' })
   const eligible = (agents.data ?? []).filter(agent => agent.agentKind === 'shared'
     && targets.data?.agentIds.includes(agent.id))
@@ -41,7 +45,7 @@ const WatchForm = ({ watch, update, targets, onClose, onReload }: { watch: CrmRe
             <option key={level} value={level}>{t(`watch.levels.${level}`)}</option>)}
         </Select>
       </FormField>
-      {draft.level === 'custom' ? <FormField label={t('watch.criteria')}>
+      {draft.level === 'custom' ? <FormField label={t('watch.criteria')} required>
         <Textarea value={draft.criteria} rows={3} maxLength={2000} required
           placeholder={t('watch.criteriaPlaceholder')}
           onChange={event => setDraft(current => ({ ...current, criteria: event.target.value }))} />
@@ -57,8 +61,8 @@ const WatchForm = ({ watch, update, targets, onClose, onReload }: { watch: CrmRe
       </FormField>
       {draft.target === 'agent' ? <QueryState query={targets}
         loadingLabel={t('loading')} errorLabel={t('watch.agentsFailed')}>
-        {() => <QueryState query={agents}
-        loadingLabel={t('loading')} errorLabel={t('watch.agentsFailed')}>
+        {() => <QueryState query={agents} isEmpty={agents.isSuccess && targets.isSuccess && eligible.length === 0}
+        emptyLabel={t('watch.noAgents')} loadingLabel={t('loading')} errorLabel={t('watch.agentsFailed')}>
         {() => <RecipientBar agents={eligible} users={[]} token={token}
           label={t('watch.agent')} placeholder={t('watch.chooseAgent')} closeAfterSelection single
           recipients={draft.agentId ? [{ kind: 'agent', id: draft.agentId }] : []}
@@ -74,13 +78,13 @@ const WatchForm = ({ watch, update, targets, onClose, onReload }: { watch: CrmRe
       {changed ? <button type="button" className="admin-button admin-button-primary justify-self-start"
         onClick={onReload}>{t('watch.reload')}</button> : null}
     </div> : null}
-    <div className="flex flex-wrap gap-2">
+    <div ref={actions} className="flex flex-wrap gap-2">
       <button className="admin-button admin-button-primary" disabled={update.isPending
         || changed || !CrmWatchConfigSchema.safeParse({ ...draft, enabled: true }).success}>
         {t(watch ? watch.enabled ? watch.health === 'ok' || watch.health === 'unavailable'
           ? 'watch.save' : 'watch.restart' : 'watch.resume' : 'watch.start')}</button>
       {watch?.enabled ? <button type="button" className="admin-button admin-button-secondary"
-        disabled={update.isPending} onClick={() => void save({ ...watch, enabled: false })}>
+        disabled={update.isPending || changed} onClick={() => void save({ ...watch, enabled: false })}>
         {t('watch.pause')}</button> : null}
       <button type="button" className="admin-button admin-button-secondary"
         disabled={update.isPending} onClick={onClose}>{t('fields.cancel')}</button>

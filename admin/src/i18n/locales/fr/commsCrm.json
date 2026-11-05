@@ -1239,6 +1239,7 @@
     "pausedLabel": "Surveillance en pause",
     "stopped": "Surveillance arrêtée",
     "retrying": "Nouvel essai",
-    "startHelp": "Seuls les changements enregistrés après le début de la surveillance sont inclus."
+    "startHelp": "Seuls les changements enregistrés après le début de la surveillance sont inclus.",
+    "noAgents": "Aucun agent n’est disponible ici. Choisissez « M’envoyer un message »."
   }
 }
