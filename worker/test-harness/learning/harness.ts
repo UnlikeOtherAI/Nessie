@@ -223,5 +223,5 @@ export const startLearningHarness = async (input: {
     if (prepared.org.goldSkill) await removeGoldSkill(context.prisma, prepared.org.goldSkill)
   }
 
-  return { context, prepare, evaluate, acquisitionEvidence: () => structuredClone({ snapshots: [...extractionCache], calls: context.acquisitionTraces }), cleanup, stop: pipeline.stop }
+  return { context, prepare, evaluate, acquisitionEvidence: () => structuredClone({ snapshots: [...extractionCache], calls: context.acquisitionTraces, retention: context.retentionTraces }), cleanup, stop: pipeline.stop }
 }

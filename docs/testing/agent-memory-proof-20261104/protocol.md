@@ -164,3 +164,18 @@ empty result and the tool description, permit one focused alternate, and ask
 for a location after both miss unless a concrete new lead appears. Keep the
 baseline run; do not reset it. Measure three fresh requests on the final build
 against the unchanged six-call and 180-second limits.
+
+## Real retention component probe
+
+Before any live NF-08 call on this revision, register a production-controller
+probe with two actual local-model summaries at an explicit 1600-token working
+budget. Check the model's uncompacted floor and its answers after both rounds
+for the recorded dispatch code, quantity, approval-receipt precondition,
+execution mode and saved PDF/not-inline preference. Require an actual summary
+call, fewer tokens and a fitted view in each round. Retain prompts through the
+controller, raw completed answers and usage; use the real executor fence and
+heartbeat. Forget through the owner endpoint, require withdrawn-source refusal
+on resume, then run the ordinary fresh NF-08 question and store audit. This
+proves the durable controller and real summarizer; it does not claim that the
+browser's automatic governor hit the serving context limit. A failed floor,
+retention check or fresh recall remains a failure.
