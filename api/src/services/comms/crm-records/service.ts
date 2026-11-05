@@ -23,7 +23,7 @@ import { resolveCrmAuthorityProvider } from './resolution.js'
 import { readProfileMapping } from './access.js'
 import { validateProfileValues } from './profile-values.js'
 import { createCrmCreateAttempts, type CrmCreateDispatch } from './create-attempt.js'
-import { fieldPresentationAfterMutation } from './field-presentation.js'
+import { fieldPresentationAfterMutation, openingHoursDefinitionMatches } from './field-presentation.js'
 import { createCrmConfirmation } from './confirmation.js'
 import { CRM_CONFIRMATION_PURPOSE, type CrmFinishInput } from './confirmation-state.js'
 
@@ -164,6 +164,8 @@ export const createCrmRecordService = (deps: {
     }
     return result
   }
+  const confirm = createCrmConfirmation({ ...deps, authorityFor, locked, schemaFor, providerFor,
+    authorityProviderFor, finish })
   return {
     async findExactEmail(actor: AuthorizedActionContext, scope: CrmScope,
       email: string): Promise<string[]> {
@@ -288,10 +290,11 @@ export const createCrmRecordService = (deps: {
           const fieldKey = input.operation === 'archive' ? input.fieldKey : input.field.key
           const existing = schema.fields.find((field) => field.key === fieldKey)
           if (input.operation === 'define') {
-            if (existing) throw new CrmRecordError(409, 'CRM_FIELD_EXISTS')
+            if (existing && (scope.provider !== 'deepcrm' || !openingHoursDefinitionMatches(existing, input.field)))
+              throw new CrmRecordError(409, 'CRM_FIELD_EXISTS')
             if (input.field.type === 'select' && input.field.options.length === 0)
               throw new CrmRecordError(400, 'CRM_FIELD_VALUE_INVALID')
-            result = await provider.defineField(input.field)
+            result = existing ? { state: 'done' } : await provider.defineField(input.field)
           } else {
             const lifecycleEdit = input.operation === 'edit' && existing?.type === 'select'
               && isLifecycleField(fieldKey) && existing.config?.optionsEditable !== false
@@ -336,11 +339,12 @@ export const createCrmRecordService = (deps: {
         )
       }
       return input.operation === 'create' && (input.idempotencyKey || dispatch?.effectId)
-        ? createCrmCreateAttempts({ ...deps, authorityFor, schemaFor, providerFor })(actor, scope, input,
+        ? createCrmCreateAttempts({ ...deps, authorityFor, schemaFor, providerFor,
+          continueConfirmed: (person, target, authority, token) => confirm(person, target, token, authority) })(
+          actor, scope, input,
           dispatch?.effectId, perform)
         : locked(actor, scope, input.authorityVersion, perform)
     },
-    confirm: createCrmConfirmation({ ...deps, authorityFor, locked, schemaFor, providerFor,
-      authorityProviderFor, finish }),
+    confirm,
   }
 }

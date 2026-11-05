@@ -6,6 +6,7 @@ import type { AuthorizedActionContext, CrmField, CrmRecord } from '@nessie/schem
 import { createCrmRecordService } from '../src/services/comms/crm-records/service.js'
 import { CrmRecordError, type CrmRecordProvider } from '../src/services/comms/crm-records/provider.js'
 import { sweepExpiredCrmCreateChallenges } from '../src/services/comms/crm-records/create-attempt-cleanup.js'
+import { clientOpeningHoursJsonSchema } from '../src/services/comms/crm-records/profile-definitions.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const world = async (t: TestContext) => {
@@ -176,6 +177,34 @@ dbTest('expired pending intent is cleared without deleting its receipt or replay
   assert.equal(f.state.creates, 0)
 })
 
+dbTest('a lost accepted Confirm reconciles its persisted continuation before unconfirmed-create preflight', async t => {
+  const f = await world(t)
+  const create = f.provider.create
+  let challenges = 0
+  const continuations: unknown[] = []
+  f.provider.create = async (values, key) => {
+    challenges += 1
+    return { state: 'confirmation', message: 'Confirm', tool: 'crm_record_create',
+      args: { object_type: 'company', data: values, idempotency_key: key }, requestState: 'original-native-state' }
+  }
+  f.provider.continue = async (_tool, args, continuation) => {
+    continuations.push({ args, continuation })
+    const done = await create(args.data as Record<string, unknown>, String(args.idempotency_key))
+    if (continuations.length === 1) throw new Error('accepted Confirm response lost before canonical finish')
+    return done
+  }
+  const pending = await f.service.write(f.actor, f.scope, f.body)
+  if (pending.state !== 'confirmation') throw new Error('Expected confirmation')
+  await assert.rejects(f.service.confirm(f.actor, f.scope, pending.continuation), /accepted Confirm response lost/)
+  assert.equal((await f.prisma.commsCrmCreateAttempt.findFirstOrThrow({ where: { teamId: f.scope.teamId } })).state,
+    'confirming')
+  assert.deepEqual(await f.service.write(f.actor, f.scope, f.body), { state: 'done', recordId: 'record-1' })
+  assert.equal(challenges, 1, 'unconfirmed preflight must not issue another challenge or renew its expiry')
+  assert.equal(continuations.length, 2)
+  assert.deepEqual(continuations[0], continuations[1])
+  assert.equal(f.state.creates, 1)
+})
+
 dbTest('Hours presentation is staged through a native failure and confirmation, then applied on success', async t => {
   const f = await world(t)
   f.actor.actor.roles = ['admin']
@@ -207,4 +236,30 @@ dbTest('a retired HubSpot entry proves no native dispatch without restoring prov
   await assert.rejects(f.service.write(f.actor, { ...f.scope, provider: 'hubspot' }, f.body),
     { code: 'CRM_PROVIDER_UNSUPPORTED', createAttemptState: 'not_applied' })
   assert.equal(f.state.creates, 0)
+})
+
+dbTest('a late accepted exact native Hours definition completes presentation without defining again', async t => {
+  const f = await world(t)
+  f.actor.actor.roles = ['admin']
+  const before = await f.provider.schema()
+  let observed = false; let definitions = 0
+  f.provider.schema = async () => ({ ...before, schemaVersion: observed ? 'schema-2' : 'schema-1',
+    fields: observed ? [...before.fields, { key: 'opening_hours', label: 'Opening hours', description: '',
+      type: 'json', multiple: false, required: false, readOnly: true, custom: true, archivable: true, options: [],
+      hasDefault: false, config: { nativeWritable: true, nativeUnique: false,
+        schema: clientOpeningHoursJsonSchema() } }] : before.fields })
+  f.provider.defineField = async () => {
+    observed = true; definitions += 1; throw new Error('accepted field response lost')
+  }
+  const input = { operation: 'define' as const, authorityVersion: f.body.authorityVersion, schemaVersion: 'schema-1',
+    field: { key: 'opening_hours', label: 'Opening hours', description: '', type: 'hours' as const,
+      multiple: false, options: [] } }
+  await assert.rejects(f.service.write(f.actor, f.scope, input), /accepted field response lost/)
+  await assert.rejects(f.service.write(f.actor, f.scope, { ...input, schemaVersion: 'schema-2',
+    field: { ...input.field, label: 'An unrelated field label' } }), { code: 'CRM_FIELD_EXISTS' })
+  assert.deepEqual(await f.service.write(f.actor, f.scope, { ...input, schemaVersion: 'schema-2' }), { state: 'done' })
+  assert.equal(definitions, 1)
+  const authority = await f.prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: f.authority.id } })
+  assert.deepEqual((authority.profileModel as { presentations: unknown[] }).presentations,
+    [{ objectId: 'company-object', fieldKey: 'opening_hours', type: 'hours', multiple: false, model: 'opening_hours' }])
 })

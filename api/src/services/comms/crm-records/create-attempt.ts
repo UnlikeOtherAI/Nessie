@@ -14,6 +14,8 @@ type Callbacks = {
   schemaFor: (actor: AuthorizedActionContext, scope: CrmScope, authority: CommsCrmAuthority) => Promise<CrmObject>
   providerFor: (actor: AuthorizedActionContext, scope: CrmScope,
     authority: CommsCrmAuthority) => Promise<CrmRecordProvider>
+  continueConfirmed: (actor: AuthorizedActionContext, scope: CrmScope, authority: CommsCrmAuthority,
+    token: string) => Promise<CrmMutationResult>
 }
 export type CrmCreateDispatch = { key: string; receiptId: string; inputHash: string; beforeDispatch: () => void }
 // Stay inside DeepCRM's documented 24-hour replay contract, including clock/transport margin.
@@ -27,7 +29,7 @@ export const crmCreateAuthorityHash = (authority: CommsCrmAuthority) => hash({
   displayNameAttribute: authority.displayNameAttribute, emailAttribute: authority.emailAttribute,
   phoneAttribute: authority.phoneAttribute, profileModel: authority.profileModel })
 
-/** Metadata-only receipts distinguish a known exact attempt from a fresh mutation with a stale revision. */
+/** Metadata receipts and expiring encrypted operation intent distinguish exact retries from fresh stale writes. */
 export const createCrmCreateAttempts = (deps: Callbacks) => async (
   actor: AuthorizedActionContext, scope: CrmScope, input: CreateInput, effectId: string | undefined,
   perform: (authority: CommsCrmAuthority, dispatch: CrmCreateDispatch) => Promise<CrmMutationResult>,
@@ -64,6 +66,14 @@ export const createCrmCreateAttempts = (deps: Callbacks) => async (
         const record = await (await deps.providerFor(actor, scope, authority)).get(receipt.recordId)
         if (record.id !== receipt.recordId) throw new CrmRecordError(409, 'CRM_RECORD_CHANGED')
         return { state: 'done', recordId: record.id }
+      }
+      if (receipt?.state === 'confirming') {
+        if (!receipt.pendingToken || !receipt.pendingTokenExpiresAt
+          || receipt.pendingTokenExpiresAt.getTime() <= Date.now())
+          throw new CrmRecordError(409, 'CRM_CREATE_OUTCOME_UNKNOWN')
+        // A durable exact human Confirm exists. Reconcile that same continuation,
+        // never the unconfirmed create whose preflight could issue another challenge.
+        return deps.continueConfirmed(actor, scope, authority, receipt.pendingToken)
       }
       if (receipt?.state === 'awaiting_human') {
         if (!receipt.pendingToken) {

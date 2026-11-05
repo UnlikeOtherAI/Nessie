@@ -14,7 +14,7 @@ import type { DeepCrmHumanCall } from '@nessie/mcp-manage'
 import { CrmRecordError, schemaFingerprint, type CrmRecordProvider } from './provider.js'
 
 import { deepCrmPayload as payload, deepCrmMutation } from './deepcrm-transport.js'
-import { clientOpeningHoursJsonSchema } from './profile-definitions.js'
+import { clientOpeningHoursJsonSchema, openingHoursJsonSchemaMatches } from './profile-definitions.js'
 import { CustomerProviderError } from '@nessie/team-admin'
 
 const Attribute = z.object({
@@ -104,8 +104,7 @@ export const createDeepCrmRecordProvider = (input: {
       const type =
         attribute.type === 'json' &&
         presentation?.type === 'hours' &&
-        schemaFingerprint(attribute.config.schema) ===
-          schemaFingerprint(clientOpeningHoursJsonSchema())
+        openingHoursJsonSchemaMatches(attribute.config.schema)
           ? 'hours'
           : (TYPES[attribute.type] ?? 'unsupported')
       const targets = Array.isArray(attribute.config.objectTypes)
