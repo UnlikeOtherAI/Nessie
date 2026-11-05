@@ -59,6 +59,8 @@ schema events. It also checks rollback, current policy, unrelated types, relatio
 endpoints and concurrent sequence allocation.
 
 The older Maxis full-suite run at `3cba307` encountered widespread five-second
-timeouts while its nested workers were starved at BelowNormal priority; it is not
-a final-revision pass. Exact-revision CI evidence is separate from that local run.
+timeouts, expired transactions and one PostgreSQL connection failure. Nested
+workers were also starved at BelowNormal priority; this does not establish the
+cause of every failure, and the run is not a final-revision pass. Exact-revision
+CI evidence is separate from that local run.
 Production Fields-to-watch delivery follows deployment and is not claimed here.
