@@ -25,7 +25,8 @@ export const registerCommsContactAgentRoute = (app: FastifyInstance, deps: Route
       return createApiResponse(await execute(input))
     } catch (error) {
       if (sendContactActionError(reply, error)) return reply
-      if (error instanceof CrmRecordError) return sendApiError(reply, error.status, error.code, error.code)
+      if (error instanceof CrmRecordError) return sendApiError(reply, error.status, error.code, error.code,
+        undefined, error.createAttemptState ? { createAttemptState: error.createAttemptState } : undefined)
       if (sendCustomerProviderError(reply, error)) return reply
       if (input.action.operation === 'client_management') return outreachRouteFailure(reply, error)
       throw error

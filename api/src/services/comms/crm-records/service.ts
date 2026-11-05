@@ -23,6 +23,7 @@ import { resolveCrmRecordProvider } from './resolution.js'
 import { resolveCrmAuthorityProvider } from './resolution.js'
 import { readProfileMapping } from './access.js'
 import { validateProfileValues } from './profile-values.js'
+import { createCrmCreateAttempts, type CrmCreateDispatch } from './create-attempt.js'
 
 /** A delegated DeepCRM search may hide an existing row; its native unique
  * constraint must still reject a duplicate create across record ACLs. */
@@ -45,6 +46,7 @@ export type CrmWrite = {
       recordId?: string
       version?: string | null
       values: Record<string, unknown>
+      idempotencyKey?: string
     }
   | { operation: 'define' | 'edit'; field: CrmFieldDefinition }
   | { operation: 'archive'; fieldKey: string }
@@ -62,6 +64,7 @@ const Pending = z.object({
   expires: z.number(),
   authorityVersion: z.string(),
   schemaVersion: z.string(),
+  createAttemptId: z.string().uuid().optional(),
   operation: z.enum(['create', 'update', 'define', 'edit', 'archive']),
   recordId: z.string().optional(),
   canonicalValues: z.record(z.unknown()).optional(),
@@ -127,6 +130,7 @@ export const createCrmRecordService = (deps: {
       canonicalValues?: Record<string, unknown>
       canonicalField?: CrmFieldDefinition
       canonicalObject?: { id: string; type: string }
+      createAttemptId?: string
     },
     result: CrmProviderMutation,
   ): Promise<CrmMutationResult> => {
@@ -189,6 +193,10 @@ export const createCrmRecordService = (deps: {
           ...(actor.actionContext.agentId ? { agentId: actor.actionContext.agentId } : {}),
         },
       })
+      if (input.createAttemptId && result.recordId) await deps.prisma.commsCrmCreateAttempt.updateMany({
+        where: { id: input.createAttemptId, organizationId: actor.tenant.organizationId,
+          teamId: scope.teamId, actorId: actor.actor.actorId, authorityId: authority.id },
+        data: { state: 'done', recordId: result.recordId, finishedAt: new Date() } })
     }
     return result
   }
@@ -280,8 +288,9 @@ export const createCrmRecordService = (deps: {
       actor: AuthorizedActionContext,
       scope: CrmScope,
       input: CrmWrite,
+      dispatch?: { effectId: string },
     ): Promise<CrmMutationResult> {
-      return locked(actor, scope, input.authorityVersion, async (authority) => {
+      const perform = async (authority: CommsCrmAuthority, createDispatch?: CrmCreateDispatch) => {
         const schema = await schemaFor(actor, scope, authority)
         if (schema.schemaVersion !== input.schemaVersion) throw new CrmRecordError(409, 'CRM_SCHEMA_CHANGED')
         const provider = await providerFor(actor, scope, authority)
@@ -304,7 +313,10 @@ export const createCrmRecordService = (deps: {
             })
           result =
             input.operation === 'create'
-              ? await provider.create(input.values)
+              ? await (async () => {
+                createDispatch?.beforeDispatch()
+                return provider.create(input.values, createDispatch?.key)
+              })()
               : await provider.update(input.recordId!, input.values, input.version ?? null)
           keys = Object.keys(input.values)
         } else {
@@ -381,6 +393,7 @@ export const createCrmRecordService = (deps: {
             operation: input.operation,
             schemaVersion: schema.schemaVersion,
             fieldKeys: keys,
+            ...(createDispatch ? { createAttemptId: createDispatch.receiptId } : {}),
             ...('values' in input
               ? { canonicalValues: input.values }
               : 'field' in input
@@ -390,7 +403,11 @@ export const createCrmRecordService = (deps: {
           },
           result,
         )
-      })
+      }
+      return input.operation === 'create' && (input.idempotencyKey || dispatch?.effectId)
+        ? createCrmCreateAttempts({ ...deps, authorityFor, schemaFor, providerFor })(actor, scope, input,
+          dispatch?.effectId, perform)
+        : locked(actor, scope, input.authorityVersion, perform)
     },
     async confirm(
       actor: AuthorizedActionContext,
@@ -462,6 +479,9 @@ export const createCrmRecordService = (deps: {
           }
         }
         if (!provider.continue) throw new CrmRecordError(400, 'CRM_CONFIRMATION_INVALID')
+        if (pending.createAttemptId) await deps.prisma.commsCrmCreateAttempt.updateMany({
+          where: { id: pending.createAttemptId, actorId: actor.actor.actorId, authorityId: authority.id },
+          data: { state: 'pending' } })
         return finish(
           actor,
           scope,

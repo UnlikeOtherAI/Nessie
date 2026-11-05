@@ -17,6 +17,8 @@ import { createTemplate, translateTemplateVariant, updateSettings, updateTemplat
 import { resolveWhatsAppTemplateRuntime } from './whatsapp-templates/aws-client.js'
 import { submitWhatsAppVariant } from './whatsapp-templates/submit.js'
 import { OutreachError } from '@nessie/team-admin'
+import { CrmRecordError } from './crm-records/provider.js'
+import { clientsRecordCreateArgumentsHash } from '@nessie/runtime'
 
 /** Bounded worker transport over the same application services as UI and public MCP. */
 export const createClientsManagementOperation = (deps: Parameters<typeof createOutreachServices>[0]) => {
@@ -46,8 +48,17 @@ export const createClientsManagementOperation = (deps: Parameters<typeof createO
     }
     if (management.tool === 'clients_crm_record_write') {
       const input = management.input
+      const effect = input.action === 'create' && request.toolCallId
+        ? await deps.prisma.runToolEffect.findUnique({ where: { runId_toolCallId: {
+          runId: request.runId, toolCallId: request.toolCallId } },
+        select: { id: true, toolName: true, state: true, argumentsHash: true } })
+        : null
+      if (input.action === 'create' && (effect?.state !== 'dispatched' || effect.toolName !== management.tool
+        || !effect.argumentsHash || effect.argumentsHash !== clientsRecordCreateArgumentsHash(input)))
+        throw new CrmRecordError(403, 'CRM_CREATE_DISPATCH_REQUIRED')
       return records.write(actor, { ...crmScope, ...input.object }, { ...input.record,
-        operation: input.action, ...(input.action === 'update' ? { recordId: input.object.recordId } : {}) })
+        operation: input.action, ...(input.action === 'update' ? { recordId: input.object.recordId } : {}) },
+      effect ? { effectId: effect.id } : undefined)
     }
     if (management.tool === 'clients_crm_schema_write') {
       const input = management.input
