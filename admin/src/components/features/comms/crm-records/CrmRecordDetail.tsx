@@ -1,7 +1,7 @@
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { ClientTaskList, useClientTaskRows } from '../tasks/ClientTaskList'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import type { ClientRelationRole, CrmRecordKind } from '@nessie/schemas'
@@ -29,6 +29,9 @@ import { usePersonRecord } from '../person/usePersonRecord'
 import { PersonOverview } from '../person/PersonOverview'
 import { PersonTimeline } from '../person/PersonTimeline'
 import { useTabParam } from '../../../../navigation/useTabParam'
+import { useCrmRecordWatch } from '../../../../facades/comms-crm/watch'
+import { CrmRecordWatchDialog } from './CrmRecordWatchDialog'
+import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 
 export const CrmRecordDetail = ({ below, kind }: {
   /** What another part of Clients knows about this record, drawn under its own details. */
@@ -69,6 +72,10 @@ export const CrmRecordDetail = ({ below, kind }: {
     : null
   const query = useCrmRecordDetail(scope, recordId ?? '')
   const detail = query.isSuccess ? query.data : null
+  const watchScope = authorityScope ?? (provider === 'deepcrm' && teamId ? { provider, teamId } : null)
+  const watchSource = useCrmRecordWatch(watchScope, recordId ?? '', detail?.schema ?? null)
+  const [watchOpen, setWatchOpen] = useState(false)
+  const watch = watchSource.query.data?.watch
   // Basic contact access remains independent when field metadata is refused.
   const base = useCustomer(
     kind === 'contacts' && scope && query.isError
@@ -116,7 +123,7 @@ export const CrmRecordDetail = ({ below, kind }: {
   const taskReference = detail && scope ? { provider: scope.provider, teamId: scope.teamId,
     objectId: detail.schema.objectId, recordId: detail.record.id } : undefined
   const taskRows = useClientTaskRows(taskReference, section.value === 'tasks' && Boolean(taskReference))
-  const actions = scope && !isPerson
+  const actions: PageHeaderAction[] = scope && !isPerson
     ? [
         {
           id: 'record-fields',
@@ -126,7 +133,15 @@ export const CrmRecordDetail = ({ below, kind }: {
           priority: 60,
         },
       ]
-    : undefined
+    : []
+  if (watchScope?.provider === 'deepcrm' && recordId) actions.push({ id: 'record-watch', icon: 'eye',
+    compact: !watch || (watch.enabled && watch.health === 'ok'), collapse: 'never', priority: 100,
+    selected: Boolean(watch?.enabled && watch.health === 'ok'),
+    label: t(!watch ? 'watch.open' : !watch.enabled ? 'watch.pausedLabel' : watch.health === 'ok'
+      ? 'watch.watching' : watch.health === 'unavailable' ? 'watch.retrying' : 'watch.stopped'),
+    title: t(!watch ? 'watch.open' : !watch.enabled ? 'watch.pausedLabel' : watch.health === 'ok'
+      ? 'watch.watching' : watch.health === 'unavailable' ? 'watch.retrying' : 'watch.needsAttention'),
+    onSelect: () => { watchSource.update.reset(); setWatchOpen(true) } })
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
@@ -136,6 +151,9 @@ export const CrmRecordDetail = ({ below, kind }: {
         leading={person?.leading}
         title={detail?.record.displayName ?? summary?.displayName ?? t('detail.title')}
       />
+      {watchOpen && watchScope ? <CrmRecordWatchDialog key={`${identity}:${watchScope.teamId}:${recordId}`}
+        recordLoading={authorities.isLoading || query.isLoading}
+        source={watchSource} onClose={() => setWatchOpen(false)} /> : null}
       <PageBody>
         <QueryState
           errorLabel={t('fields.loadFailed')}

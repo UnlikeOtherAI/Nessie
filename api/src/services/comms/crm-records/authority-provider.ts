@@ -6,6 +6,7 @@ import type {
   CrmCapabilitySchema,
   ClientProfileMapping,
   ClientProfileRole,
+  CrmWatchFeedSchema,
 } from '@nessie/schemas'
 import type { z } from 'zod'
 import type { McpToolCallContinuation } from '@nessie/mcp-client'
@@ -25,6 +26,7 @@ export type CrmAuthorityCatalog = {
   }
 }
 export type CrmAuthorityProvider = {
+  changes?: (recordId: string, cursor?: string) => Promise<z.infer<typeof CrmWatchFeedSchema>>
   journal?: ReturnType<typeof createDeepCrmJournal>
   catalog(): Promise<CrmAuthorityCatalog>
   record(objectId: string): Promise<CrmRecordProvider>

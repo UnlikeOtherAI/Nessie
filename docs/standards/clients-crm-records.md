@@ -343,3 +343,5 @@ to `/admin/apps/deep-crm` for connection repair; old profile-model bookmarks red
 to Contacts. Fields still edits native custom data definitions. Advanced profile
 installation APIs remain for deliberate machine-only schema administration, not
 as a prerequisite for reading or creating people.
+
+Personal record watches and their eye control follow [CRM record watches](crm-record-watches.md).
