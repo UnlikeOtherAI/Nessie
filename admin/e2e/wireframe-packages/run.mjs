@@ -78,7 +78,37 @@ try {
       await dialog.getByRole('button', { name: 'Create', exact: true }).click()
       await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
       if (baseline) {
-        await capture('cards'); results.push({ width, baseline, errors }); continue
+        await capture('cards')
+        await page.getByTestId('wireframe-page-select').selectOption('about')
+        await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
+        state.pages.push(page)
+        await page.getByRole('radio', { name: 'Lines', exact: true }).click()
+        state.content.files['content/components.yaml'] = state.content.files['content/components.yaml']
+          .replace('Shared footer', 'Changed on another device')
+        state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
+        await publishPackage(state)
+        await expectText(page, 'Changed on another device')
+        const peer = frame({ clientId: crypto.randomUUID(), person: people[0], resourceId: documentId, mode: 'editing' })
+        peer.location.surface = 'wireframe'; peer.location.anchor = { kind: 'file', path: 'content/pages/home.yaml' }
+        await feed(page, [['collab.presence', peer]])
+        await page.locator('[data-testid="collab-presence-tile"]:visible').waitFor()
+        await capture('lines-presence')
+        await page.getByRole('radio', { name: 'Cards', exact: true }).click()
+        state.content.files['content/components.yaml'] = state.content.files['content/components.yaml']
+          .replace('Changed on another device', 'Recovered after reconnect')
+        state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
+        await publishPackage(state)
+        await expectText(page, 'Recovered after reconnect')
+        await openChat()
+        await page.locator('[data-testid="workspace-drawer"]:visible').getByRole('textbox').waitFor()
+        await capture('private-chat')
+        if (width >= 1024) {
+          const columns = new URL(page.url()); columns.searchParams.set('view', 'columns')
+          await page.goto(columns.href)
+          await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
+          await capture('columns')
+        }
+        results.push({ width, baseline, errors }); continue
       }
       assert.equal(await page.getByTestId('wireframe-page-select').count(), 0)
       await page.waitForURL(url => url.searchParams.get('wfFile') === 'content/pages/home.yaml')
@@ -134,6 +164,16 @@ try {
       await selectFile('content/components/footer.yaml')
       await expectText(page, 'Recovered after reconnect')
       await capture('component')
+      await openChat()
+      const componentChat = page.locator('[data-testid="workspace-drawer"]:visible')
+      await componentChat.getByRole('textbox').fill('Change this reusable component')
+      const componentSent = page.waitForResponse(response => response.url().endsWith('/messages')
+        && response.request().method() === 'POST')
+      await componentChat.getByRole('button', { name: 'Send message', exact: true }).click()
+      await componentSent
+      assert.deepEqual(state.posts.at(-1).wireframeContext,
+        { pageId: documentId, path: 'content/components/footer.yaml', shareEdits: true })
+      await componentChat.getByRole('button', { name: 'Back to wireframe', exact: true }).click()
       // Both case-sensitive logical folders remain reachable; preview aliases
       // must not collide with an existing dotted component id.
       const index = JSON.parse(state.content.files['content/components.yaml'])
@@ -171,7 +211,7 @@ try {
         && response.request().method() === 'POST')
       await drawer.getByRole('button', { name: 'Send message', exact: true }).click()
       await sent
-      assert.deepEqual(state.posts[0].wireframeContext,
+      assert.deepEqual(state.posts.at(-1).wireframeContext,
         { pageId: documentId, path: 'content/pages/about.yaml', shareEdits: true })
       await page.reload()
       await expectText(page, 'Recovered after reconnect')
@@ -181,8 +221,9 @@ try {
 
       if (width >= 1024) {
         const columns = new URL(page.url()); columns.searchParams.set('view', 'columns')
+        columns.searchParams.set('wfFile', 'content/pages/home.yaml')
         await page.goto(columns.href)
-        await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
+        await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
         await capture('columns')
         await selectFile('content/pages/home.yaml')
         await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
