@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10732
+        - id: row_11192
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10730
+            - id: button_11190
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: expense_correction
-            - id: icon_10731
+            - id: icon_11191
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10729
+            - id: heading_11189
               component: heading
               props:
                 text: Review OfficeLab correction
                 level: 1
-            - id: button_10728
+            - id: button_11188
               component: button
               props:
                 label: Chat
@@ -55,20 +55,20 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_expense_correction_review
-        - id: divider_10739
+        - id: divider_11199
           component: divider
           props: {}
-        - id: split_10738
+        - id: split_11198
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10737
+            - id: stack_11197
               component: stack
               props:
                 gap: 20
               children:
-                - id: table_3199
+                - id: table_3232
                   component: table
                   props:
                     columns:
@@ -85,13 +85,13 @@ page:
                       - c0: Linked correction
                         c1: +£5.00 on 5 Nov
                         c2: Office supplies
-                - id: paragraph_3200
+                - id: paragraph_3233
                   component: paragraph
                   props:
                     text: >-
                       Net expense becomes £115.00. The dated correction appears in spending and its audit
                       history; the earlier statement is not rewritten.
-                - id: button_3201
+                - id: button_3234
                   component: button
                   props:
                     label: Record linked correction
@@ -100,7 +100,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: expense_correction_done
-            - id: section_10736
+            - id: section_11196
               component: section
               props: {}
               surface: false
@@ -121,16 +121,16 @@ page:
                   sizeKey: help_size_expense_correction_review
                   collapsedKey: help_expense_correction_review
               children:
-                - id: heading_10733
+                - id: heading_11193
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10734
+                - id: paragraph_11194
                   component: paragraph
                   props:
                     text: Review OfficeLab correction
-                - id: button_10727
+                - id: button_11187
                   component: button
                   props:
                     label: Ask agent
@@ -155,7 +155,7 @@ page:
                       value: Review OfficeLab correction · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10735
+                - id: button_11195
                   component: button
                   props:
                     label: Close panel
@@ -169,13 +169,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10740
+        - id: text_11200
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10741
+        - id: button_11201
           component: button
           props:
             label: Switch team
@@ -186,7 +186,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10742
+        - id: nav_11202
           component: nav
           props:
             items:
@@ -212,7 +212,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10743
+        - id: nav_11203
           component: nav
           props:
             items:

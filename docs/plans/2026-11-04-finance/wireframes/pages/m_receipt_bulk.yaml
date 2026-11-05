@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12937
+        - id: row_14211
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12935
+            - id: button_14209
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_12936
+            - id: icon_14210
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12934
+            - id: heading_14208
               component: heading
               props:
                 text: Selected receipts
                 level: 1
               size:
                 width: 180
-            - id: button_12933
+            - id: button_14207
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12949
+        - id: divider_14223
           component: divider
           props: {}
         - id: paragraph_542
@@ -122,13 +122,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12950
+        - id: text_14224
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12951
+        - id: button_14225
           component: button
           props:
             label: Switch team
@@ -139,7 +139,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_12952
+        - id: button_14226
           component: button
           props:
             label: Finance menu
@@ -158,44 +158,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_12938
+        - id: heading_14212
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12939
+        - id: paragraph_14213
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_12940
+        - id: paragraph_14214
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_12941
+        - id: paragraph_14215
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_12942
+        - id: paragraph_14216
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_12943
+        - id: paragraph_14217
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_12944
+        - id: divider_14218
           component: divider
           props: {}
-        - id: heading_12945
+        - id: heading_14219
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12946
+        - id: paragraph_14220
           component: paragraph
           props:
             text: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe
-        - id: button_12932
+        - id: button_14206
           component: button
           props:
             label: Ask agent
@@ -208,7 +208,7 @@ page:
               value: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12947
+        - id: button_14221
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12211
+        - id: row_13485
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12209
+            - id: button_13483
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_12210
+            - id: icon_13484
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12208
+            - id: heading_13482
               component: heading
               props:
                 text: Add receipts
                 level: 1
               size:
                 width: 180
-            - id: button_12207
+            - id: button_13481
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12223
+        - id: divider_13497
           component: divider
           props: {}
         - id: upload_2844
@@ -212,10 +212,10 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_upload_progress
-        - id: divider_12224
+        - id: divider_13498
           component: divider
           props: {}
-        - id: section_12227
+        - id: section_13501
           component: section
           props:
             title: "Prototype only: show another state"
@@ -224,7 +224,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_12225
+            - id: button_13499
               component: button
               props:
                 label: Unsupported or oversized files
@@ -233,7 +233,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload_invalid
-            - id: button_12226
+            - id: button_13500
               component: button
               props:
                 label: Connection lost during upload
@@ -245,13 +245,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12228
+        - id: text_13502
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12229
+        - id: button_13503
           component: button
           props:
             label: Switch team
@@ -262,7 +262,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_12230
+        - id: button_13504
           component: button
           props:
             label: Finance menu
@@ -281,44 +281,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_12212
+        - id: heading_13486
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12213
+        - id: paragraph_13487
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_12214
+        - id: paragraph_13488
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_12215
+        - id: paragraph_13489
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_12216
+        - id: paragraph_13490
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_12217
+        - id: paragraph_13491
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_12218
+        - id: divider_13492
           component: divider
           props: {}
-        - id: heading_12219
+        - id: heading_13493
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12220
+        - id: paragraph_13494
           component: paragraph
           props:
             text: Add receipts
-        - id: button_12206
+        - id: button_13480
           component: button
           props:
             label: Ask agent
@@ -331,7 +331,7 @@ page:
               value: Add receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12221
+        - id: button_13495
           component: button
           props:
             label: Close panel

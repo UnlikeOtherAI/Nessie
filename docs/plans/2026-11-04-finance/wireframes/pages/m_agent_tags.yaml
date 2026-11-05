@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18085
+        - id: row_19414
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18083
+            - id: button_19412
               component: button
               props:
                 label: Back
@@ -36,33 +36,33 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_tags
-            - id: icon_18084
+            - id: icon_19413
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18082
+            - id: heading_19411
               component: heading
               props:
                 text: CFO · organise tags
                 level: 1
               size:
                 width: 180
-        - id: divider_18088
+        - id: divider_19417
           component: divider
           props: {}
-        - id: paragraph_3129
+        - id: paragraph_3562
           component: paragraph
           props:
             text: >-
-              Studio tags: November and Business travel. Proposed rename: Business travel → Work travel. Show
-              affected transactions before applying; amounts and categories do not change.
-        - id: table_3130
+              Rename Business travel → Work travel on these three actual October transactions. Amounts and
+              categories do not change.
+        - id: table_3563
           component: stack
           props:
             gap: 16
           children:
-            - id: section_18092
+            - id: section_19421
               component: section
               props:
                 title: ""
@@ -71,19 +71,61 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_18089
+                - id: paragraph_19418
                   component: paragraph
                   props:
-                    text: "Record: Eurotrain ET-432"
-                - id: paragraph_18090
+                    text: "Record: Train ticket · 5 Oct"
+                - id: paragraph_19419
                   component: paragraph
                   props:
-                    text: "Current tag: Business travel"
-                - id: paragraph_18091
+                    text: "Account: Main account"
+                - id: paragraph_19420
                   component: paragraph
                   props:
-                    text: "Proposed tag: Work travel"
-        - id: button_3131
+                    text: "Amount: £28.00"
+            - id: section_19425
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_19422
+                  component: paragraph
+                  props:
+                    text: "Record: Local transport · 18 Oct"
+                - id: paragraph_19423
+                  component: paragraph
+                  props:
+                    text: "Account: Main account"
+                - id: paragraph_19424
+                  component: paragraph
+                  props:
+                    text: "Amount: £15.00"
+            - id: section_19429
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_19426
+                  component: paragraph
+                  props:
+                    text: "Record: Taxi · 22 Oct"
+                - id: paragraph_19427
+                  component: paragraph
+                  props:
+                    text: "Account: Company card"
+                - id: paragraph_19428
+                  component: paragraph
+                  props:
+                    text: "Amount: £14.00"
+        - id: button_3564
           component: button
           props:
             label: Keep current tags
@@ -92,25 +134,29 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_tags
-        - id: button_3132
+        - id: button_3565
           component: button
           props:
             label: Apply reviewed tag rename
             variant: primary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: travel_tag
+              value: Work travel
             - type: navigation
-              targetRoute: m_tags_saved
+              targetRoute: m_tags_travel_saved
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18093
+        - id: text_19430
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18094
+        - id: button_19431
           component: button
           props:
             label: Switch team
@@ -121,7 +167,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18095
+        - id: button_19432
           component: button
           props:
             label: Finance menu

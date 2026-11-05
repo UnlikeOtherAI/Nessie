@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19188
+        - id: row_20573
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19186
+            - id: button_20571
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_design_issued
-            - id: icon_19187
+            - id: icon_20572
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19185
+            - id: heading_20570
               component: heading
               props:
-                text: Payment · Printed handbook INV-015
+                text: Payment · Design services INV-015
                 level: 1
               size:
                 width: 180
-            - id: button_19184
+            - id: button_20569
               component: button
               props:
                 label: Chat
@@ -57,16 +57,16 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19193
+        - id: divider_20578
           component: divider
           props: {}
-        - id: paragraph_3418
+        - id: paragraph_3451
           component: paragraph
           props:
             text: >-
               Actual amount received £540.00 GBP · Main account · 5 November. Check existing entries before
               creating a new one.
-        - id: button_3419
+        - id: button_3452
           component: button
           props:
             label: Review new £540.00 payment
@@ -78,13 +78,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19194
+        - id: text_20579
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19195
+        - id: button_20580
           component: button
           props:
             label: Switch team
@@ -95,7 +95,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19196
+        - id: button_20581
           component: button
           props:
             label: Finance menu
@@ -114,16 +114,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19189
+        - id: heading_20574
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19190
+        - id: paragraph_20575
           component: paragraph
           props:
-            text: Payment · Printed handbook INV-015
-        - id: button_19183
+            text: Payment · Design services INV-015
+        - id: button_20568
           component: button
           props:
             label: Ask agent
@@ -133,10 +133,10 @@ page:
             - type: set_state
               scope: app
               stateKey: finance_context
-              value: Payment · Printed handbook INV-015 · Studio team
+              value: Payment · Design services INV-015 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19191
+        - id: button_20576
           component: button
           props:
             label: Close panel

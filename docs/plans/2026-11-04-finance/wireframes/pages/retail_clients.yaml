@@ -19,31 +19,31 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10301
+        - id: row_10707
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_10300
+            - id: icon_10706
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10299
+            - id: heading_10705
               component: heading
               props:
                 text: Clients · Retail
                 level: 1
-        - id: divider_10304
+        - id: divider_10710
           component: divider
           props: {}
-        - id: paragraph_3086
+        - id: paragraph_3106
           component: paragraph
           props:
             text: Retail has no client records. Studio client records and their Finance links are not shown.
-        - id: button_3087
+        - id: button_3107
           component: button
           props:
             label: Return to Retail Finance
@@ -55,13 +55,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10305
+        - id: text_10711
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_10306
+        - id: button_10712
           component: button
           props:
             label: Switch team
@@ -72,7 +72,7 @@ page:
               targetRoute: retail_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10307
+        - id: nav_10713
           component: nav
           props:
             items:
@@ -98,7 +98,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10308
+        - id: nav_10714
           component: nav
           props:
             items:

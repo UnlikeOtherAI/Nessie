@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15604
+        - id: row_16887
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_15603
+            - id: icon_16886
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15602
+            - id: heading_16885
               component: heading
               props:
                 text: Finance · Retail team
                 level: 1
               size:
                 width: 240
-            - id: button_15601
+            - id: button_16884
               component: button
               props:
                 label: Help
@@ -48,19 +48,31 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15609
+        - id: divider_16892
           component: divider
           props: {}
         - id: paragraph_1917
           component: paragraph
           props:
             text: Northstar · Retail
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: retail_setup_done
+              equals: false
         - id: paragraph_1918
           component: paragraph
           props:
             text: >-
               This team has no Finance records. No Studio receipts, selections or agent requests have been
               carried over.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: retail_setup_done
+              equals: false
         - id: button_1919
           component: button
           props:
@@ -70,16 +82,62 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_setup
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: retail_setup_done
+              equals: false
+        - id: paragraph_3599
+          component: paragraph
+          props:
+            text: Retail Finance is configured. Only Retail data is shown.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: retail_setup_done
+              equals: true
+        - id: button_3626
+          component: button
+          props:
+            label: Open Retail account
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_account
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: retail_setup_done
+              equals: true
+        - id: button_3627
+          component: button
+          props:
+            label: Add Retail account
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_account_new
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: retail_setup_done
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15610
+        - id: text_16893
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_15611
+        - id: button_16894
           component: button
           props:
             label: Switch team
@@ -90,7 +148,7 @@ page:
               targetRoute: m_retail_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15612
+        - id: button_16895
           component: button
           props:
             label: Finance menu
@@ -109,16 +167,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_15605
+        - id: heading_16888
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15606
+        - id: paragraph_16889
           component: paragraph
           props:
             text: You are viewing the Retail team. Its Finance records are separate from Studio.
-        - id: button_15607
+        - id: button_16890
           component: button
           props:
             label: Close panel

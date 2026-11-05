@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18718
+        - id: row_20103
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18716
+            - id: button_20101
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_calendar
-            - id: icon_18717
+            - id: icon_20102
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18715
+            - id: heading_20100
               component: heading
               props:
                 text: 2 November · transactions
                 level: 1
               size:
                 width: 180
-            - id: button_18714
+            - id: button_20099
               component: button
               props:
                 label: Chat
@@ -57,14 +57,14 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18723
+        - id: divider_20108
           component: divider
           props: {}
-        - id: paragraph_3291
+        - id: paragraph_3324
           component: paragraph
           props:
             text: 2 November 2026 · selected team · transaction dates
-        - id: section_3297
+        - id: section_3330
           component: section
           props: {}
           surface: false
@@ -77,80 +77,37 @@ page:
             - type: navigation
               targetRoute: m_transaction
           children:
-            - id: stack_3294
+            - id: stack_3327
               component: stack
               props:
                 gap: 4
               size:
                 width: 100%
               children:
-                - id: text_3292
+                - id: text_3325
                   component: text
                   props:
                     text: OfficeLab
-                - id: text_3293
+                - id: text_3326
                   component: text
                   props:
                     text: Main account · Office supplies
                     variant: meta
-            - id: text_3295
+            - id: text_3328
               component: text
               props:
                 text: −£120.00
               size:
                 width: 98
                 minWidth: 86
-            - id: icon_3296
+            - id: icon_3329
               component: icon
               props:
                 name: chevron-right
               size:
                 width: 16
                 minWidth: 16
-        - id: section_3303
-          component: section
-          props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 8
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: m_eur_cloud_transaction
-          children:
-            - id: stack_3300
-              component: stack
-              props:
-                gap: 4
-              size:
-                width: 100%
-              children:
-                - id: text_3298
-                  component: text
-                  props:
-                    text: Euro cloud services
-                - id: text_3299
-                  component: text
-                  props:
-                    text: Euro account · Software
-                    variant: meta
-            - id: text_3301
-              component: text
-              props:
-                text: −€29.00
-              size:
-                width: 98
-                minWidth: 86
-            - id: icon_3302
-              component: icon
-              props:
-                name: chevron-right
-              size:
-                width: 16
-                minWidth: 16
-        - id: button_3304
+        - id: button_3337
           component: button
           props:
             label: Back to calendar
@@ -162,13 +119,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18724
+        - id: text_20109
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18725
+        - id: button_20110
           component: button
           props:
             label: Switch team
@@ -179,7 +136,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18726
+        - id: button_20111
           component: button
           props:
             label: Finance menu
@@ -198,16 +155,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18719
+        - id: heading_20104
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18720
+        - id: paragraph_20105
           component: paragraph
           props:
             text: 2 November · transactions
-        - id: button_18713
+        - id: button_20098
           component: button
           props:
             label: Ask agent
@@ -220,7 +177,7 @@ page:
               value: 2 November · transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18721
+        - id: button_20106
           component: button
           props:
             label: Close panel

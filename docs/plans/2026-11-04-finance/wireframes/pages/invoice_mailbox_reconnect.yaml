@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10574
+        - id: row_10980
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10572
+            - id: button_10978
               component: button
               props:
                 label: Back
@@ -35,26 +35,26 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_send
-            - id: icon_10573
+            - id: icon_10979
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10571
+            - id: heading_10977
               component: heading
               props:
                 text: Reconnect Studio mailbox for INV-015
                 level: 1
-        - id: divider_10577
+        - id: divider_10983
           component: divider
           props: {}
-        - id: paragraph_3157
+        - id: paragraph_3177
           component: paragraph
           props:
             text: >-
               Use the existing Apps connection and its provider sign-in. The team, recipient/source, reviewed
               content and original request reference remain attached.
-        - id: button_3158
+        - id: button_3178
           component: button
           props:
             label: Connection restored · review retained request
@@ -66,13 +66,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10578
+        - id: text_10984
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10579
+        - id: button_10985
           component: button
           props:
             label: Switch team
@@ -83,7 +83,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10580
+        - id: nav_10986
           component: nav
           props:
             items:
@@ -109,7 +109,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10581
+        - id: nav_10987
           component: nav
           props:
             items:

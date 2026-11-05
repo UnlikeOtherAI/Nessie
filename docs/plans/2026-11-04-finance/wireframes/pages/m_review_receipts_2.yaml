@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19253
+        - id: row_21401
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19251
+            - id: button_21399
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_19252
+            - id: icon_21400
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19250
+            - id: heading_21398
               component: heading
               props:
                 text: Receipts · review 2
                 level: 1
               size:
                 width: 180
-        - id: divider_19256
+        - id: divider_21404
           component: divider
           props: {}
-        - id: button_3454
+        - id: button_3752
           component: button
           props:
             label: OfficeLab · OL-1082
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_review
-        - id: button_3455
+        - id: button_3753
           component: button
           props:
             label: Enter receipt details
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_manual
-        - id: button_3456
+        - id: button_3754
           component: button
           props:
             label: OfficeLab · line items
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_lines
-        - id: button_3457
+        - id: button_3755
           component: button
           props:
             label: Add receipt line
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_line_new
-        - id: button_3458
+        - id: button_3756
           component: button
           props:
             label: OfficeLab · OL-1082 saved
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_saved
-        - id: button_3459
+        - id: button_3757
           component: button
           props:
             label: OfficeLab · OL-1082
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_ready_unlinked
-        - id: button_3460
+        - id: button_3758
           component: button
           props:
             label: Harbour Cafe · HC-018
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_ready
-        - id: button_3461
+        - id: button_3759
           component: button
           props:
             label: Edit reviewed receipt
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_edit_ready
-        - id: button_3462
+        - id: button_3760
           component: button
           props:
             label: Delete this receipt?
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_delete
-        - id: button_3463
+        - id: button_3761
           component: button
           props:
             label: Receipt deleted
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_deleted
-        - id: button_3464
+        - id: button_3762
           component: button
           props:
             label: OfficeLab.pdf
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_processing
-        - id: button_3465
+        - id: button_3763
           component: button
           props:
             label: Damaged_scan.pdf

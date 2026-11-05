@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19009
+        - id: row_20394
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19007
+            - id: button_20392
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_remainder_payment
-            - id: icon_19008
+            - id: icon_20393
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19006
+            - id: heading_20391
               component: heading
               props:
                 text: Review £60.00 incoming entry
                 level: 1
               size:
                 width: 180
-            - id: button_19005
+            - id: button_20390
               component: button
               props:
                 label: Chat
@@ -57,16 +57,16 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19014
+        - id: divider_20399
           component: divider
           props: {}
-        - id: paragraph_3420
+        - id: paragraph_3453
           component: paragraph
           props:
             text: >-
               Create one new £60.00 GBP incoming Main-account transaction dated 5 November and allocate it to
               INV-015. Do not use this action if the bank entry already exists.
-        - id: button_3421
+        - id: button_3454
           component: button
           props:
             label: Create and allocate £60.00
@@ -90,13 +90,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19015
+        - id: text_20400
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19016
+        - id: button_20401
           component: button
           props:
             label: Switch team
@@ -107,7 +107,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19017
+        - id: button_20402
           component: button
           props:
             label: Finance menu
@@ -126,16 +126,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19010
+        - id: heading_20395
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19011
+        - id: paragraph_20396
           component: paragraph
           props:
             text: Review £60.00 incoming entry
-        - id: button_19004
+        - id: button_20389
           component: button
           props:
             label: Ask agent
@@ -148,7 +148,7 @@ page:
               value: Review £60.00 incoming entry · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19012
+        - id: button_20397
           component: button
           props:
             label: Close panel

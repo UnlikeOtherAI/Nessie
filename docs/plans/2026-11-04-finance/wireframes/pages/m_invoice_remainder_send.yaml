@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18943
+        - id: row_20328
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18941
+            - id: button_20326
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_remainder_draft
-            - id: icon_18942
+            - id: icon_20327
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18940
+            - id: heading_20325
               component: heading
               props:
                 text: Send remaining-line INV-015
                 level: 1
               size:
                 width: 180
-            - id: button_18939
+            - id: button_20324
               component: button
               props:
                 label: Chat
@@ -57,15 +57,15 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18948
+        - id: divider_20333
           component: divider
           props: {}
-        - id: table_3407
+        - id: table_3440
           component: stack
           props:
             gap: 16
           children:
-            - id: section_18953
+            - id: section_20338
               component: section
               props:
                 title: ""
@@ -74,31 +74,31 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_18949
+                - id: paragraph_20334
                   component: paragraph
                   props:
                     text: "Line: Printed handbook"
-                - id: paragraph_18950
+                - id: paragraph_20335
                   component: paragraph
                   props:
                     text: "Net: £60.00"
-                - id: paragraph_18951
+                - id: paragraph_20336
                   component: paragraph
                   props:
                     text: "VAT: £0.00"
-                - id: paragraph_18952
+                - id: paragraph_20337
                   component: paragraph
                   props:
                     text: "Total: £60.00"
-        - id: paragraph_3408
+        - id: paragraph_3441
           component: paragraph
           props:
             text: Oak & Co · INV-015 · £60.00 GBP · due 18 November. Removed Design services is not restored.
-        - id: paragraph_3409
+        - id: paragraph_3442
           component: paragraph
           props:
             text: To accounts@oak.example · attachment INV-015.pdf · £60.00. Nothing is sent before approval.
-        - id: button_3410
+        - id: button_3443
           component: button
           props:
             label: Send reviewed message
@@ -107,7 +107,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_remainder_sent
-        - id: button_3411
+        - id: button_3444
           component: button
           props:
             label: View remaining-line PDF
@@ -119,13 +119,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18954
+        - id: text_20339
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18955
+        - id: button_20340
           component: button
           props:
             label: Switch team
@@ -136,7 +136,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18956
+        - id: button_20341
           component: button
           props:
             label: Finance menu
@@ -155,16 +155,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18944
+        - id: heading_20329
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18945
+        - id: paragraph_20330
           component: paragraph
           props:
             text: Send remaining-line INV-015
-        - id: button_18938
+        - id: button_20323
           component: button
           props:
             label: Ask agent
@@ -177,7 +177,7 @@ page:
               value: Send remaining-line INV-015 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18946
+        - id: button_20331
           component: button
           props:
             label: Close panel

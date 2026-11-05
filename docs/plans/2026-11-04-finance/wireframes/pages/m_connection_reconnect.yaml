@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14885
+        - id: row_16169
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14883
+            - id: button_16167
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connections
-            - id: icon_14884
+            - id: icon_16168
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14882
+            - id: heading_16166
               component: heading
               props:
                 text: Reconnect Studio mailbox
                 level: 1
               size:
                 width: 180
-            - id: button_14881
+            - id: button_16165
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14890
+        - id: divider_16174
           component: divider
           props: {}
         - id: alert_1586
@@ -95,13 +95,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14891
+        - id: text_16175
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14892
+        - id: button_16176
           component: button
           props:
             label: Switch team
@@ -112,7 +112,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14893
+        - id: button_16177
           component: button
           props:
             label: Finance menu
@@ -131,16 +131,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_14886
+        - id: heading_16170
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14887
+        - id: paragraph_16171
           component: paragraph
           props:
             text: Reconnect Studio mailbox
-        - id: button_14880
+        - id: button_16164
           component: button
           props:
             label: Ask agent
@@ -153,7 +153,7 @@ page:
               value: Reconnect Studio mailbox · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14888
+        - id: button_16172
           component: button
           props:
             label: Close panel

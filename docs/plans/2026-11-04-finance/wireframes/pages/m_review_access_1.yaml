@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19577
+        - id: row_21761
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19575
+            - id: button_21759
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_19576
+            - id: icon_21760
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19574
+            - id: heading_21758
               component: heading
               props:
                 text: Access · review 1
                 level: 1
               size:
                 width: 180
-        - id: divider_19580
+        - id: divider_21764
           component: divider
           props: {}
-        - id: button_3883
+        - id: button_4229
           component: button
           props:
             label: Finance is unavailable
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_finance_off
-        - id: button_3884
+        - id: button_4230
           component: button
           props:
             label: Your access changed
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_access_lost
-        - id: button_3885
+        - id: button_4231
           component: button
           props:
             label: Switch team
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_team_switch
-        - id: button_3886
+        - id: button_4232
           component: button
           props:
             label: Finance · Retail team
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_team_other
-        - id: button_3887
+        - id: button_4233
           component: button
           props:
             label: OfficeLab · changes not saved
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_offline
-        - id: button_3888
+        - id: button_4234
           component: button
           props:
             label: OfficeLab · OL-1082 · view only
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_permission_readonly
-        - id: button_3889
+        - id: button_4235
           component: button
           props:
             label: Choose an available team
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_permitted_teams
-        - id: button_3890
+        - id: button_4236
           component: button
           props:
             label: Set up Retail Finance
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_setup
-        - id: button_3891
+        - id: button_4237
           component: button
           props:
             label: Available team
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_switch
-        - id: button_3892
+        - id: button_4238
           component: button
           props:
             label: Finance menu · Retail
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_menu
-        - id: button_3893
+        - id: button_4239
           component: button
           props:
             label: Receipts · Retail
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_receipts
-        - id: button_3894
+        - id: button_4240
           component: button
           props:
             label: Transactions · Retail

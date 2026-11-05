@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18541
+        - id: row_19926
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18539
+            - id: button_19924
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_payment_pick_013
-            - id: icon_18540
+            - id: icon_19925
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18538
+            - id: heading_19923
               component: heading
               props:
                 text: Link existing £300.00?
                 level: 1
               size:
                 width: 180
-            - id: button_18537
+            - id: button_19922
               component: button
               props:
                 label: Chat
@@ -57,16 +57,16 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18546
+        - id: divider_19931
           component: divider
           props: {}
-        - id: paragraph_3242
+        - id: paragraph_3275
           component: paragraph
           props:
             text: >-
               Allocate the existing Oak & Co INV-013 bank entry to this invoice. No new transaction is
               created.
-        - id: button_3243
+        - id: button_3276
           component: button
           props:
             label: Link existing payment
@@ -78,13 +78,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18547
+        - id: text_19932
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18548
+        - id: button_19933
           component: button
           props:
             label: Switch team
@@ -95,7 +95,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18549
+        - id: button_19934
           component: button
           props:
             label: Finance menu
@@ -114,16 +114,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18542
+        - id: heading_19927
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18543
+        - id: paragraph_19928
           component: paragraph
           props:
             text: Link existing £300.00?
-        - id: button_18536
+        - id: button_19921
           component: button
           props:
             label: Ask agent
@@ -136,7 +136,7 @@ page:
               value: Link existing £300.00? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18544
+        - id: button_19929
           component: button
           props:
             label: Close panel

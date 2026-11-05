@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17319
+        - id: row_18602
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17317
+            - id: button_18600
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_permission_readonly
-            - id: icon_17318
+            - id: icon_18601
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17316
+            - id: heading_18599
               component: heading
               props:
                 text: OL-1082 · original · view only
                 level: 1
               size:
                 width: 180
-        - id: divider_17322
+        - id: divider_18605
           component: divider
           props: {}
         - id: paragraph_2945
@@ -91,13 +91,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17323
+        - id: text_18606
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17324
+        - id: button_18607
           component: button
           props:
             label: Switch team
@@ -105,10 +105,10 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_team_switch
+              targetRoute: m_readonly_teams
     - injectableId: mobile_menu_control
       content:
-        - id: button_17325
+        - id: button_18608
           component: button
           props:
             label: Finance menu
@@ -116,4 +116,4 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_finance_menu
+              targetRoute: m_readonly_menu

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13822
+        - id: row_15106
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13820
+            - id: button_15104
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice
-            - id: icon_13821
+            - id: icon_15105
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13819
+            - id: heading_15103
               component: heading
               props:
                 text: INV-014 · history
                 level: 1
               size:
                 width: 180
-            - id: button_13818
+            - id: button_15102
               component: button
               props:
                 label: Help / chat
@@ -57,19 +57,62 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13830
+        - id: divider_15114
           component: divider
           props: {}
-        - id: paragraph_1982
+        - id: paragraph_3571
           component: paragraph
           props:
-            text: 4 November · £750.00 GBP payment linked · remaining £0.00
+            text: >-
+              4 November · actual incoming bank entry £800.00. £750.00 allocated to INV-014; £50.00 remains
+              unallocated. Earlier £450.00 payment retained.
           visibility:
             condition:
               type: state_equals
               scope: app
-              key: invoice_014_paid
+              key: invoice_014_overage
               equals: true
+        - id: paragraph_3572
+          component: paragraph
+          props:
+            text: "Full credit recorded: £1,200.00; original invoice and payments retained."
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: paid_credit_recorded
+              equals: true
+        - id: paragraph_3573
+          component: paragraph
+          props:
+            text: "Linked refund: £1,200.00 outgoing, 5 November; original payments and credit remain."
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: paid_refund_recorded
+              equals: true
+        - id: stack_3570
+          component: stack
+          props:
+            gap: 12
+          children:
+            - id: paragraph_1982
+              component: paragraph
+              props:
+                text: 4 November · £750.00 GBP payment linked · remaining £0.00
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: invoice_014_paid
+                  equals: true
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_overage
+              equals: false
         - id: list_1029
           component: list
           props:
@@ -84,13 +127,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13831
+        - id: text_15115
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13832
+        - id: button_15116
           component: button
           props:
             label: Switch team
@@ -101,7 +144,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_13833
+        - id: button_15117
           component: button
           props:
             label: Finance menu
@@ -120,31 +163,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_13823
+        - id: heading_15107
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_13824
+        - id: paragraph_15108
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_13825
+        - id: divider_15109
           component: divider
           props: {}
-        - id: heading_13826
+        - id: heading_15110
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13827
+        - id: paragraph_15111
           component: paragraph
           props:
             text: INV-014 · history
-        - id: button_13817
+        - id: button_15101
           component: button
           props:
             label: Ask agent
@@ -157,7 +200,7 @@ page:
               value: INV-014 · history · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13828
+        - id: button_15112
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15618
+        - id: row_16901
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15616
+            - id: button_16899
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_retail_empty
-            - id: icon_15617
+            - id: icon_16900
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15615
+            - id: heading_16898
               component: heading
               props:
                 text: Set up Retail Finance
                 level: 1
               size:
                 width: 180
-        - id: divider_15621
+        - id: divider_16904
           component: divider
           props: {}
         - id: paragraph_1920
@@ -75,18 +75,22 @@ page:
             variant: primary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: retail_setup_done
+              value: true
             - type: navigation
-              targetRoute: m_retail_empty
+              targetRoute: m_retail_configured
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15622
+        - id: text_16905
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_15623
+        - id: button_16906
           component: button
           props:
             label: Switch team
@@ -97,7 +101,7 @@ page:
               targetRoute: m_retail_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15624
+        - id: button_16907
           component: button
           props:
             label: Finance menu

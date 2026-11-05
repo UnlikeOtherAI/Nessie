@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18251
+        - id: row_19636
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18249
+            - id: button_19634
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_category_travel
-            - id: icon_18250
+            - id: icon_19635
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18248
+            - id: heading_19633
               component: heading
               props:
                 text: Archive Travel?
                 level: 1
               size:
                 width: 180
-            - id: button_18247
+            - id: button_19632
               component: button
               props:
                 label: Chat
@@ -57,21 +57,21 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18256
+        - id: divider_19641
           component: divider
           props: {}
-        - id: paragraph_3170
+        - id: paragraph_3203
           component: paragraph
           props:
             text: Historical Travel classifications remain. Future suggestions must use a reviewed replacement.
-        - id: select_3171
+        - id: select_3204
           component: select
           props:
             label: Replacement
             options:
               - Other expenses
             placeholder: Other expenses
-        - id: button_3172
+        - id: button_3205
           component: button
           props:
             label: Archive Travel
@@ -83,13 +83,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18257
+        - id: text_19642
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18258
+        - id: button_19643
           component: button
           props:
             label: Switch team
@@ -100,7 +100,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18259
+        - id: button_19644
           component: button
           props:
             label: Finance menu
@@ -119,16 +119,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18252
+        - id: heading_19637
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18253
+        - id: paragraph_19638
           component: paragraph
           props:
             text: Archive Travel?
-        - id: button_18246
+        - id: button_19631
           component: button
           props:
             label: Ask agent
@@ -141,7 +141,7 @@ page:
               value: Archive Travel? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18254
+        - id: button_19639
           component: button
           props:
             label: Close panel

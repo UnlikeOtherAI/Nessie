@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17501
+        - id: row_18784
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17499
+            - id: button_18782
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_damaged_manual
-            - id: icon_17500
+            - id: icon_18783
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17498
+            - id: heading_18781
               component: heading
               props:
                 text: Damaged_scan.pdf · saved
                 level: 1
               size:
                 width: 180
-            - id: button_17497
+            - id: button_18780
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17506
+        - id: divider_18789
           component: divider
           props: {}
         - id: badge_2985
@@ -92,13 +92,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17507
+        - id: text_18790
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17508
+        - id: button_18791
           component: button
           props:
             label: Switch team
@@ -109,7 +109,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17509
+        - id: button_18792
           component: button
           props:
             label: Finance menu
@@ -128,16 +128,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17502
+        - id: heading_18785
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17503
+        - id: paragraph_18786
           component: paragraph
           props:
             text: Damaged_scan.pdf · saved
-        - id: button_17496
+        - id: button_18779
           component: button
           props:
             label: Ask agent
@@ -150,7 +150,7 @@ page:
               value: Damaged_scan.pdf · saved · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17504
+        - id: button_18787
           component: button
           props:
             label: Close panel

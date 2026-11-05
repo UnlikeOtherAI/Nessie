@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15781
+        - id: row_17064
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15779
+            - id: button_17062
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_15780
+            - id: icon_17063
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15778
+            - id: heading_17061
               component: heading
               props:
                 text: 1 transaction updated
                 level: 1
               size:
                 width: 180
-            - id: button_15777
+            - id: button_17060
               component: button
               props:
                 label: Chat
@@ -57,10 +57,10 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15786
+        - id: divider_17069
           component: divider
           props: {}
-        - id: paragraph_3228
+        - id: paragraph_3261
           component: paragraph
           props:
             text: "Updated: Studio Power SP224A. Unchanged after revision conflict: OfficeLab OL-1082."
@@ -97,13 +97,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15787
+        - id: text_17070
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15788
+        - id: button_17071
           component: button
           props:
             label: Switch team
@@ -114,7 +114,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15789
+        - id: button_17072
           component: button
           props:
             label: Finance menu
@@ -133,16 +133,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_15782
+        - id: heading_17065
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15783
+        - id: paragraph_17066
           component: paragraph
           props:
             text: 1 transaction updated
-        - id: button_15776
+        - id: button_17059
           component: button
           props:
             label: Ask agent
@@ -155,7 +155,7 @@ page:
               value: 1 transaction updated · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15784
+        - id: button_17067
           component: button
           props:
             label: Close panel

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11106
+        - id: row_11566
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11104
+            - id: button_11564
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: tags
-            - id: icon_11105
+            - id: icon_11565
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11103
+            - id: heading_11563
               component: heading
               props:
-                text: Business travel · transactions
+                text: Studio · tagged transactions
                 level: 1
-            - id: button_11102
+            - id: button_11562
               component: button
               props:
                 label: Chat
@@ -55,26 +55,24 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions_tag
-        - id: divider_11113
+        - id: divider_11573
           component: divider
           props: {}
-        - id: split_11112
+        - id: split_11572
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11111
+            - id: stack_11571
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3305
+                - id: paragraph_3508
                   component: paragraph
                   props:
-                    text: >-
-                      Only Business travel tagged entries. Filter remains attached when returning from a
-                      transaction.
-                - id: section_3311
+                    text: "Tag: Studio · Main account · GBP"
+                - id: section_3514
                   component: section
                   props: {}
                   surface: false
@@ -85,33 +83,70 @@ page:
                     align: center
                   interaction:
                     - type: navigation
-                      targetRoute: receipt_fx
+                      targetRoute: tag_studio_transaction
                   children:
-                    - id: stack_3308
+                    - id: stack_3511
                       component: stack
                       props:
                         gap: 4
                       size:
                         width: 100%
                       children:
-                        - id: text_3306
+                        - id: text_3509
                           component: text
                           props:
-                            text: Eurotrain ET-432
-                        - id: text_3307
+                            text: OfficeLab OL-1082
+                        - id: text_3510
                           component: text
                           props:
-                            text: 1 Nov · EUR · Travel
+                            text: 2 Nov · Office supplies
                             variant: meta
-                    - id: text_3309
+                    - id: text_3512
                       component: text
                       props:
-                        text: €49.00
-                    - id: icon_3310
+                        text: −£120.00
+                    - id: icon_3513
                       component: icon
                       props:
                         name: chevron-right
-                - id: button_3312
+                - id: section_3520
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: tag_studio_power_payment
+                  children:
+                    - id: stack_3517
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_3515
+                          component: text
+                          props:
+                            text: Studio Power SP224A
+                        - id: text_3516
+                          component: text
+                          props:
+                            text: 3 Nov · Utilities
+                            variant: meta
+                    - id: text_3518
+                      component: text
+                      props:
+                        text: −£100.00
+                    - id: icon_3519
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: button_3521
                   component: button
                   props:
                     label: Back to tags
@@ -120,7 +155,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: tags
-            - id: section_11110
+            - id: section_11570
               component: section
               props: {}
               surface: false
@@ -141,16 +176,16 @@ page:
                   sizeKey: help_size_transactions_tag
                   collapsedKey: help_transactions_tag
               children:
-                - id: heading_11107
+                - id: heading_11567
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11108
+                - id: paragraph_11568
                   component: paragraph
                   props:
-                    text: Business travel · transactions
-                - id: button_11101
+                    text: Studio · tagged transactions
+                - id: button_11561
                   component: button
                   props:
                     label: Ask agent
@@ -160,7 +195,7 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Business travel · transactions · Studio team
+                      value: Studio · tagged transactions · Studio team
                     - type: set_state
                       scope: app
                       stateKey: finance_task
@@ -172,10 +207,10 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Business travel · transactions · Studio team
+                      value: Studio · tagged transactions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11109
+                - id: button_11569
                   component: button
                   props:
                     label: Close panel
@@ -189,13 +224,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11114
+        - id: text_11574
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11115
+        - id: button_11575
           component: button
           props:
             label: Switch team
@@ -206,7 +241,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11116
+        - id: nav_11576
           component: nav
           props:
             items:
@@ -232,7 +267,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11117
+        - id: nav_11577
           component: nav
           props:
             items:

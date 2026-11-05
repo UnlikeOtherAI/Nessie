@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18307
+        - id: row_19692
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18305
+            - id: button_19690
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_suppliers
-            - id: icon_18306
+            - id: icon_19691
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18304
+            - id: heading_19689
               component: heading
               props:
                 text: Eurotrain
                 level: 1
               size:
                 width: 180
-            - id: button_18303
+            - id: button_19688
               component: button
               props:
                 label: Chat
@@ -57,14 +57,14 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18312
+        - id: divider_19697
           component: divider
           props: {}
-        - id: paragraph_3185
+        - id: paragraph_3218
           component: paragraph
           props:
             text: Travel · EUR · supplier defaults
-        - id: section_3191
+        - id: section_3224
           component: section
           props: {}
           surface: false
@@ -77,37 +77,37 @@ page:
             - type: navigation
               targetRoute: m_receipt_fx
           children:
-            - id: stack_3188
+            - id: stack_3221
               component: stack
               props:
                 gap: 4
               size:
                 width: 100%
               children:
-                - id: text_3186
+                - id: text_3219
                   component: text
                   props:
                     text: ET-432
-                - id: text_3187
+                - id: text_3220
                   component: text
                   props:
                     text: 1 November · needs review
                     variant: meta
-            - id: text_3189
+            - id: text_3222
               component: text
               props:
                 text: €49.00
               size:
                 width: 98
                 minWidth: 86
-            - id: icon_3190
+            - id: icon_3223
               component: icon
               props:
                 name: chevron-right
               size:
                 width: 16
                 minWidth: 16
-        - id: button_3192
+        - id: button_3225
           component: button
           props:
             label: Back to suppliers
@@ -119,13 +119,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18313
+        - id: text_19698
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18314
+        - id: button_19699
           component: button
           props:
             label: Switch team
@@ -136,7 +136,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18315
+        - id: button_19700
           component: button
           props:
             label: Finance menu
@@ -155,16 +155,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18308
+        - id: heading_19693
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18309
+        - id: paragraph_19694
           component: paragraph
           props:
             text: Eurotrain
-        - id: button_18302
+        - id: button_19687
           component: button
           props:
             label: Ask agent
@@ -177,7 +177,7 @@ page:
               value: Eurotrain · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18310
+        - id: button_19695
           component: button
           props:
             label: Close panel

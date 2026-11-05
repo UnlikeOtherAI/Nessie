@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18165
+        - id: row_19502
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18163
+            - id: button_19500
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_send
-            - id: icon_18164
+            - id: icon_19501
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18162
+            - id: heading_19499
               component: heading
               props:
                 text: Invoice email not sent
                 level: 1
               size:
                 width: 180
-        - id: divider_18168
+        - id: divider_19505
           component: divider
           props: {}
-        - id: button_3156
+        - id: button_3176
           component: button
           props:
             label: Reconnect the same connection
@@ -60,14 +60,14 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_mailbox_reconnect
-        - id: alert_3147
+        - id: alert_3167
           component: alert
           props:
             text: >-
               The Studio mailbox rejected access before sending INV-015. Reconnect the same mailbox and review
               the retained recipient, message and PDF.
             variant: warning
-        - id: button_3148
+        - id: button_3168
           component: button
           props:
             label: Review retained request
@@ -76,7 +76,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_send
-        - id: button_3149
+        - id: button_3169
           component: button
           props:
             label: Return to reviewed request
@@ -88,13 +88,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18169
+        - id: text_19506
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18170
+        - id: button_19507
           component: button
           props:
             label: Switch team
@@ -105,7 +105,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18171
+        - id: button_19508
           component: button
           props:
             label: Finance menu

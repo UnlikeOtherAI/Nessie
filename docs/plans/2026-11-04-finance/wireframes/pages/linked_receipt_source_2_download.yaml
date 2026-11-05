@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10269
+        - id: row_10675
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10267
+            - id: button_10673
               component: button
               props:
                 label: Back
@@ -35,26 +35,26 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: linked_receipt_source_2
-            - id: icon_10268
+            - id: icon_10674
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10266
+            - id: heading_10672
               component: heading
               props:
                 text: OfficeLab.pdf
                 level: 1
-        - id: divider_10272
+        - id: divider_10678
           component: divider
           props: {}
-        - id: paragraph_3081
+        - id: paragraph_3101
           component: paragraph
           props:
             text: >-
               OfficeLab.pdf · original retained. The production shared attachment viewer downloads these
               original bytes.
-        - id: button_3082
+        - id: button_3102
           component: button
           props:
             label: Return to original
@@ -66,13 +66,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10273
+        - id: text_10679
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10274
+        - id: button_10680
           component: button
           props:
             label: Switch team
@@ -83,7 +83,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10275
+        - id: nav_10681
           component: nav
           props:
             items:
@@ -109,7 +109,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10276
+        - id: nav_10682
           component: nav
           props:
             items:

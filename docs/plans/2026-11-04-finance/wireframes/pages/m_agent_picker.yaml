@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17030
+        - id: row_18313
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17028
+            - id: button_18311
               component: button
               props:
                 label: Back
@@ -36,31 +36,23 @@ page:
               interaction:
                 - type: set_state
                   scope: app
-                  stateKey: finance_context
-                  value: Choose an agent · Studio team
-                - type: set_state
-                  scope: app
-                  stateKey: finance_task
-                  value: Back
-                - type: set_state
-                  scope: app
                   stateKey: finance_actor
                   value: CFO
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_17029
+            - id: icon_18312
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_17027
+            - id: heading_18310
               component: heading
               props:
                 text: Choose an agent
                 level: 1
               size:
                 width: 180
-        - id: divider_17033
+        - id: divider_18316
           component: divider
           props: {}
         - id: paragraph_2491
@@ -77,14 +69,6 @@ page:
             padding: 14
             align: center
           interaction:
-            - type: set_state
-              scope: app
-              stateKey: finance_context
-              value: Choose an agent · Studio team
-            - type: set_state
-              scope: app
-              stateKey: finance_task
-              value: Ask about this page
             - type: set_state
               scope: app
               stateKey: finance_actor
@@ -168,13 +152,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17034
+        - id: text_18317
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17035
+        - id: button_18318
           component: button
           props:
             label: Switch team
@@ -185,7 +169,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17036
+        - id: button_18319
           component: button
           props:
             label: Finance menu

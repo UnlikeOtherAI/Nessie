@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10535
+        - id: row_10941
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10533
+            - id: button_10939
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_send
-            - id: icon_10534
+            - id: icon_10940
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10532
+            - id: heading_10938
               component: heading
               props:
                 text: Invoice email not sent
                 level: 1
-        - id: divider_10538
+        - id: divider_10944
           component: divider
           props: {}
-        - id: button_3156
+        - id: button_3176
           component: button
           props:
             label: Reconnect the same connection
@@ -57,14 +57,14 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_mailbox_reconnect
-        - id: alert_3147
+        - id: alert_3167
           component: alert
           props:
             text: >-
               The Studio mailbox rejected access before sending INV-015. Reconnect the same mailbox and review
               the retained recipient, message and PDF.
             variant: warning
-        - id: button_3148
+        - id: button_3168
           component: button
           props:
             label: Review retained request
@@ -73,7 +73,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_send
-        - id: button_3149
+        - id: button_3169
           component: button
           props:
             label: Return to reviewed request
@@ -85,13 +85,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10539
+        - id: text_10945
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10540
+        - id: button_10946
           component: button
           props:
             label: Switch team
@@ -102,7 +102,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10541
+        - id: nav_10947
           component: nav
           props:
             items:
@@ -128,7 +128,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10542
+        - id: nav_10948
           component: nav
           props:
             items:

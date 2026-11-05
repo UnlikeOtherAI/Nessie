@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18662
+        - id: row_20047
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18660
+            - id: button_20045
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_paid_refund_pick
-            - id: icon_18661
+            - id: icon_20046
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18659
+            - id: heading_20044
               component: heading
               props:
                 text: Review new refund
                 level: 1
               size:
                 width: 180
-            - id: button_18658
+            - id: button_20043
               component: button
               props:
                 label: Chat
@@ -57,34 +57,38 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18667
+        - id: divider_20052
           component: divider
           props: {}
-        - id: paragraph_3272
+        - id: paragraph_3305
           component: paragraph
           props:
             text: >-
               Create one new £1,200.00 GBP outgoing Main-account transaction dated 5 November, linked to
               INV-014 credit. Original payments £450.00 and £750.00 are retained.
-        - id: button_3273
+        - id: button_3306
           component: button
           props:
             label: Create and link refund
             variant: primary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: paid_refund_recorded
+              value: true
             - type: navigation
               targetRoute: m_paid_refund_done
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18668
+        - id: text_20053
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18669
+        - id: button_20054
           component: button
           props:
             label: Switch team
@@ -95,7 +99,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18670
+        - id: button_20055
           component: button
           props:
             label: Finance menu
@@ -114,16 +118,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18663
+        - id: heading_20048
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18664
+        - id: paragraph_20049
           component: paragraph
           props:
             text: Review new refund
-        - id: button_18657
+        - id: button_20042
           component: button
           props:
             label: Ask agent
@@ -136,7 +140,7 @@ page:
               value: Review new refund · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18665
+        - id: button_20050
           component: button
           props:
             label: Close panel

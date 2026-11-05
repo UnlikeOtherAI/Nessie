@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9624
+        - id: row_9979
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9622
+            - id: button_9977
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: permission_readonly
-            - id: icon_9623
+            - id: icon_9978
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9621
+            - id: heading_9976
               component: heading
               props:
                 text: OL-1082 · original · page 2
                 level: 1
-        - id: divider_9627
+        - id: divider_9982
           component: divider
           props: {}
         - id: image_451
@@ -99,13 +99,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9628
+        - id: text_9983
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9629
+        - id: button_9984
           component: button
           props:
             label: Switch team
@@ -113,10 +113,10 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: team_switch
+              targetRoute: readonly_teams
     - injectableId: global_navigation
       content:
-        - id: nav_9630
+        - id: nav_9985
           component: nav
           props:
             items:
@@ -125,11 +125,11 @@ page:
                 active: false
               - label: Clients
                 icon: address-book
-                route: clients
+                route: readonly_finance
                 active: false
               - label: Finance
                 icon: wallet
-                route: overview
+                route: readonly_finance
                 active: true
               - label: Projects
                 icon: folder
@@ -142,45 +142,45 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9631
+        - id: nav_9986
           component: nav
           props:
             items:
               - group: Finance
                 active: false
               - label: Overview
-                route: overview
+                route: readonly_finance
                 icon: chart-line
                 active: false
               - label: Receipts
-                route: receipts
+                route: readonly_receipts
                 icon: receipt
                 active: true
               - label: Transactions
-                route: transactions
+                route: readonly_finance
                 icon: list
                 active: false
               - label: Accounts
-                route: accounts
+                route: readonly_finance
                 icon: building-columns
                 active: false
               - label: Invoices
-                route: invoices
+                route: readonly_finance
                 icon: file-invoice
                 active: false
               - label: Suppliers
-                route: suppliers
+                route: readonly_finance
                 icon: store
                 active: false
               - label: Scheduled entries
-                route: schedules
+                route: readonly_finance
                 icon: calendar
                 active: false
               - label: Reports
-                route: reports
+                route: readonly_finance
                 icon: chart-pie
                 active: false
               - label: Preferences
-                route: preferences
+                route: readonly_finance
                 icon: sliders
                 active: false

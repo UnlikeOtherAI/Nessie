@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18760
+        - id: row_20145
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18758
+            - id: button_20143
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_business_accounts
-            - id: icon_18759
+            - id: icon_20144
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18757
+            - id: heading_20142
               component: heading
               props:
                 text: New child account
                 level: 1
               size:
                 width: 180
-            - id: button_18756
+            - id: button_20141
               component: button
               props:
                 label: Chat
@@ -57,51 +57,55 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18765
+        - id: divider_20150
           component: divider
           props: {}
-        - id: input_3327
+        - id: input_3360
           component: input
           props:
             label: Name
             value: Studio cash
             inputType: text
-        - id: paragraph_3328
+        - id: paragraph_3361
           component: paragraph
           props:
             text: "Parent: Business accounts"
-        - id: select_3329
+        - id: select_3362
           component: select
           props:
             label: Currency
             options:
               - GBP
             placeholder: GBP
-        - id: input_3330
+        - id: input_3363
           component: input
           props:
             label: Opening balance
             value: "0.00"
             inputType: text
-        - id: button_3331
+        - id: button_3364
           component: button
           props:
             label: Create child account
             variant: primary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: child_created
+              value: true
             - type: navigation
               targetRoute: m_child_account
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18766
+        - id: text_20151
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18767
+        - id: button_20152
           component: button
           props:
             label: Switch team
@@ -112,7 +116,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18768
+        - id: button_20153
           component: button
           props:
             label: Finance menu
@@ -131,16 +135,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18761
+        - id: heading_20146
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18762
+        - id: paragraph_20147
           component: paragraph
           props:
             text: New child account
-        - id: button_18755
+        - id: button_20140
           component: button
           props:
             label: Ask agent
@@ -153,7 +157,7 @@ page:
               value: New child account · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18763
+        - id: button_20148
           component: button
           props:
             label: Close panel

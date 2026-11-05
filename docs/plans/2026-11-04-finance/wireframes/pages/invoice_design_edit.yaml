@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11463
+        - id: row_11923
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11461
+            - id: button_11921
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_design_only
-            - id: icon_11462
+            - id: icon_11922
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11460
+            - id: heading_11920
               component: heading
               props:
                 text: Edit retained Design services
                 level: 1
-            - id: button_11459
+            - id: button_11919
               component: button
               props:
                 label: Chat
@@ -55,42 +55,42 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_edit
-        - id: divider_11470
+        - id: divider_11930
           component: divider
           props: {}
-        - id: split_11469
+        - id: split_11929
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11468
+            - id: stack_11928
               component: stack
               props:
                 gap: 20
               children:
-                - id: input_3427
+                - id: input_3460
                   component: input
                   props:
                     label: Description
                     value: Design services
                     inputType: text
-                - id: input_3428
+                - id: input_3461
                   component: input
                   props:
                     label: Net · GBP
                     value: "450.00"
                     inputType: text
-                - id: input_3429
+                - id: input_3462
                   component: input
                   props:
                     label: VAT · GBP
                     value: "90.00"
                     inputType: text
-                - id: paragraph_3430
+                - id: paragraph_3463
                   component: paragraph
                   props:
                     text: Printed handbook remains removed. Total £540.00.
-                - id: button_3431
+                - id: button_3464
                   component: button
                   props:
                     label: Save retained line
@@ -99,7 +99,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_design_draft
-            - id: section_11467
+            - id: section_11927
               component: section
               props: {}
               surface: false
@@ -120,16 +120,16 @@ page:
                   sizeKey: help_size_invoice_design_edit
                   collapsedKey: help_invoice_design_edit
               children:
-                - id: heading_11464
+                - id: heading_11924
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11465
+                - id: paragraph_11925
                   component: paragraph
                   props:
                     text: Edit retained Design services
-                - id: button_11458
+                - id: button_11918
                   component: button
                   props:
                     label: Ask agent
@@ -154,7 +154,7 @@ page:
                       value: Edit retained Design services · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11466
+                - id: button_11926
                   component: button
                   props:
                     label: Close panel
@@ -168,13 +168,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11471
+        - id: text_11931
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11472
+        - id: button_11932
           component: button
           props:
             label: Switch team
@@ -185,7 +185,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11473
+        - id: nav_11933
           component: nav
           props:
             items:
@@ -211,7 +211,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11474
+        - id: nav_11934
           component: nav
           props:
             items:

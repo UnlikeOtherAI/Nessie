@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9698
+        - id: row_10053
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9696
+            - id: button_10051
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_ready_linked
-            - id: icon_9697
+            - id: icon_10052
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9695
+            - id: heading_10050
               component: heading
               props:
                 text: OfficeLab · original · page 2
                 level: 1
-            - id: button_9693
+            - id: button_10048
               component: button
               props:
                 label: Ask agent
@@ -70,7 +70,7 @@ page:
                   value: OfficeLab · original · page 2 · Studio team
                 - type: navigation
                   targetRoute: agent_request
-        - id: divider_9710
+        - id: divider_10065
           component: divider
           props: {}
         - id: image_451
@@ -103,7 +103,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_ready_linked
-        - id: button_3080
+        - id: button_3100
           component: button
           props:
             label: Download original
@@ -115,13 +115,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9711
+        - id: text_10066
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9712
+        - id: button_10067
           component: button
           props:
             label: Switch team
@@ -132,7 +132,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9713
+        - id: nav_10068
           component: nav
           props:
             items:
@@ -158,7 +158,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9714
+        - id: nav_10069
           component: nav
           props:
             items:

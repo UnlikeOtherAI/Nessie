@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18141
+        - id: row_19478
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18139
+            - id: button_19476
               component: button
               props:
                 label: Back
@@ -36,29 +36,29 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_reminder
-            - id: icon_18140
+            - id: icon_19477
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18138
+            - id: heading_19475
               component: heading
               props:
                 text: Check reminder delivery
                 level: 1
               size:
                 width: 180
-        - id: divider_18144
+        - id: divider_19481
           component: divider
           props: {}
-        - id: alert_3141
+        - id: alert_3161
           component: alert
           props:
             text: >-
               The reviewed INV-013 reminder may already have been sent. Check the existing message reference;
               do not send a second reminder.
             variant: warning
-        - id: button_3142
+        - id: button_3162
           component: button
           props:
             label: Check existing outcome
@@ -67,7 +67,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_reminder_sent
-        - id: button_3143
+        - id: button_3163
           component: button
           props:
             label: Return to reviewed request
@@ -79,13 +79,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18145
+        - id: text_19482
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18146
+        - id: button_19483
           component: button
           props:
             label: Switch team
@@ -96,7 +96,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18147
+        - id: button_19484
           component: button
           props:
             label: Finance menu

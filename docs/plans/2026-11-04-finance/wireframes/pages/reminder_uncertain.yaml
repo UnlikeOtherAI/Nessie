@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10509
+        - id: row_10915
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10507
+            - id: button_10913
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_reminder
-            - id: icon_10508
+            - id: icon_10914
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10506
+            - id: heading_10912
               component: heading
               props:
                 text: Check reminder delivery
                 level: 1
-        - id: divider_10512
+        - id: divider_10918
           component: divider
           props: {}
-        - id: alert_3141
+        - id: alert_3161
           component: alert
           props:
             text: >-
               The reviewed INV-013 reminder may already have been sent. Check the existing message reference;
               do not send a second reminder.
             variant: warning
-        - id: button_3142
+        - id: button_3162
           component: button
           props:
             label: Check existing outcome
@@ -64,7 +64,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: reminder_sent
-        - id: button_3143
+        - id: button_3163
           component: button
           props:
             label: Return to reviewed request
@@ -76,13 +76,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10513
+        - id: text_10919
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10514
+        - id: button_10920
           component: button
           props:
             label: Switch team
@@ -93,7 +93,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10515
+        - id: nav_10921
           component: nav
           props:
             items:
@@ -119,7 +119,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10516
+        - id: nav_10922
           component: nav
           props:
             items:

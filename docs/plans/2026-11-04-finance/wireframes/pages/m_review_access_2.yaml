@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19586
+        - id: row_21770
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19584
+            - id: button_21768
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_19585
+            - id: icon_21769
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19583
+            - id: heading_21767
               component: heading
               props:
                 text: Access · review 2
                 level: 1
               size:
                 width: 180
-        - id: divider_19589
+        - id: divider_21773
           component: divider
           props: {}
-        - id: button_3896
+        - id: button_4242
           component: button
           props:
             label: Accounts · Retail
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_accounts
-        - id: button_3897
+        - id: button_4243
           component: button
           props:
             label: Invoices · Retail
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_invoices
-        - id: button_3898
+        - id: button_4244
           component: button
           props:
             label: Suppliers · Retail
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_suppliers
-        - id: button_3899
+        - id: button_4245
           component: button
           props:
             label: Scheduled entries · Retail
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_schedules
-        - id: button_3900
+        - id: button_4246
           component: button
           props:
             label: Reports · Retail
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_reports
-        - id: button_3901
+        - id: button_4247
           component: button
           props:
             label: Preferences · Retail
@@ -105,3 +105,57 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_preferences
+        - id: button_4248
+          component: button
+          props:
+            label: Finance · shared access
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_readonly_finance
+        - id: button_4249
+          component: button
+          props:
+            label: Finance · shared access menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_readonly_menu
+        - id: button_4250
+          component: button
+          props:
+            label: Current shared team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_readonly_teams
+        - id: button_4251
+          component: button
+          props:
+            label: Finance · Retail ready
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_configured
+        - id: button_4252
+          component: button
+          props:
+            label: New Retail account
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_account_new
+        - id: button_4253
+          component: button
+          props:
+            label: Retail till
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_account

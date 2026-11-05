@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17473
+        - id: row_18756
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17471
+            - id: button_18754
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_failed
-            - id: icon_17472
+            - id: icon_18755
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17470
+            - id: heading_18753
               component: heading
               props:
                 text: Damaged_scan.pdf · processing
                 level: 1
               size:
                 width: 180
-            - id: button_17469
+            - id: button_18752
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17478
+        - id: divider_18761
           component: divider
           props: {}
         - id: badge_2971
@@ -65,12 +65,16 @@ page:
           props:
             text: Processing
             variant: outline
-        - id: paragraph_2972
+        - id: paragraph_3494
           component: paragraph
           props:
             text: >-
-              The original Damaged_scan.pdf remains attached to this same document. Retry has not created a
-              second receipt.
+              Current source: {{appState.damaged_source}}. Damaged_scan.pdf remains this document’s historical
+              original; retries reuse the same document and keep entered values.
+          stateBindings:
+            text: >-
+              Current source: {{appState.damaged_source}}. Damaged_scan.pdf remains this document’s historical
+              original; retries reuse the same document and keep entered values.
         - id: button_2973
           component: button
           props:
@@ -101,13 +105,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17479
+        - id: text_18762
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17480
+        - id: button_18763
           component: button
           props:
             label: Switch team
@@ -118,7 +122,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17481
+        - id: button_18764
           component: button
           props:
             label: Finance menu
@@ -137,16 +141,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17474
+        - id: heading_18757
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17475
+        - id: paragraph_18758
           component: paragraph
           props:
             text: Damaged_scan.pdf
-        - id: button_17468
+        - id: button_18751
           component: button
           props:
             label: Ask agent
@@ -159,7 +163,7 @@ page:
               value: Damaged_scan.pdf · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17476
+        - id: button_18759
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12784
+        - id: row_14058
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12782
+            - id: button_14056
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicate_compare
-            - id: icon_12783
+            - id: icon_14057
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12781
+            - id: heading_14055
               component: heading
               props:
                 text: Keep both receipts
                 level: 1
               size:
                 width: 180
-            - id: button_12780
+            - id: button_14054
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12796
+        - id: divider_14070
           component: divider
           props: {}
         - id: input_484
@@ -98,13 +98,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12797
+        - id: text_14071
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12798
+        - id: button_14072
           component: button
           props:
             label: Switch team
@@ -115,7 +115,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_12799
+        - id: button_14073
           component: button
           props:
             label: Finance menu
@@ -134,44 +134,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_12785
+        - id: heading_14059
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12786
+        - id: paragraph_14060
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_12787
+        - id: paragraph_14061
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_12788
+        - id: paragraph_14062
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_12789
+        - id: paragraph_14063
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_12790
+        - id: paragraph_14064
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_12791
+        - id: divider_14065
           component: divider
           props: {}
-        - id: heading_12792
+        - id: heading_14066
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12793
+        - id: paragraph_14067
           component: paragraph
           props:
             text: Keep both receipts
-        - id: button_12779
+        - id: button_14053
           component: button
           props:
             label: Ask agent
@@ -184,7 +184,7 @@ page:
               value: Keep both receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12794
+        - id: button_14068
           component: button
           props:
             label: Close panel

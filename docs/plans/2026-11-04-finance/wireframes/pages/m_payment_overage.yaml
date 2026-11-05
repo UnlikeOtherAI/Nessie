@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18555
+        - id: row_19940
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18553
+            - id: button_19938
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_payment_invalid
-            - id: icon_18554
+            - id: icon_19939
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18552
+            - id: heading_19937
               component: heading
               props:
                 text: Allocate an £800.00 receipt
                 level: 1
               size:
                 width: 180
-            - id: button_18551
+            - id: button_19936
               component: button
               props:
                 label: Chat
@@ -57,26 +57,26 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18560
+        - id: divider_19945
           component: divider
           props: {}
-        - id: paragraph_3244
+        - id: paragraph_3277
           component: paragraph
           props:
             text: "Bank transaction: Oak & Co · Main account · +£800.00 GBP. Invoice INV-014 has £750.00 remaining."
-        - id: input_3245
+        - id: input_3278
           component: input
           props:
             label: Apply to INV-014 · GBP
             value: "750.00"
             inputType: text
-        - id: paragraph_3246
+        - id: paragraph_3279
           component: paragraph
           props:
             text: >-
               £50.00 remains unallocated on the same £800.00 transaction. The actual bank amount is never
               changed to fit the invoice.
-        - id: button_3247
+        - id: button_3280
           component: button
           props:
             label: Review allocation
@@ -88,13 +88,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18561
+        - id: text_19946
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18562
+        - id: button_19947
           component: button
           props:
             label: Switch team
@@ -105,7 +105,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18563
+        - id: button_19948
           component: button
           props:
             label: Finance menu
@@ -124,16 +124,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18556
+        - id: heading_19941
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18557
+        - id: paragraph_19942
           component: paragraph
           props:
             text: Allocate an £800.00 receipt
-        - id: button_18550
+        - id: button_19935
           component: button
           props:
             label: Ask agent
@@ -146,7 +146,7 @@ page:
               value: Allocate an £800.00 receipt · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18558
+        - id: button_19943
           component: button
           props:
             label: Close panel

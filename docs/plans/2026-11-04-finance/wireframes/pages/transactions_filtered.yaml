@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11072
+        - id: row_11532
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11070
+            - id: button_11530
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_filters
-            - id: icon_11071
+            - id: icon_11531
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11069
+            - id: heading_11529
               component: heading
               props:
                 text: Transactions · £120.00 GBP
                 level: 1
-            - id: button_11068
+            - id: button_11528
               component: button
               props:
                 label: Chat
@@ -55,24 +55,24 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions_filtered
-        - id: divider_11079
+        - id: divider_11539
           component: divider
           props: {}
-        - id: split_11078
+        - id: split_11538
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11077
+            - id: stack_11537
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3282
+                - id: paragraph_3315
                   component: paragraph
                   props:
                     text: Main account · GBP · absolute amount £120.00 to £120.00. EUR amounts are excluded.
-                - id: section_3288
+                - id: section_3321
                   component: section
                   props: {}
                   surface: false
@@ -83,33 +83,33 @@ page:
                     align: center
                   interaction:
                     - type: navigation
-                      targetRoute: transaction
+                      targetRoute: filtered_transaction
                   children:
-                    - id: stack_3285
+                    - id: stack_3318
                       component: stack
                       props:
                         gap: 4
                       size:
                         width: 100%
                       children:
-                        - id: text_3283
+                        - id: text_3316
                           component: text
                           props:
                             text: OfficeLab OL-1082
-                        - id: text_3284
+                        - id: text_3317
                           component: text
                           props:
                             text: 2 Nov · Office supplies
                             variant: meta
-                    - id: text_3286
+                    - id: text_3319
                       component: text
                       props:
                         text: −£120.00
-                    - id: icon_3287
+                    - id: icon_3320
                       component: icon
                       props:
                         name: chevron-right
-                - id: button_3289
+                - id: button_3322
                   component: button
                   props:
                     label: Change filters
@@ -118,7 +118,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transaction_filters
-                - id: button_3290
+                - id: button_3323
                   component: button
                   props:
                     label: Clear filters
@@ -127,7 +127,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transactions
-            - id: section_11076
+            - id: section_11536
               component: section
               props: {}
               surface: false
@@ -148,16 +148,16 @@ page:
                   sizeKey: help_size_transactions_filtered
                   collapsedKey: help_transactions_filtered
               children:
-                - id: heading_11073
+                - id: heading_11533
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11074
+                - id: paragraph_11534
                   component: paragraph
                   props:
                     text: Transactions · £120.00 GBP
-                - id: button_11067
+                - id: button_11527
                   component: button
                   props:
                     label: Ask agent
@@ -182,7 +182,7 @@ page:
                       value: Transactions · £120.00 GBP · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11075
+                - id: button_11535
                   component: button
                   props:
                     label: Close panel
@@ -196,13 +196,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11080
+        - id: text_11540
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11081
+        - id: button_11541
           component: button
           props:
             label: Switch team
@@ -213,7 +213,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11082
+        - id: nav_11542
           component: nav
           props:
             items:
@@ -239,7 +239,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11083
+        - id: nav_11543
           component: nav
           props:
             items:

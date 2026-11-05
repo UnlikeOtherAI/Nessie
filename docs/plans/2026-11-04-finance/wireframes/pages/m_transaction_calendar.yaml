@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13151
+        - id: row_14425
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13149
+            - id: button_14423
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_13150
+            - id: icon_14424
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13148
+            - id: heading_14422
               component: heading
               props:
                 text: Transaction calendar
                 level: 1
               size:
                 width: 180
-            - id: button_13147
+            - id: button_14421
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13156
+        - id: divider_14430
           component: divider
           props: {}
         - id: tab_bar_673
@@ -77,85 +77,590 @@ page:
           component: paragraph
           props:
             text: November 2026 · Main account · Europe/London
-        - id: grid_1786
+        - id: paragraph_3663
+          component: paragraph
+          props:
+            text: November 2026 · Main account · GBP · last selected day {{appState.finance_day}}
+          stateBindings:
+            text: November 2026 · Main account · GBP · last selected day {{appState.finance_day}}
+        - id: finance_calendar_days
           component: grid
           props:
-            columns: 1
-            gap: 20
+            columns: 7
+            gap: 4
           children:
-            - id: button_1779
+            - id: paragraph_3710
+              component: paragraph
+              props:
+                text: Mon
+            - id: paragraph_3711
+              component: paragraph
+              props:
+                text: Tue
+            - id: paragraph_3712
+              component: paragraph
+              props:
+                text: Wed
+            - id: paragraph_3713
+              component: paragraph
+              props:
+                text: Thu
+            - id: paragraph_3714
+              component: paragraph
+              props:
+                text: Fri
+            - id: paragraph_3715
+              component: paragraph
+              props:
+                text: Sat
+            - id: paragraph_3716
+              component: paragraph
+              props:
+                text: Sun
+            - id: paragraph_3717
+              component: paragraph
+              props:
+                text: —
+            - id: paragraph_3718
+              component: paragraph
+              props:
+                text: —
+            - id: paragraph_3719
+              component: paragraph
+              props:
+                text: —
+            - id: paragraph_3720
+              component: paragraph
+              props:
+                text: —
+            - id: paragraph_3721
+              component: paragraph
+              props:
+                text: —
+            - id: paragraph_3722
+              component: paragraph
+              props:
+                text: —
+            - id: button_3632
               component: button
               props:
-                label: 1 Nov · Oak +£450 · refund +£24.60
+                label: "1"
                 variant: secondary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "1"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: "1"
                 - type: navigation
-                  targetRoute: m_transactions
-            - id: button_1780
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3633
               component: button
               props:
-                label: 2 November · OfficeLab −£120.00
+                label: "2"
                 variant: secondary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "2"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: "2"
                 - type: navigation
-                  targetRoute: m_transactions_day
-            - id: button_1781
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3634
               component: button
               props:
-                label: 3 November
+                label: "3"
                 variant: secondary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "3"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: "3"
                 - type: navigation
-                  targetRoute: m_transactions
-            - id: button_1782
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3635
               component: button
               props:
-                label: 4 November
+                label: "4"
                 variant: secondary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "4"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
                 - type: navigation
-                  targetRoute: m_transactions
-            - id: button_1783
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3636
               component: button
               props:
-                label: 5 November
+                label: "5"
                 variant: secondary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "5"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
                 - type: navigation
-                  targetRoute: m_transactions
-            - id: button_1784
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3637
               component: button
               props:
-                label: 6 November
+                label: "6"
                 variant: secondary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "6"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
                 - type: navigation
-                  targetRoute: m_transactions
-            - id: button_1785
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3638
               component: button
               props:
-                label: 7 November
+                label: "7"
                 variant: secondary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "7"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
                 - type: navigation
-                  targetRoute: m_transactions
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3639
+              component: button
+              props:
+                label: "8"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "8"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3640
+              component: button
+              props:
+                label: "9"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "9"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3641
+              component: button
+              props:
+                label: "10"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "10"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3642
+              component: button
+              props:
+                label: "11"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "11"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3643
+              component: button
+              props:
+                label: "12"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "12"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3644
+              component: button
+              props:
+                label: "13"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "13"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3645
+              component: button
+              props:
+                label: "14"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "14"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3646
+              component: button
+              props:
+                label: "15"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "15"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3647
+              component: button
+              props:
+                label: "16"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "16"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3648
+              component: button
+              props:
+                label: "17"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "17"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3649
+              component: button
+              props:
+                label: "18"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "18"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3650
+              component: button
+              props:
+                label: "19"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "19"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3651
+              component: button
+              props:
+                label: "20"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "20"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3652
+              component: button
+              props:
+                label: "21"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "21"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3653
+              component: button
+              props:
+                label: "22"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "22"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3654
+              component: button
+              props:
+                label: "23"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "23"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3655
+              component: button
+              props:
+                label: "24"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "24"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3656
+              component: button
+              props:
+                label: "25"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "25"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3657
+              component: button
+              props:
+                label: "26"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "26"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3658
+              component: button
+              props:
+                label: "27"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "27"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3659
+              component: button
+              props:
+                label: "28"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "28"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3660
+              component: button
+              props:
+                label: "29"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "29"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
+            - id: button_3661
+              component: button
+              props:
+                label: "30"
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day
+                  value: "30"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_day_group
+                  value: empty
+                - type: navigation
+                  targetRoute: m_transactions_calendar_day
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13157
+        - id: text_14431
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13158
+        - id: button_14432
           component: button
           props:
             label: Switch team
@@ -166,7 +671,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_13159
+        - id: button_14433
           component: button
           props:
             label: Finance menu
@@ -185,16 +690,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13152
+        - id: heading_14426
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13153
+        - id: paragraph_14427
           component: paragraph
           props:
             text: Transaction calendar
-        - id: button_13146
+        - id: button_14420
           component: button
           props:
             label: Ask agent
@@ -207,7 +712,7 @@ page:
               value: Transaction calendar · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13154
+        - id: button_14428
           component: button
           props:
             label: Close panel

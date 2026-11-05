@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10431
+        - id: row_10837
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10429
+            - id: button_10835
               component: button
               props:
                 label: Back
@@ -35,30 +35,30 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_preview
-            - id: icon_10430
+            - id: icon_10836
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10428
+            - id: heading_10834
               component: heading
               props:
                 text: CFO · invoice PDF
                 level: 1
-        - id: divider_10434
+        - id: divider_10840
           component: divider
           props: {}
-        - id: paragraph_3118
+        - id: paragraph_3138
           component: paragraph
           props:
             text: >-
               Create a PDF of Oak & Co invoice INV-015, preserving its current line items, tax, due date and
               payment instructions. Only this invoice is selected.
-        - id: paragraph_3119
+        - id: paragraph_3139
           component: paragraph
           props:
             text: The file is returned to this conversation; no customer email is sent.
-        - id: button_3120
+        - id: button_3140
           component: button
           props:
             label: Create invoice PDF
@@ -70,13 +70,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10435
+        - id: text_10841
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10436
+        - id: button_10842
           component: button
           props:
             label: Switch team
@@ -87,7 +87,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10437
+        - id: nav_10843
           component: nav
           props:
             items:
@@ -113,7 +113,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10438
+        - id: nav_10844
           component: nav
           props:
             items:

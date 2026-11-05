@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11021
+        - id: row_11481
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11019
+            - id: button_11479
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: paid_refund_pick
-            - id: icon_11020
+            - id: icon_11480
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11018
+            - id: heading_11478
               component: heading
               props:
                 text: Review new refund
                 level: 1
-            - id: button_11017
+            - id: button_11477
               component: button
               props:
                 label: Chat
@@ -55,35 +55,39 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_paid_refund_new
-        - id: divider_11028
+        - id: divider_11488
           component: divider
           props: {}
-        - id: split_11027
+        - id: split_11487
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11026
+            - id: stack_11486
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3272
+                - id: paragraph_3305
                   component: paragraph
                   props:
                     text: >-
                       Create one new £1,200.00 GBP outgoing Main-account transaction dated 5 November, linked
                       to INV-014 credit. Original payments £450.00 and £750.00 are retained.
-                - id: button_3273
+                - id: button_3306
                   component: button
                   props:
                     label: Create and link refund
                     variant: primary
                     size: lg
                   interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: paid_refund_recorded
+                      value: true
                     - type: navigation
                       targetRoute: paid_refund_done
-            - id: section_11025
+            - id: section_11485
               component: section
               props: {}
               surface: false
@@ -104,16 +108,16 @@ page:
                   sizeKey: help_size_paid_refund_new
                   collapsedKey: help_paid_refund_new
               children:
-                - id: heading_11022
+                - id: heading_11482
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11023
+                - id: paragraph_11483
                   component: paragraph
                   props:
                     text: Review new refund
-                - id: button_11016
+                - id: button_11476
                   component: button
                   props:
                     label: Ask agent
@@ -138,7 +142,7 @@ page:
                       value: Review new refund · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11024
+                - id: button_11484
                   component: button
                   props:
                     label: Close panel
@@ -152,13 +156,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11029
+        - id: text_11489
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11030
+        - id: button_11490
           component: button
           props:
             label: Switch team
@@ -169,7 +173,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11031
+        - id: nav_11491
           component: nav
           props:
             items:
@@ -195,7 +199,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11032
+        - id: nav_11492
           component: nav
           props:
             items:

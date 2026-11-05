@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18225
+        - id: row_19562
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18223
+            - id: button_19560
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_xero
-            - id: icon_18224
+            - id: icon_19561
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18222
+            - id: heading_19559
               component: heading
               props:
                 text: Reconnect Northstar Studio Xero
                 level: 1
               size:
                 width: 180
-        - id: divider_18228
+        - id: divider_19565
           component: divider
           props: {}
-        - id: paragraph_3163
+        - id: paragraph_3183
           component: paragraph
           props:
             text: >-
               Use the existing Apps connection and its provider sign-in. The team, recipient/source, reviewed
               content and original request reference remain attached.
-        - id: button_3164
+        - id: button_3184
           component: button
           props:
             label: Connection restored · review retained request
@@ -69,13 +69,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18229
+        - id: text_19566
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18230
+        - id: button_19567
           component: button
           props:
             label: Switch team
@@ -86,7 +86,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18231
+        - id: button_19568
           component: button
           props:
             label: Finance menu

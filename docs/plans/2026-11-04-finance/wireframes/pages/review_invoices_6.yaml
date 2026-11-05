@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11856
+        - id: row_13112
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11854
+            - id: button_13110
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_11855
+            - id: icon_13111
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11853
+            - id: heading_13109
               component: heading
               props:
                 text: Invoices · review 6
                 level: 1
-        - id: divider_11859
+        - id: divider_13115
           component: divider
           props: {}
-        - id: button_3706
+        - id: button_4046
           component: button
           props:
             label: INV-015 · paid · £60.00
@@ -69,7 +69,7 @@ page:
               value: Paid · £0.00 outstanding · £60.00 invoice
             - type: navigation
               targetRoute: invoice_remainder_paid
-        - id: button_3707
+        - id: button_4047
           component: button
           props:
             label: INV-015 · Design services remains
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_design_only
-        - id: button_3708
+        - id: button_4048
           component: button
           props:
             label: Edit retained Design services
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_design_edit
-        - id: button_3709
+        - id: button_4049
           component: button
           props:
             label: INV-015 · current remaining-line state
@@ -96,25 +96,25 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_remainder_current
-        - id: button_3710
+        - id: button_4050
           component: button
           props:
-            label: INV-015 · Printed handbook draft
+            label: INV-015 · Design services draft
             variant: link
             size: lg
           interaction:
             - type: navigation
               targetRoute: invoice_design_draft
-        - id: button_3711
+        - id: button_4051
           component: button
           props:
-            label: Issue Printed handbook INV-015?
+            label: Issue Design services INV-015?
             variant: link
             size: lg
           interaction:
             - type: navigation
               targetRoute: invoice_design_issue
-        - id: button_3712
+        - id: button_4052
           component: button
           props:
             label: INV-015 · issued · £540.00
@@ -123,16 +123,16 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_design_issued
-        - id: button_3713
+        - id: button_4053
           component: button
           props:
-            label: Send Printed handbook INV-015
+            label: Send Design services INV-015
             variant: link
             size: lg
           interaction:
             - type: navigation
               targetRoute: invoice_design_send
-        - id: button_3714
+        - id: button_4054
           component: button
           props:
             label: INV-015 · sent · £540.00
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_design_sent
-        - id: button_3715
+        - id: button_4055
           component: button
           props:
             label: INV-015.pdf · £540.00
@@ -150,16 +150,16 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_design_pdf
-        - id: button_3716
+        - id: button_4056
           component: button
           props:
-            label: Payment · Printed handbook INV-015
+            label: Payment · Design services INV-015
             variant: link
             size: lg
           interaction:
             - type: navigation
               targetRoute: invoice_design_payment
-        - id: button_3717
+        - id: button_4057
           component: button
           props:
             label: Review £540.00 incoming entry

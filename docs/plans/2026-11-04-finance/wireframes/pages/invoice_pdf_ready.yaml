@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10444
+        - id: row_10850
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10442
+            - id: button_10848
               component: button
               props:
                 label: Back
@@ -35,24 +35,24 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_pdf_request
-            - id: icon_10443
+            - id: icon_10849
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10441
+            - id: heading_10847
               component: heading
               props:
                 text: INV-015.pdf
                 level: 1
-        - id: divider_10447
+        - id: divider_10853
           component: divider
           props: {}
-        - id: paragraph_3121
+        - id: paragraph_3141
           component: paragraph
           props:
             text: INV-015.pdf · Oak & Co · £600.00 GBP · 2 lines · net £510.00 · VAT £90.00
-        - id: button_3122
+        - id: button_3142
           component: button
           props:
             label: Preview invoice
@@ -61,7 +61,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_preview
-        - id: button_3123
+        - id: button_3143
           component: button
           props:
             label: Return to invoice
@@ -73,13 +73,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10448
+        - id: text_10854
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10449
+        - id: button_10855
           component: button
           props:
             label: Switch team
@@ -90,7 +90,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10450
+        - id: nav_10856
           component: nav
           props:
             items:
@@ -116,7 +116,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10451
+        - id: nav_10857
           component: nav
           props:
             items:

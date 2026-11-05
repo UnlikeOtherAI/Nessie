@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13436
+        - id: row_14710
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13434
+            - id: button_14708
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile_match
-            - id: icon_13435
+            - id: icon_14709
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13433
+            - id: heading_14707
               component: heading
               props:
                 text: Resolve £24.60 difference
                 level: 1
               size:
                 width: 180
-            - id: button_13432
+            - id: button_14706
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13441
+        - id: divider_14715
           component: divider
           props: {}
         - id: alert_1833
@@ -145,13 +145,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13442
+        - id: text_14716
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13443
+        - id: button_14717
           component: button
           props:
             label: Switch team
@@ -162,7 +162,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_13444
+        - id: button_14718
           component: button
           props:
             label: Finance menu
@@ -181,16 +181,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13437
+        - id: heading_14711
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13438
+        - id: paragraph_14712
           component: paragraph
           props:
             text: Resolve £24.60 difference
-        - id: button_13431
+        - id: button_14705
           component: button
           props:
             label: Ask agent
@@ -203,7 +203,7 @@ page:
               value: Resolve £24.60 difference · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13439
+        - id: button_14713
           component: button
           props:
             label: Close panel

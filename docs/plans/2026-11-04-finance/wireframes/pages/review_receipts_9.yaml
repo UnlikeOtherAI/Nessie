@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11739
+        - id: row_12968
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11737
+            - id: button_12966
               component: button
               props:
                 label: Back
@@ -35,20 +35,47 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_11738
+            - id: icon_12967
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11736
+            - id: heading_12965
               component: heading
               props:
                 text: Receipts · review 9
                 level: 1
-        - id: divider_11742
+        - id: divider_12971
           component: divider
           props: {}
-        - id: button_3545
+        - id: button_3843
+          component: button
+          props:
+            label: RR-023 · review manual details
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: locked_manual_review
+        - id: button_3844
+          component: button
+          props:
+            label: RR-023 · manually reviewed
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: locked_manual_ready
+        - id: button_3845
+          component: button
+          props:
+            label: Damaged_scan.pdf · original
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: damaged_original
+        - id: button_3846
           component: button
           props:
             label: Eurotrain · ET-432 changed
@@ -57,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: eurotrain_conflict
-        - id: button_3546
+        - id: button_3847
           component: button
           props:
             label: Kuwait supplies · check amount
@@ -66,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: kwd_precision_error
-        - id: button_3547
+        - id: button_3848
           component: button
           props:
             label: OfficeLab.pdf
@@ -75,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_source_download
-        - id: button_3548
+        - id: button_3849
           component: button
           props:
             label: OfficeLab.pdf
@@ -84,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_source_2_download
-        - id: button_3549
+        - id: button_3850
           component: button
           props:
             label: OfficeLab.pdf
@@ -93,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: linked_receipt_source_download
-        - id: button_3550
+        - id: button_3851
           component: button
           props:
             label: OfficeLab.pdf
@@ -102,7 +129,16 @@ page:
           interaction:
             - type: navigation
               targetRoute: linked_receipt_source_2_download
-        - id: button_3551
+        - id: button_3852
+          component: button
+          props:
+            label: Shared receipts
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: readonly_receipts
+        - id: button_3853
           component: button
           props:
             label: Review new supplier payment
@@ -111,3 +147,12 @@ page:
           interaction:
             - type: navigation
               targetRoute: supplier_pay_new_confirm
+        - id: button_3854
+          component: button
+          props:
+            label: Eurotrain · latest version
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: eurotrain_latest

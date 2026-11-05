@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18746
+        - id: row_20131
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18744
+            - id: button_20129
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts
-            - id: icon_18745
+            - id: icon_20130
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18743
+            - id: heading_20128
               component: heading
               props:
                 text: Business accounts
                 level: 1
               size:
                 width: 180
-            - id: button_18742
+            - id: button_20127
               component: button
               props:
                 label: Chat
@@ -57,14 +57,24 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18751
+        - id: divider_20136
           component: divider
           props: {}
-        - id: paragraph_3313
+        - id: paragraph_3705
+          component: paragraph
+          props:
+            text: No child accounts yet.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: child_created
+              equals: false
+        - id: paragraph_3346
           component: paragraph
           props:
             text: Parent account · child balances remain grouped by currency; no GBP/EUR sum is invented.
-        - id: section_3319
+        - id: section_3352
           component: section
           props: {}
           surface: false
@@ -77,23 +87,23 @@ page:
             - type: navigation
               targetRoute: m_child_account
           children:
-            - id: stack_3316
+            - id: stack_3349
               component: stack
               props:
                 gap: 4
               size:
                 width: 100%
               children:
-                - id: text_3314
+                - id: text_3347
                   component: text
                   props:
                     text: Studio cash
-                - id: text_3315
+                - id: text_3348
                   component: text
                   props:
                     text: Cash · GBP · child of Business accounts
                     variant: meta
-            - id: text_3317
+            - id: text_3350
               component: text
               props:
                 text: "{{appState.child_balance}}"
@@ -102,14 +112,20 @@ page:
               size:
                 width: 98
                 minWidth: 86
-            - id: icon_3318
+            - id: icon_3351
               component: icon
               props:
                 name: chevron-right
               size:
                 width: 16
                 minWidth: 16
-        - id: button_3320
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: child_created
+              equals: true
+        - id: button_3353
           component: button
           props:
             label: Add child account
@@ -121,13 +137,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18752
+        - id: text_20137
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18753
+        - id: button_20138
           component: button
           props:
             label: Switch team
@@ -138,7 +154,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18754
+        - id: button_20139
           component: button
           props:
             label: Finance menu
@@ -157,16 +173,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18747
+        - id: heading_20132
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18748
+        - id: paragraph_20133
           component: paragraph
           props:
             text: Business accounts
-        - id: button_18741
+        - id: button_20126
           component: button
           props:
             label: Ask agent
@@ -179,7 +195,7 @@ page:
               value: Business accounts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18749
+        - id: button_20134
           component: button
           props:
             label: Close panel

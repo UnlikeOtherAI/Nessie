@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11599
+        - id: row_12059
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11597
+            - id: button_12057
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_design_issued
-            - id: icon_11598
+            - id: icon_12058
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11596
+            - id: heading_12056
               component: heading
               props:
-                text: Payment · Printed handbook INV-015
+                text: Payment · Design services INV-015
                 level: 1
-            - id: button_11595
+            - id: button_12055
               component: button
               props:
                 label: Chat
@@ -55,26 +55,26 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_payment
-        - id: divider_11606
+        - id: divider_12066
           component: divider
           props: {}
-        - id: split_11605
+        - id: split_12065
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11604
+            - id: stack_12064
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3418
+                - id: paragraph_3451
                   component: paragraph
                   props:
                     text: >-
                       Actual amount received £540.00 GBP · Main account · 5 November. Check existing entries
                       before creating a new one.
-                - id: button_3419
+                - id: button_3452
                   component: button
                   props:
                     label: Review new £540.00 payment
@@ -83,7 +83,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_design_payment_review
-            - id: section_11603
+            - id: section_12063
               component: section
               props: {}
               surface: false
@@ -104,16 +104,16 @@ page:
                   sizeKey: help_size_invoice_design_payment
                   collapsedKey: help_invoice_design_payment
               children:
-                - id: heading_11600
+                - id: heading_12060
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11601
+                - id: paragraph_12061
                   component: paragraph
                   props:
-                    text: Payment · Printed handbook INV-015
-                - id: button_11594
+                    text: Payment · Design services INV-015
+                - id: button_12054
                   component: button
                   props:
                     label: Ask agent
@@ -123,7 +123,7 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Payment · Printed handbook INV-015 · Studio team
+                      value: Payment · Design services INV-015 · Studio team
                     - type: set_state
                       scope: app
                       stateKey: finance_task
@@ -135,10 +135,10 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Payment · Printed handbook INV-015 · Studio team
+                      value: Payment · Design services INV-015 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11602
+                - id: button_12062
                   component: button
                   props:
                     label: Close panel
@@ -152,13 +152,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11607
+        - id: text_12067
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11608
+        - id: button_12068
           component: button
           props:
             label: Switch team
@@ -169,7 +169,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11609
+        - id: nav_12069
           component: nav
           props:
             items:
@@ -195,7 +195,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11610
+        - id: nav_12070
           component: nav
           props:
             items:

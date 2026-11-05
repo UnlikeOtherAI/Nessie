@@ -1,0 +1,123 @@
+documentType: page
+specVersion: "1.1"
+id: m_scan_reordered_source
+page:
+  id: m_scan_reordered_source
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_20877
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_20875
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_scan_reordered_review
+            - id: icon_20876
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_20874
+              component: heading
+              props:
+                text: Captured original · OfficeLab
+                level: 1
+              size:
+                width: 180
+        - id: divider_20880
+          component: divider
+          props: {}
+        - id: paragraph_3593
+          component: paragraph
+          props:
+            text: OL-1082 · 2 pages · item detail first, receipt front second
+        - id: section_3595
+          component: section
+          props:
+            title: Page 1 · item detail
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: paragraph_3594
+              component: paragraph
+              props:
+                text: Paper 2 × £50.00 · net £100.00 · VAT £20.00 · total £120.00
+        - id: section_3597
+          component: section
+          props:
+            title: Page 2 · receipt front
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: image_3596
+              component: image
+              props:
+                src: officelab.svg
+                alt: OfficeLab original · total £120.00
+                ratio: "6:7"
+        - id: button_3598
+          component: button
+          props:
+            label: Return to captured receipt
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_scan_reordered_review
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_20881
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_20882
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_20883
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu

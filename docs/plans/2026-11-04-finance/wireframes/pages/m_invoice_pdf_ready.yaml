@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18061
+        - id: row_19390
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18059
+            - id: button_19388
               component: button
               props:
                 label: Back
@@ -36,26 +36,26 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_pdf_request
-            - id: icon_18060
+            - id: icon_19389
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18058
+            - id: heading_19387
               component: heading
               props:
                 text: INV-015.pdf
                 level: 1
               size:
                 width: 180
-        - id: divider_18064
+        - id: divider_19393
           component: divider
           props: {}
-        - id: paragraph_3121
+        - id: paragraph_3141
           component: paragraph
           props:
             text: INV-015.pdf · Oak & Co · £600.00 GBP · 2 lines · net £510.00 · VAT £90.00
-        - id: button_3122
+        - id: button_3142
           component: button
           props:
             label: Preview invoice
@@ -64,7 +64,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_preview
-        - id: button_3123
+        - id: button_3143
           component: button
           props:
             label: Return to invoice
@@ -76,13 +76,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18065
+        - id: text_19394
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18066
+        - id: button_19395
           component: button
           props:
             label: Switch team
@@ -93,7 +93,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18067
+        - id: button_19396
           component: button
           props:
             label: Finance menu

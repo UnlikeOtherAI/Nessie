@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11730
+        - id: row_12959
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11728
+            - id: button_12957
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_11729
+            - id: icon_12958
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11727
+            - id: heading_12956
               component: heading
               props:
                 text: Receipts · review 8
                 level: 1
-        - id: divider_11733
+        - id: divider_12962
           component: divider
           props: {}
-        - id: button_3532
+        - id: button_3830
           component: button
           props:
             label: Review captured page
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_one_page
-        - id: button_3533
+        - id: button_3831
           component: button
           props:
             label: Review page order
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_reordered
-        - id: button_3534
+        - id: button_3832
           component: button
           props:
             label: Camera unavailable
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_denied
-        - id: button_3535
+        - id: button_3833
           component: button
           props:
             label: Some files cannot be uploaded
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: upload_invalid
-        - id: button_3536
+        - id: button_3834
           component: button
           props:
             label: Checking upload result
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: upload_interrupted
-        - id: button_3537
+        - id: button_3835
           component: button
           props:
             label: OfficeLab.pdf · still processing
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: processing_delayed
-        - id: button_3538
+        - id: button_3836
           component: button
           props:
             label: Email attachment accepted
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: intake_accepted
-        - id: button_3539
+        - id: button_3837
           component: button
           props:
             label: Email attachment needs attention
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: intake_rejected
-        - id: button_3540
+        - id: button_3838
           component: button
           props:
             label: Uploading valid file
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: upload_valid_subset
-        - id: button_3541
+        - id: button_3839
           component: button
           props:
             label: Original · RR-023
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: locked_source
-        - id: button_3542
+        - id: button_3840
           component: button
           props:
             label: Original · RR-023
@@ -147,12 +147,12 @@ page:
           interaction:
             - type: navigation
               targetRoute: locked_ready_source
-        - id: button_3543
+        - id: button_3841
           component: button
           props:
-            label: Damaged_scan.pdf · original
+            label: Locked_invoice.pdf · manual details
             variant: link
             size: lg
           interaction:
             - type: navigation
-              targetRoute: damaged_original
+              targetRoute: locked_manual

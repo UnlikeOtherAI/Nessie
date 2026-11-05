@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5709
+        - id: row_6065
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5707
+            - id: button_6063
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_5708
+            - id: icon_6064
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5706
+            - id: heading_6062
               component: heading
               props:
                 text: INV-015 · Oak & Co
                 level: 1
-            - id: button_5705
+            - id: button_6061
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_draft
-        - id: divider_5719
+        - id: divider_6075
           component: divider
           props: {}
-        - id: split_5718
+        - id: split_6074
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5717
+            - id: stack_6073
               component: stack
               props:
                 gap: 20
@@ -73,7 +73,7 @@ page:
                   props:
                     text: Draft
                     variant: outline
-                - id: table_3377
+                - id: table_3410
                   component: table
                   props:
                     columns:
@@ -132,13 +132,13 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: invoice_issue
-                - id: paragraph_3378
+                - id: paragraph_3411
                   component: paragraph
                   props:
                     text: >-
                       Invoice line basis: £510.00 net + £90.00 VAT = £600.00 GBP. Both lines remain on the
                       issued document and its PDF.
-            - id: section_5716
+            - id: section_6072
               component: section
               props: {}
               surface: false
@@ -159,31 +159,31 @@ page:
                   sizeKey: help_size_invoice_draft
                   collapsedKey: help_invoice_draft
               children:
-                - id: heading_5710
+                - id: heading_6066
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5711
+                - id: paragraph_6067
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_5712
+                - id: divider_6068
                   component: divider
                   props: {}
-                - id: heading_5713
+                - id: heading_6069
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5714
+                - id: paragraph_6070
                   component: paragraph
                   props:
                     text: INV-015 · Oak & Co
-                - id: button_5704
+                - id: button_6060
                   component: button
                   props:
                     label: Ask agent
@@ -208,7 +208,7 @@ page:
                       value: INV-015 · Oak & Co · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5715
+                - id: button_6071
                   component: button
                   props:
                     label: Close panel
@@ -222,13 +222,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5720
+        - id: text_6076
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5721
+        - id: button_6077
           component: button
           props:
             label: Switch team
@@ -239,7 +239,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5722
+        - id: nav_6078
           component: nav
           props:
             items:
@@ -265,7 +265,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5723
+        - id: nav_6079
           component: nav
           props:
             items:

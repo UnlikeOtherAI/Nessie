@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18357
+        - id: row_19742
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18355
+            - id: button_19740
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_expense_correction_review
-            - id: icon_18356
+            - id: icon_19741
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18354
+            - id: heading_19739
               component: heading
               props:
                 text: OfficeLab correction recorded
                 level: 1
               size:
                 width: 180
-            - id: button_18353
+            - id: button_19738
               component: button
               props:
                 label: Chat
@@ -57,16 +57,16 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18362
+        - id: divider_19747
           component: divider
           props: {}
-        - id: paragraph_3202
+        - id: paragraph_3235
           component: paragraph
           props:
             text: >-
               OL-1082 retains its original £120.00 entry and reconciled statement. The linked £5.00 correction
               is dated 5 November; current net expense is £115.00.
-        - id: button_3203
+        - id: button_3236
           component: button
           props:
             label: View original entry
@@ -78,13 +78,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18363
+        - id: text_19748
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18364
+        - id: button_19749
           component: button
           props:
             label: Switch team
@@ -95,7 +95,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18365
+        - id: button_19750
           component: button
           props:
             label: Finance menu
@@ -114,16 +114,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18358
+        - id: heading_19743
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18359
+        - id: paragraph_19744
           component: paragraph
           props:
             text: OfficeLab correction recorded
-        - id: button_18352
+        - id: button_19737
           component: button
           props:
             label: Ask agent
@@ -136,7 +136,7 @@ page:
               value: OfficeLab correction recorded · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18360
+        - id: button_19745
           component: button
           props:
             label: Close panel

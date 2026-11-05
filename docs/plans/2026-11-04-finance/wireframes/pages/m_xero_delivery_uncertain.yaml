@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18153
+        - id: row_19490
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18151
+            - id: button_19488
               component: button
               props:
                 label: Back
@@ -36,29 +36,29 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_xero
-            - id: icon_18152
+            - id: icon_19489
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18150
+            - id: heading_19487
               component: heading
               props:
                 text: Check Xero draft
                 level: 1
               size:
                 width: 180
-        - id: divider_18156
+        - id: divider_19493
           component: divider
           props: {}
-        - id: alert_3144
+        - id: alert_3164
           component: alert
           props:
             text: >-
               The OL-1082 £120.00 draft request may already exist in Xero. Check the delivery reference before
               retrying.
             variant: warning
-        - id: button_3145
+        - id: button_3165
           component: button
           props:
             label: Check existing outcome
@@ -67,7 +67,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_xero_sent
-        - id: button_3146
+        - id: button_3166
           component: button
           props:
             label: Return to reviewed request
@@ -79,13 +79,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18157
+        - id: text_19494
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18158
+        - id: button_19495
           component: button
           props:
             label: Switch team
@@ -96,7 +96,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18159
+        - id: button_19496
           component: button
           props:
             label: Finance menu

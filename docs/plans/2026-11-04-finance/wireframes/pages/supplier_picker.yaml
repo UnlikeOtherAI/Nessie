@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6040
+        - id: row_6396
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6038
+            - id: button_6394
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_6039
+            - id: icon_6395
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6037
+            - id: heading_6393
               component: heading
               props:
                 text: Choose supplier
                 level: 1
-            - id: button_6036
+            - id: button_6392
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_picker
-        - id: divider_6047
+        - id: divider_6403
           component: divider
           props: {}
-        - id: split_6046
+        - id: split_6402
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6045
+            - id: stack_6401
               component: stack
               props:
                 gap: 20
@@ -120,7 +120,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: supplier_new
-            - id: section_6044
+            - id: section_6400
               component: section
               props: {}
               surface: false
@@ -141,16 +141,16 @@ page:
                   sizeKey: help_size_supplier_picker
                   collapsedKey: help_supplier_picker
               children:
-                - id: heading_6041
+                - id: heading_6397
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6042
+                - id: paragraph_6398
                   component: paragraph
                   props:
                     text: Choose supplier
-                - id: button_6035
+                - id: button_6391
                   component: button
                   props:
                     label: Ask agent
@@ -175,7 +175,7 @@ page:
                       value: Choose supplier · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6043
+                - id: button_6399
                   component: button
                   props:
                     label: Close panel
@@ -189,13 +189,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6048
+        - id: text_6404
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6049
+        - id: button_6405
           component: button
           props:
             label: Switch team
@@ -206,7 +206,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6050
+        - id: nav_6406
           component: nav
           props:
             items:
@@ -232,7 +232,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6051
+        - id: nav_6407
           component: nav
           props:
             items:

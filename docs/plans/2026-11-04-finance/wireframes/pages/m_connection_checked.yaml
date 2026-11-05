@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14871
+        - id: row_16155
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14869
+            - id: button_16153
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connection_xero
-            - id: icon_14870
+            - id: icon_16154
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14868
+            - id: heading_16152
               component: heading
               props:
                 text: Xero access checked
                 level: 1
               size:
                 width: 180
-            - id: button_14867
+            - id: button_16151
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14876
+        - id: divider_16160
           component: divider
           props: {}
         - id: alert_1583
@@ -81,13 +81,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14877
+        - id: text_16161
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14878
+        - id: button_16162
           component: button
           props:
             label: Switch team
@@ -98,7 +98,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14879
+        - id: button_16163
           component: button
           props:
             label: Finance menu
@@ -117,16 +117,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_14872
+        - id: heading_16156
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14873
+        - id: paragraph_16157
           component: paragraph
           props:
             text: Xero access checked
-        - id: button_14866
+        - id: button_16150
           component: button
           props:
             label: Ask agent
@@ -139,7 +139,7 @@ page:
               value: Xero access checked · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14874
+        - id: button_16158
           component: button
           props:
             label: Close panel

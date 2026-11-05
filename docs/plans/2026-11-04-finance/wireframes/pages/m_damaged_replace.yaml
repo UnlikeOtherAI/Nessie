@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17543
+        - id: row_18826
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17541
+            - id: button_18824
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_failed
-            - id: icon_17542
+            - id: icon_18825
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17540
+            - id: heading_18823
               component: heading
               props:
                 text: Replace Damaged_scan.pdf
                 level: 1
               size:
                 width: 180
-            - id: button_17539
+            - id: button_18822
               component: button
               props:
                 label: Chat
@@ -57,9 +57,13 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17548
+        - id: divider_18831
           component: divider
           props: {}
+        - id: paragraph_3082
+          component: paragraph
+          props:
+            text: Replace only Damaged_scan.pdf, retaining this document identity and its previous source history.
         - id: paragraph_2996
           component: paragraph
           props:
@@ -82,18 +86,22 @@ page:
             variant: primary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: damaged_source
+              value: Damaged_scan_clear.jpg
             - type: navigation
               targetRoute: m_damaged_processing
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17549
+        - id: text_18832
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17550
+        - id: button_18833
           component: button
           props:
             label: Switch team
@@ -104,7 +112,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17551
+        - id: button_18834
           component: button
           props:
             label: Finance menu
@@ -123,16 +131,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17544
+        - id: heading_18827
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17545
+        - id: paragraph_18828
           component: paragraph
           props:
             text: Replace Damaged_scan.pdf
-        - id: button_17538
+        - id: button_18821
           component: button
           props:
             label: Ask agent
@@ -145,7 +153,7 @@ page:
               value: Replace Damaged_scan.pdf · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17546
+        - id: button_18829
           component: button
           props:
             label: Close panel

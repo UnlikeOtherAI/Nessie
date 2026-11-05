@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11208
+        - id: row_11668
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11206
+            - id: button_11666
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_edit
-            - id: icon_11207
+            - id: icon_11667
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11205
+            - id: heading_11665
               component: heading
               props:
                 text: OfficeLab · attached evidence
                 level: 1
-            - id: button_11204
+            - id: button_11664
               component: button
               props:
                 label: Chat
@@ -55,24 +55,24 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_evidence
-        - id: divider_11215
+        - id: divider_11675
           component: divider
           props: {}
-        - id: split_11214
+        - id: split_11674
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11213
+            - id: stack_11673
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3351
+                - id: paragraph_3384
                   component: paragraph
                   props:
                     text: OL-1082 · Main account · £120.00 · current unsaved transaction fields retained.
-                - id: section_3357
+                - id: section_3390
                   component: section
                   props: {}
                   surface: false
@@ -83,33 +83,33 @@ page:
                     align: center
                   interaction:
                     - type: navigation
-                      targetRoute: linked_receipt_source
+                      targetRoute: evidence_view_edit
                   children:
-                    - id: stack_3354
+                    - id: stack_3387
                       component: stack
                       props:
                         gap: 4
                       size:
                         width: 100%
                       children:
-                        - id: text_3352
+                        - id: text_3385
                           component: text
                           props:
                             text: OL-1082 receipt
-                        - id: text_3353
+                        - id: text_3386
                           component: text
                           props:
                             text: Reviewed · original retained
                             variant: meta
-                    - id: text_3355
+                    - id: text_3388
                       component: text
                       props:
                         text: £120.00
-                    - id: icon_3356
+                    - id: icon_3389
                       component: icon
                       props:
                         name: chevron-right
-                - id: button_3358
+                - id: button_3391
                   component: button
                   props:
                     label: Choose existing receipt
@@ -118,7 +118,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transaction_evidence_pick
-                - id: button_3359
+                - id: button_3392
                   component: button
                   props:
                     label: Attach another original
@@ -127,16 +127,20 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transaction_evidence_attach
-                - id: button_3360
+                - id: button_3393
                   component: button
                   props:
                     label: Unlink receipt only
                     variant: secondary
                     size: lg
                   interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: evidence_linked
+                      value: false
                     - type: navigation
                       targetRoute: transaction_evidence_unlinked
-                - id: button_3361
+                - id: button_3394
                   component: button
                   props:
                     label: Return to transaction
@@ -145,7 +149,17 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transaction_edit
-            - id: section_11212
+                - id: paragraph_3709
+                  component: paragraph
+                  props:
+                    text: No receipt linked. The source document remains in Receipts.
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: evidence_linked
+                      equals: false
+            - id: section_11672
               component: section
               props: {}
               surface: false
@@ -166,16 +180,16 @@ page:
                   sizeKey: help_size_transaction_evidence
                   collapsedKey: help_transaction_evidence
               children:
-                - id: heading_11209
+                - id: heading_11669
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11210
+                - id: paragraph_11670
                   component: paragraph
                   props:
                     text: OfficeLab · attached evidence
-                - id: button_11203
+                - id: button_11663
                   component: button
                   props:
                     label: Ask agent
@@ -200,7 +214,7 @@ page:
                       value: OfficeLab · attached evidence · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11211
+                - id: button_11671
                   component: button
                   props:
                     label: Close panel
@@ -214,13 +228,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11216
+        - id: text_11676
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11217
+        - id: button_11677
           component: button
           props:
             label: Switch team
@@ -231,7 +245,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11218
+        - id: nav_11678
           component: nav
           props:
             items:
@@ -257,7 +271,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11219
+        - id: nav_11679
           component: nav
           props:
             items:

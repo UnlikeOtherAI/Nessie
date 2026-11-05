@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9167
+        - id: row_9522
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9165
+            - id: button_9520
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_credited
-            - id: icon_9166
+            - id: icon_9521
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9164
+            - id: heading_9519
               component: heading
               props:
                 text: Record refund · INV-014
                 level: 1
-            - id: button_9163
+            - id: button_9518
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_customer_refund
-        - id: divider_9174
+        - id: divider_9529
           component: divider
           props: {}
-        - id: split_9173
+        - id: split_9528
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9172
+            - id: stack_9527
               component: stack
               props:
                 gap: 20
@@ -104,7 +104,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: customer_refund_done
-                - id: button_3276
+                - id: button_3309
                   component: button
                   props:
                     label: Link an existing £450.00 refund
@@ -113,7 +113,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: customer_refund_existing
-            - id: section_9171
+            - id: section_9526
               component: section
               props: {}
               surface: false
@@ -134,16 +134,16 @@ page:
                   sizeKey: help_size_customer_refund
                   collapsedKey: help_customer_refund
               children:
-                - id: heading_9168
+                - id: heading_9523
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9169
+                - id: paragraph_9524
                   component: paragraph
                   props:
                     text: Record refund · INV-014
-                - id: button_9162
+                - id: button_9517
                   component: button
                   props:
                     label: Ask agent
@@ -168,7 +168,7 @@ page:
                       value: Record refund · INV-014 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9170
+                - id: button_9525
                   component: button
                   props:
                     label: Close panel
@@ -182,13 +182,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9175
+        - id: text_9530
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9176
+        - id: button_9531
           component: button
           props:
             label: Switch team
@@ -199,7 +199,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9177
+        - id: nav_9532
           component: nav
           props:
             items:
@@ -225,7 +225,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9178
+        - id: nav_9533
           component: nav
           props:
             items:

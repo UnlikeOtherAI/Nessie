@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7954
+        - id: row_8309
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7952
+            - id: button_8307
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_7953
+            - id: icon_8308
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7951
+            - id: heading_8306
               component: heading
               props:
                 text: 1 transaction updated
                 level: 1
-            - id: button_7950
+            - id: button_8305
               component: button
               props:
                 label: Chat
@@ -55,20 +55,20 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_bulk_done
-        - id: divider_7961
+        - id: divider_8316
           component: divider
           props: {}
-        - id: split_7960
+        - id: split_8315
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7959
+            - id: stack_8314
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3228
+                - id: paragraph_3261
                   component: paragraph
                   props:
                     text: "Updated: Studio Power SP224A. Unchanged after revision conflict: OfficeLab OL-1082."
@@ -102,7 +102,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transactions
-            - id: section_7958
+            - id: section_8313
               component: section
               props: {}
               surface: false
@@ -123,16 +123,16 @@ page:
                   sizeKey: help_size_transaction_bulk_done
                   collapsedKey: help_transaction_bulk_done
               children:
-                - id: heading_7955
+                - id: heading_8310
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7956
+                - id: paragraph_8311
                   component: paragraph
                   props:
                     text: 1 transaction updated
-                - id: button_7949
+                - id: button_8304
                   component: button
                   props:
                     label: Ask agent
@@ -157,7 +157,7 @@ page:
                       value: 1 transaction updated · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7957
+                - id: button_8312
                   component: button
                   props:
                     label: Close panel
@@ -171,13 +171,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7962
+        - id: text_8317
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7963
+        - id: button_8318
           component: button
           props:
             label: Switch team
@@ -188,7 +188,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7964
+        - id: nav_8319
           component: nav
           props:
             items:
@@ -214,7 +214,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7965
+        - id: nav_8320
           component: nav
           props:
             items:

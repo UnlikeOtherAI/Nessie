@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19230
+        - id: row_20615
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19228
+            - id: button_20613
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_19229
+            - id: icon_20614
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19227
+            - id: heading_20612
               component: heading
               props:
-                text: INV-015 · current Printed handbook state
+                text: INV-015 · current Design services state
                 level: 1
               size:
                 width: 180
-            - id: button_19226
+            - id: button_20611
               component: button
               props:
                 label: Chat
@@ -57,20 +57,20 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19235
+        - id: divider_20620
           component: divider
           props: {}
-        - id: paragraph_3435
+        - id: paragraph_3468
           component: paragraph
           props:
             text: Design services · £540.00 · no Printed handbook line
-        - id: paragraph_3436
+        - id: paragraph_3469
           component: paragraph
           props:
             text: "{{appState.invoice_015_summary}}"
           stateBindings:
             text: "{{appState.invoice_015_summary}}"
-        - id: button_3437
+        - id: button_3470
           component: button
           props:
             label: Open paid invoice
@@ -97,7 +97,7 @@ page:
               scope: app
               key: invoice_015_status
               equals: paid
-        - id: button_3438
+        - id: button_3471
           component: button
           props:
             label: Open issued invoice
@@ -115,13 +115,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19236
+        - id: text_20621
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19237
+        - id: button_20622
           component: button
           props:
             label: Switch team
@@ -132,7 +132,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19238
+        - id: button_20623
           component: button
           props:
             label: Finance menu
@@ -151,16 +151,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19231
+        - id: heading_20616
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19232
+        - id: paragraph_20617
           component: paragraph
           props:
-            text: INV-015 · current Printed handbook state
-        - id: button_19225
+            text: INV-015 · current Design services state
+        - id: button_20610
           component: button
           props:
             label: Ask agent
@@ -170,10 +170,10 @@ page:
             - type: set_state
               scope: app
               stateKey: finance_context
-              value: INV-015 · current Printed handbook state · Studio team
+              value: INV-015 · current Design services state · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19233
+        - id: button_20618
           component: button
           props:
             label: Close panel

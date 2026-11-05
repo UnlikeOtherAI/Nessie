@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6074
+        - id: row_6430
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6072
+            - id: button_6428
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier
-            - id: icon_6073
+            - id: icon_6429
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6071
+            - id: heading_6427
               component: heading
               props:
                 text: Merge supplier records
                 level: 1
-            - id: button_6070
+            - id: button_6426
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_merge
-        - id: divider_6081
+        - id: divider_6437
           component: divider
           props: {}
-        - id: split_6080
+        - id: split_6436
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6079
+            - id: stack_6435
               component: stack
               props:
                 gap: 20
@@ -72,7 +72,7 @@ page:
                   component: paragraph
                   props:
                     text: Keep OfficeLab and move matching financial documents from Office Lab Ltd.
-                - id: table_3229
+                - id: table_3262
                   component: table
                   props:
                     columns:
@@ -131,7 +131,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: supplier
-            - id: section_6078
+            - id: section_6434
               component: section
               props: {}
               surface: false
@@ -152,16 +152,16 @@ page:
                   sizeKey: help_size_supplier_merge
                   collapsedKey: help_supplier_merge
               children:
-                - id: heading_6075
+                - id: heading_6431
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6076
+                - id: paragraph_6432
                   component: paragraph
                   props:
                     text: Merge supplier records
-                - id: button_6069
+                - id: button_6425
                   component: button
                   props:
                     label: Ask agent
@@ -186,7 +186,7 @@ page:
                       value: Merge supplier records · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6077
+                - id: button_6433
                   component: button
                   props:
                     label: Close panel
@@ -200,13 +200,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6082
+        - id: text_6438
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6083
+        - id: button_6439
           component: button
           props:
             label: Switch team
@@ -217,7 +217,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6084
+        - id: nav_6440
           component: nav
           props:
             items:
@@ -243,7 +243,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6085
+        - id: nav_6441
           component: nav
           props:
             items:

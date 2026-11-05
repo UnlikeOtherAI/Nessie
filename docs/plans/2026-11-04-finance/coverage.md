@@ -333,6 +333,9 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Receipts | Uploading valid file | upload_valid_subset |
 | Receipts | Original · RR-023 | locked_source |
 | Receipts | Original · RR-023 | locked_ready_source |
+| Receipts | Locked_invoice.pdf · manual details | locked_manual |
+| Receipts | RR-023 · review manual details | locked_manual_review |
+| Receipts | RR-023 · manually reviewed | locked_manual_ready |
 | Receipts | Damaged_scan.pdf · original | damaged_original |
 | Receipts | Eurotrain · ET-432 changed | eurotrain_conflict |
 | Receipts | Kuwait supplies · check amount | kwd_precision_error |
@@ -366,6 +369,10 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Existing Nessie | Reconnect Studio mailbox for INV-015 | invoice_mailbox_reconnect |
 | Existing Nessie | Reconnect Studio mailbox for INV-013 | reminder_mailbox_reconnect |
 | Existing Nessie | Reconnect Northstar Studio Xero | xero_draft_reconnect |
+| Receipts | Shared receipts | readonly_receipts |
+| Access | Finance · shared access | readonly_finance |
+| Access | Finance · shared access menu | readonly_menu |
+| Access | Current shared team | readonly_teams |
 | Preferences | Edit Travel | category_travel |
 | Preferences | Archive Travel? | category_travel_archive |
 | Preferences | Edit Client income | category_income |
@@ -395,7 +402,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Invoices | Link existing Oak refund | customer_refund_existing |
 | Bookkeeping | Transactions · £120.00 GBP | transactions_filtered |
 | Bookkeeping | 2 November · transactions | transactions_day |
-| Bookkeeping | Business travel · transactions | transactions_tag |
+| Bookkeeping | Studio · tagged transactions | transactions_tag |
 | Bookkeeping | Business accounts | business_accounts |
 | Bookkeeping | New child account | child_account_new |
 | Bookkeeping | Studio cash | child_account |
@@ -418,16 +425,62 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Invoices | INV-015 · Design services remains | invoice_design_only |
 | Invoices | Edit retained Design services | invoice_design_edit |
 | Invoices | INV-015 · current remaining-line state | invoice_remainder_current |
-| Invoices | INV-015 · Printed handbook draft | invoice_design_draft |
-| Invoices | Issue Printed handbook INV-015? | invoice_design_issue |
+| Invoices | INV-015 · Design services draft | invoice_design_draft |
+| Invoices | Issue Design services INV-015? | invoice_design_issue |
 | Invoices | INV-015 · issued · £540.00 | invoice_design_issued |
-| Invoices | Send Printed handbook INV-015 | invoice_design_send |
+| Invoices | Send Design services INV-015 | invoice_design_send |
 | Invoices | INV-015 · sent · £540.00 | invoice_design_sent |
 | Invoices | INV-015.pdf · £540.00 | invoice_design_pdf |
-| Invoices | Payment · Printed handbook INV-015 | invoice_design_payment |
+| Invoices | Payment · Design services INV-015 | invoice_design_payment |
 | Invoices | Review £540.00 incoming entry | invoice_design_payment_review |
 | Invoices | INV-015 · paid · £540.00 | invoice_design_paid |
-| Invoices | INV-015 · current Printed handbook state | invoice_design_current |
+| Invoices | INV-015 · current Design services state | invoice_design_current |
+| Imports | Review import · row 8 excluded | import_row_excluded |
+| Imports | Import 5 selected transactions? | import_excluded_confirm |
+| Imports | 5 transactions imported | import_excluded_done |
+| Receipts | Eurotrain · latest version | eurotrain_latest |
+| Bookkeeping | Train ticket · 5 Oct | travel_train |
+| Bookkeeping | Local transport · 18 Oct | travel_bus |
+| Bookkeeping | Taxi · 22 Oct | travel_taxi |
+| Bookkeeping | November · tagged transactions | transactions_tag_november |
+| Bookkeeping | {{appState.travel_tag}} · transactions | transactions_tag_travel |
+| Preferences | Work travel · tag saved | tags_travel_saved |
+| Receipts | OfficeLab scan · 1 page | scan_single_processing |
+| Receipts | OfficeLab · captured receipt | scan_single_review |
+| Receipts | Captured original · OfficeLab | scan_single_source |
+| Receipts | OfficeLab scan · 2 pages | scan_reordered_processing |
+| Receipts | OfficeLab · captured receipt | scan_reordered_review |
+| Receipts | Captured original · OfficeLab | scan_reordered_source |
+| Access | Finance · Retail ready | retail_configured |
+| Access | New Retail account | retail_account_new |
+| Access | Retail till | retail_account |
+| Access | Add Retail receipt | retail_capture |
+| Access | Retail parking · review | retail_receipt_review |
+| Access | Retail parking · ready | retail_receipt_ready |
+| Bookkeeping | {{appState.finance_day}} November · Main account | transactions_calendar_day |
+| Bookkeeping | OfficeLab · attached evidence | new_transaction_evidence |
+| Bookkeeping | Choose evidence for OfficeLab | new_transaction_evidence_pick |
+| Bookkeeping | Attach OfficeLab original | new_transaction_evidence_attach |
+| Bookkeeping | OfficeLab · evidence unlinked | new_transaction_evidence_unlinked |
+| Bookkeeping | OfficeLab · £120.00 | calendar_transaction |
+| Bookkeeping | Studio rent · £800.00 | calendar_rent_transaction |
+| Invoices | Invoice payment · £450.00 | calendar_invoice_payment |
+| Bookkeeping | Paper Depot refund · £24.60 | calendar_main_refund |
+| Bookkeeping | Link refund | calendar_refund |
+| Bookkeeping | Studio Power · £100.00 payment | calendar_power_payment |
+| Bookkeeping | OfficeLab · £120.00 | tag_studio_transaction |
+| Bookkeeping | Studio Power · £100.00 payment | tag_studio_power_payment |
+| Bookkeeping | OfficeLab · £120.00 | tag_november_transaction |
+| Bookkeeping | Harbour Cafe · £24.60 | tag_november_harbour_transaction |
+| Bookkeeping | OfficeLab · £120.00 | filtered_transaction |
+| Receipts | OfficeLab · attached original | evidence_view_edit |
+| Bookkeeping | OfficeLab.pdf | evidence_view_edit_download |
+| Receipts | OfficeLab · attached original | evidence_view_edit_2 |
+| Bookkeeping | OfficeLab.pdf | evidence_view_edit_2_download |
+| Receipts | OfficeLab · attached original | evidence_view_new |
+| Bookkeeping | OfficeLab.pdf | evidence_view_new_download |
+| Receipts | OfficeLab · attached original | evidence_view_new_2 |
+| Bookkeeping | OfficeLab.pdf | evidence_view_new_2_download |
 | Review | Receipts · review 1 | review_receipts_1 |
 | Review | Receipts · review 2 | review_receipts_2 |
 | Review | Receipts · review 3 | review_receipts_3 |
@@ -437,11 +490,14 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Review | Receipts · review 7 | review_receipts_7 |
 | Review | Receipts · review 8 | review_receipts_8 |
 | Review | Receipts · review 9 | review_receipts_9 |
+| Review | Receipts · review 10 | review_receipts_10 |
 | Review | Bookkeeping · review 1 | review_bookkeeping_1 |
 | Review | Bookkeeping · review 2 | review_bookkeeping_2 |
 | Review | Bookkeeping · review 3 | review_bookkeeping_3 |
 | Review | Bookkeeping · review 4 | review_bookkeeping_4 |
 | Review | Bookkeeping · review 5 | review_bookkeeping_5 |
+| Review | Bookkeeping · review 6 | review_bookkeeping_6 |
+| Review | Bookkeeping · review 7 | review_bookkeeping_7 |
 | Review | Reconciliation · review 1 | review_reconciliation_1 |
 | Review | Reconciliation · review 2 | review_reconciliation_2 |
 | Review | Invoices · review 1 | review_invoices_1 |
@@ -457,6 +513,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Review | Schedules · review 2 | review_schedules_2 |
 | Review | Imports · review 1 | review_imports_1 |
 | Review | Imports · review 2 | review_imports_2 |
+| Review | Imports · review 3 | review_imports_3 |
 | Review | Reports · review 1 | review_reports_1 |
 | Review | Preferences · review 1 | review_preferences_1 |
 | Review | Preferences · review 2 | review_preferences_2 |
@@ -467,6 +524,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Review | Agents · review 3 | review_agents_3 |
 | Review | Access · review 1 | review_access_1 |
 | Review | Access · review 2 | review_access_2 |
+| Review | Access · review 3 | review_access_3 |
 | Review | First use · review 1 | review_first_use_1 |
 | Review | List states · review 1 | review_list_states_1 |
 | Review | Rollout review · review 1 | review_rollout_review_1 |

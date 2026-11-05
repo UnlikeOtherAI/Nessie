@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11174
+        - id: row_11634
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11172
+            - id: button_11632
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: child_account
-            - id: icon_11173
+            - id: icon_11633
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11171
+            - id: heading_11631
               component: heading
               props:
                 text: Studio cash · new purchase
                 level: 1
-            - id: button_11170
+            - id: button_11630
               component: button
               props:
                 label: Chat
@@ -55,36 +55,36 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_child_transaction_new
-        - id: divider_11181
+        - id: divider_11641
           component: divider
           props: {}
-        - id: split_11180
+        - id: split_11640
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11179
+            - id: stack_11639
               component: stack
               props:
                 gap: 20
               children:
-                - id: input_3336
+                - id: input_3369
                   component: input
                   props:
                     label: Payee
                     value: Corner Shop
                     inputType: text
-                - id: input_3337
+                - id: input_3370
                   component: input
                   props:
                     label: Amount · GBP
                     value: "8.00"
                     inputType: text
-                - id: paragraph_3338
+                - id: paragraph_3371
                   component: paragraph
                   props:
                     text: "Account: Studio cash · child of Business accounts · Office supplies"
-                - id: button_3339
+                - id: button_3372
                   component: button
                   props:
                     label: Record £8.00 expense
@@ -101,7 +101,7 @@ page:
                       value: −£8.00
                     - type: navigation
                       targetRoute: child_transactions
-            - id: section_11178
+            - id: section_11638
               component: section
               props: {}
               surface: false
@@ -122,16 +122,16 @@ page:
                   sizeKey: help_size_child_transaction_new
                   collapsedKey: help_child_transaction_new
               children:
-                - id: heading_11175
+                - id: heading_11635
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11176
+                - id: paragraph_11636
                   component: paragraph
                   props:
                     text: Studio cash · new purchase
-                - id: button_11169
+                - id: button_11629
                   component: button
                   props:
                     label: Ask agent
@@ -156,7 +156,7 @@ page:
                       value: Studio cash · new purchase · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11177
+                - id: button_11637
                   component: button
                   props:
                     label: Close panel
@@ -170,13 +170,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11182
+        - id: text_11642
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11183
+        - id: button_11643
           component: button
           props:
             label: Switch team
@@ -187,7 +187,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11184
+        - id: nav_11644
           component: nav
           props:
             items:
@@ -213,7 +213,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11185
+        - id: nav_11645
           component: nav
           props:
             items:
@@ -230,11 +230,11 @@ page:
               - label: Transactions
                 route: transactions
                 icon: list
-                active: true
+                active: false
               - label: Accounts
                 route: accounts
                 icon: building-columns
-                active: false
+                active: true
               - label: Invoices
                 route: invoices
                 icon: file-invoice

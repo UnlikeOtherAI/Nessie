@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6108
+        - id: row_6464
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_6106
+            - id: icon_6462
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6105
+            - id: heading_6461
               component: heading
               props:
                 text: Scheduled entries
                 level: 1
-            - id: button_6107
+            - id: button_6463
               component: button
               props:
                 label: New schedule
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedule_new
-            - id: button_6104
+            - id: button_6460
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_schedules
-        - id: divider_6118
+        - id: divider_6474
           component: divider
           props: {}
-        - id: split_6117
+        - id: split_6473
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6116
+            - id: stack_6472
               component: stack
               props:
                 gap: 20
@@ -155,7 +155,7 @@ page:
                           component: icon
                           props:
                             name: chevron-right
-            - id: section_6115
+            - id: section_6471
               component: section
               props: {}
               surface: false
@@ -176,31 +176,31 @@ page:
                   sizeKey: help_size_schedules
                   collapsedKey: help_schedules
               children:
-                - id: heading_6109
+                - id: heading_6465
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6110
+                - id: paragraph_6466
                   component: paragraph
                   props:
                     text: >-
                       Schedules create dated bookkeeping entries, not bank payments. Review the next
                       occurrences, currency and account before saving. Pausing leaves existing entries intact;
                       missed entries require an explicit decision.
-                - id: divider_6111
+                - id: divider_6467
                   component: divider
                   props: {}
-                - id: heading_6112
+                - id: heading_6468
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6113
+                - id: paragraph_6469
                   component: paragraph
                   props:
                     text: Scheduled entries
-                - id: button_6103
+                - id: button_6459
                   component: button
                   props:
                     label: Ask agent
@@ -225,7 +225,7 @@ page:
                       value: Scheduled entries · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6114
+                - id: button_6470
                   component: button
                   props:
                     label: Close panel
@@ -236,10 +236,10 @@ page:
                       scope: app
                       stateKey: help_schedules
                       value: true
-        - id: divider_6119
+        - id: divider_6475
           component: divider
           props: {}
-        - id: section_6122
+        - id: section_6478
           component: section
           props:
             title: "Prototype only: show another state"
@@ -248,7 +248,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_6120
+            - id: button_6476
               component: button
               props:
                 label: No search matches
@@ -257,7 +257,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedules_no_matches
-            - id: button_6121
+            - id: button_6477
               component: button
               props:
                 label: Another list page
@@ -269,13 +269,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6123
+        - id: text_6479
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6124
+        - id: button_6480
           component: button
           props:
             label: Switch team
@@ -286,7 +286,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6125
+        - id: nav_6481
           component: nav
           props:
             items:
@@ -312,7 +312,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6126
+        - id: nav_6482
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18995
+        - id: row_20380
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18993
+            - id: button_20378
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_remainder_issued
-            - id: icon_18994
+            - id: icon_20379
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18992
+            - id: heading_20377
               component: heading
               props:
                 text: Payment · remaining-line INV-015
                 level: 1
               size:
                 width: 180
-            - id: button_18991
+            - id: button_20376
               component: button
               props:
                 label: Chat
@@ -57,16 +57,16 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19000
+        - id: divider_20385
           component: divider
           props: {}
-        - id: paragraph_3418
+        - id: paragraph_3451
           component: paragraph
           props:
             text: >-
               Actual amount received £60.00 GBP · Main account · 5 November. Check existing entries before
               creating a new one.
-        - id: button_3419
+        - id: button_3452
           component: button
           props:
             label: Review new £60.00 payment
@@ -78,13 +78,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19001
+        - id: text_20386
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19002
+        - id: button_20387
           component: button
           props:
             label: Switch team
@@ -95,7 +95,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19003
+        - id: button_20388
           component: button
           props:
             label: Finance menu
@@ -114,16 +114,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18996
+        - id: heading_20381
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18997
+        - id: paragraph_20382
           component: paragraph
           props:
             text: Payment · remaining-line INV-015
-        - id: button_18990
+        - id: button_20375
           component: button
           props:
             label: Ask agent
@@ -136,7 +136,7 @@ page:
               value: Payment · remaining-line INV-015 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18998
+        - id: button_20383
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18816
+        - id: row_20201
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18814
+            - id: button_20199
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_edit
-            - id: icon_18815
+            - id: icon_20200
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18813
+            - id: heading_20198
               component: heading
               props:
                 text: OfficeLab · attached evidence
                 level: 1
               size:
                 width: 180
-            - id: button_18812
+            - id: button_20197
               component: button
               props:
                 label: Chat
@@ -57,14 +57,14 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18821
+        - id: divider_20206
           component: divider
           props: {}
-        - id: paragraph_3351
+        - id: paragraph_3384
           component: paragraph
           props:
             text: OL-1082 · Main account · £120.00 · current unsaved transaction fields retained.
-        - id: section_3357
+        - id: section_3390
           component: section
           props: {}
           surface: false
@@ -75,39 +75,39 @@ page:
             align: center
           interaction:
             - type: navigation
-              targetRoute: m_linked_receipt_source
+              targetRoute: m_evidence_view_edit
           children:
-            - id: stack_3354
+            - id: stack_3387
               component: stack
               props:
                 gap: 4
               size:
                 width: 100%
               children:
-                - id: text_3352
+                - id: text_3385
                   component: text
                   props:
                     text: OL-1082 receipt
-                - id: text_3353
+                - id: text_3386
                   component: text
                   props:
                     text: Reviewed · original retained
                     variant: meta
-            - id: text_3355
+            - id: text_3388
               component: text
               props:
                 text: £120.00
               size:
                 width: 98
                 minWidth: 86
-            - id: icon_3356
+            - id: icon_3389
               component: icon
               props:
                 name: chevron-right
               size:
                 width: 16
                 minWidth: 16
-        - id: button_3358
+        - id: button_3391
           component: button
           props:
             label: Choose existing receipt
@@ -116,7 +116,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_evidence_pick
-        - id: button_3359
+        - id: button_3392
           component: button
           props:
             label: Attach another original
@@ -125,16 +125,20 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_evidence_attach
-        - id: button_3360
+        - id: button_3393
           component: button
           props:
             label: Unlink receipt only
             variant: secondary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: evidence_linked
+              value: false
             - type: navigation
               targetRoute: m_transaction_evidence_unlinked
-        - id: button_3361
+        - id: button_3394
           component: button
           props:
             label: Return to transaction
@@ -143,16 +147,26 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_edit
+        - id: paragraph_3709
+          component: paragraph
+          props:
+            text: No receipt linked. The source document remains in Receipts.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: evidence_linked
+              equals: false
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18822
+        - id: text_20207
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18823
+        - id: button_20208
           component: button
           props:
             label: Switch team
@@ -163,7 +177,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18824
+        - id: button_20209
           component: button
           props:
             label: Finance menu
@@ -182,16 +196,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18817
+        - id: heading_20202
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18818
+        - id: paragraph_20203
           component: paragraph
           props:
             text: OfficeLab · attached evidence
-        - id: button_18811
+        - id: button_20196
           component: button
           props:
             label: Ask agent
@@ -204,7 +218,7 @@ page:
               value: OfficeLab · attached evidence · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18819
+        - id: button_20204
           component: button
           props:
             label: Close panel

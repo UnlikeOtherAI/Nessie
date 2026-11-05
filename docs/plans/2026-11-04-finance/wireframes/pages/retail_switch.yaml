@@ -19,31 +19,31 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10289
+        - id: row_10695
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_10288
+            - id: icon_10694
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10287
+            - id: heading_10693
               component: heading
               props:
                 text: Available team
                 level: 1
-        - id: divider_10292
+        - id: divider_10698
           component: divider
           props: {}
-        - id: paragraph_3084
+        - id: paragraph_3104
           component: paragraph
           props:
             text: Retail is the only currently available team in this recovery example.
-        - id: button_3085
+        - id: button_3105
           component: button
           props:
             label: Continue in Retail
@@ -55,13 +55,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10293
+        - id: text_10699
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_10294
+        - id: button_10700
           component: button
           props:
             label: Switch team
@@ -72,7 +72,7 @@ page:
               targetRoute: retail_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10295
+        - id: nav_10701
           component: nav
           props:
             items:
@@ -98,7 +98,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10296
+        - id: nav_10702
           component: nav
           props:
             items:

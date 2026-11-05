@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19361
+        - id: row_21518
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19359
+            - id: button_21516
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_19360
+            - id: icon_21517
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19358
+            - id: heading_21515
               component: heading
               props:
                 text: Bookkeeping · review 5
                 level: 1
               size:
                 width: 180
-        - id: divider_19364
+        - id: divider_21521
           component: divider
           props: {}
-        - id: button_3606
+        - id: button_3920
           component: button
           props:
             label: 2 November · transactions
@@ -60,16 +60,16 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transactions_day
-        - id: button_3607
+        - id: button_3921
           component: button
           props:
-            label: Business travel · transactions
+            label: Studio · tagged transactions
             variant: link
             size: lg
           interaction:
             - type: navigation
               targetRoute: m_transactions_tag
-        - id: button_3608
+        - id: button_3922
           component: button
           props:
             label: Business accounts
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_business_accounts
-        - id: button_3609
+        - id: button_3923
           component: button
           props:
             label: New child account
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_child_account_new
-        - id: button_3610
+        - id: button_3924
           component: button
           props:
             label: Studio cash
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_child_account
-        - id: button_3611
+        - id: button_3925
           component: button
           props:
             label: Studio cash · new purchase
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_child_transaction_new
-        - id: button_3612
+        - id: button_3926
           component: button
           props:
             label: Studio cash · transactions
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_child_transactions
-        - id: button_3613
+        - id: button_3927
           component: button
           props:
             label: OfficeLab · attached evidence
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_evidence
-        - id: button_3614
+        - id: button_3928
           component: button
           props:
             label: Choose evidence for OfficeLab
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_evidence_pick
-        - id: button_3615
+        - id: button_3929
           component: button
           props:
             label: Attach OfficeLab original
@@ -141,12 +141,25 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_evidence_attach
-        - id: button_3616
+        - id: button_3930
           component: button
           props:
             label: OfficeLab · evidence unlinked
             variant: link
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: evidence_linked
+              value: false
             - type: navigation
               targetRoute: m_transaction_evidence_unlinked
+        - id: button_3931
+          component: button
+          props:
+            label: Train ticket · 5 Oct
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_travel_train

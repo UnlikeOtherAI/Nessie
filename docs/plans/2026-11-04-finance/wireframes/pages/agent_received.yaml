@@ -19,84 +19,81 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7744
+        - id: row_8099
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7742
+            - id: button_3485
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: "{{appState.finance_actor}} · conversation · Studio team"
-                - type: set_state
-                  scope: app
-                  stateKey: finance_task
-                  value: Back
-                - type: set_state
-                  scope: app
-                  stateKey: finance_actor
-                  value: CFO
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_7743
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: finance_actor
+                  equals: CFO
+            - id: button_3486
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_personal
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: finance_actor
+                  equals: Personal assistant
+            - id: icon_8098
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7741
+            - id: heading_8097
               component: heading
               props:
                 text: "{{appState.finance_actor}} · conversation"
                 level: 1
               stateBindings:
                 text: "{{appState.finance_actor}} · conversation"
-        - id: divider_7747
+        - id: divider_8102
           component: divider
           props: {}
-        - id: paragraph_3112
+        - id: paragraph_3132
           component: paragraph
           props:
             text: "{{appState.finance_context}}"
           stateBindings:
             text: "{{appState.finance_context}}"
-        - id: paragraph_3113
+        - id: paragraph_3133
           component: paragraph
           props:
             text: Your request remains attached to this record or selection in the current team.
-        - id: paragraph_3114
+        - id: paragraph_3134
           component: paragraph
           props:
             text: "Requested action: {{appState.finance_task}}"
           stateBindings:
             text: "Requested action: {{appState.finance_task}}"
-        - id: button_3116
+        - id: button_3136
           component: button
           props:
             label: Continue conversation
             variant: secondary
             size: lg
           interaction:
-            - type: set_state
-              scope: app
-              stateKey: finance_context
-              value: "{{appState.finance_actor}} · conversation · Studio team"
-            - type: set_state
-              scope: app
-              stateKey: finance_task
-              value: Continue conversation
-            - type: set_state
-              scope: app
-              stateKey: finance_actor
-              value: CFO
             - type: navigation
               targetRoute: agent_request
           visibility:
@@ -105,7 +102,7 @@ page:
               scope: app
               key: finance_actor
               equals: CFO
-        - id: button_3117
+        - id: button_3137
           component: button
           props:
             label: Continue conversation
@@ -120,10 +117,10 @@ page:
               scope: app
               key: finance_actor
               equals: Personal assistant
-        - id: divider_7748
+        - id: divider_8103
           component: divider
           props: {}
-        - id: section_7752
+        - id: section_8107
           component: section
           props:
             title: "Prototype only: show another state"
@@ -132,7 +129,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_7749
+            - id: button_8104
               component: button
               props:
                 label: Receipt-category proposal for three selected receipts
@@ -141,7 +138,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_review
-            - id: button_7750
+            - id: button_8105
               component: button
               props:
                 label: File request for ready receipts
@@ -150,7 +147,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_export
-            - id: button_7751
+            - id: button_8106
               component: button
               props:
                 label: Custom chart request
@@ -162,13 +159,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7753
+        - id: text_8108
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7754
+        - id: button_8109
           component: button
           props:
             label: Switch team
@@ -179,7 +176,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7755
+        - id: nav_8110
           component: nav
           props:
             items:
@@ -205,7 +202,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7756
+        - id: nav_8111
           component: nav
           props:
             items:

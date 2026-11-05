@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18592
+        - id: row_19977
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18590
+            - id: button_19975
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_payment_overage_review
-            - id: icon_18591
+            - id: icon_19976
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18589
+            - id: heading_19974
               component: heading
               props:
                 text: INV-014 paid · £50.00 unallocated
                 level: 1
               size:
                 width: 180
-            - id: button_18588
+            - id: button_19973
               component: button
               props:
                 label: Chat
@@ -57,16 +57,16 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18597
+        - id: divider_19982
           component: divider
           props: {}
-        - id: paragraph_3251
+        - id: paragraph_3284
           component: paragraph
           props:
             text: >-
               The £800.00 incoming bank entry is retained once. £750.00 completed INV-014; £50.00 remains
               unallocated.
-        - id: button_3252
+        - id: button_3285
           component: button
           props:
             label: Return to invoice
@@ -78,13 +78,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18598
+        - id: text_19983
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18599
+        - id: button_19984
           component: button
           props:
             label: Switch team
@@ -95,7 +95,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18600
+        - id: button_19985
           component: button
           props:
             label: Finance menu
@@ -114,16 +114,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18593
+        - id: heading_19978
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18594
+        - id: paragraph_19979
           component: paragraph
           props:
             text: INV-014 paid · £50.00 unallocated
-        - id: button_18587
+        - id: button_19972
           component: button
           props:
             label: Ask agent
@@ -136,7 +136,7 @@ page:
               value: INV-014 paid · £50.00 unallocated · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18595
+        - id: button_19980
           component: button
           props:
             label: Close panel

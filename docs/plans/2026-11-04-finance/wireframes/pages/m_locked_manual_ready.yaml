@@ -1,0 +1,161 @@
+documentType: page
+specVersion: "1.1"
+id: m_locked_manual_ready
+page:
+  id: m_locked_manual_ready
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_19114
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_19112
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_locked_manual_review
+            - id: icon_19113
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_19111
+              component: heading
+              props:
+                text: RR-023 · manually reviewed
+                level: 1
+              size:
+                width: 180
+            - id: button_19110
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_19119
+          component: divider
+          props: {}
+        - id: badge_3077
+          component: badge
+          props:
+            text: Ready
+            variant: outline
+        - id: paragraph_3078
+          component: paragraph
+          props:
+            text: >-
+              Manually reviewed against paper: £180.00 GBP. Original Locked_invoice.pdf is retained but still
+              encrypted. No payment or account entry has been created.
+        - id: button_3079
+          component: button
+          props:
+            label: Review manual details
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_locked_manual_review
+        - id: button_3080
+          component: button
+          props:
+            label: Replace encrypted original
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_locked_replace
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_19120
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_19121
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_19122
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_19115
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_19116
+          component: paragraph
+          props:
+            text: RR-023 · manually reviewed
+        - id: button_19109
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: RR-023 · manually reviewed · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_19117
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

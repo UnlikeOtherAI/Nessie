@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10457
+        - id: row_10863
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10455
+            - id: button_10861
               component: button
               props:
                 label: Back
@@ -35,36 +35,36 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: report_income
-            - id: icon_10456
+            - id: icon_10862
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10454
+            - id: heading_10860
               component: heading
               props:
                 text: CFO · income and spending
                 level: 1
-        - id: divider_10460
+        - id: divider_10866
           component: divider
           props: {}
-        - id: paragraph_3124
+        - id: paragraph_3144
           component: paragraph
           props:
             text: >-
               Studio · 1–4 November 2026 · transaction dates · GBP · transfers excluded. Income £450.00; net
               spending £1,008.00; difference −£558.00. The €29.00 entry is excluded without its dated rate.
-        - id: input_3125
+        - id: input_3145
           component: input
           props:
             label: Question or requested file
             value: Explain the difference and include the source transactions.
             inputType: text
-        - id: paragraph_3126
+        - id: paragraph_3146
           component: paragraph
           props:
             text: The report filters and exclusions remain attached. No receipt categories will be changed.
-        - id: button_3127
+        - id: button_3147
           component: button
           props:
             label: Review source transactions
@@ -73,7 +73,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: transactions
-        - id: button_3128
+        - id: button_3148
           component: button
           props:
             label: Return to report
@@ -85,13 +85,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10461
+        - id: text_10867
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10462
+        - id: button_10868
           component: button
           props:
             label: Switch team
@@ -102,7 +102,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10463
+        - id: nav_10869
           component: nav
           props:
             items:
@@ -128,7 +128,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10464
+        - id: nav_10870
           component: nav
           props:
             items:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9184
+        - id: row_9539
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9182
+            - id: button_9537
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_credited
-            - id: icon_9183
+            - id: icon_9538
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9181
+            - id: heading_9536
               component: heading
               props:
                 text: INV-014 · refund recorded
                 level: 1
-            - id: button_9180
+            - id: button_9535
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_customer_refund_done
-        - id: divider_9191
+        - id: divider_9546
           component: divider
           props: {}
-        - id: split_9190
+        - id: split_9545
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9189
+            - id: stack_9544
               component: stack
               props:
                 gap: 20
@@ -83,7 +83,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_history
-            - id: section_9188
+            - id: section_9543
               component: section
               props: {}
               surface: false
@@ -104,16 +104,16 @@ page:
                   sizeKey: help_size_customer_refund_done
                   collapsedKey: help_customer_refund_done
               children:
-                - id: heading_9185
+                - id: heading_9540
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9186
+                - id: paragraph_9541
                   component: paragraph
                   props:
                     text: INV-014 · refund recorded
-                - id: button_9179
+                - id: button_9534
                   component: button
                   props:
                     label: Ask agent
@@ -138,7 +138,7 @@ page:
                       value: INV-014 · refund recorded · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9187
+                - id: button_9542
                   component: button
                   props:
                     label: Close panel
@@ -152,13 +152,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9192
+        - id: text_9547
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9193
+        - id: button_9548
           component: button
           props:
             label: Switch team
@@ -169,7 +169,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9194
+        - id: nav_9549
           component: nav
           props:
             items:
@@ -195,7 +195,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9195
+        - id: nav_9550
           component: nav
           props:
             items:

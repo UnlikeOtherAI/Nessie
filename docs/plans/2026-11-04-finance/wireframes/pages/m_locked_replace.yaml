@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17557
+        - id: row_18840
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17555
+            - id: button_18838
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload_partial
-            - id: icon_17556
+            - id: icon_18839
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17554
+            - id: heading_18837
               component: heading
               props:
                 text: Replace locked invoice
                 level: 1
               size:
                 width: 180
-            - id: button_17553
+            - id: button_18836
               component: button
               props:
                 label: Chat
@@ -57,9 +57,15 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17562
+        - id: divider_18845
           component: divider
           props: {}
+        - id: paragraph_3081
+          component: paragraph
+          props:
+            text: >-
+              Replace only Locked_invoice.pdf, retaining this document identity and its previous source
+              history.
         - id: paragraph_3000
           component: paragraph
           props:
@@ -87,13 +93,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17563
+        - id: text_18846
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17564
+        - id: button_18847
           component: button
           props:
             label: Switch team
@@ -104,7 +110,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17565
+        - id: button_18848
           component: button
           props:
             label: Finance menu
@@ -123,16 +129,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17558
+        - id: heading_18841
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17559
+        - id: paragraph_18842
           component: paragraph
           props:
             text: Replace locked invoice
-        - id: button_17552
+        - id: button_18835
           component: button
           props:
             label: Ask agent
@@ -145,7 +151,7 @@ page:
               value: Replace locked invoice · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17560
+        - id: button_18843
           component: button
           props:
             label: Close panel

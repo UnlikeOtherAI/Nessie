@@ -19,45 +19,33 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7142
+        - id: row_7498
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7140
+            - id: button_7496
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: finance_context
-                  value: Creating your file · Studio team
-                - type: set_state
-                  scope: app
-                  stateKey: finance_task
-                  value: Back
-                - type: set_state
-                  scope: app
-                  stateKey: finance_actor
-                  value: CFO
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_7141
+            - id: icon_7497
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7139
+            - id: heading_7495
               component: heading
               props:
                 text: Creating your file
                 level: 1
-        - id: divider_7145
+        - id: divider_7501
           component: divider
           props: {}
         - id: progress_1678
@@ -86,10 +74,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview
-        - id: divider_7146
+        - id: divider_7502
           component: divider
           props: {}
-        - id: section_7148
+        - id: section_7504
           component: section
           props:
             title: "Prototype only: show another state"
@@ -98,7 +86,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_7147
+            - id: button_7503
               component: button
               props:
                 label: File ready
@@ -110,13 +98,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7149
+        - id: text_7505
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7150
+        - id: button_7506
           component: button
           props:
             label: Switch team
@@ -127,7 +115,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7151
+        - id: nav_7507
           component: nav
           props:
             items:
@@ -153,7 +141,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7152
+        - id: nav_7508
           component: nav
           props:
             items:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5669
+        - id: row_6025
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5667
+            - id: button_6023
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_5668
+            - id: icon_6024
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5666
+            - id: heading_6022
               component: heading
               props:
                 text: New invoice
                 level: 1
-            - id: button_5665
+            - id: button_6021
               component: button
               props:
                 label: Help / chat
@@ -55,19 +55,55 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_new
-        - id: divider_5679
+        - id: divider_6035
           component: divider
           props: {}
-        - id: split_5678
+        - id: split_6034
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5677
+            - id: stack_6033
               component: stack
               props:
                 gap: 20
               children:
+                - id: section_3476
+                  component: section
+                  props:
+                    title: Included invoice lines
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: table_3474
+                      component: table
+                      props:
+                        columns:
+                          - key: c0
+                            label: Line
+                          - key: c1
+                            label: Net
+                          - key: c2
+                            label: VAT
+                          - key: c3
+                            label: Total
+                        rows:
+                          - c0: Design services
+                            c1: £450.00
+                            c2: £90.00
+                            c3: £540.00
+                          - c0: Printed handbook
+                            c1: £60.00
+                            c2: £0.00
+                            c3: £60.00
+                    - id: paragraph_3475
+                      component: paragraph
+                      props:
+                        text: >-
+                          Both lines are included before saving: net £510.00 · VAT £90.00 · total £600.00. Use
+                          Edit lines to remove or change either line.
                 - id: section_2320
                   component: section
                   props: {}
@@ -177,7 +213,7 @@ page:
                 - id: paragraph_941
                   component: paragraph
                   props:
-                    text: Net £500.00 · VAT £100.00 · Total £600.00
+                    text: Net £510.00 · VAT £90.00 · Total £600.00
                 - id: row_944
                   component: row
                   props:
@@ -215,13 +251,13 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: invoice_preview
-                - id: paragraph_3385
+                - id: paragraph_3418
                   component: paragraph
                   props:
                     text: >-
                       This sample also includes Printed handbook · net £60.00 · zero rated. Edit both lines
                       before issuing.
-            - id: section_5676
+            - id: section_6032
               component: section
               props: {}
               surface: false
@@ -242,31 +278,31 @@ page:
                   sizeKey: help_size_invoice_new
                   collapsedKey: help_invoice_new
               children:
-                - id: heading_5670
+                - id: heading_6026
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5671
+                - id: paragraph_6027
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_5672
+                - id: divider_6028
                   component: divider
                   props: {}
-                - id: heading_5673
+                - id: heading_6029
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5674
+                - id: paragraph_6030
                   component: paragraph
                   props:
                     text: New invoice
-                - id: button_5664
+                - id: button_6020
                   component: button
                   props:
                     label: Ask agent
@@ -291,7 +327,7 @@ page:
                       value: New invoice · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5675
+                - id: button_6031
                   component: button
                   props:
                     label: Close panel
@@ -305,13 +341,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5680
+        - id: text_6036
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5681
+        - id: button_6037
           component: button
           props:
             label: Switch team
@@ -322,7 +358,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5682
+        - id: nav_6038
           component: nav
           props:
             items:
@@ -348,7 +384,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5683
+        - id: nav_6039
           component: nav
           props:
             items:

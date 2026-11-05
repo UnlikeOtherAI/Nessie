@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11582
+        - id: row_12042
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11580
+            - id: button_12040
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_design_issued
-            - id: icon_11581
+            - id: icon_12041
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11579
+            - id: heading_12039
               component: heading
               props:
                 text: INV-015.pdf · £540.00
                 level: 1
-            - id: button_11578
+            - id: button_12038
               component: button
               props:
                 label: Chat
@@ -55,26 +55,26 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_pdf
-        - id: divider_11589
+        - id: divider_12049
           component: divider
           props: {}
-        - id: split_11588
+        - id: split_12048
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11587
+            - id: stack_12047
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3416
+                - id: paragraph_3449
                   component: paragraph
                   props:
                     text: >-
                       Design services · net £450.00 · VAT £90.00 · total £540.00 GBP · Oak & Co · due 18
                       November.
-                - id: button_3417
+                - id: button_3450
                   component: button
                   props:
                     label: Return to remaining-line invoice
@@ -83,7 +83,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_design_issued
-            - id: section_11586
+            - id: section_12046
               component: section
               props: {}
               surface: false
@@ -104,16 +104,16 @@ page:
                   sizeKey: help_size_invoice_design_pdf
                   collapsedKey: help_invoice_design_pdf
               children:
-                - id: heading_11583
+                - id: heading_12043
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11584
+                - id: paragraph_12044
                   component: paragraph
                   props:
                     text: INV-015.pdf · £540.00
-                - id: button_11577
+                - id: button_12037
                   component: button
                   props:
                     label: Ask agent
@@ -138,7 +138,7 @@ page:
                       value: INV-015.pdf · £540.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11585
+                - id: button_12045
                   component: button
                   props:
                     label: Close panel
@@ -152,13 +152,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11590
+        - id: text_12050
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11591
+        - id: button_12051
           component: button
           props:
             label: Switch team
@@ -169,7 +169,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11592
+        - id: nav_12052
           component: nav
           props:
             items:
@@ -195,7 +195,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11593
+        - id: nav_12053
           component: nav
           props:
             items:

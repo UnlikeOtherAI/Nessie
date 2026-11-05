@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11038
+        - id: row_11498
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11036
+            - id: button_11496
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: paid_refund_pick
-            - id: icon_11037
+            - id: icon_11497
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11035
+            - id: heading_11495
               component: heading
               props:
                 text: INV-014 · refund recorded
                 level: 1
-            - id: button_11034
+            - id: button_11494
               component: button
               props:
                 label: Chat
@@ -55,26 +55,26 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_paid_refund_done
-        - id: divider_11045
+        - id: divider_11505
           component: divider
           props: {}
-        - id: split_11044
+        - id: split_11504
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11043
+            - id: stack_11503
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3274
+                - id: paragraph_3307
                   component: paragraph
                   props:
                     text: >-
                       £1,200.00 refund linked once. Original invoice, full credit and both incoming payments
                       remain in history.
-                - id: button_3275
+                - id: button_3308
                   component: button
                   props:
                     label: View invoice history
@@ -83,7 +83,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_history
-            - id: section_11042
+            - id: section_11502
               component: section
               props: {}
               surface: false
@@ -104,16 +104,16 @@ page:
                   sizeKey: help_size_paid_refund_done
                   collapsedKey: help_paid_refund_done
               children:
-                - id: heading_11039
+                - id: heading_11499
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11040
+                - id: paragraph_11500
                   component: paragraph
                   props:
                     text: INV-014 · refund recorded
-                - id: button_11033
+                - id: button_11493
                   component: button
                   props:
                     label: Ask agent
@@ -138,7 +138,7 @@ page:
                       value: INV-014 · refund recorded · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11041
+                - id: button_11501
                   component: button
                   props:
                     label: Close panel
@@ -152,13 +152,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11046
+        - id: text_11506
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11047
+        - id: button_11507
           component: button
           props:
             label: Switch team
@@ -169,7 +169,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11048
+        - id: nav_11508
           component: nav
           props:
             items:
@@ -195,7 +195,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11049
+        - id: nav_11509
           component: nav
           props:
             items:

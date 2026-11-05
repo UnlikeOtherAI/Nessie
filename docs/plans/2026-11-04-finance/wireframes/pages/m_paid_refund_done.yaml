@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18676
+        - id: row_20061
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18674
+            - id: button_20059
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_paid_refund_pick
-            - id: icon_18675
+            - id: icon_20060
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18673
+            - id: heading_20058
               component: heading
               props:
                 text: INV-014 · refund recorded
                 level: 1
               size:
                 width: 180
-            - id: button_18672
+            - id: button_20057
               component: button
               props:
                 label: Chat
@@ -57,16 +57,16 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18681
+        - id: divider_20066
           component: divider
           props: {}
-        - id: paragraph_3274
+        - id: paragraph_3307
           component: paragraph
           props:
             text: >-
               £1,200.00 refund linked once. Original invoice, full credit and both incoming payments remain in
               history.
-        - id: button_3275
+        - id: button_3308
           component: button
           props:
             label: View invoice history
@@ -78,13 +78,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18682
+        - id: text_20067
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18683
+        - id: button_20068
           component: button
           props:
             label: Switch team
@@ -95,7 +95,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18684
+        - id: button_20069
           component: button
           props:
             label: Finance menu
@@ -114,16 +114,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18677
+        - id: heading_20062
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18678
+        - id: paragraph_20063
           component: paragraph
           props:
             text: INV-014 · refund recorded
-        - id: button_18671
+        - id: button_20056
           component: button
           props:
             label: Ask agent
@@ -136,7 +136,7 @@ page:
               value: INV-014 · refund recorded · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18679
+        - id: button_20064
           component: button
           props:
             label: Close panel

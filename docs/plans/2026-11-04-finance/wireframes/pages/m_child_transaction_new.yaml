@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18788
+        - id: row_20173
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18786
+            - id: button_20171
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_child_account
-            - id: icon_18787
+            - id: icon_20172
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18785
+            - id: heading_20170
               component: heading
               props:
                 text: Studio cash · new purchase
                 level: 1
               size:
                 width: 180
-            - id: button_18784
+            - id: button_20169
               component: button
               props:
                 label: Chat
@@ -57,26 +57,26 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18793
+        - id: divider_20178
           component: divider
           props: {}
-        - id: input_3336
+        - id: input_3369
           component: input
           props:
             label: Payee
             value: Corner Shop
             inputType: text
-        - id: input_3337
+        - id: input_3370
           component: input
           props:
             label: Amount · GBP
             value: "8.00"
             inputType: text
-        - id: paragraph_3338
+        - id: paragraph_3371
           component: paragraph
           props:
             text: "Account: Studio cash · child of Business accounts · Office supplies"
-        - id: button_3339
+        - id: button_3372
           component: button
           props:
             label: Record £8.00 expense
@@ -96,13 +96,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18794
+        - id: text_20179
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18795
+        - id: button_20180
           component: button
           props:
             label: Switch team
@@ -113,7 +113,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18796
+        - id: button_20181
           component: button
           props:
             label: Finance menu
@@ -132,16 +132,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18789
+        - id: heading_20174
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18790
+        - id: paragraph_20175
           component: paragraph
           props:
             text: Studio cash · new purchase
-        - id: button_18783
+        - id: button_20168
           component: button
           props:
             label: Ask agent
@@ -154,7 +154,7 @@ page:
               value: Studio cash · new purchase · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18791
+        - id: button_20176
           component: button
           props:
             label: Close panel

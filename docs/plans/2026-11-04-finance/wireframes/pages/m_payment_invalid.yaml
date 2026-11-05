@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15551
+        - id: row_16835
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15549
+            - id: button_16833
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_payment_new
-            - id: icon_15550
+            - id: icon_16834
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15548
+            - id: heading_16832
               component: heading
               props:
                 text: Check payment amount
                 level: 1
               size:
                 width: 180
-            - id: button_15547
+            - id: button_16831
               component: button
               props:
                 label: Help / chat
@@ -57,17 +57,17 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15559
+        - id: divider_16843
           component: divider
           props: {}
-        - id: alert_3253
+        - id: alert_3286
           component: alert
           props:
             text: >-
               The amount applied to INV-014 cannot exceed its £750.00 remaining balance. Keep the true bank
               receipt amount.
             variant: warning
-        - id: button_3254
+        - id: button_3287
           component: button
           props:
             label: Allocate the £800.00 receipt
@@ -76,7 +76,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_payment_overage
-        - id: button_3255
+        - id: button_3288
           component: button
           props:
             label: Correct the proposed allocation
@@ -88,13 +88,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15560
+        - id: text_16844
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15561
+        - id: button_16845
           component: button
           props:
             label: Switch team
@@ -105,7 +105,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15562
+        - id: button_16846
           component: button
           props:
             label: Finance menu
@@ -124,31 +124,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_15552
+        - id: heading_16836
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15553
+        - id: paragraph_16837
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_15554
+        - id: divider_16838
           component: divider
           props: {}
-        - id: heading_15555
+        - id: heading_16839
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15556
+        - id: paragraph_16840
           component: paragraph
           props:
             text: Check payment amount
-        - id: button_15546
+        - id: button_16830
           component: button
           props:
             label: Ask agent
@@ -161,7 +161,7 @@ page:
               value: Check payment amount · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15557
+        - id: button_16841
           component: button
           props:
             label: Close panel

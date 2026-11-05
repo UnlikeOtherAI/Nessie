@@ -1,0 +1,453 @@
+documentType: page
+specVersion: "1.1"
+id: m_transactions_calendar_day
+page:
+  id: m_transactions_calendar_day
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_20961
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_20959
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction_calendar
+            - id: icon_20960
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_20958
+              component: heading
+              props:
+                text: "{{appState.finance_day}} November · Main account"
+                level: 1
+              size:
+                width: 180
+              stateBindings:
+                text: "{{appState.finance_day}} November · Main account"
+            - id: button_20957
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_20966
+          component: divider
+          props: {}
+        - id: paragraph_3664
+          component: paragraph
+          props:
+            text: Main account · GBP · transaction dates · selected day {{appState.finance_day}} November 2026
+          stateBindings:
+            text: Main account · GBP · transaction dates · selected day {{appState.finance_day}} November 2026
+        - id: section_3683
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 0
+            separators: between
+          children:
+            - id: section_3670
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_calendar_rent_transaction
+              children:
+                - id: stack_3667
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_3665
+                      component: text
+                      props:
+                        text: Studio rent
+                    - id: text_3666
+                      component: text
+                      props:
+                        text: 1 Nov
+                        variant: meta
+                - id: text_3668
+                  component: text
+                  props:
+                    text: −£800.00
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_3669
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: section_3676
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_calendar_invoice_payment
+              children:
+                - id: stack_3673
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_3671
+                      component: text
+                      props:
+                        text: Oak & Co INV-014
+                    - id: text_3672
+                      component: text
+                      props:
+                        text: 1 Nov
+                        variant: meta
+                - id: text_3674
+                  component: text
+                  props:
+                    text: +£450.00
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_3675
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: section_3682
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_calendar_main_refund
+              children:
+                - id: stack_3679
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_3677
+                      component: text
+                      props:
+                        text: Paper Depot refund
+                    - id: text_3678
+                      component: text
+                      props:
+                        text: 1 Nov
+                        variant: meta
+                - id: text_3680
+                  component: text
+                  props:
+                    text: +£24.60
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_3681
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: finance_day_group
+              equals: "1"
+        - id: section_3689
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_calendar_transaction
+          children:
+            - id: stack_3686
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_3684
+                  component: text
+                  props:
+                    text: OfficeLab OL-1082
+                - id: text_3685
+                  component: text
+                  props:
+                    text: 2 Nov
+                    variant: meta
+            - id: text_3687
+              component: text
+              props:
+                text: −£120.00
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_3688
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: finance_day_group
+              equals: "2"
+        - id: section_3702
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 0
+            separators: between
+          children:
+            - id: section_3695
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_calendar_refund
+              children:
+                - id: stack_3692
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_3690
+                      component: text
+                      props:
+                        text: OfficeLab refund
+                    - id: text_3691
+                      component: text
+                      props:
+                        text: 3 Nov
+                        variant: meta
+                - id: text_3693
+                  component: text
+                  props:
+                    text: +£12.00
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_3694
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: section_3701
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_calendar_power_payment
+              children:
+                - id: stack_3698
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_3696
+                      component: text
+                      props:
+                        text: Studio Power SP224A
+                    - id: text_3697
+                      component: text
+                      props:
+                        text: 3 Nov
+                        variant: meta
+                - id: text_3699
+                  component: text
+                  props:
+                    text: −£100.00
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_3700
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: finance_day_group
+              equals: "3"
+        - id: paragraph_3703
+          component: paragraph
+          props:
+            text: No Main-account transactions on this day.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: finance_day_group
+              equals: empty
+        - id: button_3704
+          component: button
+          props:
+            label: Back to calendar
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_transaction_calendar
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_20967
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_20968
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_20969
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_20962
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_20963
+          component: paragraph
+          props:
+            text: "{{appState.finance_day}} November · Main account"
+        - id: button_20956
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: "{{appState.finance_day}} November · Main account · Studio team"
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_20964
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

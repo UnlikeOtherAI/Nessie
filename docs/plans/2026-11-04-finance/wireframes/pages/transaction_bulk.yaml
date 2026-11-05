@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7920
+        - id: row_8275
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7918
+            - id: button_8273
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_7919
+            - id: icon_8274
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7917
+            - id: heading_8272
               component: heading
               props:
                 text: Update selected transactions
                 level: 1
-            - id: button_7916
+            - id: button_8271
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_bulk
-        - id: divider_7927
+        - id: divider_8282
           component: divider
           props: {}
-        - id: split_7926
+        - id: split_8281
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7925
+            - id: stack_8280
               component: stack
               props:
                 gap: 20
@@ -72,7 +72,7 @@ page:
                   component: paragraph
                   props:
                     text: 2 selected transactions from Main account · GBP
-                - id: table_3226
+                - id: table_3259
                   component: table
                   props:
                     columns:
@@ -141,7 +141,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transactions
-            - id: section_7924
+            - id: section_8279
               component: section
               props: {}
               surface: false
@@ -162,16 +162,16 @@ page:
                   sizeKey: help_size_transaction_bulk
                   collapsedKey: help_transaction_bulk
               children:
-                - id: heading_7921
+                - id: heading_8276
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7922
+                - id: paragraph_8277
                   component: paragraph
                   props:
                     text: Update selected transactions
-                - id: button_7915
+                - id: button_8270
                   component: button
                   props:
                     label: Ask agent
@@ -196,7 +196,7 @@ page:
                       value: Update selected transactions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7923
+                - id: button_8278
                   component: button
                   props:
                     label: Close panel
@@ -210,13 +210,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7928
+        - id: text_8283
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7929
+        - id: button_8284
           component: button
           props:
             label: Switch team
@@ -227,7 +227,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7930
+        - id: nav_8285
           component: nav
           props:
             items:
@@ -253,7 +253,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7931
+        - id: nav_8286
           component: nav
           props:
             items:

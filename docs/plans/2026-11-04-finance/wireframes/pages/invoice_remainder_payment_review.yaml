@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11412
+        - id: row_11872
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11410
+            - id: button_11870
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_remainder_payment
-            - id: icon_11411
+            - id: icon_11871
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11409
+            - id: heading_11869
               component: heading
               props:
                 text: Review £60.00 incoming entry
                 level: 1
-            - id: button_11408
+            - id: button_11868
               component: button
               props:
                 label: Chat
@@ -55,26 +55,26 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_remainder_payment_review
-        - id: divider_11419
+        - id: divider_11879
           component: divider
           props: {}
-        - id: split_11418
+        - id: split_11878
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11417
+            - id: stack_11877
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3420
+                - id: paragraph_3453
                   component: paragraph
                   props:
                     text: >-
                       Create one new £60.00 GBP incoming Main-account transaction dated 5 November and
                       allocate it to INV-015. Do not use this action if the bank entry already exists.
-                - id: button_3421
+                - id: button_3454
                   component: button
                   props:
                     label: Create and allocate £60.00
@@ -95,7 +95,7 @@ page:
                       value: Paid · £0.00 outstanding · £60.00 invoice
                     - type: navigation
                       targetRoute: invoice_remainder_paid
-            - id: section_11416
+            - id: section_11876
               component: section
               props: {}
               surface: false
@@ -116,16 +116,16 @@ page:
                   sizeKey: help_size_invoice_remainder_payment_review
                   collapsedKey: help_invoice_remainder_payment_review
               children:
-                - id: heading_11413
+                - id: heading_11873
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11414
+                - id: paragraph_11874
                   component: paragraph
                   props:
                     text: Review £60.00 incoming entry
-                - id: button_11407
+                - id: button_11867
                   component: button
                   props:
                     label: Ask agent
@@ -150,7 +150,7 @@ page:
                       value: Review £60.00 incoming entry · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11415
+                - id: button_11875
                   component: button
                   props:
                     label: Close panel
@@ -164,13 +164,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11420
+        - id: text_11880
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11421
+        - id: button_11881
           component: button
           props:
             label: Switch team
@@ -181,7 +181,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11422
+        - id: nav_11882
           component: nav
           props:
             items:
@@ -207,7 +207,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11423
+        - id: nav_11883
           component: nav
           props:
             items:

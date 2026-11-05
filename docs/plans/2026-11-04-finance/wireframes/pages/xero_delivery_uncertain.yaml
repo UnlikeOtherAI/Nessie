@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10522
+        - id: row_10928
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10520
+            - id: button_10926
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_xero
-            - id: icon_10521
+            - id: icon_10927
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10519
+            - id: heading_10925
               component: heading
               props:
                 text: Check Xero draft
                 level: 1
-        - id: divider_10525
+        - id: divider_10931
           component: divider
           props: {}
-        - id: alert_3144
+        - id: alert_3164
           component: alert
           props:
             text: >-
               The OL-1082 £120.00 draft request may already exist in Xero. Check the delivery reference before
               retrying.
             variant: warning
-        - id: button_3145
+        - id: button_3165
           component: button
           props:
             label: Check existing outcome
@@ -64,7 +64,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_xero_sent
-        - id: button_3146
+        - id: button_3166
           component: button
           props:
             label: Return to reviewed request
@@ -76,13 +76,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10526
+        - id: text_10932
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10527
+        - id: button_10933
           component: button
           props:
             label: Switch team
@@ -93,7 +93,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10528
+        - id: nav_10934
           component: nav
           props:
             items:
@@ -119,7 +119,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10529
+        - id: nav_10935
           component: nav
           props:
             items:

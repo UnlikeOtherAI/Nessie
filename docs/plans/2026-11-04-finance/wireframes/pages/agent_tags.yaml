@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10470
+        - id: row_10876
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10468
+            - id: button_10874
               component: button
               props:
                 label: Back
@@ -35,40 +35,46 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: tags
-            - id: icon_10469
+            - id: icon_10875
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10467
+            - id: heading_10873
               component: heading
               props:
                 text: CFO · organise tags
                 level: 1
-        - id: divider_10473
+        - id: divider_10879
           component: divider
           props: {}
-        - id: paragraph_3129
+        - id: paragraph_3562
           component: paragraph
           props:
             text: >-
-              Studio tags: November and Business travel. Proposed rename: Business travel → Work travel. Show
-              affected transactions before applying; amounts and categories do not change.
-        - id: table_3130
+              Rename Business travel → Work travel on these three actual October transactions. Amounts and
+              categories do not change.
+        - id: table_3563
           component: table
           props:
             columns:
               - key: c0
                 label: Record
               - key: c1
-                label: Current tag
+                label: Account
               - key: c2
-                label: Proposed tag
+                label: Amount
             rows:
-              - c0: Eurotrain ET-432
-                c1: Business travel
-                c2: Work travel
-        - id: button_3131
+              - c0: Train ticket · 5 Oct
+                c1: Main account
+                c2: £28.00
+              - c0: Local transport · 18 Oct
+                c1: Main account
+                c2: £15.00
+              - c0: Taxi · 22 Oct
+                c1: Company card
+                c2: £14.00
+        - id: button_3564
           component: button
           props:
             label: Keep current tags
@@ -77,25 +83,29 @@ page:
           interaction:
             - type: navigation
               targetRoute: tags
-        - id: button_3132
+        - id: button_3565
           component: button
           props:
             label: Apply reviewed tag rename
             variant: primary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: travel_tag
+              value: Work travel
             - type: navigation
-              targetRoute: tags_saved
+              targetRoute: tags_travel_saved
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10474
+        - id: text_10880
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10475
+        - id: button_10881
           component: button
           props:
             label: Switch team
@@ -106,7 +116,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10476
+        - id: nav_10882
           component: nav
           props:
             items:
@@ -132,7 +142,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10477
+        - id: nav_10883
           component: nav
           props:
             items:

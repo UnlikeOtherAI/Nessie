@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10868
+        - id: row_11328
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10866
+            - id: button_11326
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: payment_new_013
-            - id: icon_10867
+            - id: icon_11327
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10865
+            - id: heading_11325
               component: heading
               props:
                 text: Existing payment · INV-013
                 level: 1
-            - id: button_10864
+            - id: button_11324
               component: button
               props:
                 label: Chat
@@ -55,26 +55,26 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_payment_pick_013
-        - id: divider_10875
+        - id: divider_11335
           component: divider
           props: {}
-        - id: split_10874
+        - id: split_11334
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10873
+            - id: stack_11333
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3234
+                - id: paragraph_3267
                   component: paragraph
                   props:
                     text: >-
                       Oak & Co · INV-013 · £300.00 outstanding. Only GBP incoming entries not already
                       allocated are offered.
-                - id: section_3240
+                - id: section_3273
                   component: section
                   props: {}
                   surface: false
@@ -87,31 +87,31 @@ page:
                     - type: navigation
                       targetRoute: payment_link_013
                   children:
-                    - id: stack_3237
+                    - id: stack_3270
                       component: stack
                       props:
                         gap: 4
                       size:
                         width: 100%
                       children:
-                        - id: text_3235
+                        - id: text_3268
                           component: text
                           props:
                             text: Oak & Co · INV-013 payment
-                        - id: text_3236
+                        - id: text_3269
                           component: text
                           props:
                             text: 4 Nov · Main account · unallocated
                             variant: meta
-                    - id: text_3238
+                    - id: text_3271
                       component: text
                       props:
                         text: +£300.00
-                    - id: icon_3239
+                    - id: icon_3272
                       component: icon
                       props:
                         name: chevron-right
-                - id: button_3241
+                - id: button_3274
                   component: button
                   props:
                     label: Record a new payment instead
@@ -120,7 +120,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: payment_new_013
-            - id: section_10872
+            - id: section_11332
               component: section
               props: {}
               surface: false
@@ -141,16 +141,16 @@ page:
                   sizeKey: help_size_payment_pick_013
                   collapsedKey: help_payment_pick_013
               children:
-                - id: heading_10869
+                - id: heading_11329
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10870
+                - id: paragraph_11330
                   component: paragraph
                   props:
                     text: Existing payment · INV-013
-                - id: button_10863
+                - id: button_11323
                   component: button
                   props:
                     label: Ask agent
@@ -175,7 +175,7 @@ page:
                       value: Existing payment · INV-013 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10871
+                - id: button_11331
                   component: button
                   props:
                     label: Close panel
@@ -189,13 +189,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10876
+        - id: text_11336
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10877
+        - id: button_11337
           component: button
           props:
             label: Switch team
@@ -206,7 +206,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10878
+        - id: nav_11338
           component: nav
           props:
             items:
@@ -232,7 +232,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10879
+        - id: nav_11339
           component: nav
           props:
             items:
