@@ -274,7 +274,8 @@
     "chooseSpace": "Choose a Documents space",
     "space": "{{label}} space",
     "spaceRoot": "Space root",
-    "chooseFile": "Choose a file"
+    "chooseFile": "Choose a file",
+    "chooseItem": "Choose a document or folder"
   },
   "readablePreview": {
     "title": "Readable preview",
@@ -319,7 +320,13 @@
     "title": "Title",
     "createError": "Could not create the wireframe. Try again.",
     "cancel": "Cancel",
-    "create": "Create"
+    "create": "Create",
+    "files": "Files",
+    "components": "Components",
+    "pages": "Pages",
+    "retry": "Retry",
+    "expand": "Expand {{name}}",
+    "collapse": "Collapse {{name}}"
   },
   "shareLink": "Share link",
   "shareLinkCopied": "Link copied. Only people with access can open it.",

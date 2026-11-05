@@ -31,6 +31,18 @@ import { resolveExternalTeamSelection } from '../src/services/identity-display.j
 import { uoaEnv, jwtForClaims, completeSessionClaims, decodeJwtPayload, withUoaEnv, withTokenResponse }
   from './uoa-auth.fixture.js'
 
+test('Nessie requests at least seven days of refresh lifetime from UOA', async () => {
+  await withUoaEnv(async () => {
+    const payload = decodeJwtPayload(buildConfigJwt(loadUoaSettings()))
+    assert.deepEqual(payload.session, {
+      remember_me_enabled: true,
+      remember_me_default: true,
+      short_refresh_token_ttl_hours: 168,
+      long_refresh_token_ttl_days: 30,
+    })
+  })
+})
+
 test('exchangeUoaCode reports no name when UOA asserted none', async () => {
   // Nothing is manufactured from the address any more: UOA owns the profile,
   // so an absent name claim leaves the local mirror alone.

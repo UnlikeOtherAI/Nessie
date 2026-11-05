@@ -141,11 +141,11 @@ const prepare = async (
     pageIds: payload.pageIds,
   })
   const rootIds = nodes.filter((node) => node.isRoot).map((node) => node.id)
-  // The roots carry `metadata.transfer` — this job's own stamp — so the
-  // "already transferring" refusal has to judge the descendants, not them.
+  // Ignore only this job's stamp; root provenance and restrictions still apply.
   const refusal = await evaluateTransferRefusals(tx, {
     organizationId: payload.organizationId,
-    nodes: nodes.filter((node) => !node.isRoot),
+    nodes,
+    transferId: payload.transferId,
     sourceProjectId: sourceScope.projectId,
     targetSpace: targetScope,
     parentPageId: payload.target.parentPageId,
@@ -231,18 +231,21 @@ const runCopy = async (
   const { prisma, fileService } = deps
   const attribution = workerAttribution(payload, prepared.targetScope.projectId)
   const createdPageIds: string[] = []
+  const copiedPageIds = new Map<string, string>()
   try {
     for (const batch of batches(prepared.nodes, TRANSFER_BATCH_PAGES)) {
       const plan = await prisma.$transaction(async (tx) => planTransferCopy(tx, {
         organizationId: payload.organizationId,
         targetSpace: prepared.targetScope,
         nodes: batch,
+        copiedPageIds,
         parentPageId: payload.target.parentPageId,
         startPosition: prepared.startPosition + progress.done,
         actor: payload.actor,
         sourceSpaceName: prepared.sourceScope.name,
       }), BATCH_TRANSACTION)
       createdPageIds.push(...plan.idMap.map((entry) => entry.pageId))
+      for (const entry of plan.idMap) copiedPageIds.set(entry.sourcePageId, entry.pageId)
       await applyTransferCopyAttachments(fileService, prisma, {
         organizationId: payload.organizationId,
         targetSpace: prepared.targetScope,

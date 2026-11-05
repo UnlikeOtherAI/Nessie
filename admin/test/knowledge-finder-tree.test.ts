@@ -118,12 +118,13 @@ test('agents and their documents stay in the Tree hierarchy', () => {
 
 test('Tree rows name their marks in the library and are never accent-coloured', () => {
   const tree = readSource('../src/components/features/knowledge/finder/buildDocumentsTreeModel.tsx')
+  const rows = readSource('../src/components/features/knowledge/finder/documents-tree-rows.ts')
   const styles = readSource('../src/styles.css')
 
-  assert.match(tree, /export const documentsTreeIcon/)
+  assert.match(rows, /export const documentsTreeIcon/)
   assert.match(tree, /leading: \{ icon: documentsTreeIcon\(page\) \}/)
-  assert.doesNotMatch(tree, /--accent/)
-  assert.doesNotMatch(tree, /<svg/)
+  assert.doesNotMatch(tree + rows, /--accent/)
+  assert.doesNotMatch(tree + rows, /<svg/)
   // The selected row is the menu's soft slab, as in Channels.
   assert.match(
     styles,

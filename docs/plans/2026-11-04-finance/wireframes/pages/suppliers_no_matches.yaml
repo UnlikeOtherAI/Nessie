@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8048
+        - id: row_10099
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8046
+            - id: button_10097
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: suppliers
-            - id: icon_8047
+            - id: icon_10098
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8045
+            - id: heading_10096
               component: heading
               props:
                 text: No matching suppliers
                 level: 1
-            - id: button_8044
+            - id: button_10095
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_suppliers_no_matches
-        - id: divider_8055
+        - id: divider_10106
           component: divider
           props: {}
-        - id: split_8054
+        - id: split_10105
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8053
+            - id: stack_10104
               component: stack
               props:
                 gap: 20
@@ -87,7 +87,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: suppliers
-            - id: section_8052
+            - id: section_10103
               component: section
               props: {}
               surface: false
@@ -108,16 +108,16 @@ page:
                   sizeKey: help_size_suppliers_no_matches
                   collapsedKey: help_suppliers_no_matches
               children:
-                - id: heading_8049
+                - id: heading_10100
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8050
+                - id: paragraph_10101
                   component: paragraph
                   props:
                     text: No matching suppliers
-                - id: button_8043
+                - id: button_10094
                   component: button
                   props:
                     label: Ask agent
@@ -128,9 +128,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: No matching suppliers · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: No matching suppliers · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8051
+                - id: button_10102
                   component: button
                   props:
                     label: Close panel
@@ -144,13 +156,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8056
+        - id: text_10107
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_10108
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8057
+        - id: nav_10109
           component: nav
           props:
             items:
@@ -176,7 +199,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8058
+        - id: nav_10110
           component: nav
           props:
             items:

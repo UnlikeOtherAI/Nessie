@@ -58,8 +58,8 @@ export const cells = (r, c) => ({
  * Installs the document fixtures with a long sectioned rich-text page, the
  * people and the agent, a recording `/presence` ingress, and the in-page lane.
  */
-export const installPresenceFixture = async (context, { theme = 'nessie' } = {}) => {
-  const fixture = await installDocumentFixtures(context, { liveUpdates: false })
+export const installPresenceFixture = async (context, { theme = 'nessie', projectDocuments = false, readOnly = false } = {}) => {
+  const fixture = await installDocumentFixtures(context, { liveUpdates: false, projectDocuments, readOnly })
   const page = fixture.documentFixture.listedPages.find((row) => row.id === htmlId)
   Object.assign(page, { title: 'Q3 budget', parentPageId: null })
   page.latestVersion.body = documentBody

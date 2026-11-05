@@ -88,3 +88,7 @@ same resulting person. `CRM_CONTACT_EXPECT_FIXED=0` captures the actual base
 failure state. The create-recovery journey also includes lost initial
 confirmation and recovery of the same retained challenge before explicit
 Confirm (`CRM_CREATE_INITIAL_ONLY=1` runs that case alone).
+
+The Clients Outbox design (prepared messages awaiting review) has the headless
+`@nessie/admin test:e2e:outbox` journey at 1280 and 390 px over invented data; it
+runs locally only, never in CI ([the Outbox plan](../../plans/2026-11-05-clients-outbox.md#seeing-it)).

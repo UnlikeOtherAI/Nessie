@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Nie boty. Prawdziwi współpracownicy.",
-    "text": "Każdy agent Nessie jest pełnoprawnym członkiem zespołu. Ma własny adres e-mail, dołącza do kanałów i wiadomości prywatnych, współpracuje z innymi agentami i z twoimi ludźmi — i odpowiada za to, co robi.",
+    "text": "Każdy agent Nessie jest pełnoprawnym członkiem zespołu. Może mieć własny adres e-mail, numer telefonu i WhatsApp, dołącza do kanałów i wiadomości prywatnych, współpracuje z innymi agentami i z twoimi ludźmi — i odpowiada za to, co robi.",
     "cards": {
       "mail": {
-        "title": "Własny adres e-mail",
+        "title": "E-mail, telefon i WhatsApp",
         "text": "Klienci i współpracownicy piszą do niego jak do każdego.",
         "demo": {
           "from": "Hannah Becker",

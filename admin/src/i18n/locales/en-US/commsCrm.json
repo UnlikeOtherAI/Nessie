@@ -1236,7 +1236,7 @@
     },
     "health": {
       "ok": "Watching new saved changes.",
-      "unavailable": "DeepCRM is unavailable. This watch will retry automatically.",
+      "unavailable": "Changes could not be checked. This watch will retry automatically.",
       "needs_sign_in": "This watch stopped because your access to this record needs renewing. Save and resume to start it again.",
       "agent_unavailable": "The selected agent is unavailable. Choose another agent or message yourself.",
       "criteria_unavailable": "The model check needs attention. Check your model access or criteria, then save to resume."

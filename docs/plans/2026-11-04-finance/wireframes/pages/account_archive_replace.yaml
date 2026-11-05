@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8112
+        - id: row_10167
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8110
+            - id: button_10165
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_archive
-            - id: icon_8111
+            - id: icon_10166
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8109
+            - id: heading_10164
               component: heading
               props:
                 text: Replace schedule account
                 level: 1
-            - id: button_8108
+            - id: button_10163
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account_archive_replace
-        - id: divider_8119
+        - id: divider_10174
           component: divider
           props: {}
-        - id: split_8118
+        - id: split_10173
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8117
+            - id: stack_10172
               component: stack
               props:
                 gap: 20
@@ -92,7 +92,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account_archive_confirm
-            - id: section_8116
+            - id: section_10171
               component: section
               props: {}
               surface: false
@@ -113,16 +113,16 @@ page:
                   sizeKey: help_size_account_archive_replace
                   collapsedKey: help_account_archive_replace
               children:
-                - id: heading_8113
+                - id: heading_10168
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8114
+                - id: paragraph_10169
                   component: paragraph
                   props:
                     text: Replace schedule account
-                - id: button_8107
+                - id: button_10162
                   component: button
                   props:
                     label: Ask agent
@@ -133,9 +133,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Replace schedule account · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Replace schedule account · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8115
+                - id: button_10170
                   component: button
                   props:
                     label: Close panel
@@ -149,13 +161,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8120
+        - id: text_10175
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_10176
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8121
+        - id: nav_10177
           component: nav
           props:
             items:
@@ -181,7 +204,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8122
+        - id: nav_10178
           component: nav
           props:
             items:

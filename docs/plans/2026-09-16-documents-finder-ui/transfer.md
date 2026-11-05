@@ -374,3 +374,24 @@ and payload), `worker/src/control/knowledge-transfer.ts`,
 variant, built on `ContextMenu`), `finder/useFinderDrag.ts` (cross-root
 branch, Alt), `finder/MoveToDialog.tsx` (all roots, two-button footer),
 `facades/knowledge/finder-hooks.ts` (`useTransferPages`, `useTransferStatus`).
+
+## Ticket copy support
+
+Ticket document links reuse the acknowledged copy operation. Copy source access
+includes a direct page or ancestor-folder share, and each descendant must remain
+readable. A ticket-bound original may be copied across projects because its copy
+has no original ticket binding; moving it out of its project remains forbidden.
+When copying into a ticket's folder, selected roots take the destination ticket's
+binding. Their children keep only the copied parent relationship.
+
+Spreadsheet copies capture the locked live head, including operations since the
+last snapshot, into an independent head at sequence zero and a current XLSX
+version. They carry no source operation history or inference authority. A missing
+source attachment fails and compensates the entire copy.
+Embedded file references in copied rich text point to the copied files, so
+removing the original files does not break the new document. Disclosure-source
+channels remain part of the destination audience check even with a known author.
+
+Queued copies carry their committed parent-ID map between batches. The worker
+checks root restrictions as well as descendants, ignoring only its own transfer
+stamp. A missing copied parent aborts the copy instead of flattening the folder.

@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Geen bots. Echte teamgenoten.",
-    "text": "Elke Nessie-agent is een volwaardig lid van je team. Een eigen e-mailadres, een plek in kanalen en privéberichten, samenwerking met andere agents en met je mensen — en verantwoording voor het eigen werk.",
+    "text": "Elke Nessie-agent is een volwaardig lid van je team. Een eigen e-mailadres, telefoonnummer en WhatsApp, een plek in kanalen en privéberichten, samenwerking met andere agents en met je mensen — en verantwoording voor het eigen werk.",
     "cards": {
       "mail": {
-        "title": "Een eigen e-mailadres",
+        "title": "E-mail, telefoon en WhatsApp",
         "text": "Klanten en collega’s mailen de agent net als ieder ander.",
         "demo": {
           "from": "Hannah Becker",

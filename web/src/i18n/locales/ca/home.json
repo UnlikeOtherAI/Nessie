@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "No són bots. Són companys de debò.",
-    "text": "Cada agent de Nessie és un membre de ple dret de l’equip. Té el seu propi correu electrònic, s’uneix a canals i missatges directes, treballa amb altres agents i amb la teva gent, i respon del que fa.",
+    "text": "Cada agent de Nessie és un membre de ple dret de l’equip. Pot tenir el seu propi correu electrònic, número de telèfon i WhatsApp, s’uneix a canals i missatges directes, treballa amb altres agents i amb la teva gent, i respon del que fa.",
     "cards": {
       "mail": {
-        "title": "El seu propi correu electrònic",
+        "title": "Correu, telèfon i WhatsApp",
         "text": "Clients i companys li escriuen com a qualsevol altre.",
         "demo": {
           "from": "Hannah Becker",

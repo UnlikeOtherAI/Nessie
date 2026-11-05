@@ -3,6 +3,8 @@ import { z } from 'zod'
 import { FOLDER_SYNC_AUDIT_ACTIONS } from './executor-folder-sync.js'
 
 export const AuditActionSchema = z.enum([
+  'kb.page.ticket_linked',
+  'kb.page.ticket_unlinked',
   'site_agent.procedure_published',
   'comms.crm.record_created', 'comms.crm.record_updated', 'comms.crm.field_defined',
   'comms.crm.field_updated', 'comms.crm.field_archived',

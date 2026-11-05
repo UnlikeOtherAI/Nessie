@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3435
+        - id: row_5209
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3433
+            - id: button_5207
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_3434
+            - id: icon_5208
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3432
+            - id: heading_5206
               component: heading
               props:
                 text: OfficeLab receipts
                 level: 1
-            - id: button_3431
+            - id: button_5205
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_filtered
-        - id: divider_3449
+        - id: divider_5223
           component: divider
           props: {}
-        - id: split_3448
+        - id: split_5222
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3447
+            - id: stack_5221
               component: stack
               props:
                 gap: 20
@@ -106,43 +106,200 @@ page:
                     gap: 0
                     separators: between
                   children:
-                    - id: section_2894
-                      component: section
-                      props: {}
-                      surface: false
-                      layout:
-                        type: row
-                        gap: 12
-                        padding: 14
-                        align: center
-                      interaction:
-                        - type: navigation
-                          targetRoute: receipt_review
+                    - id: stack_4143
+                      component: stack
+                      props:
+                        gap: 16
                       children:
-                        - id: stack_2891
-                          component: stack
-                          props:
-                            gap: 4
-                          size:
-                            width: 100%
+                        - id: section_4136
+                          component: section
+                          props: {}
+                          surface: false
+                          layout:
+                            type: row
+                            gap: 12
+                            padding: 14
+                            align: center
+                          interaction:
+                            - type: navigation
+                              targetRoute: receipt_review
                           children:
-                            - id: text_2889
+                            - id: stack_4133
+                              component: stack
+                              props:
+                                gap: 4
+                              size:
+                                width: 100%
+                              children:
+                                - id: text_4131
+                                  component: text
+                                  props:
+                                    text: OfficeLab · OL-1082
+                                - id: text_4132
+                                  component: text
+                                  props:
+                                    text: 2 Nov 2026 · category missing · compare source
+                                    variant: meta
+                            - id: text_4134
                               component: text
                               props:
-                                text: OfficeLab · OL-1082
-                            - id: text_2890
+                                text: £120.00 · Needs review
+                            - id: icon_4135
+                              component: icon
+                              props:
+                                name: chevron-right
+                          visibility:
+                            condition:
+                              type: state_equals
+                              scope: app
+                              key: office_category_saved
+                              equals: false
+                        - id: section_4142
+                          component: section
+                          props: {}
+                          surface: false
+                          layout:
+                            type: row
+                            gap: 12
+                            padding: 14
+                            align: center
+                          interaction:
+                            - type: navigation
+                              targetRoute: receipt_review
+                          children:
+                            - id: stack_4139
+                              component: stack
+                              props:
+                                gap: 4
+                              size:
+                                width: 100%
+                              children:
+                                - id: text_4137
+                                  component: text
+                                  props:
+                                    text: OfficeLab · OL-1082
+                                - id: text_4138
+                                  component: text
+                                  props:
+                                    text: 2 Nov 2026 · Office supplies · compare source
+                                    variant: meta
+                            - id: text_4140
                               component: text
                               props:
-                                text: 2 Nov · category suggestion to confirm
-                                variant: meta
-                        - id: text_2892
-                          component: text
-                          props:
-                            text: £120.00 · Needs review
-                        - id: icon_2893
-                          component: icon
-                          props:
-                            name: chevron-right
+                                text: £120.00 · Needs review
+                            - id: icon_4141
+                              component: icon
+                              props:
+                                name: chevron-right
+                          visibility:
+                            condition:
+                              type: state_equals
+                              scope: app
+                              key: office_category_saved
+                              equals: true
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: office_ready
+                          equals: false
+                    - id: stack_4156
+                      component: stack
+                      props:
+                        gap: 16
+                      children:
+                        - id: section_4149
+                          component: section
+                          props: {}
+                          surface: false
+                          layout:
+                            type: row
+                            gap: 12
+                            padding: 14
+                            align: center
+                          interaction:
+                            - type: navigation
+                              targetRoute: receipt_ready_linked
+                          children:
+                            - id: stack_4146
+                              component: stack
+                              props:
+                                gap: 4
+                              size:
+                                width: 100%
+                              children:
+                                - id: text_4144
+                                  component: text
+                                  props:
+                                    text: OfficeLab · OL-1082
+                                - id: text_4145
+                                  component: text
+                                  props:
+                                    text: 2 Nov 2026 · Office supplies · linked to Main account
+                                    variant: meta
+                            - id: text_4147
+                              component: text
+                              props:
+                                text: £120.00 · Ready
+                            - id: icon_4148
+                              component: icon
+                              props:
+                                name: chevron-right
+                          visibility:
+                            condition:
+                              type: state_equals
+                              scope: app
+                              key: evidence_linked
+                              equals: true
+                        - id: section_4155
+                          component: section
+                          props: {}
+                          surface: false
+                          layout:
+                            type: row
+                            gap: 12
+                            padding: 14
+                            align: center
+                          interaction:
+                            - type: navigation
+                              targetRoute: receipt_ready_unlinked
+                          children:
+                            - id: stack_4152
+                              component: stack
+                              props:
+                                gap: 4
+                              size:
+                                width: 100%
+                              children:
+                                - id: text_4150
+                                  component: text
+                                  props:
+                                    text: OfficeLab · OL-1082
+                                - id: text_4151
+                                  component: text
+                                  props:
+                                    text: 2 Nov 2026 · Office supplies · no transaction linked
+                                    variant: meta
+                            - id: text_4153
+                              component: text
+                              props:
+                                text: £120.00 · Ready
+                            - id: icon_4154
+                              component: icon
+                              props:
+                                name: chevron-right
+                          visibility:
+                            condition:
+                              type: state_equals
+                              scope: app
+                              key: evidence_linked
+                              equals: false
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: office_ready
+                          equals: true
                     - id: section_2900
                       component: section
                       props: {}
@@ -180,6 +337,152 @@ page:
                           component: icon
                           props:
                             name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: office_duplicate_decision
+                          equals: pending
+                    - id: stack_4326
+                      component: stack
+                      props:
+                        gap: 0
+                      children:
+                        - id: section_4296
+                          component: section
+                          props: {}
+                          surface: false
+                          layout:
+                            type: row
+                            gap: 12
+                            padding: 14
+                            align: center
+                          interaction:
+                            - type: navigation
+                              targetRoute: office_email_review
+                          children:
+                            - id: stack_4293
+                              component: stack
+                              props:
+                                gap: 4
+                              size:
+                                width: 100%
+                              children:
+                                - id: text_4291
+                                  component: text
+                                  props:
+                                    text: OfficeLab · email copy
+                                - id: text_4292
+                                  component: text
+                                  props:
+                                    text: Kept as separate purchase · retained original
+                                    variant: meta
+                            - id: text_4294
+                              component: text
+                              props:
+                                text: Needs review
+                            - id: icon_4295
+                              component: icon
+                              props:
+                                name: chevron-right
+                          visibility:
+                            condition:
+                              type: state_equals
+                              scope: app
+                              key: office_duplicate_decision
+                              equals: separate
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: office_email_is_ready
+                          equals: false
+                    - id: section_4332
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: office_email_ready
+                      children:
+                        - id: stack_4329
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_4327
+                              component: text
+                              props:
+                                text: OfficeLab · email copy
+                            - id: text_4328
+                              component: text
+                              props:
+                                text: Reviewed separate purchase · retained original
+                                variant: meta
+                        - id: text_4330
+                          component: text
+                          props:
+                            text: £120.00 · Ready
+                        - id: icon_4331
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: office_email_is_ready
+                          equals: true
+                    - id: section_4302
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_duplicate
+                      children:
+                        - id: stack_4299
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_4297
+                              component: text
+                              props:
+                                text: OfficeLab · email copy
+                            - id: text_4298
+                              component: text
+                              props:
+                                text: Retained alternate · first upload kept
+                                variant: meta
+                        - id: text_4300
+                          component: text
+                          props:
+                            text: Duplicate
+                        - id: icon_4301
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: office_duplicate_decision
+                          equals: duplicate
                     - id: section_2906
                       component: section
                       props: {}
@@ -221,7 +524,7 @@ page:
                   component: paragraph
                   props:
                     text: 3 documents. The duplicate is excluded from spending totals.
-            - id: section_3446
+            - id: section_5220
               component: section
               props: {}
               surface: false
@@ -242,44 +545,44 @@ page:
                   sizeKey: help_size_receipt_filtered
                   collapsedKey: help_receipt_filtered
               children:
-                - id: heading_3436
+                - id: heading_5210
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3437
+                - id: paragraph_5211
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_3438
+                - id: paragraph_5212
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_3439
+                - id: paragraph_5213
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_3440
+                - id: paragraph_5214
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_3441
+                - id: paragraph_5215
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_3442
+                - id: divider_5216
                   component: divider
                   props: {}
-                - id: heading_3443
+                - id: heading_5217
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3444
+                - id: paragraph_5218
                   component: paragraph
                   props:
                     text: OfficeLab receipts
-                - id: button_3430
+                - id: button_5204
                   component: button
                   props:
                     label: Ask agent
@@ -290,9 +593,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: OfficeLab receipts · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: OfficeLab receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3445
+                - id: button_5219
                   component: button
                   props:
                     label: Close panel
@@ -306,13 +621,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3450
+        - id: text_5224
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_5225
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_3451
+        - id: nav_5226
           component: nav
           props:
             items:
@@ -338,7 +664,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_3452
+        - id: nav_5227
           component: nav
           props:
             items:

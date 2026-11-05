@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13271
+        - id: row_19488
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13269
+            - id: button_19486
               component: button
               props:
                 label: Back
@@ -36,21 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview
-            - id: icon_13270
+            - id: icon_19487
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13268
+            - id: heading_19485
               component: heading
               props:
                 text: Personal assistant · conversation
                 level: 1
               size:
                 width: 180
-        - id: divider_13274
+        - id: divider_19491
           component: divider
           props: {}
+        - id: paragraph_3478
+          component: paragraph
+          props:
+            text: "{{appState.finance_context}}"
+          stateBindings:
+            text: "{{appState.finance_context}}"
         - id: paragraph_2506
           component: paragraph
           props:
@@ -75,6 +81,10 @@ page:
                 variant: primary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: Personal assistant
                 - type: navigation
                   targetRoute: m_agent_received
             - id: button_2509
@@ -89,7 +99,29 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13275
+        - id: text_19492
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_19493
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_19494
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu

@@ -4,6 +4,8 @@
 // test/query-key-invariants.test.ts.
 
 export const knowledgeKeys = {
+  sharedPageSummaries: (spaceId: string | undefined, rootId: string) =>
+    ['knowledge-pages', spaceId ?? 'none', 'summaries', 'shared', rootId] as const,
   packageConversation: (pageId: string) => ['knowledge-page', pageId, 'package-conversation'] as const,
   pageAll: ['knowledge-page'] as const,
   pagesAll: ['knowledge-pages'] as const,

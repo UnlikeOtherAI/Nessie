@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11261
+        - id: row_17162
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11259
+            - id: button_17160
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_category_edit
-            - id: icon_11260
+            - id: icon_17161
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11258
+            - id: heading_17159
               component: heading
               props:
                 text: Archive Office supplies?
                 level: 1
               size:
                 width: 180
-            - id: button_11257
+            - id: button_17158
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11266
+        - id: divider_17167
           component: divider
           props: {}
         - id: paragraph_1502
@@ -100,10 +100,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11267
+        - id: text_17168
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_17169
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_17170
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -114,16 +136,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11262
+        - id: heading_17163
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11263
+        - id: paragraph_17164
           component: paragraph
           props:
             text: Archive Office supplies?
-        - id: button_11256
+        - id: button_17157
           component: button
           props:
             label: Ask agent
@@ -136,7 +158,7 @@ page:
               value: Archive Office supplies? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11264
+        - id: button_17165
           component: button
           props:
             label: Close panel

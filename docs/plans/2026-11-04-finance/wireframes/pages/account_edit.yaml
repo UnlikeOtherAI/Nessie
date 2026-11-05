@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4684
+        - id: row_6526
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4682
+            - id: button_6524
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account
-            - id: icon_4683
+            - id: icon_6525
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4681
+            - id: heading_6523
               component: heading
               props:
                 text: Edit Main account
                 level: 1
-            - id: button_4680
+            - id: button_6522
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account_edit
-        - id: divider_4691
+        - id: divider_6533
           component: divider
           props: {}
-        - id: split_4690
+        - id: split_6532
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4689
+            - id: stack_6531
               component: stack
               props:
                 gap: 20
@@ -120,7 +120,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: balance_adjust
-            - id: section_4688
+            - id: section_6530
               component: section
               props: {}
               surface: false
@@ -141,16 +141,16 @@ page:
                   sizeKey: help_size_account_edit
                   collapsedKey: help_account_edit
               children:
-                - id: heading_4685
+                - id: heading_6527
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4686
+                - id: paragraph_6528
                   component: paragraph
                   props:
                     text: Edit Main account
-                - id: button_4679
+                - id: button_6521
                   component: button
                   props:
                     label: Ask agent
@@ -161,9 +161,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Edit Main account · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Edit Main account · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4687
+                - id: button_6529
                   component: button
                   props:
                     label: Close panel
@@ -177,13 +189,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4692
+        - id: text_6534
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_6535
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4693
+        - id: nav_6536
           component: nav
           props:
             items:
@@ -209,7 +232,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4694
+        - id: nav_6537
           component: nav
           props:
             items:

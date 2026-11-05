@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4052
+        - id: row_5859
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_4051
+            - id: icon_5858
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4050
+            - id: heading_5857
               component: heading
               props:
                 text: Duplicate receipts
                 level: 1
-            - id: button_4049
+            - id: button_5856
               component: button
               props:
                 label: Help / chat
@@ -46,15 +46,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_duplicates
-        - id: divider_4066
+        - id: divider_5873
           component: divider
           props: {}
-        - id: split_4065
+        - id: split_5872
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4064
+            - id: stack_5871
               component: stack
               props:
                 gap: 20
@@ -130,6 +130,12 @@ page:
                           component: icon
                           props:
                             name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: office_duplicate_decision
+                          equals: pending
                 - id: button_467
                   component: button
                   props:
@@ -139,7 +145,32 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: duplicate_history
-            - id: section_4063
+                - id: paragraph_4269
+                  component: paragraph
+                  props:
+                    text: OfficeLab pair kept as separate purchases. This pair is no longer suggested.
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: office_duplicate_decision
+                      equals: separate
+                - id: button_4270
+                  component: button
+                  props:
+                    label: View recorded duplicate
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: receipt_duplicate
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: office_duplicate_decision
+                      equals: duplicate
+            - id: section_5870
               component: section
               props: {}
               surface: false
@@ -160,44 +191,44 @@ page:
                   sizeKey: help_size_duplicates
                   collapsedKey: help_duplicates
               children:
-                - id: heading_4053
+                - id: heading_5860
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4054
+                - id: paragraph_5861
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_4055
+                - id: paragraph_5862
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_4056
+                - id: paragraph_5863
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_4057
+                - id: paragraph_5864
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_4058
+                - id: paragraph_5865
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_4059
+                - id: divider_5866
                   component: divider
                   props: {}
-                - id: heading_4060
+                - id: heading_5867
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4061
+                - id: paragraph_5868
                   component: paragraph
                   props:
                     text: Duplicate receipts
-                - id: button_4048
+                - id: button_5855
                   component: button
                   props:
                     label: Ask agent
@@ -208,9 +239,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Duplicate receipts · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Duplicate receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4062
+                - id: button_5869
                   component: button
                   props:
                     label: Close panel
@@ -224,13 +267,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4067
+        - id: text_5874
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_5875
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4068
+        - id: nav_5876
           component: nav
           props:
             items:
@@ -256,7 +310,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4069
+        - id: nav_5877
           component: nav
           props:
             items:
