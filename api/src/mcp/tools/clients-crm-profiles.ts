@@ -1,5 +1,5 @@
 import { CrmProfileAdvanceSchema, CrmProfileInstallSchema, CrmProfileMappingWriteSchema,
-  CrmProfileReviewSchema } from '@nessie/schemas'
+  CrmProfileReviewSchema, decodeCrmRevisionFields, presentCrmProfileProposal } from '@nessie/schemas'
 import type { McpToolDefinition } from '../tool-context.js'
 import { withCrm } from './clients-crm-access.js'
 
@@ -19,7 +19,8 @@ export const clientsCrmProfileTools = (): McpToolDefinition[] => [
       + 'Inspect its proposed schema changes, revisions and proposalHash before requesting an explicit installation. '
       + 'Ordinary people access needs no profile installation.',
     run: (context, input) => withCrm(context, 'clients_read', (crm, scope) =>
-      crm.profiles.review(context.actorContext, scope, CrmProfileReviewSchema.parse(input.review ?? {}).mapping)),
+      crm.profiles.review(context.actorContext, scope, CrmProfileReviewSchema.parse(input.review ?? {}).mapping)
+        .then(presentCrmProfileProposal)),
   },
   {
     name: 'nessie_clients_crm_profile_install', title: 'Install a reviewed CRM profile', effect: 'write',
@@ -28,7 +29,8 @@ export const clientsCrmProfileTools = (): McpToolDefinition[] => [
       + 'Requires explicit confirmed:true and canonical CRM administrator authority. Install only a whole reviewed '
       + 'model the person requested; a single typed custom field needs no whole-profile installation.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
-      crm.profiles.install(context.actorContext, scope, CrmProfileInstallSchema.parse(input.installation))),
+      crm.profiles.install(context.actorContext, scope,
+        decodeCrmRevisionFields(CrmProfileInstallSchema.parse(input.installation)))),
   },
   {
     name: 'nessie_clients_crm_profile_mapping_update', title: 'Save a reviewed CRM profile mapping', effect: 'write',
@@ -36,7 +38,8 @@ export const clientsCrmProfileTools = (): McpToolDefinition[] => [
     description: 'Save an explicitly confirmed advanced profile mapping with live authority/schema revisions. '
       + 'The canonical admin and model checks remain. This copies no CRM or UOA profile values.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
-      crm.profiles.mapping(context.actorContext, scope, CrmProfileMappingWriteSchema.parse(input.mapping))),
+      crm.profiles.mapping(context.actorContext, scope,
+        decodeCrmRevisionFields(CrmProfileMappingWriteSchema.parse(input.mapping)))),
   },
   {
     name: 'nessie_clients_crm_profile_advance', title: 'Continue reviewed CRM profile setup', effect: 'write',

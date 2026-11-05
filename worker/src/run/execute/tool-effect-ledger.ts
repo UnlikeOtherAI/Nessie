@@ -1,5 +1,6 @@
 import { clientsRecordCreateArgumentsHash, EFFECTFUL_BUILTIN_TOOL_IDS } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { ClientsCrmRecordWriteInputSchema, decodeCrmRevisionFields } from '@nessie/schemas'
 
 import type {
   ExecuteToolFn,
@@ -326,8 +327,10 @@ export const createToolEffectLedger = (
     // and the answer to that is to claim it again — never to run the tool on a
     // row this execution does not hold.
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      const argumentHash = scope.normalizeToolName(toolName) === 'clients_crm_record_write'
-        ? clientsRecordCreateArgumentsHash(args) : null
+      const recordWrite = scope.normalizeToolName(toolName) === 'clients_crm_record_write'
+        ? ClientsCrmRecordWriteInputSchema.safeParse(args) : null
+      const argumentHash = recordWrite?.success ? clientsRecordCreateArgumentsHash({ ...recordWrite.data,
+        record: decodeCrmRevisionFields(recordWrite.data.record) }) : null
       if (await claimDispatch(prisma, scope.runId, toolCallId, toolName, argumentHash)) break
       const row = await loadEffect(prisma, scope.runId, toolCallId)
       if (row) return answerFromRow(row, toolName, toolCallId)

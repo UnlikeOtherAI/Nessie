@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { ClientsManagementOperationSchema, clientsOutreachActionWrites, CommsContactListsResponseSchema,
+  decodeCrmRevisionFields,
   CrmCatalogSchema, CrmProfileProposalSchema, CrmProfileSetupResultSchema, CrmRecordDetailSchema,
   MessageTemplateResponseSchema, OutreachBatchSchema, OutreachSettingsSchema,
   type ClientsManagementOperation, type CommsContactAgentRequest, type OutreachAudienceDefinition,
@@ -12,10 +13,29 @@ type Execute = (request: CommsContactAgentRequest) => Promise<unknown>
 export const exactClientsWriteTool = (tool: string) => ['clients_crm_record_write', 'clients_crm_schema_write',
   'clients_template_manage', 'clients_outreach_manage', 'clients_crm_profile_write'].includes(tool)
 
+/** One canonical argument representation for exact admission, permit consumption and API dispatch. */
+export const canonicalClientsManagement = (tool: string, input: Record<string, unknown>): Management => {
+  const { management } = ClientsManagementOperationSchema.parse({ operation: 'client_management',
+    management: { tool, input } })
+  if (management.tool === 'clients_crm_record_write')
+    management.input.record = decodeCrmRevisionFields(management.input.record)
+  else if (management.tool === 'clients_crm_schema_write') {
+    const value = management.input
+    if ('field' in value) value.field = decodeCrmRevisionFields(value.field)
+    else if ('archive' in value) value.archive = decodeCrmRevisionFields(value.archive)
+    else value.definition = decodeCrmRevisionFields(value.definition)
+  } else if (management.tool === 'clients_crm_profile_write') {
+    const value = management.input
+    if ('installation' in value) value.installation = decodeCrmRevisionFields(value.installation)
+    else if ('mapping' in value) value.mapping = decodeCrmRevisionFields(value.mapping)
+  } else if (management.tool === 'clients_crm_watch' && management.input.action === 'save')
+    management.input.watch = decodeCrmRevisionFields(management.input.watch)
+  return management
+}
+
 export const canonicalClientsWrite = (call: CrmWriteDisclosureCall): Management | null => {
   if (!exactClientsWriteTool(call.toolName)) return null
-  const { management } = ClientsManagementOperationSchema.parse({ operation: 'client_management',
-    management: { tool: call.toolName, input: call.args } })
+  const management = canonicalClientsManagement(call.toolName, call.args)
   if ((management.tool === 'clients_template_manage' || management.tool === 'clients_outreach_manage')
     && !clientsOutreachActionWrites(management.input.action)) return null
   return management

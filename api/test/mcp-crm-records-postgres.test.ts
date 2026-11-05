@@ -7,6 +7,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { PrismaClient } from '@prisma/client'
 import type { AgentAccessScope } from '@prisma/client'
 import type { AuthorizedActionContext, CrmField, CrmRecord } from '@nessie/schemas'
+import { redactDetectedSecrets } from '@nessie/schemas'
 
 import { buildNessieMcpServer } from '../src/mcp/server.js'
 import { clientsCrmTools } from '../src/mcp/tools/clients-crm.js'
@@ -74,9 +75,10 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
   const rows = new Map<string, CrmRecord>()
   const readTeams: string[] = []
   let nativeWrites = 0
+  const schemaVersion = '6c1234f93521b86e87405d79a0536c182edf40b213673d5829aec1f570c98a62'
   const provider: CrmRecordProvider = {
     schema: async () => ({ objectId: 'company-object', objectType: 'company', nameField: 'name',
-      schemaVersion: 'schema-1', fields: [field('name', 'text'), field('opening_hours', 'hours')] }),
+      schemaVersion, fields: [field('name', 'text'), field('opening_hours', 'hours')] }),
     list: async () => ({ records: [...rows.values()], nextCursor: null }),
     get: async id => { const row = rows.get(id); assert.ok(row); return row },
     create: async values => {
@@ -124,6 +126,8 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
   assert.equal(listed.tools.filter(tool => tool.name.startsWith('nessie_clients_crm_')).length, 31)
   const selected = { kind: 'businesses', objectId: 'company-object' }
   const schema = (await call('schema_get', selected)).payload
+  assert.notEqual(redactDetectedSecrets(schemaVersion), schemaVersion, 'raw fingerprints reproduce the live mask')
+  assert.equal(redactDetectedSecrets(schema.schemaVersion), schema.schemaVersion)
   assert.equal(schema.authorityVersion, authority.updatedAt.toISOString())
   assert.equal(schema.fields.find((entry: CrmField) => entry.key === 'opening_hours').type, 'hours')
   const weekday = { state: 'intervals', intervals: [{ start: 480, end: 1020, endDayOffset: 0 }] }
@@ -143,6 +147,11 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
   assert.deepEqual((await call('record_create', createInput)).payload, created.payload,
     'exact create replay reads the accepted record after canonical finish changed its cache revision')
   assert.equal(nativeWrites, 1)
+  const changedSchema = await call('record_update', { ...selected, recordId: 'cafe',
+    record: { authorityVersion: read.payload.schema.authorityVersion,
+      schemaVersion: `${schema.schemaVersion.slice(0, -1)}3`, version: '1', values: { name: 'Changed schema' } } })
+  assert.equal(changedSchema.payload.code, 'CRM_SCHEMA_CHANGED')
+  assert.equal(nativeWrites, 1, 'a tampered public revision still cannot write')
   const invalidContinuation = await call('record_confirm', { ...selected,
     confirmation: { continuation: 'not-a-sealed-native-decision', confirmed: true } })
   assert.equal(invalidContinuation.payload.code, 'CRM_CONFIRMATION_INVALID')
