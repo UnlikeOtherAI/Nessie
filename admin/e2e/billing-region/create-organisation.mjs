@@ -17,15 +17,14 @@ const packageRoot = new URL('../../../packages/billing-statement-protocol/', imp
 const creditsFixture = JSON.parse(await readFile(new URL('fixtures/billing-credits-v1.example.json', packageRoot)))
 const statement = JSON.parse(await readFile(new URL('fixtures/billing-statement-v2.example.json', packageRoot)))
 const addonsFixture = JSON.parse(await readFile(new URL('fixtures/billing-recurring-addons-v1.example.json', packageRoot)))
-const created = { externalOrgId: 'uoa-org-acme', externalTeamId: 'uoa-team-acme' }
-const newOrg = { org: '33333333-3333-4333-8333-000000000500', team: '33333333-3333-4333-8333-000000000501',
+const firstCreated = { externalOrgId: 'uoa-org-acme', externalTeamId: 'uoa-team-acme' }
+const firstOrg = { org: '33333333-3333-4333-8333-000000000500', team: '33333333-3333-4333-8333-000000000501',
   project: '33333333-3333-4333-8333-000000000502' }
 const expiry = Math.floor(Date.now() / 1000) + 3600
 const jwt = (team) => `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({ exp: expiry,
   team })).toString('base64url')}.fixture`
-const ownerToken = jwt(newOrg.team)
-const credits = { ...creditsFixture, storefront: { ...creditsFixture.storefront, identifier: 'nessie' },
-  subject: { ...creditsFixture.subject, user_id: ids.user, organisation_id: newOrg.org, team_id: newOrg.team } }
+const credits = (org) => ({ ...creditsFixture, storefront: { ...creditsFixture.storefront, identifier: 'nessie' },
+  subject: { ...creditsFixture.subject, user_id: ids.user, organisation_id: org.org, team_id: org.team } })
 
 const admin = await startAdmin({ reuseExisting: false })
 let browser
@@ -37,6 +36,9 @@ try {
       const context = await browser.newContext({ viewport, hasTouch: viewport.width < 1024, locale: 'en-GB',
         timezoneId: 'Asia/Tokyo' })
       await context.addInitScript(() => { window.localStorage.setItem('nessie.admin.token', 'region-fixture') })
+      let created = firstCreated
+      let newOrg = firstOrg
+      let ownerToken = jwt(newOrg.team)
       const owner = (request) => request.headers().authorization === `Bearer ${ownerToken}`
       // A UOA session in the fixture organisation until the switch, and in the new one after it.
       let switched = false
@@ -63,6 +65,13 @@ try {
           const { idempotencyKey, ...body } = request.postDataJSON()
           assert.ok(idempotencyKey)
           // The region is not UOA's create field: it is set afterwards, as the new owner.
+          if (steps.some((step) => step.startsWith('create '))) {
+            created = { externalOrgId: 'uoa-org-second', externalTeamId: 'uoa-team-second' }
+            newOrg = { org: '33333333-3333-4333-8333-000000000600', team: '33333333-3333-4333-8333-000000000601',
+              project: '33333333-3333-4333-8333-000000000602' }
+            ownerToken = jwt(newOrg.team)
+            region = { ...region, region: null, currency: null, can_set: true }
+          }
           steps.push(`create ${JSON.stringify(body)}`)
           return data(created)
         }
@@ -89,7 +98,7 @@ try {
         if (path === '/api/billing/capability' && owner(request)) return data({ canManageBilling: true,
           canReadStatement: true, scope: { organisationId: newOrg.org, teamId: newOrg.team, tokenVersion: 3,
             userId: ids.user } })
-        if (path === '/api/billing/credits') return data(credits)
+        if (path === '/api/billing/credits') return data(credits(newOrg))
         if (path === '/api/billing/statement' && owner(request) && statementUnavailable) {
           return route.fulfill({ status: 503, json: { error: { code: 'BILLING_UNAVAILABLE', message: 'Statement unavailable' } } })
         }
@@ -176,6 +185,21 @@ try {
         await setup.getByRole('button', { name: 'Register card with Stripe' }).click()
         await until(() => steps.includes('checkout as the new owner'), 'the new owner’s checkout request')
         await setup.getByRole('alert').waitFor()
+        // Dismissal belongs to this organisation. A second creation must open its own payment setup.
+        await setup.getByRole('button', { name: 'Close', exact: true }).click()
+        await setup.waitFor({ state: 'hidden' })
+        await page.getByRole('button', { name: 'Switch team', exact: true }).filter({ visible: true }).click()
+        await page.getByRole('menu', { name: 'Teams', exact: true })
+          .getByRole('button', { name: 'Add team', exact: true }).click()
+        await dialog.getByPlaceholder('e.g. Acme Ltd').fill('Acme Second')
+        await dialog.getByRole('button', { name: 'Create organisation', exact: true }).click()
+        await until(() => steps.filter((step) => step === 'land').length === 2, 'the second organisation landing')
+        await setup.getByText(/Each seat costs €2.99 per month, including yours/).waitFor()
+        await shot('second-register-card')
+        const checkouts = steps.filter((step) => step === 'checkout as the new owner').length
+        await setup.getByRole('button', { name: 'Register card with Stripe' }).click()
+        await until(() => steps.filter((step) => step === 'checkout as the new owner').length === checkouts + 1,
+          'checkout authorised by the second organisation')
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
         assert.deepEqual(errors, [])
         console.log(`PASS ${viewport.name} ${refused ? 'refused set lands on Credits and billing' : 'created and set'}`)
