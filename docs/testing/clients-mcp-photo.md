@@ -17,8 +17,11 @@ typed hours must read back through both the UI and DeepCRM MCP.
    the correct business/location and read its schema before writing. Meaning,
    weekdays and time interpretation are the model's responsibility, never
    keyword or regex intent detection.
-4. Save structured local weekday intervals and the IANA zone through DeepCRM's
-   native MCP write. Preserve other fields and existing exceptions. Unknown or
+4. Save structured local weekday intervals and the IANA zone through the
+   canonical `clients_crm_record_write` MCP-backed product action, defining a
+   typed Hours field through `clients_crm_schema_write` if needed. This keeps
+   native data authority and the UI's hours presentation together. Preserve
+   other fields and existing exceptions. Unknown or
    unreadable times remain unknown; the model asks when the business is
    ambiguous instead of picking an arbitrary record. Explicit closed days
    remain closed, distinct from missing information.
@@ -78,3 +81,23 @@ Record the source and deployed revisions, model route, prompt, attachment,
 tool names, record ids and independent readback. Separate real-provider
 acceptance from controlled transport tests. A provider or sign-in failure
 leaves the corresponding criterion open.
+
+## Exact own-source CRM admission
+
+`test:clients-management` on `@nessie/worker` covers the exact private-source
+CRM capability through the real authorizer and management handler. It includes
+Czech photo wording, preflight without a permit, one dispatch, opaque/replayed
+capabilities, changed operation/target/values/record revision, request or
+authority changes, stopped runs, admitted-source changes and expiry. Model
+denial, malformed output or failure, delegated attribution, unknown/other
+private authors and file/document payloads refuse. Export `DATABASE_URL` and
+use Turbo; these narrow provider/Prisma fixtures do not prove live inference
+or CRM persistence. The ordinary structural approval-proof suite runs in the
+same gate; existing approved-send return shapes remain unchanged.
+
+In Full Send, verify a person can save their own photographed hours from their
+PA conversation and read the exact saved typed field through both Clients and
+MCP. Also verify a third author's private source refuses without a CRM write.
+Schema changes still require the exact human approval and live administrator
+authority. Template/outreach/profile private writes remain a separately
+reported limitation until their own exact disclosure path is implemented.

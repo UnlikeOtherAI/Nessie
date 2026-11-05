@@ -363,8 +363,24 @@ CRM administration; record writes keep native policy, authority/schema/record
 versions and source-disclosure guards. Product DTO reads conservatively add
 the requesting person's private basis because they do not retain every native
 visibility marker. That basis cannot be silently treated as team-public.
-The exact CRM-write disclosure admission is a separate acceptance requirement;
-a private-source write remains refused until that admission is implemented.
+An explicit live request may authorize a single structured record write, or a
+typed Hours field definition/update, from the person's own private sources.
+The worker judges the original human request against the exact proposed action
+after the ordinary registry, policy and human-approval gates. Unknown or other
+private authors, delegated triggers, unattended runs and unrelated private
+scopes refuse before that judgement. The exception carries scalars and typed
+opening hours; it does not export attached files or arbitrary JSON documents.
+
+Authorization is a non-serializable, one-use worker capability, expiring after
+30 seconds on a monotonic clock. It binds the original human request and
+running invocation, selected team/DeepCRM authority, actor and UOA request,
+tool call, operation, values, authority/schema/record revisions and full current
+source basis. Immediately before API dispatch it rechecks the original raw
+human author/content, invocation, authority and unchanged call/source binding.
+The API still rechecks live human authority and native policy/conflicts. No
+general team-write exemption, message-sharing flag or durable grant is minted.
+Private-source template/outreach/profile writes retain their existing refusal;
+their explicit operation-specific disclosure path is a separate requirement.
 
 Advanced profile setup remains machine-only and deliberate.
 `clients_crm_profile_read` reads catalogue/status/review; the separately approved
