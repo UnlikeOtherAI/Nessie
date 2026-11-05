@@ -36,9 +36,10 @@ test('local fallback meters a malformed verdict and permits normal continuation'
         assert.deepEqual(tools, [])
         assert.equal(options?.utilityPurpose, 'reviewer')
         assert.equal(options?.maxOutputTokens, 600)
+        assert.equal(options?.responseFormat, undefined)
         assert.deepEqual(options?.invocationMetadata?.('not json'),
           { reviewKind: 'discovery_continuation', discoveryVerdict: 'invalid' })
-        return { ...finalAnswerInference('not json'), invocations: [invocation] }
+        return { ...finalAnswerInference('{"decision":"continue","reason":"A scoped'), invocations: [invocation] }
       },
     },
   })
