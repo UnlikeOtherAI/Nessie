@@ -68,7 +68,8 @@ existing Clients stack has no WhatsApp sender; this journey does not certify it.
 
 Verified on Windows 11 Maxis on 5 November 2026, using an isolated PostgreSQL
 database with all 726 migrations applied. The base revision is `0903a90256`.
-The evidence index records the implementation revision and screenshots.
+The [evidence index](../evidence/clients-outbox-1568/README.md) records the
+implementation revision and screenshots.
 
 - Root `pnpm lint`, scoped to the changed packages, passed (43 Turbo tasks),
   including all seven translations, navigation, local-state and migration gates.
