@@ -57,3 +57,20 @@ The final live check must attach the original photograph without transcribing
 its hours into the prompt, use the selected Qwen route on Maxis, save a clearly
 labelled test business, read the native record back through MCP and inspect the
 persisted weekly schedule and timezone after reloading its Clients UI page.
+
+## CI catalog inventory corrections
+
+Full CI identified two stale test inventories after this checkpoint: the
+live-requester list omitted the eight management tools, and the MCP naming
+check did not recognize three read-only operation names. Their production
+requester checks and read/write annotations were already correct. The explicit
+expected names now include those operations without relaxing either assertion.
+
+The worker management gate now includes the existing project-operator admission
+suite; its expanded rerun passed 84 cases. API management now includes the
+existing MCP OAuth/annotation rules; its expanded rerun passed 53 cases. Both
+reported zero skipped tests. The existing runtime summary gate passed all five
+cases. These reruns exercised the working-tree corrections committed with this
+report, with the same dedicated PostgreSQL database and bounded Turbo settings.
+Scoped ESLint and Git whitespace checks passed for the corrections. They change
+test expectations and focused commands, not production authority or UI behavior.
