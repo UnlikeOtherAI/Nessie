@@ -142,6 +142,34 @@ runDatabaseTest('memory_read rechecks guessed ids, agent privacy, suppression an
   })
 })
 
+runDatabaseTest('search bodies enter the applied ledger once; learned indexes do not count as body reads', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const id = s.thoughts.devRoom
+    const { context, run } = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.devId })
+    const before = await prisma.thought.findUniqueOrThrow({ where: { id }, select: { appliedCount: true } })
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const body = await runMemorySearchTool(context, { query: id })
+      assert.match(body, /view=body/)
+      assert.match(body, /only an index needs memory_read/)
+    }
+    const after = await prisma.thought.findUniqueOrThrow({ where: { id }, select: { appliedCount: true } })
+    assert.equal(after.appliedCount, before.appliedCount + 1)
+    assert.equal(await prisma.thoughtRecall.count({ where: { thoughtId: id, runId: run.run.id,
+      appliedAt: { not: null } } }), 1)
+
+    await prisma.thought.update({ where: { id }, data: { content: 'Body hidden until an explicit read.', metadata: {
+      learning: { kind: 'template', state: 'candidate', descriptor: 'Spend template', applicability: 'Spend reports',
+        toolNames: [], evidence: { runIds: [], toolCallIds: [] }, supersedes: [], uncertainty: 0.5, provenance: 'observed' },
+    } } })
+    const indexed = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.devId })
+    const index = await runMemorySearchTool(indexed.context, { query: id })
+    assert.match(index, /view=index/)
+    assert.doesNotMatch(index, /Body hidden/)
+    assert.equal(await prisma.thoughtRecall.count({ where: { thoughtId: id, runId: indexed.run.run.id,
+      appliedAt: { not: null } } }), 0)
+  })
+})
+
 runDatabaseTest('rule 4: the CEO asks in the developers room and the answer is the room\'s own', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {
     const { context, run } = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.ceoId })
