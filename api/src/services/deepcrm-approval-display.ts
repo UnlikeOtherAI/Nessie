@@ -2,12 +2,13 @@ import type { PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import { DeepCrmApprovalContextSchema, type ApprovalRequestRecord, type AuthorizedActionContext } from '@nessie/schemas'
 import { readUoaOrganizationTeam, UoaRosterIdentityError, withUoaRosterSubjectAssertion,
-  type LivePersonDisplayResolver } from '@nessie/team-admin'
+  type LivePersonDisplayResolver, type UoaRosterDeps } from '@nessie/team-admin'
 import type { UoaAssuranceResolver } from '@nessie/runtime'
 
 export type DeepCrmApprovalDisplayDeps = {
   personDisplays: LivePersonDisplayResolver
   uoaAssuranceResolver?: UoaAssuranceResolver
+  deepCrmRosterTransport?: Pick<UoaRosterDeps, 'fetchImpl' | 'resolveHost'>
 }
 
 /** Reuse an operation's preflight display read without borrowing labels if its stable subjects changed. */
@@ -63,7 +64,7 @@ export const projectDeepCrmApprovalDisplays = async (
     }
     const scope = { externalOrgId, externalTeamId: team.externalTeamId }
     const proof = await withUoaRosterSubjectAssertion(scope, identity,
-      { assuranceResolver: deps.uoaAssuranceResolver })
+      { ...deps.deepCrmRosterTransport, assuranceResolver: deps.uoaAssuranceResolver })
     teamName = (await readUoaOrganizationTeam(scope, proof)).name
   }
   const people = await deps.personDisplays.resolve(prisma, { organizationId, teamId,
