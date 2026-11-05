@@ -25,6 +25,17 @@ an unchanged frozen native call and refuses a substituted record. These are
 controlled providers with real application services/database, not a claim of
 live Full Send or deployed inference acceptance.
 
+The integrated attachment/source delta was also re-read. Attachment admission
+still asks the shared byte-access predicate before reading, then carries its
+message's canonical original-human and inherited disclosure lineage. Delegated,
+legacy and missing private authors remain unknown. The repaired-retry exception
+matches only the exact server refusal content key and strict outer/inner
+metadata envelope, with no user/on-behalf author or arbitrary card payload.
+It does not alter `localInferenceRecipientIsAuthorized`: live entitlement must
+satisfy the entire source basis and every private author must be the permitted
+sender or computer owner. This source repair grants no CRM write authority;
+the separate exact-operation/source proof remains required.
+
 The final scope re-review keeps the Round 5 limits explicit: private core CRM
 writes admit scalars/typed Hours, not arbitrary JSON documents or file bytes;
 non-Hours schema operations require ordinary permitted team-source/native
