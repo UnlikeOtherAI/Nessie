@@ -71,3 +71,15 @@ guards. Diff checks passed. Compilation, focused execution and live Full Send
 UI/MCP acceptance remain coordinator-owned and unclaimed here. This change
 adds no visible screen; its doorways are the existing agent tools and Clients
 record/Fields surfaces.
+
+Coordinator review identified three proof gaps, corrected before broadening
+the exception: a deleted original request now refuses both before and after
+the model judgement; consumption requires the context controller's current
+source-receipt capture/admission rather than only comparing in-memory hashes;
+and target identity comes from a fresh canonical CRM read. Updates bind the
+permitted native display name/id/revision and object schema in the judgement
+and re-read them at dispatch. A changed native anchor or revoked read/source
+grant refuses. The read uses its own `clients_crm_read` registry/grant admission.
+The existing nested-worker authorizer was separated along its ownership seam
+to keep the touched main-loop module within the 500-line limit; its tool ceiling
+and absence of live-person/identity grants are unchanged.
