@@ -93,6 +93,7 @@ try {
       await page.getByRole('button', { name: 'Send email', exact: true }).click()
       await rejected
       await page.getByText('Nothing was sent. Fix the sending account or message', { exact: false }).waitFor()
+      assert.equal(await page.getByRole('button', { name: 'Use saved message', exact: true }).count(), 0)
       assert.equal((await state()).sent.length, 0)
       await shot(page, 'delivery-failed', width)
       assert.equal((await control('hold-send')).status, 200)

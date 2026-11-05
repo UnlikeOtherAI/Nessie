@@ -143,7 +143,8 @@ export const CommsOutboxPage = () => {
     } catch (cause) {
       if (action === 'send') {
         saved.current.delete(item.id)
-        await selected.refetch()
+        const latest = (await selected.refetch()).data
+        if (latest?.delivery) return false
       }
       if (!isSmsCreditRefusal(cause)) setError(explainRefusal(cause))
       return false

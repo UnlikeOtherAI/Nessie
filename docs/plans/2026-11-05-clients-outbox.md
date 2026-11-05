@@ -6,7 +6,10 @@ The `clients_outbox` builtin prepares and revises them; only a person's Send
 enters the existing Clients sender. The original design fixture remains.
 WhatsApp has no Clients sender on this deployment: preparation refuses it
 rather than offering a Send that cannot work. Its original design remains an
-illustration, not a sending capability. Verification is recorded in
+illustration, not a sending capability. Completing WhatsApp business-number
+registration, connecting its sender and verifying delivery are also required
+for the requested full functionality; that work remains outstanding.
+Verification is recorded in
 [the Outbox testing guide](../testing/clients-outbox.md).
 
 ## What it is for

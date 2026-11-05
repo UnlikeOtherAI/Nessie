@@ -61,6 +61,8 @@ sent once the synthetic prepaid authority admits it. Provider delivery is
 synthetic; the API and data store are real. Browser tests never run in CI.
 An SMTP refusal before DATA leaves the edited message retryable. Pressing Send
 again uses the recovered revision, without a reload or loss of reviewed words.
+The delivery notice owns that refusal; a second generic refresh error is not
+shown beside an already recovered attempt.
 A held synthetic provider also exercises delivery in progress: the message and
 Send controls remain unavailable until the existing attempt settles.
 
