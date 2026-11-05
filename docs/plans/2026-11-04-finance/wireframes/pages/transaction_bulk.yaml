@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7065
+        - id: row_7920
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7063
+            - id: button_7918
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_7064
+            - id: icon_7919
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7062
+            - id: heading_7917
               component: heading
               props:
                 text: Update selected transactions
                 level: 1
-            - id: button_7061
+            - id: button_7916
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_bulk
-        - id: divider_7072
+        - id: divider_7927
           component: divider
           props: {}
-        - id: split_7071
+        - id: split_7926
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7070
+            - id: stack_7925
               component: stack
               props:
                 gap: 20
@@ -72,6 +72,27 @@ page:
                   component: paragraph
                   props:
                     text: 2 selected transactions from Main account · GBP
+                - id: table_3226
+                  component: table
+                  props:
+                    columns:
+                      - key: c0
+                        label: Selected record
+                      - key: c1
+                        label: Date
+                      - key: c2
+                        label: Amount
+                      - key: c3
+                        label: Current category
+                    rows:
+                      - c0: OfficeLab OL-1082
+                        c1: 2 Nov
+                        c2: −£120.00 GBP
+                        c3: Office supplies
+                      - c0: Studio Power SP224A
+                        c1: 3 Nov
+                        c2: −£100.00 GBP
+                        c3: Utilities
                 - id: select_1936
                   component: select
                   props:
@@ -120,7 +141,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transactions
-            - id: section_7069
+            - id: section_7924
               component: section
               props: {}
               surface: false
@@ -141,16 +162,16 @@ page:
                   sizeKey: help_size_transaction_bulk
                   collapsedKey: help_transaction_bulk
               children:
-                - id: heading_7066
+                - id: heading_7921
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7067
+                - id: paragraph_7922
                   component: paragraph
                   props:
                     text: Update selected transactions
-                - id: button_7060
+                - id: button_7915
                   component: button
                   props:
                     label: Ask agent
@@ -161,9 +182,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Update selected transactions · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Update selected transactions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7068
+                - id: button_7923
                   component: button
                   props:
                     label: Close panel
@@ -177,13 +210,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7073
+        - id: text_7928
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_7929
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7074
+        - id: nav_7930
           component: nav
           props:
             items:
@@ -209,7 +253,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7075
+        - id: nav_7931
           component: nav
           props:
             items:

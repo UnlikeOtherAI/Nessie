@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8265
+        - id: row_9184
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8263
+            - id: button_9182
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_credited
-            - id: icon_8264
+            - id: icon_9183
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8262
+            - id: heading_9181
               component: heading
               props:
                 text: INV-014 · refund recorded
                 level: 1
-            - id: button_8261
+            - id: button_9180
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_customer_refund_done
-        - id: divider_8272
+        - id: divider_9191
           component: divider
           props: {}
-        - id: split_8271
+        - id: split_9190
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8270
+            - id: stack_9189
               component: stack
               props:
                 gap: 20
@@ -83,7 +83,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_history
-            - id: section_8269
+            - id: section_9188
               component: section
               props: {}
               surface: false
@@ -104,16 +104,16 @@ page:
                   sizeKey: help_size_customer_refund_done
                   collapsedKey: help_customer_refund_done
               children:
-                - id: heading_8266
+                - id: heading_9185
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8267
+                - id: paragraph_9186
                   component: paragraph
                   props:
                     text: INV-014 · refund recorded
-                - id: button_8260
+                - id: button_9179
                   component: button
                   props:
                     label: Ask agent
@@ -124,9 +124,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: INV-014 · refund recorded · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: INV-014 · refund recorded · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8268
+                - id: button_9187
                   component: button
                   props:
                     label: Close panel
@@ -140,13 +152,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8273
+        - id: text_9192
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_9193
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8274
+        - id: nav_9194
           component: nav
           props:
             items:
@@ -172,7 +195,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8275
+        - id: nav_9195
           component: nav
           props:
             items:

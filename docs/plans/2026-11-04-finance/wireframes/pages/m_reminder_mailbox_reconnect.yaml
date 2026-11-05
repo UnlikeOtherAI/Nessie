@@ -1,0 +1,97 @@
+documentType: page
+specVersion: "1.1"
+id: m_reminder_mailbox_reconnect
+page:
+  id: m_reminder_mailbox_reconnect
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_18213
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_18211
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_reminder
+            - id: icon_18212
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_18210
+              component: heading
+              props:
+                text: Reconnect Studio mailbox for INV-013
+                level: 1
+              size:
+                width: 180
+        - id: divider_18216
+          component: divider
+          props: {}
+        - id: paragraph_3160
+          component: paragraph
+          props:
+            text: >-
+              Use the existing Apps connection and its provider sign-in. The team, recipient/source, reviewed
+              content and original request reference remain attached.
+        - id: button_3161
+          component: button
+          props:
+            label: Connection restored · review retained request
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_reminder
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_18217
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_18218
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_18219
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu

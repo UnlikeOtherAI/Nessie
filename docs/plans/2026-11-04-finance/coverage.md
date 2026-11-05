@@ -200,7 +200,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Invoices | Record incoming payment | payment_create |
 | Invoices | Check payment amount | payment_invalid |
 | Agents | Prepare credit note · INV-014 | agent_credit |
-| Agents | CFO · request received | agent_received |
+| Agents | {{appState.finance_actor}} · conversation | agent_received |
 | Access | Choose an available team | permitted_teams |
 | Overview | Finance · Retail team | retail_empty |
 | Access | Set up Retail Finance | retail_setup |
@@ -300,22 +300,157 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Bookkeeping | Company card payment recorded | card_payment_recorded |
 | Invoices | Review new payment · INV-013 | payment_review_013 |
 | Schedules | Software subscription · entry recorded | software_missed_saved |
+| Receipts | OL-1082 · original · view only | readonly_source |
+| Receipts | OL-1082 · original · page 2 | readonly_source_2 |
+| Receipts | OfficeLab.pdf | readonly_source_download |
+| Receipts | OfficeLab.pdf | readonly_source_2_download |
+| Agents | CFO · explain OL-1082 | readonly_agent |
+| Receipts | OfficeLab · original | linked_receipt_source |
+| Receipts | OfficeLab · original · page 2 | linked_receipt_source_2 |
+| Receipts | Edit OfficeLab · OL-1082 | linked_receipt_edit |
+| Receipts | Original · CN-1082 | credit_note_source |
+| Receipts | CN-1082.pdf | credit_note_download |
+| Receipts | Damaged_scan.pdf · processing | damaged_processing |
+| Receipts | Damaged_scan.pdf · enter details | damaged_manual |
+| Receipts | Damaged_scan.pdf · saved | damaged_saved |
+| Receipts | Damaged_scan.pdf · review | damaged_review |
+| Receipts | Paper Depot · PD-493 | damaged_ready |
+| Receipts | Replace Damaged_scan.pdf | damaged_replace |
+| Receipts | Replace locked invoice | locked_replace |
+| Receipts | Locked_invoice.pdf · processing | locked_processing |
+| Receipts | Locked_invoice · review | locked_review |
+| Receipts | Riverside Repairs · RR-023 | locked_ready |
+| Receipts | Review captured pages | scan_pages |
+| Receipts | Retake page 2 | scan_retake |
+| Receipts | Review captured page | scan_one_page |
+| Receipts | Review page order | scan_reordered |
+| Receipts | Camera unavailable | scan_denied |
+| Receipts | Some files cannot be uploaded | upload_invalid |
+| Receipts | Checking upload result | upload_interrupted |
+| Receipts | OfficeLab.pdf · still processing | processing_delayed |
+| Receipts | Email attachment accepted | intake_accepted |
+| Receipts | Email attachment needs attention | intake_rejected |
+| Receipts | Uploading valid file | upload_valid_subset |
+| Receipts | Original · RR-023 | locked_source |
+| Receipts | Original · RR-023 | locked_ready_source |
+| Receipts | Damaged_scan.pdf · original | damaged_original |
+| Receipts | Eurotrain · ET-432 changed | eurotrain_conflict |
+| Receipts | Kuwait supplies · check amount | kwd_precision_error |
+| Receipts | OfficeLab.pdf | receipt_source_download |
+| Receipts | OfficeLab.pdf | receipt_source_2_download |
+| Receipts | OfficeLab.pdf | linked_receipt_source_download |
+| Receipts | OfficeLab.pdf | linked_receipt_source_2_download |
+| Existing Nessie | Clients | clients_finance_off |
+| Access | Available team | retail_switch |
+| Existing Nessie | Clients · Retail | retail_clients |
+| Access | Finance menu · Retail | retail_menu |
+| Access | Receipts · Retail | retail_receipts |
+| Access | Transactions · Retail | retail_transactions |
+| Access | Accounts · Retail | retail_accounts |
+| Access | Invoices · Retail | retail_invoices |
+| Access | Suppliers · Retail | retail_suppliers |
+| Access | Scheduled entries · Retail | retail_schedules |
+| Access | Reports · Retail | retail_reports |
+| Access | Preferences · Retail | retail_preferences |
+| Agents | CFO · invoice PDF | invoice_pdf_request |
+| Agents | INV-015.pdf | invoice_pdf_ready |
+| Agents | CFO · income and spending | agent_report_request |
+| Agents | CFO · organise tags | agent_tags |
+| Agents | CFO · review four documents | agent_review_queue |
+| Agents | Check invoice delivery | invoice_delivery_uncertain |
+| Agents | Check reminder delivery | reminder_uncertain |
+| Agents | Check Xero draft | xero_delivery_uncertain |
+| Agents | Invoice email not sent | invoice_delivery_failed |
+| Agents | Reminder not sent | reminder_failed |
+| Agents | Xero draft not created | xero_delivery_failed |
+| Existing Nessie | Reconnect Studio mailbox for INV-015 | invoice_mailbox_reconnect |
+| Existing Nessie | Reconnect Studio mailbox for INV-013 | reminder_mailbox_reconnect |
+| Existing Nessie | Reconnect Northstar Studio Xero | xero_draft_reconnect |
+| Preferences | Edit Travel | category_travel |
+| Preferences | Archive Travel? | category_travel_archive |
+| Preferences | Edit Client income | category_income |
+| Preferences | Archive Client income? | category_income_archive |
+| Preferences | New category | category_new |
+| Suppliers | Eurotrain | supplier_eurotrain |
+| Reconciliation | Correct OfficeLab expense | expense_correction |
+| Reconciliation | Review OfficeLab correction | expense_correction_review |
+| Reconciliation | OfficeLab correction recorded | expense_correction_done |
+| Imports | Review corrected import | import_corrected |
+| Imports | Import 6 transactions? | import_confirm_corrected |
+| Imports | 6 transactions imported | import_result_corrected |
+| Imports | Review separate duplicate candidate | import_duplicate_included |
+| Imports | 6 reviewed rows imported | import_duplicate_done |
+| Receipts | Review new supplier payment | supplier_pay_new_confirm |
+| Invoices | Existing payment · INV-013 | payment_pick_013 |
+| Invoices | Link existing £300.00? | payment_link_013 |
+| Invoices | Allocate an £800.00 receipt | payment_overage |
+| Invoices | Review £800.00 allocation | payment_overage_review |
+| Invoices | INV-014 paid · £50.00 unallocated | payment_overage_done |
+| Invoices | Credit paid INV-014 | paid_invoice_credit |
+| Invoices | INV-014 · credit recorded | paid_invoice_credited |
+| Invoices | Refund paid INV-014 | paid_refund_pick |
+| Invoices | Review existing refund | paid_refund_link |
+| Invoices | Review new refund | paid_refund_new |
+| Invoices | INV-014 · refund recorded | paid_refund_done |
+| Invoices | Link existing Oak refund | customer_refund_existing |
+| Bookkeeping | Transactions · £120.00 GBP | transactions_filtered |
+| Bookkeeping | 2 November · transactions | transactions_day |
+| Bookkeeping | Business travel · transactions | transactions_tag |
+| Bookkeeping | Business accounts | business_accounts |
+| Bookkeeping | New child account | child_account_new |
+| Bookkeeping | Studio cash | child_account |
+| Bookkeeping | Studio cash · new purchase | child_transaction_new |
+| Bookkeeping | Studio cash · transactions | child_transactions |
+| Bookkeeping | OfficeLab · attached evidence | transaction_evidence |
+| Bookkeeping | Choose evidence for OfficeLab | transaction_evidence_pick |
+| Bookkeeping | Attach OfficeLab original | transaction_evidence_attach |
+| Bookkeeping | OfficeLab · evidence unlinked | transaction_evidence_unlinked |
+| Invoices | INV-015 · edit Printed handbook | invoice_remainder_edit |
+| Invoices | INV-015 · remaining-line draft | invoice_remainder_draft |
+| Invoices | Issue remaining-line INV-015? | invoice_remainder_issue |
+| Invoices | INV-015 · issued · £60.00 | invoice_remainder_issued |
+| Invoices | Send remaining-line INV-015 | invoice_remainder_send |
+| Invoices | INV-015 · sent · £60.00 | invoice_remainder_sent |
+| Invoices | INV-015.pdf · £60.00 | invoice_remainder_pdf |
+| Invoices | Payment · remaining-line INV-015 | invoice_remainder_payment |
+| Invoices | Review £60.00 incoming entry | invoice_remainder_payment_review |
+| Invoices | INV-015 · paid · £60.00 | invoice_remainder_paid |
+| Invoices | INV-015 · Design services remains | invoice_design_only |
+| Invoices | Edit retained Design services | invoice_design_edit |
+| Invoices | INV-015 · current remaining-line state | invoice_remainder_current |
+| Invoices | INV-015 · Printed handbook draft | invoice_design_draft |
+| Invoices | Issue Printed handbook INV-015? | invoice_design_issue |
+| Invoices | INV-015 · issued · £540.00 | invoice_design_issued |
+| Invoices | Send Printed handbook INV-015 | invoice_design_send |
+| Invoices | INV-015 · sent · £540.00 | invoice_design_sent |
+| Invoices | INV-015.pdf · £540.00 | invoice_design_pdf |
+| Invoices | Payment · Printed handbook INV-015 | invoice_design_payment |
+| Invoices | Review £540.00 incoming entry | invoice_design_payment_review |
+| Invoices | INV-015 · paid · £540.00 | invoice_design_paid |
+| Invoices | INV-015 · current Printed handbook state | invoice_design_current |
 | Review | Receipts · review 1 | review_receipts_1 |
 | Review | Receipts · review 2 | review_receipts_2 |
 | Review | Receipts · review 3 | review_receipts_3 |
 | Review | Receipts · review 4 | review_receipts_4 |
 | Review | Receipts · review 5 | review_receipts_5 |
 | Review | Receipts · review 6 | review_receipts_6 |
+| Review | Receipts · review 7 | review_receipts_7 |
+| Review | Receipts · review 8 | review_receipts_8 |
+| Review | Receipts · review 9 | review_receipts_9 |
 | Review | Bookkeeping · review 1 | review_bookkeeping_1 |
 | Review | Bookkeeping · review 2 | review_bookkeeping_2 |
 | Review | Bookkeeping · review 3 | review_bookkeeping_3 |
 | Review | Bookkeeping · review 4 | review_bookkeeping_4 |
+| Review | Bookkeeping · review 5 | review_bookkeeping_5 |
 | Review | Reconciliation · review 1 | review_reconciliation_1 |
 | Review | Reconciliation · review 2 | review_reconciliation_2 |
 | Review | Invoices · review 1 | review_invoices_1 |
 | Review | Invoices · review 2 | review_invoices_2 |
 | Review | Invoices · review 3 | review_invoices_3 |
 | Review | Invoices · review 4 | review_invoices_4 |
+| Review | Invoices · review 5 | review_invoices_5 |
+| Review | Invoices · review 6 | review_invoices_6 |
+| Review | Invoices · review 7 | review_invoices_7 |
 | Review | Overview · review 1 | review_overview_1 |
 | Review | Suppliers · review 1 | review_suppliers_1 |
 | Review | Schedules · review 1 | review_schedules_1 |
@@ -326,9 +461,12 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Review | Preferences · review 1 | review_preferences_1 |
 | Review | Preferences · review 2 | review_preferences_2 |
 | Review | Existing Nessie · review 1 | review_existing_nessie_1 |
+| Review | Existing Nessie · review 2 | review_existing_nessie_2 |
 | Review | Agents · review 1 | review_agents_1 |
 | Review | Agents · review 2 | review_agents_2 |
+| Review | Agents · review 3 | review_agents_3 |
 | Review | Access · review 1 | review_access_1 |
+| Review | Access · review 2 | review_access_2 |
 | Review | First use · review 1 | review_first_use_1 |
 | Review | List states · review 1 | review_list_states_1 |
 | Review | Rollout review · review 1 | review_rollout_review_1 |

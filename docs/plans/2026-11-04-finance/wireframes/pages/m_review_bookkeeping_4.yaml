@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13587
+        - id: row_19352
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13585
+            - id: button_19350
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_13586
+            - id: icon_19351
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13584
+            - id: heading_19349
               component: heading
               props:
                 text: Bookkeeping · review 4
                 level: 1
               size:
                 width: 180
-        - id: divider_13590
+        - id: divider_19355
           component: divider
           props: {}
-        - id: button_3054
+        - id: button_3593
           component: button
           props:
             label: Archive Main account?
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_account_archive_confirm
-        - id: button_3055
+        - id: button_3594
           component: button
           props:
             label: Main account · archived
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_account_archived_done
-        - id: button_3056
+        - id: button_3595
           component: button
           props:
             label: Euro cloud services · €29.00
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_eur_cloud_transaction
-        - id: button_3057
+        - id: button_3596
           component: button
           props:
             label: Studio rent · £800.00
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_rent_transaction
-        - id: button_3058
+        - id: button_3597
           component: button
           props:
             label: Studio Power · £100.00 payment
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_power_payment
-        - id: button_3059
+        - id: button_3598
           component: button
           props:
             label: Reserve bank
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_account_reserve
-        - id: button_3060
+        - id: button_3599
           component: button
           props:
             label: Old Euro account
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_account_old_eur
-        - id: button_3061
+        - id: button_3600
           component: button
           props:
             label: Edit Company card
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_account_card_edit
-        - id: button_3062
+        - id: button_3601
           component: button
           props:
             label: Record Company card payment
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_card_payment
-        - id: button_3063
+        - id: button_3602
           component: button
           props:
             label: Review Company card payment
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_card_payment_review
-        - id: button_3064
+        - id: button_3603
           component: button
           props:
             label: Company card payment recorded
@@ -150,3 +150,12 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_card_payment_recorded
+        - id: button_3604
+          component: button
+          props:
+            label: Transactions · £120.00 GBP
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_transactions_filtered

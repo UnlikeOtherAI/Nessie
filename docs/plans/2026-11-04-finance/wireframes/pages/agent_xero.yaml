@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8372
+        - id: row_9302
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8370
+            - id: button_9300
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_ready_linked
-            - id: icon_8371
+            - id: icon_9301
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8369
+            - id: heading_9299
               component: heading
               props:
                 text: Prepare OfficeLab draft bill
                 level: 1
-        - id: divider_8375
+        - id: divider_9305
           component: divider
           props: {}
         - id: paragraph_2515
@@ -83,16 +83,57 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_ready_linked
+        - id: divider_9306
+          component: divider
+          props: {}
+        - id: section_9309
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_9307
+              component: button
+              props:
+                label: Response lost
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: xero_delivery_uncertain
+            - id: button_9308
+              component: button
+              props:
+                label: Connection rejected
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: xero_delivery_failed
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8376
+        - id: text_9310
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_9311
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8377
+        - id: nav_9312
           component: nav
           props:
             items:
@@ -118,7 +159,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8378
+        - id: nav_9313
           component: nav
           props:
             items:

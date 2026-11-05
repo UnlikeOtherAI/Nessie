@@ -19,33 +19,45 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6391
+        - id: row_7197
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6389
+            - id: button_7195
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: File creation needs attention · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Back
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_6390
+            - id: icon_7196
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6388
+            - id: heading_7194
               component: heading
               props:
                 text: File creation needs attention
                 level: 1
-        - id: divider_6394
+        - id: divider_7200
           component: divider
           props: {}
         - id: alert_1703
@@ -87,13 +99,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6395
+        - id: text_7201
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_7202
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6396
+        - id: nav_7203
           component: nav
           props:
             items:
@@ -119,7 +142,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6397
+        - id: nav_7204
           component: nav
           props:
             items:

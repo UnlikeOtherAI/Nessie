@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8483
+        - id: row_9424
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8481
+            - id: button_9422
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts
-            - id: icon_8482
+            - id: icon_9423
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8480
+            - id: heading_9421
               component: heading
               props:
                 text: Reserve bank
                 level: 1
-            - id: button_8479
+            - id: button_9420
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account_reserve
-        - id: divider_8490
+        - id: divider_9431
           component: divider
           props: {}
-        - id: split_8489
+        - id: split_9430
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8488
+            - id: stack_9429
               component: stack
               props:
                 gap: 20
@@ -91,7 +91,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: accounts
-            - id: section_8487
+            - id: section_9428
               component: section
               props: {}
               surface: false
@@ -112,16 +112,16 @@ page:
                   sizeKey: help_size_account_reserve
                   collapsedKey: help_account_reserve
               children:
-                - id: heading_8484
+                - id: heading_9425
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8485
+                - id: paragraph_9426
                   component: paragraph
                   props:
                     text: Reserve bank
-                - id: button_8478
+                - id: button_9419
                   component: button
                   props:
                     label: Ask agent
@@ -132,9 +132,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Reserve bank · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Reserve bank · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8486
+                - id: button_9427
                   component: button
                   props:
                     label: Close panel
@@ -148,13 +160,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8491
+        - id: text_9432
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_9433
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8492
+        - id: nav_9434
           component: nav
           props:
             items:
@@ -180,7 +203,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8493
+        - id: nav_9435
           component: nav
           props:
             items:

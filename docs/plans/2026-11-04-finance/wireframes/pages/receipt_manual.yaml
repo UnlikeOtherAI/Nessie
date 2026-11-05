@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3664
+        - id: row_4315
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3662
+            - id: button_4313
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: upload
-            - id: icon_3663
+            - id: icon_4314
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3661
+            - id: heading_4312
               component: heading
               props:
                 text: Enter receipt details
                 level: 1
-            - id: button_3660
+            - id: button_4311
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_manual
-        - id: divider_3678
+        - id: divider_4329
           component: divider
           props: {}
-        - id: split_3677
+        - id: split_4328
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3676
+            - id: stack_4327
               component: stack
               props:
                 gap: 20
@@ -198,7 +198,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: upload
-            - id: section_3675
+            - id: section_4326
               component: section
               props: {}
               surface: false
@@ -219,44 +219,44 @@ page:
                   sizeKey: help_size_receipt_manual
                   collapsedKey: help_receipt_manual
               children:
-                - id: heading_3665
+                - id: heading_4316
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3666
+                - id: paragraph_4317
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_3667
+                - id: paragraph_4318
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_3668
+                - id: paragraph_4319
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_3669
+                - id: paragraph_4320
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_3670
+                - id: paragraph_4321
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_3671
+                - id: divider_4322
                   component: divider
                   props: {}
-                - id: heading_3672
+                - id: heading_4323
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3673
+                - id: paragraph_4324
                   component: paragraph
                   props:
                     text: Enter receipt details
-                - id: button_3659
+                - id: button_4310
                   component: button
                   props:
                     label: Ask agent
@@ -267,9 +267,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Enter receipt details · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Enter receipt details · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3674
+                - id: button_4325
                   component: button
                   props:
                     label: Close panel
@@ -283,13 +295,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3679
+        - id: text_4330
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_4331
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_3680
+        - id: nav_4332
           component: nav
           props:
             items:
@@ -315,7 +338,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_3681
+        - id: nav_4333
           component: nav
           props:
             items:

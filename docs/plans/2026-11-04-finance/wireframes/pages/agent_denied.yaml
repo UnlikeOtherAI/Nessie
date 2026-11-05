@@ -19,33 +19,45 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6455
+        - id: row_7270
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6453
+            - id: button_7268
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: The agent cannot access this · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Back
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_6454
+            - id: icon_7269
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6452
+            - id: heading_7267
               component: heading
               props:
                 text: The agent cannot access this
                 level: 1
-        - id: divider_6458
+        - id: divider_7273
           component: divider
           props: {}
         - id: alert_1734
@@ -81,13 +93,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6459
+        - id: text_7274
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_7275
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6460
+        - id: nav_7276
           component: nav
           props:
             items:
@@ -113,7 +136,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6461
+        - id: nav_7277
           component: nav
           props:
             items:

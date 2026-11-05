@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4537
+        - id: row_5230
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4535
+            - id: button_5228
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transfer_new
-            - id: icon_4536
+            - id: icon_5229
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4534
+            - id: heading_5227
               component: heading
               props:
                 text: Record this transfer?
                 level: 1
-            - id: button_4533
+            - id: button_5226
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transfer_confirm
-        - id: divider_4544
+        - id: divider_5237
           component: divider
           props: {}
-        - id: split_4543
+        - id: split_5236
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4542
+            - id: stack_5235
               component: stack
               props:
                 gap: 20
@@ -112,7 +112,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transfer_new
-            - id: section_4541
+            - id: section_5234
               component: section
               props: {}
               surface: false
@@ -133,16 +133,16 @@ page:
                   sizeKey: help_size_transfer_confirm
                   collapsedKey: help_transfer_confirm
               children:
-                - id: heading_4538
+                - id: heading_5231
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4539
+                - id: paragraph_5232
                   component: paragraph
                   props:
                     text: Record this transfer?
-                - id: button_4532
+                - id: button_5225
                   component: button
                   props:
                     label: Ask agent
@@ -153,9 +153,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Record this transfer? · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Record this transfer? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4540
+                - id: button_5233
                   component: button
                   props:
                     label: Close panel
@@ -169,13 +181,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4545
+        - id: text_5238
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_5239
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4546
+        - id: nav_5240
           component: nav
           props:
             items:
@@ -201,7 +224,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4547
+        - id: nav_5241
           component: nav
           props:
             items:

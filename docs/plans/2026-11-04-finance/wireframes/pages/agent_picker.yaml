@@ -19,33 +19,45 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8348
+        - id: row_9276
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8346
+            - id: button_9274
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Choose an agent · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Back
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_8347
+            - id: icon_9275
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8345
+            - id: heading_9273
               component: heading
               props:
                 text: Choose an agent
                 level: 1
-        - id: divider_8351
+        - id: divider_9279
           component: divider
           props: {}
         - id: paragraph_2491
@@ -62,6 +74,18 @@ page:
             padding: 14
             align: center
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Choose an agent · Studio team
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: Ask about this page
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: CFO
             - type: navigation
               targetRoute: agent_request
           children:
@@ -129,13 +153,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8352
+        - id: text_9280
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_9281
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8353
+        - id: nav_9282
           component: nav
           props:
             items:
@@ -161,7 +196,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8354
+        - id: nav_9283
           component: nav
           props:
             items:

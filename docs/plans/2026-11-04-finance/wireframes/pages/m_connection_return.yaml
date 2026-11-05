@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11405
+        - id: row_14899
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11403
+            - id: button_14897
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connection_reconnect
-            - id: icon_11404
+            - id: icon_14898
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11402
+            - id: heading_14896
               component: heading
               props:
                 text: Check restored connection
                 level: 1
               size:
                 width: 180
-            - id: button_11401
+            - id: button_14895
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11410
+        - id: divider_14904
           component: divider
           props: {}
         - id: paragraph_1590
@@ -92,10 +92,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11411
+        - id: text_14905
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_14906
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_14907
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -106,16 +128,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11406
+        - id: heading_14900
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11407
+        - id: paragraph_14901
           component: paragraph
           props:
             text: Check restored connection
-        - id: button_11400
+        - id: button_14894
           component: button
           props:
             label: Ask agent
@@ -128,7 +150,7 @@ page:
               value: Check restored connection · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11408
+        - id: button_14902
           component: button
           props:
             label: Close panel

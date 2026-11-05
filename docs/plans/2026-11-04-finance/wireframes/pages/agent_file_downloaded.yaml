@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6379
+        - id: row_7184
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6377
+            - id: button_7182
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_file
-            - id: icon_6378
+            - id: icon_7183
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6376
+            - id: heading_7181
               component: heading
               props:
                 text: Sample file
                 level: 1
-        - id: divider_6382
+        - id: divider_7187
           component: divider
           props: {}
         - id: paragraph_1699
@@ -77,18 +77,41 @@ page:
                 variant: secondary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Sample file · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Continue conversation
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
                 - type: navigation
                   targetRoute: agent_request
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6383
+        - id: text_7188
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_7189
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6384
+        - id: nav_7190
           component: nav
           props:
             items:
@@ -114,7 +137,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6385
+        - id: nav_7191
           component: nav
           props:
             items:

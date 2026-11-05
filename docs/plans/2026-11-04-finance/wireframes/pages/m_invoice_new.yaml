@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10308
+        - id: row_13573
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10306
+            - id: button_13571
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_10307
+            - id: icon_13572
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10305
+            - id: heading_13570
               component: heading
               props:
                 text: New invoice
                 level: 1
               size:
                 width: 180
-            - id: button_10304
+            - id: button_13569
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10316
+        - id: divider_13581
           component: divider
           props: {}
         - id: section_2320
@@ -146,7 +146,7 @@ page:
                   component: input
                   props:
                     label: Unit price
-                    value: "500.00"
+                    value: "450.00"
                     inputType: text
             - id: select_939
               component: select
@@ -186,6 +186,10 @@ page:
               interaction:
                 - type: set_state
                   scope: app
+                  stateKey: invoice_015_variant
+                  value: standard
+                - type: set_state
+                  scope: app
                   stateKey: invoice_015_status
                   value: draft
                 - type: set_state
@@ -203,13 +207,41 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_preview
+        - id: paragraph_3385
+          component: paragraph
+          props:
+            text: >-
+              This sample also includes Printed handbook · net £60.00 · zero rated. Edit both lines before
+              issuing.
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10317
+        - id: text_13582
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_13583
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_13584
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -220,31 +252,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10309
+        - id: heading_13574
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10310
+        - id: paragraph_13575
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_10311
+        - id: divider_13576
           component: divider
           props: {}
-        - id: heading_10312
+        - id: heading_13577
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10313
+        - id: paragraph_13578
           component: paragraph
           props:
             text: New invoice
-        - id: button_10303
+        - id: button_13568
           component: button
           props:
             label: Ask agent
@@ -257,7 +289,7 @@ page:
               value: New invoice · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10314
+        - id: button_13579
           component: button
           props:
             label: Close panel

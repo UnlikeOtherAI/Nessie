@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10467
+        - id: row_13771
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10465
+            - id: button_13769
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_10466
+            - id: icon_13770
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10464
+            - id: heading_13768
               component: heading
               props:
                 text: INV-014 · paid
                 level: 1
               size:
                 width: 180
-            - id: button_10463
+            - id: button_13767
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10475
+        - id: divider_13779
           component: divider
           props: {}
         - id: badge_1014
@@ -94,13 +94,44 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
+        - id: button_3256
+          component: button
+          props:
+            label: Credit or refund paid invoice
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_paid_invoice_credit
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10476
+        - id: text_13780
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_13781
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_13782
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -111,31 +142,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10468
+        - id: heading_13772
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10469
+        - id: paragraph_13773
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_10470
+        - id: divider_13774
           component: divider
           props: {}
-        - id: heading_10471
+        - id: heading_13775
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10472
+        - id: paragraph_13776
           component: paragraph
           props:
             text: INV-014 · paid
-        - id: button_10462
+        - id: button_13766
           component: button
           props:
             label: Ask agent
@@ -148,7 +179,7 @@ page:
               value: INV-014 · paid · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10473
+        - id: button_13777
           component: button
           props:
             label: Close panel

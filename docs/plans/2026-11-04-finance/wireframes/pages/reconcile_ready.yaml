@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4828
+        - id: row_5539
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4826
+            - id: button_5537
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reconcile_match
-            - id: icon_4827
+            - id: icon_5538
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4825
+            - id: heading_5536
               component: heading
               props:
                 text: Main account · ready to reconcile
                 level: 1
-            - id: button_4824
+            - id: button_5535
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_ready
-        - id: divider_4835
+        - id: divider_5546
           component: divider
           props: {}
-        - id: split_4834
+        - id: split_5545
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4833
+            - id: stack_5544
               component: stack
               props:
                 gap: 20
@@ -119,7 +119,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: reconcile_match
-            - id: section_4832
+            - id: section_5543
               component: section
               props: {}
               surface: false
@@ -140,16 +140,16 @@ page:
                   sizeKey: help_size_reconcile_ready
                   collapsedKey: help_reconcile_ready
               children:
-                - id: heading_4829
+                - id: heading_5540
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4830
+                - id: paragraph_5541
                   component: paragraph
                   props:
                     text: Main account · ready to reconcile
-                - id: button_4823
+                - id: button_5534
                   component: button
                   props:
                     label: Ask agent
@@ -160,9 +160,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Main account · ready to reconcile · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Main account · ready to reconcile · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4831
+                - id: button_5542
                   component: button
                   props:
                     label: Close panel
@@ -176,13 +188,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4836
+        - id: text_5547
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_5548
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4837
+        - id: nav_5549
           component: nav
           props:
             items:
@@ -208,7 +231,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4838
+        - id: nav_5550
           component: nav
           props:
             items:

@@ -1,0 +1,104 @@
+documentType: page
+specVersion: "1.1"
+id: review_access_2
+page:
+  id: review_access_2
+  template: review_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_12009
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_12007
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: review_map
+            - id: icon_12008
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_12006
+              component: heading
+              props:
+                text: Access · review 2
+                level: 1
+        - id: divider_12012
+          component: divider
+          props: {}
+        - id: button_3896
+          component: button
+          props:
+            label: Accounts · Retail
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: retail_accounts
+        - id: button_3897
+          component: button
+          props:
+            label: Invoices · Retail
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: retail_invoices
+        - id: button_3898
+          component: button
+          props:
+            label: Suppliers · Retail
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: retail_suppliers
+        - id: button_3899
+          component: button
+          props:
+            label: Scheduled entries · Retail
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: retail_schedules
+        - id: button_3900
+          component: button
+          props:
+            label: Reports · Retail
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: retail_reports
+        - id: button_3901
+          component: button
+          props:
+            label: Preferences · Retail
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: retail_preferences

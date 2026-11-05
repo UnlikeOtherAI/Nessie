@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4425
+        - id: row_5111
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4423
+            - id: button_5109
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction
-            - id: icon_4424
+            - id: icon_5110
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4422
+            - id: heading_5108
               component: heading
               props:
                 text: Edit OfficeLab transaction
                 level: 1
-            - id: button_4421
+            - id: button_5107
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_edit
-        - id: divider_4432
+        - id: divider_5118
           component: divider
           props: {}
-        - id: split_4431
+        - id: split_5117
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4430
+            - id: stack_5116
               component: stack
               props:
                 gap: 20
@@ -149,7 +149,16 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transaction_delete
-            - id: section_4429
+                - id: button_3376
+                  component: button
+                  props:
+                    label: Manage receipt evidence
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: transaction_evidence
+            - id: section_5115
               component: section
               props: {}
               surface: false
@@ -170,16 +179,16 @@ page:
                   sizeKey: help_size_transaction_edit
                   collapsedKey: help_transaction_edit
               children:
-                - id: heading_4426
+                - id: heading_5112
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4427
+                - id: paragraph_5113
                   component: paragraph
                   props:
                     text: Edit OfficeLab transaction
-                - id: button_4420
+                - id: button_5106
                   component: button
                   props:
                     label: Ask agent
@@ -190,9 +199,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Edit OfficeLab transaction · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Edit OfficeLab transaction · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4428
+                - id: button_5114
                   component: button
                   props:
                     label: Close panel
@@ -206,13 +227,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4433
+        - id: text_5119
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_5120
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4434
+        - id: nav_5121
           component: nav
           props:
             items:
@@ -238,7 +270,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4435
+        - id: nav_5122
           component: nav
           props:
             items:

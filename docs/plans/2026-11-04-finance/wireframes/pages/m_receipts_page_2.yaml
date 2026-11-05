@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8985
+        - id: row_12086
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8983
+            - id: button_12084
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_8984
+            - id: icon_12085
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_8982
+            - id: heading_12083
               component: heading
               props:
                 text: Receipts
                 level: 1
               size:
                 width: 180
-            - id: button_8981
+            - id: button_12082
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8997
+        - id: divider_12098
           component: divider
           props: {}
         - id: tab_bar_41
@@ -285,10 +285,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8998
+        - id: text_12099
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_12100
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_12101
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -299,44 +321,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_8986
+        - id: heading_12087
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8987
+        - id: paragraph_12088
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_8988
+        - id: paragraph_12089
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_8989
+        - id: paragraph_12090
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_8990
+        - id: paragraph_12091
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_8991
+        - id: paragraph_12092
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_8992
+        - id: divider_12093
           component: divider
           props: {}
-        - id: heading_8993
+        - id: heading_12094
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8994
+        - id: paragraph_12095
           component: paragraph
           props:
             text: Receipts
-        - id: button_8980
+        - id: button_12081
           component: button
           props:
             label: Ask agent
@@ -349,7 +371,7 @@ page:
               value: Receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8995
+        - id: button_12096
           component: button
           props:
             label: Close panel

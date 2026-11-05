@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5703
+        - id: row_6461
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5701
+            - id: button_6459
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_result
-            - id: icon_5702
+            - id: icon_6460
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5700
+            - id: heading_6458
               component: heading
               props:
                 text: Undo statement import
                 level: 1
-            - id: button_5699
+            - id: button_6457
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_undo
-        - id: divider_5713
+        - id: divider_6471
           component: divider
           props: {}
-        - id: split_5712
+        - id: split_6470
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5711
+            - id: stack_6469
               component: stack
               props:
                 gap: 20
@@ -137,7 +137,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: import_result
-            - id: section_5710
+            - id: section_6468
               component: section
               props: {}
               surface: false
@@ -158,31 +158,31 @@ page:
                   sizeKey: help_size_import_undo
                   collapsedKey: help_import_undo
               children:
-                - id: heading_5704
+                - id: heading_6462
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5705
+                - id: paragraph_6463
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_5706
+                - id: divider_6464
                   component: divider
                   props: {}
-                - id: heading_5707
+                - id: heading_6465
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5708
+                - id: paragraph_6466
                   component: paragraph
                   props:
                     text: Undo statement import
-                - id: button_5698
+                - id: button_6456
                   component: button
                   props:
                     label: Ask agent
@@ -193,9 +193,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Undo statement import · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Undo statement import · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5709
+                - id: button_6467
                   component: button
                   props:
                     label: Close panel
@@ -209,13 +221,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5714
+        - id: text_6472
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_6473
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5715
+        - id: nav_6474
           component: nav
           props:
             items:
@@ -241,7 +264,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5716
+        - id: nav_6475
           component: nav
           props:
             items:

@@ -1,0 +1,113 @@
+documentType: page
+specVersion: "1.1"
+id: review_receipts_9
+page:
+  id: review_receipts_9
+  template: review_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_11739
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_11737
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: review_map
+            - id: icon_11738
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_11736
+              component: heading
+              props:
+                text: Receipts · review 9
+                level: 1
+        - id: divider_11742
+          component: divider
+          props: {}
+        - id: button_3545
+          component: button
+          props:
+            label: Eurotrain · ET-432 changed
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: eurotrain_conflict
+        - id: button_3546
+          component: button
+          props:
+            label: Kuwait supplies · check amount
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: kwd_precision_error
+        - id: button_3547
+          component: button
+          props:
+            label: OfficeLab.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: receipt_source_download
+        - id: button_3548
+          component: button
+          props:
+            label: OfficeLab.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: receipt_source_2_download
+        - id: button_3549
+          component: button
+          props:
+            label: OfficeLab.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: linked_receipt_source_download
+        - id: button_3550
+          component: button
+          props:
+            label: OfficeLab.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: linked_receipt_source_2_download
+        - id: button_3551
+          component: button
+          props:
+            label: Review new supplier payment
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: supplier_pay_new_confirm

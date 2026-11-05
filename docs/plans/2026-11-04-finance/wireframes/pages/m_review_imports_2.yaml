@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13695
+        - id: row_19496
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13693
+            - id: button_19494
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_13694
+            - id: icon_19495
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13692
+            - id: heading_19493
               component: heading
               props:
                 text: Imports · review 2
                 level: 1
               size:
                 width: 180
-        - id: divider_13698
+        - id: divider_19499
           component: divider
           props: {}
-        - id: button_3184
+        - id: button_3778
           component: button
           props:
             label: Map debit and credit columns
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_debit_credit
-        - id: button_3185
+        - id: button_3779
           component: button
           props:
             label: Choose statement worksheet
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_sheet
-        - id: button_3186
+        - id: button_3780
           component: button
           props:
             label: Check statement currency
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_currency_error
-        - id: button_3187
+        - id: button_3781
           component: button
           props:
             label: Review Euro account import
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_eur
-        - id: button_3188
+        - id: button_3782
           component: button
           props:
             label: Euro statement imported
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_eur_done
-        - id: button_3189
+        - id: button_3783
           component: button
           props:
             label: Studio Cleaners · reconciled entry
@@ -105,3 +105,48 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_imported_cleaner_locked
+        - id: button_3784
+          component: button
+          props:
+            label: Review corrected import
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_import_corrected
+        - id: button_3785
+          component: button
+          props:
+            label: Import 6 transactions?
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_import_confirm_corrected
+        - id: button_3786
+          component: button
+          props:
+            label: 6 transactions imported
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_import_result_corrected
+        - id: button_3787
+          component: button
+          props:
+            label: Review separate duplicate candidate
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_import_duplicate_included
+        - id: button_3788
+          component: button
+          props:
+            label: 6 reviewed rows imported
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_import_duplicate_done

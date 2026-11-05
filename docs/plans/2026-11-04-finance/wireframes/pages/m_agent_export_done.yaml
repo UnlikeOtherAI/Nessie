@@ -20,35 +20,47 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11514
+        - id: row_15026
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11512
+            - id: button_15024
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Your file is ready · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Back
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_11513
+            - id: icon_15025
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11511
+            - id: heading_15023
               component: heading
               props:
                 text: Your file is ready
                 level: 1
               size:
                 width: 180
-        - id: divider_11517
+        - id: divider_15029
           component: divider
           props: {}
         - id: paragraph_1683
@@ -114,6 +126,18 @@ page:
                 variant: secondary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Your file is ready · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Ask for another format
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
                 - type: navigation
                   targetRoute: m_agent_request
             - id: button_1691
@@ -132,7 +156,29 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11518
+        - id: text_15030
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_15031
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_15032
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu

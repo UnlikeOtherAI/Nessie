@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12545
+        - id: row_16212
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12543
+            - id: button_16210
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_new
-            - id: icon_12544
+            - id: icon_16211
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12542
+            - id: heading_16209
               component: heading
               props:
                 text: INV-015 · invoice lines
                 level: 1
               size:
                 width: 180
-            - id: button_12541
+            - id: button_16208
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12553
+        - id: divider_16220
           component: divider
           props: {}
         - id: section_2082
@@ -103,7 +103,7 @@ page:
             - id: button_2081
               component: button
               props:
-                label: Remove line
+                label: Remove Design services
                 variant: secondary
                 size: lg
               interaction:
@@ -154,12 +154,12 @@ page:
             - id: button_2088
               component: button
               props:
-                label: Remove line
+                label: Remove Printed handbook
                 variant: secondary
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_invoice_new
+                  targetRoute: m_invoice_design_only
         - id: paragraph_2090
           component: paragraph
           props:
@@ -178,15 +178,41 @@ page:
                 variant: primary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_015_variant
+                  value: standard
                 - type: navigation
                   targetRoute: m_invoice_multiline_draft
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12554
+        - id: text_16221
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_16222
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_16223
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -197,31 +223,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_12546
+        - id: heading_16213
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12547
+        - id: paragraph_16214
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_12548
+        - id: divider_16215
           component: divider
           props: {}
-        - id: heading_12549
+        - id: heading_16216
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12550
+        - id: paragraph_16217
           component: paragraph
           props:
             text: INV-015 · invoice lines
-        - id: button_12540
+        - id: button_16207
           component: button
           props:
             label: Ask agent
@@ -234,7 +260,7 @@ page:
               value: INV-015 · invoice lines · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12551
+        - id: button_16218
           component: button
           props:
             label: Close panel

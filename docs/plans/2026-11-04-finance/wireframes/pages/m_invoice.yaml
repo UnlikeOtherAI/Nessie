@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10417
+        - id: row_13715
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10415
+            - id: button_13713
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_10416
+            - id: icon_13714
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10414
+            - id: heading_13712
               component: heading
               props:
                 text: INV-014 · Oak & Co
                 level: 1
               size:
                 width: 180
-            - id: button_10413
+            - id: button_13711
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10425
+        - id: divider_13723
           component: divider
           props: {}
         - id: section_1977
@@ -230,7 +230,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_10430
+            - id: section_13728
               component: section
               props:
                 title: ""
@@ -239,29 +239,60 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_10426
+                - id: paragraph_13724
                   component: paragraph
                   props:
                     text: "Line: Design services"
-                - id: paragraph_10427
+                - id: paragraph_13725
                   component: paragraph
                   props:
                     text: "Net: £1,000.00"
-                - id: paragraph_10428
+                - id: paragraph_13726
                   component: paragraph
                   props:
                     text: "Tax: £200.00"
-                - id: paragraph_10429
+                - id: paragraph_13727
                   component: paragraph
                   props:
                     text: "Total: £1,200.00"
+        - id: button_3257
+          component: button
+          props:
+            label: Review a credit or refund
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_paid_invoice_credit
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10431
+        - id: text_13729
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_13730
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_13731
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -272,31 +303,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10418
+        - id: heading_13716
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10419
+        - id: paragraph_13717
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_10420
+        - id: divider_13718
           component: divider
           props: {}
-        - id: heading_10421
+        - id: heading_13719
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10422
+        - id: paragraph_13720
           component: paragraph
           props:
             text: INV-014 · Oak & Co
-        - id: button_10412
+        - id: button_13710
           component: button
           props:
             label: Ask agent
@@ -309,7 +340,7 @@ page:
               value: INV-014 · Oak & Co · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10423
+        - id: button_13721
           component: button
           props:
             label: Close panel

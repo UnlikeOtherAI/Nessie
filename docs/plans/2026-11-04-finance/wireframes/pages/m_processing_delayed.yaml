@@ -1,0 +1,157 @@
+documentType: page
+specVersion: "1.1"
+id: m_processing_delayed
+page:
+  id: m_processing_delayed
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_17719
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_17717
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_processing
+            - id: icon_17718
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_17716
+              component: heading
+              props:
+                text: OfficeLab.pdf · still processing
+                level: 1
+              size:
+                width: 180
+            - id: button_17715
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_17724
+          component: divider
+          props: {}
+        - id: alert_3043
+          component: alert
+          props:
+            text: >-
+              The original is saved. Extraction is taking longer than expected; keep this document and retry
+              its extraction, without uploading again.
+            variant: warning
+        - id: button_3044
+          component: button
+          props:
+            label: Continue
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_receipt_processing
+        - id: button_3045
+          component: button
+          props:
+            label: Back
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_receipt_processing
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_17725
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_17726
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_17727
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_17720
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_17721
+          component: paragraph
+          props:
+            text: The original is saved
+        - id: button_17714
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: The original is saved · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_17722
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

@@ -3,6 +3,11 @@ specVersion: "1.1"
 id: sitemap
 appState:
   finance_context: No records selected · Studio team
+  child_recorded: false
+  child_balance: £0.00
+  finance_actor: CFO
+  finance_task: Ask about Finance
+  invoice_015_variant: standard
   prototype_checked: true
   invoice_014_paid: false
   invoice_014_summary: Partially paid · £750.00 remaining
@@ -601,6 +606,262 @@ appState:
   help_size_payment_review_013: 250
   help_software_missed_saved: false
   help_size_software_missed_saved: 250
+  help_readonly_source: false
+  help_size_readonly_source: 250
+  help_readonly_source_2: false
+  help_size_readonly_source_2: 250
+  help_readonly_source_download: false
+  help_size_readonly_source_download: 250
+  help_readonly_source_2_download: false
+  help_size_readonly_source_2_download: 250
+  help_readonly_agent: false
+  help_size_readonly_agent: 250
+  help_linked_receipt_source: false
+  help_size_linked_receipt_source: 250
+  help_linked_receipt_source_2: false
+  help_size_linked_receipt_source_2: 250
+  help_linked_receipt_edit: false
+  help_size_linked_receipt_edit: 250
+  help_credit_note_source: false
+  help_size_credit_note_source: 250
+  help_credit_note_download: false
+  help_size_credit_note_download: 250
+  help_damaged_processing: false
+  help_size_damaged_processing: 250
+  help_damaged_manual: false
+  help_size_damaged_manual: 250
+  help_damaged_saved: false
+  help_size_damaged_saved: 250
+  help_damaged_review: false
+  help_size_damaged_review: 250
+  help_damaged_ready: false
+  help_size_damaged_ready: 250
+  help_damaged_replace: false
+  help_size_damaged_replace: 250
+  help_locked_replace: false
+  help_size_locked_replace: 250
+  help_locked_processing: false
+  help_size_locked_processing: 250
+  help_locked_review: false
+  help_size_locked_review: 250
+  help_locked_ready: false
+  help_size_locked_ready: 250
+  help_scan_pages: false
+  help_size_scan_pages: 250
+  help_scan_retake: false
+  help_size_scan_retake: 250
+  help_scan_one_page: false
+  help_size_scan_one_page: 250
+  help_scan_reordered: false
+  help_size_scan_reordered: 250
+  help_scan_denied: false
+  help_size_scan_denied: 250
+  help_upload_invalid: false
+  help_size_upload_invalid: 250
+  help_upload_interrupted: false
+  help_size_upload_interrupted: 250
+  help_processing_delayed: false
+  help_size_processing_delayed: 250
+  help_intake_accepted: false
+  help_size_intake_accepted: 250
+  help_intake_rejected: false
+  help_size_intake_rejected: 250
+  help_upload_valid_subset: false
+  help_size_upload_valid_subset: 250
+  help_locked_source: false
+  help_size_locked_source: 250
+  help_locked_ready_source: false
+  help_size_locked_ready_source: 250
+  help_damaged_original: false
+  help_size_damaged_original: 250
+  help_eurotrain_conflict: false
+  help_size_eurotrain_conflict: 250
+  help_kwd_precision_error: false
+  help_size_kwd_precision_error: 250
+  help_receipt_source_download: false
+  help_size_receipt_source_download: 250
+  help_receipt_source_2_download: false
+  help_size_receipt_source_2_download: 250
+  help_linked_receipt_source_download: false
+  help_size_linked_receipt_source_download: 250
+  help_linked_receipt_source_2_download: false
+  help_size_linked_receipt_source_2_download: 250
+  help_clients_finance_off: false
+  help_size_clients_finance_off: 250
+  help_retail_switch: false
+  help_size_retail_switch: 250
+  help_retail_clients: false
+  help_size_retail_clients: 250
+  help_retail_menu: false
+  help_size_retail_menu: 250
+  help_retail_receipts: false
+  help_size_retail_receipts: 250
+  help_retail_transactions: false
+  help_size_retail_transactions: 250
+  help_retail_accounts: false
+  help_size_retail_accounts: 250
+  help_retail_invoices: false
+  help_size_retail_invoices: 250
+  help_retail_suppliers: false
+  help_size_retail_suppliers: 250
+  help_retail_schedules: false
+  help_size_retail_schedules: 250
+  help_retail_reports: false
+  help_size_retail_reports: 250
+  help_retail_preferences: false
+  help_size_retail_preferences: 250
+  help_invoice_pdf_request: false
+  help_size_invoice_pdf_request: 250
+  help_invoice_pdf_ready: false
+  help_size_invoice_pdf_ready: 250
+  help_agent_report_request: false
+  help_size_agent_report_request: 250
+  help_agent_tags: false
+  help_size_agent_tags: 250
+  help_agent_review_queue: false
+  help_size_agent_review_queue: 250
+  help_invoice_delivery_uncertain: false
+  help_size_invoice_delivery_uncertain: 250
+  help_reminder_uncertain: false
+  help_size_reminder_uncertain: 250
+  help_xero_delivery_uncertain: false
+  help_size_xero_delivery_uncertain: 250
+  help_invoice_delivery_failed: false
+  help_size_invoice_delivery_failed: 250
+  help_reminder_failed: false
+  help_size_reminder_failed: 250
+  help_xero_delivery_failed: false
+  help_size_xero_delivery_failed: 250
+  help_invoice_mailbox_reconnect: false
+  help_size_invoice_mailbox_reconnect: 250
+  help_reminder_mailbox_reconnect: false
+  help_size_reminder_mailbox_reconnect: 250
+  help_xero_draft_reconnect: false
+  help_size_xero_draft_reconnect: 250
+  help_category_travel: false
+  help_size_category_travel: 250
+  help_category_travel_archive: false
+  help_size_category_travel_archive: 250
+  help_category_income: false
+  help_size_category_income: 250
+  help_category_income_archive: false
+  help_size_category_income_archive: 250
+  help_category_new: false
+  help_size_category_new: 250
+  help_supplier_eurotrain: false
+  help_size_supplier_eurotrain: 250
+  help_expense_correction: false
+  help_size_expense_correction: 250
+  help_expense_correction_review: false
+  help_size_expense_correction_review: 250
+  help_expense_correction_done: false
+  help_size_expense_correction_done: 250
+  help_import_corrected: false
+  help_size_import_corrected: 250
+  help_import_confirm_corrected: false
+  help_size_import_confirm_corrected: 250
+  help_import_result_corrected: false
+  help_size_import_result_corrected: 250
+  help_import_duplicate_included: false
+  help_size_import_duplicate_included: 250
+  help_import_duplicate_done: false
+  help_size_import_duplicate_done: 250
+  help_supplier_pay_new_confirm: false
+  help_size_supplier_pay_new_confirm: 250
+  help_payment_pick_013: false
+  help_size_payment_pick_013: 250
+  help_payment_link_013: false
+  help_size_payment_link_013: 250
+  help_payment_overage: false
+  help_size_payment_overage: 250
+  help_payment_overage_review: false
+  help_size_payment_overage_review: 250
+  help_payment_overage_done: false
+  help_size_payment_overage_done: 250
+  help_paid_invoice_credit: false
+  help_size_paid_invoice_credit: 250
+  help_paid_invoice_credited: false
+  help_size_paid_invoice_credited: 250
+  help_paid_refund_pick: false
+  help_size_paid_refund_pick: 250
+  help_paid_refund_link: false
+  help_size_paid_refund_link: 250
+  help_paid_refund_new: false
+  help_size_paid_refund_new: 250
+  help_paid_refund_done: false
+  help_size_paid_refund_done: 250
+  help_customer_refund_existing: false
+  help_size_customer_refund_existing: 250
+  help_transactions_filtered: false
+  help_size_transactions_filtered: 250
+  help_transactions_day: false
+  help_size_transactions_day: 250
+  help_transactions_tag: false
+  help_size_transactions_tag: 250
+  help_business_accounts: false
+  help_size_business_accounts: 250
+  help_child_account_new: false
+  help_size_child_account_new: 250
+  help_child_account: false
+  help_size_child_account: 250
+  help_child_transaction_new: false
+  help_size_child_transaction_new: 250
+  help_child_transactions: false
+  help_size_child_transactions: 250
+  help_transaction_evidence: false
+  help_size_transaction_evidence: 250
+  help_transaction_evidence_pick: false
+  help_size_transaction_evidence_pick: 250
+  help_transaction_evidence_attach: false
+  help_size_transaction_evidence_attach: 250
+  help_transaction_evidence_unlinked: false
+  help_size_transaction_evidence_unlinked: 250
+  help_invoice_remainder_edit: false
+  help_size_invoice_remainder_edit: 250
+  help_invoice_remainder_draft: false
+  help_size_invoice_remainder_draft: 250
+  help_invoice_remainder_issue: false
+  help_size_invoice_remainder_issue: 250
+  help_invoice_remainder_issued: false
+  help_size_invoice_remainder_issued: 250
+  help_invoice_remainder_send: false
+  help_size_invoice_remainder_send: 250
+  help_invoice_remainder_sent: false
+  help_size_invoice_remainder_sent: 250
+  help_invoice_remainder_pdf: false
+  help_size_invoice_remainder_pdf: 250
+  help_invoice_remainder_payment: false
+  help_size_invoice_remainder_payment: 250
+  help_invoice_remainder_payment_review: false
+  help_size_invoice_remainder_payment_review: 250
+  help_invoice_remainder_paid: false
+  help_size_invoice_remainder_paid: 250
+  help_invoice_design_only: false
+  help_size_invoice_design_only: 250
+  help_invoice_design_edit: false
+  help_size_invoice_design_edit: 250
+  help_invoice_remainder_current: false
+  help_size_invoice_remainder_current: 250
+  help_invoice_design_draft: false
+  help_size_invoice_design_draft: 250
+  help_invoice_design_issue: false
+  help_size_invoice_design_issue: 250
+  help_invoice_design_issued: false
+  help_size_invoice_design_issued: 250
+  help_invoice_design_send: false
+  help_size_invoice_design_send: 250
+  help_invoice_design_sent: false
+  help_size_invoice_design_sent: 250
+  help_invoice_design_pdf: false
+  help_size_invoice_design_pdf: 250
+  help_invoice_design_payment: false
+  help_size_invoice_design_payment: 250
+  help_invoice_design_payment_review: false
+  help_size_invoice_design_payment_review: 250
+  help_invoice_design_paid: false
+  help_size_invoice_design_paid: 250
+  help_invoice_design_current: false
+  help_size_invoice_design_current: 250
   help_review_receipts_1: false
   help_size_review_receipts_1: 250
   help_review_receipts_2: false
@@ -613,6 +874,12 @@ appState:
   help_size_review_receipts_5: 250
   help_review_receipts_6: false
   help_size_review_receipts_6: 250
+  help_review_receipts_7: false
+  help_size_review_receipts_7: 250
+  help_review_receipts_8: false
+  help_size_review_receipts_8: 250
+  help_review_receipts_9: false
+  help_size_review_receipts_9: 250
   help_review_bookkeeping_1: false
   help_size_review_bookkeeping_1: 250
   help_review_bookkeeping_2: false
@@ -621,6 +888,8 @@ appState:
   help_size_review_bookkeeping_3: 250
   help_review_bookkeeping_4: false
   help_size_review_bookkeeping_4: 250
+  help_review_bookkeeping_5: false
+  help_size_review_bookkeeping_5: 250
   help_review_reconciliation_1: false
   help_size_review_reconciliation_1: 250
   help_review_reconciliation_2: false
@@ -633,6 +902,12 @@ appState:
   help_size_review_invoices_3: 250
   help_review_invoices_4: false
   help_size_review_invoices_4: 250
+  help_review_invoices_5: false
+  help_size_review_invoices_5: 250
+  help_review_invoices_6: false
+  help_size_review_invoices_6: 250
+  help_review_invoices_7: false
+  help_size_review_invoices_7: 250
   help_review_overview_1: false
   help_size_review_overview_1: 250
   help_review_suppliers_1: false
@@ -653,12 +928,18 @@ appState:
   help_size_review_preferences_2: 250
   help_review_existing_nessie_1: false
   help_size_review_existing_nessie_1: 250
+  help_review_existing_nessie_2: false
+  help_size_review_existing_nessie_2: 250
   help_review_agents_1: false
   help_size_review_agents_1: 250
   help_review_agents_2: false
   help_size_review_agents_2: 250
+  help_review_agents_3: false
+  help_size_review_agents_3: 250
   help_review_access_1: false
   help_size_review_access_1: 250
+  help_review_access_2: false
+  help_size_review_access_2: 250
   help_review_first_use_1: false
   help_size_review_first_use_1: 250
   help_review_list_states_1: false
@@ -1859,6 +2140,518 @@ routes:
     path: /software-missed-saved
     page: software_missed_saved
     template: finance_desktop
+  - id: readonly_source
+    path: /readonly-source
+    page: readonly_source
+    template: finance_desktop
+  - id: readonly_source_2
+    path: /readonly-source-2
+    page: readonly_source_2
+    template: finance_desktop
+  - id: readonly_source_download
+    path: /readonly-source-download
+    page: readonly_source_download
+    template: finance_desktop
+  - id: readonly_source_2_download
+    path: /readonly-source-2-download
+    page: readonly_source_2_download
+    template: finance_desktop
+  - id: readonly_agent
+    path: /readonly-agent
+    page: readonly_agent
+    template: finance_desktop
+  - id: linked_receipt_source
+    path: /linked-receipt-source
+    page: linked_receipt_source
+    template: finance_desktop
+  - id: linked_receipt_source_2
+    path: /linked-receipt-source-2
+    page: linked_receipt_source_2
+    template: finance_desktop
+  - id: linked_receipt_edit
+    path: /linked-receipt-edit
+    page: linked_receipt_edit
+    template: finance_desktop
+  - id: credit_note_source
+    path: /credit-note-source
+    page: credit_note_source
+    template: finance_desktop
+  - id: credit_note_download
+    path: /credit-note-download
+    page: credit_note_download
+    template: finance_desktop
+  - id: damaged_processing
+    path: /damaged-processing
+    page: damaged_processing
+    template: finance_desktop
+  - id: damaged_manual
+    path: /damaged-manual
+    page: damaged_manual
+    template: finance_desktop
+  - id: damaged_saved
+    path: /damaged-saved
+    page: damaged_saved
+    template: finance_desktop
+  - id: damaged_review
+    path: /damaged-review
+    page: damaged_review
+    template: finance_desktop
+  - id: damaged_ready
+    path: /damaged-ready
+    page: damaged_ready
+    template: finance_desktop
+  - id: damaged_replace
+    path: /damaged-replace
+    page: damaged_replace
+    template: finance_desktop
+  - id: locked_replace
+    path: /locked-replace
+    page: locked_replace
+    template: finance_desktop
+  - id: locked_processing
+    path: /locked-processing
+    page: locked_processing
+    template: finance_desktop
+  - id: locked_review
+    path: /locked-review
+    page: locked_review
+    template: finance_desktop
+  - id: locked_ready
+    path: /locked-ready
+    page: locked_ready
+    template: finance_desktop
+  - id: scan_pages
+    path: /scan-pages
+    page: scan_pages
+    template: finance_desktop
+  - id: scan_retake
+    path: /scan-retake
+    page: scan_retake
+    template: finance_desktop
+  - id: scan_one_page
+    path: /scan-one-page
+    page: scan_one_page
+    template: finance_desktop
+  - id: scan_reordered
+    path: /scan-reordered
+    page: scan_reordered
+    template: finance_desktop
+  - id: scan_denied
+    path: /scan-denied
+    page: scan_denied
+    template: finance_desktop
+  - id: upload_invalid
+    path: /upload-invalid
+    page: upload_invalid
+    template: finance_desktop
+  - id: upload_interrupted
+    path: /upload-interrupted
+    page: upload_interrupted
+    template: finance_desktop
+  - id: processing_delayed
+    path: /processing-delayed
+    page: processing_delayed
+    template: finance_desktop
+  - id: intake_accepted
+    path: /intake-accepted
+    page: intake_accepted
+    template: finance_desktop
+  - id: intake_rejected
+    path: /intake-rejected
+    page: intake_rejected
+    template: finance_desktop
+  - id: upload_valid_subset
+    path: /upload-valid-subset
+    page: upload_valid_subset
+    template: finance_desktop
+  - id: locked_source
+    path: /locked-source
+    page: locked_source
+    template: finance_desktop
+  - id: locked_ready_source
+    path: /locked-ready-source
+    page: locked_ready_source
+    template: finance_desktop
+  - id: damaged_original
+    path: /damaged-original
+    page: damaged_original
+    template: finance_desktop
+  - id: eurotrain_conflict
+    path: /eurotrain-conflict
+    page: eurotrain_conflict
+    template: finance_desktop
+  - id: kwd_precision_error
+    path: /kwd-precision-error
+    page: kwd_precision_error
+    template: finance_desktop
+  - id: receipt_source_download
+    path: /receipt-source-download
+    page: receipt_source_download
+    template: finance_desktop
+  - id: receipt_source_2_download
+    path: /receipt-source-2-download
+    page: receipt_source_2_download
+    template: finance_desktop
+  - id: linked_receipt_source_download
+    path: /linked-receipt-source-download
+    page: linked_receipt_source_download
+    template: finance_desktop
+  - id: linked_receipt_source_2_download
+    path: /linked-receipt-source-2-download
+    page: linked_receipt_source_2_download
+    template: finance_desktop
+  - id: clients_finance_off
+    path: /clients-finance-off
+    page: clients_finance_off
+    template: restricted_desktop
+  - id: retail_switch
+    path: /retail-switch
+    page: retail_switch
+    template: finance_desktop
+  - id: retail_clients
+    path: /retail-clients
+    page: retail_clients
+    template: finance_desktop
+  - id: retail_menu
+    path: /retail-menu
+    page: retail_menu
+    template: finance_desktop
+  - id: retail_receipts
+    path: /retail-receipts
+    page: retail_receipts
+    template: finance_desktop
+  - id: retail_transactions
+    path: /retail-transactions
+    page: retail_transactions
+    template: finance_desktop
+  - id: retail_accounts
+    path: /retail-accounts
+    page: retail_accounts
+    template: finance_desktop
+  - id: retail_invoices
+    path: /retail-invoices
+    page: retail_invoices
+    template: finance_desktop
+  - id: retail_suppliers
+    path: /retail-suppliers
+    page: retail_suppliers
+    template: finance_desktop
+  - id: retail_schedules
+    path: /retail-schedules
+    page: retail_schedules
+    template: finance_desktop
+  - id: retail_reports
+    path: /retail-reports
+    page: retail_reports
+    template: finance_desktop
+  - id: retail_preferences
+    path: /retail-preferences
+    page: retail_preferences
+    template: finance_desktop
+  - id: invoice_pdf_request
+    path: /invoice-pdf-request
+    page: invoice_pdf_request
+    template: finance_desktop
+  - id: invoice_pdf_ready
+    path: /invoice-pdf-ready
+    page: invoice_pdf_ready
+    template: finance_desktop
+  - id: agent_report_request
+    path: /agent-report-request
+    page: agent_report_request
+    template: finance_desktop
+  - id: agent_tags
+    path: /agent-tags
+    page: agent_tags
+    template: finance_desktop
+  - id: agent_review_queue
+    path: /agent-review-queue
+    page: agent_review_queue
+    template: finance_desktop
+  - id: invoice_delivery_uncertain
+    path: /invoice-delivery-uncertain
+    page: invoice_delivery_uncertain
+    template: finance_desktop
+  - id: reminder_uncertain
+    path: /reminder-uncertain
+    page: reminder_uncertain
+    template: finance_desktop
+  - id: xero_delivery_uncertain
+    path: /xero-delivery-uncertain
+    page: xero_delivery_uncertain
+    template: finance_desktop
+  - id: invoice_delivery_failed
+    path: /invoice-delivery-failed
+    page: invoice_delivery_failed
+    template: finance_desktop
+  - id: reminder_failed
+    path: /reminder-failed
+    page: reminder_failed
+    template: finance_desktop
+  - id: xero_delivery_failed
+    path: /xero-delivery-failed
+    page: xero_delivery_failed
+    template: finance_desktop
+  - id: invoice_mailbox_reconnect
+    path: /invoice-mailbox-reconnect
+    page: invoice_mailbox_reconnect
+    template: finance_desktop
+  - id: reminder_mailbox_reconnect
+    path: /reminder-mailbox-reconnect
+    page: reminder_mailbox_reconnect
+    template: finance_desktop
+  - id: xero_draft_reconnect
+    path: /xero-draft-reconnect
+    page: xero_draft_reconnect
+    template: finance_desktop
+  - id: category_travel
+    path: /category-travel
+    page: category_travel
+    template: finance_desktop
+  - id: category_travel_archive
+    path: /category-travel-archive
+    page: category_travel_archive
+    template: finance_desktop
+  - id: category_income
+    path: /category-income
+    page: category_income
+    template: finance_desktop
+  - id: category_income_archive
+    path: /category-income-archive
+    page: category_income_archive
+    template: finance_desktop
+  - id: category_new
+    path: /category-new
+    page: category_new
+    template: finance_desktop
+  - id: supplier_eurotrain
+    path: /supplier-eurotrain
+    page: supplier_eurotrain
+    template: finance_desktop
+  - id: expense_correction
+    path: /expense-correction
+    page: expense_correction
+    template: finance_desktop
+  - id: expense_correction_review
+    path: /expense-correction-review
+    page: expense_correction_review
+    template: finance_desktop
+  - id: expense_correction_done
+    path: /expense-correction-done
+    page: expense_correction_done
+    template: finance_desktop
+  - id: import_corrected
+    path: /import-corrected
+    page: import_corrected
+    template: finance_desktop
+  - id: import_confirm_corrected
+    path: /import-confirm-corrected
+    page: import_confirm_corrected
+    template: finance_desktop
+  - id: import_result_corrected
+    path: /import-result-corrected
+    page: import_result_corrected
+    template: finance_desktop
+  - id: import_duplicate_included
+    path: /import-duplicate-included
+    page: import_duplicate_included
+    template: finance_desktop
+  - id: import_duplicate_done
+    path: /import-duplicate-done
+    page: import_duplicate_done
+    template: finance_desktop
+  - id: supplier_pay_new_confirm
+    path: /supplier-pay-new-confirm
+    page: supplier_pay_new_confirm
+    template: finance_desktop
+  - id: payment_pick_013
+    path: /payment-pick-013
+    page: payment_pick_013
+    template: finance_desktop
+  - id: payment_link_013
+    path: /payment-link-013
+    page: payment_link_013
+    template: finance_desktop
+  - id: payment_overage
+    path: /payment-overage
+    page: payment_overage
+    template: finance_desktop
+  - id: payment_overage_review
+    path: /payment-overage-review
+    page: payment_overage_review
+    template: finance_desktop
+  - id: payment_overage_done
+    path: /payment-overage-done
+    page: payment_overage_done
+    template: finance_desktop
+  - id: paid_invoice_credit
+    path: /paid-invoice-credit
+    page: paid_invoice_credit
+    template: finance_desktop
+  - id: paid_invoice_credited
+    path: /paid-invoice-credited
+    page: paid_invoice_credited
+    template: finance_desktop
+  - id: paid_refund_pick
+    path: /paid-refund-pick
+    page: paid_refund_pick
+    template: finance_desktop
+  - id: paid_refund_link
+    path: /paid-refund-link
+    page: paid_refund_link
+    template: finance_desktop
+  - id: paid_refund_new
+    path: /paid-refund-new
+    page: paid_refund_new
+    template: finance_desktop
+  - id: paid_refund_done
+    path: /paid-refund-done
+    page: paid_refund_done
+    template: finance_desktop
+  - id: customer_refund_existing
+    path: /customer-refund-existing
+    page: customer_refund_existing
+    template: finance_desktop
+  - id: transactions_filtered
+    path: /transactions-filtered
+    page: transactions_filtered
+    template: finance_desktop
+  - id: transactions_day
+    path: /transactions-day
+    page: transactions_day
+    template: finance_desktop
+  - id: transactions_tag
+    path: /transactions-tag
+    page: transactions_tag
+    template: finance_desktop
+  - id: business_accounts
+    path: /business-accounts
+    page: business_accounts
+    template: finance_desktop
+  - id: child_account_new
+    path: /child-account-new
+    page: child_account_new
+    template: finance_desktop
+  - id: child_account
+    path: /child-account
+    page: child_account
+    template: finance_desktop
+  - id: child_transaction_new
+    path: /child-transaction-new
+    page: child_transaction_new
+    template: finance_desktop
+  - id: child_transactions
+    path: /child-transactions
+    page: child_transactions
+    template: finance_desktop
+  - id: transaction_evidence
+    path: /transaction-evidence
+    page: transaction_evidence
+    template: finance_desktop
+  - id: transaction_evidence_pick
+    path: /transaction-evidence-pick
+    page: transaction_evidence_pick
+    template: finance_desktop
+  - id: transaction_evidence_attach
+    path: /transaction-evidence-attach
+    page: transaction_evidence_attach
+    template: finance_desktop
+  - id: transaction_evidence_unlinked
+    path: /transaction-evidence-unlinked
+    page: transaction_evidence_unlinked
+    template: finance_desktop
+  - id: invoice_remainder_edit
+    path: /invoice-remainder-edit
+    page: invoice_remainder_edit
+    template: finance_desktop
+  - id: invoice_remainder_draft
+    path: /invoice-remainder-draft
+    page: invoice_remainder_draft
+    template: finance_desktop
+  - id: invoice_remainder_issue
+    path: /invoice-remainder-issue
+    page: invoice_remainder_issue
+    template: finance_desktop
+  - id: invoice_remainder_issued
+    path: /invoice-remainder-issued
+    page: invoice_remainder_issued
+    template: finance_desktop
+  - id: invoice_remainder_send
+    path: /invoice-remainder-send
+    page: invoice_remainder_send
+    template: finance_desktop
+  - id: invoice_remainder_sent
+    path: /invoice-remainder-sent
+    page: invoice_remainder_sent
+    template: finance_desktop
+  - id: invoice_remainder_pdf
+    path: /invoice-remainder-pdf
+    page: invoice_remainder_pdf
+    template: finance_desktop
+  - id: invoice_remainder_payment
+    path: /invoice-remainder-payment
+    page: invoice_remainder_payment
+    template: finance_desktop
+  - id: invoice_remainder_payment_review
+    path: /invoice-remainder-payment-review
+    page: invoice_remainder_payment_review
+    template: finance_desktop
+  - id: invoice_remainder_paid
+    path: /invoice-remainder-paid
+    page: invoice_remainder_paid
+    template: finance_desktop
+  - id: invoice_design_only
+    path: /invoice-design-only
+    page: invoice_design_only
+    template: finance_desktop
+  - id: invoice_design_edit
+    path: /invoice-design-edit
+    page: invoice_design_edit
+    template: finance_desktop
+  - id: invoice_remainder_current
+    path: /invoice-remainder-current
+    page: invoice_remainder_current
+    template: finance_desktop
+  - id: invoice_design_draft
+    path: /invoice-design-draft
+    page: invoice_design_draft
+    template: finance_desktop
+  - id: invoice_design_issue
+    path: /invoice-design-issue
+    page: invoice_design_issue
+    template: finance_desktop
+  - id: invoice_design_issued
+    path: /invoice-design-issued
+    page: invoice_design_issued
+    template: finance_desktop
+  - id: invoice_design_send
+    path: /invoice-design-send
+    page: invoice_design_send
+    template: finance_desktop
+  - id: invoice_design_sent
+    path: /invoice-design-sent
+    page: invoice_design_sent
+    template: finance_desktop
+  - id: invoice_design_pdf
+    path: /invoice-design-pdf
+    page: invoice_design_pdf
+    template: finance_desktop
+  - id: invoice_design_payment
+    path: /invoice-design-payment
+    page: invoice_design_payment
+    template: finance_desktop
+  - id: invoice_design_payment_review
+    path: /invoice-design-payment-review
+    page: invoice_design_payment_review
+    template: finance_desktop
+  - id: invoice_design_paid
+    path: /invoice-design-paid
+    page: invoice_design_paid
+    template: finance_desktop
+  - id: invoice_design_current
+    path: /invoice-design-current
+    page: invoice_design_current
+    template: finance_desktop
   - id: review_receipts_1
     path: /review-receipts-1
     page: review_receipts_1
@@ -1883,6 +2676,18 @@ routes:
     path: /review-receipts-6
     page: review_receipts_6
     template: review_desktop
+  - id: review_receipts_7
+    path: /review-receipts-7
+    page: review_receipts_7
+    template: review_desktop
+  - id: review_receipts_8
+    path: /review-receipts-8
+    page: review_receipts_8
+    template: review_desktop
+  - id: review_receipts_9
+    path: /review-receipts-9
+    page: review_receipts_9
+    template: review_desktop
   - id: review_bookkeeping_1
     path: /review-bookkeeping-1
     page: review_bookkeeping_1
@@ -1898,6 +2703,10 @@ routes:
   - id: review_bookkeeping_4
     path: /review-bookkeeping-4
     page: review_bookkeeping_4
+    template: review_desktop
+  - id: review_bookkeeping_5
+    path: /review-bookkeeping-5
+    page: review_bookkeeping_5
     template: review_desktop
   - id: review_reconciliation_1
     path: /review-reconciliation-1
@@ -1922,6 +2731,18 @@ routes:
   - id: review_invoices_4
     path: /review-invoices-4
     page: review_invoices_4
+    template: review_desktop
+  - id: review_invoices_5
+    path: /review-invoices-5
+    page: review_invoices_5
+    template: review_desktop
+  - id: review_invoices_6
+    path: /review-invoices-6
+    page: review_invoices_6
+    template: review_desktop
+  - id: review_invoices_7
+    path: /review-invoices-7
+    page: review_invoices_7
     template: review_desktop
   - id: review_overview_1
     path: /review-overview-1
@@ -1963,6 +2784,10 @@ routes:
     path: /review-existing-nessie-1
     page: review_existing_nessie_1
     template: review_desktop
+  - id: review_existing_nessie_2
+    path: /review-existing-nessie-2
+    page: review_existing_nessie_2
+    template: review_desktop
   - id: review_agents_1
     path: /review-agents-1
     page: review_agents_1
@@ -1971,9 +2796,17 @@ routes:
     path: /review-agents-2
     page: review_agents_2
     template: review_desktop
+  - id: review_agents_3
+    path: /review-agents-3
+    page: review_agents_3
+    template: review_desktop
   - id: review_access_1
     path: /review-access-1
     page: review_access_1
+    template: review_desktop
+  - id: review_access_2
+    path: /review-access-2
+    page: review_access_2
     template: review_desktop
   - id: review_first_use_1
     path: /review-first-use-1
@@ -3179,6 +4012,518 @@ routes:
     path: /phone/software-missed-saved
     page: m_software_missed_saved
     template: finance_mobile
+  - id: m_readonly_source
+    path: /phone/readonly-source
+    page: m_readonly_source
+    template: finance_mobile
+  - id: m_readonly_source_2
+    path: /phone/readonly-source-2
+    page: m_readonly_source_2
+    template: finance_mobile
+  - id: m_readonly_source_download
+    path: /phone/readonly-source-download
+    page: m_readonly_source_download
+    template: finance_mobile
+  - id: m_readonly_source_2_download
+    path: /phone/readonly-source-2-download
+    page: m_readonly_source_2_download
+    template: finance_mobile
+  - id: m_readonly_agent
+    path: /phone/readonly-agent
+    page: m_readonly_agent
+    template: finance_mobile
+  - id: m_linked_receipt_source
+    path: /phone/linked-receipt-source
+    page: m_linked_receipt_source
+    template: finance_mobile
+  - id: m_linked_receipt_source_2
+    path: /phone/linked-receipt-source-2
+    page: m_linked_receipt_source_2
+    template: finance_mobile
+  - id: m_linked_receipt_edit
+    path: /phone/linked-receipt-edit
+    page: m_linked_receipt_edit
+    template: finance_mobile
+  - id: m_credit_note_source
+    path: /phone/credit-note-source
+    page: m_credit_note_source
+    template: finance_mobile
+  - id: m_credit_note_download
+    path: /phone/credit-note-download
+    page: m_credit_note_download
+    template: finance_mobile
+  - id: m_damaged_processing
+    path: /phone/damaged-processing
+    page: m_damaged_processing
+    template: finance_mobile
+  - id: m_damaged_manual
+    path: /phone/damaged-manual
+    page: m_damaged_manual
+    template: finance_mobile
+  - id: m_damaged_saved
+    path: /phone/damaged-saved
+    page: m_damaged_saved
+    template: finance_mobile
+  - id: m_damaged_review
+    path: /phone/damaged-review
+    page: m_damaged_review
+    template: finance_mobile
+  - id: m_damaged_ready
+    path: /phone/damaged-ready
+    page: m_damaged_ready
+    template: finance_mobile
+  - id: m_damaged_replace
+    path: /phone/damaged-replace
+    page: m_damaged_replace
+    template: finance_mobile
+  - id: m_locked_replace
+    path: /phone/locked-replace
+    page: m_locked_replace
+    template: finance_mobile
+  - id: m_locked_processing
+    path: /phone/locked-processing
+    page: m_locked_processing
+    template: finance_mobile
+  - id: m_locked_review
+    path: /phone/locked-review
+    page: m_locked_review
+    template: finance_mobile
+  - id: m_locked_ready
+    path: /phone/locked-ready
+    page: m_locked_ready
+    template: finance_mobile
+  - id: m_scan_pages
+    path: /phone/scan-pages
+    page: m_scan_pages
+    template: finance_mobile
+  - id: m_scan_retake
+    path: /phone/scan-retake
+    page: m_scan_retake
+    template: finance_mobile
+  - id: m_scan_one_page
+    path: /phone/scan-one-page
+    page: m_scan_one_page
+    template: finance_mobile
+  - id: m_scan_reordered
+    path: /phone/scan-reordered
+    page: m_scan_reordered
+    template: finance_mobile
+  - id: m_scan_denied
+    path: /phone/scan-denied
+    page: m_scan_denied
+    template: finance_mobile
+  - id: m_upload_invalid
+    path: /phone/upload-invalid
+    page: m_upload_invalid
+    template: finance_mobile
+  - id: m_upload_interrupted
+    path: /phone/upload-interrupted
+    page: m_upload_interrupted
+    template: finance_mobile
+  - id: m_processing_delayed
+    path: /phone/processing-delayed
+    page: m_processing_delayed
+    template: finance_mobile
+  - id: m_intake_accepted
+    path: /phone/intake-accepted
+    page: m_intake_accepted
+    template: finance_mobile
+  - id: m_intake_rejected
+    path: /phone/intake-rejected
+    page: m_intake_rejected
+    template: finance_mobile
+  - id: m_upload_valid_subset
+    path: /phone/upload-valid-subset
+    page: m_upload_valid_subset
+    template: finance_mobile
+  - id: m_locked_source
+    path: /phone/locked-source
+    page: m_locked_source
+    template: finance_mobile
+  - id: m_locked_ready_source
+    path: /phone/locked-ready-source
+    page: m_locked_ready_source
+    template: finance_mobile
+  - id: m_damaged_original
+    path: /phone/damaged-original
+    page: m_damaged_original
+    template: finance_mobile
+  - id: m_eurotrain_conflict
+    path: /phone/eurotrain-conflict
+    page: m_eurotrain_conflict
+    template: finance_mobile
+  - id: m_kwd_precision_error
+    path: /phone/kwd-precision-error
+    page: m_kwd_precision_error
+    template: finance_mobile
+  - id: m_receipt_source_download
+    path: /phone/receipt-source-download
+    page: m_receipt_source_download
+    template: finance_mobile
+  - id: m_receipt_source_2_download
+    path: /phone/receipt-source-2-download
+    page: m_receipt_source_2_download
+    template: finance_mobile
+  - id: m_linked_receipt_source_download
+    path: /phone/linked-receipt-source-download
+    page: m_linked_receipt_source_download
+    template: finance_mobile
+  - id: m_linked_receipt_source_2_download
+    path: /phone/linked-receipt-source-2-download
+    page: m_linked_receipt_source_2_download
+    template: finance_mobile
+  - id: m_clients_finance_off
+    path: /phone/clients-finance-off
+    page: m_clients_finance_off
+    template: restricted_mobile
+  - id: m_retail_switch
+    path: /phone/retail-switch
+    page: m_retail_switch
+    template: finance_mobile
+  - id: m_retail_clients
+    path: /phone/retail-clients
+    page: m_retail_clients
+    template: finance_mobile
+  - id: m_retail_menu
+    path: /phone/retail-menu
+    page: m_retail_menu
+    template: finance_mobile
+  - id: m_retail_receipts
+    path: /phone/retail-receipts
+    page: m_retail_receipts
+    template: finance_mobile
+  - id: m_retail_transactions
+    path: /phone/retail-transactions
+    page: m_retail_transactions
+    template: finance_mobile
+  - id: m_retail_accounts
+    path: /phone/retail-accounts
+    page: m_retail_accounts
+    template: finance_mobile
+  - id: m_retail_invoices
+    path: /phone/retail-invoices
+    page: m_retail_invoices
+    template: finance_mobile
+  - id: m_retail_suppliers
+    path: /phone/retail-suppliers
+    page: m_retail_suppliers
+    template: finance_mobile
+  - id: m_retail_schedules
+    path: /phone/retail-schedules
+    page: m_retail_schedules
+    template: finance_mobile
+  - id: m_retail_reports
+    path: /phone/retail-reports
+    page: m_retail_reports
+    template: finance_mobile
+  - id: m_retail_preferences
+    path: /phone/retail-preferences
+    page: m_retail_preferences
+    template: finance_mobile
+  - id: m_invoice_pdf_request
+    path: /phone/invoice-pdf-request
+    page: m_invoice_pdf_request
+    template: finance_mobile
+  - id: m_invoice_pdf_ready
+    path: /phone/invoice-pdf-ready
+    page: m_invoice_pdf_ready
+    template: finance_mobile
+  - id: m_agent_report_request
+    path: /phone/agent-report-request
+    page: m_agent_report_request
+    template: finance_mobile
+  - id: m_agent_tags
+    path: /phone/agent-tags
+    page: m_agent_tags
+    template: finance_mobile
+  - id: m_agent_review_queue
+    path: /phone/agent-review-queue
+    page: m_agent_review_queue
+    template: finance_mobile
+  - id: m_invoice_delivery_uncertain
+    path: /phone/invoice-delivery-uncertain
+    page: m_invoice_delivery_uncertain
+    template: finance_mobile
+  - id: m_reminder_uncertain
+    path: /phone/reminder-uncertain
+    page: m_reminder_uncertain
+    template: finance_mobile
+  - id: m_xero_delivery_uncertain
+    path: /phone/xero-delivery-uncertain
+    page: m_xero_delivery_uncertain
+    template: finance_mobile
+  - id: m_invoice_delivery_failed
+    path: /phone/invoice-delivery-failed
+    page: m_invoice_delivery_failed
+    template: finance_mobile
+  - id: m_reminder_failed
+    path: /phone/reminder-failed
+    page: m_reminder_failed
+    template: finance_mobile
+  - id: m_xero_delivery_failed
+    path: /phone/xero-delivery-failed
+    page: m_xero_delivery_failed
+    template: finance_mobile
+  - id: m_invoice_mailbox_reconnect
+    path: /phone/invoice-mailbox-reconnect
+    page: m_invoice_mailbox_reconnect
+    template: finance_mobile
+  - id: m_reminder_mailbox_reconnect
+    path: /phone/reminder-mailbox-reconnect
+    page: m_reminder_mailbox_reconnect
+    template: finance_mobile
+  - id: m_xero_draft_reconnect
+    path: /phone/xero-draft-reconnect
+    page: m_xero_draft_reconnect
+    template: finance_mobile
+  - id: m_category_travel
+    path: /phone/category-travel
+    page: m_category_travel
+    template: finance_mobile
+  - id: m_category_travel_archive
+    path: /phone/category-travel-archive
+    page: m_category_travel_archive
+    template: finance_mobile
+  - id: m_category_income
+    path: /phone/category-income
+    page: m_category_income
+    template: finance_mobile
+  - id: m_category_income_archive
+    path: /phone/category-income-archive
+    page: m_category_income_archive
+    template: finance_mobile
+  - id: m_category_new
+    path: /phone/category-new
+    page: m_category_new
+    template: finance_mobile
+  - id: m_supplier_eurotrain
+    path: /phone/supplier-eurotrain
+    page: m_supplier_eurotrain
+    template: finance_mobile
+  - id: m_expense_correction
+    path: /phone/expense-correction
+    page: m_expense_correction
+    template: finance_mobile
+  - id: m_expense_correction_review
+    path: /phone/expense-correction-review
+    page: m_expense_correction_review
+    template: finance_mobile
+  - id: m_expense_correction_done
+    path: /phone/expense-correction-done
+    page: m_expense_correction_done
+    template: finance_mobile
+  - id: m_import_corrected
+    path: /phone/import-corrected
+    page: m_import_corrected
+    template: finance_mobile
+  - id: m_import_confirm_corrected
+    path: /phone/import-confirm-corrected
+    page: m_import_confirm_corrected
+    template: finance_mobile
+  - id: m_import_result_corrected
+    path: /phone/import-result-corrected
+    page: m_import_result_corrected
+    template: finance_mobile
+  - id: m_import_duplicate_included
+    path: /phone/import-duplicate-included
+    page: m_import_duplicate_included
+    template: finance_mobile
+  - id: m_import_duplicate_done
+    path: /phone/import-duplicate-done
+    page: m_import_duplicate_done
+    template: finance_mobile
+  - id: m_supplier_pay_new_confirm
+    path: /phone/supplier-pay-new-confirm
+    page: m_supplier_pay_new_confirm
+    template: finance_mobile
+  - id: m_payment_pick_013
+    path: /phone/payment-pick-013
+    page: m_payment_pick_013
+    template: finance_mobile
+  - id: m_payment_link_013
+    path: /phone/payment-link-013
+    page: m_payment_link_013
+    template: finance_mobile
+  - id: m_payment_overage
+    path: /phone/payment-overage
+    page: m_payment_overage
+    template: finance_mobile
+  - id: m_payment_overage_review
+    path: /phone/payment-overage-review
+    page: m_payment_overage_review
+    template: finance_mobile
+  - id: m_payment_overage_done
+    path: /phone/payment-overage-done
+    page: m_payment_overage_done
+    template: finance_mobile
+  - id: m_paid_invoice_credit
+    path: /phone/paid-invoice-credit
+    page: m_paid_invoice_credit
+    template: finance_mobile
+  - id: m_paid_invoice_credited
+    path: /phone/paid-invoice-credited
+    page: m_paid_invoice_credited
+    template: finance_mobile
+  - id: m_paid_refund_pick
+    path: /phone/paid-refund-pick
+    page: m_paid_refund_pick
+    template: finance_mobile
+  - id: m_paid_refund_link
+    path: /phone/paid-refund-link
+    page: m_paid_refund_link
+    template: finance_mobile
+  - id: m_paid_refund_new
+    path: /phone/paid-refund-new
+    page: m_paid_refund_new
+    template: finance_mobile
+  - id: m_paid_refund_done
+    path: /phone/paid-refund-done
+    page: m_paid_refund_done
+    template: finance_mobile
+  - id: m_customer_refund_existing
+    path: /phone/customer-refund-existing
+    page: m_customer_refund_existing
+    template: finance_mobile
+  - id: m_transactions_filtered
+    path: /phone/transactions-filtered
+    page: m_transactions_filtered
+    template: finance_mobile
+  - id: m_transactions_day
+    path: /phone/transactions-day
+    page: m_transactions_day
+    template: finance_mobile
+  - id: m_transactions_tag
+    path: /phone/transactions-tag
+    page: m_transactions_tag
+    template: finance_mobile
+  - id: m_business_accounts
+    path: /phone/business-accounts
+    page: m_business_accounts
+    template: finance_mobile
+  - id: m_child_account_new
+    path: /phone/child-account-new
+    page: m_child_account_new
+    template: finance_mobile
+  - id: m_child_account
+    path: /phone/child-account
+    page: m_child_account
+    template: finance_mobile
+  - id: m_child_transaction_new
+    path: /phone/child-transaction-new
+    page: m_child_transaction_new
+    template: finance_mobile
+  - id: m_child_transactions
+    path: /phone/child-transactions
+    page: m_child_transactions
+    template: finance_mobile
+  - id: m_transaction_evidence
+    path: /phone/transaction-evidence
+    page: m_transaction_evidence
+    template: finance_mobile
+  - id: m_transaction_evidence_pick
+    path: /phone/transaction-evidence-pick
+    page: m_transaction_evidence_pick
+    template: finance_mobile
+  - id: m_transaction_evidence_attach
+    path: /phone/transaction-evidence-attach
+    page: m_transaction_evidence_attach
+    template: finance_mobile
+  - id: m_transaction_evidence_unlinked
+    path: /phone/transaction-evidence-unlinked
+    page: m_transaction_evidence_unlinked
+    template: finance_mobile
+  - id: m_invoice_remainder_edit
+    path: /phone/invoice-remainder-edit
+    page: m_invoice_remainder_edit
+    template: finance_mobile
+  - id: m_invoice_remainder_draft
+    path: /phone/invoice-remainder-draft
+    page: m_invoice_remainder_draft
+    template: finance_mobile
+  - id: m_invoice_remainder_issue
+    path: /phone/invoice-remainder-issue
+    page: m_invoice_remainder_issue
+    template: finance_mobile
+  - id: m_invoice_remainder_issued
+    path: /phone/invoice-remainder-issued
+    page: m_invoice_remainder_issued
+    template: finance_mobile
+  - id: m_invoice_remainder_send
+    path: /phone/invoice-remainder-send
+    page: m_invoice_remainder_send
+    template: finance_mobile
+  - id: m_invoice_remainder_sent
+    path: /phone/invoice-remainder-sent
+    page: m_invoice_remainder_sent
+    template: finance_mobile
+  - id: m_invoice_remainder_pdf
+    path: /phone/invoice-remainder-pdf
+    page: m_invoice_remainder_pdf
+    template: finance_mobile
+  - id: m_invoice_remainder_payment
+    path: /phone/invoice-remainder-payment
+    page: m_invoice_remainder_payment
+    template: finance_mobile
+  - id: m_invoice_remainder_payment_review
+    path: /phone/invoice-remainder-payment-review
+    page: m_invoice_remainder_payment_review
+    template: finance_mobile
+  - id: m_invoice_remainder_paid
+    path: /phone/invoice-remainder-paid
+    page: m_invoice_remainder_paid
+    template: finance_mobile
+  - id: m_invoice_design_only
+    path: /phone/invoice-design-only
+    page: m_invoice_design_only
+    template: finance_mobile
+  - id: m_invoice_design_edit
+    path: /phone/invoice-design-edit
+    page: m_invoice_design_edit
+    template: finance_mobile
+  - id: m_invoice_remainder_current
+    path: /phone/invoice-remainder-current
+    page: m_invoice_remainder_current
+    template: finance_mobile
+  - id: m_invoice_design_draft
+    path: /phone/invoice-design-draft
+    page: m_invoice_design_draft
+    template: finance_mobile
+  - id: m_invoice_design_issue
+    path: /phone/invoice-design-issue
+    page: m_invoice_design_issue
+    template: finance_mobile
+  - id: m_invoice_design_issued
+    path: /phone/invoice-design-issued
+    page: m_invoice_design_issued
+    template: finance_mobile
+  - id: m_invoice_design_send
+    path: /phone/invoice-design-send
+    page: m_invoice_design_send
+    template: finance_mobile
+  - id: m_invoice_design_sent
+    path: /phone/invoice-design-sent
+    page: m_invoice_design_sent
+    template: finance_mobile
+  - id: m_invoice_design_pdf
+    path: /phone/invoice-design-pdf
+    page: m_invoice_design_pdf
+    template: finance_mobile
+  - id: m_invoice_design_payment
+    path: /phone/invoice-design-payment
+    page: m_invoice_design_payment
+    template: finance_mobile
+  - id: m_invoice_design_payment_review
+    path: /phone/invoice-design-payment-review
+    page: m_invoice_design_payment_review
+    template: finance_mobile
+  - id: m_invoice_design_paid
+    path: /phone/invoice-design-paid
+    page: m_invoice_design_paid
+    template: finance_mobile
+  - id: m_invoice_design_current
+    path: /phone/invoice-design-current
+    page: m_invoice_design_current
+    template: finance_mobile
   - id: m_review_receipts_1
     path: /phone/review-receipts-1
     page: m_review_receipts_1
@@ -3203,6 +4548,18 @@ routes:
     path: /phone/review-receipts-6
     page: m_review_receipts_6
     template: review_mobile
+  - id: m_review_receipts_7
+    path: /phone/review-receipts-7
+    page: m_review_receipts_7
+    template: review_mobile
+  - id: m_review_receipts_8
+    path: /phone/review-receipts-8
+    page: m_review_receipts_8
+    template: review_mobile
+  - id: m_review_receipts_9
+    path: /phone/review-receipts-9
+    page: m_review_receipts_9
+    template: review_mobile
   - id: m_review_bookkeeping_1
     path: /phone/review-bookkeeping-1
     page: m_review_bookkeeping_1
@@ -3218,6 +4575,10 @@ routes:
   - id: m_review_bookkeeping_4
     path: /phone/review-bookkeeping-4
     page: m_review_bookkeeping_4
+    template: review_mobile
+  - id: m_review_bookkeeping_5
+    path: /phone/review-bookkeeping-5
+    page: m_review_bookkeeping_5
     template: review_mobile
   - id: m_review_reconciliation_1
     path: /phone/review-reconciliation-1
@@ -3242,6 +4603,18 @@ routes:
   - id: m_review_invoices_4
     path: /phone/review-invoices-4
     page: m_review_invoices_4
+    template: review_mobile
+  - id: m_review_invoices_5
+    path: /phone/review-invoices-5
+    page: m_review_invoices_5
+    template: review_mobile
+  - id: m_review_invoices_6
+    path: /phone/review-invoices-6
+    page: m_review_invoices_6
+    template: review_mobile
+  - id: m_review_invoices_7
+    path: /phone/review-invoices-7
+    page: m_review_invoices_7
     template: review_mobile
   - id: m_review_overview_1
     path: /phone/review-overview-1
@@ -3283,6 +4656,10 @@ routes:
     path: /phone/review-existing-nessie-1
     page: m_review_existing_nessie_1
     template: review_mobile
+  - id: m_review_existing_nessie_2
+    path: /phone/review-existing-nessie-2
+    page: m_review_existing_nessie_2
+    template: review_mobile
   - id: m_review_agents_1
     path: /phone/review-agents-1
     page: m_review_agents_1
@@ -3291,9 +4668,17 @@ routes:
     path: /phone/review-agents-2
     page: m_review_agents_2
     template: review_mobile
+  - id: m_review_agents_3
+    path: /phone/review-agents-3
+    page: m_review_agents_3
+    template: review_mobile
   - id: m_review_access_1
     path: /phone/review-access-1
     page: m_review_access_1
+    template: review_mobile
+  - id: m_review_access_2
+    path: /phone/review-access-2
+    page: m_review_access_2
     template: review_mobile
   - id: m_review_first_use_1
     path: /phone/review-first-use-1

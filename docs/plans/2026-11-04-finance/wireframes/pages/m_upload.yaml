@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9098
+        - id: row_12211
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9096
+            - id: button_12209
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_9097
+            - id: icon_12210
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9095
+            - id: heading_12208
               component: heading
               props:
                 text: Add receipts
                 level: 1
               size:
                 width: 180
-            - id: button_9094
+            - id: button_12207
               component: button
               props:
                 label: Help / chat
@@ -57,14 +57,14 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9110
+        - id: divider_12223
           component: divider
           props: {}
         - id: upload_2844
           component: upload
           props:
             label: Choose files or drop them here
-            hint: PDF, JPEG, PNG or HEIC. Original files stay attached to each receipt.
+            hint: PDF, JPEG, PNG or HEIC · maximum 25 MB per file. Originals remain attached.
         - id: row_2848
           component: row
           props:
@@ -212,13 +212,65 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_upload_progress
+        - id: divider_12224
+          component: divider
+          props: {}
+        - id: section_12227
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_12225
+              component: button
+              props:
+                label: Unsupported or oversized files
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_upload_invalid
+            - id: button_12226
+              component: button
+              props:
+                label: Connection lost during upload
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_upload_interrupted
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9111
+        - id: text_12228
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_12229
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_12230
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -229,44 +281,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_9099
+        - id: heading_12212
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9100
+        - id: paragraph_12213
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_9101
+        - id: paragraph_12214
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_9102
+        - id: paragraph_12215
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_9103
+        - id: paragraph_12216
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_9104
+        - id: paragraph_12217
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_9105
+        - id: divider_12218
           component: divider
           props: {}
-        - id: heading_9106
+        - id: heading_12219
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9107
+        - id: paragraph_12220
           component: paragraph
           props:
             text: Add receipts
-        - id: button_9093
+        - id: button_12206
           component: button
           props:
             label: Ask agent
@@ -279,7 +331,7 @@ page:
               value: Add receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9108
+        - id: button_12221
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13632
+        - id: row_19406
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13630
+            - id: button_19404
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_13631
+            - id: icon_19405
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13629
+            - id: heading_19403
               component: heading
               props:
                 text: Invoices · review 3
                 level: 1
               size:
                 width: 180
-        - id: divider_13635
+        - id: divider_19409
           component: divider
           props: {}
-        - id: button_3112
+        - id: button_3667
           component: button
           props:
             label: Check payment amount
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_payment_invalid
-        - id: button_3113
+        - id: button_3668
           component: button
           props:
             label: Complete invoice details
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_invalid
-        - id: button_3114
+        - id: button_3669
           component: button
           props:
             label: INV-015 · Oak & Co
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_015_current
-        - id: button_3115
+        - id: button_3670
           component: button
           props:
             label: INV-015 · invoice lines
@@ -87,16 +87,20 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_lines
-        - id: button_3116
+        - id: button_3671
           component: button
           props:
             label: INV-015 · two-line draft
             variant: link
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_variant
+              value: standard
             - type: navigation
               targetRoute: m_invoice_multiline_draft
-        - id: button_3117
+        - id: button_3672
           component: button
           props:
             label: INV-015 · line removed
@@ -105,7 +109,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_line_removed
-        - id: button_3118
+        - id: button_3673
           component: button
           props:
             label: Check invoice line
@@ -114,7 +118,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_line_invalid
-        - id: button_3119
+        - id: button_3674
           component: button
           props:
             label: Invoices
@@ -123,7 +127,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoices_empty
-        - id: button_3120
+        - id: button_3675
           component: button
           props:
             label: Record refund · INV-014
@@ -132,7 +136,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_customer_refund
-        - id: button_3121
+        - id: button_3676
           component: button
           props:
             label: INV-014 · refund recorded
@@ -141,7 +145,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_customer_refund_done
-        - id: button_3122
+        - id: button_3677
           component: button
           props:
             label: INV-013 · overdue
@@ -150,7 +154,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_overdue
-        - id: button_3123
+        - id: button_3678
           component: button
           props:
             label: Record payment · INV-013

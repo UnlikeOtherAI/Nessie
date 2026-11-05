@@ -1,0 +1,95 @@
+documentType: page
+specVersion: "1.1"
+id: m_retail_schedules
+page:
+  id: m_retail_schedules
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_18013
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_18011
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_retail_empty
+            - id: icon_18012
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_18010
+              component: heading
+              props:
+                text: Scheduled entries · Retail
+                level: 1
+              size:
+                width: 180
+        - id: divider_18016
+          component: divider
+          props: {}
+        - id: paragraph_3106
+          component: paragraph
+          props:
+            text: Retail has no scheduled entries yet. Set up Finance for this team before adding records.
+        - id: button_3107
+          component: button
+          props:
+            label: Set up Retail Finance
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_setup
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_18017
+          component: text
+          props:
+            text: Northstar · Retail
+    - injectableId: team_switch_control
+      content:
+        - id: button_18018
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_18019
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_menu

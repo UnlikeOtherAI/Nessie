@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11273
+        - id: row_14741
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11271
+            - id: button_14739
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_11272
+            - id: icon_14740
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11270
+            - id: heading_14738
               component: heading
               props:
                 text: Tags
                 level: 1
               size:
                 width: 180
-            - id: button_11269
+            - id: button_14737
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11278
+        - id: divider_14746
           component: divider
           props: {}
         - id: tab_bar_1507
@@ -100,7 +100,7 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_agent_review
+                  targetRoute: m_agent_tags
         - id: section_1524
           component: section
           props: {}
@@ -121,7 +121,7 @@ page:
                 align: center
               interaction:
                 - type: navigation
-                  targetRoute: m_transactions
+                  targetRoute: m_transactions_tag
               children:
                 - id: stack_1514
                   component: stack
@@ -164,7 +164,7 @@ page:
                 align: center
               interaction:
                 - type: navigation
-                  targetRoute: m_transactions
+                  targetRoute: m_transactions_tag
               children:
                 - id: stack_1520
                   component: stack
@@ -199,10 +199,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11279
+        - id: text_14747
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_14748
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_14749
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -213,16 +235,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11274
+        - id: heading_14742
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11275
+        - id: paragraph_14743
           component: paragraph
           props:
             text: Tags
-        - id: button_11268
+        - id: button_14736
           component: button
           props:
             label: Ask agent
@@ -235,7 +257,7 @@ page:
               value: Tags · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11276
+        - id: button_14744
           component: button
           props:
             label: Close panel

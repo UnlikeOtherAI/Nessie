@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6304
+        - id: row_7103
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6302
+            - id: button_7101
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_bulk
-            - id: icon_6303
+            - id: icon_7102
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6301
+            - id: heading_7100
               component: heading
               props:
                 text: Review receipt suggestions
                 level: 1
-        - id: divider_6307
+        - id: divider_7106
           component: divider
           props: {}
         - id: paragraph_1654
@@ -111,6 +111,18 @@ page:
                 variant: secondary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Review receipt suggestions · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Change the request
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
                 - type: navigation
                   targetRoute: agent_request
             - id: button_1661
@@ -125,13 +137,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6308
+        - id: text_7107
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_7108
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6309
+        - id: nav_7109
           component: nav
           props:
             items:
@@ -157,7 +180,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6310
+        - id: nav_7110
           component: nav
           props:
             items:

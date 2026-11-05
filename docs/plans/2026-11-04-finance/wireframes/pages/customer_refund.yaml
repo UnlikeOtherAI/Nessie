@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8249
+        - id: row_9167
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8247
+            - id: button_9165
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_credited
-            - id: icon_8248
+            - id: icon_9166
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8246
+            - id: heading_9164
               component: heading
               props:
                 text: Record refund · INV-014
                 level: 1
-            - id: button_8245
+            - id: button_9163
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_customer_refund
-        - id: divider_8256
+        - id: divider_9174
           component: divider
           props: {}
-        - id: split_8255
+        - id: split_9173
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8254
+            - id: stack_9172
               component: stack
               props:
                 gap: 20
@@ -104,7 +104,16 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: customer_refund_done
-            - id: section_8253
+                - id: button_3276
+                  component: button
+                  props:
+                    label: Link an existing £450.00 refund
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: customer_refund_existing
+            - id: section_9171
               component: section
               props: {}
               surface: false
@@ -125,16 +134,16 @@ page:
                   sizeKey: help_size_customer_refund
                   collapsedKey: help_customer_refund
               children:
-                - id: heading_8250
+                - id: heading_9168
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8251
+                - id: paragraph_9169
                   component: paragraph
                   props:
                     text: Record refund · INV-014
-                - id: button_8244
+                - id: button_9162
                   component: button
                   props:
                     label: Ask agent
@@ -145,9 +154,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Record refund · INV-014 · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Record refund · INV-014 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8252
+                - id: button_9170
                   component: button
                   props:
                     label: Close panel
@@ -161,13 +182,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8257
+        - id: text_9175
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_9176
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8258
+        - id: nav_9177
           component: nav
           props:
             items:
@@ -193,7 +225,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8259
+        - id: nav_9178
           component: nav
           props:
             items:

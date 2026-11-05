@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4780
+        - id: row_5488
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4778
+            - id: button_5486
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reconcile
-            - id: icon_4779
+            - id: icon_5487
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4777
+            - id: heading_5485
               component: heading
               props:
                 text: Match statement entries
                 level: 1
-            - id: button_4776
+            - id: button_5484
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_match
-        - id: divider_4787
+        - id: divider_5495
           component: divider
           props: {}
-        - id: split_4786
+        - id: split_5494
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4785
+            - id: stack_5493
               component: stack
               props:
                 gap: 20
@@ -164,7 +164,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: reconcile_difference
-            - id: section_4784
+            - id: section_5492
               component: section
               props: {}
               surface: false
@@ -185,16 +185,16 @@ page:
                   sizeKey: help_size_reconcile_match
                   collapsedKey: help_reconcile_match
               children:
-                - id: heading_4781
+                - id: heading_5489
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4782
+                - id: paragraph_5490
                   component: paragraph
                   props:
                     text: Match statement entries
-                - id: button_4775
+                - id: button_5483
                   component: button
                   props:
                     label: Ask agent
@@ -205,9 +205,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Match statement entries · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Match statement entries · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4783
+                - id: button_5491
                   component: button
                   props:
                     label: Close panel
@@ -221,13 +233,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4788
+        - id: text_5496
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_5497
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4789
+        - id: nav_5498
           component: nav
           props:
             items:
@@ -253,7 +276,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4790
+        - id: nav_5499
           component: nav
           props:
             items:

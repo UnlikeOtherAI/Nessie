@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6938
+        - id: row_7786
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6936
+            - id: button_7784
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: retail_empty
-            - id: icon_6937
+            - id: icon_7785
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6935
+            - id: heading_7783
               component: heading
               props:
                 text: Set up Retail Finance
                 level: 1
-        - id: divider_6941
+        - id: divider_7789
           component: divider
           props: {}
         - id: paragraph_1920
@@ -77,13 +77,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6942
+        - id: text_7790
           component: text
           props:
             text: Northstar · Retail
+    - injectableId: team_switch_control
+      content:
+        - id: button_7791
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: retail_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6943
+        - id: nav_7792
           component: nav
           props:
             items:
@@ -92,11 +103,11 @@ page:
                 active: false
               - label: Clients
                 icon: address-book
-                route: clients
+                route: retail_clients
                 active: false
               - label: Finance
                 icon: wallet
-                route: overview
+                route: retail_empty
                 active: true
               - label: Projects
                 icon: folder
@@ -109,45 +120,45 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6944
+        - id: nav_7793
           component: nav
           props:
             items:
               - group: Finance
                 active: false
               - label: Overview
-                route: overview
+                route: retail_empty
                 icon: chart-line
                 active: true
               - label: Receipts
-                route: receipts
+                route: retail_receipts
                 icon: receipt
                 active: false
               - label: Transactions
-                route: transactions
+                route: retail_transactions
                 icon: list
                 active: false
               - label: Accounts
-                route: accounts
+                route: retail_accounts
                 icon: building-columns
                 active: false
               - label: Invoices
-                route: invoices
+                route: retail_invoices
                 icon: file-invoice
                 active: false
               - label: Suppliers
-                route: suppliers
+                route: retail_suppliers
                 icon: store
                 active: false
               - label: Scheduled entries
-                route: schedules
+                route: retail_schedules
                 icon: calendar
                 active: false
               - label: Reports
-                route: reports
+                route: retail_reports
                 icon: chart-pie
                 active: false
               - label: Preferences
-                route: preferences
+                route: retail_preferences
                 icon: sliders
                 active: false

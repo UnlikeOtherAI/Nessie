@@ -1,0 +1,83 @@
+documentType: page
+specVersion: "1.1"
+id: m_review_invoices_7
+page:
+  id: m_review_invoices_7
+  template: review_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_19442
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_19440
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_review_map
+            - id: icon_19441
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_19439
+              component: heading
+              props:
+                text: Invoices · review 7
+                level: 1
+              size:
+                width: 180
+        - id: divider_19445
+          component: divider
+          props: {}
+        - id: button_3719
+          component: button
+          props:
+            label: INV-015 · paid · £540.00
+            variant: link
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_variant
+              value: design
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_status
+              value: paid
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_summary
+              value: Paid · £0.00 outstanding · £540.00 invoice
+            - type: navigation
+              targetRoute: m_invoice_design_paid
+        - id: button_3720
+          component: button
+          props:
+            label: INV-015 · current Printed handbook state
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_invoice_design_current

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13686
+        - id: row_19487
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13684
+            - id: button_19485
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_13685
+            - id: icon_19486
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13683
+            - id: heading_19484
               component: heading
               props:
                 text: Imports · review 1
                 level: 1
               size:
                 width: 180
-        - id: divider_13689
+        - id: divider_19490
           component: divider
           props: {}
-        - id: button_3171
+        - id: button_3765
           component: button
           props:
             label: Import transactions
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_upload
-        - id: button_3172
+        - id: button_3766
           component: button
           props:
             label: Map statement fields
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_mapping
-        - id: button_3173
+        - id: button_3767
           component: button
           props:
             label: Save import mapping
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_template
-        - id: button_3174
+        - id: button_3768
           component: button
           props:
             label: Review statement import
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_preview
-        - id: button_3175
+        - id: button_3769
           component: button
           props:
             label: Fix import row
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_errors
-        - id: button_3176
+        - id: button_3770
           component: button
           props:
             label: Already imported entries
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_duplicates
-        - id: button_3177
+        - id: button_3771
           component: button
           props:
             label: Import 5 transactions?
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_confirm
-        - id: button_3178
+        - id: button_3772
           component: button
           props:
             label: Statement imported
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_result
-        - id: button_3179
+        - id: button_3773
           component: button
           props:
             label: Checking import result
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_uncertain
-        - id: button_3180
+        - id: button_3774
           component: button
           props:
             label: Undo statement import
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_undo
-        - id: button_3181
+        - id: button_3775
           component: button
           props:
             label: Import partly undone
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_undo_result
-        - id: button_3182
+        - id: button_3776
           component: button
           props:
             label: Use a saved mapping

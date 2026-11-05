@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6610
+        - id: row_7434
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6608
+            - id: button_7432
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: ready_queue
-            - id: icon_6609
+            - id: icon_7433
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6607
+            - id: heading_7431
               component: heading
               props:
                 text: OfficeLab · OL-1082
                 level: 1
-            - id: button_6606
+            - id: button_7430
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_ready_linked
-        - id: divider_6624
+        - id: divider_7448
           component: divider
           props: {}
-        - id: split_6623
+        - id: split_7447
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6622
+            - id: stack_7446
               component: stack
               props:
                 gap: 20
@@ -150,7 +150,7 @@ page:
                         size: lg
                       interaction:
                         - type: navigation
-                          targetRoute: receipt_source
+                          targetRoute: linked_receipt_source
                     - id: button_1797
                       component: button
                       props:
@@ -159,7 +159,7 @@ page:
                         size: lg
                       interaction:
                         - type: navigation
-                          targetRoute: receipt_edit_ready
+                          targetRoute: linked_receipt_edit
                     - id: button_1798
                       component: button
                       props:
@@ -182,7 +182,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: agent_xero
-            - id: section_6621
+            - id: section_7445
               component: section
               props: {}
               surface: false
@@ -203,44 +203,44 @@ page:
                   sizeKey: help_size_receipt_ready_linked
                   collapsedKey: help_receipt_ready_linked
               children:
-                - id: heading_6611
+                - id: heading_7435
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6612
+                - id: paragraph_7436
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_6613
+                - id: paragraph_7437
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_6614
+                - id: paragraph_7438
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_6615
+                - id: paragraph_7439
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_6616
+                - id: paragraph_7440
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_6617
+                - id: divider_7441
                   component: divider
                   props: {}
-                - id: heading_6618
+                - id: heading_7442
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6619
+                - id: paragraph_7443
                   component: paragraph
                   props:
                     text: OfficeLab · OL-1082
-                - id: button_6605
+                - id: button_7429
                   component: button
                   props:
                     label: Ask agent
@@ -251,9 +251,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: OfficeLab · OL-1082 · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: OfficeLab · OL-1082 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6620
+                - id: button_7444
                   component: button
                   props:
                     label: Close panel
@@ -267,13 +279,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6625
+        - id: text_7449
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_7450
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6626
+        - id: nav_7451
           component: nav
           props:
             items:
@@ -299,7 +322,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6627
+        - id: nav_7452
           component: nav
           props:
             items:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3942
+        - id: row_4606
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3940
+            - id: button_4604
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_3941
+            - id: icon_4605
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3939
+            - id: heading_4603
               component: heading
               props:
                 text: OfficeLab · OL-1082 changed
                 level: 1
-            - id: button_3938
+            - id: button_4602
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_conflict
-        - id: divider_3956
+        - id: divider_4620
           component: divider
           props: {}
-        - id: split_3955
+        - id: split_4619
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3954
+            - id: stack_4618
               component: stack
               props:
                 gap: 20
@@ -121,7 +121,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_review
-            - id: section_3953
+            - id: section_4617
               component: section
               props: {}
               surface: false
@@ -142,44 +142,44 @@ page:
                   sizeKey: help_size_receipt_conflict
                   collapsedKey: help_receipt_conflict
               children:
-                - id: heading_3943
+                - id: heading_4607
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3944
+                - id: paragraph_4608
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_3945
+                - id: paragraph_4609
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_3946
+                - id: paragraph_4610
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_3947
+                - id: paragraph_4611
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_3948
+                - id: paragraph_4612
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_3949
+                - id: divider_4613
                   component: divider
                   props: {}
-                - id: heading_3950
+                - id: heading_4614
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3951
+                - id: paragraph_4615
                   component: paragraph
                   props:
                     text: OfficeLab · OL-1082
-                - id: button_3937
+                - id: button_4601
                   component: button
                   props:
                     label: Ask agent
@@ -190,9 +190,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: OfficeLab · OL-1082 · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: OfficeLab · OL-1082 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3952
+                - id: button_4616
                   component: button
                   props:
                     label: Close panel
@@ -206,13 +218,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3957
+        - id: text_4621
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_4622
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_3958
+        - id: nav_4623
           component: nav
           props:
             items:
@@ -238,7 +261,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_3959
+        - id: nav_4624
           component: nav
           props:
             items:

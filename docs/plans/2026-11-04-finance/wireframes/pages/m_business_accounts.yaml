@@ -1,0 +1,190 @@
+documentType: page
+specVersion: "1.1"
+id: m_business_accounts
+page:
+  id: m_business_accounts
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_18746
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_18744
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_accounts
+            - id: icon_18745
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_18743
+              component: heading
+              props:
+                text: Business accounts
+                level: 1
+              size:
+                width: 180
+            - id: button_18742
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_18751
+          component: divider
+          props: {}
+        - id: paragraph_3313
+          component: paragraph
+          props:
+            text: Parent account · child balances remain grouped by currency; no GBP/EUR sum is invented.
+        - id: section_3319
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_child_account
+          children:
+            - id: stack_3316
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_3314
+                  component: text
+                  props:
+                    text: Studio cash
+                - id: text_3315
+                  component: text
+                  props:
+                    text: Cash · GBP · child of Business accounts
+                    variant: meta
+            - id: text_3317
+              component: text
+              props:
+                text: "{{appState.child_balance}}"
+              stateBindings:
+                text: "{{appState.child_balance}}"
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_3318
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: button_3320
+          component: button
+          props:
+            label: Add child account
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_child_account_new
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_18752
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_18753
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_18754
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_18747
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_18748
+          component: paragraph
+          props:
+            text: Business accounts
+        - id: button_18741
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Business accounts · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_18749
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

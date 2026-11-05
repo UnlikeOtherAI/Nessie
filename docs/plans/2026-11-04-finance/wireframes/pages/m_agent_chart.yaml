@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11570
+        - id: row_15090
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11568
+            - id: button_15088
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_analysis
-            - id: icon_11569
+            - id: icon_15089
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11567
+            - id: heading_15087
               component: heading
               props:
                 text: Build a chart with an agent
                 level: 1
               size:
                 width: 180
-        - id: divider_11573
+        - id: divider_15093
           component: divider
           props: {}
         - id: paragraph_1708
@@ -84,12 +84,46 @@ page:
                 variant: secondary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Build a chart with an agent · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Change the request
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
                 - type: navigation
                   targetRoute: m_agent_request
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11574
+        - id: text_15094
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_15095
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_15096
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu

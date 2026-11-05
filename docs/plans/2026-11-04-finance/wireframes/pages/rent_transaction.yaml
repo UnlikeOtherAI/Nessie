@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8403
+        - id: row_9339
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8401
+            - id: button_9337
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account
-            - id: icon_8402
+            - id: icon_9338
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8400
+            - id: heading_9336
               component: heading
               props:
                 text: Studio rent · £800.00
                 level: 1
-            - id: button_8399
+            - id: button_9335
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_rent_transaction
-        - id: divider_8410
+        - id: divider_9346
           component: divider
           props: {}
-        - id: split_8409
+        - id: split_9345
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8408
+            - id: stack_9344
               component: stack
               props:
                 gap: 20
@@ -94,7 +94,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account
-            - id: section_8407
+            - id: section_9343
               component: section
               props: {}
               surface: false
@@ -115,16 +115,16 @@ page:
                   sizeKey: help_size_rent_transaction
                   collapsedKey: help_rent_transaction
               children:
-                - id: heading_8404
+                - id: heading_9340
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8405
+                - id: paragraph_9341
                   component: paragraph
                   props:
                     text: Studio rent · £800.00
-                - id: button_8398
+                - id: button_9334
                   component: button
                   props:
                     label: Ask agent
@@ -135,9 +135,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Studio rent · £800.00 · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Studio rent · £800.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8406
+                - id: button_9342
                   component: button
                   props:
                     label: Close panel
@@ -151,13 +163,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8411
+        - id: text_9347
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_9348
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8412
+        - id: nav_9349
           component: nav
           props:
             items:
@@ -183,7 +206,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8413
+        - id: nav_9350
           component: nav
           props:
             items:

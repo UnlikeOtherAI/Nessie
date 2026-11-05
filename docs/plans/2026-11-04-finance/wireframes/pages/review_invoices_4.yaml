@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8794
+        - id: row_11838
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8792
+            - id: button_11836
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_8793
+            - id: icon_11837
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8791
+            - id: heading_11835
               component: heading
               props:
                 text: Invoices · review 4
                 level: 1
-        - id: divider_8797
+        - id: divider_11841
           component: divider
           props: {}
-        - id: button_3125
+        - id: button_3680
           component: button
           props:
             label: INV-013 · paid
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_013_paid
-        - id: button_3126
+        - id: button_3681
           component: button
           props:
             label: INV-012 · paid
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_012
-        - id: button_3127
+        - id: button_3682
           component: button
           props:
             label: Review new payment · INV-013
@@ -75,3 +75,84 @@ page:
           interaction:
             - type: navigation
               targetRoute: payment_review_013
+        - id: button_3683
+          component: button
+          props:
+            label: Existing payment · INV-013
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: payment_pick_013
+        - id: button_3684
+          component: button
+          props:
+            label: Link existing £300.00?
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: payment_link_013
+        - id: button_3685
+          component: button
+          props:
+            label: Allocate an £800.00 receipt
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: payment_overage
+        - id: button_3686
+          component: button
+          props:
+            label: Review £800.00 allocation
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: payment_overage_review
+        - id: button_3687
+          component: button
+          props:
+            label: INV-014 paid · £50.00 unallocated
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: payment_overage_done
+        - id: button_3688
+          component: button
+          props:
+            label: Credit paid INV-014
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: paid_invoice_credit
+        - id: button_3689
+          component: button
+          props:
+            label: INV-014 · credit recorded
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: paid_invoice_credited
+        - id: button_3690
+          component: button
+          props:
+            label: Refund paid INV-014
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: paid_refund_pick
+        - id: button_3691
+          component: button
+          props:
+            label: Review existing refund
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: paid_refund_link

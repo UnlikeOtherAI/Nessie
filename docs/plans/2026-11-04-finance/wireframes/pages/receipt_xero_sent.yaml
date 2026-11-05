@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8384
+        - id: row_9319
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8382
+            - id: button_9317
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_ready_linked
-            - id: icon_8383
+            - id: icon_9318
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_8381
+            - id: heading_9316
               component: heading
               props:
                 text: OfficeLab · Xero draft created
                 level: 1
-            - id: button_8380
+            - id: button_9315
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_xero_sent
-        - id: divider_8394
+        - id: divider_9329
           component: divider
           props: {}
-        - id: split_8393
+        - id: split_9328
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8392
+            - id: stack_9327
               component: stack
               props:
                 gap: 20
@@ -108,7 +108,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: connection_xero
-            - id: section_8391
+            - id: section_9326
               component: section
               props: {}
               surface: false
@@ -129,30 +129,30 @@ page:
                   sizeKey: help_size_receipt_xero_sent
                   collapsedKey: help_receipt_xero_sent
               children:
-                - id: heading_8385
+                - id: heading_9320
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_8386
+                - id: paragraph_9321
                   component: paragraph
                   props:
                     text: >-
                       Compare the supplier, date and amounts with the original. Ready means reviewed, not paid
                       or reconciled.
-                - id: divider_8387
+                - id: divider_9322
                   component: divider
                   props: {}
-                - id: heading_8388
+                - id: heading_9323
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8389
+                - id: paragraph_9324
                   component: paragraph
                   props:
                     text: OfficeLab · Xero draft created
-                - id: button_8379
+                - id: button_9314
                   component: button
                   props:
                     label: Ask agent
@@ -163,9 +163,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: OfficeLab · Xero draft created · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: OfficeLab · Xero draft created · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8390
+                - id: button_9325
                   component: button
                   props:
                     label: Close panel
@@ -179,13 +191,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8395
+        - id: text_9330
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_9331
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8396
+        - id: nav_9332
           component: nav
           props:
             items:
@@ -211,7 +234,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8397
+        - id: nav_9333
           component: nav
           props:
             items:

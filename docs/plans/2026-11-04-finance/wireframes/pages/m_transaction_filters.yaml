@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9826
+        - id: row_13021
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9824
+            - id: button_13019
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_9825
+            - id: icon_13020
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9823
+            - id: heading_13018
               component: heading
               props:
                 text: Filter transactions
                 level: 1
               size:
                 width: 180
-            - id: button_9822
+            - id: button_13017
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9831
+        - id: divider_13026
           component: divider
           props: {}
         - id: select_591
@@ -140,7 +140,7 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_transactions
+                  targetRoute: m_transactions_filtered
             - id: button_601
               component: button
               props:
@@ -149,14 +149,57 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_transactions
+                  targetRoute: m_transactions_filtered
+        - id: input_3279
+          component: input
+          props:
+            label: Minimum amount
+            value: "120.00"
+            inputType: text
+        - id: input_3280
+          component: input
+          props:
+            label: Maximum amount
+            value: "120.00"
+            inputType: text
+        - id: select_3281
+          component: select
+          props:
+            label: Currency
+            options:
+              - GBP
+              - EUR
+              - All original currencies
+            placeholder: GBP
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9832
+        - id: text_13027
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_13028
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_13029
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -167,16 +210,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9827
+        - id: heading_13022
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9828
+        - id: paragraph_13023
           component: paragraph
           props:
             text: Filter transactions
-        - id: button_9821
+        - id: button_13016
           component: button
           props:
             label: Ask agent
@@ -189,7 +232,7 @@ page:
               value: Filter transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9829
+        - id: button_13024
           component: button
           props:
             label: Close panel

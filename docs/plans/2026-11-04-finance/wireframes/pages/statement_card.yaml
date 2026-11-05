@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6761
+        - id: row_7594
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6759
+            - id: button_7592
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_card
-            - id: icon_6760
+            - id: icon_7593
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6758
+            - id: heading_7591
               component: heading
               props:
                 text: Company card · Statement to 3 November
                 level: 1
-            - id: button_6757
+            - id: button_7590
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_statement_card
-        - id: divider_6768
+        - id: divider_7601
           component: divider
           props: {}
-        - id: split_6767
+        - id: split_7600
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6766
+            - id: stack_7599
               component: stack
               props:
                 gap: 20
@@ -86,7 +86,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account_card
-            - id: section_6765
+            - id: section_7598
               component: section
               props: {}
               surface: false
@@ -107,16 +107,16 @@ page:
                   sizeKey: help_size_statement_card
                   collapsedKey: help_statement_card
               children:
-                - id: heading_6762
+                - id: heading_7595
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6763
+                - id: paragraph_7596
                   component: paragraph
                   props:
                     text: Company card · Statement to 3 November
-                - id: button_6756
+                - id: button_7589
                   component: button
                   props:
                     label: Ask agent
@@ -127,9 +127,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Company card · Statement to 3 November · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Company card · Statement to 3 November · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6764
+                - id: button_7597
                   component: button
                   props:
                     label: Close panel
@@ -143,13 +155,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6769
+        - id: text_7602
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_7603
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6770
+        - id: nav_7604
           component: nav
           props:
             items:
@@ -175,7 +198,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6771
+        - id: nav_7605
           component: nav
           props:
             items:

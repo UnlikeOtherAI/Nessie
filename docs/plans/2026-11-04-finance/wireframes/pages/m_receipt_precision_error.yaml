@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12373
+        - id: row_16024
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12371
+            - id: button_16022
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_12372
+            - id: icon_16023
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12370
+            - id: heading_16021
               component: heading
               props:
                 text: Tokyo Stationery · check JPY amount
                 level: 1
               size:
                 width: 180
-            - id: button_12369
+            - id: button_16020
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12385
+        - id: divider_16036
           component: divider
           props: {}
         - id: alert_2444
@@ -85,10 +85,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12386
+        - id: text_16037
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_16038
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_16039
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -99,44 +121,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_12374
+        - id: heading_16025
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12375
+        - id: paragraph_16026
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_12376
+        - id: paragraph_16027
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_12377
+        - id: paragraph_16028
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_12378
+        - id: paragraph_16029
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_12379
+        - id: paragraph_16030
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_12380
+        - id: divider_16031
           component: divider
           props: {}
-        - id: heading_12381
+        - id: heading_16032
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12382
+        - id: paragraph_16033
           component: paragraph
           props:
             text: Tokyo Stationery · check JPY amount
-        - id: button_12368
+        - id: button_16019
           component: button
           props:
             label: Ask agent
@@ -149,7 +171,7 @@ page:
               value: Tokyo Stationery · check JPY amount · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12383
+        - id: button_16034
           component: button
           props:
             label: Close panel

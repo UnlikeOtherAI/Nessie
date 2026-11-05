@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12253
+        - id: row_15892
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12251
+            - id: button_15890
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_ready
-            - id: icon_12252
+            - id: icon_15891
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12250
+            - id: heading_15889
               component: heading
               props:
                 text: Harbour Cafe · history
                 level: 1
               size:
                 width: 180
-            - id: button_12249
+            - id: button_15888
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12265
+        - id: divider_15904
           component: divider
           props: {}
         - id: paragraph_1987
@@ -80,10 +80,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12266
+        - id: text_15905
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_15906
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_15907
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -94,44 +116,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_12254
+        - id: heading_15893
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12255
+        - id: paragraph_15894
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_12256
+        - id: paragraph_15895
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_12257
+        - id: paragraph_15896
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_12258
+        - id: paragraph_15897
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_12259
+        - id: paragraph_15898
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_12260
+        - id: divider_15899
           component: divider
           props: {}
-        - id: heading_12261
+        - id: heading_15900
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12262
+        - id: paragraph_15901
           component: paragraph
           props:
             text: Harbour Cafe · history
-        - id: button_12248
+        - id: button_15887
           component: button
           props:
             label: Ask agent
@@ -144,7 +166,7 @@ page:
               value: Harbour Cafe · history · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12263
+        - id: button_15902
           component: button
           props:
             label: Close panel

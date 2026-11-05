@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11119
+        - id: row_14567
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11117
+            - id: button_14565
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reports
-            - id: icon_11118
+            - id: icon_14566
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11116
+            - id: heading_14564
               component: heading
               props:
                 text: Loading report
                 level: 1
               size:
                 width: 180
-            - id: button_11115
+            - id: button_14563
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11124
+        - id: divider_14572
           component: divider
           props: {}
         - id: paragraph_1400
@@ -84,10 +84,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11125
+        - id: text_14573
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_14574
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_14575
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -98,16 +120,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11120
+        - id: heading_14568
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11121
+        - id: paragraph_14569
           component: paragraph
           props:
             text: Loading report
-        - id: button_11114
+        - id: button_14562
           component: button
           props:
             label: Ask agent
@@ -120,7 +142,7 @@ page:
               value: Loading report · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11122
+        - id: button_14570
           component: button
           props:
             label: Close panel

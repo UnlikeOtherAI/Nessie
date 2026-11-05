@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11875
+        - id: row_15443
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11873
+            - id: button_15441
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_card
-            - id: icon_11874
+            - id: icon_15442
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11872
+            - id: heading_15440
               component: heading
               props:
                 text: Company card · Statement to 3 November
                 level: 1
               size:
                 width: 180
-            - id: button_11871
+            - id: button_15439
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11880
+        - id: divider_15448
           component: divider
           props: {}
         - id: badge_1859
@@ -81,10 +81,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11881
+        - id: text_15449
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_15450
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_15451
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -95,16 +117,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11876
+        - id: heading_15444
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11877
+        - id: paragraph_15445
           component: paragraph
           props:
             text: Company card · Statement to 3 November
-        - id: button_11870
+        - id: button_15438
           component: button
           props:
             label: Ask agent
@@ -117,7 +139,7 @@ page:
               value: Company card · Statement to 3 November · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11878
+        - id: button_15446
           component: button
           props:
             label: Close panel

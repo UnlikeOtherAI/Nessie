@@ -1,0 +1,80 @@
+documentType: page
+specVersion: "1.1"
+id: review_invoices_7
+page:
+  id: review_invoices_7
+  template: review_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_11865
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_11863
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: review_map
+            - id: icon_11864
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_11862
+              component: heading
+              props:
+                text: Invoices · review 7
+                level: 1
+        - id: divider_11868
+          component: divider
+          props: {}
+        - id: button_3719
+          component: button
+          props:
+            label: INV-015 · paid · £540.00
+            variant: link
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_variant
+              value: design
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_status
+              value: paid
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_summary
+              value: Paid · £0.00 outstanding · £540.00 invoice
+            - type: navigation
+              targetRoute: invoice_design_paid
+        - id: button_3720
+          component: button
+          props:
+            label: INV-015 · current Printed handbook state
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: invoice_design_current

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4951
+        - id: row_5669
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4949
+            - id: button_5667
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_4950
+            - id: icon_5668
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4948
+            - id: heading_5666
               component: heading
               props:
                 text: New invoice
                 level: 1
-            - id: button_4947
+            - id: button_5665
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_new
-        - id: divider_4961
+        - id: divider_5679
           component: divider
           props: {}
-        - id: split_4960
+        - id: split_5678
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4959
+            - id: stack_5677
               component: stack
               props:
                 gap: 20
@@ -154,7 +154,7 @@ page:
                           component: input
                           props:
                             label: Unit price
-                            value: "500.00"
+                            value: "450.00"
                             inputType: text
                     - id: select_939
                       component: select
@@ -194,6 +194,10 @@ page:
                       interaction:
                         - type: set_state
                           scope: app
+                          stateKey: invoice_015_variant
+                          value: standard
+                        - type: set_state
+                          scope: app
                           stateKey: invoice_015_status
                           value: draft
                         - type: set_state
@@ -211,7 +215,13 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: invoice_preview
-            - id: section_4958
+                - id: paragraph_3385
+                  component: paragraph
+                  props:
+                    text: >-
+                      This sample also includes Printed handbook · net £60.00 · zero rated. Edit both lines
+                      before issuing.
+            - id: section_5676
               component: section
               props: {}
               surface: false
@@ -232,31 +242,31 @@ page:
                   sizeKey: help_size_invoice_new
                   collapsedKey: help_invoice_new
               children:
-                - id: heading_4952
+                - id: heading_5670
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4953
+                - id: paragraph_5671
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_4954
+                - id: divider_5672
                   component: divider
                   props: {}
-                - id: heading_4955
+                - id: heading_5673
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4956
+                - id: paragraph_5674
                   component: paragraph
                   props:
                     text: New invoice
-                - id: button_4946
+                - id: button_5664
                   component: button
                   props:
                     label: Ask agent
@@ -267,9 +277,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: New invoice · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: New invoice · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4957
+                - id: button_5675
                   component: button
                   props:
                     label: Close panel
@@ -283,13 +305,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4962
+        - id: text_5680
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_5681
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4963
+        - id: nav_5682
           component: nav
           props:
             items:
@@ -315,7 +348,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4964
+        - id: nav_5683
           component: nav
           props:
             items:

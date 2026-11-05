@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6518
+        - id: row_7337
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6516
+            - id: button_7335
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_6517
+            - id: icon_7336
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6515
+            - id: heading_7334
               component: heading
               props:
                 text: OfficeLab · OL-1082 · view only
                 level: 1
-            - id: button_6514
+            - id: button_7333
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_permission_readonly
-        - id: divider_6525
+        - id: divider_7344
           component: divider
           props: {}
-        - id: split_6524
+        - id: split_7343
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6523
+            - id: stack_7342
               component: stack
               props:
                 gap: 20
@@ -77,12 +77,12 @@ page:
                   component: paragraph
                   props:
                     text: OfficeLab · £120.00 GBP · 2 November 2026
-                - id: paragraph_1760
+                - id: paragraph_2960
                   component: paragraph
                   props:
                     text: >-
-                      You may read this receipt, but your role cannot change it. Agents acting for you have
-                      the same restriction.
+                      Your access to OL-1082 is view-only. You and agents acting for you may explain it, but
+                      cannot change this document.
                 - id: row_1763
                   component: row
                   props:
@@ -98,7 +98,7 @@ page:
                         size: lg
                       interaction:
                         - type: navigation
-                          targetRoute: receipt_source
+                          targetRoute: readonly_source
                     - id: button_1762
                       component: button
                       props:
@@ -107,8 +107,8 @@ page:
                         size: lg
                       interaction:
                         - type: navigation
-                          targetRoute: agent_request
-            - id: section_6522
+                          targetRoute: readonly_agent
+            - id: section_7341
               component: section
               props: {}
               surface: false
@@ -129,16 +129,16 @@ page:
                   sizeKey: help_size_permission_readonly
                   collapsedKey: help_permission_readonly
               children:
-                - id: heading_6519
+                - id: heading_7338
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6520
+                - id: paragraph_7339
                   component: paragraph
                   props:
                     text: OfficeLab · OL-1082
-                - id: button_6513
+                - id: button_7332
                   component: button
                   props:
                     label: Ask agent
@@ -149,9 +149,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: OfficeLab · OL-1082 · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: OfficeLab · OL-1082 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6521
+                - id: button_7340
                   component: button
                   props:
                     label: Close panel
@@ -165,13 +177,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6526
+        - id: text_7345
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_7346
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6527
+        - id: nav_7347
           component: nav
           props:
             items:
@@ -197,7 +220,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6528
+        - id: nav_7348
           component: nav
           props:
             items:
