@@ -45,11 +45,19 @@ try {
     await page.goto(person)
     await page.getByRole('heading', { name: 'Casey Morgan', exact: true }).waitFor()
     await take('person')
-    const business = `${adminUrl}/comms/records/deepcrm/${fixture.ids.team}/obj-company/record-1`
+    const business = `${adminUrl}/comms/records/deepcrm/${fixture.ids.team}/obj-company/company-1`
     await page.goto(business)
     await page.getByRole('heading', { name: 'Harbour Workshop', exact: true }).waitFor()
     await take('business')
-    if (before) { await context.close(); continue }
+    if (before) {
+      fixture.setRecordOutage(true)
+      for (const [url, name] of [[person, 'person-unavailable'], [business, 'business-unavailable']]) {
+        await page.goto(url)
+        await page.getByRole('button', { name: 'Retry', exact: true }).first().waitFor()
+        await take(name)
+      }
+      await context.close(); continue
+    }
     const open = () => page.getByRole('button', { name: /^(Watch changes|Watching changes|Watch needs attention|Watch paused|Watch stopped|Watch retrying)$/ }).click()
     const dialog = page.getByRole('dialog', { name: 'Watch changes', exact: true })
     await open()
@@ -140,6 +148,36 @@ try {
     await page.getByRole('button', { name: 'Pause watch', exact: true }).click()
     await dialog.waitFor({ state: 'hidden' })
     assert.equal(fixture.current().enabled, false)
+    for (const [url, recordId, objectId, name] of [[person, 'record-1', 'obj-person', 'person'],
+      [business, 'company-1', 'obj-company', 'business']]) {
+      fixture.seedWatch(recordId, objectId)
+      fixture.setRecordOutage(true)
+      await page.goto(url)
+      await page.getByRole('button', { name: 'Watching changes', exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Retry', exact: true }).first().waitFor()
+      await take(`${name}-unavailable`)
+      await open()
+      await page.getByText('Load the record to start or change a watch. You can still pause an existing watch.',
+        { exact: true }).waitFor()
+      assert.equal(await page.getByRole('button', { name: 'Save watch', exact: true }).isEnabled(), false)
+      await take(`${name}-outage-watch`)
+      await page.getByRole('button', { name: 'Pause watch', exact: true }).click()
+      await dialog.waitFor({ state: 'hidden' })
+      assert.equal(fixture.current(recordId).enabled, false)
+      assert.equal(fixture.writes.at(-1).schemaVersion, undefined)
+      await page.reload()
+      await page.getByRole('button', { name: 'Watch paused', exact: true }).waitFor()
+      await open()
+      assert.equal(await page.getByRole('button', { name: 'Resume watching', exact: true }).isEnabled(), false)
+      fixture.setRecordOutage(false)
+      await dialog.getByRole('button', { name: 'Retry', exact: true }).click()
+      await page.waitForFunction(() => [...document.querySelectorAll('button')]
+        .some(button => button.textContent === 'Resume watching' && !button.disabled))
+      await page.getByRole('button', { name: 'Resume watching', exact: true }).click()
+      await dialog.waitFor({ state: 'hidden' })
+      assert.equal(fixture.current(recordId).enabled, true)
+      console.log(`${width}: cold ${name} outage pause, reload and recovery passed`)
+    }
     assert.deepEqual(errors, [])
     await context.close()
   }

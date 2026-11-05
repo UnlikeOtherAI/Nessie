@@ -1194,6 +1194,7 @@
     "watching": "Watching changes",
     "needsAttention": "Watch needs attention",
     "title": "Watch changes",
+    "recordUnavailable": "Load the record to start or change a watch. You can still pause an existing watch.",
     "changes": "Which changes?",
     "criteria": "What are you looking for?",
     "criteriaPlaceholder": "For example: ownership changes or someone moving to another company.",

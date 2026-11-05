@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { CrmWatchWriteSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { createCrmRecordWatchService } from '../src/services/comms/crm-records/watch.js'
 import { createDeepCrmAuthorityProvider } from '../src/services/comms/crm-records/deepcrm-authority.js'
 import type { DeepCrmHumanCall } from '../src/services/comms/deepcrm-human-call.js'
@@ -81,9 +81,17 @@ dbTest('watch settings admit exact records, fence concurrent edits and resume fr
   assert.equal(JSON.stringify(row.authorizerOrigin).includes('member'), false)
   await assert.rejects(service.save(actor, scope, input), /CRM_WATCH_CHANGED/)
   outage = true
-  assert.equal((await service.get(actor, scope)).watch?.id, saved.id)
-  const paused = (await service.save(actor, scope, { ...input, enabled: false, expectedRevision: 1 })).watch!
+  const stableScope = { provider: scope.provider, teamId: scope.teamId, recordId }
+  const beforePause = calls.length
+  const stored = (await service.get(actor, stableScope)).watch!
+  assert.equal(stored.id, saved.id)
+  assert.equal(stored.objectId, objectId)
+  const pauseInput = CrmWatchWriteSchema.parse({ objectId, enabled: false, level: stored.level,
+    criteria: stored.criteria, target: stored.target, agentId: stored.agentId, expectedRevision: 1 })
+  assert.equal(CrmWatchWriteSchema.safeParse({ ...pauseInput, enabled: true }).success, false)
+  const paused = (await service.save(actor, scope, pauseInput)).watch!
   assert.equal(paused.enabled, false)
+  assert.equal(calls.length, beforePause, 'cold-load reads and pausing need no native CRM call or metadata')
   outage = false; cursor = '25'
   const resumed = (await service.save(actor, scope, { ...input, expectedRevision: paused.revision })).watch!
   row = await prisma.commsCrmRecordWatch.findUniqueOrThrow({ where: { id: saved.id } })
