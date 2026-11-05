@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { PERSONAL_INFERENCE_GUARD_VERSION } from '@nessie/schemas'
+import { PERSONAL_INFERENCE_GUARD_VERSION } from '@nessie/executor-protocol'
 import { createAdmissionProcessInspector } from './personal-admission-lock.js'
 import { PersonalInferenceProtectionError, personalInferenceDirectory } from './personal-inference-paths.js'
 import { collectExecutorRuntimeFacts, packagedRuntimeDirectory, verifyExecutorRuntime } from './runtime-integrity.js'

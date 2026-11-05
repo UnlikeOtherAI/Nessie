@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
 
-import type { LocalInferenceAttemptRequest } from '@nessie/schemas'
-import { LocalInferenceAttemptFrameSchema } from '@nessie/schemas'
+import type { LocalInferenceAttemptRequest } from '@nessie/executor-protocol'
+import { LocalInferenceAttemptFrameSchema } from '@nessie/executor-protocol'
 
 import { LocalInferenceApiError } from '../src/local-inference-api.js'
 import { LocalInferenceHostLoop } from '../src/local-inference-host.js'

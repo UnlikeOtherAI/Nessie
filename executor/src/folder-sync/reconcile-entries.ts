@@ -1,4 +1,4 @@
-import { FOLDER_SYNC_TIMING, type SyncPage } from '@nessie/schemas'
+import { FOLDER_SYNC_TIMING, type SyncPage } from '@nessie/executor-protocol'
 
 import { PHASE, operationKeyFor, pageKeyFor, quarantineCopyName, type LocalScanItem } from './reconcile-model.js'
 import type { LocalState, RemoteState } from './reconcile-classify.js'

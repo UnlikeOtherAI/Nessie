@@ -4,7 +4,7 @@ import {
   ExecutorChatgptDelegationChallengeRequestSchema, ExecutorChatgptDelegationChallengeSchema,
   ExecutorChatgptDelegationConfirmSchema, samePersonalInferenceCustodian,
   type ExecutorChatgptContext, type PersonalChatgptConnectIntent,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 import { executorApi, type ExecutorApiClient } from './api-client.js'
 import { randomOAuthValue } from './chatgpt-oauth-provider.js'
 import { signExecutorDaemonPayload } from './daemon-signature.js'

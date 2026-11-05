@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, rename } from 'node:fs/promises'
 import test from 'node:test'
 
-import { EXECUTOR_FOLDER_SYNC_ERROR_CODES } from '@nessie/schemas'
+import { EXECUTOR_FOLDER_SYNC_ERROR_CODES } from '@nessie/executor-protocol'
 
 import { ExecutorApiError } from '../src/api-client.js'
 import { recordFailure } from '../src/folder-sync/engine-failures.js'

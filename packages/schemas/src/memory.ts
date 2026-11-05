@@ -11,9 +11,9 @@ import {
   ThoughtIdSchema,
   ThreadIdSchema,
   UserIdSchema,
-} from './ids.js'
-import { UoaSessionIdentitySchema } from './access-context.js'
-import { NonEmptyStringSchema } from './schema-primitives.js'
+} from '@nessie/executor-protocol/ids'
+import { UoaSessionIdentitySchema } from '@nessie/executor-protocol/access-context'
+import { NonEmptyStringSchema } from '@nessie/executor-protocol/schema-primitives'
 
 // ─── Phase 2: Channel Visibility ───────────────────────────────────────────
 

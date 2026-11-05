@@ -1,6 +1,6 @@
-import { parseUserId } from './ids.js'
+import { parseUserId } from '@nessie/executor-protocol/ids'
 import { parseSystemHomeKey } from './system-home-keys.js'
-import { withActionContext, type AuthorizedActionContext } from './access-context.js'
+import { withActionContext, type AuthorizedActionContext } from '@nessie/executor-protocol/access-context'
 
 /**
  * The single-member private DMs whose one bound agent acts as the person it is

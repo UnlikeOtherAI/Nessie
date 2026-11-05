@@ -5,7 +5,7 @@ import {
   type ExecutorCodingSessionSummary,
   type ExecutorLocalMcpReport,
   type ExecutorLocalMcpStatus,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { describeKelpie } from './kelpie-detect.js'
 import type { ExecutorLocalMcpServer } from './mcp-servers.js'

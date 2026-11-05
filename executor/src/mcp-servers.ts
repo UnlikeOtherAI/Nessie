@@ -3,7 +3,7 @@ import { isAbsolute } from 'node:path'
 import {
   EXECUTOR_MCP_SERVER_MAXIMUM,
   ExecutorMcpServerNameSchema,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 /**
  * One local MCP server the reviewed policy names, and how this host starts

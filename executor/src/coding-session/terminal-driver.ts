@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createRequire } from 'node:module'
 
-import { ExecutorSessionScreenSchema, type ExecutorSessionScreen } from '@nessie/schemas'
+import { ExecutorSessionScreenSchema, type ExecutorSessionScreen } from '@nessie/executor-protocol'
 
 import { AgentStartError, startAgentProcess, type AgentDriver, type AgentDriverContext, type AgentProcess } from './agent-process.js'
 import { resolveExecutorEntry } from './host-spawn.js'

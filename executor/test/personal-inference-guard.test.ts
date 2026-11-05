@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { createInterface } from 'node:readline'
 import { test } from 'node:test'
-import type { PersonalInferenceAuthority, PersonalInferencePrincipal } from '@nessie/schemas'
+import type { PersonalInferenceAuthority, PersonalInferencePrincipal } from '@nessie/executor-protocol'
 
 import { PersonalNativeWriters } from '../src/personal-native-writers.js'
 import { PersonalInferenceGuard } from '../src/personal-inference-guard.js'

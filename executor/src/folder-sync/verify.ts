@@ -1,7 +1,7 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { FolderSyncVerifyReportSchema, type FolderSyncNotSyncedItem, type FolderSyncVerifyReport } from '@nessie/schemas'
+import { FolderSyncVerifyReportSchema, type FolderSyncNotSyncedItem, type FolderSyncVerifyReport } from '@nessie/executor-protocol'
 
 import { takeSnapshot } from './engine-pull.js'
 import { isIgnoredName } from './ignore.js'

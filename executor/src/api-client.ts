@@ -6,7 +6,7 @@ import type {
   ExecutorDaemonCommandAttachmentResponse,
   ExecutorSessionViewExchange,
   ExecutorSessionViewRequest,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 import type { BrowserCookieImportOffer } from './browser-cookie-import-bridge.js'
 
 type ApiError = { error?: { code?: string; details?: unknown; message?: string } }

@@ -3,7 +3,7 @@ import { generateKeyPairSync, randomUUID, verify } from 'node:crypto'
 import { createServer } from 'node:http'
 import test from 'node:test'
 
-import { canonicalExecutorPayload, ExecutorSessionViewExchangeSchema } from '@nessie/schemas'
+import { canonicalExecutorPayload, ExecutorSessionViewExchangeSchema } from '@nessie/executor-protocol'
 import { createSessionViewRelay } from '../src/session-view-relay.js'
 import { codingSessionsFacts } from '../src/coding-sessions-policy.js'
 import { normalizeCodingSessionsConfig } from '../src/coding-session/config.js'

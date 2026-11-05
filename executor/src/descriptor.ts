@@ -10,7 +10,7 @@ import {
   ExecutorSignedDescriptorSchema,
   type ExecutorCodingSessionsFacts,
   type ExecutorSignedDescriptor,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { detectExecutorHost, sandboxRemedyForHost, type ExecutorHost } from './host-platform.js'
 

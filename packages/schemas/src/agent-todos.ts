@@ -8,9 +8,9 @@ import {
   TaskIdSchema,
   ThreadIdSchema,
   UserIdSchema,
-} from './ids.js'
-import { PaginationMetaSchema } from './api.js'
-import { TimestampSchema } from './schema-primitives.js'
+} from '@nessie/executor-protocol/ids'
+import { PaginationMetaSchema } from '@nessie/executor-protocol/api'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 // Schema-shape bounds live here so every writer and reader shares one contract.
 export const AGENT_TODO_MAX_STEPS = 50

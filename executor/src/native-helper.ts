@@ -3,7 +3,7 @@ import { lstat, open, realpath } from 'node:fs/promises'
 import { isAbsolute, resolve } from 'node:path'
 import { spawn } from 'node:child_process'
 import { createCodingProcessControl } from './coding-session/process-control.js'
-import { EXECUTOR_COMMAND_CANCELLED_RESULT } from '@nessie/schemas'
+import { EXECUTOR_COMMAND_CANCELLED_RESULT } from '@nessie/executor-protocol'
 
 import type { SandboxFolderManifest } from './sandbox-workspace.js'
 

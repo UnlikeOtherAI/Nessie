@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { LocalInferenceAttemptRequest } from '@nessie/schemas'
+import type { LocalInferenceAttemptRequest } from '@nessie/executor-protocol'
 import { createOllamaBackend, type LocalInferenceBackend } from './local-inference-backend.js'
 import { DEFAULT_OLLAMA_ORIGIN } from './ollama-client.js'
 import { isStructurallyLocalOllamaModel } from './ollama-observed.js'

@@ -18,7 +18,7 @@ const payload = join(output, 'macos-payload')
 await mkdir(payload, { recursive: true })
 const runtime = await prepareMacExecutorRuntime(REPOSITORY, join(payload, 'runtime'), version)
 for (const [file, entitlements] of [
-  [runtime.nodePath, 'executor/packaging/macos/packaged-node.entitlements'],
+  [runtime.nodePath, 'packaging/macos/packaged-node.entitlements'],
   [join(runtime.runtimeDirectory, 'nessie-executor-native'), null],
 ]) {
   await run('codesign', ['--force', '--timestamp', '--options', 'runtime', '--sign', identity,

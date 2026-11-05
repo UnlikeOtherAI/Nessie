@@ -10,7 +10,7 @@ import test from 'node:test'
 import {
   canonicalExecutorPayload, EXECUTOR_COMMAND_CANCELLED_RESULT,
   ExecutorCommandCancellationTargetSchema, type ExecutorCommandEnvelope,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { ExecutorApiError, type ExecutorApiClient } from '../src/api-client.js'
 import { executeWithCommandCancellation } from '../src/command-cancellation.js'

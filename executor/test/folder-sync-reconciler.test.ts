@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { FOLDER_SYNC_TIMING } from '@nessie/schemas'
+import { FOLDER_SYNC_TIMING } from '@nessie/executor-protocol'
 import { heldBatchId } from '../src/folder-sync/plan-brake.js'
 import {
   NOW, OTHER_SPACE_ID, SPACE_ID, addLocal, deleteLocal, deleteRemote, dirItem, editLocal, editRemote, effects,

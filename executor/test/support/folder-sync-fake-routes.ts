@@ -33,7 +33,7 @@ import {
   folderSyncPartByteLength,
   type FolderSyncPageResponse,
   type FolderSyncUploadIntent,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 import type { ZodType } from 'zod'
 
 import { sha, type FakePage, type FolderSyncFakeServer } from './folder-sync-fake-server.js'

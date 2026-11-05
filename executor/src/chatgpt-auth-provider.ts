@@ -1,4 +1,4 @@
-import type { ExecutorInferenceSource, LocalInferenceAttemptRequest } from '@nessie/schemas'
+import type { ExecutorInferenceSource, LocalInferenceAttemptRequest } from '@nessie/executor-protocol'
 
 export type ChatgptInferenceSource = Extract<ExecutorInferenceSource, { kind: 'chatgpt' }>
 

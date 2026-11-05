@@ -1,4 +1,4 @@
-import { FOLDER_SYNC_STABLE_MS, type SyncPage } from '@nessie/schemas'
+import { FOLDER_SYNC_STABLE_MS, type SyncPage } from '@nessie/executor-protocol'
 
 import { heldByEditor } from './ignore.js'
 import { baseName, isWithin, parentPath } from './path-mapping.js'

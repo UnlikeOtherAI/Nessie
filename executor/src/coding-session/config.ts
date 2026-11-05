@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { lstat, readFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join } from 'node:path'
 
-import { canonicalExecutorJson, executorWorkspaceFolderNameIsLegal } from '@nessie/schemas'
+import { canonicalExecutorJson, executorWorkspaceFolderNameIsLegal } from '@nessie/executor-protocol'
 
 import { STRUCTURED_CODING_AGENT_NAMES, type CodingAgentName } from './types.js'
 

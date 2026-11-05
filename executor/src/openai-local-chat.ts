@@ -1,4 +1,4 @@
-import { LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY, type ProviderMessage, type ProviderToolCall } from '@nessie/schemas'
+import { LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY, type ProviderMessage, type ProviderToolCall } from '@nessie/executor-protocol'
 import type { LocalInferenceStreamInput } from './local-inference-backend.js'
 import type { OllamaChatEvent } from './ollama-chat.js'
 import { LocalOpenAiError, type LocalOpenAiConfig } from './openai-local-config.js'

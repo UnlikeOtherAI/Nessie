@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { AgentVisibilitySchema } from './team-records.js'
 
 /**

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, randomUUID, verify } from 'node:crypto'
 import test from 'node:test'
-import { canonicalExecutorJson, canonicalExecutorPayload, type PersonalChatgptConnectIntent } from '@nessie/schemas'
+import { canonicalExecutorJson, canonicalExecutorPayload, type PersonalChatgptConnectIntent } from '@nessie/executor-protocol'
 import { chatgptCompanionFingerprint, renewChatgptProfileAuthority,
   validateChatgptPairingState, chatgptPreparationPublicKey } from '../src/chatgpt-profile-authority.js'
 import { ChatgptProfileRecordSchema } from '../src/chatgpt-profile-records.js'

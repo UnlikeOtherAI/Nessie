@@ -1,5 +1,5 @@
 import { LOCAL_INFERENCE_FRAME_COALESCE_BYTES, LOCAL_INFERENCE_FRAME_COALESCE_MS } from '@nessie/local-inference-host'
-import type { LocalInferenceAttemptRequest, LocalInferenceResult, ModelCapabilitySnapshot } from '@nessie/schemas'
+import type { LocalInferenceAttemptRequest, LocalInferenceResult, ModelCapabilitySnapshot } from '@nessie/executor-protocol'
 
 import type { LocalInferenceStreamFrameType } from './local-inference-frames.js'
 import type { OllamaFetch } from './ollama-client.js'

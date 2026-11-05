@@ -25,11 +25,11 @@ const browserContractUse = new RegExp(`\\b(?:${contractNames.join('|')})\\b`
 
 test('server/browser contracts never select native packaging or releases', () => {
   for (const platform of ['linux', 'windows']) for (const release of [false, true]) {
-    assert.deepEqual(filterNativeInputs([...browserContracts, 'packages/schemas/src/executor.ts'], () => null, () => null, platform, release),
-    ['packages/schemas/src/executor.ts']);
+    assert.deepEqual(filterNativeInputs([...browserContracts, 'executor/packages/protocol/src/executor.ts'], () => null, () => null, platform, release),
+    ['executor/packages/protocol/src/executor.ts']);
   }
-  const files = execFileSync('git', ['ls-files', '--', 'desktop', 'executor', 'packages/executor-console',
-    'packages/db', 'packages/runtime', 'packages/local-inference-host'], { cwd: root, encoding: 'utf8' })
+  const files = execFileSync('git', ['ls-files', '--', 'desktop', 'executor', 'executor/packages/executor-console',
+    'packages/db', 'packages/runtime', 'executor/packages/local-inference-host'], { cwd: root, encoding: 'utf8' })
     .split(/\r?\n/).filter(file => /\.(?:[cm]?js|tsx?)$/.test(file)
       && !/(?:^|\/)(?:test|tests|e2e)\/|\.test\./.test(file));
   for (const file of files) assert.doesNotMatch(readFileSync(new URL(file, root), 'utf8'),

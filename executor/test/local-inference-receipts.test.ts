@@ -3,7 +3,7 @@ import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 
 import { EncryptedLocalInferenceReceiptJournal, LocalInferenceReceiptError } from '../src/local-inference-receipts.js'
-import type { LocalInferenceResult } from '@nessie/schemas'
+import type { LocalInferenceResult } from '@nessie/executor-protocol'
 
 const receipt = (content: string) => ({
   attemptId: '33333333-3333-4333-8333-333333333333',

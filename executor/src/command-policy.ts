@@ -4,7 +4,7 @@ import {
   executorCommandAllowlistPermits,
   formatExecutorCommandPattern,
   parseExecutorCommandPattern,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { absoluteDirectory } from './coding-session/program-path.js'
 

@@ -5,7 +5,7 @@ import { isAbsolute } from 'node:path'
 import { z } from 'zod'
 import { ExecutorChatgptDelegationChallengeRequestSchema, ExecutorChatgptDelegationChallengeSchema,
   ExecutorChatgptDelegationConfirmSchema, ExecutorChatgptContextSchema, ExecutorChatgptDisconnectSchema,
-  canonicalExecutorJson } from '@nessie/schemas'
+  canonicalExecutorJson } from '@nessie/executor-protocol'
 import { loadExecutorState } from './state-store.js'
 import { packagedNativeHelperPath } from './state-security.js'
 import { signExecutorDaemonPayload } from './daemon-signature.js'

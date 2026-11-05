@@ -6,7 +6,7 @@ import { assertPersonalInferenceWorkspace } from './personal-inference-paths.js'
 import {
   ExecutorFileListArgumentsSchema,
   ExecutorFileReadArgumentsSchema,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import {
   executorWorkspacePath,

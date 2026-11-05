@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 
-import type { ExecutorSandboxBackend } from '@nessie/schemas'
+import type { ExecutorSandboxBackend } from '@nessie/executor-protocol'
 
 import { GuestVmControlClient } from './guest-vm-control.js'
 import type { ExecutorHost } from './host-platform.js'

@@ -2,7 +2,7 @@ import { constants } from 'node:fs'
 import { lstat, mkdir, open, readdir } from 'node:fs/promises'
 import { basename, resolve } from 'node:path'
 
-import { RunIdSchema } from '@nessie/schemas'
+import { RunIdSchema } from '@nessie/executor-protocol'
 
 import { ensureExecutorRuntimeDirectory } from './state-store.js'
 import { assertExecutorWorkspaceFolderName } from './workspace-folders.js'
@@ -22,7 +22,7 @@ import { WorkspacePathError, isInsideDirectory } from './workspace-paths.js'
 // The budget is per workspace folder, because a folder is snapshotted on its
 // own and only when a draft needs it. A run that drafts several folders can
 // therefore hold a multiple of this, bounded by the folder maximum in
-// `@nessie/schemas`.
+// `@nessie/executor-protocol`.
 export const MAX_SOURCE_BYTES = 128 * 1024 * 1024
 export const MAX_SOURCE_FILES = 10_000
 export const MAX_SCRATCH_BYTES = MAX_SOURCE_BYTES

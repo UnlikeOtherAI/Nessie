@@ -19,7 +19,7 @@ import {
   ImplementedExecutorOperationKeySchema,
   type ExecutorEnrollmentRequest,
   type ExecutorSignedDescriptor,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { executorApi } from './api-client.js'
 import { localCommandPolicyOf, parseLocalCommandPolicy, type LocalCommandPolicy } from './command-policy.js'
@@ -88,7 +88,7 @@ const sameWorkspaceFolders = (
   && left.every((folder, index) => folder.name === right[index]?.name && folder.path === right[index]?.path)
 )
 
-/** The daemon-owned copy-on-write bundle, named once in `@nessie/schemas`. */
+/** The daemon-owned copy-on-write bundle, named once in `@nessie/executor-protocol`. */
 export const COW_WORKSPACE_OPERATION_KEYS = EXECUTOR_WORKSPACE_ONLY_OPERATION_KEYS
 
 const PROMOTION_OPERATION_KEY = 'workspace.promote' as const

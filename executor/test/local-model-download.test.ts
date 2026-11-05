@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { test } from 'node:test'
 
-import type { LocalModelFile } from '@nessie/schemas'
+import type { LocalModelFile } from '@nessie/executor-protocol'
 
 import {
   downloadModelFile,

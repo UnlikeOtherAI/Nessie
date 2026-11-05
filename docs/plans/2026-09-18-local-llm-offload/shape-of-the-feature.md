@@ -125,7 +125,7 @@ Kelpie's `ollama.ts` detection is fifteen lines; **reimplement** it in
 
 ### 2.3 Model catalogue and weights distribution
 
-**Catalogue.** A code constant in `packages/schemas/src/local-inference.ts`,
+**Catalogue.** A code constant in `executor/packages/protocol/src/local-inference.ts`,
 shared by API, worker, admin and executor:
 
 ```ts

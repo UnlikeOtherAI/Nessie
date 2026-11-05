@@ -8,7 +8,7 @@ import {
   type LocalInferenceEnvelopeCore,
   type LocalInferenceEnvelopeCoreInput,
   type LocalInferenceSignedEnvelope,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex')
 

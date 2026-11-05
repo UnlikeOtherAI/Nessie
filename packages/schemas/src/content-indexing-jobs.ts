@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { UoaSessionIdentitySchema } from './access-context.js'
-import { TaskIdSchema } from './ids.js'
-import { NonEmptyStringSchema } from './schema-primitives.js'
+import { UoaSessionIdentitySchema } from '@nessie/executor-protocol/access-context'
+import { TaskIdSchema } from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema } from '@nessie/executor-protocol/schema-primitives'
 
 // `knowledge.embed` queue job — enqueued in the same transaction that chunks a
 // knowledge page version, consumed by the worker to fill the version's NULL

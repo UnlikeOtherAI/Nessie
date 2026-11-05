@@ -1,4 +1,4 @@
-import { AuthorizedActionContextSchema } from './access-context.js'
+import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 import { DeepWaterOutputTierSchema } from './deep-water-stages.js'
 import { z } from 'zod'
 

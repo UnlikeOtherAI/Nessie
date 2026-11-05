@@ -1,4 +1,4 @@
-import { FOLDER_SYNC_MERGE_MAX_BYTES, type SyncPage } from '@nessie/schemas'
+import { FOLDER_SYNC_MERGE_MAX_BYTES, type SyncPage } from '@nessie/executor-protocol'
 
 import type { LocalState, RemoteState } from './reconcile-classify.js'
 import type { ReconcileContext } from './reconcile-context.js'

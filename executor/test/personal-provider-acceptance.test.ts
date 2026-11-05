@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { LocalInferenceAttemptRequestSchema, type LocalInferenceAttemptControlState,
-  type LocalInferenceTermination } from '@nessie/schemas'
+  type LocalInferenceTermination } from '@nessie/executor-protocol'
 import { LocalInferenceHostLoop, type PersonalReceiptTransport } from '../src/local-inference-host.js'
 import { createChatgptBackend } from '../src/chatgpt-backend.js'
 import { EncryptedLocalInferenceReceiptJournal } from '../src/local-inference-receipts.js'

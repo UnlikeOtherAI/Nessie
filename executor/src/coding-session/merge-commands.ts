@@ -1,4 +1,4 @@
-import { EXECUTOR_CODING_MERGE_COMMANDS, type ExecutorCodingMergeCommand } from '@nessie/schemas'
+import { EXECUTOR_CODING_MERGE_COMMANDS, type ExecutorCodingMergeCommand } from '@nessie/executor-protocol'
 
 import type { CodingAgentConfig } from './config.js'
 

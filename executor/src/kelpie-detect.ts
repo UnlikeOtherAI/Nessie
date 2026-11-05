@@ -6,7 +6,7 @@ import {
   EXECUTOR_KELPIE_DEVICE_MAXIMUM,
   KelpieDeviceSchema,
   type KelpieDevice,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { createCodingProcessControl } from './coding-session/process-control.js'
 import type { CodingProcessIdentity } from './coding-session/types.js'

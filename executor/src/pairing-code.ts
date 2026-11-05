@@ -10,7 +10,7 @@ import {
   ExecutorPairingStartResponseSchema,
   type ExecutorPairingClaim,
   type ExecutorPairingPollResponse,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { acquireExecutorDaemonLease } from './daemon-lease.js'
 import { executorApi, type ExecutorApiClient } from './api-client.js'

@@ -5,7 +5,7 @@ import { canonicalExecutorJson, ExecutorChatgptContextSchema, ExecutorInferenceS
   LocalInferenceResourceAdmissionSchema, LocalInferenceTerminationSchema,
   PersonalInferenceAuthoritySchema, personalInferenceAuthorityDecision,
   PersonalInferenceReceiptStatusSchema,
-  type ExecutorChatgptContext, type ExecutorInferenceSource } from '@nessie/schemas'
+  type ExecutorChatgptContext, type ExecutorInferenceSource } from '@nessie/executor-protocol'
 import { signLocalInferenceEnvelope } from '@nessie/local-inference-host'
 import type { PersonalReceiptTransport, PersonalReceiptAttempt } from './local-inference-host.js'
 import type { LocalInferenceReceiptStorage } from './local-inference-receipts.js'

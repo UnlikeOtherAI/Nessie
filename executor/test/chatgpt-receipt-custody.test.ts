@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
-import { type ExecutorChatgptContext, type LocalInferenceSignedEnvelope } from '@nessie/schemas'
+import { type ExecutorChatgptContext, type LocalInferenceSignedEnvelope } from '@nessie/executor-protocol'
 import { verifyLocalInferenceEnvelope } from '@nessie/local-inference-host'
 import { ChatgptReceiptCustody } from '../src/chatgpt-receipt-custody.js'
 import { newChatgptProfileKey } from '../src/chatgpt-profile-key.js'
@@ -16,7 +16,7 @@ import { localResult } from './fixtures/local-inference-host.js'
 import type { PersonalReceiptTransport } from '../src/personal-receipt-transport.js'
 import type { PersonalStateMutation } from '../src/personal-state-mutation.js'
 import { EncryptedLocalInferenceReceiptJournal } from '../src/local-inference-receipts.js'
-import { LocalInferenceResultSchema } from '@nessie/schemas'
+import { LocalInferenceResultSchema } from '@nessie/executor-protocol'
 
 const security = { platform: 'win32' as const, helper: verifyInferenceTestState }
 const fixture = async () => {

@@ -3,7 +3,7 @@ import { chmod, lstat } from 'node:fs/promises'
 import { dirname, isAbsolute, resolve } from 'node:path'
 import type { Duplex } from 'node:stream'
 
-import { pinnedConnect } from '@nessie/runtime/url-safety'
+import { pinnedConnect } from '@nessie/executor-support/url-safety'
 
 import {
   compileExecutorEgressPolicy,

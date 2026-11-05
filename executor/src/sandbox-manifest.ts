@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { lstat, open, readdir } from 'node:fs/promises'
 import { relative, resolve, sep } from 'node:path'
 
-import { canonicalExecutorJson, RunIdSchema } from '@nessie/schemas'
+import { canonicalExecutorJson, RunIdSchema } from '@nessie/executor-protocol'
 
 import { flushSandboxDrafts } from './guest-draft-ingest.js'
 import {

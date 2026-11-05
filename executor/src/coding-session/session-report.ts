@@ -1,4 +1,4 @@
-import { EXECUTOR_CODING_SESSION_OPEN_STATUSES, EXECUTOR_CODING_SESSION_REPORT_MAXIMUM } from '@nessie/schemas'
+import { EXECUTOR_CODING_SESSION_OPEN_STATUSES, EXECUTOR_CODING_SESSION_REPORT_MAXIMUM } from '@nessie/executor-protocol'
 
 /**
  * A session report as the API reads it: open sessions before any other, then

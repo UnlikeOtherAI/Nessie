@@ -682,7 +682,7 @@ Eval:
 ## PERF-09 Bounded selectors and continuation correctness
 
 The additional Sol audit found that ordinary lists already share
-[`PaginationParamsSchema`/`PaginationMetaSchema`](../../packages/schemas/src/api.ts),
+[`PaginationParamsSchema`/`PaginationMetaSchema`](../../executor/packages/protocol/src/api.ts),
 [`buildPage`](../../packages/schemas/src/pagination.ts),
 [`usePagedList`](../../admin/src/facades/pagination/usePagedList.ts) and
 [`PaginationFooter`](../../admin/src/components/shared/PaginationFooter.tsx).

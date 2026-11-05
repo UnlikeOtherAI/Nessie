@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { constants } from 'node:fs'
 import { lstat, open, readFile, unlink } from 'node:fs/promises'
 
-import { canonicalExecutorJson, RunIdSchema } from '@nessie/schemas'
+import { canonicalExecutorJson, RunIdSchema } from '@nessie/executor-protocol'
 
 import { ensureSandboxWorkspace, sandboxFolderPaths } from './sandbox-workspace.js'
 import {

@@ -3,7 +3,7 @@ import {
   type ExecutorDaemonHeartbeatWithFolderSyncRequest,
   type ExecutorLocalMcpReport,
   type FolderSyncHeartbeatSummary,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 import { executorApi, ExecutorApiError, type ExecutorApiClient } from './api-client.js'
 import { signExecutorDaemonPayload } from './daemon-signature.js'
 import { signedDescriptorForState } from './pair.js'

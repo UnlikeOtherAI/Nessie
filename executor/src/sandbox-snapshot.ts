@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { lstat, mkdir, open, readdir, rename, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-import { canonicalExecutorJson, RunIdSchema } from '@nessie/schemas'
+import { canonicalExecutorJson, RunIdSchema } from '@nessie/executor-protocol'
 
 import {
   COPY_BUFFER_BYTES,

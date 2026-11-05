@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, randomUUID, verify } from 'node:crypto'
 import test from 'node:test'
-import { canonicalExecutorJson, canonicalExecutorPayload } from '@nessie/schemas'
+import { canonicalExecutorJson, canonicalExecutorPayload } from '@nessie/executor-protocol'
 import { WindowsServiceChatgptAuthority, windowsServiceReference, windowsServiceExecutorId,
   requireChatgptServiceAuthority, type WindowsServiceOperation } from '../src/chatgpt-windows-service-authority.js'
 import { chatgptCompanionFingerprint } from '../src/chatgpt-companion-proof.js'

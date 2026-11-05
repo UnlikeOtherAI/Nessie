@@ -4,7 +4,7 @@ import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import test from 'node:test'
 
-import { canonicalExecutorPayload } from '@nessie/schemas'
+import { canonicalExecutorPayload } from '@nessie/executor-protocol'
 
 import { runPairingCodeCli } from '../src/pairing-code-cli.js'
 import { createUnpair } from '../src/unpair.js'

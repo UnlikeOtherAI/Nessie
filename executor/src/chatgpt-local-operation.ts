@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { PersonalChatgptConsoleOperationSchema, PersonalChatgptLocalOperationSchema,
-  type PersonalChatgptConnectIntent } from '@nessie/schemas'
+  type PersonalChatgptConnectIntent } from '@nessie/executor-protocol'
 import { ChatgptProfileStore } from './chatgpt-profile-store.js'
 import { prepareChatgptPairingPrincipal, matchingChatgptPairing,
   readChatgptPairingReference } from './chatgpt-profile-authority.js'

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { hostname, userInfo } from 'node:os'
 import { test } from 'node:test'
 
-import { ExecutorCodingSessionSummarySchema } from '@nessie/schemas'
+import { ExecutorCodingSessionSummarySchema } from '@nessie/executor-protocol'
 
 import { rewriteCodingAnswer } from '../src/coding-session/bridge-server.js'
 import { identityNames, readHostIdentity } from '../src/coding-session/host-identity.js'

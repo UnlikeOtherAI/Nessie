@@ -2,7 +2,7 @@
 // sections directly so the gate needs only Node and the checked-out source.
 import { posix } from 'node:path';
 
-export const EXECUTOR_PACKAGE_INPUTS = ['packages/db/', 'packages/local-inference-host/',
+export const EXECUTOR_PACKAGE_INPUTS = ['packages/db/', 'executor/packages/local-inference-host/',
   'packages/runtime/', 'packages/schemas/'];
 export const NATIVE_CONFIG_FILES = ['package.json', 'pnpm-workspace.yaml',
   'pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.base.json'];

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 
-import type { LocalInferenceAttemptRequest, LocalInferenceResult } from '@nessie/schemas'
+import type { LocalInferenceAttemptRequest, LocalInferenceResult } from '@nessie/executor-protocol'
 
 import type { LocalInferenceHostTransport } from '../src/local-inference-api.js'
 import { LocalInferenceHostLoop } from '../src/local-inference-host.js'

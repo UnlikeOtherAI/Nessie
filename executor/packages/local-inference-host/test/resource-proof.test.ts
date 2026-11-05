@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
-import type { ExecutorInferenceSource } from '@nessie/schemas'
+import type { ExecutorInferenceSource } from '@nessie/executor-protocol'
 import { signLocalInferenceResourceAttachment, verifyLocalInferenceResourceAttachment } from '../src/resource-proof.js'
 
 test('one coordinator key authenticates both transports but cannot be moved to another host or epoch', () => {

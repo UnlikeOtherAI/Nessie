@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { lstat, readFile } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 
-import { canonicalExecutorJson } from '@nessie/schemas'
+import { canonicalExecutorJson } from '@nessie/executor-protocol'
 
 import { replaceOwnerOnlyJson } from './owner-only-json.js'
 import { assertOwnerOnlyStatePath } from './state-security.js'

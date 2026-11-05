@@ -4,8 +4,8 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
-import type { LocalInferenceResourceControl, LocalInferenceTermination } from '@nessie/schemas'
-import { ExecutorInferenceSourceSchema, LocalInferenceTerminationSchema } from '@nessie/schemas'
+import type { LocalInferenceResourceControl, LocalInferenceTermination } from '@nessie/executor-protocol'
+import { ExecutorInferenceSourceSchema, LocalInferenceTerminationSchema } from '@nessie/executor-protocol'
 import { sameChatgptSource, type ChatgptInferenceSource } from './chatgpt-auth-provider.js'
 import {
   acquireOwnerStateLock, acquirePhysicalInferenceStateLock, createAdmissionProcessInspector,

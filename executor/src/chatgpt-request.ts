@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { mapMessagesToResponses, mapToolsToResponses } from '@nessie/runtime/responses-input'
-import type { LocalInferenceAttemptRequest, ToolSchemaDescriptor } from '@nessie/schemas'
+import { mapMessagesToResponses, mapToolsToResponses } from '@nessie/executor-support/responses-input'
+import type { LocalInferenceAttemptRequest, ToolSchemaDescriptor } from '@nessie/executor-protocol'
 import type { ChatgptModel } from './chatgpt-models.js'
 import { ChatgptError } from './chatgpt-errors.js'
 import { chatgptAuthorityRoot, replayChatgptContinuation } from './chatgpt-continuation.js'

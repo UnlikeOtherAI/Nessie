@@ -1,4 +1,4 @@
-import { decodeProviderToolArguments, type ProviderToolCall } from '@nessie/schemas'
+import { decodeProviderToolArguments, type ProviderToolCall } from '@nessie/executor-protocol'
 import type { LocalInferenceStreamInput } from './local-inference-backend.js'
 import type { ChatgptAccessLease } from './chatgpt-auth-provider.js'
 import { sameChatgptSource } from './chatgpt-auth-provider.js'

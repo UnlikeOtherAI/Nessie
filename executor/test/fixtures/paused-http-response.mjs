@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 import { setTimeout } from 'node:timers/promises'
 
 // Resolve the runtime's own dependency, which powers its pinned public agents.
-const requireRuntime = createRequire(new URL('../../../packages/runtime/package.json', import.meta.url))
+const requireRuntime = createRequire(new URL('../../packages/support/package.json', import.meta.url))
 const { Agent, request } = requireRuntime('undici')
 const framing = process.argv[2]
 const transport = process.argv[3]

@@ -1,4 +1,4 @@
-import { FOLDER_SYNC_MERGE_MAX_BYTES, type SyncPage } from '@nessie/schemas'
+import { FOLDER_SYNC_MERGE_MAX_BYTES, type SyncPage } from '@nessie/executor-protocol'
 
 import { isWithin, mapTree } from './path-mapping.js'
 import { localUnchanged } from './reconcile-classify.js'

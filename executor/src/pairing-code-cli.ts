@@ -1,6 +1,6 @@
 import { createInterface } from 'node:readline/promises'
 
-import { approveExecutorPairingOrigin } from '@nessie/schemas'
+import { approveExecutorPairingOrigin } from '@nessie/executor-protocol'
 
 import {
   cancelPairingCode, pairingCodeStatus, pairingOperationKeys, startPairingCode, type PairingCodeView,

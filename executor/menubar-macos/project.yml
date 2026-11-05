@@ -36,7 +36,7 @@ targets:
     sources:
       - path: Sources/Core
       - path: Sources/App
-      - path: ../../packages/executor-console
+      - path: ../packages/executor-console
         type: folder
         buildPhase: resources
     settings:

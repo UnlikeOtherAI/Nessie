@@ -14,8 +14,8 @@ import {
   TeamIdSchema,
   ThreadIdSchema,
   UserIdSchema,
-} from './ids.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+} from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { AgentSpeakingStyleSchema } from './agent-speech.js'
 import { VoiceNameSchema } from './voice.js'
 import { ChannelDecisionPolicySchema } from './channel-decisions.js'

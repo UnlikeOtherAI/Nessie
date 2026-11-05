@@ -1,4 +1,4 @@
-import type { FolderSyncCursors } from '@nessie/schemas'
+import type { FolderSyncCursors } from '@nessie/executor-protocol'
 
 import { EMPTY_MANIFEST } from './reconcile-manifest.js'
 import type { RemoteManifest } from './reconcile-model.js'

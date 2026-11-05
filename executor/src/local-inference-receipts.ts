@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
 
 import { canonicalExecutorJson, LocalInferenceResultSchema, ExecutorInferenceSourceSchema, sameExecutorInferenceSource,
-  type ExecutorInferenceSource, type LocalInferenceResult } from '@nessie/schemas'
+  type ExecutorInferenceSource, type LocalInferenceResult } from '@nessie/executor-protocol'
 
 const MAX_RECEIPTS = 8
 export const PERSONAL_INFERENCE_RECEIPT_CAPACITY = 1024

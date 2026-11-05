@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 
-import { EXISTING_CODING_SESSION_OWNER_KEY } from '@nessie/schemas'
+import { EXISTING_CODING_SESSION_OWNER_KEY } from '@nessie/executor-protocol'
 
 import { buildAgentEnvironment } from '../coding-session/agent-env.js'
 import { CodingBridgeError } from '../coding-session/bridge-tools.js'

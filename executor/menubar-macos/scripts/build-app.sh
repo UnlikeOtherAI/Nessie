@@ -43,7 +43,7 @@ case "$configuration" in
 esac
 
 app_directory="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-repository_directory="$(cd "${app_directory}/../.." && pwd)"
+repository_directory="$(cd "${app_directory}/.." && pwd)"
 build_directory="${output:-${app_directory}/build}"
 mkdir -p "${build_directory}"
 build_directory="$(cd "${build_directory}" && pwd)"

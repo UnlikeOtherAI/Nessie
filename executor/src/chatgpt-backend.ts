@@ -1,4 +1,4 @@
-import { ExecutorInferenceSourceSchema } from '@nessie/schemas'
+import { ExecutorInferenceSourceSchema } from '@nessie/executor-protocol'
 import type { ChatgptAuthProvider, ChatgptInferenceSource } from './chatgpt-auth-provider.js'
 import { sameChatgptSource } from './chatgpt-auth-provider.js'
 import type { LocalInferenceBackend } from './local-inference-backend.js'

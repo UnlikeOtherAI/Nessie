@@ -17,7 +17,7 @@
  * the absolute path of the built `.app` as the last line of its stdout. Nothing
  * else about the app's build is this package's business.
  */
-export const BUILD_APP_SCRIPT = 'executor/menubar-macos/scripts/build-app.sh'
+export const BUILD_APP_SCRIPT = 'menubar-macos/scripts/build-app.sh'
 
 /**
  * The message a host without that script gets. The installer pipeline is

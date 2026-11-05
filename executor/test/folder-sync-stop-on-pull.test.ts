@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 
-import { EXECUTOR_FOLDER_SYNC_ERROR_CODES as CODES } from '@nessie/schemas'
+import { EXECUTOR_FOLDER_SYNC_ERROR_CODES as CODES } from '@nessie/executor-protocol'
 
 import { ExecutorApiError } from '../src/api-client.js'
 import { startFolderSyncLoop, type FolderSyncLoop } from '../src/folder-sync/engine-loop.js'

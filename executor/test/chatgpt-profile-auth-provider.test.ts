@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import type { ExecutorChatgptContext } from '@nessie/schemas'
+import type { ExecutorChatgptContext } from '@nessie/executor-protocol'
 import { createProfileChatgptAuthProvider } from '../src/chatgpt-profile-auth-provider.js'
 import { ChatgptProfileRecordSchema, chatgptProfileSource,
   type ChatgptProfileRecord } from '../src/chatgpt-profile-records.js'

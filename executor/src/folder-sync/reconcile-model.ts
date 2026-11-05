@@ -6,7 +6,7 @@ import {
   type FolderSyncHeldDeletes,
   type SyncPage,
   type SyncSpace,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { QUARANTINE_MARKER } from './ignore.js'
 import { cleanSegment, nameKey, parentPath, splitExtension, utf8Bytes } from './path-mapping.js'

@@ -6,7 +6,7 @@ import {
   PERSONAL_INFERENCE_GUARD_VERSION, PersonalInferenceAuthoritySchema, PersonalInferencePrincipalSchema,
   ExecutorInferenceSourceSchema, canonicalExecutorJson, sameExecutorInferenceSource, samePersonalInferenceCustodian,
   type ExecutorInferenceSource, type PersonalInferenceAuthority, type PersonalInferencePrincipal,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { replaceOwnerOnlyJson } from './owner-only-json.js'
 import { acquirePersonalAdmissionLock, createAdmissionProcessInspector,

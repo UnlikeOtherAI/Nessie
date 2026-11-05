@@ -1,6 +1,6 @@
 import { dirname } from 'node:path'
 
-import { EXISTING_CODING_SESSION_OWNER_KEY } from '@nessie/schemas'
+import { EXISTING_CODING_SESSION_OWNER_KEY } from '@nessie/executor-protocol'
 
 import { ExistingSessions } from '../existing-session/manager.js'
 import { existingSessionOverview } from '../existing-session/overview.js'

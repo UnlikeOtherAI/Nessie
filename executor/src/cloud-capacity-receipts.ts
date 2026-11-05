@@ -1,7 +1,7 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import { LocalInferenceTerminationSchema, type LocalInferenceTermination } from '@nessie/schemas'
+import { LocalInferenceTerminationSchema, type LocalInferenceTermination } from '@nessie/executor-protocol'
 import { sameChatgptSource, type ChatgptInferenceSource } from './chatgpt-auth-provider.js'
 import { cloudCapacityFileDigest } from './cloud-capacity-state.js'
 

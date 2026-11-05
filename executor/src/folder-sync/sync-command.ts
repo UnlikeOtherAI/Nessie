@@ -9,7 +9,7 @@ import {
   type FolderSyncConsoleCommand,
   type FolderSyncConsoleCommandResult,
   type FolderSyncVerifyReport,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { z } from 'zod'
 

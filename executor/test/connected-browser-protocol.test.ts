@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import test from 'node:test'
 
-import { canonicalExecutorJson, type ExecutorCommandEnvelope } from '@nessie/schemas'
+import { canonicalExecutorJson, type ExecutorCommandEnvelope } from '@nessie/executor-protocol'
 
 import {
   createConnectedBrowserFrameGate,

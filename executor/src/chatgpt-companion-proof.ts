@@ -1,5 +1,5 @@
 import { createHash, createPrivateKey, createPublicKey, sign } from 'node:crypto'
-import { canonicalExecutorPayload } from '@nessie/schemas'
+import { canonicalExecutorPayload } from '@nessie/executor-protocol'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 
 export type ChatgptCompanionKey = { publicKey: string; privateKey: string }

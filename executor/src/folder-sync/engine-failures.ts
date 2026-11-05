@@ -1,4 +1,4 @@
-import { EXECUTOR_FOLDER_SYNC_ERROR_CODES as CODES, FOLDER_SYNC_TIMING } from '@nessie/schemas'
+import { EXECUTOR_FOLDER_SYNC_ERROR_CODES as CODES, FOLDER_SYNC_TIMING } from '@nessie/executor-protocol'
 
 import { DocumentUnsendableError, DownloadCorruptError, type RunnerContext } from './engine-writes.js'
 import { FolderSyncFileBusyError, FolderSyncLocalDriftError, FolderSyncPathRefusedError } from './local-fs.js'

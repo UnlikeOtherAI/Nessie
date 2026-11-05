@@ -6,12 +6,12 @@ import type {
   FolderSyncFidelity,
   FolderSyncPageKind,
   FolderSyncReadOnlyReason,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 /**
  * The folder sync engine's own types: the index entry the reconciler works
  * on and the actions it plans. The wire and the shared vocabulary live in
- * `@nessie/schemas` (`executor-folder-sync*.ts`); the standard is
+ * `@nessie/executor-protocol` (`executor-folder-sync*.ts`); the standard is
  * `docs/standards/folder-sync.md`.
  *
  * Every hash is `sha256:<64 hex>`, the form the server's `contentHash` uses.

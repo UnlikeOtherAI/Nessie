@@ -8,7 +8,7 @@ import {
   FolderSyncConsoleCommandResultSchema,
   FolderSyncConsoleStateSchema,
   FolderSyncVerifyReportSchema,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { parseCommand } from '../src/cli-arguments.js'
 import { startFolderSyncLoop } from '../src/folder-sync/engine-loop.js'

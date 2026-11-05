@@ -145,7 +145,7 @@ Windows's; see [local executor controls](../executor-local-controls.md).
 The pairing form accepts the Nessie API address and defaults to production.
 Development builds also permit a local API; releases require HTTPS.
 Origin validation remains shared with the CLI contract in
-`packages/schemas/src/executor-pairing-origins.ts`, with Swift tests checking
+`executor/packages/protocol/src/executor-pairing-origins.ts`, with Swift tests checking
 the pinned hosted choices. No copied command, enrollment credential, state
 path, or server address appears as the identity of a paired organisation.
 

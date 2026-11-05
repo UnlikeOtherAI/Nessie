@@ -17,7 +17,7 @@ import {
   ExecutorWorkspacePromoteArgumentsSchema,
   RunIdSchema,
   type ExecutorCommandEnvelope,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { executorApi, type ExecutorApiClient } from './api-client.js'
 import { executeWithCommandCancellation } from './command-cancellation.js'

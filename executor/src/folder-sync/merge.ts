@@ -1,4 +1,4 @@
-import { FOLDER_SYNC_MERGE_MAX_BYTES } from '@nessie/schemas'
+import { FOLDER_SYNC_MERGE_MAX_BYTES } from '@nessie/executor-protocol'
 
 import { diffLines, type LineChange } from './line-diff.js'
 

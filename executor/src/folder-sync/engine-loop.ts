@@ -1,6 +1,6 @@
 import { unwatchFile, watchFile } from 'node:fs'
 
-import { FOLDER_SYNC_TIMING, type FolderSyncHeartbeatSummary } from '@nessie/schemas'
+import { FOLDER_SYNC_TIMING, type FolderSyncHeartbeatSummary } from '@nessie/executor-protocol'
 
 import type { FolderSyncEngine, PassOptions } from './engine.js'
 import { STOP_CODES } from './engine-failures.js'

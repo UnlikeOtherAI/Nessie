@@ -3,7 +3,7 @@ import {
   ExecutorMcpCallPayloadSchema,
   ExecutorMcpToolsArgumentsSchema,
   ExecutorMcpToolsPayloadSchema,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import type { CodingSessionsDaemon } from './coding-sessions-daemon.js'
 import type { ExecutorMcpImageSink } from './mcp-images.js'

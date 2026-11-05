@@ -1,7 +1,7 @@
 import { homedir } from 'node:os'
 import type { Readable, Writable } from 'node:stream'
 
-import type { FolderSyncConsoleCommand, FolderSyncConsoleState } from '@nessie/schemas'
+import type { FolderSyncConsoleCommand, FolderSyncConsoleState } from '@nessie/executor-protocol'
 
 import type { StateSecurityDeps } from '../state-security.js'
 import type { ExecutorLocalState } from '../state-store.js'

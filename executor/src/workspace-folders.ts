@@ -4,7 +4,7 @@ import {
   EXECUTOR_WORKSPACE_FOLDER_MAXIMUM,
   EXECUTOR_WORKSPACE_FOLDER_NAME_MAXIMUM_LENGTH,
   executorWorkspaceFolderNameIsLegal,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { WorkspacePathError, isInsideDirectory } from './workspace-paths.js'
 

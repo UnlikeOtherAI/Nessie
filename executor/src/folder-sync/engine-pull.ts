@@ -4,7 +4,7 @@ import {
   type FolderSyncCursors,
   type FolderSyncSnapshotResponse,
   type SyncExcludedSpace,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import type { EngineStore } from './engine-store.js'
 import { applyChanges, isOwnEcho, manifestFromSnapshot } from './reconcile-manifest.js'

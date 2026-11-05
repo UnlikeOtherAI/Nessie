@@ -1,4 +1,4 @@
-import type { PersonalInferenceAuthority } from '@nessie/schemas'
+import type { PersonalInferenceAuthority } from '@nessie/executor-protocol'
 
 /**
  * The shapes the coding-sessions bridge and its session hosts share on disk.

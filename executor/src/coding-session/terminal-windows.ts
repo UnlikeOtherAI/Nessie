@@ -2,7 +2,7 @@ import { createInterface } from 'node:readline'
 import { spawn } from 'node:child_process'
 import headless from '@xterm/headless'
 import serialize from '@xterm/addon-serialize'
-import { EXECUTOR_TERMINAL_COLS, EXECUTOR_TERMINAL_ROWS, EXECUTOR_TERMINAL_SCROLLBACK } from '@nessie/schemas'
+import { EXECUTOR_TERMINAL_COLS, EXECUTOR_TERMINAL_ROWS, EXECUTOR_TERMINAL_SCROLLBACK } from '@nessie/executor-protocol'
 
 /** ConPTY stays in the detached session host, inside its existing Windows Job. */
 export const runWindowsTerminal = async (): Promise<void> => {

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { lstat, mkdir, readdir, rename, rm } from 'node:fs/promises'
 import { basename, dirname, relative, resolve, sep } from 'node:path'
 
-import { ExecutorFileWriteArgumentsSchema } from '@nessie/schemas'
+import { ExecutorFileWriteArgumentsSchema } from '@nessie/executor-protocol'
 
 import {
   MAX_SCRATCH_BYTES,

@@ -13,7 +13,7 @@ Learning is the next chapter, [site-learning.md](site-learning.md).
   executor's browser with the same verbs: observe returns an
   accessibility-shaped list of nodes with ids; act is one of `navigate`,
   `click`, `type`, `press`, `scroll`
-  (`ExecutorBrowserActArgumentsSchema`, `packages/schemas/src/executor.ts`).
+  (`ExecutorBrowserActArgumentsSchema`, `executor/packages/protocol/src/executor.ts`).
   The model never supplies a selector, a coordinate or a script. The plan
   that introduced it says: one browser vocabulary, N transports.
 - **A grant and gate model for it.** One explicit grant per transport;

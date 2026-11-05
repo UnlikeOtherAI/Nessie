@@ -1,4 +1,4 @@
-import type { SyncPage } from '@nessie/schemas'
+import type { SyncPage } from '@nessie/executor-protocol'
 
 import type { FakePage } from '../folder-sync-fake-server.js'
 import { editedText, freshLines, hashOf, type PersonContext } from './local-ops.js'

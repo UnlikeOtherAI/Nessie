@@ -3,7 +3,7 @@ import {
   LOCAL_INFERENCE_PROTOCOL_VERSION, LOCAL_INFERENCE_SOCKET_PURPOSE, LOCAL_INFERENCE_SOCKET_REFUSED,
   LOCAL_INFERENCE_SOCKET_REPLACED, LocalInferenceServerSocketMessageSchema, type LocalInferenceEnvelopePurpose,
   type LocalInferenceServerSocketMessage, type LocalInferenceSocketRequestKind,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 import {
   LOCAL_INFERENCE_SOCKET_PATH, localInferenceSocketSignedBody, signLocalInferenceEnvelope,
 } from '@nessie/local-inference-host'

@@ -1,7 +1,7 @@
 import { open, readFile, rename, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { LOCAL_INFERENCE_PROTOCOL_VERSION } from '@nessie/schemas'
+import { LOCAL_INFERENCE_PROTOCOL_VERSION } from '@nessie/executor-protocol'
 import { signLocalInferenceEnvelope } from '@nessie/local-inference-host'
 
 import { executorApi } from './api-client.js'

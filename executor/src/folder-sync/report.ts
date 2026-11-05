@@ -10,7 +10,7 @@ import {
   type FolderSyncHeldDeletes,
   type FolderSyncRecordStatus,
   type FolderSyncReportRequest,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import type { StateSecurityDeps } from '../state-security.js'
 import { readStateJson, writeStateJson } from './state-files.js'

@@ -44,7 +44,7 @@ import {
 } from './dmg-plan.mjs'
 
 const packaging = dirname(fileURLToPath(import.meta.url))
-const repository = join(packaging, '..', '..', '..')
+const repository = join(packaging, '..', '..')
 const buildScript = await readFile(join(packaging, 'build-dmg.mjs'), 'utf8')
 const macRuntimeProducer = await readFile(join(packaging, 'prepare-runtime.mjs'), 'utf8')
 const signerScript = await readFile(join(packaging, 'sign-app.mjs'), 'utf8')
@@ -423,7 +423,7 @@ test('the two entitlement files grant JIT to the Node and to nothing else', () =
 })
 
 test('the app build contract is stated, and its absence is a named state', () => {
-  assert.equal(BUILD_APP_SCRIPT, 'executor/menubar-macos/scripts/build-app.sh')
+  assert.equal(BUILD_APP_SCRIPT, 'menubar-macos/scripts/build-app.sh')
   const message = missingBuildScriptMessage('/repo/executor/menubar-macos/scripts/build-app.sh')
   assert.match(message, /--configuration Release/)
   assert.match(message, /--output/)

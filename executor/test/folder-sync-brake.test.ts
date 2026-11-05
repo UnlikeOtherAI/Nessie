@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { FolderSyncHeldDeletesSchema } from '@nessie/schemas'
+import { FolderSyncHeldDeletesSchema } from '@nessie/executor-protocol'
 
 import { brakeDeletes, deleteBrakeLimit, heldBatchId } from '../src/folder-sync/plan-brake.js'
 import type { ArchiveCandidate } from '../src/folder-sync/reconcile-entries.js'

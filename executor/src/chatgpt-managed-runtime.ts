@@ -1,4 +1,4 @@
-import { canonicalExecutorJson, type ExecutorChatgptContext, type PersonalInferencePrincipal } from '@nessie/schemas'
+import { canonicalExecutorJson, type ExecutorChatgptContext, type PersonalInferencePrincipal } from '@nessie/executor-protocol'
 import { createAdmissionProcessInspector } from './personal-admission-lock.js'
 import { currentKernelBootId } from './kernel-boot.js'
 import { withManagedRuntimeInventory, type ManagedRuntimeInventory } from './managed-runtime-inventory.js'

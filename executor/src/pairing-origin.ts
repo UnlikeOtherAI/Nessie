@@ -1,4 +1,4 @@
-import { approveExecutorPairingOrigin, EXECUTOR_LOCAL_DEVELOPMENT_ORIGIN } from '@nessie/schemas'
+import { approveExecutorPairingOrigin, EXECUTOR_LOCAL_DEVELOPMENT_ORIGIN } from '@nessie/executor-protocol'
 
 /**
  * The one plain-HTTP origin a development executor may pair with: this
@@ -21,7 +21,7 @@ export const localDevelopmentApiOrigin = (): string => {
  * resolve to their pinned origins so the common cases cannot be typo-squatted;
  * anything else is somebody's own server, which Nessie being open source makes
  * an ordinary case rather than an exception. The rule itself lives in
- * `@nessie/schemas` so the CLI, the Mac app and the Windows tray cannot drift
+ * `@nessie/executor-protocol` so the CLI, the Mac app and the Windows tray cannot drift
  * into three readings of it.
  */
 export const secureApiUrl = (value: string): string => {

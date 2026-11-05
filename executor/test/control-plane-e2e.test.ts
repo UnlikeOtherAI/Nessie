@@ -15,7 +15,7 @@ import {
   ExecutorCommandCancellationTargetSchema,
   type ExecutorCommandEnvelope,
   type ExecutorOperationKey,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { serveExecutor } from '../src/daemon-server.js'
 import { claimExecutor, heartbeatExecutor } from '../src/daemon.js'

@@ -2,7 +2,7 @@ import { z } from 'zod'
 import {
   PersonalChatgptProfileStatusSchema, PersonalInferencePrincipalSchema,
   type PersonalChatgptProfileStatus, type ExecutorInferenceSource,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 import { CHATGPT_ISSUER } from './chatgpt-oauth-provider.js'
 
 /** Local OpenAI registration mapping is distinct from UOA human authority. */

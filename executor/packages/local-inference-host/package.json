@@ -11,13 +11,13 @@
   },
   "scripts": {
     "test:chatgpt-backend": "node --test --import tsx test/resource-proof.test.ts",
-    "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
+    "build": "node ../../scripts/compile.mjs -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
     "test": "node --test --import tsx test/**/*.test.ts",
-    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
+    "typecheck": "node ../../scripts/compile.mjs --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@nessie/schemas": "workspace:*"
+    "@nessie/executor-protocol": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^20.19.24"

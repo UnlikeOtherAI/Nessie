@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-import type { SyncPage, SyncSpace } from '@nessie/schemas'
+import type { SyncPage, SyncSpace } from '@nessie/executor-protocol'
 
 import { mapTree } from '../src/folder-sync/path-mapping.js'
 import type { LocalScanItem, ReconcileInput, ReconcilePlan } from '../src/folder-sync/reconcile-model.js'

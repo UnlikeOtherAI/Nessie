@@ -12,7 +12,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
-import { PERSONAL_INFERENCE_GUARD_VERSION } from '@nessie/schemas'
+import { PERSONAL_INFERENCE_GUARD_VERSION } from '@nessie/executor-protocol'
 import { prepareExecutorRuntime } from '../../scripts/prepare-runtime.mjs'
 
 const run = promisify(execFile)
@@ -259,7 +259,7 @@ export const stageLinuxPayload = async (stagingDirectory, version, {
     `exec /${INSTALL_PREFIX}/releases/${releaseDigest}/nessie-executor-native managed-custody-install`, '',
   ].join('\n'), { mode: 0o755 })
   await mkdir(join(stagingDirectory, 'usr/share/licenses/nessie-executor'), { recursive: true })
-  await copyFile(join(executorDirectory, '../LICENSE'), join(stagingDirectory, 'usr/share/licenses/nessie-executor/LICENSE'))
+  await copyFile(join(executorDirectory, 'LICENSE'), join(stagingDirectory, 'usr/share/licenses/nessie-executor/LICENSE'))
   await copyFile(
     join(packagingDirectory, 'nessie-executor@.service'),
     join(stagingDirectory, 'usr/lib/systemd/user/nessie-executor@.service'),

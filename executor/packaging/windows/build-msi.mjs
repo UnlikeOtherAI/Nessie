@@ -26,7 +26,7 @@ const run = promisify(execFile)
 
 const packagingDirectory = dirname(fileURLToPath(import.meta.url))
 const executorDirectory = resolve(packagingDirectory, '../..')
-const repositoryDirectory = resolve(executorDirectory, '..')
+const repositoryDirectory = executorDirectory
 const outputDirectory = resolve(repositoryDirectory, 'dist')
 const stagingDirectory = join(outputDirectory, 'nessie-executor-windows')
 /** The installer's own artwork and licence, which are not staged payload. */

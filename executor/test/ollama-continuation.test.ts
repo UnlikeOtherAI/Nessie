@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { LocalInferenceAttemptRequest } from '@nessie/schemas'
+import type { LocalInferenceAttemptRequest } from '@nessie/executor-protocol'
 import { streamOllamaChat } from '../src/ollama-chat.js'
 
 test('Ollama preserves continuation order, reasoning and available tools on the wire', async () => {

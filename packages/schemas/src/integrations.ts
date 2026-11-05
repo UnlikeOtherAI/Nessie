@@ -7,7 +7,7 @@ import {
   McpServerLifecycleStateSchema,
   McpServerScopeTypeSchema,
 } from './mcp.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 export const IntegratedProductCategorySchema = z.enum([
   'research',

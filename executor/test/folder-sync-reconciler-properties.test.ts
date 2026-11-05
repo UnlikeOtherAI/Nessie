@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { ConflictReportSchema, FolderSyncRelPathSchema, type SyncPage } from '@nessie/schemas'
+import { ConflictReportSchema, FolderSyncRelPathSchema, type SyncPage } from '@nessie/executor-protocol'
 
 import type { ReconcileAction } from '../src/folder-sync/types.js'
 import {

@@ -12,7 +12,7 @@ import {
   type SyncExcludedSpace,
   type SyncPage,
   type SyncSpace,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { handleFakeSyncRequest } from './folder-sync-fake-routes.js'
 

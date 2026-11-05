@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { prepareMacExecutorRuntime } from '../../packaging/macos/prepare-runtime.mjs'
 
 const appDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const repositoryDirectory = resolve(appDirectory, '../..')
+const repositoryDirectory = resolve(appDirectory, '..')
 
 const outputDirectory = process.argv[2]
   ? resolve(process.argv[2])

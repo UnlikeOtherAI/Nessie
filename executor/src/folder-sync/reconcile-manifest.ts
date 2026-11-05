@@ -3,7 +3,7 @@ import type {
   FolderSyncSnapshotResponse,
   JournalRow,
   SyncPage,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import type { RemoteManifest } from './reconcile-model.js'
 import type { SyncEntry } from './types.js'

@@ -10,7 +10,7 @@ import { composeInferenceBackends, type LocalInferenceBackend } from '../src/loc
 import { errorResult, publishedModel } from '../src/local-inference-host-model.js'
 import {
   LocalInferenceAttemptRequestSchema, LocalInferenceResultSchema, ObservedLocalModelSchema, ProviderMessageSchema,
-  type ResponsesContinuation } from '@nessie/schemas'
+  type ResponsesContinuation } from '@nessie/executor-protocol'
 import { attempt, localResult } from './fixtures/local-inference-host.js'
 import { runLocalInferenceGeneration } from '../src/local-inference-generation.js'
 

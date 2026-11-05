@@ -10,7 +10,7 @@ import {
   EXECUTOR_TERMINAL_ROWS as ROWS,
   EXECUTOR_TERMINAL_SCROLLBACK as HISTORY,
   type ExecutorSessionScreen,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { resolveProgramPath } from './program-path.js'
 

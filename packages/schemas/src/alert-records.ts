@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
 import { CommsEndpointProviderSchema } from './customer-comms.js'
-import { FolderSyncHealthReasonSchema } from './executor-folder-sync.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { FolderSyncHealthReasonSchema } from '@nessie/executor-protocol/executor-folder-sync'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * Persistent recipient-private attention. Every kind is revalidated against

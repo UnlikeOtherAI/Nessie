@@ -10,7 +10,7 @@ import {
   canonicalExecutorPayload,
   ExecutorDaemonCommandAttachmentRequestSchema,
   type ExecutorCommandEnvelope,
-} from '@nessie/schemas'
+} from '@nessie/executor-protocol'
 
 import { ExecutorApiError } from '../src/api-client.js'
 import {
