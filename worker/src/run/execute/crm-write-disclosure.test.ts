@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { parseOrganizationId, parseTeamId, type AuthorizedActionContext,
+import { parseAgentId, parseChannelId, parseOrganizationId, parseTeamId, type AuthorizedActionContext,
   type CommsContactAgentRequest, type CrmField } from '@nessie/schemas'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { authorizeCrmWriteDisclosure, consumeCrmWriteDisclosure,
@@ -32,7 +32,8 @@ const fixture = () => {
     scopeKeys: new Set([`user:${USER}`, `channel:${CHANNEL}`]) })
   const actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: USER, roles: ['member'] },
     tenant: { organizationId: parseOrganizationId(ORG), teamId: parseTeamId(TEAM) },
-    actionContext: { requestId: 'request', agentId: AGENT, toolId: 'clients_crm_record_write', channelId: CHANNEL } }
+    actionContext: { requestId: 'request', agentId: parseAgentId(AGENT), toolId: 'clients_crm_record_write',
+      channelId: parseChannelId(CHANNEL) } }
   const call: CrmWriteDisclosureCall = { actorContext: actor, agentId: AGENT, runId: RUN, threadId: OTHER,
     messageId: MESSAGE, channelId: CHANNEL, organizationId: ORG, teamId: TEAM, toolCallId: 'call-1',
     toolName: 'clients_crm_record_write', sources, args: { action: 'create', object: { kind: 'businesses' },
