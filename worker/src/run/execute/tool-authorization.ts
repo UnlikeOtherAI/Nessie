@@ -18,6 +18,7 @@ import { EmailAttachmentIdsSchema } from '@nessie/schemas'
 import { applyToolStandingConsent } from './tool-standing-consent.js'
 import { maybeAuthorizeDisclosureShare } from './disclosure-share-authorization.js'
 import { authorizeCrmWriteDisclosure } from './crm-write-disclosure.js'
+import { exactClientsWriteTool } from './clients-write-target.js'
 import { runBrowserWriteTarget } from '../browser-cloud/browser-session-target.js'
 import { blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
 import { BROWSER_GRANT_REVOKED_MESSAGE, browserGrantRevoked } from './browser-grant-gate.js'
@@ -450,9 +451,8 @@ export const authorizeToolExecution = async (
         }),
       }
     }
-    // Preserve the existing approved-send return shape. CRM additionally needs
-    // its own exact disclosure capability after the approval was consumed.
-    if (toolName !== 'clients_crm_record_write' && toolName !== 'clients_crm_schema_write') return {
+    // Preserve approved-send shapes; Clients management also binds its exact private-source disclosure.
+    if (!exactClientsWriteTool(toolName)) return {
       decision: 'allow', executionArgs, toolActorContext,
       ...(resumedGmail ? { gmailDraftSendApproved: true as const } : {}),
       ...(resumedPublication ? { ticketPublicationReceipt: resumedPublication.receipt } : {}),
@@ -471,7 +471,7 @@ export const authorizeToolExecution = async (
         ? async () => { await context.captureContextSourceReceipts!() } : undefined,
       clientsIdentityOperation: hooks.clientsIdentityOperation })
   if (crmDisclosure.status === 'denied') return { decision: 'deny', result: toolDeniedResult(toolName, args, {
-    message: 'This CRM write needs an exact request from the person who authored its private sources.',
+    message: 'This Clients change needs an exact request from the person who authored its private sources.',
     reason: 'private_conversation_disclosure_required',
   }) }
   return {

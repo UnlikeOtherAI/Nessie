@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { CommsEmailStartInputSchema, SmsConversationStartInputSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { visibleCommsTeamIds } from '../../services/comms/access.js'
+import { listClientsChannels } from '../../services/comms/channels.js'
 import { prepareCommsEmailDraft } from '../../services/comms/email-draft.js'
 import { startHumanEmailConversation } from '../../services/comms/email-start.js'
 import { sendHumanCommsReply } from '../../services/comms/reply.js'
@@ -65,22 +65,7 @@ export const clientsSendTools = (): McpToolDefinition[] => [
     name: 'nessie_clients_channel_list',
     run: async (context) => {
       requireScope(context.scopes, 'clients_read')
-      const teamIds = await visibleCommsTeamIds(context.prisma, context.actorContext)
-      const endpoints = await context.prisma.commsEndpoint.findMany({
-        orderBy: { label: 'asc' },
-        select: {
-          address: true,
-          grants: { select: { role: true }, where: { userId: context.actorContext.actor.actorId } },
-          id: true,
-          label: true,
-          provider: true,
-          status: true,
-        },
-        where: { organizationId: context.actorContext.tenant.organizationId, teamId: { in: teamIds } },
-      })
-      return {
-        channels: endpoints.map(({ grants, ...endpoint }) => ({ ...endpoint, role: grants[0]?.role ?? null })),
-      }
+      return listClientsChannels(context.prisma, context.actorContext)
     },
   },
   {

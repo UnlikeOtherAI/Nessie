@@ -623,7 +623,8 @@ refusal is the core's `OutreachError` code with its status.
 
 ## Internal management tools
 
-`clients_outreach_manage` prepares drafts and reads batch, recipient and settings
+`clients_outreach_manage` discovers selected-team channels/contact lists,
+prepares drafts and reads batch, recipient and settings
 state; `clients_template_manage` creates/updates saved wording, saves/translates
 variants and submits WhatsApp wording. Both use the same API-owned application
 services as Clients and public MCP. Their canonical schemas are separate so each
@@ -640,7 +641,16 @@ enabled registry row and current principal. The Personal Assistant can act
 only in that person's exact home in the selected team. A shared agent needs
 an explicit tool grant and a bound, permitted project conversation. Schedules,
 customer wakes, another home and an unavailable identity authority refuse.
-Team-shared wording/settings writes retain the source-disclosure guard.
+Team-shared wording/settings writes retain the source-disclosure guard. A live
+person's exact original request may authorize one canonical preparation,
+template or settings operation from only their own private sources, using the
+[same exact-request proof](clients-crm-records.md#agent-and-public-mcp-adapters).
+This rechecks current source access and server-read target identities/revisions
+at dispatch; no CRM configuration is required for templates or settings.
+Channel/list discovery uses the public tools' canonical selected-team services.
+Large wording keeps the canonical contract, and batch cancellation excludes
+volatile delivery telemetry from its target proof. There is no general share
+flag, customer-send permission or new approval route in this exception.
 
 The management definitions derive their catalogue JSON schemas from the
 canonical Zod inputs in the worker. The pinned conversion dependency belongs
