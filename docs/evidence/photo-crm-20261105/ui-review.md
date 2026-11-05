@@ -198,16 +198,16 @@ bounded to the existing service DTO/editor and CRM directory failure states.
 Open Clients → Channels → an existing channel → Edit a connector service.
 The old dialog initially showed Current connection instead of the saved app,
 account or checked tools. `createCommsEndpointServiceAccess.withConnections`
-(`api/src/services/comms/endpoint-services.ts:28`) now projects optional
+(`api/src/services/comms/endpoint-services.ts:26`) now projects optional
 read-only `connectorContext` from the exact saved instances through canonical
 MCP reach and catalogue visibility. It selects no credentials/transport and
 stores no copied labels. `ConnectorPicker` in
-`admin/src/components/features/comms/services/ServiceCapabilityEditor.tsx:25`
+`admin/src/components/features/comms/services/ServiceCapabilityEditor.tsx:23`
 opens the shared picker at that app, retains the saved account and tools, and
 never writes merely because the manager inspects them. An inaccessible app
 retains the existing generic label, never a previously cached server label.
 The corresponding PostgreSQL case checks live rename, other-team refusal and
-hidden-catalogue refusal; that gate is still running at this source checkpoint.
+hidden-catalogue refusal; its focused PostgreSQL gate passed.
 
 **[P2, fixed] A loading app could expose the preceding app's choices.**
 The shared `useApp` hook retains previous query data during selection changes.
@@ -219,7 +219,7 @@ Reproduce by opening Locations when its directory scope reports
 `CRM_MODEL_UNCONFIGURED`, `CRM_MAPPING_INVALID` or `CRM_MODEL_CONFLICT`.
 The old text sent a person to an unavailable setup screen; its table also said
 No locations yet despite a failed read. `CrmDirectoryPage` at
-`admin/src/components/features/comms/crm-records/CrmDirectoryPage.tsx:234`
+`admin/src/components/features/comms/crm-records/CrmDirectoryPage.tsx:203`
 now omits that false empty table. All seven locale files distinguish the three
 states and direct review through the existing header assistant. No wizard,
 page, new recovery button or telemetry was added.
@@ -230,9 +230,8 @@ validation and metadata recovery. The three directory failures and recovery
 to a successful empty read passed at both widths. Paired screenshots compare
 the actual base revision above with the final source using matching HTTP data,
 locale, theme and viewport. These fixture checks do not establish live native
-persistence. A new ordinary Businesses route case, with advanced mapping
-`objects: {}`, is running separately for the photo workflow. API outreach and
-service gates have not yet completed; no API pass is claimed here.
+persistence. The ordinary Businesses route case and API outreach/service gates
+subsequently passed as recorded below.
 
 Round 3 renderer: `7b452d350a`. Focused ESLint and all seven-language
 translation lint passed. The ordinary Businesses list → Review cafe (Falkirk)
@@ -265,3 +264,121 @@ rename/other-team/hidden-catalogue refusal passed. The first attempt failed
 before API execution because private pinned SDK build outputs were absent;
 a fresh run after preparing their official pinned sources passed. No old SDK
 distribution archive was substituted.
+
+## Round 4 — recover the original create request
+
+Base application source: `7b452d350a` (later base commits changed this report
+only). **[P1, fixed in UI; native receipt verification owned by MCP reviewer]**
+After the native CRM accepted a create, a lost response caused the ordinary
+form's refetch to see a newer authority revision. The form remounted with a
+new draft key, erased the name and lost the submitted request identity.
+`CreateCrmRecordBody` at
+`admin/src/components/features/comms/crm-records/CreateCrmRecordBody.tsx:106`
+now keys the form by caller and exact target, rather than cache revision.
+`useCrmCreateDraft` at
+`admin/src/components/features/comms/crm-records/use-crm-create-draft.ts:14`
+keeps the original request body and UUID beside the draft through remounts.
+`CreateCrmRecordForm` persists that attempt with the existing required-local
+flush before dispatch, locks its details while the outcome is uncertain and
+uses Retry for the original request. It does not silently change a key or send
+edited values under a submitted key.
+
+The MCP reviewer owns the native scoped attempt receipt and optional canonical
+`idempotencyKey` contract. The UI releases a refused attempt for editing only
+when that server supplies structural `details.createAttemptState ===
+'not_applied'` proof. Ordinary error codes and transport failures retain it.
+Dismissing a confirmation keeps its key and continuation, and reopening never
+automatically continues it. No new page or technical status panel was added.
+The inline uncertainty sentence explains why the details are locked and what
+Retry does, in all seven languages.
+
+On Windows 11 Minis (permitted Maxis-overload fallback), the routed headless
+Chromium evaluation passed at 1280×900 and 390×900: accepted create plus lost
+response, cache-only authority bump, normal Retry with another lost response,
+full reload/reopen, identical original body/key, and successful recovery of the
+same record. Exactly one fixture creation was recorded. Blocked localStorage
+prevented dispatch and retained editable words at both widths. A server-proven
+not-applied refusal allowed correction and a fresh key; a pending native
+confirmation survived dismissal/reload and continued exactly once only after
+Confirm. There were no page errors or horizontal overflow in the screenshot
+flows. The exact base fixture passed and exposed the empty form after loss.
+All changed fields/actions were exercised through ordinary routed controls.
+These HTTP fixtures establish UI behavior, not native persistence or production
+reconciliation. Focused ESLint, translation lint and admin TypeScript passed;
+API TypeScript is running. The screenshot pairs cover only lost-response
+creation; blocked recovery storage is a new failure state without an old
+equivalent. Healthy creation and the existing confirmation layout are unchanged
+and are intentionally not captured.
+
+Round 4 renderer: `511f357140`. The API TypeScript check found an existing
+integration error outside these UI changes in `clients-management-authority.ts:67`
+(`string | null` assigned to `string`); reported to the coordinator and MCP reviewer.
+No API TypeScript pass is claimed for that revision.
+
+| Round 4 state and device | Before | After |
+| --- | --- | --- |
+| create-lost-response · desktop | ![Before](before/before-create-lost-response-1280.png) | ![After](after/after-create-lost-response-1280.png) |
+| create-storage-blocked · desktop | New recovery-storage refusal; no prior equivalent. | ![After](after/after-create-storage-blocked-1280.png) |
+| create-lost-response · phone | ![Before](before/before-create-lost-response-390.png) | ![After](after/after-create-lost-response-390.png) |
+| create-storage-blocked · phone | New recovery-storage refusal; no prior equivalent. | ![After](after/after-create-storage-blocked-390.png) |
+
+Round 4 confirmation follow-up: the native receipt contract requires original
+POST reconciliation after an uncertain Confirm response. The UI now persists
+that requirement before Confirm, retains the original continuation and does
+not offer a second Confirm before reconciliation. The added accepted-confirm
+response-loss regression is included in the final routed browser run. Final
+admin TypeScript, focused TS/MJS ESLint and translation lint passed. Native
+receipt reconciliation and the existing nullable API authority type error
+remain with the coordinator/MCP reviewer.
+
+The final PR comparison is being recaptured against actual original base
+`a7a752b53210534275fd052b6c9852f9fd37090a`, separately from the historical
+round screenshots above. This evidence refresh is not an additional review
+round. It uses only final visibly changed states, matching theme, locale,
+viewport and fixture input; the unchanged company-hours route is excluded.
+
+## Final PR evidence against the original base
+
+The final browser runs both exited 0. The final comparison is
+[the two-column screenshot table](final/screenshots.md), with
+[the complete manifest and SHA-256 hashes](final/manifest.json). It contains
+20 state/device rows: read-only hours, initially inspectable saved connector,
+reserved field names, native field choices and metadata failure, three CRM
+model failures, uncertain creation, and blocked recovery storage. Sixteen rows
+have actual-original-base Before captures; the four new failure-state rows
+explicitly have no prior equivalent. The final initial connector state already
+shows its app/account/checked tools, so an identical post-selection image is
+not duplicated. No unchanged navigation or company-hours record is included.
+
+The Before run used the dedicated baseline worktree at
+`a7a752b53210534275fd052b6c9852f9fd37090a`, with evaluation scripts copied
+in and no application-source edits. After rendered the source committed as
+`f03669d3b4` during the run; its startup HEAD was `a091608aeb` and the
+manifest records that honestly. No renderer source changed after capture.
+The only subsequent source change adds the pending-human regression case.
+The source snapshots, theme, locale, viewport and HTTP fixture boundary are
+recorded in the manifest. Historical round screenshots above remain historical
+evidence and are not the PR's comparison set.
+
+Durable complete stdout and per-suite exits are
+[Before](final/before/run.log) and [After](final/after/run.log). The final After
+run includes accepted native-confirmation response loss, and the supplemental
+pending-human case verifies reconciliation can preserve the original
+continuation for explicit Confirm. No automatic confirmation occurred.
+
+Reproduction on Minis from the owned review worktree:
+
+```powershell
+$env:NESSIE_API_PORT='5514'
+$env:NESSIE_ADMIN_PORT='5515'
+$env:NESSIE_CRM_PERSON_E2E_FIXTURE='1'
+$env:CRM_FINAL_SHOTS_DIR='<absolute evidence path>/final/after'
+node admin/e2e/crm-records/final-review.mjs
+```
+
+The Before run uses the owned original-base worktree, ports 5516/5517,
+`CRM_REVIEW_SIDE=before`, and its matching final/before output directory.
+The wrapper verifies HTTP 200/Vite HMR, reuses only its own Vite server, runs
+the four headless routed suites, records their outcomes and stops its server.
+Native persistence, installed executor/photo acceptance and receipt/authority
+failure-path verification remain the coordinator/backend reviewer's work.

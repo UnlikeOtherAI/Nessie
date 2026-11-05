@@ -10,6 +10,7 @@ import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
 const contextMode = process.env.CRM_SETUP_CONTEXT === '1'
 const expectedContext = process.env.CRM_SETUP_EXPECT_CONTEXT !== '0'
+const withContext = contextMode || process.env.CRM_SETUP_INCLUDE_CONTEXT === '1'
 const fixed = process.env.CRM_SETUP_EXPECT_FIXED !== '0'
 const shots = process.env.CRM_SETUP_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'crm-setup-review')
 const json = (route, data, status = 200) => route.fulfill({ contentType: 'application/json', status,
@@ -18,7 +19,7 @@ const fixtureFor = () => {
   const services = createServicesFixtures()
   const crm = createProfileFixture('deepcrm')
   const savedService = services.services(services.emailId).find(row => row.id === svcIds.order)
-  if (contextMode && expectedContext) Object.assign(savedService,
+  if (withContext && expectedContext) Object.assign(savedService,
     { connectorContext: { instanceId: svcIds.instance, appKey: 'orders', appName: 'Orders',
       accountName: 'Team orders account' } })
   const personFields = crm.fields.get(crm.objects.person)
@@ -67,6 +68,7 @@ const walk = async (browser, width) => {
   page.on('pageerror', (error) => errors.push(String(error)))
   const capture = async (state, target) => {
     if (contextMode && state !== 'connector-open') return
+    if (process.env.CRM_SETUP_FINAL === '1' && state === 'connector-inspect') return
     await target.evaluate((element) => element.scrollIntoView({ block: 'start' }))
     await page.evaluate(() => document.fonts.ready)
     await page.waitForTimeout(200)
@@ -78,7 +80,7 @@ const walk = async (browser, width) => {
     await page.getByRole('button', { name: 'Edit Check an order', exact: true }).click()
     const dialog = page.getByRole('dialog')
     await dialog.getByLabel('App', { exact: true }).waitFor()
-    if (contextMode && expectedContext) {
+    if (withContext && expectedContext) {
       assert.equal(await dialog.getByLabel('App', { exact: true }).inputValue(), 'orders')
       await dialog.getByRole('checkbox', { name: 'orders_get', exact: false }).waitFor()
       assert.equal(await dialog.getByLabel('Account', { exact: true }).locator('option:checked').innerText(), 'Team orders account')

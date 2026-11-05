@@ -399,6 +399,11 @@ and authority/schema revisions and keeps the canonical administrator check.
 Neither adapter can accept a native continuation. No profile setup UI is
 restored, and saving a photo does not justify installing a whole profile.
 
+Directory failures distinguish an unconfigured record type, incompatible live
+schema and conflicting setup. They point to the existing assistant for review,
+not a removed setup page. A failed empty read never claims there are no
+records; the empty-state action returns only after a successful empty read.
+
 ### Exact create attempts and lost responses
 
 The public `nessie_clients_crm_record_create` requires a caller-generated UUID
@@ -435,7 +440,20 @@ remain human decisions; a retained continuation carries the create receipt id.
 After an uncertain confirmation response, retry the original create body first
 to read/reconcile its accepted result. No automatic confirmation is performed.
 
-Directory failures distinguish an unconfigured record type, incompatible live
-schema and conflicting setup. They point to the existing assistant for review,
-not a removed setup page. A failed empty read never claims there are no
-records; the empty-state action returns only after a successful empty read.
+Ordinary record creation persists a caller/team/authority/object-scoped draft
+before sending. Its attempt holds the original authority version, schema
+version, values and UUID idempotency key. Cache-only authority revision changes
+and remounts retain that exact attempt; the details stay locked and Retry
+replays the original body. A blocked local recovery write prevents dispatch.
+Only a completed record result clears it. An error releases it for correction
+only with explicit `details.createAttemptState: 'not_applied'` proof, never by
+status or error-code inference. Unknown outcomes and pending human approval
+remain frozen. Dismissing confirmation retains its continuation for reopening;
+it never confirms or creates a new attempt automatically.
+
+Before an explicit native Confirm, the same draft durably marks the attempt as
+requiring reconciliation. If that confirmation's response is lost, the form
+and a later remount offer Retry of the original create body/key before another
+Confirm. A recovered done result opens the original record; a still-pending
+human decision retains the original continuation. A transport error alone
+cannot authorize a second native confirmation.
