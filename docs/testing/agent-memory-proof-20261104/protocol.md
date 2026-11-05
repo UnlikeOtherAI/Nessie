@@ -195,3 +195,15 @@ Label search bodies versus indexes. Plain bodies delivered by search enter the
 applied-memory ledger atomically and once per run; index descriptors alone do
 not. This closes the observed outcome-accounting gap. The manual correction is
 training data; its later trials are not an isolated estimate of the code fix.
+
+## Current-request echo found in browser selection
+
+Bay Cedar's active request was captured as a user_authored_team_message and
+returned by long-term search during its own run. Ordinary recall must exclude
+a raw user-message record whose source_message_id is the current request.
+Earlier messages remain searchable; explicit saved memories, summaries and
+intentional exact-id reads keep their existing gates. Do not delete the copy
+or the failed trial. Label captured user messages as statements/requests,
+not verification that a task completed. This is a source-ID check, with no
+additional model inference. The 32c5d three-case round remains selection data
+and its over-budget outcomes stay failed.
