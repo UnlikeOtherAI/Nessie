@@ -42,7 +42,8 @@ for (const persona of personas) test(`${persona.name}: every model-facing builti
   assert.deepEqual(admittedButUndiscoverableIds, expectedCompatibilityIds,
     'only legacy browser dispatchers may be retained for internal callers outside model discovery')
   const catalog = createRunToolCatalog({ builtins, executorDescriptors: [], mcpToolset: { entries: [] } as never })
-  const intrinsicIds = [...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS].filter((id) => allowedIds.has(id))
+  const intrinsicIds = [...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS, 'memory_search']
+    .filter((id) => allowedIds.has(id))
   assert.deepEqual(catalog.snapshot().activeIds.filter((id) => id !== CAPABILITY_USE_TOOL_ID),
     intrinsicIds.sort())
   const seen = new Set<string>()
@@ -86,7 +87,7 @@ for (const persona of personas) test(`${persona.name}: every model-facing builti
     const id = operation.descriptor.toolName
     const answer = catalog.execute({ action: 'load', operationIds: [id] })
     assert.equal(answer.success, true, `${id}: ${answer.output}`)
-    // The capability-worker door and intrinsic scheduling tools remain active beside every loaded operation.
+    // The capability-worker door, scheduling tools and authorized memory search remain active.
     assert.deepEqual(catalog.snapshot().activeIds.filter((active) => active !== CAPABILITY_USE_TOOL_ID),
       [...new Set([...intrinsicIds, id])].filter((active) => active !== CAPABILITY_USE_TOOL_ID).sort())
     assert.deepEqual(catalog.snapshot().descriptors.find((item) => item.toolName === id), operation.descriptor)
