@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22116
+        - id: row_22139
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22114
+            - id: button_22137
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22115
+            - id: icon_22138
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22113
+            - id: heading_22136
               component: heading
               props:
                 text: Receipts · review 10
                 level: 1
               size:
                 width: 180
-        - id: divider_22119
+        - id: divider_22142
           component: divider
           props: {}
-        - id: button_4015
+        - id: button_4038
           component: button
           props:
             label: OfficeLab scan · 1 page
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_scan_single_processing
-        - id: button_4016
+        - id: button_4039
           component: button
           props:
             label: OfficeLab · captured receipt
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_scan_single_review
-        - id: button_4017
+        - id: button_4040
           component: button
           props:
             label: Captured original · OfficeLab
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_scan_single_source
-        - id: button_4018
+        - id: button_4041
           component: button
           props:
             label: OfficeLab scan · 2 pages
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_scan_reordered_processing
-        - id: button_4019
+        - id: button_4042
           component: button
           props:
             label: OfficeLab · captured receipt
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_scan_reordered_review
-        - id: button_4020
+        - id: button_4043
           component: button
           props:
             label: Captured original · OfficeLab
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_scan_reordered_source
-        - id: button_4021
+        - id: button_4044
           component: button
           props:
             label: OfficeLab · attached original
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_evidence_view_edit
-        - id: button_4022
+        - id: button_4045
           component: button
           props:
             label: OfficeLab · attached original
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_evidence_view_edit_2
-        - id: button_4023
+        - id: button_4046
           component: button
           props:
             label: OfficeLab · attached original
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_evidence_view_new
-        - id: button_4024
+        - id: button_4047
           component: button
           props:
             label: OfficeLab · attached original

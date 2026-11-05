@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6156
+        - id: row_6179
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_6154
+            - id: icon_6177
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6153
+            - id: heading_6176
               component: heading
               props:
                 text: Invoices
                 level: 1
-            - id: button_6155
+            - id: button_6178
               component: button
               props:
                 label: New invoice
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_new
-            - id: button_6152
+            - id: button_6175
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoices
-        - id: divider_6166
+        - id: divider_6189
           component: divider
           props: {}
-        - id: split_6165
+        - id: split_6188
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6164
+            - id: stack_6187
               component: stack
               props:
                 gap: 20
@@ -130,7 +130,7 @@ page:
                                 text: Issued 1 Nov · due 15 Nov
                                 variant: meta
                         - id: text_1960
-                          component: text
+                          component: paragraph
                           props:
                             text: "{{appState.invoice_014_summary}}"
                           stateBindings:
@@ -149,10 +149,6 @@ page:
                         padding: 14
                         align: center
                       interaction:
-                        - type: set_state
-                          scope: app
-                          stateKey: invoice_015_view
-                          value: standard_draft
                         - type: navigation
                           targetRoute: invoice_draft
                       children:
@@ -173,7 +169,7 @@ page:
                                 text: £600.00 GBP · due 18 Nov
                                 variant: meta
                         - id: text_3756
-                          component: text
+                          component: paragraph
                           props:
                             text: "{{appState.invoice_015_summary}}"
                           stateBindings:
@@ -218,7 +214,7 @@ page:
                                 text: £600.00 GBP · due 18 Nov
                                 variant: meta
                         - id: text_3762
-                          component: text
+                          component: paragraph
                           props:
                             text: "{{appState.invoice_015_summary}}"
                           stateBindings:
@@ -267,7 +263,7 @@ page:
                                 text: £600.00 GBP · due 18 Nov
                                 variant: meta
                         - id: text_3768
-                          component: text
+                          component: paragraph
                           props:
                             text: "{{appState.invoice_015_summary}}"
                           stateBindings:
@@ -316,7 +312,7 @@ page:
                                 text: £600.00 GBP · due 18 Nov
                                 variant: meta
                         - id: text_3774
-                          component: text
+                          component: paragraph
                           props:
                             text: "{{appState.invoice_015_summary}}"
                           stateBindings:
@@ -341,22 +337,6 @@ page:
                         padding: 14
                         align: center
                       interaction:
-                        - type: set_state
-                          scope: app
-                          stateKey: invoice_015_view
-                          value: remaining_draft
-                        - type: set_state
-                          scope: app
-                          stateKey: invoice_015_variant
-                          value: remaining
-                        - type: set_state
-                          scope: app
-                          stateKey: invoice_015_status
-                          value: draft
-                        - type: set_state
-                          scope: app
-                          stateKey: invoice_015_summary
-                          value: Draft · £60.00
                         - type: navigation
                           targetRoute: invoice_remainder_draft
                       children:
@@ -377,7 +357,7 @@ page:
                                 text: £60.00 GBP · due 18 Nov
                                 variant: meta
                         - id: text_3780
-                          component: text
+                          component: paragraph
                           props:
                             text: "{{appState.invoice_015_summary}}"
                           stateBindings:
@@ -422,7 +402,7 @@ page:
                                 text: £60.00 GBP · due 18 Nov
                                 variant: meta
                         - id: text_3786
-                          component: text
+                          component: paragraph
                           props:
                             text: "{{appState.invoice_015_summary}}"
                           stateBindings:
@@ -483,7 +463,7 @@ page:
                                 text: £60.00 GBP · due 18 Nov
                                 variant: meta
                         - id: text_3792
-                          component: text
+                          component: paragraph
                           props:
                             text: "{{appState.invoice_015_summary}}"
                           stateBindings:
@@ -508,22 +488,6 @@ page:
                         padding: 14
                         align: center
                       interaction:
-                        - type: set_state
-                          scope: app
-                          stateKey: invoice_015_view
-                          value: design_draft
-                        - type: set_state
-                          scope: app
-                          stateKey: invoice_015_variant
-                          value: design
-                        - type: set_state
-                          scope: app
-                          stateKey: invoice_015_status
-                          value: draft
-                        - type: set_state
-                          scope: app
-                          stateKey: invoice_015_summary
-                          value: Draft · £540.00
                         - type: navigation
                           targetRoute: invoice_design_draft
                       children:
@@ -544,7 +508,7 @@ page:
                                 text: £540.00 GBP · due 18 Nov
                                 variant: meta
                         - id: text_3798
-                          component: text
+                          component: paragraph
                           props:
                             text: "{{appState.invoice_015_summary}}"
                           stateBindings:
@@ -589,7 +553,7 @@ page:
                                 text: £540.00 GBP · due 18 Nov
                                 variant: meta
                         - id: text_3804
-                          component: text
+                          component: paragraph
                           props:
                             text: "{{appState.invoice_015_summary}}"
                           stateBindings:
@@ -650,7 +614,7 @@ page:
                                 text: £540.00 GBP · due 18 Nov
                                 variant: meta
                         - id: text_3810
-                          component: text
+                          component: paragraph
                           props:
                             text: "{{appState.invoice_015_summary}}"
                           stateBindings:
@@ -711,7 +675,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: clients
-            - id: section_6163
+            - id: section_6186
               component: section
               props: {}
               surface: false
@@ -732,30 +696,30 @@ page:
                   sizeKey: help_size_invoices
                   collapsedKey: help_invoices
               children:
-                - id: heading_6157
+                - id: heading_6180
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6158
+                - id: paragraph_6181
                   component: paragraph
                   props:
                     text: >-
                       Invoices track what customers owe. Issuing is distinct from sending. Recorded payments
                       link to account transactions.
-                - id: divider_6159
+                - id: divider_6182
                   component: divider
                   props: {}
-                - id: heading_6160
+                - id: heading_6183
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6161
+                - id: paragraph_6184
                   component: paragraph
                   props:
                     text: Invoices
-                - id: button_6151
+                - id: button_6174
                   component: button
                   props:
                     label: Ask agent
@@ -780,7 +744,7 @@ page:
                       value: Invoices · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6162
+                - id: button_6185
                   component: button
                   props:
                     label: Close panel
@@ -791,10 +755,10 @@ page:
                       scope: app
                       stateKey: help_invoices
                       value: true
-        - id: divider_6167
+        - id: divider_6190
           component: divider
           props: {}
-        - id: section_6170
+        - id: section_6193
           component: section
           props:
             title: "Prototype only: show another state"
@@ -803,7 +767,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_6168
+            - id: button_6191
               component: button
               props:
                 label: No search matches
@@ -812,7 +776,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices_no_matches
-            - id: button_6169
+            - id: button_6192
               component: button
               props:
                 label: Another list page
@@ -824,13 +788,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6171
+        - id: text_6194
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6172
+        - id: button_6195
           component: button
           props:
             label: Switch team
@@ -841,7 +805,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6173
+        - id: nav_6196
           component: nav
           props:
             items:
@@ -867,7 +831,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6174
+        - id: nav_6197
           component: nav
           props:
             items:

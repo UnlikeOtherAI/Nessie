@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18993
+        - id: row_19016
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18991
+            - id: button_19014
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_card
-            - id: icon_18992
+            - id: icon_19015
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18990
+            - id: heading_19013
               component: heading
               props:
                 text: Company card payment recorded
                 level: 1
               size:
                 width: 180
-            - id: button_18989
+            - id: button_19012
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18998
+        - id: divider_19021
           component: divider
           props: {}
         - id: badge_2922
@@ -87,13 +87,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18999
+        - id: text_19022
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19000
+        - id: button_19023
           component: button
           props:
             label: Switch team
@@ -104,7 +104,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19001
+        - id: button_19024
           component: button
           props:
             label: Finance menu
@@ -123,16 +123,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18994
+        - id: heading_19017
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18995
+        - id: paragraph_19018
           component: paragraph
           props:
             text: Company card payment recorded
-        - id: button_18988
+        - id: button_19011
           component: button
           props:
             label: Ask agent
@@ -145,7 +145,7 @@ page:
               value: Company card payment recorded · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18996
+        - id: button_19019
           component: button
           props:
             label: Close panel

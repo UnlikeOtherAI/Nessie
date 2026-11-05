@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14129
+        - id: row_14152
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14127
+            - id: button_14150
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_ready_queue
-            - id: icon_14128
+            - id: icon_14151
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_14126
+            - id: heading_14149
               component: heading
               props:
                 text: OfficeLab · OL-1082
                 level: 1
               size:
                 width: 180
-            - id: button_14125
+            - id: button_14148
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14141
+        - id: divider_14164
           component: divider
           props: {}
         - id: badge_349
@@ -74,7 +74,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_14144
+            - id: section_14167
               component: section
               props:
                 title: ""
@@ -83,15 +83,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_14142
+                - id: paragraph_14165
                   component: paragraph
                   props:
                     text: "Field: Supplier / reference"
-                - id: paragraph_14143
+                - id: paragraph_14166
                   component: paragraph
                   props:
                     text: "Reviewed value: OfficeLab · OL-1082"
-            - id: section_14147
+            - id: section_14170
               component: section
               props:
                 title: ""
@@ -100,15 +100,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_14145
+                - id: paragraph_14168
                   component: paragraph
                   props:
                     text: "Field: Category"
-                - id: paragraph_14146
+                - id: paragraph_14169
                   component: paragraph
                   props:
                     text: "Reviewed value: Office supplies"
-            - id: section_14150
+            - id: section_14173
               component: section
               props:
                 title: ""
@@ -117,15 +117,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_14148
+                - id: paragraph_14171
                   component: paragraph
                   props:
                     text: "Field: Net / tax / total"
-                - id: paragraph_14149
+                - id: paragraph_14172
                   component: paragraph
                   props:
                     text: "Reviewed value: £100.00 / £20.00 / £120.00 GBP"
-            - id: section_14153
+            - id: section_14176
               component: section
               props:
                 title: ""
@@ -134,11 +134,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_14151
+                - id: paragraph_14174
                   component: paragraph
                   props:
                     text: "Field: Tags"
-                - id: paragraph_14152
+                - id: paragraph_14175
                   component: paragraph
                   props:
                     text: "Reviewed value: Studio, November"
@@ -230,13 +230,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14154
+        - id: text_14177
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14155
+        - id: button_14178
           component: button
           props:
             label: Switch team
@@ -247,7 +247,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14156
+        - id: button_14179
           component: button
           props:
             label: Finance menu
@@ -266,44 +266,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_14130
+        - id: heading_14153
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14131
+        - id: paragraph_14154
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_14132
+        - id: paragraph_14155
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_14133
+        - id: paragraph_14156
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_14134
+        - id: paragraph_14157
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_14135
+        - id: paragraph_14158
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_14136
+        - id: divider_14159
           component: divider
           props: {}
-        - id: heading_14137
+        - id: heading_14160
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14138
+        - id: paragraph_14161
           component: paragraph
           props:
             text: OfficeLab · OL-1082
-        - id: button_14124
+        - id: button_14147
           component: button
           props:
             label: Ask agent
@@ -316,7 +316,7 @@ page:
               value: OfficeLab · OL-1082 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14139
+        - id: button_14162
           component: button
           props:
             label: Close panel

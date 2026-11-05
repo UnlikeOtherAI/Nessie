@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12095
+        - id: row_12118
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12093
+            - id: button_12116
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_lines
-            - id: icon_12094
+            - id: icon_12117
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12092
+            - id: heading_12115
               component: heading
               props:
                 text: INV-015 · Design services remains
                 level: 1
-            - id: button_12091
+            - id: button_12114
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_only
-        - id: divider_12102
+        - id: divider_12125
           component: divider
           props: {}
-        - id: split_12101
+        - id: split_12124
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12100
+            - id: stack_12123
               component: stack
               props:
                 gap: 20
@@ -117,7 +117,7 @@ page:
                       value: Draft · £540.00
                     - type: navigation
                       targetRoute: invoice_design_draft
-            - id: section_12099
+            - id: section_12122
               component: section
               props: {}
               surface: false
@@ -138,16 +138,16 @@ page:
                   sizeKey: help_size_invoice_design_only
                   collapsedKey: help_invoice_design_only
               children:
-                - id: heading_12096
+                - id: heading_12119
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12097
+                - id: paragraph_12120
                   component: paragraph
                   props:
                     text: INV-015 · Design services remains
-                - id: button_12090
+                - id: button_12113
                   component: button
                   props:
                     label: Ask agent
@@ -172,7 +172,7 @@ page:
                       value: INV-015 · Design services remains · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12098
+                - id: button_12121
                   component: button
                   props:
                     label: Close panel
@@ -186,13 +186,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12103
+        - id: text_12126
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12104
+        - id: button_12127
           component: button
           props:
             label: Switch team
@@ -203,7 +203,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12105
+        - id: nav_12128
           component: nav
           props:
             items:
@@ -229,7 +229,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12106
+        - id: nav_12129
           component: nav
           props:
             items:

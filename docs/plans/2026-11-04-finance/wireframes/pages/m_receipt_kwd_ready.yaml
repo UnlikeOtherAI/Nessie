@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17674
+        - id: row_17697
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17672
+            - id: button_17695
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_kwd
-            - id: icon_17673
+            - id: icon_17696
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17671
+            - id: heading_17694
               component: heading
               props:
                 text: Kuwait Supplies · ready
                 level: 1
               size:
                 width: 180
-            - id: button_17670
+            - id: button_17693
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17686
+        - id: divider_17709
           component: divider
           props: {}
         - id: badge_2009
@@ -81,13 +81,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17687
+        - id: text_17710
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17688
+        - id: button_17711
           component: button
           props:
             label: Switch team
@@ -98,7 +98,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17689
+        - id: button_17712
           component: button
           props:
             label: Finance menu
@@ -117,44 +117,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_17675
+        - id: heading_17698
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_17676
+        - id: paragraph_17699
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_17677
+        - id: paragraph_17700
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_17678
+        - id: paragraph_17701
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_17679
+        - id: paragraph_17702
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_17680
+        - id: paragraph_17703
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_17681
+        - id: divider_17704
           component: divider
           props: {}
-        - id: heading_17682
+        - id: heading_17705
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17683
+        - id: paragraph_17706
           component: paragraph
           props:
             text: Kuwait Supplies · ready
-        - id: button_17669
+        - id: button_17692
           component: button
           props:
             label: Ask agent
@@ -167,7 +167,7 @@ page:
               value: Kuwait Supplies · ready · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17684
+        - id: button_17707
           component: button
           props:
             label: Close panel

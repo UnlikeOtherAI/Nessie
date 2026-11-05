@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16712
+        - id: row_16735
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16710
+            - id: button_16733
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_16711
+            - id: icon_16734
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16709
+            - id: heading_16732
               component: heading
               props:
                 text: Ask for a file
                 level: 1
               size:
                 width: 180
-        - id: divider_16715
+        - id: divider_16738
           component: divider
           props: {}
         - id: paragraph_1669
@@ -117,13 +117,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16716
+        - id: text_16739
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16717
+        - id: button_16740
           component: button
           props:
             label: Switch team
@@ -134,7 +134,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16718
+        - id: button_16741
           component: button
           props:
             label: Finance menu

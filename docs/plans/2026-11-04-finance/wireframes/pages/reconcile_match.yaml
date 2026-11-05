@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6019
+        - id: row_6042
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6017
+            - id: button_6040
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reconcile
-            - id: icon_6018
+            - id: icon_6041
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6016
+            - id: heading_6039
               component: heading
               props:
                 text: Match statement entries
                 level: 1
-            - id: button_6015
+            - id: button_6038
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_match
-        - id: divider_6026
+        - id: divider_6049
           component: divider
           props: {}
-        - id: split_6025
+        - id: split_6048
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6024
+            - id: stack_6047
               component: stack
               props:
                 gap: 20
@@ -164,7 +164,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: reconcile_difference
-            - id: section_6023
+            - id: section_6046
               component: section
               props: {}
               surface: false
@@ -185,16 +185,16 @@ page:
                   sizeKey: help_size_reconcile_match
                   collapsedKey: help_reconcile_match
               children:
-                - id: heading_6020
+                - id: heading_6043
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6021
+                - id: paragraph_6044
                   component: paragraph
                   props:
                     text: Match statement entries
-                - id: button_6014
+                - id: button_6037
                   component: button
                   props:
                     label: Ask agent
@@ -219,7 +219,7 @@ page:
                       value: Match statement entries · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6022
+                - id: button_6045
                   component: button
                   props:
                     label: Close panel
@@ -233,13 +233,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6027
+        - id: text_6050
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6028
+        - id: button_6051
           component: button
           props:
             label: Switch team
@@ -250,7 +250,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6029
+        - id: nav_6052
           component: nav
           props:
             items:
@@ -276,7 +276,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6030
+        - id: nav_6053
           component: nav
           props:
             items:

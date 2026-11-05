@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11461
+        - id: row_11484
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11459
+            - id: button_11482
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_duplicates
-            - id: icon_11460
+            - id: icon_11483
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11458
+            - id: heading_11481
               component: heading
               props:
                 text: Review separate duplicate candidate
                 level: 1
-            - id: button_11457
+            - id: button_11480
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_duplicate_included
-        - id: divider_11468
+        - id: divider_11491
           component: divider
           props: {}
-        - id: split_11467
+        - id: split_11490
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11466
+            - id: stack_11489
               component: stack
               props:
                 gap: 20
@@ -136,7 +136,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: import_preview
-            - id: section_11465
+            - id: section_11488
               component: section
               props: {}
               surface: false
@@ -157,16 +157,16 @@ page:
                   sizeKey: help_size_import_duplicate_included
                   collapsedKey: help_import_duplicate_included
               children:
-                - id: heading_11462
+                - id: heading_11485
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11463
+                - id: paragraph_11486
                   component: paragraph
                   props:
                     text: Review separate duplicate candidate
-                - id: button_11456
+                - id: button_11479
                   component: button
                   props:
                     label: Ask agent
@@ -191,7 +191,7 @@ page:
                       value: Review separate duplicate candidate · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11464
+                - id: button_11487
                   component: button
                   props:
                     label: Close panel
@@ -205,13 +205,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11469
+        - id: text_11492
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11470
+        - id: button_11493
           component: button
           props:
             label: Switch team
@@ -222,7 +222,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11471
+        - id: nav_11494
           component: nav
           props:
             items:
@@ -248,7 +248,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11472
+        - id: nav_11495
           component: nav
           props:
             items:

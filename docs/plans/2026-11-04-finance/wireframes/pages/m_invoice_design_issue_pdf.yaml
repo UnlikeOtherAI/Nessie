@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21928
+        - id: row_21951
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21926
+            - id: button_21949
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_design_issue
-            - id: icon_21927
+            - id: icon_21950
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21925
+            - id: heading_21948
               component: heading
               props:
                 text: INV-015.pdf · £540.00
                 level: 1
               size:
                 width: 180
-            - id: button_21924
+            - id: button_21947
               component: button
               props:
                 label: Chat
@@ -57,9 +57,14 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21933
+        - id: divider_21956
           component: divider
           props: {}
+        - id: badge_3906
+          component: badge
+          props:
+            text: Draft preview · not issued
+            variant: outline
         - id: paragraph_3449
           component: paragraph
           props:
@@ -76,13 +81,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21934
+        - id: text_21957
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21935
+        - id: button_21958
           component: button
           props:
             label: Switch team
@@ -93,7 +98,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21936
+        - id: button_21959
           component: button
           props:
             label: Finance menu
@@ -112,16 +117,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21929
+        - id: heading_21952
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21930
+        - id: paragraph_21953
           component: paragraph
           props:
             text: INV-015.pdf · £540.00
-        - id: button_21923
+        - id: button_21946
           component: button
           props:
             label: Ask agent
@@ -134,7 +139,7 @@ page:
               value: INV-015.pdf · £540.00 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21931
+        - id: button_21954
           component: button
           props:
             label: Close panel

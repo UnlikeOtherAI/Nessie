@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18171
+        - id: row_18194
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18169
+            - id: button_18192
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_templates
-            - id: icon_18170
+            - id: icon_18193
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18168
+            - id: heading_18191
               component: heading
               props:
                 text: Record consulting income
                 level: 1
               size:
                 width: 180
-            - id: button_18167
+            - id: button_18190
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18176
+        - id: divider_18199
           component: divider
           props: {}
         - id: input_2204
@@ -94,13 +94,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18177
+        - id: text_18200
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18178
+        - id: button_18201
           component: button
           props:
             label: Switch team
@@ -111,7 +111,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18179
+        - id: button_18202
           component: button
           props:
             label: Finance menu
@@ -130,16 +130,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18172
+        - id: heading_18195
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18173
+        - id: paragraph_18196
           component: paragraph
           props:
             text: Record consulting income
-        - id: button_18166
+        - id: button_18189
           component: button
           props:
             label: Ask agent
@@ -152,7 +152,7 @@ page:
               value: Record consulting income · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18174
+        - id: button_18197
           component: button
           props:
             label: Close panel

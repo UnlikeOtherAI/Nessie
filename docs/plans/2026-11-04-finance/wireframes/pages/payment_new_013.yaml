@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9926
+        - id: row_9949
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9924
+            - id: button_9947
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_overdue
-            - id: icon_9925
+            - id: icon_9948
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9923
+            - id: heading_9946
               component: heading
               props:
                 text: Record payment · INV-013
                 level: 1
-            - id: button_9922
+            - id: button_9945
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_payment_new_013
-        - id: divider_9933
+        - id: divider_9956
           component: divider
           props: {}
-        - id: split_9932
+        - id: split_9955
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9931
+            - id: stack_9954
               component: stack
               props:
                 gap: 20
@@ -115,7 +115,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: payment_review_013
-            - id: section_9930
+            - id: section_9953
               component: section
               props: {}
               surface: false
@@ -136,16 +136,16 @@ page:
                   sizeKey: help_size_payment_new_013
                   collapsedKey: help_payment_new_013
               children:
-                - id: heading_9927
+                - id: heading_9950
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9928
+                - id: paragraph_9951
                   component: paragraph
                   props:
                     text: Record payment · INV-013
-                - id: button_9921
+                - id: button_9944
                   component: button
                   props:
                     label: Ask agent
@@ -170,7 +170,7 @@ page:
                       value: Record payment · INV-013 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9929
+                - id: button_9952
                   component: button
                   props:
                     label: Close panel
@@ -184,13 +184,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9934
+        - id: text_9957
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9935
+        - id: button_9958
           component: button
           props:
             label: Switch team
@@ -201,7 +201,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9936
+        - id: nav_9959
           component: nav
           props:
             items:
@@ -227,7 +227,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9937
+        - id: nav_9960
           component: nav
           props:
             items:

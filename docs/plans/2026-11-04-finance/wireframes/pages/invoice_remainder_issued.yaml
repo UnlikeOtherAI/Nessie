@@ -19,49 +19,33 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11976
+        - id: row_11999
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11974
+            - id: button_11997
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_view
-                  value: remaining_draft
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_variant
-                  value: remaining
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_status
-                  value: draft
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_summary
-                  value: Draft · £60.00
                 - type: navigation
-                  targetRoute: invoice_remainder_draft
-            - id: icon_11975
+                  targetRoute: invoices
+            - id: icon_11998
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11973
+            - id: heading_11996
               component: heading
               props:
                 text: INV-015 · issued · £60.00
                 level: 1
-            - id: button_11972
+            - id: button_11995
               component: button
               props:
                 label: Chat
@@ -71,19 +55,39 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_remainder_issued
-        - id: divider_11983
+        - id: divider_12006
           component: divider
           props: {}
-        - id: split_11982
+        - id: split_12005
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11981
+            - id: stack_12004
               component: stack
               props:
                 gap: 20
               children:
+                - id: paragraph_3903
+                  component: paragraph
+                  props:
+                    text: Sent to accounts@oak.example. Viewing this record does not send again.
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: invoice_015_sent
+                      equals: true
+                - id: paragraph_3904
+                  component: paragraph
+                  props:
+                    text: Not sent to the customer yet.
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: invoice_015_sent
+                      equals: false
                 - id: table_3436
                   component: table
                   props:
@@ -125,7 +129,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_remainder_issued_pdf
-            - id: section_11980
+            - id: section_12003
               component: section
               props: {}
               surface: false
@@ -146,16 +150,16 @@ page:
                   sizeKey: help_size_invoice_remainder_issued
                   collapsedKey: help_invoice_remainder_issued
               children:
-                - id: heading_11977
+                - id: heading_12000
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11978
+                - id: paragraph_12001
                   component: paragraph
                   props:
                     text: INV-015 · issued · £60.00
-                - id: button_11971
+                - id: button_11994
                   component: button
                   props:
                     label: Ask agent
@@ -180,7 +184,7 @@ page:
                       value: INV-015 · issued · £60.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11979
+                - id: button_12002
                   component: button
                   props:
                     label: Close panel
@@ -194,13 +198,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11984
+        - id: text_12007
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11985
+        - id: button_12008
           component: button
           props:
             label: Switch team
@@ -211,7 +215,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11986
+        - id: nav_12009
           component: nav
           props:
             items:
@@ -237,7 +241,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11987
+        - id: nav_12010
           component: nav
           props:
             items:

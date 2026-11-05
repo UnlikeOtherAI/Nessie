@@ -25,6 +25,9 @@ async function run(browser, mobile) {
     const file = `${route(id)}.jpg`;
     await page.screenshot({ path: path.join(out, file), type: 'jpeg', quality: 82, fullPage: true });
     screenshots.set(route(id), { id: route(id), file, mobile });
+    const shape=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,heading:document.querySelector('h1')?.textContent}));
+    assert(shape.heading,'Visible screen heading is missing');
+    assert(shape.scroll<=shape.width+2,`Horizontal overflow ${shape.scroll}px at ${shape.width}px`);
   };
   const start = async id => {
     await page.goto(url(id));
@@ -154,6 +157,12 @@ async function run(browser, mobile) {
   });
   for(const origin of ['receipt_ready_linked','receipt_bulk'])for(const actor of ['CFO','Personal assistant'])await test(`${origin}_${actor.replaceAll(' ','_')}_continuity`,async()=>{
     await start(origin);if(mobile)await page.getByRole('button',{name:/^(Chat|Help \/ chat)$/}).click();await page.getByRole('button',{name:'Ask agent',exact:true}).click();await ready('agent_request');const contextText=origin==='receipt_bulk'?'3 selected receipts':'OL-1082';await see(contextText);if(actor==='Personal assistant'){await click('Change agent','agent_picker');await click('Personal assistant','agent_personal');await see(contextText);}await click('Send message','agent_received');await see(actor);await see(contextText);await click('Back',actor==='CFO'?'agent_request':'agent_personal');await see(contextText);await click('Send message','agent_received');await click('Continue conversation',actor==='CFO'?'agent_request':'agent_personal');await see(contextText);
+  });
+  await test('evidence_back_never_reattaches',async()=>{
+    await start('transaction_evidence');await click('Unlink receipt only','transaction_evidence_unlinked');await click('Back','transaction_evidence');await see('No receipt linked');await absent('Unlink receipt only');await click('Choose existing receipt','transaction_evidence_pick');await click('Cancel','transaction_edit');await see('No receipt linked');
+  });
+  for(const variant of [{prefix:'invoice_remainder',remove:'Remove Design services',first:'invoice_line_removed',draft:'Review remaining-line draft',total:'60.00'},{prefix:'invoice_design',remove:'Remove Printed handbook',first:'invoice_design_only',draft:'Review retained-line draft',total:'540.00'}])await test(`${variant.prefix}_back_preserves_lifecycle`,async()=>{
+    await start('invoice_lines');await click(variant.remove,variant.first);await click(variant.draft,variant.prefix+'_draft');await click('View remaining-line PDF',variant.prefix+'_draft_pdf');await see('not issued');await click('Return to remaining-line invoice',variant.prefix+'_draft');await click('Review issue',variant.prefix+'_issue');await click('Issue £'+variant.total+' invoice',variant.prefix+'_issued');await click('Back','invoices');await page.getByRole('button').filter({hasText:'INV-015'}).click();await ready(variant.prefix+'_issued');await click('Review customer email',variant.prefix+'_send');await click('Back',variant.prefix+'_issued');await click('Review customer email',variant.prefix+'_send');await click('Send reviewed message',variant.prefix+'_sent');await click('Back',variant.prefix+'_issued');await see('Sent to accounts@oak.example');
   });
   await context.close();
 }

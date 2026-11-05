@@ -19,7 +19,7 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8276
+        - id: row_8299
           component: row
           props:
             gap: 12
@@ -56,32 +56,30 @@ page:
                   scope: app
                   key: finance_actor
                   equals: Personal assistant
-            - id: icon_8275
+            - id: icon_8298
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8274
+            - id: heading_8297
               component: heading
               props:
                 text: Finance conversation
                 level: 1
-        - id: divider_8279
+        - id: divider_8302
           component: divider
           props: {}
         - id: paragraph_3477
-          component: row
+          component: stack
           props:
             gap: 4
-            wrap: true
-            align: center
           children:
-            - id: text_8285
-              component: text
+            - id: paragraph_8308
+              component: paragraph
               props:
                 text: "Agent: "
-            - id: text_8286
-              component: text
+            - id: paragraph_8309
+              component: paragraph
               props:
                 text: "{{appState.finance_actor}}"
               stateBindings:
@@ -97,18 +95,16 @@ page:
           props:
             text: Your request remains attached to this record or selection in the current team.
         - id: paragraph_3134
-          component: row
+          component: stack
           props:
             gap: 4
-            wrap: true
-            align: center
           children:
-            - id: text_8287
-              component: text
+            - id: paragraph_8310
+              component: paragraph
               props:
                 text: "Requested action: "
-            - id: text_8288
-              component: text
+            - id: paragraph_8311
+              component: paragraph
               props:
                 text: "{{appState.finance_task}}"
               stateBindings:
@@ -143,10 +139,10 @@ page:
               scope: app
               key: finance_actor
               equals: Personal assistant
-        - id: divider_8280
+        - id: divider_8303
           component: divider
           props: {}
-        - id: section_8284
+        - id: section_8307
           component: section
           props:
             title: "Prototype only: show another state"
@@ -155,7 +151,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_8281
+            - id: button_8304
               component: button
               props:
                 label: Receipt-category proposal for three selected receipts
@@ -164,7 +160,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_review
-            - id: button_8282
+            - id: button_8305
               component: button
               props:
                 label: File request for ready receipts
@@ -173,7 +169,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_export
-            - id: button_8283
+            - id: button_8306
               component: button
               props:
                 label: Custom chart request
@@ -185,13 +181,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8289
+        - id: text_8312
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_8290
+        - id: button_8313
           component: button
           props:
             label: Switch team
@@ -202,7 +198,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8291
+        - id: nav_8314
           component: nav
           props:
             items:
@@ -228,7 +224,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8292
+        - id: nav_8315
           component: nav
           props:
             items:

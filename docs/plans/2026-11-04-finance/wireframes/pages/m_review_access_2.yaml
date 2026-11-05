@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22422
+        - id: row_22445
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22420
+            - id: button_22443
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22421
+            - id: icon_22444
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22419
+            - id: heading_22442
               component: heading
               props:
                 text: Access · review 2
                 level: 1
               size:
                 width: 180
-        - id: divider_22425
+        - id: divider_22448
           component: divider
           props: {}
-        - id: button_4415
+        - id: button_4438
           component: button
           props:
             label: Accounts · Retail
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_accounts
-        - id: button_4416
+        - id: button_4439
           component: button
           props:
             label: Invoices · Retail
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_invoices
-        - id: button_4417
+        - id: button_4440
           component: button
           props:
             label: Suppliers · Retail
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_suppliers
-        - id: button_4418
+        - id: button_4441
           component: button
           props:
             label: Scheduled entries · Retail
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_schedules
-        - id: button_4419
+        - id: button_4442
           component: button
           props:
             label: Reports · Retail
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_reports
-        - id: button_4420
+        - id: button_4443
           component: button
           props:
             label: Preferences · Retail
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_preferences
-        - id: button_4421
+        - id: button_4444
           component: button
           props:
             label: Finance · shared access
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_readonly_finance
-        - id: button_4422
+        - id: button_4445
           component: button
           props:
             label: Finance · shared access menu
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_readonly_menu
-        - id: button_4423
+        - id: button_4446
           component: button
           props:
             label: Current shared team
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_readonly_teams
-        - id: button_4424
+        - id: button_4447
           component: button
           props:
             label: Finance · Retail ready
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_configured
-        - id: button_4425
+        - id: button_4448
           component: button
           props:
             label: New Retail account
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_retail_account_new
-        - id: button_4426
+        - id: button_4449
           component: button
           props:
             label: Retail till

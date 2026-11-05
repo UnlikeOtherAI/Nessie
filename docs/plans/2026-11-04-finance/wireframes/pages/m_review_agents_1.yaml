@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22386
+        - id: row_22409
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22384
+            - id: button_22407
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22385
+            - id: icon_22408
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22383
+            - id: heading_22406
               component: heading
               props:
                 text: Agents · review 1
                 level: 1
               size:
                 width: 180
-        - id: divider_22389
+        - id: divider_22412
           component: divider
           props: {}
-        - id: button_4364
+        - id: button_4387
           component: button
           props:
             label: CFO · conversation
@@ -72,7 +72,7 @@ page:
               value: CFO
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_4365
+        - id: button_4388
           component: button
           props:
             label: What the agent can do
@@ -81,7 +81,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_capabilities
-        - id: button_4366
+        - id: button_4389
           component: button
           props:
             label: Review receipt suggestions
@@ -90,7 +90,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_review
-        - id: button_4367
+        - id: button_4390
           component: button
           props:
             label: Category changes applied
@@ -99,7 +99,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_result
-        - id: button_4368
+        - id: button_4391
           component: button
           props:
             label: Ask for a file
@@ -108,7 +108,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_export
-        - id: button_4369
+        - id: button_4392
           component: button
           props:
             label: Creating your file
@@ -117,7 +117,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_export_running
-        - id: button_4370
+        - id: button_4393
           component: button
           props:
             label: Your file is ready
@@ -126,7 +126,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_export_done
-        - id: button_4371
+        - id: button_4394
           component: button
           props:
             label: Attachment preview
@@ -135,7 +135,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_file
-        - id: button_4372
+        - id: button_4395
           component: button
           props:
             label: Sample file
@@ -144,7 +144,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_file_downloaded
-        - id: button_4373
+        - id: button_4396
           component: button
           props:
             label: File creation needs attention
@@ -153,7 +153,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_export_failed
-        - id: button_4374
+        - id: button_4397
           component: button
           props:
             label: Build a chart with an agent
@@ -162,7 +162,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_chart
-        - id: button_4375
+        - id: button_4398
           component: button
           props:
             label: Send invoice to Oak & Co

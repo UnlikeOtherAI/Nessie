@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16063
+        - id: row_16086
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16061
+            - id: button_16084
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_16062
+            - id: icon_16085
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16060
+            - id: heading_16083
               component: heading
               props:
                 text: Checking import result
                 level: 1
               size:
                 width: 180
-            - id: button_16059
+            - id: button_16082
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16071
+        - id: divider_16094
           component: divider
           props: {}
         - id: alert_1282
@@ -99,13 +99,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16072
+        - id: text_16095
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16073
+        - id: button_16096
           component: button
           props:
             label: Switch team
@@ -116,7 +116,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16074
+        - id: button_16097
           component: button
           props:
             label: Finance menu
@@ -135,31 +135,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_16064
+        - id: heading_16087
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_16065
+        - id: paragraph_16088
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_16066
+        - id: divider_16089
           component: divider
           props: {}
-        - id: heading_16067
+        - id: heading_16090
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16068
+        - id: paragraph_16091
           component: paragraph
           props:
             text: Checking import result
-        - id: button_16058
+        - id: button_16081
           component: button
           props:
             label: Ask agent
@@ -172,7 +172,7 @@ page:
               value: Checking import result · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16069
+        - id: button_16092
           component: button
           props:
             label: Close panel

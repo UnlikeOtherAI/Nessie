@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11034
+        - id: row_11057
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11032
+            - id: button_11055
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_pdf_request
-            - id: icon_11033
+            - id: icon_11056
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11031
+            - id: heading_11054
               component: heading
               props:
                 text: INV-015.pdf
                 level: 1
-        - id: divider_11037
+        - id: divider_11060
           component: divider
           props: {}
         - id: paragraph_3813
@@ -72,22 +72,18 @@ page:
             variant: secondary
             size: lg
           interaction:
-            - type: set_state
-              scope: app
-              stateKey: invoice_015_view
-              value: standard_draft
             - type: navigation
               targetRoute: invoice_draft
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11038
+        - id: text_11061
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11039
+        - id: button_11062
           component: button
           props:
             label: Switch team
@@ -98,7 +94,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11040
+        - id: nav_11063
           component: nav
           props:
             items:
@@ -124,7 +120,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11041
+        - id: nav_11064
           component: nav
           props:
             items:

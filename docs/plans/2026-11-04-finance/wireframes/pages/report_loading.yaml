@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7187
+        - id: row_7210
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7185
+            - id: button_7208
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_7186
+            - id: icon_7209
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7184
+            - id: heading_7207
               component: heading
               props:
                 text: Loading report
                 level: 1
-            - id: button_7183
+            - id: button_7206
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_report_loading
-        - id: divider_7194
+        - id: divider_7217
           component: divider
           props: {}
-        - id: split_7193
+        - id: split_7216
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7192
+            - id: stack_7215
               component: stack
               props:
                 gap: 20
@@ -89,7 +89,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: report_income
-            - id: section_7191
+            - id: section_7214
               component: section
               props: {}
               surface: false
@@ -110,16 +110,16 @@ page:
                   sizeKey: help_size_report_loading
                   collapsedKey: help_report_loading
               children:
-                - id: heading_7188
+                - id: heading_7211
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7189
+                - id: paragraph_7212
                   component: paragraph
                   props:
                     text: Loading report
-                - id: button_7182
+                - id: button_7205
                   component: button
                   props:
                     label: Ask agent
@@ -144,7 +144,7 @@ page:
                       value: Loading report · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7190
+                - id: button_7213
                   component: button
                   props:
                     label: Close panel
@@ -158,13 +158,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7195
+        - id: text_7218
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7196
+        - id: button_7219
           component: button
           props:
             label: Switch team
@@ -175,7 +175,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7197
+        - id: nav_7220
           component: nav
           props:
             items:
@@ -201,7 +201,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7198
+        - id: nav_7221
           component: nav
           props:
             items:

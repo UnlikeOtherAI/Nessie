@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13147
+        - id: row_13170
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13145
+            - id: button_13168
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_remainder_send
-            - id: icon_13146
+            - id: icon_13169
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13144
+            - id: heading_13167
               component: heading
               props:
                 text: INV-015.pdf · £60.00
                 level: 1
-            - id: button_13143
+            - id: button_13166
               component: button
               props:
                 label: Chat
@@ -55,19 +55,24 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_remainder_send_pdf
-        - id: divider_13154
+        - id: divider_13177
           component: divider
           props: {}
-        - id: split_13153
+        - id: split_13176
           component: split
           props:
             gap: 20
           children:
-            - id: stack_13152
+            - id: stack_13175
               component: stack
               props:
                 gap: 20
               children:
+                - id: badge_3901
+                  component: badge
+                  props:
+                    text: Issued invoice
+                    variant: outline
                 - id: paragraph_3449
                   component: paragraph
                   props:
@@ -83,7 +88,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_remainder_send
-            - id: section_13151
+            - id: section_13174
               component: section
               props: {}
               surface: false
@@ -104,16 +109,16 @@ page:
                   sizeKey: help_size_invoice_remainder_send_pdf
                   collapsedKey: help_invoice_remainder_send_pdf
               children:
-                - id: heading_13148
+                - id: heading_13171
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_13149
+                - id: paragraph_13172
                   component: paragraph
                   props:
                     text: INV-015.pdf · £60.00
-                - id: button_13142
+                - id: button_13165
                   component: button
                   props:
                     label: Ask agent
@@ -138,7 +143,7 @@ page:
                       value: INV-015.pdf · £60.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_13150
+                - id: button_13173
                   component: button
                   props:
                     label: Close panel
@@ -152,13 +157,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13155
+        - id: text_13178
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13156
+        - id: button_13179
           component: button
           props:
             label: Switch team
@@ -169,7 +174,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_13157
+        - id: nav_13180
           component: nav
           props:
             items:
@@ -195,7 +200,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_13158
+        - id: nav_13181
           component: nav
           props:
             items:

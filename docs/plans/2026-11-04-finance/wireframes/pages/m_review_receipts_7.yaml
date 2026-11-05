@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22089
+        - id: row_22112
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22087
+            - id: button_22110
               component: button
               props:
                 label: Back
@@ -36,58 +36,58 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22088
+            - id: icon_22111
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22086
+            - id: heading_22109
               component: heading
               props:
                 text: Receipts · review 7
                 level: 1
               size:
                 width: 180
-        - id: divider_22092
+        - id: divider_22115
           component: divider
           props: {}
-        - id: button_3976
+        - id: button_3999
           component: button
           props:
-            label: Damaged_scan.pdf · processing
+            label: Processing receipt
             variant: link
             size: lg
           interaction:
             - type: navigation
               targetRoute: m_damaged_processing
-        - id: button_3977
+        - id: button_4000
           component: button
           props:
-            label: Damaged_scan.pdf · enter details
+            label: Enter receipt details
             variant: link
             size: lg
           interaction:
             - type: navigation
               targetRoute: m_damaged_manual
-        - id: button_3978
+        - id: button_4001
           component: button
           props:
-            label: Damaged_scan.pdf · saved
+            label: Receipt saved
             variant: link
             size: lg
           interaction:
             - type: navigation
               targetRoute: m_damaged_saved
-        - id: button_3979
+        - id: button_4002
           component: button
           props:
-            label: Damaged_scan.pdf · review
+            label: Review receipt
             variant: link
             size: lg
           interaction:
             - type: navigation
               targetRoute: m_damaged_review
-        - id: button_3980
+        - id: button_4003
           component: button
           props:
             label: Paper Depot · PD-493
@@ -96,16 +96,16 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_damaged_ready
-        - id: button_3981
+        - id: button_4004
           component: button
           props:
-            label: Replace Damaged_scan.pdf
+            label: Replace receipt original
             variant: link
             size: lg
           interaction:
             - type: navigation
               targetRoute: m_damaged_replace
-        - id: button_3982
+        - id: button_4005
           component: button
           props:
             label: Replace locked invoice
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_locked_replace
-        - id: button_3983
+        - id: button_4006
           component: button
           props:
             label: Invoice processing
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_locked_processing
-        - id: button_3984
+        - id: button_4007
           component: button
           props:
             label: Locked_invoice · review
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_locked_review
-        - id: button_3985
+        - id: button_4008
           component: button
           props:
             label: Riverside Repairs · RR-023
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_locked_ready
-        - id: button_3986
+        - id: button_4009
           component: button
           props:
             label: Review captured pages
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_scan_pages
-        - id: button_3987
+        - id: button_4010
           component: button
           props:
             label: Retake page 2

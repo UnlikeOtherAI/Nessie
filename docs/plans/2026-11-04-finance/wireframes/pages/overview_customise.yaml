@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6499
+        - id: row_6522
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6497
+            - id: button_6520
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview
-            - id: icon_6498
+            - id: icon_6521
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6496
+            - id: heading_6519
               component: heading
               props:
                 text: Choose your overview
                 level: 1
-            - id: button_6495
+            - id: button_6518
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_overview_customise
-        - id: divider_6506
+        - id: divider_6529
           component: divider
           props: {}
-        - id: split_6505
+        - id: split_6528
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6504
+            - id: stack_6527
               component: stack
               props:
                 gap: 20
@@ -147,7 +147,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: overview
-            - id: section_6503
+            - id: section_6526
               component: section
               props: {}
               surface: false
@@ -168,16 +168,16 @@ page:
                   sizeKey: help_size_overview_customise
                   collapsedKey: help_overview_customise
               children:
-                - id: heading_6500
+                - id: heading_6523
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6501
+                - id: paragraph_6524
                   component: paragraph
                   props:
                     text: Choose your overview
-                - id: button_6494
+                - id: button_6517
                   component: button
                   props:
                     label: Ask agent
@@ -202,7 +202,7 @@ page:
                       value: Choose your overview · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6502
+                - id: button_6525
                   component: button
                   props:
                     label: Close panel
@@ -216,13 +216,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6507
+        - id: text_6530
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6508
+        - id: button_6531
           component: button
           props:
             label: Switch team
@@ -233,7 +233,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6509
+        - id: nav_6532
           component: nav
           props:
             items:
@@ -259,7 +259,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6510
+        - id: nav_6533
           component: nav
           props:
             items:

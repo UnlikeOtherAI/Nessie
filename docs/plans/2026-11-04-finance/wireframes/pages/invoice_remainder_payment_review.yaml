@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12061
+        - id: row_12084
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12059
+            - id: button_12082
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_remainder_payment
-            - id: icon_12060
+            - id: icon_12083
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12058
+            - id: heading_12081
               component: heading
               props:
                 text: Review £60.00 incoming entry
                 level: 1
-            - id: button_12057
+            - id: button_12080
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_remainder_payment_review
-        - id: divider_12068
+        - id: divider_12091
           component: divider
           props: {}
-        - id: split_12067
+        - id: split_12090
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12066
+            - id: stack_12089
               component: stack
               props:
                 gap: 20
@@ -99,7 +99,7 @@ page:
                       value: Paid · £0.00 outstanding · £60.00 invoice
                     - type: navigation
                       targetRoute: invoice_remainder_paid
-            - id: section_12065
+            - id: section_12088
               component: section
               props: {}
               surface: false
@@ -120,16 +120,16 @@ page:
                   sizeKey: help_size_invoice_remainder_payment_review
                   collapsedKey: help_invoice_remainder_payment_review
               children:
-                - id: heading_12062
+                - id: heading_12085
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12063
+                - id: paragraph_12086
                   component: paragraph
                   props:
                     text: Review £60.00 incoming entry
-                - id: button_12056
+                - id: button_12079
                   component: button
                   props:
                     label: Ask agent
@@ -154,7 +154,7 @@ page:
                       value: Review £60.00 incoming entry · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12064
+                - id: button_12087
                   component: button
                   props:
                     label: Close panel
@@ -168,13 +168,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12069
+        - id: text_12092
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12070
+        - id: button_12093
           component: button
           props:
             label: Switch team
@@ -185,7 +185,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12071
+        - id: nav_12094
           component: nav
           props:
             items:
@@ -211,7 +211,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12072
+        - id: nav_12095
           component: nav
           props:
             items:

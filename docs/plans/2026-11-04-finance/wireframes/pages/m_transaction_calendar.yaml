@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14850
+        - id: row_14873
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14848
+            - id: button_14871
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_14849
+            - id: icon_14872
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14847
+            - id: heading_14870
               component: heading
               props:
                 text: Transaction calendar
                 level: 1
               size:
                 width: 180
-            - id: button_14846
+            - id: button_14869
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14855
+        - id: divider_14878
           component: divider
           props: {}
         - id: tab_bar_673
@@ -78,18 +78,16 @@ page:
           props:
             text: November 2026 · Main account · Europe/London
         - id: paragraph_3666
-          component: row
+          component: stack
           props:
             gap: 4
-            wrap: true
-            align: center
           children:
-            - id: text_14856
-              component: text
+            - id: paragraph_14879
+              component: paragraph
               props:
                 text: "November 2026 · Main account · GBP · last selected day "
-            - id: text_14857
-              component: text
+            - id: paragraph_14880
+              component: paragraph
               props:
                 text: "{{appState.finance_day}}"
               stateBindings:
@@ -785,13 +783,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14858
+        - id: text_14881
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14859
+        - id: button_14882
           component: button
           props:
             label: Switch team
@@ -802,7 +800,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14860
+        - id: button_14883
           component: button
           props:
             label: Finance menu
@@ -821,16 +819,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_14851
+        - id: heading_14874
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14852
+        - id: paragraph_14875
           component: paragraph
           props:
             text: Transaction calendar
-        - id: button_14845
+        - id: button_14868
           component: button
           props:
             label: Ask agent
@@ -843,7 +841,7 @@ page:
               value: Transaction calendar · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14853
+        - id: button_14876
           component: button
           props:
             label: Close panel

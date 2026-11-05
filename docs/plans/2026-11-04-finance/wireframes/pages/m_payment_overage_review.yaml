@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20390
+        - id: row_20413
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20388
+            - id: button_20411
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_payment_overage
-            - id: icon_20389
+            - id: icon_20412
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20387
+            - id: heading_20410
               component: heading
               props:
                 text: Review £800.00 allocation
                 level: 1
               size:
                 width: 180
-            - id: button_20386
+            - id: button_20409
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20395
+        - id: divider_20418
           component: divider
           props: {}
         - id: table_3281
@@ -65,7 +65,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_20398
+            - id: section_20421
               component: section
               props:
                 title: ""
@@ -74,15 +74,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20396
+                - id: paragraph_20419
                   component: paragraph
                   props:
                     text: "Fact: Actual incoming transaction"
-                - id: paragraph_20397
+                - id: paragraph_20420
                   component: paragraph
                   props:
                     text: "GBP: 800.00"
-            - id: section_20401
+            - id: section_20424
               component: section
               props:
                 title: ""
@@ -91,15 +91,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20399
+                - id: paragraph_20422
                   component: paragraph
                   props:
                     text: "Fact: Applied to INV-014"
-                - id: paragraph_20400
+                - id: paragraph_20423
                   component: paragraph
                   props:
                     text: "GBP: 750.00"
-            - id: section_20404
+            - id: section_20427
               component: section
               props:
                 title: ""
@@ -108,11 +108,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_20402
+                - id: paragraph_20425
                   component: paragraph
                   props:
                     text: "Fact: Unallocated remainder"
-                - id: paragraph_20403
+                - id: paragraph_20426
                   component: paragraph
                   props:
                     text: "GBP: 50.00"
@@ -150,13 +150,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20405
+        - id: text_20428
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20406
+        - id: button_20429
           component: button
           props:
             label: Switch team
@@ -167,7 +167,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20407
+        - id: button_20430
           component: button
           props:
             label: Finance menu
@@ -186,16 +186,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20391
+        - id: heading_20414
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20392
+        - id: paragraph_20415
           component: paragraph
           props:
             text: Review £800.00 allocation
-        - id: button_20385
+        - id: button_20408
           component: button
           props:
             label: Ask agent
@@ -208,7 +208,7 @@ page:
               value: Review £800.00 allocation · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20393
+        - id: button_20416
           component: button
           props:
             label: Close panel

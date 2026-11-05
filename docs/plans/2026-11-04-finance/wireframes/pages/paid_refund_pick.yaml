@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11631
+        - id: row_11654
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11629
+            - id: button_11652
               component: button
               props:
                 label: Back
@@ -39,17 +39,17 @@ page:
                   value: true
                 - type: navigation
                   targetRoute: paid_invoice_credited
-            - id: icon_11630
+            - id: icon_11653
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11628
+            - id: heading_11651
               component: heading
               props:
                 text: Refund paid INV-014
                 level: 1
-            - id: button_11627
+            - id: button_11650
               component: button
               props:
                 label: Chat
@@ -59,15 +59,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_paid_refund_pick
-        - id: divider_11638
+        - id: divider_11661
           component: divider
           props: {}
-        - id: split_11637
+        - id: split_11660
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11636
+            - id: stack_11659
               component: stack
               props:
                 gap: 20
@@ -124,7 +124,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: paid_refund_new
-            - id: section_11635
+            - id: section_11658
               component: section
               props: {}
               surface: false
@@ -145,16 +145,16 @@ page:
                   sizeKey: help_size_paid_refund_pick
                   collapsedKey: help_paid_refund_pick
               children:
-                - id: heading_11632
+                - id: heading_11655
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11633
+                - id: paragraph_11656
                   component: paragraph
                   props:
                     text: Refund paid INV-014
-                - id: button_11626
+                - id: button_11649
                   component: button
                   props:
                     label: Ask agent
@@ -179,7 +179,7 @@ page:
                       value: Refund paid INV-014 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11634
+                - id: button_11657
                   component: button
                   props:
                     label: Close panel
@@ -193,13 +193,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11639
+        - id: text_11662
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11640
+        - id: button_11663
           component: button
           props:
             label: Switch team
@@ -210,7 +210,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11641
+        - id: nav_11664
           component: nav
           props:
             items:
@@ -236,7 +236,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11642
+        - id: nav_11665
           component: nav
           props:
             items:

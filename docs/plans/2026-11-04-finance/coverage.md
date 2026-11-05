@@ -27,7 +27,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Receipts | Delete this receipt? | receipt_delete |
 | Receipts | Receipt deleted | receipt_deleted |
 | Receipts | OfficeLab.pdf | receipt_processing |
-| Receipts | Damaged_scan.pdf | receipt_failed |
+| Receipts | Receipt processing failed | receipt_failed |
 | Receipts | Receipt problems | problems |
 | Receipts | OfficeLab · OL-1082 changed | receipt_conflict |
 | Receipts | Keep your OfficeLab changes? | unsaved_receipt |
@@ -310,12 +310,12 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Receipts | Edit OfficeLab · OL-1082 | linked_receipt_edit |
 | Receipts | Original · CN-1082 | credit_note_source |
 | Receipts | CN-1082.pdf | credit_note_download |
-| Receipts | Damaged_scan.pdf · processing | damaged_processing |
-| Receipts | Damaged_scan.pdf · enter details | damaged_manual |
-| Receipts | Damaged_scan.pdf · saved | damaged_saved |
-| Receipts | Damaged_scan.pdf · review | damaged_review |
+| Receipts | Processing receipt | damaged_processing |
+| Receipts | Enter receipt details | damaged_manual |
+| Receipts | Receipt saved | damaged_saved |
+| Receipts | Review receipt | damaged_review |
 | Receipts | Paper Depot · PD-493 | damaged_ready |
-| Receipts | Replace Damaged_scan.pdf | damaged_replace |
+| Receipts | Replace receipt original | damaged_replace |
 | Receipts | Replace locked invoice | locked_replace |
 | Receipts | Invoice processing | locked_processing |
 | Receipts | Locked_invoice · review | locked_review |
@@ -336,7 +336,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Receipts | Locked_invoice.pdf · manual details | locked_manual |
 | Receipts | RR-023 · review manual details | locked_manual_review |
 | Receipts | RR-023 · manually reviewed | locked_manual_ready |
-| Receipts | Damaged_scan.pdf · original | damaged_original |
+| Receipts | Retained original | damaged_original |
 | Receipts | Eurotrain · ET-432 changed | eurotrain_conflict |
 | Receipts | Kuwait supplies · check amount | kwd_precision_error |
 | Receipts | OfficeLab.pdf | receipt_source_download |
@@ -408,7 +408,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Bookkeeping | Studio cash | child_account |
 | Bookkeeping | Studio cash · new purchase | child_transaction_new |
 | Bookkeeping | Studio cash · transactions | child_transactions |
-| Bookkeeping | OfficeLab · attached evidence | transaction_evidence |
+| Bookkeeping | OfficeLab · receipt evidence | transaction_evidence |
 | Bookkeeping | Choose evidence for OfficeLab | transaction_evidence_pick |
 | Bookkeeping | Attach OfficeLab original | transaction_evidence_attach |
 | Bookkeeping | OfficeLab · evidence unlinked | transaction_evidence_unlinked |
@@ -458,7 +458,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Access | Retail parking · review | retail_receipt_review |
 | Access | Retail parking · ready | retail_receipt_ready |
 | Bookkeeping | Transactions by day | transactions_calendar_day |
-| Bookkeeping | OfficeLab · attached evidence | new_transaction_evidence |
+| Bookkeeping | OfficeLab · receipt evidence | new_transaction_evidence |
 | Bookkeeping | Choose evidence for OfficeLab | new_transaction_evidence_pick |
 | Bookkeeping | Attach OfficeLab original | new_transaction_evidence_attach |
 | Bookkeeping | OfficeLab · evidence unlinked | new_transaction_evidence_unlinked |

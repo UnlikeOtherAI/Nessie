@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19189
+        - id: row_19212
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19187
+            - id: button_19210
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_failed
-            - id: icon_19188
+            - id: icon_19211
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_19186
+            - id: heading_19209
               component: heading
               props:
-                text: Damaged_scan.pdf · processing
+                text: Processing receipt
                 level: 1
               size:
                 width: 180
-            - id: button_19185
+            - id: button_19208
               component: button
               props:
                 label: Chat
@@ -57,33 +57,35 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19194
+        - id: divider_19217
           component: divider
           props: {}
+        - id: paragraph_3915
+          component: paragraph
+          props:
+            text: "Document: Damaged_scan.pdf"
         - id: badge_2971
           component: badge
           props:
             text: Processing
             variant: outline
         - id: paragraph_3496
-          component: row
+          component: stack
           props:
             gap: 4
-            wrap: true
-            align: center
           children:
-            - id: text_19195
-              component: text
+            - id: paragraph_19218
+              component: paragraph
               props:
                 text: "Current source: "
-            - id: text_19196
-              component: text
+            - id: paragraph_19219
+              component: paragraph
               props:
                 text: "{{appState.damaged_source}}"
               stateBindings:
                 text: "{{appState.damaged_source}}"
-            - id: text_19197
-              component: text
+            - id: paragraph_19220
+              component: paragraph
               props:
                 text: >-
                   . Damaged_scan.pdf remains this document’s historical original; retries reuse the same
@@ -118,13 +120,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19198
+        - id: text_19221
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19199
+        - id: button_19222
           component: button
           props:
             label: Switch team
@@ -135,7 +137,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19200
+        - id: button_19223
           component: button
           props:
             label: Finance menu
@@ -154,16 +156,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19190
+        - id: heading_19213
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19191
+        - id: paragraph_19214
           component: paragraph
           props:
-            text: Damaged_scan.pdf
-        - id: button_19184
+            text: Studio · document Damaged_scan.pdf · same retained document
+        - id: button_19207
           component: button
           props:
             label: Ask agent
@@ -173,10 +175,10 @@ page:
             - type: set_state
               scope: app
               stateKey: finance_context
-              value: Damaged_scan.pdf · Studio team
+              value: Studio · document Damaged_scan.pdf · same retained document · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19192
+        - id: button_19215
           component: button
           props:
             label: Close panel

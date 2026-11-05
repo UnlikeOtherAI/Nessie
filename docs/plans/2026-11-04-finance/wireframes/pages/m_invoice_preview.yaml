@@ -20,39 +20,35 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15345
+        - id: row_15368
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15343
+            - id: button_15366
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_view
-                  value: standard_draft
                 - type: navigation
                   targetRoute: m_invoice_draft
-            - id: icon_15344
+            - id: icon_15367
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15342
+            - id: heading_15365
               component: heading
               props:
                 text: Invoice preview
                 level: 1
               size:
                 width: 180
-            - id: button_15341
+            - id: button_15364
               component: button
               props:
                 label: Help / chat
@@ -61,9 +57,14 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15353
+        - id: divider_15376
           component: divider
           props: {}
+        - id: badge_3912
+          component: badge
+          props:
+            text: Draft preview · not issued
+            variant: outline
         - id: paragraph_2489
           component: paragraph
           props:
@@ -90,7 +91,7 @@ page:
               props:
                 gap: 16
               children:
-                - id: section_15358
+                - id: section_15381
                   component: section
                   props:
                     title: ""
@@ -99,23 +100,23 @@ page:
                     type: stack
                     gap: 12
                   children:
-                    - id: paragraph_15354
+                    - id: paragraph_15377
                       component: paragraph
                       props:
                         text: "Line: Design services"
-                    - id: paragraph_15355
+                    - id: paragraph_15378
                       component: paragraph
                       props:
                         text: "Net: £450.00"
-                    - id: paragraph_15356
+                    - id: paragraph_15379
                       component: paragraph
                       props:
                         text: "VAT: £90.00"
-                    - id: paragraph_15357
+                    - id: paragraph_15380
                       component: paragraph
                       props:
                         text: "Total: £540.00"
-                - id: section_15363
+                - id: section_15386
                   component: section
                   props:
                     title: ""
@@ -124,19 +125,19 @@ page:
                     type: stack
                     gap: 12
                   children:
-                    - id: paragraph_15359
+                    - id: paragraph_15382
                       component: paragraph
                       props:
                         text: "Line: Printed handbook"
-                    - id: paragraph_15360
+                    - id: paragraph_15383
                       component: paragraph
                       props:
                         text: "Net: £60.00"
-                    - id: paragraph_15361
+                    - id: paragraph_15384
                       component: paragraph
                       props:
                         text: "VAT: £0.00"
-                    - id: paragraph_15362
+                    - id: paragraph_15385
                       component: paragraph
                       props:
                         text: "Total: £60.00"
@@ -158,10 +159,6 @@ page:
                 variant: secondary
                 size: lg
               interaction:
-                - type: set_state
-                  scope: app
-                  stateKey: invoice_015_view
-                  value: standard_draft
                 - type: navigation
                   targetRoute: m_invoice_draft
             - id: button_965
@@ -191,13 +188,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15364
+        - id: text_15387
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15365
+        - id: button_15388
           component: button
           props:
             label: Switch team
@@ -208,7 +205,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15366
+        - id: button_15389
           component: button
           props:
             label: Finance menu
@@ -227,31 +224,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_15346
+        - id: heading_15369
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15347
+        - id: paragraph_15370
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_15348
+        - id: divider_15371
           component: divider
           props: {}
-        - id: heading_15349
+        - id: heading_15372
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15350
+        - id: paragraph_15373
           component: paragraph
           props:
             text: Invoice preview
-        - id: button_15340
+        - id: button_15363
           component: button
           props:
             label: Ask agent
@@ -264,7 +261,7 @@ page:
               value: Invoice preview · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15351
+        - id: button_15374
           component: button
           props:
             label: Close panel

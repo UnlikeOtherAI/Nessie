@@ -16,11 +16,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_4511
+          - id: text_4534
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_4512
+          - id: button_4535
             component: button
             props:
               label: Review map
@@ -38,7 +38,7 @@ templates:
           gap: 10
           align: center
         children:
-          - id: text_4513
+          - id: text_4536
             component: text
             props:
               text: Nessie
@@ -58,7 +58,7 @@ templates:
         children:
           - id: global_navigation
             injectable: true
-          - id: divider_4514
+          - id: divider_4537
             component: divider
             props: {}
           - id: finance_navigation
@@ -83,11 +83,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_4511
+          - id: text_4534
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_4512
+          - id: button_4535
             component: button
             props:
               label: Review map
@@ -99,7 +99,7 @@ templates:
       - id: restricted_nav
         kind: persistent
         children:
-          - id: nav_4515
+          - id: nav_4538
             component: nav
             props:
               items:
@@ -126,11 +126,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_4511
+          - id: text_4534
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_4512
+          - id: button_4535
             component: button
             props:
               label: Review map
@@ -160,11 +160,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_4516
+          - id: text_4539
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_4517
+          - id: button_4540
             component: button
             props:
               label: Review map
@@ -182,7 +182,7 @@ templates:
           gap: 10
           align: center
         children:
-          - id: text_4518
+          - id: text_4541
             component: text
             props:
               text: Nessie
@@ -215,11 +215,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_4516
+          - id: text_4539
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_4517
+          - id: button_4540
             component: button
             props:
               label: Review map
@@ -231,7 +231,7 @@ templates:
       - id: restricted_nav
         kind: persistent
         children:
-          - id: nav_4520
+          - id: nav_4543
             component: nav
             props:
               items:
@@ -258,11 +258,11 @@ templates:
           padding: 8
           gap: 10
         children:
-          - id: text_4516
+          - id: text_4539
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_4517
+          - id: button_4540
             component: button
             props:
               label: Review map

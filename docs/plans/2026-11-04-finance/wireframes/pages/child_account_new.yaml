@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11784
+        - id: row_11807
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11782
+            - id: button_11805
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: business_accounts
-            - id: icon_11783
+            - id: icon_11806
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11781
+            - id: heading_11804
               component: heading
               props:
                 text: New child account
                 level: 1
-            - id: button_11780
+            - id: button_11803
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_child_account_new
-        - id: divider_11791
+        - id: divider_11814
           component: divider
           props: {}
-        - id: split_11790
+        - id: split_11813
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11789
+            - id: stack_11812
               component: stack
               props:
                 gap: 20
@@ -104,7 +104,7 @@ page:
                       value: true
                     - type: navigation
                       targetRoute: child_account
-            - id: section_11788
+            - id: section_11811
               component: section
               props: {}
               surface: false
@@ -125,16 +125,16 @@ page:
                   sizeKey: help_size_child_account_new
                   collapsedKey: help_child_account_new
               children:
-                - id: heading_11785
+                - id: heading_11808
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11786
+                - id: paragraph_11809
                   component: paragraph
                   props:
                     text: New child account
-                - id: button_11779
+                - id: button_11802
                   component: button
                   props:
                     label: Ask agent
@@ -159,7 +159,7 @@ page:
                       value: New child account · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11787
+                - id: button_11810
                   component: button
                   props:
                     label: Close panel
@@ -173,13 +173,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11792
+        - id: text_11815
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11793
+        - id: button_11816
           component: button
           props:
             label: Switch team
@@ -190,7 +190,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11794
+        - id: nav_11817
           component: nav
           props:
             items:
@@ -216,7 +216,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11795
+        - id: nav_11818
           component: nav
           props:
             items:

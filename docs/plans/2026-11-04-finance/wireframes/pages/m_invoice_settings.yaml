@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18729
+        - id: row_18752
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18727
+            - id: button_18750
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_18728
+            - id: icon_18751
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18726
+            - id: heading_18749
               component: heading
               props:
                 text: Invoice details
                 level: 1
               size:
                 width: 180
-            - id: button_18725
+            - id: button_18748
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18737
+        - id: divider_18760
           component: divider
           props: {}
         - id: input_2473
@@ -126,13 +126,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18738
+        - id: text_18761
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18739
+        - id: button_18762
           component: button
           props:
             label: Switch team
@@ -143,7 +143,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18740
+        - id: button_18763
           component: button
           props:
             label: Finance menu
@@ -162,30 +162,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_18730
+        - id: heading_18753
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_18731
+        - id: paragraph_18754
           component: paragraph
           props:
             text: >-
               These details identify the business issuing the invoice. Keep payment instructions accurate.
               This financial business information is separate from people’s SSO profiles.
-        - id: divider_18732
+        - id: divider_18755
           component: divider
           props: {}
-        - id: heading_18733
+        - id: heading_18756
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18734
+        - id: paragraph_18757
           component: paragraph
           props:
             text: Invoice details
-        - id: button_18724
+        - id: button_18747
           component: button
           props:
             label: Ask agent
@@ -198,7 +198,7 @@ page:
               value: Invoice details · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18735
+        - id: button_18758
           component: button
           props:
             label: Close panel

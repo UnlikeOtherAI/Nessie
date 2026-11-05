@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17650
+        - id: row_17673
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17648
+            - id: button_17671
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_17649
+            - id: icon_17672
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17647
+            - id: heading_17670
               component: heading
               props:
                 text: Kuwait Supplies · amount review
                 level: 1
               size:
                 width: 180
-            - id: button_17646
+            - id: button_17669
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17662
+        - id: divider_17685
           component: divider
           props: {}
         - id: badge_2002
@@ -99,10 +99,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_kwd_ready
-        - id: divider_17663
+        - id: divider_17686
           component: divider
           props: {}
-        - id: section_17665
+        - id: section_17688
           component: section
           props:
             title: "Prototype only: show another state"
@@ -111,7 +111,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_17664
+            - id: button_17687
               component: button
               props:
                 label: Invalid precision
@@ -123,13 +123,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17666
+        - id: text_17689
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17667
+        - id: button_17690
           component: button
           props:
             label: Switch team
@@ -140,7 +140,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17668
+        - id: button_17691
           component: button
           props:
             label: Finance menu
@@ -159,44 +159,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_17651
+        - id: heading_17674
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_17652
+        - id: paragraph_17675
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_17653
+        - id: paragraph_17676
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_17654
+        - id: paragraph_17677
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_17655
+        - id: paragraph_17678
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_17656
+        - id: paragraph_17679
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_17657
+        - id: divider_17680
           component: divider
           props: {}
-        - id: heading_17658
+        - id: heading_17681
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17659
+        - id: paragraph_17682
           component: paragraph
           props:
             text: Kuwait Supplies · amount review
-        - id: button_17645
+        - id: button_17668
           component: button
           props:
             label: Ask agent
@@ -209,7 +209,7 @@ page:
               value: Kuwait Supplies · amount review · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17660
+        - id: button_17683
           component: button
           props:
             label: Close panel

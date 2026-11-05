@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10995
+        - id: row_11018
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10993
+            - id: button_11016
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: retail_empty
-            - id: icon_10994
+            - id: icon_11017
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10992
+            - id: heading_11015
               component: heading
               props:
                 text: Reports · Retail
                 level: 1
-        - id: divider_10998
+        - id: divider_11021
           component: divider
           props: {}
         - id: paragraph_3128
@@ -86,13 +86,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10999
+        - id: text_11022
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_11000
+        - id: button_11023
           component: button
           props:
             label: Switch team
@@ -103,7 +103,7 @@ page:
               targetRoute: retail_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11001
+        - id: nav_11024
           component: nav
           props:
             items:
@@ -129,7 +129,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11002
+        - id: nav_11025
           component: nav
           props:
             items:

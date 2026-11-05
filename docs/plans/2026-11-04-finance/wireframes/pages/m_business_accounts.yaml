@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20567
+        - id: row_20590
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20565
+            - id: button_20588
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts
-            - id: icon_20566
+            - id: icon_20589
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20564
+            - id: heading_20587
               component: heading
               props:
                 text: Business accounts
                 level: 1
               size:
                 width: 180
-            - id: button_20563
+            - id: button_20586
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20572
+        - id: divider_20595
           component: divider
           props: {}
         - id: paragraph_3708
@@ -104,7 +104,7 @@ page:
                     text: Cash · GBP · child of Business accounts
                     variant: meta
             - id: text_3350
-              component: text
+              component: paragraph
               props:
                 text: "{{appState.child_balance}}"
               stateBindings:
@@ -137,13 +137,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20573
+        - id: text_20596
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20574
+        - id: button_20597
           component: button
           props:
             label: Switch team
@@ -154,7 +154,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20575
+        - id: button_20598
           component: button
           props:
             label: Finance menu
@@ -173,16 +173,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20568
+        - id: heading_20591
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20569
+        - id: paragraph_20592
           component: paragraph
           props:
             text: Business accounts
-        - id: button_20562
+        - id: button_20585
           component: button
           props:
             label: Ask agent
@@ -195,7 +195,7 @@ page:
               value: Business accounts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20570
+        - id: button_20593
           component: button
           props:
             label: Close panel

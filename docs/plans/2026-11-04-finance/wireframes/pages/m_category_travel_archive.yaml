@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20072
+        - id: row_20095
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20070
+            - id: button_20093
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_category_travel
-            - id: icon_20071
+            - id: icon_20094
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20069
+            - id: heading_20092
               component: heading
               props:
                 text: Archive Travel?
                 level: 1
               size:
                 width: 180
-            - id: button_20068
+            - id: button_20091
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20077
+        - id: divider_20100
           component: divider
           props: {}
         - id: paragraph_3203
@@ -83,13 +83,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20078
+        - id: text_20101
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20079
+        - id: button_20102
           component: button
           props:
             label: Switch team
@@ -100,7 +100,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20080
+        - id: button_20103
           component: button
           props:
             label: Finance menu
@@ -119,16 +119,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20073
+        - id: heading_20096
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20074
+        - id: paragraph_20097
           component: paragraph
           props:
             text: Archive Travel?
-        - id: button_20067
+        - id: button_20090
           component: button
           props:
             label: Ask agent
@@ -141,7 +141,7 @@ page:
               value: Archive Travel? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20075
+        - id: button_20098
           component: button
           props:
             label: Close panel

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11767
+        - id: row_11790
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11765
+            - id: button_11788
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts
-            - id: icon_11766
+            - id: icon_11789
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11764
+            - id: heading_11787
               component: heading
               props:
                 text: Business accounts
                 level: 1
-            - id: button_11763
+            - id: button_11786
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_business_accounts
-        - id: divider_11774
+        - id: divider_11797
           component: divider
           props: {}
-        - id: split_11773
+        - id: split_11796
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11772
+            - id: stack_11795
               component: stack
               props:
                 gap: 20
@@ -112,7 +112,7 @@ page:
                             text: Cash · GBP · child of Business accounts
                             variant: meta
                     - id: text_3350
-                      component: text
+                      component: paragraph
                       props:
                         text: "{{appState.child_balance}}"
                       stateBindings:
@@ -136,7 +136,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: child_account_new
-            - id: section_11771
+            - id: section_11794
               component: section
               props: {}
               surface: false
@@ -157,16 +157,16 @@ page:
                   sizeKey: help_size_business_accounts
                   collapsedKey: help_business_accounts
               children:
-                - id: heading_11768
+                - id: heading_11791
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11769
+                - id: paragraph_11792
                   component: paragraph
                   props:
                     text: Business accounts
-                - id: button_11762
+                - id: button_11785
                   component: button
                   props:
                     label: Ask agent
@@ -191,7 +191,7 @@ page:
                       value: Business accounts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11770
+                - id: button_11793
                   component: button
                   props:
                     label: Close panel
@@ -205,13 +205,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11775
+        - id: text_11798
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11776
+        - id: button_11799
           component: button
           props:
             label: Switch team
@@ -222,7 +222,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11777
+        - id: nav_11800
           component: nav
           props:
             items:
@@ -248,7 +248,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11778
+        - id: nav_11801
           component: nav
           props:
             items:
