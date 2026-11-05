@@ -19,6 +19,7 @@ import { mailPath } from '../../../facades/mail/hooks'
 import type { CommsConversationCounts } from '../../../facades/comms/overview'
 import type { CommsTeam } from '../../../facades/comms/teams'
 import { compareClientsNames, mailboxOrderId, orderMailboxes } from './mailbox-order'
+import { outboxMenuGroup, type ClientsMenuOutbox } from './outbox-menu-group'
 import {
   COMMS_NEWSLETTER_ROWS,
   COMMS_OUTREACH_ROWS,
@@ -147,6 +148,11 @@ export type ClientsMenuInput = {
   /** The team's lists, oldest first; absent until the read lands. */
   lists?: readonly ClientsMenuList[] | undefined
   mailboxOrder?: readonly string[]
+  /**
+   * The Outbox section, above the Inbox: messages agents prepared for a person
+   * to send. Absent until the Outbox is served (docs/plans/2026-11-05-clients-outbox.md).
+   */
+  outbox?: ClientsMenuOutbox
   onReorderMailboxes?: (ids: string[]) => void
   onConnectMailbox: () => void
   onCreateContact: () => void
@@ -182,6 +188,7 @@ export const buildClientsMenuModel = ({
   lists,
   mailboxes,
   mailboxOrder,
+  outbox,
   onReorderMailboxes,
   onConnectMailbox,
   onCreateContact,
@@ -417,6 +424,8 @@ export const buildClientsMenuModel = ({
         status: 'ready',
       },
     },
+    // What agents prepared and nobody has sent yet, over what customers wrote.
+    ...(outbox ? [outboxMenuGroup(outbox, pathname, search)] : []),
     {
       header: { label: t.comms('navigation.inbox') },
       id: 'inbox',

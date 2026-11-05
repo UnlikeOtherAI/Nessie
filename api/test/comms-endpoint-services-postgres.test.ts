@@ -75,6 +75,43 @@ databaseTest('a manager adds, lists, pauses and deletes a channel\'s services', 
   })
 })
 
+databaseTest('saved connector context is live, caller-visible and contains no transport or credential fields', async () => {
+  await withMetaFixture(async (fixture) => {
+    const { prisma } = fixture
+    const entry = await prisma.mcpCatalogEntry.create({ data: {
+      organizationId: fixture.organizationId, name: `orders-${randomUUID()}`, slug: `orders-${randomUUID()}`,
+      label: 'Orders', displayName: 'Order desk', description: 'Read orders', protocol: 'http', authMethod: 'none',
+      status: 'published', visibility: 'public', moderationState: 'approved', createdBy: fixture.memberId,
+    } })
+    const instance = await prisma.mcpServerInstance.create({ data: {
+      organizationId: fixture.organizationId, catalogEntryId: entry.id, scopeType: 'team', scopeId: fixture.teamId,
+      installedBy: fixture.memberId, lifecycleState: 'active', credentialRef: 'test-reference-not-a-credential',
+      transportConfig: { url: 'https://private-account.example.test/mcp' },
+      discoveredTools: [{ name: 'orders_get', inputSchema: { type: 'object' } }],
+    } })
+    const app = servicesApp(fixture)
+    try {
+      const serviceId = randomUUID()
+      const saved = await app.inject(mutation('PUT', `${base(fixture)}/${serviceId}`, { ...lookup(),
+        capability: { kind: 'connector', instanceId: instance.id, toolNames: ['orders_get'] } }))
+      assert.equal(saved.statusCode, 200, saved.body)
+      assert.deepEqual(saved.json().data.connectorContext, { instanceId: instance.id, appKey: entry.slug,
+        appName: 'Order desk', accountName: 'This team' })
+      assert(!saved.body.includes('credentialRef') && !saved.body.includes('private-account'))
+      await prisma.mcpCatalogEntry.update({ where: { id: entry.id }, data: { displayName: 'Renamed order desk' } })
+      const list = async () => (await app.inject({ method: 'GET', url: base(fixture) })).json().data.services[0]
+      assert.equal((await list()).connectorContext.appName, 'Renamed order desk')
+      const project = await prisma.project.create({ data: { organizationId: fixture.organizationId, name: 'Elsewhere' } })
+      const otherTeam = await prisma.team.create({ data: { projectId: project.id, name: 'Other team' } })
+      await prisma.mcpServerInstance.update({ where: { id: instance.id }, data: { scopeId: otherTeam.id } })
+      assert.equal((await list()).connectorContext, null, 'An administrator cannot inspect another selected team')
+      await prisma.mcpServerInstance.update({ where: { id: instance.id }, data: { scopeId: fixture.teamId } })
+      await prisma.mcpCatalogEntry.update({ where: { id: entry.id }, data: { moderationState: 'hidden' } })
+      assert.equal((await list()).connectorContext, null, 'Hidden app names must not survive from an earlier read')
+    } finally { await app.close() }
+  })
+})
+
 databaseTest('owners and admins without the manager grant save ask services, never automatic ones', async () => {
   await withMetaFixture(async (fixture) => {
     await withTeamBrowser(fixture)

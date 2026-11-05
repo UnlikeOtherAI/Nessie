@@ -1,0 +1,100 @@
+{
+  "title": "Posta in uscita",
+  "views": {
+    "to_review": "Da controllare",
+    "with_agent": "Presso l'agente",
+    "sent": "Inviati",
+    "skipped": "Saltati"
+  },
+  "menu": {
+    "count_one": "{{count}} messaggio",
+    "count_other": "{{count}} messaggi",
+    "requests": "Richieste"
+  },
+  "queue": {
+    "count_one": "{{count}} messaggio",
+    "count_other": "{{count}} messaggi",
+    "requestChip": "Richiesta: {{request}}",
+    "resize": "Ridimensiona l'elenco"
+  },
+  "empty": {
+    "firstTitle": "Ancora niente da controllare",
+    "firstBody": "Quando chiedi a un agente di preparare dei messaggi invece di inviarli — per esempio una presentazione per ogni pub che trova — ognuno aspetta qui con le ragioni e le prove dell'agente. Non parte nulla finché non premi Invia.",
+    "to_review": "Tutti i messaggi hanno avuto risposta. I nuovi compaiono qui man mano che gli agenti li preparano.",
+    "with_agent": "Nessun messaggio è presso un agente. Un messaggio rimandato con una nota aspetta qui finché l'agente non lo riscrive.",
+    "sent": "Dalla posta in uscita non è stato ancora inviato nulla.",
+    "skipped": "Nessun messaggio è stato saltato."
+  },
+  "row": {
+    "rewritten": "Riscritto",
+    "edited": "Modificato"
+  },
+  "reader": {
+    "title": "Messaggio",
+    "select": "Scegli un messaggio da controllare.",
+    "via": "{{channel}} · preparato da {{agent}} {{time}}"
+  },
+  "brief": {
+    "from": "Da",
+    "title": "Perché questo messaggio",
+    "hide": "Nascondi",
+    "show": "Mostra",
+    "to": "A",
+    "reasonBy": "Perché {{agent}} li ha scelti",
+    "findings": "Cosa ha trovato",
+    "source": "(fonte: {{title}})",
+    "evidence": "Prove ({{count}})",
+    "folded": "Le ragioni e le prove dell'agente"
+  },
+  "evidence": {
+    "kinds": {
+      "conversation": "Conversazione",
+      "dashboard": "Dashboard",
+      "document": "Documento",
+      "file": "File",
+      "link": "Pagina web",
+      "record": "Contatto",
+      "research": "Rapporto di ricerca"
+    },
+    "openExternal": "{{title}} (si apre in una nuova scheda)"
+  },
+  "message": {
+    "label": "Il messaggio da inviare",
+    "title": "Messaggio",
+    "subject": "Oggetto",
+    "body": "Testo",
+    "edited": "Hai modificato questo messaggio.",
+    "restore": "Annulla le mie modifiche",
+    "length_one": "{{count}} carattere",
+    "length_other": "{{count}} caratteri",
+    "smsLength_one": "{{count}} carattere · {{parts}} × SMS",
+    "smsLength_other": "{{count}} caratteri · {{parts}} × SMS"
+  },
+  "actions": {
+    "skip": "Salta",
+    "sendBack": "Rimanda all'agente…",
+    "restore": "Rivedi",
+    "sendEmail": "Invia email",
+    "sendWhatsapp": "Invia su WhatsApp",
+    "sendSms": "Invia SMS"
+  },
+  "notice": {
+    "justSent": "Inviato a {{name}}. Ora vedi {{next}}.",
+    "rewritten": "{{agent}} l'ha riscritto dopo la tua nota:",
+    "withAgent": "{{by}} l'ha rimandato a {{agent}} {{time}} con la nota qui sotto. Torna in Da controllare una volta riscritto; non è stato inviato nulla.",
+    "sent": "Inviato da {{by}} {{time}}.",
+    "openConversation": "Apri la conversazione",
+    "skipped": "Saltato da {{by}} {{time}}. Non è stato inviato nulla."
+  },
+  "sendBack": {
+    "title": "Rimanda a {{agent}}",
+    "lead": "Di' cosa cambiare. {{agent}} riscrive il messaggio, che torna in Da controllare con la tua nota accanto.",
+    "note": "Cosa deve cambiare?",
+    "noteHelp": "Per esempio: «Non indicare il prezzo: invitali piuttosto a una degustazione.»",
+    "everyHelp": "Ognuno viene riscritto e torna qui perché tu lo controlli.",
+    "cancel": "Annulla",
+    "submit": "Rimanda",
+    "every_one": "Usa questa nota anche per l'altro messaggio in attesa di questa richiesta ({{count}})",
+    "every_other": "Usa questa nota anche per gli altri {{count}} messaggi in attesa di questa richiesta"
+  }
+}
