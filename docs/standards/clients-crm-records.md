@@ -208,6 +208,9 @@ overnight end-day offsets and dated full-local-day exceptions. An exception
 replaces the complete local date, including the preceding overnight tail.
 Overlaps, invalid calendar dates and malformed zones are rejected. Changing
 zone retains wall times. This surface does not infer open-now.
+Read-only typed hours show the same schedule as weekday names and clock times,
+with the time zone, next-day closings and dated exceptions. Redacted values stay
+restricted; arbitrary native JSON is never interpreted as opening hours.
 
 Financial observations retain metric, exact decimal amount/currency, period,
 observed date, source and reported/estimated basis. Zero and absent differ;

@@ -58,6 +58,15 @@ all seven locales, permission refusal, external approval and reader access.
 Fixture provider responses are intercepted; the suite does not write to a
 live HubSpot or DeepCRM account.
 
+For the focused read-only hours journey, run `node
+admin/e2e/crm-records/hours-readback.mjs` from the repository root. It opens a
+location from the ordinary Locations list at 1280 and 390 pixels and checks
+weekly, split, overnight and midnight hours, unknown/closed/24-hour states,
+time zone and dated exceptions. It also checks empty/malformed values,
+redaction, the existing editable control and uninterpreted native JSON, with
+no record writes. `CRM_HOURS_SHOTS_DIR` chooses the screenshot directory;
+`CRM_HOURS_EXPECT_READABLE=0` captures the base renderer for comparison.
+
 `pnpm --filter @nessie/admin test:e2e:clients-menu` checks the Clients menu at
 320, 820 and 1280 pixels. It verifies standalone Dashboard and Channels,
 uppercase toggle-only sections with chevrons, and the Contacts plus opening
