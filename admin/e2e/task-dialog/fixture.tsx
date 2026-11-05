@@ -1,3 +1,4 @@
+import { createDocumentLinksFixture } from './document-links-fixture'
 import { BackProbe } from './back-fixture'
 import { createFixtureComment, createFixtureComments } from './comments-fixture'
 import { applyDelegatedFixture } from './delegated-fixture'
@@ -276,6 +277,7 @@ const projects = [
 
 const checklistFixture = createChecklistFixture(TASK)
 const documentsFixture = createTaskDocumentsFixture(TASK, calls, params.get('overflow') === '1')
+const documentLinksFixture = createDocumentLinksFixture(TASK, params, documentsFixture.copied)
 Object.assign(window, { taskDialogDocumentUploaded: documentsFixture.uploaded })
 let commentPostFailed = false
 
@@ -284,6 +286,7 @@ const get = async (path: string) => {
   const url = new URL(path, location.origin)
   const route = url.pathname
   if (params.get('fail') === route) throw new ApiClientError('Unavailable', 'INTERNAL', 500)
+  if (documentLinksFixture.handles(route)) return documentLinksFixture.get(route)
   if (checklistFixture.handles(route)) return checklistFixture.get()
   if (taskTypeFixture.handles(route)) return taskTypeFixture.get(route)
   if (route === '/api/users' || route === '/api/tasks/assignees') return users
@@ -313,6 +316,7 @@ const now = () => new Date().toISOString()
 const mutate = (method: string) => async (path: string, body?: Record<string, unknown>) => {
   calls.push({ body, method, path })
   const route = new URL(path, location.origin).pathname
+  if (documentLinksFixture.handles(route)) return documentLinksFixture.mutate(method, route, body)
   if (checklistFixture.handles(route)) return checklistFixture.mutate(method, route, body)
   if (taskTypeFixture.handles(route)) return taskTypeFixture.mutate(method, route, body)
   if (method === 'POST' && route === `/api/projects/${PROJECT}/boards/${BOARD}/labels`) {

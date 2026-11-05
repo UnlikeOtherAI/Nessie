@@ -219,6 +219,8 @@ export const evaluateTransferRefusals = async (
      * both, except the one that is about producing a *new* page.
      */
     operation?: 'move' | 'copy'
+    /** Only this queued job may continue past its own root stamps. */
+    transferId?: string
   },
 ): Promise<TransferRefusal | null> => {
   const pageIds = input.nodes.map((node) => node.id)
@@ -237,6 +239,7 @@ export const evaluateTransferRefusals = async (
     WHERE id = ANY(${uuidArraySql(pageIds)})
       AND organization_id = ${input.organizationId}::uuid
       AND metadata -> 'transfer' IS NOT NULL
+      AND (metadata -> 'transfer' ->> 'transferId') IS DISTINCT FROM ${input.transferId ?? null}
     LIMIT 1
   `)
   if (busy[0]) {

@@ -386,3 +386,7 @@ Spreadsheet copies capture the locked live head, including operations since the
 last snapshot, into an independent head at sequence zero and a current XLSX
 version. They carry no source operation history or inference authority. A missing
 source attachment fails and compensates the entire copy.
+
+Queued copies carry their committed parent-ID map between batches. The worker
+checks root restrictions as well as descendants, ignoring only its own transfer
+stamp. A missing copied parent aborts the copy instead of flattening the folder.

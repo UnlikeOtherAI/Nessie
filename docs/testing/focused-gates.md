@@ -997,8 +997,4 @@ Saved record watch database gates and the local headless journey follow [watch v
 [Person overview and journal verification](crm-person.md) covers the CRM gate,
 employment-link policy, local browser journey and manual follow-up checks.
 
-Ticket document/folder links use `test:ticket-documents` through Turbo on
-`@nessie/api` with an exclusive migrated `DATABASE_URL`. It covers live links,
-unlinking, board-versus-person access, revocation, folder copies, independent
-spreadsheet heads and missing-file rollback. The headless task-dialog document
-journey covers selecting, linking, copy confirmation/cancellation and recovery.
+Ticket document/folder links: run `test:ticket-documents` through Turbo on API/worker with an exclusive migrated `DATABASE_URL`, and local `test:e2e:ticket-document-links` on admin; see [ticket activity](../standards/ticket-activity.md#internal-document-and-folder-links).

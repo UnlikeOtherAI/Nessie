@@ -7,7 +7,7 @@ import { FormField } from '../../shared/FormField'
 import { Select } from '../../shared/FormControls'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { QueryState } from '../../shared/QueryState'
-import { useSharedWithMe, virtualRows } from '../../../facades/knowledge/finder-hooks'
+import { useSharedWithMe, useKnowledgeRoot, virtualRows } from '../../../facades/knowledge/finder-hooks'
 
 /** Documents remains the owner of source files and result folders. */
 export const KnowledgeDocumentPicker = ({
@@ -30,6 +30,8 @@ export const KnowledgeDocumentPicker = ({
     paramPrefix: `${mode}-spaces-`,
     params: mode === 'any' ? { includePersonal: 'true' } : undefined,
   })
+  const roots = useKnowledgeRoot(mode === 'any')
+  const projectNames = new Map(roots.data?.projects.map((project) => [project.projectId, project.projectName]) ?? [])
   const shared = useSharedWithMe(mode === 'any')
   const sharedRows = virtualRows(shared.data)
   const pages = useKnowledgePages(spaceId || undefined, sharedRoot)
@@ -37,6 +39,19 @@ export const KnowledgeDocumentPicker = ({
     page.spaceId === spaceId && (mode === 'any' ? true : mode === 'folder' ? page.kind === 'folder'
       : mode === 'spreadsheet' ? page.kind === 'spreadsheet' : page.kind === 'file' || page.kind === 'spreadsheet'),
   )
+  const optionTitle = (page: KnowledgePageRecord) => {
+    const names = [page.title]
+    const seen = new Set([page.id])
+    let parentId = page.parentPageId
+    while (parentId && !seen.has(parentId)) {
+      seen.add(parentId)
+      const parent = pages.data?.find((entry) => entry.id === parentId)
+      if (!parent) break
+      names.unshift(parent.title)
+      parentId = parent.parentPageId
+    }
+    return names.join(' / ')
+  }
   return (
     <div className="grid gap-3">
       <QueryState errorLabel={t('documentPicker.loadError')} loadingLabel={t('documentPicker.loadingSpaces')} query={spaces.query}>
@@ -50,7 +65,8 @@ export const KnowledgeDocumentPicker = ({
               onSelect({ spaceId: selectedSpace })
             }} value={sharedRoot ? `shared:${sharedRoot}` : spaceId}>
               <option value="">{t('documentPicker.chooseSpace')}</option>
-              {spaces.items.map((space) => <option key={space.id} value={space.id}>{space.name}</option>)}
+              {spaces.items.map((space) => <option key={space.id} value={space.id}>{projectNames.has(space.projectId) && space.visibility !== 'private'
+                ? `${projectNames.get(space.projectId)} / ${space.name}` : space.name}</option>)}
               {sharedRows.length ? <optgroup label={finder('sharedWithMe')}>
                 {sharedRows.map((row) => <option key={row.id} value={`shared:${row.id}`}>{row.title}</option>)}
               </optgroup> : null}
@@ -61,6 +77,8 @@ export const KnowledgeDocumentPicker = ({
             onClick={() => void shared.fetchNextPage()} type="button">{finder('loadMore')}</button> : null}
         </>}
       </QueryState>
+      {mode === 'any' ? <QueryState errorLabel={t('documentPicker.loadError')}
+        loadingLabel={t('documentPicker.loadingSpaces')} query={shared}>{() => null}</QueryState> : null}
       {spaceId ? <QueryState errorLabel={t('documentPicker.loadError')} loadingLabel={t('documentPicker.loadingDocuments')} query={pages}>
         {() => <FormField label={label}>
           <Select disabled={disabled} onChange={(event) => onSelect({
@@ -68,7 +86,7 @@ export const KnowledgeDocumentPicker = ({
           })} value={selectedId ?? ''}>
             <option value="">{mode === 'folder' ? t('documentPicker.spaceRoot')
               : mode === 'any' ? t('documentPicker.chooseItem') : t('documentPicker.chooseFile')}</option>
-            {options.map((page) => <option key={page.id} value={page.id}>{page.title}</option>)}
+            {options.map((page) => <option key={page.id} value={page.id}>{optionTitle(page)}</option>)}
           </Select>
         </FormField>}
       </QueryState> : null}
