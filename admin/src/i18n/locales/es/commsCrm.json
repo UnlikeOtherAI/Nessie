@@ -1234,7 +1234,7 @@
     },
     "health": {
       "ok": "Vigilando los nuevos cambios guardados.",
-      "unavailable": "DeepCRM no está disponible. La vigilancia lo volverá a intentar automáticamente.",
+      "unavailable": "No se pudieron comprobar los cambios. La vigilancia lo volverá a intentar automáticamente.",
       "needs_sign_in": "La vigilancia se detuvo porque hay que renovar tu acceso a esta ficha. Guarda y reanuda para iniciarla de nuevo.",
       "agent_unavailable": "El agente elegido no está disponible. Elige otro agente o un mensaje para ti.",
       "criteria_unavailable": "La comprobación del modelo necesita atención. Revisa el acceso al modelo o los criterios y vuelve a guardar."

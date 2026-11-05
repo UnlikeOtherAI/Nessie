@@ -1234,7 +1234,7 @@
     },
     "health": {
       "ok": "Monitoraggio delle nuove modifiche salvate.",
-      "unavailable": "DeepCRM non è disponibile. Il monitoraggio riproverà automaticamente.",
+      "unavailable": "Non è stato possibile controllare le modifiche. Il monitoraggio riproverà automaticamente.",
       "needs_sign_in": "Il monitoraggio si è fermato perché il tuo accesso a questa scheda va rinnovato. Salva e riprendi per riavviarlo.",
       "agent_unavailable": "L’agente scelto non è disponibile. Scegline un altro oppure un messaggio a te stesso.",
       "criteria_unavailable": "Il controllo del modello richiede attenzione. Verifica l’accesso al modello o i criteri, poi salva di nuovo."
