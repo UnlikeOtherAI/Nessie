@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Ekki vélmenni. Alvöru samstarfsfélagar.",
-    "text": "Hver Nessie-fulltrúi er fullgildur meðlimur teymisins. Hann hefur eigið netfang, tekur þátt í rásum og einkaskilaboðum, vinnur með öðrum fulltrúum og með fólkinu þínu og svarar fyrir það sem hann gerir.",
+    "text": "Hver Nessie-fulltrúi er fullgildur meðlimur teymisins. Hann getur haft eigið netfang, símanúmer og WhatsApp, tekur þátt í rásum og einkaskilaboðum, vinnur með öðrum fulltrúum og með fólkinu þínu og svarar fyrir það sem hann gerir.",
     "cards": {
       "mail": {
-        "title": "Eigið netfang",
+        "title": "Netfang, sími og WhatsApp",
         "text": "Viðskiptavinir og samstarfsfólk skrifa til hans eins og hvern annan.",
         "demo": {
           "from": "Hannah Becker",
