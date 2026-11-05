@@ -28,14 +28,14 @@ test('watch labels bind the human read and distinguish terminal records from den
     return answer
   })
   const complete = (record: Record<string, unknown>): McpToolResult => ({
-    content: [], structuredContent: { record },
+    isError: false, content: [], structuredContent: { record },
   })
   assert.equal(await read(complete({ id: watch.recordId, display_name: 'Current business' })), 'Current business')
   for (const code of ['NOT_FOUND', 'ERASED'])
     assert.equal(await read({ isError: true, content: [], structuredContent: { code } }), null)
   for (const code of ['POLICY_DENIED', 'APPROVAL_REQUIRED', 'UNAUTHORIZED'])
     await assert.rejects(read({ isError: true, content: [], structuredContent: { code } }))
-  await assert.rejects(read({ content: [] }), 'a missing structured response is not a missing record')
+  await assert.rejects(read({ isError: false, content: [] }), 'a missing structured response is not a missing record')
   const survivor = { id: randomUUID(), display_name: 'Do not forward this survivor label' }
   await assert.rejects(read(complete(survivor)), /CRM_WATCH_RECORD_MISMATCH/)
   await assert.rejects(read(complete({ ...survivor, redirected_from: randomUUID() })), /CRM_WATCH_RECORD_MISMATCH/)
