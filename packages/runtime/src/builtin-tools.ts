@@ -33,6 +33,7 @@ import { BROWSER_TOOL_DEFINITIONS } from './builtin-browser-tools.js'
 import { KELPIE_TOOL_DEFINITIONS } from './builtin-kelpie-tools.js'
 import { COMMS_TOOL_DEFINITIONS } from './builtin-comms-tools.js'
 import { CLIENTS_TOOL_DEFINITIONS } from './builtin-clients-tools.js'
+import { CLIENTS_MANAGEMENT_TOOL_DEFINITIONS } from './builtin-clients-management-tools.js'
 import { SOCIAL_TOOL_DEFINITIONS } from './builtin-social-tools.js'
 import { NEWSLETTER_TOOL_DEFINITIONS } from './builtin-newsletter-tools.js'
 import { CLIENTS_SERVICE_TOOL_DEFINITIONS, EMAIL_ACCOUNT_TOOL_DEFINITIONS } from './builtin-email-account-tools.js'
@@ -464,6 +465,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...GOOGLE_TOOL_DEFINITIONS,
   ...MAILBOX_TOOL_DEFINITIONS,
   ...CLIENTS_TOOL_DEFINITIONS,
+  ...CLIENTS_MANAGEMENT_TOOL_DEFINITIONS,
   ...SOCIAL_TOOL_DEFINITIONS,
   ...NEWSLETTER_TOOL_DEFINITIONS,
   MAIL_PRESENT_TOOL_DEFINITION,

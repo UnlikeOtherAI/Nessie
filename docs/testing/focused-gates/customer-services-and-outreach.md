@@ -13,6 +13,12 @@ Typed CRM record adapters use `test:mcp-crm --filter=@nessie/api` through Turbo
 with a migrated `DATABASE_URL` exported. The actual SDK drives the canonical
 record service; native provider responses are controlled, while team admission,
 scope refusals, revision guards and value-free audit writes use PostgreSQL.
+`test:clients-management` through Turbo on `@nessie/schemas`, `@nessie/worker`
+and `@nessie/api`, with `DATABASE_URL` exported, verifies internal management
+schemas/discovery, customer-wake/source refusals, live PA admission and the same
+saved template read through the actual public MCP SDK. The API gate also runs
+canonical record-watch and follow-up database cases. Existing UI homes remain
+Clients → Outreach, Tasks and the record eye control; these adapters add no UI.
 
 Outreach batches and message templates follow [outreach](../../standards/outreach.md#verification):
 `test:outreach` through Turbo on `@nessie/schemas`, `@nessie/team-admin`, `@nessie/api`,
