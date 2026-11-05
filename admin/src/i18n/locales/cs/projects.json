@@ -530,7 +530,7 @@
     "copyWarning": "Vytvořit kopii „{{name}}“ v projektu tohoto úkolu? Kopii budou moci číst všichni, kdo mají přístup k projektu. Bude obsahovat aktuální obsah včetně souborů uvnitř složky. Pozdější změny originálu ani jeho historie verzí se nepřenesou.",
     "makeCopy": "Vytvořit kopii",
     "copying": "Kopírování…",
-    "linkError": "Odkaz na dokument se nepodařilo přidat. Zkuste to znovu.",
+    "linkError": "Odkaz na dokument se nepodařilo upravit. Zkuste to znovu.",
     "loadLinksError": "Odkazované dokumenty se nepodařilo načíst.",
     "linkUnavailable": "Nedostupné",
     "linked": "Odkaz",

@@ -20,22 +20,31 @@ export const createDocumentLinksFixture = (taskId: string, params: URLSearchPara
   })
   const pages = [page(11, 'Team handbook', SPACE, 'document'), page(12, 'Release notes', SPACE, 'folder'),
     page(13, 'Project forecast', SPACE, 'spreadsheet'), page(21, 'Customer research', PRIVATE, 'folder')]
+  pages.push({ ...page(14, 'November release', SPACE, 'document'), parentPageId: id(12) })
   const links: TaskLinkedDocument[] = []
   let failCopy = params.has('copyFail')
   let failLink = params.has('linkFail')
   let queuedCopy: typeof pages[number] | undefined
   let progressReads = 0
   const linkPath = `/api/knowledge-base/tasks/${taskId}/links`
-  const spaces = [{ id: SPACE, name: 'Team knowledge', projectId: PROJECT, visibility: 'organization' },
+  const spaces = [{ id: SPACE, name: 'Team knowledge', projectId: PROJECT, visibility: 'organization', canWrite: false },
     { id: PRIVATE, name: 'My Documents', projectId: PROJECT, visibility: 'private' }]
   const handles = (path: string) => path.startsWith(linkPath) || path.startsWith('/api/knowledge-base/spaces')
     || path.startsWith('/api/knowledge-base/transfers') || path === '/api/knowledge-base/shared-with-me'
-    || path === '/api/knowledge-base/root'
+    || path === '/api/knowledge-base/root' || path.startsWith('/api/knowledge-base/pages/')
   const get = (path: string) => {
     if (path === linkPath) return structuredClone(links)
     if (path === '/api/knowledge-base/spaces') return spaces
     if (path === '/api/knowledge-base/root') return { personal: null, projects: [], shared: [], agentHomes: [] }
     if (path === '/api/knowledge-base/shared-with-me') return []
+    if (path.startsWith('/api/knowledge-base/pages/')) {
+      const selected = pages.find((entry) => entry.id === path.split('/')[4])
+      if (path.endsWith('/directory')) return selected ?? null
+      return selected ? { ...selected, latestVersion: { id: id(90), versionNumber: 1,
+        body: '<p>Current handbook content from the linked document.</p>', createdAt: selected.createdAt,
+        authorId: selected.createdBy, authorType: 'user', origin: 'user_authored', changeComment: null,
+        bodyRef: null, attachmentId: null, sourceContentHash: null, trust: 'explicitly_confirmed' } } : null
+    }
     if (path.startsWith('/api/knowledge-base/transfers/')) {
       const done = ++progressReads > 1
       if (done && queuedCopy) { addCopy(queuedCopy); queuedCopy = undefined }

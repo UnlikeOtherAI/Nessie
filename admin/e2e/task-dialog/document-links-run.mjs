@@ -13,17 +13,25 @@ const server = await startAdmin()
 const browser = await launchBrowser()
 const errors = []
 try {
-  for (const [device, viewport] of Object.entries({ desktop: { width: 1280, height: 900 }, mobile: { width: 390, height: 844 } })) {
+  const viewports = { desktop: { width: 1280, height: 900 }, mobile: { width: 390, height: 844 } }
+  for (const [device, viewport] of Object.entries(viewports)) {
     const context = await browser.newContext({ viewport, reducedMotion: 'reduce' })
     await context.route('**/api/**', (route) => route.fulfill({ status: 401, contentType: 'application/json',
       body: '{"error":{"message":"signed out"}}' }))
     const page = await context.newPage()
     page.setDefaultTimeout(30_000)
     page.setDefaultNavigationTimeout(180_000)
-    page.on('pageerror', (error) => errors.push(error.message))
+    page.on('pageerror', (error) => { errors.push(error.message); console.error(error.message) })
     const open = async (query = '') => {
       await page.goto(`${ADMIN_URL}/e2e/task-dialog/index.html?scenario=editable&${query}`)
-      await page.getByTestId('task-documents').getByText('Profiling notes', { exact: true }).waitFor()
+      try {
+        await page.getByTestId('task-documents').getByText('Profiling notes', { exact: true }).waitFor()
+      } catch (error) {
+        await page.screenshot({ path: resolve(shots, 'failure-' + device + '.png') })
+        console.error(await page.locator('body').innerText())
+        console.error(server.output().slice(-3000))
+        throw error
+      }
     }
     const docs = page.getByTestId('task-documents')
     const capture = async (state) => {
@@ -50,7 +58,7 @@ try {
     await docs.getByRole('button', { name: 'Release notes Linked', exact: true }).waitFor()
     await capture('linked')
     await docs.getByRole('button', { name: 'Remove link to Team handbook' }).click()
-    assert.equal(await docs.getByRole('button', { name: 'Team handbook Linked', exact: true }).count(), 0)
+    await docs.getByRole('button', { name: 'Team handbook Linked', exact: true }).waitFor({ state: 'hidden' })
     // The original remains in the picker after unlinking.
     picker = await select('Team knowledge', 'Team handbook')
     await picker.getByRole('button', { name: 'Cancel', exact: true }).click()
@@ -61,11 +69,11 @@ try {
     assert.match(await picker.innerText(), /Later changes.*version history/)
     await capture('copy-warning')
     await picker.getByRole('button', { name: 'Cancel', exact: true }).click()
-    assert.equal(await docs.getByRole('button', { name: 'Customer research', exact: true }).count(), 0)
+    assert.equal(await docs.getByRole('button', { name: /^Customer research\b/ }).count(), 0)
     picker = await select('My Documents', 'Customer research')
     await picker.getByRole('button', { name: 'Link', exact: true }).click()
     await picker.getByRole('button', { name: 'Make a copy', exact: true }).click()
-    await docs.getByRole('button', { name: 'Customer research', exact: true }).waitFor()
+    await docs.getByRole('button', { name: /^Customer research\b/ }).waitFor()
     await capture('copied')
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no page overflow')
 
@@ -86,7 +94,7 @@ try {
     await picker.getByRole('button', { name: 'Make a copy', exact: true }).click()
     await picker.getByText('Copying…', { exact: true }).waitFor()
     await capture('copy-progress')
-    await docs.getByRole('button', { name: 'Customer research', exact: true }).waitFor()
+    await docs.getByRole('button', { name: /^Customer research\b/ }).waitFor()
 
     await open('unavailable=1')
     picker = await select('Team knowledge', 'Team handbook')
@@ -95,6 +103,18 @@ try {
     await unavailable.waitFor()
     assert.equal(await unavailable.isDisabled(), true)
     await capture('unavailable')
+
+    await open()
+    picker = await select('Team knowledge', 'Team handbook')
+    await picker.getByRole('button', { name: 'Link', exact: true }).click()
+    await docs.getByRole('button', { name: 'Team handbook Linked', exact: true }).click()
+    await page.getByTestId('linked-document-destination')
+      .getByText('Current handbook content from the linked document.', { exact: true }).waitFor()
+    await open()
+    picker = await select('Team knowledge', 'Release notes')
+    await picker.getByRole('button', { name: 'Link', exact: true }).click()
+    await docs.getByRole('button', { name: 'Release notes Linked', exact: true }).click()
+    await page.getByTestId('linked-document-destination').getByText('November release', { exact: true }).first().waitFor()
     await context.close()
   }
   assert.deepEqual(errors, [], 'no uncaught browser errors')

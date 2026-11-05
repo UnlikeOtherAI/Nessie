@@ -528,7 +528,7 @@
     "copyWarning": "¿Crear una copia de «{{name}}» en el proyecto de esta tarea? Todas las personas con acceso al proyecto podrán leer la copia. Contendrá el contenido actual, incluidos los archivos de una carpeta. Los cambios posteriores del original y su historial de versiones no se transferirán.",
     "makeCopy": "Crear una copia",
     "copying": "Copiando…",
-    "linkError": "No se pudo vincular el documento. Inténtalo de nuevo.",
+    "linkError": "No se pudo actualizar el enlace al documento. Inténtalo de nuevo.",
     "loadLinksError": "No se pudieron cargar los documentos vinculados.",
     "linkUnavailable": "No disponible",
     "linked": "Vinculado",

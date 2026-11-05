@@ -140,6 +140,9 @@ export const removeTaskDocumentLink = async (
 ): Promise<void> => {
   const task = await requireTask(context, taskId, true)
   await context.prisma.$transaction(async (tx) => {
+    await tx.$queryRaw(Prisma.sql`SELECT id FROM tasks WHERE id = ${task.id}::uuid FOR UPDATE`)
+    const current = await tx.task.findUnique({ where: { id: task.id }, select: { projectId: true } })
+    if (current?.projectId !== task.projectId) throw new TaskDocumentLinkError('NOT_FOUND')
     const removed = await tx.taskDocumentLink.deleteMany({ where: { taskId, pageId } })
     if (removed.count) await writeAuditEntryInTransaction(tx, {
       organizationId: context.actor.organizationId, projectId: task.projectId, teamId: context.actor.teamId,

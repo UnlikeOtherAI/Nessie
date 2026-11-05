@@ -347,7 +347,7 @@ test('GET /tasks/:taskId/pages returns the page envelope shape', async () => {
   const payload = response.json() as { data: unknown[] }
   assert.deepEqual(payload.data, [])
   assert.deepEqual(ticketPageQueries, [{
-    OR: [{ taskId }, { parentPageId: folderId }],
+    taskId,
     organizationId,
     projectId,
     spaceId: docsSpaceId,

@@ -1,4 +1,5 @@
 import { createDocumentLinksFixture } from './document-links-fixture'
+import { DocumentLinksNavigation } from './document-links-navigation'
 import { BackProbe } from './back-fixture'
 import { createFixtureComment, createFixtureComments } from './comments-fixture'
 import { applyDelegatedFixture } from './delegated-fixture'
@@ -485,7 +486,7 @@ createRoot(document.getElementById('root')!).render(
             <LocalBackProvider>
               <BackProbe />
               <div data-ready="true" style={{ background: 'var(--main)', minHeight: '100vh' }}>
-                <Scenario />
+                <DocumentLinksNavigation><Scenario /></DocumentLinksNavigation>
               </div>
             </LocalBackProvider>
           </MemoryRouter>

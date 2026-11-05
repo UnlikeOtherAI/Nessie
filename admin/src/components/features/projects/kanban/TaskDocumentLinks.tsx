@@ -4,7 +4,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faLink, faXmark, faFolder } from '@fortawesome/free-solid-svg-icons'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTaskDocumentLinks, useRemoveTaskDocumentLink } from '../../../../facades/knowledge/task-document-links'
-import { formErrorMessage } from '../../../../facades/forms/form-errors'
 
 export const TaskDocumentLinks = ({ taskId, canEdit }: { taskId: string; canEdit: boolean }) => {
   const { t } = useTranslation('projects')
@@ -32,7 +31,7 @@ export const TaskDocumentLinks = ({ taskId, canEdit }: { taskId: string; canEdit
         className="flex h-11 w-11 shrink-0 items-center justify-center text-[color:var(--tx3)]"
         disabled={remove.isPending} onClick={() => {
           setError(undefined)
-          remove.mutate(pageId, { onError: (cause) => setError(formErrorMessage(cause, t('taskDocuments.linkError'))) })
+          remove.mutate(pageId, { onError: () => setError(t('taskDocuments.linkError')) })
         }} type="button"><FontAwesomeIcon icon={faXmark} /></button> : null}
     </div>)}
     {error ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
