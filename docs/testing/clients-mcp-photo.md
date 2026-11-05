@@ -101,3 +101,8 @@ MCP. Also verify a third author's private source refuses without a CRM write.
 Schema changes still require the exact human approval and live administrator
 authority. Template/outreach/profile private writes remain a separately
 reported limitation until their own exact disclosure path is implemented.
+
+The exact-write fixtures also cover request deletion during judgement, current
+source-admission revocation and server-resolved native display-name/anchor
+changes before consumption. Real target reads retain their separate registry,
+human/team and native visibility checks; no model-supplied label is admitted.

@@ -466,7 +466,10 @@ export const authorizeToolExecution = async (
       channelId: context.channel.id, organizationId: context.channel.organizationId,
       teamId: context.channel.owningTeamId ?? toolActorContext.tenant.teamId ?? '',
       toolCallId, toolName, args: executionArgs, sources: context.consumedSources,
-      liveRequester: auth.liveRequester === true, parentAgentId: auth.parentAgentId, runUtility: auth.runUtility })
+      liveRequester: auth.liveRequester === true, parentAgentId: auth.parentAgentId, runUtility: auth.runUtility,
+      assertSourcesCurrent: context.captureContextSourceReceipts
+        ? async () => { await context.captureContextSourceReceipts!() } : undefined,
+      clientsIdentityOperation: hooks.clientsIdentityOperation })
   if (crmDisclosure.status === 'denied') return { decision: 'deny', result: toolDeniedResult(toolName, args, {
     message: 'This CRM write needs an exact request from the person who authored its private sources.',
     reason: 'private_conversation_disclosure_required',

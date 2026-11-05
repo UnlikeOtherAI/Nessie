@@ -376,7 +376,14 @@ Authorization is a non-serializable, one-use worker capability, expiring after
 running invocation, selected team/DeepCRM authority, actor and UOA request,
 tool call, operation, values, authority/schema/record revisions and full current
 source basis. Immediately before API dispatch it rechecks the original raw
-human author/content, invocation, authority and unchanged call/source binding.
+human author/content and non-deletion, invocation, authority and unchanged
+call/source binding. It also calls the context controller's current-receipt
+capture/admission, which revalidates retained message/document access and
+versions through `authorizeContextSources`. Canonical `clients_crm_read` resolves
+the native object schema and, for updates, the permitted record display name,
+id and current revision. Those server-read facts enter the judgement and are
+read and compared again on consumption. A model-supplied target label cannot
+substitute for that anchor; a revoked read grant closes the write path too.
 The API still rechecks live human authority and native policy/conflicts. No
 general team-write exemption, message-sharing flag or durable grant is minted.
 Private-source template/outreach/profile writes retain their existing refusal;

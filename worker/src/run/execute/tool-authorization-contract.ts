@@ -86,6 +86,7 @@ export type ToolAuthorizationAuditEmitter = (
 
 export type ToolAuthorizationHooks = {
   deepWaterHandoffGuard: DeepWaterHandoffGuard
+  clientsIdentityOperation?: (request: import('@nessie/schemas').CommsContactAgentRequest) => Promise<unknown>
   /** One bounded utility-model review, supplied by the caller that owns metering. */
   reviewProposedAction?: (input: {
     args: Record<string, unknown>

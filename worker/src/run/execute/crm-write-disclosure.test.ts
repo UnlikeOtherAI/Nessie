@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
+import { parseOrganizationId, parseTeamId, type AuthorizedActionContext,
+  type CommsContactAgentRequest } from '@nessie/schemas'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { authorizeCrmWriteDisclosure, consumeCrmWriteDisclosure,
   type CrmWriteDisclosureCall } from './crm-write-disclosure.js'
@@ -38,24 +39,39 @@ const fixture = () => {
       record: { authorityVersion, schemaVersion: 'schema-1', values: { name: 'Falkirk photo test', hours } } } }
   const current = {
     request: { role: 'user', userId: USER, agentId: null, onBehalfOfUserId: null, metadata: {} as unknown,
-      content: 'Ulož prosím otevírací dobu z mojí fotky pro testovací kavárnu ve Falkirku.' },
+      content: 'Ulož prosím otevírací dobu z mojí fotky pro testovací kavárnu ve Falkirku.',
+      deletedAt: null as Date | null },
     run: { id: RUN, agentId: AGENT, threadId: OTHER, triggerMessageId: MESSAGE }, running: true,
     authority: { id: 'authority-1', provider: 'deepcrm', updatedAt: new Date(authorityVersion) },
-    prompts: [] as string[], now: 1_000,
+    prompts: [] as string[], now: 1_000, sourcesAllowed: true,
+    schema: { kind: 'businesses', teamId: TEAM, provider: 'deepcrm', objectType: 'company',
+      nameField: 'name', authorityVersion, schemaVersion: 'schema-1', authorityId: 'authority-1',
+      objectId: 'company-native-id', canConfigure: false, fields: [] },
+    record: { id: 'cafe-1', displayName: 'Native Falkirk café', version: '7', values: {}, redactedKeys: [] },
   }
   const prisma = {
     message: { findFirst: async ({ where }: { where: { id: string; threadId: string } }) =>
-      where.id === MESSAGE && where.threadId === OTHER ? current.request : null },
+      where.id === MESSAGE && where.threadId === OTHER && current.request.deletedAt === null ? current.request : null },
     run: { findFirst: async () => current.running ? current.run : null },
     commsCrmAuthority: { findUnique: async ({ where }: { where: { organizationId_teamId: {
       organizationId: string; teamId: string } } }) => where.organizationId_teamId.organizationId === ORG
         && where.organizationId_teamId.teamId === TEAM ? current.authority : null },
   } as unknown as PrismaClient
+  const assertSourcesCurrent = async () => {
+    if (!current.sourcesAllowed) throw new Error('An admitted message was revoked or changed.')
+  }
+  const clientsIdentityOperation = async (request: CommsContactAgentRequest) => {
+    assert.equal(request.actorContext.actionContext.toolId, 'clients_crm_read')
+    if (request.action.operation !== 'client_management') throw new Error('unexpected operation')
+    const read = request.action.management.input
+    return read.action === 'get' ? { schema: current.schema, record: current.record } : current.schema
+  }
   const mint = (changes: Partial<Parameters<typeof authorizeCrmWriteDisclosure>[0]> = {}) =>
     authorizeCrmWriteDisclosure({ ...call, prisma, liveRequester: true, parentAgentId: null,
+      assertSourcesCurrent, clientsIdentityOperation,
       now: () => current.now, runUtility: async prompt => { current.prompts.push(prompt); return '{"write":true}' },
       ...changes })
-  return { call, current, sources, mint, prisma }
+  return { call, current, sources, mint, prisma, assertSourcesCurrent, clientsIdentityOperation }
 }
 
 test('one explicit human task authorizes exact structured CRM values once, with no serializable grant', async () => {
@@ -113,7 +129,8 @@ test('preflight grants no permit; dispatch judges exact values after ordinary ga
   const f = fixture()
   const context = { agent: { id: AGENT, agentKind: 'personal_assistant', parentAgentId: null },
     task: { id: OTHER }, run: { id: RUN, threadId: OTHER, triggerMessageId: MESSAGE }, channel: { id: CHANNEL,
-      organizationId: ORG, owningTeamId: TEAM }, consumedSources: f.sources } as unknown as RunContext
+      organizationId: ORG, owningTeamId: TEAM }, consumedSources: f.sources,
+    captureContextSourceReceipts: async () => { await f.assertSourcesCurrent(); return [] } } as unknown as RunContext
   const auth = { agentKind: 'personal_assistant' as const, allowedToolIds: new Set([f.call.toolName]),
     resolvedBuiltinToolIds: new Set([f.call.toolName]), maySuspendForApproval: false, liveRequester: true,
     parentAgentId: null, toolPolicy: null, resumeState: { actorContext: f.call.actorContext,
@@ -122,7 +139,7 @@ test('preflight grants no permit; dispatch judges exact values after ordinary ga
     } }
   const prisma = { ...f.prisma, policyRule: { findMany: async () => [] } }
   const hooks = { deepWaterHandoffGuard: { suppressBuiltin: async () => false } as never,
-    emitAudit: async () => undefined }
+    clientsIdentityOperation: f.clientsIdentityOperation, emitAudit: async () => undefined }
   const prepare = await authorizeToolExecution(prisma as never, f.call.actorContext, context,
     f.call.toolName, f.call.args, f.call.toolCallId, { ...auth, consumeApprovalProof: false }, hooks)
   assert.equal(prepare.decision, 'allow')
@@ -194,10 +211,13 @@ test('exact target, values, record/schema versions and invocation identity canno
 
 test('dispatch rechecks the request, running invocation, authority and admitted source versions', async () => {
   for (const mutate of [
+    (f: ReturnType<typeof fixture>) => { f.current.request.deletedAt = new Date() },
     (f: ReturnType<typeof fixture>) => { f.current.request.content += ' changed' },
     (f: ReturnType<typeof fixture>) => { f.current.request.metadata = { delegatedByAgentId: AGENT } },
     (f: ReturnType<typeof fixture>) => { f.current.running = false },
     (f: ReturnType<typeof fixture>) => { f.current.authority.updatedAt = new Date('2026-11-05T09:00:00Z') },
+    (f: ReturnType<typeof fixture>) => { f.current.sourcesAllowed = false },
+    (f: ReturnType<typeof fixture>) => { f.current.schema.objectId = 'another-native-object' },
     (f: ReturnType<typeof fixture>) => { f.sources.recordAdmittedVersion!({ kind: 'message', id: MESSAGE,
       version: '2', hash: 'changed' }) },
   ]) {
@@ -206,6 +226,32 @@ test('dispatch rechecks the request, running invocation, authority and admitted 
     if (admission.status === 'authorized')
       assert.equal(await consumeCrmWriteDisclosure(admission.permit, f.call), false)
   }
+})
+
+test('a withdrawn request cannot mint a capability before or during the model judgement', async () => {
+  const before = fixture(); before.current.request.deletedAt = new Date()
+  assert.equal((await before.mint()).status, 'denied')
+  assert.equal(before.current.prompts.length, 0)
+  const during = fixture()
+  assert.equal((await during.mint({ runUtility: async () => {
+    during.current.request.deletedAt = new Date(); return '{"write":true}'
+  } })).status, 'denied')
+})
+
+test('named-record judgement uses a permitted native label/version and dispatch re-reads that anchor', async () => {
+  const f = fixture()
+  f.call.args = { ...f.call.args, action: 'update', object: { kind: 'businesses', recordId: 'cafe-1' },
+    record: { ...(f.call.args.record as object), version: '7' } }
+  const grant = await f.mint()
+  assert.equal(grant.status, 'authorized')
+  assert.match(f.current.prompts[0]!, /Native Falkirk café/)
+  assert.match(f.current.prompts[0]!, /company-native-id/)
+  f.current.record.displayName = 'Another café'
+  if (grant.status === 'authorized') assert.equal(await consumeCrmWriteDisclosure(grant.permit, f.call), false)
+  const noRead = fixture()
+  assert.equal((await noRead.mint({ clientsIdentityOperation: async () => {
+    throw new Error('Read grant revoked')
+  } })).status, 'denied')
 })
 
 test('expiry is absolute, one-use and cannot be renewed by rewinding the test clock', async () => {
