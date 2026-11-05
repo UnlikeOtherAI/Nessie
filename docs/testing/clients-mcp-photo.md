@@ -43,6 +43,14 @@ read-only scopes, foreign teams, stale versions, nonwritable fields and native
 approval states. The native provider response is controlled in that gate; it
 does not establish the live photo result.
 
+The canonical internal typed record writer is `clients_crm_record_write`;
+`clients_crm_schema_write` defines a typed hours field through the same product
+writer as Fields, including its presentation metadata. Read via
+`clients_crm_read`, not a guessed static record schema. Test requester-private
+read provenance and the exact CRM-write disclosure admission as well as native
+policy/revision checks. The separate profile tools retain deliberate reviewed
+administration and cannot accept native continuations.
+
 Pair a test program through the normal device or OAuth flow. Keep credentials
 in memory and out of logs. Call the real `/mcp` endpoint with the SDK, discover
 tools with `tools/list`, and perform the same work the UI exercises:

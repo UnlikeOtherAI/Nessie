@@ -100,7 +100,7 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
   }
   const { client, call } = await connect(['clients_read', 'clients_write'])
   const listed = await client.listTools()
-  assert.equal(listed.tools.filter(tool => tool.name.startsWith('nessie_clients_crm_')).length, 16)
+  assert.equal(listed.tools.filter(tool => tool.name.startsWith('nessie_clients_crm_')).length, 24)
   const selected = { kind: 'businesses', objectId: 'company-object' }
   const schema = (await call('schema_get', selected)).payload
   assert.equal(schema.authorityVersion, authority.updatedAt.toISOString())

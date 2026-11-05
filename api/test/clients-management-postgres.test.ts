@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { ClientsManagementOperationSchema, type CommsContactAgentRequest } from '@nessie/schemas'
+import { createCommsContactAgentOperation } from '../src/services/comms/contacts/agent-operations.js'
+import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
+import { prepareClientsManagementActor } from '../src/services/comms/clients-management-authority.js'
+import { createMcpClientsRuntime } from '../src/mcp/clients-runtime.js'
+import { buildNessieMcpServer } from '../src/mcp/server.js'
+import type { McpToolContext } from '../src/mcp/tool-context.js'
+import { commsStagesReaderFor } from '../src/routes/comms/overview.js'
+import { outreachWorld } from './outreach-fixture.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('a live PA prepares native outreach wording and public MCP reads the same saved template', async t => {
+  const world = await outreachWorld(t)
+  const { prisma, seed, deps } = world
+  const home = await ensurePersonalAssistantBootstrap(prisma, { organizationId: seed.organizationId,
+    teamId: seed.teamA, userId: seed.manager.id })
+  const trigger = await prisma.message.create({ data: { threadId: home.threadId,
+    userId: seed.manager.id, role: 'user', content: 'Ulož mi prosím páteční text.' } })
+  const run = await prisma.run.create({ data: { agentId: home.agentId, threadId: home.threadId,
+    triggerMessageId: trigger.id, status: 'running' } })
+  for (const toolId of ['clients_template_manage', 'clients_crm_watch']) await prisma.toolRegistryEntry.create({ data: {
+    organizationId: seed.organizationId, scopeKey: 'builtin', toolId, builtin: true, enabled: true,
+    handlerKind: 'builtin', label: toolId, description: 'Isolated management fixture', safe: false,
+  } })
+  const actor = { ...world.actor(), actionContext: { ...world.actor().actionContext,
+    agentId: home.agentId, toolId: 'clients_template_manage', channelId: home.channelId } }
+  const request = (input: unknown): CommsContactAgentRequest => ({ agentId: home.agentId, runId: run.id,
+    actorContext: actor, action: ClientsManagementOperationSchema.parse({ operation: 'client_management',
+      management: { tool: 'clients_template_manage', input } }) })
+  const execute = createCommsContactAgentOperation(deps)
+  const created = await execute(request({ action: 'template_create', template: {
+    name: 'Páteční časy — Falkirk', purpose: 'service', defaultLanguage: 'cs',
+    variants: [{ channel: 'sms', language: 'cs', body: 'Čau {{first_name}}, v pátek otvíráme.' }],
+  } })) as { template: { id: string; variants: { body: string }[] } }
+  assert.equal(created.template.variants[0]?.body, 'Čau {{first_name}}, v pátek otvíráme.')
+  const updated = await execute(request({ action: 'template_update', templateId: created.template.id,
+    patch: { name: 'Falkirk — pátek', archived: true } })) as { template: { archivedAt: string | null } }
+  assert.ok(updated.template.archivedAt)
+  await execute(request({ action: 'template_update', templateId: created.template.id, patch: { archived: false } }))
+  const clients = createMcpClientsRuntime(deps, { meta: null, sms: null, stages: commsStagesReaderFor(deps) })
+  const context = { actorContext: world.actor(), prisma, scopes: ['clients_read'], clients } as McpToolContext
+  const server = buildNessieMcpServer({ teams: [], contextIn: async () => ({ context }) })
+  const client = new Client({ name: 'clients-parity-proof', version: '1' })
+  const [caller, service] = InMemoryTransport.createLinkedPair()
+  await server.connect(service)
+  await client.connect(caller)
+  t.after(async () => { await client.close(); await server.close() })
+  const result = await client.callTool({ name: 'nessie_clients_template_get',
+    arguments: { templateId: created.template.id } })
+  assert.equal(result.isError, false)
+  const saved = JSON.parse((result.content as { text: string }[])[0]!.text).template
+  assert.equal(saved.name, 'Falkirk — pátek')
+  assert.equal(saved.archivedAt, null)
+  assert.equal(saved.variants[0]?.body, 'Čau {{first_name}}, v pátek otvíráme.')
+  const forbiddenWrite = await client.callTool({ name: 'nessie_clients_task_create', arguments: {
+    requestId: randomUUID(), task: { title: 'Read-only must not create', dueDate: '2026-12-01T10:00:00Z',
+      assigneeUserId: seed.manager.id, clientReference: { provider: 'deepcrm', teamId: seed.teamA,
+        objectId: randomUUID(), recordId: randomUUID() } },
+  } })
+  assert.equal(JSON.parse((forbiddenWrite.content as { text: string }[])[0]!.text).scope, 'clients_write')
+  const names = (await client.listTools()).tools.map(tool => tool.name)
+  for (const name of ['task_search', 'task_list', 'task_get', 'task_people', 'task_create', 'task_change',
+    'crm_watch_targets_get', 'crm_watch_get', 'crm_watch_save']) assert.ok(names.includes(`nessie_clients_${name}`))
+  const watch = await client.callTool({ name: 'nessie_clients_crm_watch_get', arguments: { recordId: randomUUID() } })
+  assert.equal(watch.isError, false)
+  assert.deepEqual(JSON.parse((watch.content as { text: string }[])[0]!.text), { watch: null })
+  await assert.rejects(prepareClientsManagementActor(deps, { ...request({ action: 'template_get',
+    templateId: created.template.id }), actorContext: { ...actor, actionContext: { ...actor.actionContext,
+      channelId: randomUUID() } } }, 'clients_template_manage'), /CLIENTS_MANAGEMENT_FORBIDDEN/)
+  await assert.rejects(prepareClientsManagementActor(deps, { ...request({ action: 'template_list' }),
+    actorContext: { ...actor, actionContext: { ...actor.actionContext, purpose: 'clients.reply' } } },
+  'clients_template_manage'), /CLIENTS_MANAGEMENT_FORBIDDEN/)
+  await prisma.toolRegistryEntry.update({ where: { organizationId_scopeKey_toolId: {
+    organizationId: seed.organizationId, scopeKey: 'builtin', toolId: 'clients_template_manage' } },
+  data: { enabled: false } })
+  await assert.rejects(execute(request({ action: 'template_list' })), /CLIENTS_MANAGEMENT_FORBIDDEN/)
+  assert.equal(await prisma.messageTemplate.count({ where: { teamId: seed.teamA } }), 1)
+})

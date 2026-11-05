@@ -133,7 +133,8 @@ are named `nessie_<surface>_<verb>`:
   team's native objects; schema and record list/get/create/update tools expose
   typed fields, including opening hours. Fields, relationships and notes use the
   same services as Clients. Native confirmations and approvals still need a
-  person in Clients. Internal agents discover DeepCRM's native MCP tools using
+  person in Clients. `nessie_clients_task_*` handles operational follow-ups and
+  `nessie_clients_crm_watch_*` the granting person's record watches. Internal agents discover DeepCRM's native MCP tools using
   the signed-in person's UOA team. A photo task needs
   a model that can read images; [the verification journey](testing/clients-mcp-photo.md)
   checks the saved typed data instead of trusting a completion message.

@@ -601,6 +601,35 @@ refusal is the core's `OutreachError` code with its status.
   - A process without outreach services leaves its effect for another process
     to retry with the same reviewed revision. A retry never reviews new text.
 
+## Internal management tools
+
+`clients_outreach_manage` prepares drafts and reads batch, recipient and settings
+state; `clients_template_manage` creates/updates saved wording, saves/translates
+variants and submits WhatsApp wording. Both use the same API-owned application
+services as Clients and public MCP. Their canonical schemas are separate so each
+operation fits the catalogue activation budget.
+It contains no Send or Resume action: those retain the person's existing
+Clients/approval-card decision. WhatsApp submission requests provider approval
+and sends no customer message. The live schema, policy, revision and manager
+checks remain canonical.
+
+The worker sends a typed management operation through the existing internal
+Clients transport. It cannot supply a different human/team or a native MCP
+tool name. The API re-reads the running invocation, exact human trigger,
+enabled registry row and current principal. The Personal Assistant can act
+only in that person's exact home in the selected team. A shared agent needs
+an explicit tool grant and a bound, permitted project conversation. Schedules,
+customer wakes, another home and an unavailable identity authority refuse.
+Team-shared wording/settings writes retain the source-disclosure guard.
+
+The management definitions derive their catalogue JSON schemas from the
+canonical Zod inputs in the worker. The pinned conversion dependency belongs
+to the worker; it adds no native runtime dependency. Other builtin descriptors
+keep their existing serialization.
+
+Internal typed CRM records, schema and advanced profile operations use the same
+transport admission; see [CRM records](clients-crm-records.md#agent-and-public-mcp-adapters).
+
 ## Paired MCP programs
 
 Nessie's `/mcp` exposes batch list/get/create/update/review/send/cancel/resume,

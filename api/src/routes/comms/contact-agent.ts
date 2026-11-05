@@ -6,6 +6,7 @@ import { CrmRecordError } from '../../services/comms/crm-records/provider.js'
 import { createCommsContactAgentOperation } from '../../services/comms/contacts/agent-operations.js'
 import { sendContactActionError } from '../../services/comms/contacts/errors.js'
 import { sendCustomerProviderError } from './customer-read.js'
+import { outreachRouteFailure } from './outreach-context.js'
 import type { RouteDeps } from '../types.js'
 
 /** Internal worker transport. The browser routes retain their human-only gate. */
@@ -26,6 +27,7 @@ export const registerCommsContactAgentRoute = (app: FastifyInstance, deps: Route
       if (sendContactActionError(reply, error)) return reply
       if (error instanceof CrmRecordError) return sendApiError(reply, error.status, error.code, error.code)
       if (sendCustomerProviderError(reply, error)) return reply
+      if (input.action.operation === 'client_management') return outreachRouteFailure(reply, error)
       throw error
     }
   })
