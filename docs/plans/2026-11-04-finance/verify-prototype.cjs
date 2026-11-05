@@ -153,7 +153,7 @@ async function journeys(browser, mobile) {
     await page.locator('.wf-field').filter({ has: page.getByText('Amount received · GBP', { exact: true }) }).locator('input').fill('600.00');
     await click('Record £600.00 payment', 'invoice_015_paid');
     await click('Back to invoices', 'invoices');
-    assert(await page.getByText('Paid · £0.00 outstanding', { exact: true }).isVisible(), 'Paid state was lost');
+    assert(await page.getByText('Paid · £0.00 outstanding', { exact: true }).filter({visible:true}).isVisible(), 'Paid state was lost');
     await open(page, prefix + 'payment_new', true);
     await click('Link an existing transaction', 'payment_pick');
     const match = page.getByRole('button').filter({ hasText: 'Oak & Co · INV-014' });
