@@ -39,7 +39,7 @@ export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description: 'Per-call human approval covers exact field_define/update/archive or object_define arguments. '
       + 'Uses the live catalogue and authority/schema revisions. Defining typed hours also saves the product’s '
       + 'hours presentation, so UI and MCP edit the same structured values. Native admin/protected-field '
-      + 'checks and native approvals remain. Do not install a whole profile for one cafe opening-hours field.',
+      + 'checks and native approvals remain. A single typed custom field needs no whole-profile installation.',
     requiresApproval: true, inputSchema: ClientsCrmSchemaWriteInputSchema,
   },
   {
@@ -79,7 +79,7 @@ export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description: 'Deliberate machine-only administration: catalogue/status/review an advanced CRM profile. '
       + 'Ordinary people access needs no profile installation. Review exposes exact proposed changes, '
       + 'proposalHash and authority/schema revisions; present those before requesting an installation. '
-      + 'Never install a whole profile merely to save one photo. Requires normal CRM admin authority.',
+      + 'Install a whole profile only when the person requests that reviewed model. Requires CRM admin authority.',
     inputSchema: ClientsCrmProfileReadInputSchema,
   },
   {
@@ -89,7 +89,7 @@ export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'Use the reviewed proposalHash and live authority/schema revisions, or the existing setupId. '
       + 'Canonical admin checks remain. Native confirmation/approval cannot be accepted here: '
       + 'acceptContinuation:true is refused and pending setup must be reported to the person. '
-      + 'No profile UI or new identity store is created.',
+      + 'Report pending setup and its next required decision to the person.',
     requiresApproval: true, inputSchema: ClientsCrmProfileWriteInputSchema,
   },
 ]

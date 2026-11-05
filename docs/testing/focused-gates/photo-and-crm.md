@@ -13,3 +13,9 @@ Read-only CRM opening hours use the local headless
 Locations doorway and typed readback at desktop and phone widths; see
 [CRM record checks](../clients-crm-records.md). Fixtures do not establish live
 Full Send or native DeepCRM acceptance.
+
+Internal/public Clients management and exact own-source CRM write admission use
+`test:clients-management` on schemas, worker and API through Turbo, with a
+migrated `DATABASE_URL`. This includes held-tool routing, SDK discovery/readback,
+authority/scope refusals and one-use disclosure proofs; see
+[photo and MCP acceptance](../clients-mcp-photo.md#exact-own-source-crm-admission).

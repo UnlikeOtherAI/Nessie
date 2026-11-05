@@ -3,6 +3,7 @@ import { ClientsManagementOperationSchema, clientsOutreachActionWrites,
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { assertTeamWriteDestination } from './team-write-destination.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
+import { consumeCrmWriteDisclosure } from '../execute/crm-write-disclosure.js'
 
 /** Model arguments never contain the actor, team or internal transport proof. */
 export const runClientsManagementTool = async (toolName: string, context: BuiltinToolRuntimeContext,
@@ -21,7 +22,15 @@ export const runClientsManagementTool = async (toolName: string, context: Builti
     || management.tool === 'clients_crm_schema_write' || management.tool === 'clients_crm_record_write'
     || ((management.tool === 'clients_outreach_manage' || management.tool === 'clients_template_manage')
       && clientsOutreachActionWrites(management.input.action))
-  if (teamWrite) {
+  if (context.crmWriteDisclosurePermit) {
+    const consumed = context.consumedSources && await consumeCrmWriteDisclosure(context.crmWriteDisclosurePermit, {
+      actorContext: context.actorContext, agentId: context.agentId, runId: context.run.id,
+      threadId: context.run.threadId, messageId: context.run.messageId ?? '', channelId: context.channel.id,
+      organizationId: context.channel.organizationId, teamId, toolCallId: context.toolCallId ?? '',
+      toolName, args, sources: context.consumedSources,
+    })
+    if (!consumed) throw new Error('The exact CRM write authorization expired or changed. Read the record again.')
+  } else if (teamWrite) {
     assertTeamWriteDestination(context, { organizationId: context.channel.organizationId, teamId },
       'These changes are shared with the team. Restricted source content cannot be copied here.')
   }
