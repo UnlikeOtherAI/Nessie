@@ -1,7 +1,8 @@
 # Full Send CRM interface review
 
-The saved hours belong on the existing location record, reached through
-Clients → Businesses → Locations → the cafe. A new photo-processing screen,
+The saved hours belong on the existing business record, reached through
+Clients → Businesses → the cafe. A deliberate location record uses the same
+record surface through Locations. A new photo-processing screen,
 extraction log or technical status panel would add no useful decision to this
 task. The photo, the agent's answer, and independently readable record values
 are sufficient evidence.
@@ -60,7 +61,7 @@ Verification and paired screenshots are recorded below after execution.
 
 ## Round 2 — actionable setup controls
 
-**[P2, implemented; verification running] Inspecting a saved connector service clears its account and
+**[P2, fixed and verified] Inspecting a saved connector service clears its account and
 tools.** `ServiceCapabilityEditor.tsx:28–45`, `ConnectorPicker`, starts its app
 choice at an empty string even when `draft.instanceId` is saved. The only label
 is Current connection; the account picker and tool checkboxes are hidden.
@@ -77,7 +78,7 @@ explicit current-connection option when it is unavailable. Do not broaden the
 saved tool grant or create another connection-management screen. This finding
 is source-confirmed; the existing screenshot does not show its edit state.
 
-**[P2, implemented; verification running] Template fields require internal CRM keys and hide invalid
+**[P2, fixed and verified] Template fields require internal CRM keys and hide invalid
 names behind a disabled button.** `outreach-templates/FieldsSection.tsx:35–36`
 accepts CRM keys by a spelling regex; lines 91–100 show a free-text CRM field
 input and disable Add without an inline reason. Reproduction: Outreach →
@@ -253,3 +254,14 @@ accounts/tools are not rendered as choices for the next app.
 | CRM_MODEL_UNCONFIGURED · phone | ![Before](before/before-CRM_MODEL_UNCONFIGURED-390.png) | ![After](after/after-CRM_MODEL_UNCONFIGURED-390.png) |
 | CRM_MAPPING_INVALID · phone | ![Before](before/before-CRM_MAPPING_INVALID-390.png) | ![After](after/after-CRM_MAPPING_INVALID-390.png) |
 | CRM_MODEL_CONFLICT · phone | ![Before](before/before-CRM_MODEL_CONFLICT-390.png) | ![After](after/after-CRM_MODEL_CONFLICT-390.png) |
+
+The Round 2/3 focused Turbo run completed successfully on Minis at
+`d887e5e4f2`: 44/44 tasks, API outreach 33/33 and customer services 6/6,
+team-admin outreach 35/35 and customer services 5/5, plus both schema gates.
+All database cases ran against the separate migrated
+`nessie_photo_crm_ui_20261105` database; none skipped. The new custom native
+field/redaction/language-only snapshot/outage-recovery case and live connector
+rename/other-team/hidden-catalogue refusal passed. The first attempt failed
+before API execution because private pinned SDK build outputs were absent;
+a fresh run after preparing their official pinned sources passed. No old SDK
+distribution archive was substituted.
