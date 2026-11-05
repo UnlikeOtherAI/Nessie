@@ -39,7 +39,7 @@ Clients is the planned home for shared customer conversations,
 channel accounts and numbers, staff/agent ownership, grounded automatic replies,
 knowledge learning and broadcasts, with a permanent doorway to the existing
 live Mailboxes surface. Customer records use the existing DeepCRM headless
-service or a selected external CRM such as HubSpot, through one customer UI;
+service, linked automatically to the selected UOA team through one customer UI;
 Nessie does not create a competing CRM store. Existing Tasks, agents, documents,
 dashboards and navigation remain the owning systems. The
 [Clients plan](plans/2026-09-28-comms/overview.md) records the inspected Respond.io
@@ -54,13 +54,25 @@ observations, addresses, socials and custom schemas, preserving provider authori
 The [navigation review](plans/2026-09-28-comms/navigation-review.md) records the
 user-job audit, independent reviews and their concrete corrections.
 
-The customer-data scope includes reviewed HubSpot ↔ DeepCRM sync from
-Your settings, with a Clients CRM doorway, per-object directions and explicit
-field mappings. Existing names/companies are reviewed before pairing; HubSpot
-email history belongs only in DeepCRM activities. Runs act through the
-current person's open page and retain resumable progress, rather than an
-automatic schedule. [HubSpot sync](hubspot-sync.md) owns the contract and
-provider limits.
+Customer services let a channel manager define a typed job that runs separately
+from the customer's conversation, using only its named app, browser origins or
+calendar. Outreach lets a manager review one frozen audience and message per
+language before sending a batch on a channel. WhatsApp template approval is
+prepared here; WhatsApp delivery remains a separate channel integration. The
+[services standard](standards/clients-services.md) and
+[outreach standard](standards/outreach.md) own these contracts and their gates.
+
+DeepCRM is the only CRM storage provider. There is no CRM onboarding or provider
+choice. HubSpot remains an agent connector: agents may orchestrate authorized
+transfers between it and DeepCRM. The dedicated HubSpot sync page, runtime routes
+and direct import/consent paths are retired; historical data is retained.
+[HubSpot](hubspot-sync.md) records this boundary.
+
+Personal record watches use an eye in each DeepCRM record header. People choose
+all, structural, significant or custom saved changes and direct matches to their
+Personal Assistant conversation or an eligible agent. DeepCRM supplies the native
+record event feed; Nessie owns personal criteria and delivery inside the selected
+team. [Record watches](standards/crm-record-watches.md) defines the contract.
 
 ## Knowledge-work cooperation direction (2026-09-28)
 
@@ -89,15 +101,15 @@ access within the team. [Installation](running-the-apps/executor-cli.md) and
 ## Current SSO identity invariant
 
 For every deployment that uses UnlikeOtherAI (UOA) SSO, UOA is the sole
-authority and durable store for human identity, authentication factors,
+authority and durable server-side store for human identity, authentication factors,
 profiles, organisation and team membership, and invitations.
 
 - Nessie must use the SSO API to read team directories and to create, resend,
   revoke, approve, decline, and accept invitations. Team matching is by the
   UOA subject and the UOA organisation/team identifiers returned by that API.
 - Nessie must not create local-password accounts or persist duplicate UOA
-  emails, display names, avatars, profiles, memberships, or invitation state.
-  It may retain only the stable UOA subject/reference, genuinely
+  emails, display names, avatars, profiles, memberships, or invitation state
+  on its servers. It may retain server-side only the stable UOA subject/reference, genuinely
   product-specific extension data, and an encrypted scoped rotating UOA
   refresh token or opaque session handle when required as an OAuth relying
   party. That material is not a local credential or identity authority.
@@ -108,18 +120,24 @@ profiles, organisation and team membership, and invitations.
   own and live inside a team
   ([standards/team-model.md](standards/team-model.md)). Flattening
   several UOA organisations into one local container — or keeping any second
-  local copy of the org hierarchy — is the same violation as duplicating
+  server-side copy of the org hierarchy — is the same violation as duplicating
   identity rows, and gets the same remedy: an API-backed refactor and a data
   migration, never a compatibility copy. A local install with no IdP keeps one
   unbound organisation (`externalOrgId` null). Model and migration:
   [plans/2026-08-15-uoa-org-tenancy.md](./plans/2026-08-15-uoa-org-tenancy.md).
-- A bounded in-memory cache of SSO responses is permitted only as a
+- Server-side reuse of SSO responses is limited to a bounded in-memory,
   non-authoritative performance cache; it must honour SSO revocation and
   freshness requirements.
+- Client-side persistence on the person's computer is allowed, including
+  localStorage snapshots of UOA-owned profiles, organisation/team information
+  and memberships for startup display or other client caching. These snapshots
+  are non-authoritative, must reconcile with UOA-backed responses, and must
+  never grant access or override revocation. The prohibition concerns duplicate
+  identity stores between servers, not client-side caching.
 - UOA owns the ecosystem-wide `global.locale` user setting for SSO accounts.
   Nessie reads and writes it through the UOA settings API and keeps no durable
-  local copy; see [localization](standards/localization.md).
-- Any agent that finds a duplicate identity path, local membership authority,
+  server-side copy; see [localization](standards/localization.md).
+- Any agent that finds a duplicate server-side identity store, local membership authority,
   or proposed compatibility copy must flag it to the developer and plan an
   API-backed refactor and migration instead of extending the duplicate store.
 

@@ -1,0 +1,115 @@
+{
+  "draft": "<strong>Tämä on luonnos.</strong> Se kuvaa, miten Nessie toimii tänään, mutta lakimies ei ole tarkastanut sitä, eikä Nessietä ole vielä julkaistu. Pidä tätä aikomusten kuvauksena, älä valmiina sopimuksena.",
+  "parties": {
+    "heading": "1. Kenen kanssa sovit",
+    "company": "Nessien tekijä on <strong>UnlikeOtherAI s.r.o.</strong>, Tšekissä rekisteröity yritys. Näissä ehdoissa ”me” ja ”meidät” tarkoittavat tätä yritystä ja ”sinä” tarkoittaa Nessietä käyttävää henkilöä tai organisaatiota."
+  },
+  "cloud": {
+    "heading": "2. Nessie Cloudin käyttö",
+    "scope": "Nämä ehdot koskevat Nessie Cloudia: me ylläpidämme Nessietä puolestasi, ja sinä maksat meille kuukausimaksun."
+  },
+  "accounts": {
+    "heading": "3. Nessie Cloud: tilit ja kirjautuminen",
+    "sso": "Nessie Cloudilla ei ole omia salasanoja. Kirjaudut sisään <strong>UnlikeOtherAI SSO:n</strong> kautta, joka määrittää, kuka olet, mihin organisaatioon kuulut ja missä tiimeissä olet. Tilisi, profiilisi ja organisaatiosi jäsenyys luodaan ja niitä muutetaan siellä, ei Nessiessä.",
+    "consequences": "Tästä seuraa kolme käytännön asiaa. UnlikeOtherAI:n ylläpitäjäsi hallitsevat, kuka pääsee Nessie-tenanttiisi. Kun joku poistetaan siellä, hänen pääsynsä poistuu myös täältä. Ja jos suljet UnlikeOtherAI-tilisi, menetät samalla pääsyn Nessie Cloudiin.",
+    "responsibility": "Vastaat siitä, mitä organisaatiosi tileillä tapahtuu. Ilmoita meille osoitteeseen <contact>{{email}}</contact>, jos epäilet tiliä väärinkäytetyn."
+  },
+  "use": {
+    "heading": "4. Hyväksyttävä käyttö",
+    "intro": "Nessietä käyttäessäsi et saa:",
+    "items": [
+      "rikkoa lakia sen avulla tai käyttää sitä auttaaksesi toista rikkomaan lakia;",
+      "käyttää sitä ihmisten ahdisteluun, huijaamiseen, toisena esiintymiseen tai vahingoittamiseen, myös antamalla agentin lähettää sähköpostia, joka esittää lähettäjänsä jonakin muuna kuin hän on;",
+      "yrittää päästä käsiksi toisen asiakkaan tietoihin, murtautua ulos tenantistasi tai häiritä organisaatioiden välistä eristystä;",
+      "liittää postilaatikkoa, kalenteria, MCP-palvelinta tai mitään muuta tiliä, johon sinulla ei ole oikeutta;",
+      "suunnata agentin työkaluja infrastruktuuriin, jota et hallitse, hyökätäksesi sitä vastaan tai ylikuormittaaksesi sen;",
+      "myydä edelleen tai brändätä uudelleen Nessie Cloudia tai käyttää sitä kilpailevan tuotteen taustajärjestelmänä."
+    ],
+    "credentials": "Nessie yrittää pitää tunnukset poissa keskusteluista: tarkistin estää viestit, jotka näyttävät sisältävän salaisuuden, ja tarjoutuu tallentamaan arvon sen sijaan holviin. Tämä on turvaverkko, ei takuu. Tunnusten pitäminen poissa keskusteluista on edelleen sinun vastuullasi."
+  },
+  "fees": {
+    "heading": "5. Maksut, laskutus ja verot",
+    "intro": "Nessie Cloud laskutetaan kuukausittain. Julkaistut hinnat ovat:",
+    "table": {
+      "columns": {
+        "what": "Mitä",
+        "price": "Hinta",
+        "counted": "Miten se lasketaan"
+      },
+      "rows": [
+        {
+          "what": "Ihmiset",
+          "price": "3 € käyttäjältä / kk",
+          "counted": "Jokaisesta organisaatiosi ihmiskäyttäjästä."
+        },
+        {
+          "what": "Tallennustila",
+          "price": "10 € teratavulta / kk",
+          "counted": "Yksi lasku koko tiimille. Sitä ei koskaan kerrota käyttäjien määrällä."
+        },
+        {
+          "what": "Tekoälytyöntekijät",
+          "price": "Ei paikkamaksua",
+          "counted": "Agentit eivät vie paikkaa, vaikka loisit niitä kuinka monta."
+        },
+        {
+          "what": "Päättely",
+          "price": "Tokenia kohti",
+          "counted": "Veloitetaan vain, kun agentti toimii meidän tarjoamillamme malleilla."
+        }
+      ]
+    },
+    "ownAccounts": "<strong>Voit tuoda omat tekoälytilisi.</strong> Jos liität tekoälytilejä, joista jo maksat, myös tilauksia, agenttisi toimivat niillä, emmekä veloita päättelystä mitään. Maksat palveluntarjoajallesi suoraan sen ehtojen mukaan. Jos käytät sen sijaan meidän tarjoamiamme malleja, laskutamme tokenien mukaan.",
+    "ledger": "Nessie kirjaa jokaisen mallikutsun token-kustannuskirjanpitoon: palveluntarjoaja, malli, tokenien määrä ja arvioitu kustannus, eriteltynä organisaation, tiimin, projektin, kanavan, agentin ja henkilön mukaan. Käyttömaksut perustuvat tähän kirjanpitoon, ja voit nähdä sen.",
+    "billing": "Itse laskutus on UnlikeOtherAI:ssa eikä Nessien sisällä. Laskelmasi, tilauksesi ja maksutietosi ovat siellä, ja korttimaksut käsittelee Stripe. Nessie ei säilytä korttitietoja, tilausta tai laskua."
+  },
+  "data": {
+    "heading": "6. Tietosi ja kenelle ne kuuluvat",
+    "ownership": "<strong>Sisältösi pysyy sinun.</strong> Viestit, tiedostot, asiakirjat, tehtävät, agenttien asetukset ja kaikki muu, minkä tallennat Nessieen, kuuluvat sinulle. Emme vaadi omistusta niihin, emmekä myy niitä.",
+    "processing": "Käsittelemme niitä palvelun pyörittämiseksi: tallentaaksemme ja toimittaaksemme ne, lähettääksemme ne käyttöönotossasi määritetylle mallin tarjoajalle, kun agentti toimii, indeksoidaksemme ne niin, että agentit ja haku löytävät ne, sekä ylläpitääksemme tarkastuslokia ja kustannuskirjanpitoa, joiden varaan tuote on rakennettu. Se, mitä henkilötiedoille tapahtuu ja kuka muu niitä käsittelee, kerrotaan <privacy>tietosuojaselosteessa</privacy>.",
+    "selfHosted": "Jos ylläpidät Nessietä itse, meillä ei ole mitään siitä. Se on sinun infrastruktuurissasi, emmekä me koskaan näe sitä."
+  },
+  "agents": {
+    "heading": "7. Tekoälytyöntekijät ja mistä vastaat",
+    "software": "Nessien agentit ovat ohjelmistoja. Ne eivät ole ihmisiä, työntekijöitä tai ammattineuvonantajia. Ne tuottavat tulosteensa kysymällä kielimallilta, joten tuloste voi olla väärä, puutteellinen tai keksitty, ja väärä tavalla, joka kuulostaa varmalta.",
+    "responsibility": "<strong>Vastaat siitä, mitä agenttisi tekevät.</strong> Päätät, mitä agentteja on, mihin ne pääsevät käsiksi, mitä työkaluja ne hallitsevat, mitä postilaatikoita ne voivat käyttää ja mikä toimii ilman, että ihminen katsoo sitä ensin. Nessie antaa sinulle hyväksyntäportit, jotka pidättävät merkittävät toimet, kunnes joku hyväksyy ne, tarkastuslokin siitä, mitä kukin agentti teki ja mitä evättiin, sekä agenttikohtaiset rajaukset, jotta agentti näkee vain ne kanavat, projektit ja asiakirjat, jotka olet sille antanut. Se, otatko nämä suojat käyttöön ja mihin vedät rajan, on sinun päätöksesi.",
+    "actions": "Agentit voivat lähettää sähköpostia oikeasta osoitteesta, vastata liittämääsi postilaatikkoon, kutsua ulkoisia työkaluja ja toimia muissa järjestelmissä. Kun ne tekevät niin, se on organisaatiosi toimintaa. Älä käytä agentin tulostetta mihinkään oikeudelliseen, lääketieteelliseen, taloudelliseen tai turvallisuuskriittiseen ilman, että pätevä henkilö tarkistaa sen."
+  },
+  "availability": {
+    "heading": "8. Saatavuus ja tuki",
+    "intro": "Haluamme Nessie Cloudin olevan luotettava, ja kerromme mieluummin, mitä emme lupaa, kuin lupaamme jotain, mitä emme voi pitää.",
+    "items": [
+      "<strong>Käytettävyydelle ei ole sitoumusta.</strong> Emme julkaise SLA:ta, emmekä ole velkaa palveluhyvityksiä.",
+      "Julkaisemme muutoksia Nessie Cloudiin jatkuvasti. Voimme muuttaa, lisätä tai poistaa ominaisuuksia, ja jokin, mihin luotat, voi toimia päivityksen jälkeen eri tavalla.",
+      "Osa Nessiestä riippuu palveluista, joita emme itse ylläpidä: mallien tarjoajat, sähköpostin tarjoajat, selaimen ja haun tarjoajat, tunnistautuminen. Kun jokin niistä on alhaalla tai hylkää pyynnön, kyseinen osa Nessiestä lakkaa toimimasta, emmekä voi korjata sitä puolestasi.",
+      "Tuki annetaan sähköpostitse osoitteessa <contact>{{email}}</contact>."
+    ]
+  },
+  "warranties": {
+    "heading": "9. Takuut",
+    "disclaimer": "Nessie Cloudin tarjoamme kohtuullisella ammattitaidolla ja huolellisuudella. Sen lisäksi emme anna takuuta lain sallimissa rajoissa: emme takaa, että palvelu toimii keskeytyksettä tai virheettömästi, että se täyttää vaatimuksesi tai että mikään tekoälymallin sen kautta tuottama sisältö on oikeaa."
+  },
+  "liability": {
+    "heading": "10. Vastuu",
+    "mandatory": "Mikään tässä ei rajoita vastuuta, jota ei lain mukaan voi rajoittaa, mukaan lukien vastuu tuottamuksesta aiheutuneesta kuolemasta tai henkilövahingosta sekä petoksesta.",
+    "exclusions": "Tämän rajoissa ja lain sallimassa laajuudessa emme vastaa välillisistä, erityisistä, satunnaisista tai seurannaisvahingoista, menetetystä voitosta, tulosta tai liiketoiminnasta emmekä tietojen menetyksestä tai turmeltumisesta, vaikka meille olisi kerrottu vahingon mahdollisuudesta."
+  },
+  "termination": {
+    "heading": "11. Päättäminen",
+    "ending": "Voit lopettaa Nessie Cloudin käytön milloin tahansa peruuttamalla tilauksesi. Voimme keskeyttää tai päättää pääsysi, jos rikot näitä ehtoja, jos maksuja jää maksamatta tai jos laki sitä vaatii. Kun se on kohtuullista, kerromme siitä sinulle ensin ja annamme sinulle mahdollisuuden korjata asia.",
+    "discontinuation": "Jos lopetamme Nessie Cloudin tarjoamisen kokonaan, ilmoitamme siitä sinulle ja annamme aikaa saada tietosi pois."
+  },
+  "changes": {
+    "heading": "12. Muutokset näihin ehtoihin",
+    "update": "Voimme päivittää näitä ehtoja. Kun muutos vaikuttaa olennaisesti Nessie Cloudin asiakkaisiin, kerromme siitä ennen kuin se tulee voimaan, ja päivitetty versio julkaistaan tällä sivulla päivämäärineen. Jos et hyväksy muutosta, keinosi on lopettaa Nessie Cloudin käyttö ja peruuttaa tilaus."
+  },
+  "law": {
+    "heading": "13. Sovellettava laki ja toimivalta",
+    "governing": "Näihin ehtoihin sovelletaan <strong>Tšekin tasavallan</strong> lakia, ja Tšekin tasavallan tuomioistuimilla on yksinomainen toimivalta kaikissa niistä tai Nessien käytöstäsi johtuvissa riidoissa. Jos olet kuluttaja, tämä ei poista mitään suojaa, joka sinulla on asuinmaasi pakottavan lainsäädännön nojalla.",
+    "severability": "Jos jokin osa näistä ehdoista todetaan täytäntöönpanokelvottomaksi, loput pysyvät voimassa."
+  },
+  "contact": {
+    "heading": "14. Yhteystiedot",
+    "write": "Kirjoita osoitteeseen <contact>{{email}}</contact> kaikesta, mikä liittyy tähän sivuun."
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "whatIs": {
+    "heading": "MCP nedir",
+    "body": "Model Context Protocol, bir dil modeline araçları tanımlamanın ve bunları çağırmanın küçük ve açık bir yoludur. Bir sunucu neler yapabildiğini bildirir — her biri argümanları için bir JSON şeması olan adlandırılmış araçların listesi — ve bir istemci bu listeyi keşfeder ve modelin adına bunları çağırır. Kasıtlı olarak sade tutulmuştur: değeri, bir kez yazılan tek bir entegrasyonun onu konuşan her model ve her ürünle çalışmasıdır."
+  },
+  "bothSides": {
+    "heading": "Nessie bunun iki tarafında da yer alır",
+    "intro": "Bunu özenle belirtmek gerekir, çünkü iki taraf kolayca karıştırılır ve bilerek farklı yollarda yaşarlar.",
+    "items": [
+      "<strong>Dışa giden.</strong> Nessie bir MCP <em>istemcisidir</em>. Başkasının çalıştırdığı sunucuları bağlarsınız ve onların sunduğu araçlar, ajanlarınızın kullanabileceği araçlar olur. Yönetim yüzeyi <code>/api/mcp/*</code> adresindedir.",
+      "<strong>Gelen.</strong> Nessie aynı zamanda bir MCP <em>sunucusudur</em>. Başka bir yerde çalışan bir ajan — bir geliştiricinin makinesindeki Claude Code veya Codex — panolarınızı ve belgelerinizi çağırabilir. Bu uç nokta <code>POST /mcp</code>’dir ve bilerek <code>/api</code>’nin dışındadır; böylece zıt iki anlam tek bir yol segmenti farkıyla birbirine karışmaz."
+    ]
+  },
+  "outbound": {
+    "heading": "Bir MCP sunucusunu Nessie’ye bağlamak",
+    "objects": {
+      "heading": "Katalog girdileri ve örnekler",
+      "intro": "İki nesne vardır ve aradaki fark önemlidir:",
+      "items": [
+        "Bir <strong>katalog girdisi</strong>, bir sunucunun tanımıdır — adı, aktarımı, nasıl kimlik doğruladığı. Bir kez yazılır ve paylaşılabilir.",
+        "Bir <strong>örnek</strong>, o girdinin bir kapsamda, ona ulaşan kimlik bilgileriyle kurulmuş halidir. Aynı girdiyi iki farklı ekibe kurmak iki örnek üretir."
+      ],
+      "appStore": "Çoğu kişi bunlardan hiçbirine doğrudan dokunmaz. Yönetim arayüzündeki giriş noktası, <code>/admin/apps</code> adresindeki uygulama mağazasıdır: aynı kataloğa bağlantı ayrıntıları gizlenmiş olarak göz atar ve bir listedeki <code>Connect</code> bir örnek oluşturur. Ham nesnelere ihtiyaç duyan operatörler <code>/api/mcp/catalog</code> ve <code>/api/mcp/instances</code> adreslerini kullanır.",
+      "discovery": "Bir sunucu henüz katalogda değilse, <code>POST /api/mcp/discover</code> bir URL alır ve sunucunun kendisi hakkında söylediklerini geri okur; <code>POST /api/mcp/library/import</code> ise genel sunucu kütüphanesinden bir girdi çeker. İlk çalıştırmada bir bağlantı, <code>POST /api/apps/custom</code> ile doğrudan bir URL’den de oluşturulabilir."
+    },
+    "transports": {
+      "heading": "Aktarımlar",
+      "http": "Nessie uzak sunuculara HTTP üzerinden bağlanır. İki aktarım çalışır: akışlı HTTP (güncel MCP aktarımı) ve eski HTTP+SSE aktarımı. Sunucu yalnızca <code>sse</code> sunmuyorsa <code>http</code>’yi seçin.",
+      "stdio": "<strong><code>stdio</code> aktarımı, sizin yazdığınız bağlayıcılar için reddedilir.</strong> stdio, MCP sunucusunun ana makinenin başlattığı yerel bir süreç olduğu anlamına gelir; Nessie sunucusunun içinde keyfi programlar çalıştırmak, bir operatörün anlamlı biçimde inceleyebileceği bir şey değildir. Yalnızca yerel olarak çalıştırılmak üzere paket olarak yayımlanan sunucular, aynı nedenle kütüphane içe aktarımlarından çıkarılır. Protokol alanında bir <code>ws</code> değeri bulunur ama uygulanmamıştır — bunu kullanan bir bağlantı, Nessie açmaya çalıştığında başarısız olur."
+    },
+    "authentication": {
+      "heading": "Nessie sunucuya nasıl kimlik doğrular",
+      "methods": "Bir katalog girdisi beş yöntemden birini bildirir: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> veya <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> bir başlık enjeksiyonudur ve girdi hangi başlığın ve hangi önekin kullanılacağını söyler; yani <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> ve <code>X-Auth-Token: Token …</code> farklı biçimlerde yapılandırılmış aynı yöntemdir. Anahtarın kendisi <code>POST /api/mcp/instances/:instanceId/secret</code> ile bir kez yapıştırılır ve bir daha asla okunamaz; örnek rotalarındaki hiçbir yanıt bir kimlik bilgisi referansı taşımaz.",
+      "oauth": "<code>oauth2</code> iki biçimde gelir. Sabit uç noktaları olan bir sunucunun bunlar katalog girdisindedir. Standart meta veri yayımlayan bir sunucu için hiçbir şey yapılandırmak gerekmez: Nessie korumalı kaynak ve yetkilendirme sunucusu belgelerini okur ve dinamik istemci kaydı ya da kendi well-known yolunda yayımladığı istemci-ID meta veri belgesi aracılığıyla kendine bir istemci üretir. Her iki durumda da el sıkışma <code>POST /api/mcp/instances/:instanceId/oauth/start</code> ile başlar ve sağlayıcının <code>GET /api/mcp/oauth/callback</code> adresine yönlendirmesiyle devam eder. Durum belirteci tek kullanımlıktır, veritabanında tutulur, on dakika geçerlidir ve PKCE her zaman kullanılır.",
+      "personal": "Bir kural insanları şaşırtır: kuruluş sahibi bile kişisel veya OAuth belirteci başka birine ekleyemez. Paylaşılan bir kimlik bilgisi yalnızca doğrulanmış bir API anahtarı girdisi için mümkündür; diğer her şey reddedilir. Bir kişiye ait kimlik bilgisi, o kişiye ait kalır."
+    },
+    "credentials": {
+      "heading": "Kimlik bilgileri nerede tutulur",
+      "body": "Bağlayıcı sırları ve OAuth belirteç paketleri, kendi Postgres veritabanınızda, dağıtımın bağımsız olarak sürümlenen şifreleme anahtar halkası altında amaca özgü AES-256-GCM zarflarında saklanır ve yalnızca opak <code>secret_*</code> referanslarıyla adreslenir. Bunlar bilerek, Nessie’nin diğer sırlarını tutan harici sır kasasında <em>değildir</em>. Şifreli depo yapılandırılmamış bir üretim dağıtımı, tamamlayıp sonra düşüreceği bir OAuth el sıkışmasını tamamlamak yerine başlamayı reddeder."
+    },
+    "reach": {
+      "heading": "Bir bağlantı nereye ulaşır",
+      "scopes": "Bir örnek altı kapsamdan birine kurulur: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> veya <code>user</code>. Bu kapsam, hangi çalıştırmaların onu kullanabileceği konusunda sert bir tavandır ve yetkiler onu yalnızca daraltabilir, asla genişletemez; yani kendi hesabınızla kurduğunuz bir bağlayıcı, sessizce kuruluş genelinde bir bağlayıcıya dönüşemez.",
+      "who": "Kimin nerede kurabileceği aynı biçimi izler: kuruluşun Owner ve Admin rolleri her kapsamdaki kurulumları yönetir; diğer herkes bağlayıcıları kendi <code>user</code> kapsamında kurar ve ulaşmaya hak kazandığı paylaşılan örnekleri görebilir."
+    },
+    "tools": {
+      "heading": "Bir ajana araç vermek",
+      "projection": "Bir sunucuyu bağlamak, araçlarını kimseye vermez. Bir örnek kurulduğunda Nessie onu yoklar ve reklam ettiği her aracı araç kaydına yansıtır; yönetim arayüzünde <code>/admin/advanced/tools</code> adresinde gösterilen de budur — yerleşik araçlar, MCP araçları, paket araçları ve executor araçları, her biri kaynağı ve durumuyla birlikte tek bir listede.",
+      "status": "Yansıtılan bir aracın üç durumdan biri vardır: <code>active</code>, <code>pending_review</code> veya <code>disabled</code>. Paylaşılan kapsamlı bir kurulumdan gelen araçlar <code>pending_review</code> durumunda gelir ve bir ajanın onları görmesi için o sayfada onaylanmaları gerekir; kendi <code>user</code> kapsamınızdaki kurulumdan gelen araçlar ise hemen etkin olur, çünkü yalnızca siz maruz kalırsınız. İnceleme tek seferlik bir tören değil, tekrarlanan bir işlemdir: sonraki bir yoklama bir aracın açıklamasının ya da şemasının kaydığını bulursa, araç yeniden <code>pending_review</code> durumuna geçer ve biri değişikliğe bakana kadar sunulmaz.",
+      "whoMayCall": "Etkin bir aracı hangi ajanların çağırabileceği iki yoldan biriyle belirlenir:",
+      "callItems": [
+        "Uygulama mağazası üzerinden oluşturulan bir bağlantı <strong>açık bir yetki gerektirir</strong>. Bir ajan aracı yalnızca bir yetki onu adlandırdığında alır ve yetki, aracın güncel parmak iziyle karşılaştırılır; bu nedenle değişmiş bir araç yeni bir karar gerektirir.",
+        "Aksi halde araç, kapsamının erişimindeki ajanlar için varsayılan olarak açıktır ve tek tek ajanlar aracın ayrıntı panelinden kapatılabilir."
+      ],
+      "grants": "Bir yetki tam olarak bir öznenin — bir rolün veya bir ajanın, ikisinin birden değil — adına işaret eder ve ret, izni geçersiz kılar. <code>user</code> kapsamlı bir bağlantı için soru hiç ortaya çıkmaz: o kişinin konuştuğu her ajan onu kullanabilir ve onu geri çekmenin tek yolu açık bir kapatmadır.",
+      "wrongPlace": "Yanlış yerde aranması kolay bir şey: yönetim arayüzündeki <code>/settings/accounts</code> <em>bağlı hesaplardır</em> — Slack, posta kutuları, model abonelikleri ve harici panoları destekleyen Linear, Jira, GitHub ve Trello OAuth bağlantıları. MCP bağlayıcıları <code>/admin/apps</code> adresindedir ve onların ürettiği araçlar <code>/admin/advanced/tools</code> adresindedir."
+    },
+    "approvals": {
+      "heading": "Araç çağrılarındaki onay kapıları",
+      "body": "Bazı araç çağrıları durur ve bir kişiyi bekler. Bu olduğunda çalıştırma başarısız olmaz: çağrı dondurulur — araç adı, argümanlarının bir karma değeri ve devam etmek için yeterli durum — ve bir onay isteği, birinin yanıtlaması için <code>/api/approvals</code> altında görünür. Devam etmek idempotenttir; bu yüzden yinelenen bir onay çağrıyı iki kez çalıştıramaz. Karar veren kişi, sorulanın sınırlı bir özetini görür; tam argümanlar ve başlatan çalıştırma sunucu tarafında kalır.",
+      "intro": "İki ayrı kapı vardır ve bunlar farklı yapılandırılır.",
+      "items": [
+        "<strong>Yapısal kapılar</strong>, belirli yerleşik araçların bir özelliğidir ve yapılandırılamaz. Bir ajanın kendi posta kutusundan veya bağlı bir posta kutusundan e-posta göndermek, bir Gmail taslağı göndermek, bir posta hesabının bağlantısını kesmek, bir takvim etkinliği oluşturmak, değiştirmek veya iptal etmek ve tarayıcının oturum açmadığı bir siteye yazacak bir tarayıcı eylemi, hepsi bu şekilde kapılanır. Bunlar, olağan 30 dakika yerine yanıtlanması için 24 saatlik bir pencere alır.",
+        "<strong>Politika kapıları</strong>, <code>tool</code>/<code>invoke</code> çiftindeki politika kurallarından gelir. Bir invokasyona izin veren bir kural <code>requiresApproval</code> taşıyabilir ve doğrulanmış bir onay olmadan değerlendirme, çalışmak yerine <code>APPROVAL_REQUIRED</code> döndürür. Kurallar önce reddetme ilkesiyle ve kapsama göre sıralı olarak değerlendirilir."
+      ],
+      "gap": "Bir aracın <code>requiresApproval</code> politika kuralını hangi yönetim ekranının yazdığını teyit edemedik — veri modeli ve zorlama ikisi de yerinde, ama böyle bir kuralı yazan ekranı doğrulayamadık."
+    }
+  },
+  "inbound": {
+    "heading": "Dışarıdan bir ajanı Nessie’ye bağlamak",
+    "intro": "Diğer yön. Nessie kendi MCP sunucusunu <code>POST /mcp</code> adresinde akışlı HTTP üzerinden çalıştırır ve bu sunucu durumsuzdur: her çağrı kendi kimlik bilgisini taşır ve kendi aktörünü çözümler, bu yüzden bir istemciyi tek bir replikaya bağlayacak bir oturum yoktur. ChatGPT, Claude, Claude Code, Codex veya birinin dizüstü bilgisayarındaki bir ajan, o kişinin zaten kullandığı araçların içinden panolarınız, belgeleriniz ve müşterilerinizle çalışabilir. Her uygulama için adım adım rehber <connect>ChatGPT, Claude ve diğer yapay zekâ uygulamalarını bağlamak</connect> başlığındadır.",
+    "credential": {
+      "heading": "Eşleştirilmiş kimlik bilgisi aslında nedir",
+      "intro": "Doğru anlamak gereken kısım budur, çünkü akla ilk gelen zihinsel model — izinleri eklenmiş bir API anahtarı — yanlıştır.",
+      "notIdentity": "<strong>Eşleştirilmiş bir kimlik bilgisi asla bir kimlik değildir.</strong> Bir insanı adlandırır ve her araç çağrısı o insanın adına, HTTP rotalarının çağırdığı aynı servis fonksiyonlarına karşı çalışır. Bu nedenle bir ajan, kimlik bilgisini ödünç veren kişinin tıklayarak ulaşamayacağı hiçbir şeye erişemez. Kapsamlar erişimi yalnızca daraltır; onu genişleten bir kapsam yoktur.",
+      "liveness": "Canlılık her çağrıda yeniden okunur, belirteçten asla güvenilmez: iptal, son kullanma tarihi, kullanıcının belirteç sürümü, kuruluş üyeliği ve güncel rolü. Bir rol düşürme, devre dışı bırakma veya “her yerden çıkış yap” işlemi, kimlik bilgisinin son kullanma tarihinde değil, ajanın bir sonraki çağrısında geçerli olur.",
+      "token": "Belirteç opaktır, <code>nag1_</code> önekiyle başlar, yalnızca bir SHA-256 karması olarak saklanır ve 90 gün yaşar. MCP uç noktası dışındaki herhangi bir rotada özel bir <code>403</code> ile reddedilir — onu başka yerde sunmak, yeniden denenecek kısmi bir başarı değildir. Bu sayede “panolarımı bir ajana ödünç verdim”, “hesabımı ona verdim” anlamına gelmez."
+    },
+    "connect": {
+      "heading": "Bağlanmanın iki yolu",
+      "browser": "Bir tarayıcı açabilen uygulamalar — ChatGPT, Claude, Claude Code, Codex — MCP yetkilendirme profilini kullanır: PKCE (S256) ile OAuth 2.1, <code>POST /mcp/oauth/register</code> adresinde dinamik istemci kaydı, yenileme belirteçleri ve kaynak göstergeleri. Uygulama kişiyi <code>/settings/security</code> adresine gönderir; kişi neler yapabileceğini ve hangi ekiplerine ulaşacağını seçer ve tarayıcı bir kodla birlikte uygulamaya geri döner. Erişim belirteci bir saat geçerlidir ve yenilenir; bağlantı 90 gün yaşar.",
+      "device": "Komut satırı ajanı bir tarayıcı kontrol etmez ve bir geri çağırma URL’si barındıramaz; bu yüzden bunun yerine cihaz yetkilendirme yetkisini (RFC 8628) kullanarak eşleşir.",
+      "steps": [
+        "Ajan, bir <code>clientName</code> ve istediği <code>scopes</code> ile <code>POST /mcp/auth/device</code> çağrısını yapar. Bir <code>device_code</code>, kısa bir <code>user_code</code>, bir <code>verification_uri</code> ve sorguda kodu zaten içeren bir <code>verification_uri_complete</code> alır; buna ek olarak yoklama <code>interval</code> değerini ve bir <code>expires_in</code> süresini. URI’yi yazdırır.",
+        "Bir kişi, oturum açmışken o URI’yi <code>/settings/security</code> adresinde açar. Hangi ajanın istediğini, hangi hesap adına çalışacağını, ne zamana kadar ve tam olarak neler yapabileceğini görür ve <strong>İzin ver</strong> ya da <strong>İzin verme</strong> seçer.",
+        "Ajan, <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> ve <code>access_denied</code> yanıtlarına uyarak <code>POST /mcp/auth/token</code> adresine <code>deviceCode</code> ile yoklama yapar. Başarılı olursa <code>{ access_token, token_type, scope, expires_at }</code> alır."
+      ],
+      "humanStep": "Her iki durumda da bir insan adımı vardır, çünkü kimlik bilgisi bir kişinin yetkilerini devralır; bu yüzden birinin ödünç vermeyi seçmesi gerekir. Burada hiçbir şey sıfırdan erişim üretmez. Bağlantı, bir kuruluş için <code>/admin/security?tab=programs</code> adresinden tümüyle kapatılabilir ve bu yanıt, bir ajan bağlantı başlattığında değil, birisi bir bağlantıya izin verdiğinde kontrol edilir."
+    },
+    "discovery": {
+      "heading": "Keşif",
+      "chain": "Kimlik doğrulaması yapılmamış bir <code>POST /mcp</code>, <code>WWW-Authenticate</code> başlığıyla <code>401</code> yanıtı verir; bu başlık <code>/.well-known/oauth-protected-resource</code> adresine (RFC 9728) işaret eder ve bu origin’i yetkilendirme sunucusu olarak adlandırır. <code>/.well-known/oauth-authorization-server</code> adresindeki meta veri (RFC 8414) kayıt, yetkilendirme, belirteç ve iptal uç noktalarını adlandırır. Bir istemci adresi bir kez aldığında ihtiyacı olan her şey bu zincirdir. Bir alan adından adresi bulmak için bir ajan <code>/.well-known/ai-catalog.json</code> dosyasını okur; bu dosya <code>/mcp/server-card</code> adresindeki Server Card’ı adlandırır (MCP Server Cards, SEP-2127). Cihaz yetkilendirme uç noktaları, korumalı kaynak belgesinde <code>x-nessie-device-authorization</code> altında listelenir.",
+      "alias": "Bir dağıtım, ikinci ve daha kısa bir adreste de yanıt verebilir: Nessie Cloud’un <code>https://nessie.works/mcp</code> adresi API’ye proxy edilir ve bu yoldan gelen bir istemci, kaynak olarak bu adresi geri alır; oturum açma ise API’de kalır. Yönlendirme yetmezdi, çünkü bir istemci kendisine verilen adres dışında herhangi bir adresi adlandıran meta veriyi reddeder. Operatör bu origin’leri <code>NESSIE_MCP_ALIAS_ORIGINS</code> içinde listeler."
+    },
+    "scopes": {
+      "heading": "Kapsamlar ve araçlar",
+      "intro": "Kapsamlar kasıtlı olarak kabadır — kimsenin açıklayamadığı bir kapsamı kimse doğru ayarlayamaz. Birden fazla ekibe ulaşan bir bağlantı, bunları <code>nessie_team_list</code> ile listeler ve diğer her araç <code>teamId</code> değerini adlandırır.",
+      "scopeHeader": "Kapsam",
+      "reachesHeader": "Ulaşır",
+      "rows": {
+        "boardsRead": "Projeler, panolar ve ticket’lar; yorumları, dosyaları, etiketleri, türleri ve kontrol listeleriyle birlikte",
+        "boardsWrite": "Ticket oluşturma, düzenleme ve taşıma ve bunların üzerindeki her şey",
+        "documentsRead": "Bilgi alanları, belgeler ve elektronik tablolar",
+        "documentsWrite": "Bunları taslak olarak hazırlama ve düzenleme ve bir belgeyi yayımlamayı isteme",
+        "clientsRead": "Müşteri gelen kutusu, kişiler, kişi listeleri, bültenler ve iletişim formları",
+        "clientsWrite": "Notlar, üstlenme, atama ve kapatma; kişi listeleri ve bültenlerin hazırlanması",
+        "clientsSend": "Bir müşterinin aldığı her şey: bir yanıt, bir ilk e-posta veya bir SMS. Kişi işaretlemedikçe asla işaretlenmez",
+        "websiteTools": "Ekibinizin kayıtlı web sitesinin sayfa araçları; denetleyebileceğiniz barındırılan bir tarayıcıda çalıştırılır. Kişi işaretlemedikçe asla işaretlenmez"
+      },
+      "missingScope": "İhtiyaç duyduğu kapsam olmadan yapılan bir çağrı, bir aktarım hatası olarak değil, istenmesi gereken kapsamı adlandıran bir araç sonucu olarak döner; böylece model bir duvara tekrar tekrar çarpmak yerine yararlı bir şey bildirebilir.",
+      "trackers": "Harici izleyiciler için ayrı bir araç ailesi yoktur. Bir pano, görevleri Nessie’de doğmuş olsun ya da Linear, Jira, GitHub veya Trello’dan yansıtılmış olsun, bir panodur; bu yüzden tek bir araç seti ikisini de kapsar ve her görev hangisinden geldiğini söyler. Fark yazmada yatar: salt okunur bir kaynaktan yansıtılan bir pano, yazmayı sözle reddeder ve ajana, ticket’ın diğer sisteme ait olduğunu ve yeniden denemenin işe yaramayacağını söyler."
+    },
+    "publishing": {
+      "heading": "Bir belgeyi yayımlamak bir kapsam değil, bir onaydır",
+      "rule": "Ajanlar taslak hazırlar; bir kişi yayımlar. Bu kural, Nessie’nin kendi ajanları için bir ajan aktörünü doğrudan reddederek uygulanır — ama eşleştirilmiş bir kimlik bilgisi bir <em>kişi</em> olarak çözülür, bu yüzden o ret onu yakalayamaz. Kapının başka bir yerde olması gerekir.",
+      "approval": "Bu yüzden <code>nessie_doc_publish</code> yayımlamaz. Bir <code>knowledge.page.publish</code> onayı açar — bir Nessie ajanının açtığının aynısı — ve <code>{ status: \"awaiting_approval\", approvalId }</code> döndürür. Sorgulama, ikinci bir istek açmak yerine aynı isteği döndürür. Karar, Nessie’deki diğer her yayımlama kararının alındığı gibi alınır: bir kişi tarafından, belge hakkında, tam olarak o belge var olduğunda.",
+      "noScope": "<strong>Bilerek bir yayımlama kapsamı yoktur.</strong> Bir zamanlar vardı — eşleştirme sırasında “bu ajan yayımlayabilir” diyen bir onay kutusuydu — ve kaldırıldı. Bu kutu, ürünün her yerde belge bazında sorduğu bir soruyu bir kez ve doksan gün boyunca karara bağlıyordu ve bunu belge var olmadan önce karara bağlıyordu; bu yüzden onu işaretleyen kişi neyi yayımlamayı kabul ettiğini bilemezdi. <code>nessie_doc_publish</code> <code>documents_write</code> gerektirir, çünkü istemek bedava değildir — sayfayı okur ve bir kararı birinin önüne koyar — ama bu kapsam yayımlama hakkında hiçbir şey vermez.",
+      "identities": "İsteğe iki kimlik kaydedilir ve bu ayrım yük taşır. <strong>İsteyen, kimlik bilgisinin kendisidir</strong>, onun adına hareket ettiği insan değil. <strong>Gereken onaylayan, o insandır</strong> ve yalnızca o yanıtlayabilir. İstek kişiyi isteyen olarak adlandırsaydı, kimsenin kendi isteğini onaylamasını engelleyen kural, karar verme hakkı olan tek kişiyi diskalifiye ederdi."
+    },
+    "revoking": {
+      "heading": "Eşleştirilenleri görmek ve iptal etmek",
+      "list": "Bir kişinin kendi eşleştirilmiş ajanları <code>/settings/security</code> adresinde, her biri için bir etiket ve bir iptal denetimiyle listelenir. Bir sahip veya kuruluş yöneticisi, kuruluştaki her kimlik bilgisini <code>/admin/security?tab=programs</code> adresinde görür — her birinin adı, ne yapabildiği, canlı olup olmadığı ve hangi hesabı ödünç aldığı — ve bunların herhangi birini iptal edebilir. Kişisel liste yalnızca kendine özgüdür: canlı kimlik bilgilerinin bir listesi, genel okuma değil, ayak basılacak yerlerin bir listesidir.",
+      "audit": "Bir kimlik bilgisi üzerinden yapılan yazmalar, ödünç alan insana atfedilir ve kimlik bilgisinin kimliğini denetim üst verisinde taşır; böylece günlük, bir kişinin kendi düzenlemesini ajanının onun adına yaptığı bir düzenlemeden ayırt edebilir."
+    },
+    "gaps": {
+      "heading": "Henüz mevcut olmayanlar",
+      "intro": "Açık olmak için, çünkü bir protokolün yetenekleriyle belirli bir sunucunun yetenekleri arasındaki fark, belgelerin genellikle yanıltıcı olduğu yerdir:",
+      "items": [
+        "Sohbet, kanallar, çalıştırmalar ve ajan yönetimi MCP üzerinden sunulmaz.",
+        "Bir program bir bülten hazırlar ve bir kişi onu gönderir: hiçbir şey bir kampanyayı göndermez, zamanlamaz veya silmez ve e-postanın kendisi tasarımcıda yazılır.",
+        "Kişileri bağlamak ve birleştirmek, CRM şeması değişiklikleri, içe aktarmalar ve kanal kurulumu tarayıcıda bir kişide kalır.",
+        "Bağlanmaya izin veren anahtar bir kuruluş düzeyinde bir ayardır. Ekip düzeyinde ve kişisel geçersiz kılmalar, bugün bir ekibin ya da kişinin ayarlayabileceği bir şey değildir."
+      ]
+    }
+  }
+}

@@ -7,6 +7,7 @@ import {
 import type { ThoughtMemoryCategory } from './capture.js'
 import { filingForKind, kindForCategory } from './consolidation-filing.js'
 import type { PrivateConversationSource } from './disclosure-sources.js'
+import { validateLearningCandidate, type LearningCaptureEvidence, type LearningMetadata } from './learning-record.js'
 
 export const MAX_CONSOLIDATION_CANDIDATES = 4
 export const MAX_CONSOLIDATION_MESSAGE_CHARS = 2_000
@@ -25,6 +26,8 @@ export type ConsolidationExtractionInput = {
    */
   classify: boolean
   messages: ConsolidationExtractionMessage[]
+  tools?: LearningCaptureEvidence['tools']
+  existing?: LearningCaptureEvidence['existing']
 }
 
 export type ConsolidationCandidateExtractor = (
@@ -42,6 +45,7 @@ export type ExtractedConsolidationCandidate = {
   privateConversationSources: PrivateConversationSource[]
   sourceMessageIds: string[]
   subject: 'agent' | 'other' | 'person' | null
+  learning?: LearningMetadata
   /** The classifier's three answers; absent for a private agent's run. */
   classification: {
     generalised: string | null
@@ -89,6 +93,7 @@ export const extractConsolidationCandidates = async (
     classify?: boolean
     extract: ConsolidationCandidateExtractor
     messages: SourceMessage[]
+    evidence?: LearningCaptureEvidence
   },
 ): Promise<ExtractedConsolidationCandidate[]> => {
   const classify = input.classify === true
@@ -100,6 +105,7 @@ export const extractConsolidationCandidates = async (
 
   const extractionInput: ConsolidationExtractionInput = {
     classify,
+    ...(input.evidence ? { tools: input.evidence.tools, existing: input.evidence.existing } : {}),
     messages: eligible.map((message) => ({
       content: truncateForInference(message.content),
       id: message.id,
@@ -112,14 +118,21 @@ export const extractConsolidationCandidates = async (
   const messagesById = new Map(eligible.map((message) => [message.id, message]))
   const inferenceSources = sourcesFor(eligible)
 
-  return parsed.candidates.map((candidate) => {
+  let procedures = 0
+  return parsed.candidates.flatMap((candidate) => {
     for (const id of candidate.sourceMessageIds) {
       if (!messagesById.has(id)) {
         throw new Error(`Memory extraction cited unavailable source message ${id}`)
       }
     }
     const kind = candidate.kind ?? kindForCategory(candidate.memoryCategory ?? 'fact')
-    return {
+    const learning = validateLearningCandidate(candidate, input.evidence)
+    const procedural = ['procedure', 'template', 'example'].includes(kind)
+    if (procedural && (!learning || (kind === 'procedure' && procedures++ > 0))) {
+      console.warn('[memory] Refused an incomplete or unsupported learned procedure', { kind })
+      return []
+    }
+    return [{
       about: candidate.about ?? null,
       agentDocument: candidate.agentDocument ?? null,
       cardSlot: candidate.cardSlot ?? null,
@@ -127,13 +140,14 @@ export const extractConsolidationCandidates = async (
       classification: classify
         ? {
           generalised: candidate.generalised
-            ? collapseWhitespace(candidate.generalised).normalize('NFC')
+            ? (procedural ? candidate.generalised.trim() : collapseWhitespace(candidate.generalised)).normalize('NFC')
             : null,
           namesPrivate: candidate.namesPrivate,
           usableInFrontOfOthers: candidate.usableInFrontOfOthers,
         }
         : null,
-      content: collapseWhitespace(candidate.content).normalize('NFC'),
+      content: (procedural ? candidate.content.trim() : collapseWhitespace(candidate.content)).normalize('NFC'),
+      ...(learning ? { learning } : {}),
       importance: candidate.importance,
       kind,
       memoryCategory: candidate.memoryCategory ?? filingForKind(kind).memoryCategory,
@@ -142,7 +156,7 @@ export const extractConsolidationCandidates = async (
       privateConversationSources: inferenceSources,
       sourceMessageIds: candidate.sourceMessageIds,
       subject: candidate.subject ?? null,
-    }
+    }]
   })
 }
 

@@ -177,11 +177,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { path: '/admin/apps', label: 'Apps', leading: { icon: 'apps' } },
       personalAdminItem('google'),
-      {
-        ...personalAdminItem('hubspot'),
-        leading: { icon: 'lock' },
-        visibleTo: (viewer) => viewer.isSuperAdmin,
-      },
       personalAdminItem('accounts'),
       { path: '/admin/connections', label: 'Company connections', visibleTo: ownerOrAdmin, leading: { icon: 'connections' }, scopeHint: 'teamOrOrganisation' },
     ],
@@ -268,7 +263,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { path: '/comms/accounts', label: 'Channels', leading: { icon: 'channel' } },
       { path: '/comms/saved-replies', label: 'Saved replies', leading: { icon: 'savedReplies' } },
-      { path: '/comms/crm-settings', label: 'Customer records', leading: { icon: 'database' } },
       { path: '/comms/translation-settings', label: 'Languages & translation', leading: { icon: 'message' } },
     ],
   },
@@ -377,7 +371,6 @@ export const adminNavGroupTranslationKey = (id: AdminNavGroupId): string =>
 const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/comms/accounts': 'clientChannels',
   '/comms/saved-replies': 'savedReplies',
-  '/comms/crm-settings': 'customerRecords',
   '/comms/translation-settings': 'clientTranslation',
   '/admin/agents': 'agents',
   '/admin/site-agents': 'siteAgents',

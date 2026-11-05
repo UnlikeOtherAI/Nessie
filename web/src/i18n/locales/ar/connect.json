@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "العنوان",
+    "intro": "تتصل كل تطبيقات الذكاء الاصطناعي بـ Nessie عبر عنوان واحد:",
+    "summary": "هذا كل ما تحتاجه أيٌّ منها. يجري تسجيل الدخول وتسجيل التطبيق واختيار ما يُسمح له بفعله كلها داخل Nessie، في شاشة تسمّي التطبيق والمكان الذي سيعيدك إليه. لا تنسخ مفتاحًا أو رمزًا أبدًا.",
+    "apiAddress": "<code>{{apiEndpoint}}</code> هو الخادم نفسه على عنوان واجهة API الخاص به، وهو العنوان الذي تعرضه Nessie تحت Settings › Security؛ وأيّ منهما يعمل. هل تشغّل Nessie بنفسك؟ استخدم عنوان واجهة API الخاص بك مع <code>/mcp</code> في نهايته."
+  },
+  "chatgpt": {
+    "steps": [
+      "افتح <plugins>ChatGPT Plugins</plugins>، واضغط زر الإضافة (+)، ثم اختر <strong>Add custom MCP server</strong>.",
+      "سمِّه <strong>Nessie</strong>، وفي قسم <strong>Connection</strong> أدخل <code>{{endpoint}}</code>.",
+      "اختر OAuth للمصادقة. يسجّل ChatGPT نفسه لدى Nessie، ولا يوجد شيء آخر تملؤه.",
+      "أكّد التحذير الخاص بالخوادم المخصصة، ثم اضغط <strong>Create as a plugin</strong>.",
+      "يفتح ChatGPT موقع Nessie. سجّل الدخول إذا طُلب منك ذلك، واختر ما يُسمح له بفعله، ثم اضغط <strong>Allow</strong>."
+    ],
+    "plans": "يتوقف إمكان إضافة خادم مخصص على خطة ChatGPT لديك، وفي مساحة عمل تابعة لشركة، على ما يسمح به مسؤولوها. وتغيّر OpenAI هذه الضوابط من حين إلى آخر؛ فإذا بدت لديك مختلفة، فاتبع <openai>الخطوات الحالية لدى OpenAI</openai> باستخدام العنوان أعلاه."
+  },
+  "claude": {
+    "intro": "في claude.ai، أو في تطبيق سطح المكتب، أو في تطبيق الجوال:",
+    "steps": [
+      "انتقل إلى <strong>Customize › Connectors</strong> واختر <strong>Add custom connector</strong>.",
+      "أدخل <code>{{endpoint}}</code> بوصفه عنوان الخادم. واترك حقلي معرّف عميل OAuth والسرّ فارغين.",
+      "إذا سألك Claude عن طريقة تعريف نفسه، فاختر <strong>Register automatically</strong>.",
+      "اختر <strong>Connect</strong>. يفتح Claude موقع Nessie، حيث تختار ما يُسمح له بفعله وتضغط <strong>Allow</strong>."
+    ],
+    "teamPlans": "في خطة Team أو Enterprise يضيف المالك الموصّل مرة واحدة، تحت <strong>Organization settings › Connectors</strong>، ثم يربط كل شخص الموصّل بحسابه الخاص في Nessie. دليل Anthropic: <anthropic>Add a connector that isn’t in the directory</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "ثم شغّل <code>/mcp</code> في جلسة واختر المصادقة؛ يفتح Claude Code متصفحك. لا تضف ترويسة <code>Authorization</code> بنفسك."
+  },
+  "other": {
+    "heading": "أي عميل MCP آخر",
+    "body": "تتحدث Nessie بلغة streamable HTTP وبملف تعريف تفويض MCP: OAuth 2.1 مع PKCE (S256)، والتسجيل الديناميكي للعملاء، ورموز التجديد، ومؤشرات الموارد (resource indicators). ويحتاج أي عميل يدعم الخوادم البعيدة مع OAuth إلى العنوان وحده. أما وكيل سطر الأوامر الذي لا يستطيع فتح متصفح فيُقترن برمز قصير بدلًا من ذلك؛ راجع <mcp>MCP والأدوات المتصلة</mcp>."
+  },
+  "decide": {
+    "heading": "ما تقرره عند الربط",
+    "intro": "يعمل التطبيق داخل Nessie باسمك، ولا يصل إلا إلى ما تصل إليه أنت. في شاشة الموافقة تختار:",
+    "items": [
+      "<strong>ما يُسمح له بفعله.</strong> قراءة اللوحات وتعديلها، وقراءة المستندات وكتابتها كمسودات، وقراءة Clients والعمل فيه، ومراسلة العملاء، وتشغيل موقع فريقك. ومراسلة العملاء وتشغيل الموقع معطّلان ما لم تفعّلهما. ونشر المستند ليس صلاحية أبدًا: يستطيع التطبيق أن يطلب فحسب، وأنت توافق على كل نشر على حدة.",
+      "<strong>أي الفرق.</strong> الفريق الذي أنت فيه، وأي فريق آخر من مؤسستك تختاره. يعمل التطبيق في فريق واحد في كل مرة، ولا ينقل شيئًا بين الفرق أبدًا."
+    ],
+    "lifetime": "يدوم الربط 90 يومًا. وبعد ذلك، اربط التطبيق من جديد."
+  },
+  "can": {
+    "heading": "ما الذي يستطيع فعله",
+    "items": [
+      "<strong>التذاكر:</strong> إيجاد المشاريع واللوحات، وإنشاء التذاكر وتعديلها ونقلها، والتعليق، وإرفاق الملفات، وإدارة الوسوم وأنواع التذاكر وقوائم التحقق.",
+      "<strong>المستندات:</strong> قراءة مساحات المعرفة لديك، وصياغة المستندات وجداول البيانات وتحريرها، وطلب منك نشر أحدها.",
+      "<strong>Clients:</strong> قراءة صندوق العملاء الوارد والعمل فيه عبر البريد الإلكتروني والرسائل النصية وFacebook وInstagram ودردشة الموقع؛ وإدارة جهات الاتصال وقوائم جهات الاتصال؛ وإعداد حملات النشرة البريدية، ويرسلها شخص دائمًا؛ وقراءة نماذج الاتصال المُرسلة."
+    ],
+    "start": "ابدأ محادثة بعبارة مثل “اعرض مشاريع Nessie الخاصة بي”."
+  },
+  "manage": {
+    "heading": "رؤية ما ربطته وفصله",
+    "body": "يظهر كل تطبيق مربوط في Nessie تحت <strong>Settings › Security › Programs signed in as you</strong>، مع ما يُسمح له بفعله، والفرق التي يصلها، وآخر مرة استُخدم فيها. ويُنهي Revoke الربط فورًا. ويرى مالك المؤسسة كل الروابط داخل المؤسسة، ويستطيع إيقاف الربط بالكامل تحت <strong>Admin › Security › Programs signed in as people</strong>."
+  },
+  "trouble": {
+    "heading": "إذا حدث خطأ ما",
+    "items": [
+      "<strong>“Connect Nessie again.”</strong> انقضت مدة الـ90 يومًا، أو أُلغي الربط، أو سجّلت الخروج من كل مكان. أزل Nessie من التطبيق وأضفه من جديد.",
+      "<strong>“This connection request has expired or was already answered.”</strong> تنتظر شاشة الموافقة عشر دقائق. ابدأ الربط من جديد من التطبيق.",
+      "<strong>يقول أحد الأدوات إن صلاحية ناقصة.</strong> لم تحدّدها عندما سمحت للتطبيق. ألغِ الربط ثم اربطه من جديد مع تحديدها.",
+      "<strong>“This connection can no longer reach the team…”</strong> غادرت ذلك الفريق. تواصل الفرق الأخرى المرتبطة عملها؛ اربط من جديد لإعادته."
+    ]
+  },
+  "discover": {
+    "heading": "للوكلاء والأدوات التي تكتشف الخوادم",
+    "intro": "تنشر Nessie المستندات القياسية التي يبحث عنها الوكيل:",
+    "catalogs": "<code>{{catalog}}</code> و<code>{{apiCatalog}}</code> — كتالوج AI، الذي يسمّي بطاقة الخادم (Server Card) في <code>{{serverCard}}</code> (بطاقات خوادم MCP، SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> و<code>{{authorizationServer}}</code> — كيفية تسجيل الدخول (RFC 9728 وRFC 8414). ويشير الاستدعاء غير المصادَق لنقطة MCP إلى الأول.",
+    "registry": "<code>{{registryName}}</code> في سجل MCP الرسمي.",
+    "llms": "<code>{{llms}}</code> — هذه الصفحة وبقية الوثائق، ليقرأها نموذج لغوي."
+  }
+}

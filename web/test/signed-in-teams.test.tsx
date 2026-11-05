@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { renderToStaticMarkup } from 'react-dom/server'
 
+import './support/catalogs'
 import { SignedInTeams, SignedInTeamsSection } from '../src/signed-in-teams/SignedInTeams'
 import { LandingTeamsProvider } from '../src/signed-in-teams/use-landing-teams'
 

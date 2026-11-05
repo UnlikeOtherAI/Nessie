@@ -1,0 +1,14 @@
+{
+  "label": "Uudiskirja tellimine",
+  "title": "Telli Nessie uudised",
+  "description": "Tooteuudised ja uuendused Nessielt.",
+  "requiredNote": "tähistab kohustuslikku välja",
+  "emailLabel": "E-posti aadress",
+  "submit": "Telli uudiskiri",
+  "success": "Peaaegu valmis. Saatsime teile e-kirja – palun kinnitage oma aadress, vajutades selles olevale lingile.",
+  "errors": {
+    "email": "Palun sisestage kehtiv e-posti aadress.",
+    "failed": "Midagi läks valesti. Palun proovige uuesti.",
+    "required": "See väli on kohustuslik."
+  }
+}

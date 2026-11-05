@@ -1,0 +1,54 @@
+{
+  "intro": "Det meste af den software, din virksomhed kører på, blev aldrig bygget til agenter. Bookingsystemet, leverandørens bestillingsportal, lagersystemet, kommunens udbudsportal, boligportalen, virksomhedens Facebook og Instagram: ingen af dem har en connector, og de fleste får aldrig en. Nessies agenter har ikke brug for en. De bruger en browser, ligesom alle andre på dit team.",
+  "bookingsDemo": {
+    "session": "Teamlogin",
+    "steps": [
+      "Åbnede lørdag",
+      "Bookede Farao-rummet kl. 14.00",
+      "Bekræftelse sendt"
+    ],
+    "chip": "Booket · familien Tanaka har fået besked"
+  },
+  "where": {
+    "title": "En rigtig browser, i skyen eller på din computer",
+    "text": "Hvert team har en browser i skyen, som dets agenter deler, og hver agent har sine egne faner i den. Når et job kræver noget, der kun virker fra dit kontor – et system på dit eget netværk, et websted der kun stoler på din adresse – bruger agenten i stedet en browser på en af dine computere gennem den Nessie-app, der er installeret dér."
+  },
+  "signIn": {
+    "title": "Log den ind én gang",
+    "items": [
+      "<strong>Et menneske logger ind, ikke agenten.</strong> Du åbner teamets browser fra din egen samtale, logger ind på kontoen, som du plejer, og bekræfter, at login'et deles med teamet. Derefter arbejder agenter med browseradgang i den konto.",
+      "<strong>Adgangskoder bliver hos mennesker.</strong> Når en side beder om en adgangskode eller en kode, indtastes den via et sikkert indtastningskort. Agenten ser den aldrig, og den vises aldrig i en samtale.",
+      "<strong>Det personlige forbliver personligt.</strong> Dine egne konti – din private e-mail, din bank – er et personligt login, der kun bruges i din private samtale med dine egne agenter. Ingen andre på teamet kan komme til dem.",
+      "<strong>Én kontakt pr. agent.</strong> Browseradgang er en kontakt på agentens fane Adgang. En agent uden den åbner aldrig browseren."
+    ]
+  },
+  "control": {
+    "title": "Se med, tag over, giv tilbage",
+    "text": "Du kan følge med i enhver agents browser, mens den arbejder, tage styringen når som helst og give den tilbage. Før den går til et websted, den ikke er bedt om at bruge, spørger den. Skærmbilleder og filer, den henter, havner i Dokumenter, hvor teamet kan se dem. Arbejdet står i kanalen som alt andet: agenten siger, hvad den gjorde, et menneske retter den, og så gør den det på den måde fra da af."
+  },
+  "jobs": {
+    "title": "Hvad teams bruger den til",
+    "items": [
+      "<strong>Bookinger.</strong> At tage, flytte og aflyse bookinger i det bookingsystem, du allerede betaler for.",
+      "<strong>Lager og leverandører.</strong> At læse, hvad der er tilbage i lagersystemet, og udarbejde bestillingen i leverandørens portal, så et menneske kan bekræfte den.",
+      "<strong>Sociale medier.</strong> At skrive opslag på virksomhedens Facebook, Instagram eller TikTok og svare på kommentarer, logget ind på virksomhedskontoen.",
+      "<strong>Research.</strong> Bed en agent finde alle landets kommuner, og den indlæser dem alle, kortlægger hver enkelts udbudsportal og tjekker dem efter den tidsplan, du angiver.",
+      "<strong>Alt med et login og uden API.</strong> Boligportaler, offentlige tjenester, regnskabswebsteder, det gamle adminpanel, som ingen vil røre."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Teamlogin",
+    "steps": [
+      "Åbnede onsdagens bestilling",
+      "Tilføjede bøffer, skaldyr, grønt",
+      "Gemt, så Tom kan bekræfte"
+    ],
+    "chip": "Bestilling udarbejdet · venter på Tom"
+  },
+  "connectors": {
+    "title": "Når der findes en connector",
+    "text": "En browser er langsommere end en connector, og et websted kan ændre sig under den. Hvor et system tilbyder en ordentlig forbindelse – Google Workspace, Xero, HubSpot eller en hvilken som helst app i App Store – bruger agenterne den i stedet og sparer browseren til alt det øvrige. Inde i din egen software arbejder en <employees>digital medarbejder</employees> på siden ved siden af den, der bruger den.",
+    "see": "Se den på arbejde i en <restaurant>restaurant</restaurant>, en <escapeRoom>escape room</escapeRoom>, et <architects>arkitektkontor</architects> eller en <shop>butik</shop>.",
+    "cta": "Anmod om en invitation"
+  }
+}

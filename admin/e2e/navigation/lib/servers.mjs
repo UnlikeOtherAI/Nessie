@@ -25,7 +25,9 @@ export const waitForUrl = async (url, { label, timeoutMs = 120_000 }) => {
   let lastError = 'no attempt made'
   while (Date.now() < deadline) {
     try {
-      const response = await fetch(url, { redirect: 'manual' })
+      const response = await fetch(url, { redirect: 'manual',
+        signal: AbortSignal.timeout(Math.max(1, Math.min(5_000, deadline - Date.now()))),
+      })
       if (response.status < 500) {
         await response.arrayBuffer()
         return
@@ -137,7 +139,7 @@ export const stopProcess = async (server) => {
 // script: nodemon's `--env-file=../.env` requires a .env that CI does not
 // have. Local mode keeps the embedded worker and the localhost dev-login
 // route, which is one of the suite's two ways in.
-export const startApi = async ({ reuseExisting = true } = {}) => {
+export const startApi = async ({ reuseExisting = true, readyTimeoutMs = 180_000 } = {}) => {
   if (await alreadyRunning(`${API_URL}/api/health`)) {
     if (!reuseExisting) {
       throw new Error(
@@ -174,7 +176,7 @@ export const startApi = async ({ reuseExisting = true } = {}) => {
     label: 'api',
   })
   try {
-    await waitForUrl(`${API_URL}/api/health`, { label: 'API', timeoutMs: 180_000 })
+    await waitForUrl(`${API_URL}/api/health`, { label: 'API', timeoutMs: readyTimeoutMs })
   } catch (error) {
     await stopProcess(server)
     throw new Error(`${error.message}\n--- api output ---\n${server.output().slice(-4000)}`)
@@ -182,7 +184,7 @@ export const startApi = async ({ reuseExisting = true } = {}) => {
   return server
 }
 
-export const startAdmin = async ({ reuseExisting = true } = {}) => {
+export const startAdmin = async ({ reuseExisting = true, env = {} } = {}) => {
   if (await alreadyRunning(ADMIN_URL)) {
     if (!reuseExisting) {
       throw new Error(
@@ -206,7 +208,7 @@ export const startAdmin = async ({ reuseExisting = true } = {}) => {
     ].filter(Boolean),
     command: nodeBin,
     cwd: ADMIN_ROOT,
-    env: { NESSIE_API_PORT: String(API_PORT) },
+    env: { ...env, NESSIE_API_PORT: String(API_PORT) },
     label: 'admin',
   })
   try {

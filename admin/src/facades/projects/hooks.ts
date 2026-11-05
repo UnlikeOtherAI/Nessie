@@ -69,6 +69,22 @@ export const useTeams = () => {
   })
 }
 
+/**
+ * Each team's member count, by team id, for Admin › Teams. The shell's team
+ * list leaves `memberCount` null, because counting the selected UnlikeOtherAI
+ * team is a roster read nothing else on a page load shows; this asks for it.
+ */
+export const useTeamMemberCounts = () => {
+  const apiClient = useApiClient()
+
+  return useQuery({
+    queryKey: teamKeys.memberCounts,
+    queryFn: () => apiClient.get('/api/teams?memberCounts=true', TeamDirectoryRecordSchema.array()),
+    select: (teams) => new Map(teams.map((team) => [team.id as string, team.memberCount])),
+    staleTime: 60_000,
+  })
+}
+
 export const useRenameTeam = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()

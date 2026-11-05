@@ -43,7 +43,8 @@ export const indexVersionChunks = async (
 ): Promise<void> => {
   // A folder is never indexed: it has no version to chunk, and a chunk row for
   // one would answer retrieval with a name and no content.
-  if (page.kind === 'folder') return
+  // Packages are opened through their structured file tools; raw container JSON is not document prose.
+  if (page.kind === 'folder' || page.kind === 'package') return
   // This written gate is shared by create/update/restore and publish. A
   // repeated publish of an already-indexed version must not rewrite chunks or
   // links that already reflect the version's body.

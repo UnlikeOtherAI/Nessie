@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Dajte svakom proizvodu vlastitog agenta za stranicu",
+    "text": "Site Agent Toolbox povezuje agenta s web proizvodom koji vaš tim koristi. U Nessie Adminu za taj proizvod kreirate instalaciju, podesite njenu vezu i kopirate njen vlastiti isječak koda u stranicu. Za drugi proizvod možete dodati drugu instalaciju, bez dijeljenja veze, bilježaka o postavljanju i pristupa stranici."
+  },
+  "can": {
+    "title": "Šta agent može",
+    "inspect": "Kad je osoba prijavljena na povezanu stranicu i ima dozvolu za rad, agent može pregledati trenutnu stranicu, slijediti vidljiv link, popuniti obrazac i koristiti njegove kontrole. Vidi stranicu na kojoj se osoba nalazi i koristi postojeće dozvole stranice. Chat ostaje u trenutnoj sesiji preglednika. Nessie ne pohranjuje transkript ni historiju pokretanja za ovog asistenta stranice.",
+    "teach": "Administrator instalacije iz chata može naučiti agenta ponovljivom postupku na stranici. Jev pregleda svako predloženo pamćenje. Informacije specifične za osobu ili tim uklanjaju se i ponovo pregledaju prije nego što se postupak može sačuvati. Zapisi o učenju opisuju kontrole i korake na stranici, a ne kupce ni sadržaj tima."
+  },
+  "pays": {
+    "title": "Korištenje AI-ja plaća tim u koji ste prijavljeni",
+    "signIn": "Ljudi se u Nessiejevom chatu prijavljuju putem UnlikeOtherAI i biraju tim koji plaća inferenciju. Korištenje prati postojeća pravila tog tima za modele i kredite. Instalacija ne aktivira pretplatu ni probno razdoblje; periodične naknade za instalaciju i probna razdoblja još nisu dostupni.",
+    "frame": "Web stranica prima vezu s alatima stranice. Nessiejev okvir zadržava prijavu, odabir tima i zahtjeve za inferenciju na Nessiejevom originu."
+  },
+  "start": {
+    "title": "Početak rada",
+    "text": "U Nessie Adminu otvorite Agente za stranice za odabrani tim, registrujte tačan siguran origin stranice i kopirajte njenu instalacijsku skriptu. Dodajte tu jednu skriptu u stranicu da se prikaže chat. Nessie istu integraciju koristi u svojoj ladici Pomoć, u kojoj ljudi mogu prelaziti između pomoći na stranici i chata.",
+    "setUp": "Postavite agenta za stranicu"
+  }
+}

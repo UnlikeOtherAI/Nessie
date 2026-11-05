@@ -1,9 +1,10 @@
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
-import { parseChannelId, parseUserId } from '@nessie/schemas'
+import { parseChannelId, parseUserId, type AuthorizedActionContext } from '@nessie/schemas'
 import {
   ListAlertsResponseSchema,
+  ListAlertsQuerySchema,
   AttentionSummarySchema,
   MarkAlertsReadBodySchema,
   MarkAlertsReadResponseSchema,
@@ -11,6 +12,8 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { projectDeepCrmAlertDisplay } from '../services/deepcrm-alert-display.js'
 import { getAttentionSummary, listUserAlerts, markUserAlertsRead } from '../services/alerts.js'
+import { admitAlertReader, AlertReaderMembershipUnavailableError,
+  type AlertReader } from '../services/alert-reader-authority.js'
 import { AnnouncementMembershipUnavailableError,
   currentAnnouncementTeamIds, materializeAnnouncementAlerts } from '../services/announcement-audience.js'
 import { organizationPersonNames } from '../services/organization-person-names.js'
@@ -26,6 +29,30 @@ export const registerAlertRoutes = (
   invitationDisplay = { assuranceResolver: deps.uoaAssuranceResolver, ...invitationDisplay }
   const { prisma, realtimeHub, requireActorContext, buildChannelRealtimeScopes } = deps
 
+  // The bell's reads admit the reader once (one consumed receipt answers the
+  // visibility authority and the announcement teams), then backfill any
+  // announcement row the reader is still missing — usually none, with no write.
+  const admitBellReader = async (
+    actorContext: AuthorizedActionContext, reply: FastifyReply,
+  ): Promise<AlertReader | null> => {
+    let reader: AlertReader
+    try {
+      reader = await admitAlertReader(prisma, actorContext, {
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        userId: actorContext.actor.actorId,
+      })
+    } catch (error) {
+      if (error instanceof AlertReaderMembershipUnavailableError) {
+        sendApiError(reply, 503, 'MEMBERSHIP_UNAVAILABLE', 'Membership could not be verified')
+        return null
+      }
+      throw error
+    }
+    await materializeAnnouncementAlerts(prisma, actorContext, reader.uoaTeamIds)
+    return reader
+  }
+
   app.get('/api/alerts', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
@@ -34,41 +61,26 @@ export const registerAlertRoutes = (
 
     reply.header('Cache-Control', 'private, no-store')
 
-    const query = request.query as Record<string, string | undefined>
-    let limit: number | undefined
-    if (query.limit !== undefined) {
-      const parsed = Number.parseInt(query.limit, 10)
-      if (!Number.isFinite(parsed) || parsed < 1) {
-        sendApiError(reply, 400, 'VALIDATION_ERROR', 'limit must be a positive integer', 'limit')
-        return reply
-      }
-      limit = parsed
-    }
+    const query = parseInput(ListAlertsQuerySchema, request.query, reply)
+    if (!query) return reply
 
-    let currentTeamIds: string[]
-    try {
-      await materializeAnnouncementAlerts(prisma, actorContext)
-      currentTeamIds = await currentAnnouncementTeamIds(prisma, actorContext)
-    } catch (error) {
-      if (error instanceof AnnouncementMembershipUnavailableError) {
-        return sendApiError(reply, 503, 'MEMBERSHIP_UNAVAILABLE', 'Membership could not be verified')
-      }
-      throw error
-    }
+    const reader = await admitBellReader(actorContext, reply)
+    if (!reader) return reply
     const result = await listUserAlerts(prisma, {
       sourceActor: actorContext,
       personNames: organizationPersonNames(prisma, {
         organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
         uoaIdentity: actorContext.actionContext.uoaIdentity,
       }, deps.personDisplays),
-      currentTeamIds,
+      reader,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
       cursor: query.cursor,
-      direction: query.direction === 'backward' ? 'backward' : 'forward',
-      limit,
-      unreadOnly: query.unread === 'true' || query.unread === '1',
+      direction: query.direction,
+      limit: query.limit,
+      unreadOnly: query.unread,
+      includeTotal: query.includeTotal,
     })
 
     const alerts = await projectInvitationAlertDisplay(prisma, actorContext, result.data, invitationDisplay)
@@ -79,19 +91,11 @@ export const registerAlertRoutes = (
   app.get('/api/alerts/summary', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    let currentTeamIds: string[]
-    try {
-      await materializeAnnouncementAlerts(prisma, actorContext)
-      currentTeamIds = await currentAnnouncementTeamIds(prisma, actorContext)
-    } catch (error) {
-      if (error instanceof AnnouncementMembershipUnavailableError) {
-        return sendApiError(reply, 503, 'MEMBERSHIP_UNAVAILABLE', 'Membership could not be verified')
-      }
-      throw error
-    }
+    const reader = await admitBellReader(actorContext, reply)
+    if (!reader) return reply
     const summary = await getAttentionSummary(prisma, {
       sourceActor: actorContext,
-      currentTeamIds,
+      reader,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,

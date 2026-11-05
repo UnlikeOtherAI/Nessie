@@ -4,7 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import pg from 'pg'
 import { PrismaClient } from '@prisma/client'
-import { createNativeKnowledgeProvider } from '@nessie/knowledge'
+import { createNativeKnowledgeProvider, updatePageInTransaction } from '@nessie/knowledge'
 import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import type { AuthorizedActionContext, WsScope } from '@nessie/schemas'
 import { createKnowledgeAccess } from '../src/routes/knowledge-base-access.js'
@@ -34,7 +34,7 @@ dbTest('knowledge metadata commits notify the owning team, rollback stays quiet,
   await prisma.organizationMember.createMany({ data: users.map(user => ({
     organizationId: org.id, userId: user.id, role: 'member',
   })) })
-  const project = await prisma.project.create({ data: { name: 'Delivery', organizationId: org.id } })
+  const project = await prisma.project.create({ data: { name: 'Delivery', organizationId: org.id, avatarEmoji: '🧠' } })
   const team = await prisma.team.create({ data: { name: 'A', projectId: project.id } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const otherProject = await prisma.project.create({ data: { name: 'Other', organizationId: org.id } })
@@ -132,6 +132,52 @@ dbTest('knowledge metadata commits notify the owning team, rollback stays quiet,
   assert.equal(notices.at(-1)?.message.data.kind,'knowledge-space')
   assert.equal((await read('viewer')).statusCode,200)
   assert.equal((await read('viewer',`spaces/${space.id}`)).statusCode,200)
+  const projectSpace = await provider.createSpace({ organizationId: org.id, projectId: project.id,
+    teamId: team.id, name: 'Project Documents', visibility: 'project', createdBy: users[0].id,
+    metadata: { projectDocuments: true } })
+  const projectRoot = (await read('owner', `spaces/${projectSpace.id}`)).json().data.root
+  assert.equal(projectRoot.projectAvatarEmoji, '🧠')
+  assert.equal(projectRoot.projectAvatarAttachmentId, null)
+  await prisma.project.update({ where: { id: project.id }, data: { avatarEmoji: '✈️' } })
+  assert.equal((await read('owner', `spaces/${projectSpace.id}`)).json().data.root.projectAvatarEmoji, '✈️')
+  const document = await provider.createPage({ organizationId: org.id, projectId: project.id,
+    spaceId: space.id, title: 'Versioned document', kind: 'document', body: '<p>Before</p>',
+    createdBy: users[0].id, authorId: users[0].id, authorType: 'user' })
+  await barrier()
+  notices.length = 0
+  const changed = await provider.updatePage(document.id, { organizationId: org.id,
+    body: '<p>Fresh content from another writer</p>', versionIntent: 'version',
+    authorId: users[0].id, authorType: 'user' })
+  assert.notEqual(changed?.latestVersion?.id, document.latestVersion?.id)
+  await barrier()
+  assert.equal(notices.length, 1, 'a committed new version announces its exact document')
+  assert.deepEqual(notices[0].message.data, { kind: 'knowledge-page', id: document.id, spaceId: space.id })
+  assert.deepEqual(notices[0].scopes, [{ kind: 'team', organizationId: org.id, teamId: team.id }])
+  assert.ok(!JSON.stringify(notices).includes('Fresh content'))
+  const open = await provider.updatePage(document.id, { organizationId: org.id,
+    body: '<p>First autosave</p>', versionIntent: 'autosave', authorId: users[0].id, authorType: 'user' })
+  await barrier()
+  notices.length = 0
+  const amended = await provider.updatePage(document.id, { organizationId: org.id,
+    body: '<p>First autosave</p>', versionIntent: 'autosave', authorId: users[0].id, authorType: 'user' })
+  assert.equal(amended?.latestVersion?.id, open?.latestVersion?.id)
+  await barrier()
+  assert.equal(notices.length, 0, 'an unchanged autosave does not notify connected tabs')
+  const collapsed = await provider.updatePage(document.id, { organizationId: org.id,
+    body: '<p>Changed autosave</p>', versionIntent: 'autosave', authorId: users[0].id, authorType: 'user' })
+  assert.notEqual(collapsed?.latestVersion?.id, open?.latestVersion?.id)
+  assert.equal(collapsed?.latestVersion?.versionNumber, open?.latestVersion?.versionNumber)
+  await barrier()
+  assert.equal(notices.length, 1, 'replacing an open version announces its fresh content identity')
+  assert.deepEqual(notices[0].message.data, { kind: 'knowledge-page', id: document.id, spaceId: space.id })
+  notices.length = 0
+  await assert.rejects(prisma.$transaction(async tx => {
+    await updatePageInTransaction(tx, {}, document.id, { organizationId: org.id,
+      body: '<p>Rolled-back version</p>', versionIntent: 'version', authorId: users[0].id, authorType: 'user' })
+    throw new Error('version rollback proof')
+  }), /version rollback proof/)
+  await barrier()
+  assert.equal(notices.length, 0, 'a rolled-back version announces nothing')
   notices.length = 0
   await prisma.knowledgeSpace.update({ where: { id: space.id }, data: { projectId: otherProject.id } })
   await barrier()

@@ -322,6 +322,7 @@ export const indexingStatesFor = async (
   const considered: IndexingStatusPage[] = []
   for (const page of pages) {
     switch (page.kind) {
+      case 'package':
       case 'folder':
         states.set(page.id, { state: 'not_applicable' })
         continue

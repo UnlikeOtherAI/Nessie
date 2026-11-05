@@ -1,0 +1,47 @@
+{
+  "intro": "Eksekutor menghubungkan komputer yang Anda kendalikan ke Nessie. Pasang di bawah akun OS yang berkas dan programnya harus digunakan. Anda tidak perlu Node.js atau salinan kode sumber.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "CLI memerlukan macOS 15 atau yang lebih baru pada Apple Silicon:",
+    "apps": "Untuk aplikasi desktop Nessie lengkap, atau eksekutor mandiri dengan jendela izin lokalnya:",
+    "choose": "Pilih antarmuka yang ingin Anda gunakan. Jalankan satu supervisor untuk setiap pemasangan. Di aplikasi eksekutor, <strong>Settings → Open Nessie Executor when I log in</strong> mengatur mulai otomatis."
+  },
+  "debian": {
+    "heading": "Debian dan Ubuntu",
+    "intro": "Gunakan repositori APT yang ditandatangani pada x86_64 Debian 12+ atau Ubuntu 22.04+:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux, dan AlmaLinux",
+    "intro": "Gunakan repositori RPM yang ditandatangani pada x86_64 Fedora atau Rocky Linux / AlmaLinux 9+:",
+    "services": "Layanan latar belakang Linux memerlukan systemd. Paketnya sudah menyertakan runtime; APT atau DNF ikut menginstal Git dan tmux sebagai dependensi."
+  },
+  "windows": {
+    "heading": "Eksekutor Windows",
+    "intro": "Pasang eksekutor mandiri yang ditandatangani menggunakan WinGet:",
+    "open": "Buka <strong>Nessie Executor</strong> dari menu Mulai atau baki sistem. Koneksi tim baru berjalan sebagai akun Windows yang Anda gunakan untuk masuk. Installer juga menyediakan supervisor layanan akun terpisah. Program terminal interaktif hanya berjalan dalam koneksi sesi pengguna, tempat kredensial login-nya tersedia."
+  },
+  "pair": {
+    "heading": "Pasangkan tim",
+    "intro": "Jalankan CLI dengan akun biasa Anda, tanpa sudo:",
+    "ownServer": "Untuk server Nessie Anda sendiri, ganti <code>nessie</code> dengan URL API HTTPS-nya. <strong>Add team</strong> pada eksekutor desktop memulai alur yang sama.",
+    "steps": [
+      "Salin kode delapan digit yang ditampilkan di komputer.",
+      "Di Nessie, buka <strong>Admin › Computers › Add a computer</strong>. Tempel kodenya, pilih organisasi, tim, dan cakupan akses, lalu periksa sidik jarinya.",
+      "Konfirmasi organisasi dan tim yang diklaim di komputer.",
+      "Pastikan eksekutor daring, tinjau kemampuannya di Nessie, dan berikan akses kepada agen yang dimaksud."
+    ],
+    "another": "Kode kedaluwarsa setelah sepuluh menit dan hanya berlaku sekali. Ulangi <code>login</code> atau <strong>Add team</strong> untuk memasangkan tim lain. Setiap koneksi memiliki kunci mesin, folder, aturan perintah, dan layanan startup sendiri.",
+    "permissions": "Semua perintah diizinkan secara default, tunduk pada pemeriksaan keamanan struktural; daftar blokir lokal mengalahkan daftar izin. Izin folder dan perintah hanya disimpan di komputer ini dan tidak dapat diubah melalui Nessie. Nessie mengontrol orang dan agen mana yang boleh menggunakan koneksi dalam timnya. Hentikan daemon lokal sebelum mengubah izin, lalu jalankan kembali.",
+    "terminal": "Agen juga dapat memulai Codex, Gemini, Claude, shell, atau program terpasang lainnya dalam terminal interaktif di komputer ini, sejauh aturan perintah ini mengizinkan; tidak ada yang lain yang dikonfigurasi. Program tersebut harus sudah terpasang dan sudah masuk di bawah akun yang sama, dan macOS serta Linux memerlukan tmux. Program terminal memiliki akses akun OS, dan foldernya bukan sandbox. <code>command.run</code> dalam sandbox memerlukan <executors>runtime tamu</executors> secara terpisah."
+  },
+  "startup": {
+    "heading": "Mulai otomatis, status, dan pembaruan",
+    "autostart": "<code>login</code> interaktif mengaktifkan mulai otomatis setelah Anda mengonfirmasi pemasangan. Di macOS, agen launchd memulai tim tersebut saat Anda masuk. Di Linux, layanan pengguna systemd dan opsi lingering menjaga koneksi tetap aktif setelah keluar sesi dan setelah reboot.",
+    "foreground": "<code>disable</code> menghentikan layanan tanpa menghapus pemasangan atau izinnya. Untuk sesi foreground, nonaktifkan layanannya terlebih dahulu, lalu gunakan <daemonCommand/>. Pemasangan yang dibuat dengan <code>--state-dir</code> eksplisit menggunakan supervisi foreground.",
+    "logs": "Log CLI macOS berada di <macLog/>. Log Linux tersedia dengan <linuxLog/>.",
+    "upgrade": "Tingkatkan dengan package manager Anda:",
+    "windowsUpgrade": "Di Windows, gunakan <wingetUpgrade/>. Mulai ulang setiap layanan CLI dengan <code>disable</code> lalu <code>enable</code> setelah meningkatkan. Kunci pemasangan CLI dan izin lokal berada di <stateDir/>. Aplikasi desktop menyimpan statenya di direktori data aplikasi akun. Keduanya berada di luar paket yang terpasang, sehingga pembaruan mempertahankannya.",
+    "remove": "Untuk menghapus perangkat lunak, nonaktifkan setiap layanan CLI atau matikan pengaturan masuk aplikasi lalu keluar dari aplikasinya, kemudian copot pemasangannya melalui package manager yang sama. Mencopot pemasangan mempertahankan state pemasangan. <strong>Disconnect</strong> atau <strong>Delete</strong> eksekutor di Nessie untuk mencabut akses; menghapus berkas lokal saja tidak mencabut catatan di server.",
+    "details": "Untuk detail konfigurasi lokal, lihat <executors>kontrol lokal</executors>."
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "home": {
+    "kicker": "Industriji",
+    "title": "F’liema industrija topera n-negozju tiegħek?",
+    "text": "Ikklikja fuq is-settur tiegħek biex tara x’jagħmel tim ta’ aġenti hemm kull ġurnata, x’jagħmel wara mingħajr ma jiġi mitlub, u fejn in-nies tiegħek jibqgħu fil-kmand.",
+    "other": "Industriji oħra"
+  },
+  "suite": {
+    "sales": "Dipartiment tal-bejgħ",
+    "research": "Riċerka u monitoraġġ tas-sejħiet għall-offerti",
+    "crm": "CRM",
+    "phone": "Numri tat-telefon, WhatsApp u SMS",
+    "mailboxes": "Kaxxi tal-posta kondiviżi",
+    "newsletter": "Newsletters u kampanji",
+    "social": "Midja soċjali",
+    "support": "Appoġġ lill-klijenti mid-dokumenti tiegħek",
+    "translation": "Kull lingwa",
+    "documents": "Id-dokumenti tiegħek",
+    "employees": "Impjegati diġitali fis-software tiegħek",
+    "browser": "Aġenti bil-browsers"
+  },
+  "items": {
+    "breweries": {
+      "label": "Birreriji u produtturi ta’ xorbiet",
+      "subtitle": "Kull bar fil-pajjiż misjub, ikkuntattjat u segwit wara.",
+      "title": "Birreria li tilħaq kull bar tal-birra artiġjanali fil-pajjiż",
+      "summary": "Aġenti li jibnu l-lista ta’ kull bar li jistħoqqlu fornitura, jiftħu l-konverżazzjoni b’SMS jew email, isegwu wara mingħajr ma jinsew, u joffru biss il-birra li għandek fl-istokk."
+    },
+    "escapeRooms": {
+      "label": "Escape rooms u attrazzjonijiet",
+      "subtitle": "Prenotazzjonijiet, mistoqsijiet u newsletters, fil-lingwa ta’ kull viżitatur.",
+      "title": "Escape room li twieġeb lil kull viżitatur, fil-lingwa tiegħu",
+      "summary": "Formola ta’ kuntatt, kalendarju tal-prenotazzjonijiet u lista ta’ newsletters, kollha mmaniġġjati minn aġenti li jiftakru kull viżitatur u jiktbulu fil-lingwa tiegħu."
+    },
+    "hotels": {
+      "label": "Lukandi u kiri għall-vaganzi",
+      "subtitle": "Gwesti mwieġba kemm bil-ġurnata kif ukoll bil-lejl, fil-lingwa tagħhom.",
+      "title": "Riċeviment li qatt ma jagħlaq",
+      "summary": "Aġenti li jwieġbu lill-gwesti fuq email, WhatsApp u t-telefon, fil-lingwa tagħhom, skont dak li tgħidilhom dwar il-kmamar, iż-żona u r-regoli."
+    },
+    "restaurants": {
+      "label": "Ristoranti u kafè",
+      "subtitle": "Stokk, prenotazzjonijiet, reviews u l-ordni tal-Erbgħa.",
+      "title": "Ristorant li jordna qabel ma l-iskaffal jispiċċa",
+      "summary": "Aġenti li jaraw is-sistema tal-istokk, il-prenotazzjonijiet u r-reviews tiegħek, u nhar l-Erbgħa jistaqsuk jekk għandek tordna, biex ma tkunx qed tonqos fl-aħħar tal-ġimgħa."
+    },
+    "accountants": {
+      "label": "Kontabilisti u konsulenti",
+      "subtitle": "Dokumenti mitluba, skadenzi miżmuma, klijenti mdaħħla.",
+      "title": "Prattika fejn kull skadenza tiġi segwita qabel ma tiskadi",
+      "summary": "Aġenti li jsegwu lill-klijenti għad-dokumenti li qed tistenna, iżommu kull skadenza tal-iffiljar fuq il-bord, jaħdmu l-onboarding ta’ klijent ġdid, u jwieġbu l-mistoqsijiet li l-klijenti jagħmlu kull kwart."
+    },
+    "charities": {
+      "label": "Għaqdiet tal-karità u organizzazzjonijiet mingħajr skop ta’ qligħ",
+      "subtitle": "Għotjiet misjuba u abbozzati, donaturi ringrazzjati, voluntarji organizzati.",
+      "title": "Għaqda tal-karità b’ħames applikazzjonijiet għal għotjiet lesti filgħodu",
+      "summary": "Aġenti li jsibu kull għotja li tkun eliġibbli għaliha, jabbozzaw l-applikazzjoni mid-dokumenti tiegħek stess, jirringrazzjaw lil kull donatur u jibqgħu jżommu lill-voluntarji informati."
+    },
+    "clinics": {
+      "label": "Kliniki, salons u studios",
+      "subtitle": "Id-dijarju mimli, tifkiriet mibgħuta, u l-ħinijiet vojta mimlija mill-ġdid.",
+      "title": "Dijarju li jimla lilu nnifsu u jibqa’ mimli",
+      "summary": "Aġenti li jibbukkjaw appuntamenti minn kull kanal, jibagħtu t-tifkiriet, jimlew mill-ġdid kull ħin ikkanċellat mil-lista tal-istennija u jwieġbu l-mistoqsijiet li tirċievi kuljum."
+    },
+    "recruiters": {
+      "label": "Aġenziji tar-reklutaġġ",
+      "subtitle": "Kandidati mfittxija, ivvalutati u b’intervisti ippjanati; klijenti miżmuma f’kuntatt.",
+      "title": "Desk tar-reklutaġġ li jfittex filwaqt li tqiegħed l-kandidati",
+      "summary": "Aġenti li jsibu kandidati, jagħmlu l-ewwel evalwazzjoni, jippjanaw l-intervisti u jibqgħu jsegwu lil kull klijent u kandidat, sabiex il-konsulenti jqattgħu l-ġurnata tagħhom fit-tqegħid."
+    },
+    "architects": {
+      "label": "Studios tal-arkitettura",
+      "subtitle": "Il-kunsilli u l-klijenti kbar li semmejt, immonitorjati għas-sejħa li jmiss.",
+      "title": "Studju tal-arkitettura b’erba’ proposti jistennew kull filgħodu",
+      "summary": "Għid lil aġent josserva kull kunsill u l-akbar kumpaniji għal xogħol arkitettoniku, u l-offerti jkunu abbozzati qabel ma tasal."
+    },
+    "builders": {
+      "label": "Bennejja u kumpaniji tal-kostruzzjoni",
+      "subtitle": "Sejħiet misjuba, kwotazzjonijiet abbozzati, klijenti infurmati.",
+      "title": "Kumpanija tal-bini li tippreżenta offerta għal kull xogħol li għandha tieħu",
+      "summary": "Aġenti li jimmonitorjaw sejħiet pubbliċi u talbiet privati, jabbozzaw il-kwotazzjonijiet mil-lista tal-prezzijiet tiegħek, u jżommu lil kull klijent infurmat dwar x’qed jiġri fuq il-post tax-xogħol."
+    },
+    "estateAgents": {
+      "label": "Aġenziji tal-proprjetà u tal-kiri",
+      "subtitle": "Żjarat prenotati, xerrejja segwiti, sidien tal-kera infurmati.",
+      "title": "Aġenzija tal-proprjetà fejn l-ebda żjara ma tintesa",
+      "summary": "Aġenti li jwieġbu kull mistoqsija mill-portal, jibbukkjaw iż-żjarat, isegwu kull xerrej u jżommu lis-sidien tal-kera u lill-bejjiegħa infurmati mingħajr ma negozjatur jerfa’ t-telefon."
+    },
+    "shops": {
+      "label": "Ħwienet u ħwienet onlajn",
+      "subtitle": "Aġġornamenti tal-istokk lill-klijenti regolari, appoġġ mid-dokumenti tiegħek, kampanji.",
+      "title": "Ħanut li l-klijenti regolari tiegħu dejjem jafu x’wasal",
+      "summary": "Aġenti li jgħidu lill-klijenti regolari tiegħek x’wasal ġdid permezz ta’ WhatsApp jew SMS, iwieġbu l-appoġġ mid-dokumenti tiegħek stess, u jmexxu l-kampanji li t-tim tiegħek japprova."
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Andke igale tootele oma saidiagent",
+    "text": "Site Agent Toolbox ühendab agendi veebitootega, mida teie meeskond kasutab. Nessie Adminis loote selle toote jaoks paigalduse, seadistate selle ühenduse ja kopeerite selle oma koodilõigu saidile. Teise toote jaoks saate lisada järgmise paigalduse, jagamata selle ühendust, seadistusmärkmeid ega saidiligipääsu."
+  },
+  "can": {
+    "title": "Mida agent teha saab",
+    "inspect": "Kui isik on ühendatud saidile sisse logitud ja tal on tegutsemisluba, saab agent vaadata praegust lehte, järgida nähtavat linki, täita vormi ja kasutada selle juhtelemente. Ta näeb lehte, millel inimene on, ja kasutab saidi olemasolevaid õigusi. Vestlus jääb praegusesse brauseriseanssi. Nessie ei salvesta selle lehe assistendi kohta vestluse ärakirja ega käituste ajalugu.",
+    "teach": "Paigalduse administraator saab vestluses õpetada korduvkasutatava lehetoimingu. Jev vaatab üle iga pakutud mälestuse. Inimese või meeskonna kohta käiv teave eemaldatakse ja vaadatakse uuesti üle, enne kui toimingu saab salvestada. Õpetamise kirjed kirjeldavad lehe juhtelemente ja samme, mitte kliente ega meeskonna sisu."
+  },
+  "pays": {
+    "title": "AI-kasutuse eest maksab teie sisselogitud meeskond",
+    "signIn": "Inimesed logivad Nessie vestluses sisse UnlikeOtherAI-ga ja valivad meeskonna, mis järeldamise eest maksab. Kasutus järgib selle meeskonna kehtivaid mudeli- ja krediidireegleid. Paigaldus ei aktiveeri tellimust ega prooviperioodi; korduvaid paigaldustasusid ja prooviperioode ei ole veel saadaval.",
+    "frame": "Veebisait saab lehetööriista ühenduse. Nessie raam hoiab sisselogimise, meeskonna valiku ja järeldamispäringud Nessie päritolu all."
+  },
+  "start": {
+    "title": "Alustamine",
+    "text": "Avage Nessie Adminis valitud meeskonna jaoks Saidiagendid, registreerige saidi täpne turvaline päritolu ja kopeerige selle paigaldusskript. Lisage see üks skript saidile, et vestlus kuvataks. Nessie kasutab sama integratsiooni oma Abi sahtlis, kus inimesed saavad lülituda lehe abi ja Vestluse vahel.",
+    "setUp": "Seadistage saidiagent"
+  }
+}

@@ -61,7 +61,8 @@ test('Tree runs its menu column the full height, with the header and strip over 
   // each folder column, under its header: the column is the screen there and
   // the Finder's root is the underlay beneath it.
   assert.match(documents, /\{treeView \|\| single \? null : statusBar\}/)
-  assert.match(documents, /banner=\{single \? statusBar : undefined\}/)
+  assert.match(readSource('../src/components/features/knowledge/finder/FinderFolderBrowserColumns.tsx'),
+    /banner=\{single \? statusBar : undefined\}/)
   // Beside the tree, in order: the header, the reading pane, the strip.
   assert.match(
     pane,
@@ -117,12 +118,13 @@ test('agents and their documents stay in the Tree hierarchy', () => {
 
 test('Tree rows name their marks in the library and are never accent-coloured', () => {
   const tree = readSource('../src/components/features/knowledge/finder/buildDocumentsTreeModel.tsx')
+  const rows = readSource('../src/components/features/knowledge/finder/documents-tree-rows.ts')
   const styles = readSource('../src/styles.css')
 
-  assert.match(tree, /export const documentsTreeIcon/)
+  assert.match(rows, /export const documentsTreeIcon/)
   assert.match(tree, /leading: \{ icon: documentsTreeIcon\(page\) \}/)
-  assert.doesNotMatch(tree, /--accent/)
-  assert.doesNotMatch(tree, /<svg/)
+  assert.doesNotMatch(tree + rows, /--accent/)
+  assert.doesNotMatch(tree + rows, /<svg/)
   // The selected row is the menu's soft slab, as in Channels.
   assert.match(
     styles,

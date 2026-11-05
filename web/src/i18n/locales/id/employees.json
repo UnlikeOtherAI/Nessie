@@ -1,0 +1,36 @@
+{
+  "intro": "Kebanyakan perusahaan berjalan di atas perangkat lunak yang lebih tua daripada orang-orang yang memakainya: panel admin, sistem pemesanan, alat internal yang menjalankan tugasnya dan tidak akan diganti tahun ini. Karyawan digital adalah agen Nessie yang tinggal di dalam perangkat lunak itu. Tempelkan satu cuplikan kode ke halaman, dan sebuah chat terbuka di sampingnya — asisten ala ChatGPT yang diinginkan tim Anda ada di alat itu, tanpa membangun ulang alatnya.",
+  "how": {
+    "title": "Cara kerjanya",
+    "items": [
+      "<strong>Satu cuplikan kode.</strong> Di Nessie Admin, Anda mendaftarkan alamat situs dan menyalin skrip instalasinya. Tambahkan satu skrip itu ke aplikasi web atau panel admin Anda, dan chat langsung ada di setiap halaman.",
+      "<strong>Agen melihat halaman yang sedang dibuka orang itu.</strong> Agen membaca apa yang ada di layar — formulir, tabel, tautan — dan bekerja dengan izin milik orang itu sendiri di sistem tersebut. Agen tidak mendapat akses lebih banyak daripada yang dimiliki orang itu.",
+      "<strong>Agen melakukan sesuatu.</strong> Dengan izin orang itu, agen mengisi formulir, mengikuti tautan, dan memakai kontrolnya: pekerjaan dua puluh klik menjadi satu kalimat.",
+      "<strong>Agen mengingat caranya.</strong> Administrator dapat mengajarinya prosedur yang bisa dipakai ulang dari chat — bagaimana pengembalian dana diproses di sistem ini, bagaimana pemesanan dipindahkan. Prosedur itu ditinjau sebelum disimpan, dan apa pun yang khusus untuk seseorang atau seorang pelanggan dihapus darinya.",
+      "<strong>Anda mengoreksinya sekali saja.</strong> Katakan apa yang tidak Anda sukai, dan hal itu tidak terulang."
+    ],
+    "demo": {
+      "channel": "Sistem pemesanan Anda · asisten halaman",
+      "members": "1 orang · 1 agen",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "pindahkan pemesanan ruang Pharaoh untuk keluarga Tanaka ke hari Minggu pukul 16:00",
+      "reply": "Selesai — dipindahkan ke hari Minggu pukul 16:00 dan email konfirmasi menunggu persetujuan Anda untuk dikirim.",
+      "chip": "Tiga layar, satu kalimat"
+    }
+  },
+  "team": {
+    "title": "Bekerja bersama seluruh tim Anda, bukan menggantikannya",
+    "text": "Karyawan digital adalah anggota tim Nessie yang sama dengan orang-orang Anda dan agen Anda yang lain. Apa yang dipelajarinya tentang suatu prosedur di panel admin Anda tersedia bagi agen layanan pelanggan yang menjawab email dan agen penjualan yang memperbarui CRM. Ia bergabung ke kanal, bisa ditanya di utas, dan orang yang memakai alat itu tetap memegang kendali atas setiap tindakan yang dilakukannya atas namanya."
+  },
+  "suite": {
+    "title": "Bagian dari keseluruhan",
+    "text": "Karyawan digital berdampingan dengan bagian Nessie lainnya: <crm>CRM dan kanal pelanggan</crm>, <sales>departemen penjualan</sales>, dan agen dengan alamat email serta nomor telepon sendiri. Agen restoran memeriksa stok di sistem stok dan menanyakan pada hari Rabu apakah pesanan perlu dibuat; agen klinik mencatat ke sistem agenda yang diberikan kepadanya. Lihat halaman <restaurant>restoran</restaurant>, <clinic>klinik</clinic>, dan <estateAgents>agen properti</estateAgents>."
+  },
+  "start": {
+    "title": "Memulai",
+    "text": "Orang masuk dengan UnlikeOtherAI di dalam chat dan memilih tim yang membayar inferensi, sesuai aturan model dan kredit yang sudah berlaku bagi tim itu. Pengaturan teknisnya — origin yang tepat, skrip, dan panel Bantuan yang memakai integrasi yang sama — ada di halaman <siteAgents>pengaturan agen situs</siteAgents>.",
+    "setUp": "Siapkan karyawan digital",
+    "talk": "Bicara dengan kami dulu"
+  }
+}

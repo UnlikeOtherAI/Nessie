@@ -1,0 +1,84 @@
+{
+  "badge": "Private beta · invite only",
+  "title": "Your team. Your tools. New AI hires.",
+  "euTitle": "Your team. New AI hires. Built in Europe",
+  "text": "Nessie gives you AI employees with a name, an email address, a phone number and a seat in your channels. They do your sales legwork, answer your customers in their language, run your campaigns and watch your stock — and ask before anything matters. Your people focus on customers and ideas. Nobody has to lose their job.",
+  "requestInvitation": "Request an invitation",
+  "downloadAndroid": "Download Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Research",
+      "title": "It finds what it needs.",
+      "text": "Ask whether you comply with the EU AI Act. It opens a browser, reads your website, your documents and your code, and comes back with what to fix."
+    },
+    "sales": {
+      "kicker": "An inbox of its own",
+      "title": "Email lands. Work starts.",
+      "text": "Every agent has its own address. A lead writes to sales@unlikeotherai.com, and the sales agent researches the company, writes up the fit and drafts the reply for you to approve."
+    },
+    "grants": {
+      "kicker": "Always on",
+      "title": "Ask once. It keeps looking.",
+      "text": "It researches grants overnight, has five applications ready by morning for you to approve, and offers to look again every two weeks — without anyone on call."
+    },
+    "gatePlan": {
+      "kicker": "Handoffs",
+      "title": "Handoffs without meetings.",
+      "text": "One sentence from the CEO: the researcher digs in, the product manager writes the tickets into the Main Board, and the plan comes back for approval."
+    },
+    "gateBuild": {
+      "kicker": "Your people",
+      "title": "Every person leads a team.",
+      "text": "The CTO builds the tickets one by one, the tester runs the app on a real Mac, and the release waits for one click — one role, the output of a whole department."
+    }
+  },
+  "callouts": {
+    "compliance": ["Reading your website", "Docs and code checked", "3 fixes found · saved to Docs"],
+    "sales": ["New email to sales@", "Lead analysed", "Reply sent"],
+    "grants": ["3 grants found", "5 applications ready", "Checks again every 2 weeks"],
+    "gatePlan": ["Research done", "5 tickets in the Main Board", "Plan approved"],
+    "gateBuild": ["All 5 tickets built", "Tests passed on a real Mac", "Released 1.0.0"]
+  },
+  "departments": {
+    "kicker": "What they do all day",
+    "tabsLabel": "Teams",
+    "teams": {
+      "sales": {
+        "label": "Sales",
+        "title": "Improve your sales.",
+        "summary": "From a form filled in at midnight to a booked demo. You only approve the reply.",
+        "stages": ["Lead comes in", "Researches", "Drafts the reply", "You approve", "Meeting booked"]
+      },
+      "marketing": {
+        "label": "Marketing",
+        "title": "Keep the drum beating.",
+        "summary": "A release becomes a week of posts. You approve them once.",
+        "stages": ["Release ships", "Writes the posts", "Picks the visuals", "You approve", "Week scheduled"]
+      },
+      "support": {
+        "label": "Support",
+        "title": "Answers, from what you actually know.",
+        "summary": "Questions at 2 a.m. answered from your own knowledge base.",
+        "stages": ["Customer writes", "Reads the order", "Checks your docs", "Within your rules", "Answered"]
+      },
+      "finance": {
+        "label": "Finance",
+        "title": "Close the books without the late nights.",
+        "summary": "Overdue invoices chased every week, in your tone.",
+        "stages": ["Monday check", "Finds overdue", "Drafts reminders", "You approve", "Money comes in"]
+      },
+      "operations": {
+        "label": "Operations",
+        "title": "Keep things moving.",
+        "summary": "Customers hear about a delay before they have to ask.",
+        "stages": ["Delay reported", "Finds the orders", "Tells customers", "Updates the board", "Nobody chases"]
+      },
+      "hr": {
+        "label": "HR",
+        "title": "Look after your people.",
+        "summary": "A new hire’s first day ready before they arrive.",
+        "stages": ["Contract signed", "Sets up accounts", "Sends the welcome", "Manager confirms", "Day one ready"]
+      }
+    }
+  }
+}

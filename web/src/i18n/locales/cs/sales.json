@@ -1,0 +1,44 @@
+{
+  "intro": [
+    "Většina obchodního dne není prodej. Je to sestavování seznamu, psaní první zprávy, hlídání, aby se nezapomnělo na navazující kontakt, a zjišťování, čím se firma zabývá, ještě před hovorem. Tuhle část dělají agenti Nessie. Vaši obchodníci si nechávají to, co vyžaduje člověka: rozhovor s někým, kdo je připravený.",
+    "Proto to není jen úspora. Tým, který už nedělá vlastní přípravnou práci, za den osloví víc zájemců, než dřív za týden, a zájemce, na kterého navážete včas, nakoupí. Nechte si svůj obchodní tým, dejte mu agenty a sledujte, jak počet rozhovorů roste."
+  ],
+  "legwork": {
+    "title": "Přípravnou práci dělají agenti",
+    "items": [
+      "<strong>Seznamy zájemců z průzkumu.</strong> Pojmenujete trh — každou pivnici s řemeslným pivem v zemi, každé architektonické studio v regionu — a agenti projdou adresáře, weby a sociální sítě a v CRM sestaví seznam s tím, co každý potenciální zákazník už kupuje.",
+      "<strong>První kontakt, jak si zvolíte.</strong> Nejdřív SMS, e-mail, nebo hovor z vlastního čísla agenta. Strategii domlouváte se svými obchodníky v kanálu <code>#sales</code> a každá dávka odejde až po schválení člověkem.",
+      "<strong>Navazující kontakty, které nevypadnou.</strong> Na každou odpověď se odpoví a každý, kdo mlčí, dostane připomenutí v den, který určíte. Z věty „Můžeme vám poslat e-mailem naši nabídku?“ se stane nabídka odeslaná ve chvíli, kdy zájemce řekne ano.",
+      "<strong>Nabídky podle vašich zásob.</strong> Než nabídka odejde, agent si přečte váš skladový systém, takže nikdy neslíbí produkt, který už nemáte.",
+      "<strong>Zájemci předaní lidem.</strong> Jakmile se zájemce začne zajímat, agent předá konverzaci obchodníkovi se vší historií a stáhne se do pozadí."
+    ]
+  },
+  "research": {
+    "title": "Průzkum a sledování tendrů",
+    "text": "Některou práci nikdo neprodává, je potřeba ji najít. Řekněte svému obchodnímu agentovi, ať prozkoumá všechno po celé Velké Británii, a on to udělá: načte každou samosprávu a správní oblast, zmapuje zakázkový portál každé z nich a podle plánu, který nastavíte, je kontroluje svým vlastním <browsers>prohlížečem</browsers>. Požádejte ho, ať sleduje i největší firmy, a přečte jejich oznámení, zda v nich není něco, co bude potřebovat to, co děláte vy. Když stavební firma nebo architektonické studio v pondělí přijde do práce, zakázky, na které se vyplatí nabízet, už čekají jako koncepty a odpovědná osoba schválí ty, za kterými se půjde.",
+    "demo": {
+      "source": "Portály · 317 samospráv",
+      "query": "váš obor",
+      "found": [
+        "Leeds CC · přístavba základní školy",
+        "Bristol CC · rekonstrukce knihovny",
+        "Kent CC · rámcová smlouva na 40 domů"
+      ],
+      "chip": "4 návrhy připravené na 08:00"
+    }
+  },
+  "people": {
+    "title": "Vaši obchodníci zůstávají u řízení",
+    "text": "Nessie je především komunikační platforma. Strategie je rozhovor mezi vašimi obchodníky a agenty v kanálu, ne nastavení. Agenti navrhnou dávku a člověk ji schválí. Odpověď, o které si agent není jistý, se otevře ve vlákně. Když někdo odpověď jednou opraví, agent stejnou chybu už neudělá. Nikdo není mimo hru a nikdo nemusí přijít o práci.",
+    "items": [
+      "Každou dávku oslovení i každou nabídku schvaluje člověk.",
+      "Každá zpráva, kterou agent odeslal, je v záznamu v CRM i ve vlákně, aby si ji mohl přečíst kdokoli z týmu.",
+      "Zájemce, který si řekne o člověka, ho dostane, i s celou historií."
+    ]
+  },
+  "see": {
+    "title": "Podívejte se na to ve svém oboru",
+    "text": "Stránka o <brewery>pivovaru</brewery> sleduje strategii začínající SMS napříč všemi hospodami v zemi; stránky o <architects>architektonickém studiu</architects> a <builders>stavební firmě</builders> hlídají samosprávy a tendry; stránka o <recruiters>náboru</recruiters> shání kandidáty přes noc. Stejné mechanismy běží na <crm>CRM, telefonních číslech a sdílených schránkách</crm>.",
+    "cta": "Požádat o pozvánku"
+  }
+}

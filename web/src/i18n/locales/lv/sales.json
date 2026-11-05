@@ -1,0 +1,44 @@
+{
+  "intro": [
+    "Lielākā daļa pārdošanas dienas nav pārdošana. Tā ir saraksta veidošana, pirmās ziņas rakstīšana, atcerēšanās sekot līdzi un noskaidrošana, ar ko uzņēmums nodarbojas, pirms zvana. Šo daļu veic Nessie aģenti. Jūsu pārdevēji patur to daļu, kurai vajadzīgs cilvēks: sarunu ar kādu, kas ir gatavs.",
+    "Tāpēc tas nav tikai ietaupījums. Komanda, kurai vairs nav jāveic savi sagatavošanas darbi, dienā runā ar vairāk siltu potenciālo klientu, nekā agrāk nedēļā, un silts potenciālais klients, kuram laikus seko līdzi, kļūst par pircēju. Paturiet savu pārdošanas komandu; iedodiet tai aģentus; vērojiet, kā sarunu skaits aug."
+  ],
+  "legwork": {
+    "title": "Sagatavošanas darbus veic aģenti",
+    "items": [
+      "<strong>Potenciālo klientu saraksti, kas veidoti pēc izpētes.</strong> Nosauciet tirgu — katru amatniecības alus krogu valstī, katru arhitektu biroju reģionā —, un aģenti izlasa katalogus, vietnes un sociālo tīklu lapas un CRM izveido sarakstu ar to, ko katrs potenciālais klients jau pērk.",
+      "<strong>Pirmais kontakts tā, kā izvēlaties.</strong> Vispirms īsziņa, e-pasts, zvans no aģenta paša numura. Stratēģiju ar jūsu pārdevējiem saskaņo kanālā <code>#sales</code>, un katra partija tiek izsūtīta, kad to apstiprina cilvēks.",
+      "<strong>Turpmākie soļi, kas nekad neaizmirstas.</strong> Uz katru atbildi tiek atbildēts, un par katru klusumu tiek atgādināts jūsu noteiktajā dienā. „Vai drīkstam jums nosūtīt e-pastu ar mūsu piedāvājumu?” kļūst par piedāvājumu, kas tiek nosūtīts, kad potenciālais klients saka jā.",
+      "<strong>Piedāvājumi, kas atbilst jūsu krājumiem.</strong> Pirms piedāvājums aiziet, aģents pārbauda jūsu krājumu sistēmu, tāpēc nekad nesola preci, kuras jums vairs nav.",
+      "<strong>Siltie potenciālie klienti tiek nodoti cilvēkiem.</strong> Brīdī, kad potenciālais klients izrāda interesi, aģents nodod sarunu pārdevējam ar visu vēsturi un atkāpjas malā."
+    ]
+  },
+  "research": {
+    "title": "Izpēte un iepirkumu uzraudzība",
+    "text": "Daļu darba nepārdod; to atrod. Pasakiet pārdošanas aģentam izpētīt visu Apvienotajā Karalistē, un tas to dara: ielādē katru pašvaldību un administratīvo apgabalu, sakārto katras iepirkumu portālu un pārbauda tos jūsu noteiktajā grafikā ar savu <browsers>pārlūkprogrammu</browsers>. Palūdziet tam uzraudzīt arī lielākos uzņēmumus, un tas lasa to paziņojumus, meklējot visu, kam būs vajadzīgs tas, ko darāt jūs. Kad pirmdien būvniecības uzņēmumā vai arhitektu birojā sākas darbs, iepirkumi, kuros vērts piedalīties, jau ir sagatavoti un gaida, un atbildīgais cilvēks apstiprina tos, kuriem sekot.",
+    "demo": {
+      "source": "Portāli · 317 pašvaldības",
+      "query": "jūsu nozare",
+      "found": [
+        "Līdsas pilsētas dome · pamatskolas piebūve",
+        "Bristoles pilsētas dome · bibliotēkas atjaunošana",
+        "Kentas apgabala dome · 40 māju ietvarlīgums"
+      ],
+      "chip": "4 piedāvājumi sagatavoti līdz 08:00"
+    }
+  },
+  "people": {
+    "title": "Jūsu pārdevēji paliek vadībā",
+    "text": "Nessie vispirms ir saziņas platforma. Stratēģija ir pārdevēju un aģentu saruna kanālā, nevis iestatījums. Aģenti piedāvā partiju; cilvēks to apstiprina. Atbilde, par ko aģents nav drošs, tiek pacelta pavedienā. Kad kāds vienreiz izlabo atbildi, aģents šo kļūdu vairs nepieļauj. Neviens nav ārpus procesa, un nevienam nav jāzaudē darbs.",
+    "items": [
+      "Katru uzrunas partiju un katru piedāvājumu apstiprina cilvēks.",
+      "Katra aģenta nosūtītā ziņa ir CRM ierakstā un pavedienā, ko var izlasīt ikviens komandas dalībnieks.",
+      "Potenciālais klients, kas vēlas runāt ar cilvēku, to saņem — kopā ar visu vēsturi."
+    ]
+  },
+  "see": {
+    "title": "Skatiet to savā nozarē",
+    "text": "<brewery>Alus darītavas</brewery> lapā redzama stratēģija, kas sākas ar īsziņu un aptver katru krogu valstī; <architects>arhitektu biroja</architects> un <builders>būvnieka</builders> lapās tiek uzraudzītas pašvaldības un iepirkumi; <recruiters>personāla atlases</recruiters> lapā kandidāti tiek meklēti pa nakti. Tie paši mehānismi darbojas uz <crm>CRM, tālruņa numuriem un kopīgām pastkastēm</crm>.",
+    "cta": "Pieprasīt ielūgumu"
+  }
+}

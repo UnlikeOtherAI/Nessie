@@ -1,0 +1,54 @@
+{
+  "intro": "Suurin osa ohjelmistoista, joilla yrityksesi pyörii, ei ole koskaan tehty agenteille. Varausjärjestelmä, toimittajan tilausportaali, varastojärjestelmä, kunnan tarjouskilpailuportaali, kiinteistöportaali, yrityksesi Facebook ja Instagram: yhdelläkään ei ole liitintä, eikä useimmille tule koskaan. Nessien agentit eivät tarvitse sellaista. Ne käyttävät selainta niin kuin kuka tahansa tiimisi jäsen.",
+  "bookingsDemo": {
+    "session": "Tiimin kirjautuminen",
+    "steps": [
+      "Avasi lauantain",
+      "Varasi Faarao-huoneen, 14:00",
+      "Vahvistus lähetetty"
+    ],
+    "chip": "Varattu · Tanakan perheelle kerrottu"
+  },
+  "where": {
+    "title": "Oikea selain pilvessä tai omalla koneellasi",
+    "text": "Jokaisella tiimillä on pilvessä selain, jota sen agentit jakavat, ja jokainen agentti pitää siinä omat välilehtensä. Kun työ vaatii jotain, mikä toimii vain toimistoltasi — oman verkkosi järjestelmää tai verkkosivua, joka luottaa vain sinun osoitteeseesi — agentti käyttää sen sijaan selainta jollakin koneistasi, sinne asennetun Nessie-sovelluksen kautta."
+  },
+  "signIn": {
+    "title": "Kirjaudu sisään kerran",
+    "items": [
+      "<strong>Ihminen kirjautuu, ei agentti.</strong> Avaat tiimin selaimen omasta keskustelustasi, kirjaudut tilille tavalliseen tapaan ja vahvistat, että kirjautuminen jaetaan tiimin kanssa. Siitä lähtien selainoikeuden saaneet agentit työskentelevät kyseisellä tilillä.",
+      "<strong>Salasanat pysyvät ihmisillä.</strong> Kun sivu pyytää salasanaa tai koodia, se syötetään suojatun syöttökortin kautta. Agentti ei koskaan näe sitä, eikä se koskaan näy keskustelussa.",
+      "<strong>Henkilökohtainen pysyy henkilökohtaisena.</strong> Omat tilisi — henkilökohtainen sähköpostisi, pankkisi — ovat henkilökohtainen kirjautuminen, jota käytetään vain yksityisessä keskustelussasi omien agenttiesi kanssa. Kukaan muu tiimissä ei pääse niihin.",
+      "<strong>Yksi kytkin agenttia kohden.</strong> Selainoikeus on kytkin agentin Käyttöoikeudet-välilehdellä. Agentti ilman sitä ei koskaan avaa selainta."
+    ]
+  },
+  "control": {
+    "title": "Seuraa, ota ohjat, anna takaisin",
+    "text": "Voit seurata minkä tahansa agentin selainta sen työskennellessä, ottaa ohjat milloin tahansa ja antaa ne takaisin. Ennen kuin agentti siirtyy sivustolle, jota sitä ei pyydetty käyttämään, se kysyy. Kuvakaappaukset ja lataamansa tiedostot päätyvät Dokumentteihin, joissa tiimi näkee ne. Työ näkyy kanavalla kuten mikä tahansa muu: agentti kertoo, mitä teki, ihminen korjaa sitä, ja sen jälkeen se tekee asian niin."
+  },
+  "jobs": {
+    "title": "Mihin tiimit sitä käyttävät",
+    "items": [
+      "<strong>Varaukset.</strong> Varausten tekeminen, siirtäminen ja peruminen varausjärjestelmässä, josta jo maksat.",
+      "<strong>Varasto ja toimittajat.</strong> Varastojärjestelmästä luetaan, mitä on jäljellä, ja toimittajan portaaliin laaditaan tilausluonnos, jonka ihminen vahvistaa.",
+      "<strong>Sosiaalinen media.</strong> Julkaisuja yrityksen Facebookiin, Instagramiin tai TikTokiin ja kommentteihin vastaamista, yrityksen tilille kirjautuneena.",
+      "<strong>Tutkimus.</strong> Käske agenttia löytämään maan jokainen kunta, niin se lataa ne kaikki, kartoittaa kunkin kilpailutusportaalin ja tarkistaa ne asettamallasi aikataululla.",
+      "<strong>Kaikki, missä on kirjautuminen mutta ei API:a.</strong> Kiinteistöportaalit, viranomaispalvelut, kirjanpitosivustot, vanha hallintapaneeli, jota kukaan ei halua koskea."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Tiimin kirjautuminen",
+    "steps": [
+      "Avasi keskiviikon tilauksen",
+      "Lisäsi hampurilaispihvit, äyriäiset, vihannekset",
+      "Tallensi Tomin vahvistettavaksi"
+    ],
+    "chip": "Tilausluonnos valmis · odottaa Tomia"
+  },
+  "connectors": {
+    "title": "Kun liitin on olemassa",
+    "text": "Selain on liitintä hitaampi, ja verkkosivu voi muuttua sen alla. Kun järjestelmä tarjoaa kunnollisen yhteyden — Google Workspace, Xero, HubSpot tai mikä tahansa App Storen sovellus — agentit käyttävät sitä ja pitävät selaimen kaikelle muulle. Oman ohjelmistosi sisällä <employees>digitaalinen työntekijä</employees> työskentelee sivulla sitä käyttävän ihmisen vieressä.",
+    "see": "Katso sen työtä <restaurant>ravintolassa</restaurant>, <escapeRoom>pakohuoneessa</escapeRoom>, <architects>arkkitehtitoimistossa</architects> tai <shop>kaupassa</shop>.",
+    "cta": "Pyydä kutsu"
+  }
+}

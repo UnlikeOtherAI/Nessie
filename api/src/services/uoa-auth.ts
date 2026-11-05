@@ -270,7 +270,7 @@ export const buildConfigJwt = (settings: UoaSettings, theme?: SsoTheme, organiza
   const payload = base64UrlJson({
     domain: settings.domain,
     redirect_urls: [settings.redirectUrl, DESKTOP_REDIRECT_URL],
-    enabled_auth_methods: ['email_password', 'google'],
+    enabled_auth_methods: ['email_password', 'google', 'apple', 'github', 'linkedin', 'facebook', 'x'],
     language_config: 'en',
     ui_theme: defaultUiTheme(settings, theme),
     org_features: {

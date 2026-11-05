@@ -1,0 +1,1155 @@
+{
+  "page": {
+    "kicker": "Tionscal · {{label}}",
+    "cta": "Iarr cuireadh",
+    "intro": "An staid",
+    "day": "Obair lae",
+    "tabs": "Réimsí oibre",
+    "next": {
+      "kicker": "Gan iarraidh",
+      "title": "Cad a dhéanann sé ansin, gan iarraidh air.",
+      "text": "Léiríonn gach cárta rud amháin a dhéanann na gníomhairí gan iarraidh sa réimse oibre seo. Is ón trádáil iad na focail; is é an meicníocht chéanna í a bhíonn ag gach foireann Nessie."
+    },
+    "together": {
+      "kicker": "Fós ina ardán cumarsáide",
+      "text": "Is ardán comhrá é Nessie ar dtús: cainéil, snáitheanna, teachtaireachtaí díreacha agus glaonna. Pleanálann do dhaoine agus do ghníomhairí sa seomra céanna, socraíonn siad straitéis le chéile agus feiceann siad obair a chéile. Níl éinne lasmuigh den lúb."
+    },
+    "suite": {
+      "title": "Cad a bhfuil an leathanach seo ag brath air",
+      "text": "Na codanna de Nessie a bhfuil an leathanach seo ag brath orthu, gach ceann acu mínithe ar a leathanach féin."
+    }
+  },
+  "items": {
+    "breweries": {
+      "intro": [
+        "Ní hé an beoir an fhadhb díolacháin atá ag monarcha beorach; is é an obair ghnó. Tá na mílte tábhairne ann, teastaíonn teachtaireacht thosaigh, leantóir, sampla agus glao ó gach ceann acu, agus tá an fhoireann a ba chóir a bheith ag doirteadh beorach ag blaiseachtaí ina ionad sin ag scríobh ríomhphoist nach bhfreagraíonn éinne.",
+        "Déanann gníomhairí Nessie taighde ar gach tábhairne beorach cheardaithe sa tír, oibríonn siad amach cé acu a oireann, agus osclaíonn siad an comhrá ar an mbealach a roghnaíonn do dhíoltóirí — téacs ar dtús, ansin ríomhphost leis an tairiscint nuair a fhreagraíonn an tábhairne. Déantar gach leantóir ar am. Sula seolfar tairiscint ar bith, seiceálann an gníomhaire do stoc, ionas nach ngealltar barraille nach bhfuil agat a thuilleadh."
+      ],
+      "lines": {
+        "leads": {
+          "label": "Ag aimsiú tábhairní",
+          "title": "Gach tábhairne sa tír, ar liosta faoi Luan.",
+          "summary": "Léann an gníomhaire eolairí, léarscáileanna agus suíomhanna agus leathanaigh shóisialta na dtábhairní féin, agus tógann sé an liosta leis na beoracha a ndoirtear cheana féin i ngach ceann acu.",
+          "stages": [
+            "Ainmníonn tú an réigiún",
+            "Déanann sé taighde ar na tábhairní",
+            "Scórálann an oiriúnacht",
+            "Isteach sa CRM",
+            "Liosta réidh"
+          ]
+        },
+        "outreach": {
+          "label": "Teagmháil",
+          "title": "Téacs ar dtús, ansin an tairiscint, ansin an leantóir. Gan dearmad.",
+          "summary": "Aontaíonn do dhíoltóir an straitéis uair amháin. Seolann an gníomhaire an chéad téacs, agus nuair a fhreagraíonn an tábhairneoir “ceart go leor, seol é”, leanann an ríomhphost leis an tairiscint.",
+          "stages": [
+            "Straitéis aontaithe",
+            "Seolann an téacs",
+            "Freagraíonn an tábhairneoir",
+            "Seolann an tairiscint sa ríomhphost",
+            "Leantóir curtha in áirithe"
+          ]
+        },
+        "stock": {
+          "label": "Stoc",
+          "title": "Ní thairgeann sé ach an rud atá sa stóras fuar.",
+          "summary": "Roimh gach tairiscint léann an gníomhaire an stoc. Ní bhíonn an IPA a díoladh amach an tseachtain seo caite ar an liosta; bíonn an pale ale nua a tháinig inné.",
+          "stages": [
+            "Tairiscint iarrtha",
+            "Léann an stoc",
+            "Tógann an tairiscint",
+            "Laistigh de do rialacha",
+            "Seolta, cruinn"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Tógann an liosta agus tú ag grúdú",
+          "text": "Ritheann faire gach seachtain ar an réigiún a d’ainmnigh tú. Cuirtear tábhairní nua agus úinéirí nua ar an liosta, agus an beoir a dhoirtear acu.",
+          "demo": {
+            "source": "Tábhairní · Yorkshire",
+            "query": "tábhairní beorach cheardaithe",
+            "found": [
+              "The Grey Horse, Leeds · 8 thaosán cheardaithe",
+              "Brewdog malartach: Northern Monk Refectory",
+              "The Fox, Harrogate · úinéir nua"
+            ],
+            "chip": "142 tábhairne ar an liosta · 19 nua an tseachtain seo"
+          }
+        },
+        {
+          "title": "Osclaíonn sé le téacs, mar a d’aontaigh tú",
+          "text": "Tá an chéad teachtaireacht gearr agus seolta ar théacs. Aontaíonn do dhíoltóir an baisc i #díolacháin; aistríonn freagra an comhrá go ríomhphost, áit a bhfuil an tairiscint.",
+          "demo": {
+            "channel": "díolacháin",
+            "members": "beirt · gníomhaire amháin",
+            "person": "Priya Shah",
+            "agent": "Scout",
+            "ask": "Tá an baisc 3 go maith — seol na téacsanna.",
+            "reply": "Seoladh 40 téacs. Dúirt 11 go raibh; seoltar a dtairiscintí ar ríomhphost agus cuirtear na leantóirí in áirithe.",
+            "chip": "11 chustaiméir féideartha te tugtha do Priya"
+          }
+        },
+        {
+          "title": "Seiceálann an stoc sula ngealltar rud ar bith",
+          "text": "Oireann an tairiscint a fhaigheann an tábhairne don stóras fuar. Má tá beoir ag éirí gann, malartaíonn an gníomhaire í le ceann atá agat.",
+          "demo": {
+            "system": "Stoc · Stóras fuar",
+            "ask": "Tá an IPA síos go dtí 4 cheg — an pale ale a thairiscint ina ionad?",
+            "chip": "Tairiscint seolta le pale ale · IPA coinnithe siar",
+            "items": [
+              "Pale ale (barraille)",
+              "IPA (ceg)",
+              "Stout (barraille)"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Socraíonn do dhíoltóirí an straitéis; déanann na gníomhairí an obair ghnó",
+        "text": "Aontaítear an straitéis — téacs ar dtús, cé le glaoch, cad atá le tairiscint — idir do dhíoltóirí agus na gníomhairí i #díolacháin, agus ní sheoltar baisc ach nuair a cheadaíonn duine é. Nuair a deir tábhairne tá, tugann an gníomhaire chuig do dhíoltóir é leis an stair iomlán. Caitheann do fhoireann a lá ar chustaiméirí féideartha te agus ar bhlaiseachtaí, ní ar chéad theachtaireachtaí.",
+        "points": [
+          "Ceadaíonn díoltóir gach baisc chuige amach agus gach tairiscint.",
+          "Tugtar freagra te do dhuine, leis an snáithe iomlán.",
+          "Léitear an stoc go beo; ní ghealltar níos mó ná mar atá ann."
+        ]
+      }
+    },
+    "escapeRooms": {
+      "intro": [
+        "Maireann seomra beag ar áirithintí. Líonann an fhoirm teagmhála san oíche, tá bearnaí ar fhéilire na n-áirithintí nach bhfuil am ag éinne iad a líonadh, agus seoltar an nuachtlitir nuair a thagann duine éigin chuige sa deireadh. Scríobhann turasóirí i Seapáinis, Spáinnis agus Gearmáinis, agus is mall nó sa teanga mhícheart an freagra a fhaigheann siad.",
+        "Le Nessie, léann gníomhairí an tseomra gach foirm agus gach ríomhphost, freagraíonn siad ó na rudaí a dúirt tú leo faoi do sheomraí, coinníonn siad an féilire, agus seolann siad an nuachtlitir chuig gach duine sa teanga ina scríobh siad. Nuair a thagann uisce isteach i seomra agus ní mór an Satharn a athshocrú, aimsíonn an gníomhaire gach duine a bhfuil áirithint acu agus insíonn sé dóibh sula n-imíonn siad."
+      ],
+      "lines": {
+        "bookings": {
+          "label": "Áirithintí",
+          "title": "Déantar gach fiosrúchán ina áirithint nó ina fhreagra soiléir.",
+          "summary": "Scríobhann teaghlach Seapánach faoin Satharn ag meán oíche. Faoin am a dhúisíonn tú, tá siad áirithe agus tá na treoracha acu.",
+          "stages": [
+            "Foirm ag meán oíche",
+            "Léann sé i Seapáinis",
+            "Seiceálann an féilire",
+            "Laistigh de do rialacha",
+            "Áirithe agus deimhnithe"
+          ]
+        },
+        "incident": {
+          "label": "Tarlú",
+          "title": "Nuair a athshocraítear an Satharn, cloiseann gach duine sula bhfágann siad a dteach.",
+          "summary": "Teachtaireacht amháin uaitse: “Tá seomra an Fharaón dúnta an deireadh seachtaine seo.” Aimsíonn an gníomhaire gach áirithint, dréachtaíonn sé an tairiscint athshocraithe, agus seolann sé í nuair a deir tú go bhfuil sé ceart.",
+          "stages": [
+            "Tuairiscíonn tú é",
+            "Aimsíonn na háirithintí",
+            "Dréachtaíonn na tairiscintí",
+            "Ceadaíonn tú",
+            "Cloiseann gach duine"
+          ]
+        },
+        "newsletter": {
+          "label": "Nuachtlitir",
+          "title": "Nuachtlitir amháin, scríofa uair amháin, léite i dhá theanga dhéag.",
+          "summary": "Scríobhann tú an nuacht faoin seomra nua. Faigheann gach síntiúsaí é sa teanga inar chláraigh sé, agus leanann an gníomhaire suas leis na daoine a d’oscail é.",
+          "stages": [
+            "Scríobhann tú an nuacht",
+            "Aistríonn de réir léitheora",
+            "Ceadaíonn tú",
+            "Seolann chuig an liosta",
+            "Leanann suas leis na daoine a d’oscail"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Freagraíonn an fhoirm sula ndúisíonn tú",
+          "text": "Léitear gach foirm teagmhála a chuirtear isteach, freagraítear é ó do nótaí féin faoi na seomraí, agus cuirtear in áirithe é más rud é go n-iarrann an cuairteoir slot.",
+          "demo": {
+            "from": "Yuki Tanaka",
+            "ask": "土曜日の午後、4人で予約できますか？",
+            "slots": [
+              "Sath 13:00",
+              "Sath 14:30",
+              "Sath 16:00",
+              "Sath 17:30"
+            ],
+            "chip": "Curtha in áirithe Sath 16:00 · deimhnithe i Seapáinis"
+          }
+        },
+        {
+          "title": "Insíonn do chuairteoirí áirithe faoi athrú",
+          "text": "Tarlú, dúnadh nó oscailt mhall: aimsíonn an gníomhaire na daoine a bhfuil tionchar orthu agus seolann sé teachtaireacht amháin chuig gach duine acu ina dteanga féin.",
+          "demo": {
+            "channel": "Ríomhphost · 14 áirithint an Satharn seo",
+            "message": "Tá seomra an Fharaón dúnta Dé Sathairn. Seo dhá slot nua, nó aisíocaíocht iomlán.",
+            "languages": [
+              "Seapáinis",
+              "Spáinnis",
+              "Gearmáinis"
+            ],
+            "chip": "14 seolta · 9 athchuireadh in áirithe · 2 aisíocaíocht"
+          }
+        },
+        {
+          "title": "Coinníonn an nuachtlitir ar siúl",
+          "text": "Fásann an liosta ón bhfoirm chlárúcháin ar do shuíomh. Ullmhaíonn an gníomhaire ríomhphost na míosa; ceadaíonn tú é; seolta é, agus tuairiscíonn an gníomhaire cé a d’oscail é.",
+          "demo": {
+            "when": "An chéad Luan · 09:00",
+            "chores": [
+              "Dréachtaigh nuachtlitir na míosa seo",
+              "Aistrigh do 12 theanga",
+              "Tuairiscigh cé a d’oscail an mhí seo caite"
+            ],
+            "chip": "Dréacht réidh le do cheadú"
+          }
+        }
+      ],
+      "together": {
+        "title": "Fós do sheomra, fós do ghuth",
+        "text": "Oibríonn na gníomhairí sna cainéil chéanna leis an bhfoireann. Ardaítear ceist faoi ghrúpa fiche i #áirithintí agus freagraíonn an duine ar shift í; déanann an gníomhaire an chuid eile. Ní théann rud ar bith chuig cuairteoirí nach bhfuil ceadaithe agat, agus nuair a cheartaíonn tú freagra uair amháin, ní thagann sé ar ais.",
+        "points": [
+          "Ceadaíonn tú gach teachtaireacht faoi athrú ar áirithint.",
+          "Pleanálann foireann agus gníomhairí an deireadh seachtaine i gcainéal amháin.",
+          "Faigheann cuairteoir a theastaíonn uaidh duine, duine; aistríonn an gníomhaire an comhrá."
+        ]
+      }
+    },
+    "hotels": {
+      "intro": [
+        "Iarrann aoí na ceisteanna céanna gach uair: an féidir linn seiceáil isteach go luath, an bhfuil áit pháirceála ann, cé chomh fada is atá an stáisiún, an féidir sonrasc a sheoladh. Freagraíonn an duine ag an bhfáiltiú na cinn a fhéadann sé, agus fanann na cinn eile go maidin.",
+        "Coinníonn gníomhairí Nessie gach rud a bhfuil a fhios agat faoin áitreabh agus freagraíonn siad as sin, sa teanga féin an aoí, ar an gcainéal a d’úsáid an t-aoí. Glacann siad an fiosrúchán áirithinte, seolann siad na sonraí teachta, agus ardaíonn siad rud ar bith neamhghnách le do fhoireann sa chainéal ina bhfuil tú ag obair cheana féin."
+      ],
+      "lines": {
+        "enquiry": {
+          "label": "Fiosrúcháin",
+          "title": "Fiosrúchán ag 2 r.n. is áirithint faoi 2:05.",
+          "summary": "Scríobhann an t-aoí i nGearmáinis, seiceálann an gníomhaire infhaighteacht agus do rátaí, agus freagraíonn sé i nGearmáinis leis an nasc áirithinte.",
+          "stages": [
+            "Scríobhann an t-aoí",
+            "Seiceálann infhaighteacht",
+            "Cuireann do ráta i láthair",
+            "Laistigh de do rialacha",
+            "Curtha in áirithe"
+          ]
+        },
+        "arrival": {
+          "label": "Ag teacht",
+          "title": "Tá gach aoí ag a bhfuil de dhíth air sula dtagann sé.",
+          "summary": "Trí lá roimh ré, faigheann gach aoí na treoracha, cód an dorais agus na leideanna áitiúla, ina theanga féin; freagraíonn an gníomhaire aon fhreagra a thagann ar ais.",
+          "stages": [
+            "Trí lá roimh ré",
+            "Dréachtaíonn an fháilte",
+            "Aistríonn de réir aoí",
+            "Seolann ar WhatsApp",
+            "Freagraíonn sé na freagraí"
+          ]
+        },
+        "phone": {
+          "label": "An guthán",
+          "title": "Freagraítear an guthán nuair nach bhfuil éinne ag an deasc.",
+          "summary": "Glacann an gníomhaire an glao, freagraíonn sé na rudaí is féidir leis ó do nótaí, agus fágann sé achoimre don tseift mhaidine maidir leis an rud ar bith nár tháinig sé slán as.",
+          "stages": [
+            "Bíonn an guthán ag bualadh",
+            "Freagraíonn an gníomhaire",
+            "Seiceálann do nótaí",
+            "Achoimre chuig #fáiltiú",
+            "Leanann an maidin suas leis"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Freagraíonn an gníomhaire an t-aoí ina theanga",
+          "text": "Scríobhann an t-aoí i nGearmáinis; freagraíonn an gníomhaire i nGearmáinis, ó do thuairisc féin ar na seomraí agus ar rialacha an tí.",
+          "demo": {
+            "from": "Lena Fischer",
+            "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
+            "working": "Ag seiceáil na n-imeachtaí Dé hAoine…",
+            "checked": "Tá seomra 4 saor ó 10:00 Dé hAoine",
+            "agent": "Fáiltiú",
+            "subject": "Früher Check-in",
+            "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
+            "chip": "Freagraíodh i nGearmáinis i 2 nóiméad"
+          }
+        },
+        {
+          "title": "Seolann na sonraí teachta chuig gach duine",
+          "text": "Teachtaireacht fháilte amháin, scríofa uait uair amháin, sroicheann gach aoí a bhfuil ag teacht ina theanga féin trí lá sula dtaistealaíonn siad.",
+          "demo": {
+            "channel": "WhatsApp · aíonna an Aoine seo",
+            "message": "Tá do sheomra réidh ó 15:00. Tá cód an dorais agus na treoracha thíos.",
+            "languages": [
+              "Gearmáinis",
+              "Fraincis",
+              "Iodáilis"
+            ],
+            "chip": "11 seolta · 3 cheist freagraithe"
+          }
+        },
+        {
+          "title": "Ardaíonn sé an rud nach féidir leis a réiteach",
+          "text": "Teastaíonn ó aoi seiceáil amach dhéanach ar lá lán. Fiafraíonn an gníomhaire i #fáiltiú, agus cinneann an duine ar shift i gcliceáil amháin.",
+          "demo": {
+            "channel": "fáiltiú",
+            "members": "triúr · gníomhaire amháin",
+            "person": "Gníomhaire an Fháiltithe",
+            "agent": "Sam",
+            "ask": "Iarrann seomra 7 seiceáil amach ar 14:00 Dé Domhnaigh — athraíonn an seomra ag 15:00. Ceadaigh é?",
+            "reply": "Tá, ceadaigh é. Abair leo go bhfuil 14:00 ceart go leor.",
+            "chip": "Cuireadh an t-aoí ar an eolas i 1 nóiméad"
+          }
+        }
+      ],
+      "together": {
+        "title": "Socraíonn do fhoireann na rialacha; coinníonn na gníomhairí iad",
+        "text": "Is leatsa na rialacha tí, na rátaí agus na heisceachtaí. Oibríonn na gníomhairí laistigh díobh agus iarrann siad nuair a thiteann rud amuigh. Roinneann an fáiltiú, an glanadh seomraí agus na gníomhairí na cainéil chéanna, agus is snáithe amháin a bhíonn i gceist le teacht déanach nó córas téimh briste, a fheiceann gach duine.",
+        "points": [
+          "Athraíonn rátaí agus aisíocaíochtaí ach le ceadú duine.",
+          "Sroicheann gearán aoí duine i gcónaí.",
+          "Feiceann an glanadh seomraí liosta na n-aíonna ón ngníomhaire sa chainéal céanna."
+        ]
+      }
+    },
+    "restaurants": {
+      "intro": [
+        "Ritheann bialann ar dhosaen cinntí beaga sa lá nach bhfuil am ag éinne dóibh le linn na seirbhíse: ordú an tsoláthraí, an bord a cuireadh in áirithe faoi dhó, an léirmheas a theastaíonn freagra uaidh, na custaiméirí rialta ba chóir dóibh cloisteáil faoi speisialta na hAoine.",
+        "Logálann gníomhairí Nessie isteach i do chóras stoic, i do leabhar áirithintí agus i do chuntais shóisialta. Féachann siad ar an stoc agus tugann siad faoi deara go mbeidh pataí burgair, sliogéisc agus roinnt glasraí ídithe roimh an Satharn. Ar an gCéadaoin fiafraíonn siad: “An mian leat go gcuirfinn an t-ordúú ar aghaidh, ionas nach mbeidh gann orainn ag an deireadh seachtaine?” Deir tú tá, agus déantar é."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Stoc",
+          "title": "Téann an t-ordúú isteach ar an gCéadaoin, ní ar maidin an Satharn.",
+          "summary": "Léann an gníomhaire córas an stoic gach lá. Nuair a fheiceann sé go mbeidh an deireadh seachtaine gann, dréachtaíonn sé ordú an tsoláthraí agus fiafraíonn sé díot uair amháin.",
+          "stages": [
+            "Léann an stoc",
+            "Feiceann an easnamh",
+            "Dréachtaíonn an t-ordúú",
+            "Ceadaíonn tú",
+            "Seachadta Dé hAoine"
+          ]
+        },
+        "reviews": {
+          "label": "Léirmheasanna",
+          "title": "Gach léirmheas freagraithe, i do ton féin.",
+          "summary": "Tagann léirmheas ar Google nó ar Instagram. Freagraíonn an gníomhaire ar an mbealach a mhúin tú dó; fanann gearán le duine.",
+          "stages": [
+            "Léirmheas curtha suas",
+            "Léann an áirithint",
+            "Dréachtaíonn an freagra",
+            "Laistigh de do rialacha",
+            "Freagraithe"
+          ]
+        },
+        "regulars": {
+          "label": "Custaiméirí rialta",
+          "title": "Cloiseann do chustaiméirí rialta faoin speisialta Dé hAoine trí théacs.",
+          "summary": "Scríobhann an príomhchócaire an speisialta i #cistin. Iompaíonn an gníomhaire ina WhatsApp nó téacs é do na custaiméirí rialta a dúirt go mbeadh siad ag iarraidh é a chloisteáil, agus cuireann sé na freagraí in áirithe.",
+          "stages": [
+            "Postálann an príomhchócaire an speisialta",
+            "Dréachtaíonn an teachtaireacht",
+            "Ceadaíonn tú",
+            "Seolta chuig custaiméirí rialta",
+            "Freagraí curtha in áirithe"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Breathnaíonn ar an stoc ar do shon",
+          "text": "Logáilte isteach i do chóras bainistíochta stoic, feiceann an gníomhaire cad atá ag éirí gann agus cad a bheidh de dhíth ar áirithintí an deiridh seachtaine.",
+          "demo": {
+            "system": "Stoc · Cistin",
+            "ask": "Ar mhaith leat go gcuirfinn an t-ordúú ar an gCéadaoin, ionas nach mbeidh gann orainn ag an deireadh seachtaine?",
+            "chip": "Ordú ceadaithe · seachadadh Dé hAoine 07:00",
+            "items": [
+              "Pataí burgair",
+              "Sliogéisc",
+              "Glasraí"
+            ]
+          }
+        },
+        {
+          "title": "Freagraíonn sé léirmheas mar a dhéanfá féin",
+          "text": "Tá na freagraí a scríobh tú roimhe seo léite aige, chomh maith leis an áirithint a bhaineann leis an léirmheas. Téann buíochas díreach amach; dréachtaítear gearán duit.",
+          "demo": {
+            "network": "Instagram · @thecornerbistro",
+            "post": "Speisialta na hAoine: tagliatelle le miseanna fiáine. Cuir bord in áirithe sa nasc.",
+            "person": "Marta Ruiz",
+            "comment": "An bhfuil sé glasraíoch? Ag teacht liom agus mo dheirfiúr Dé hAoine!",
+            "reply": "Tá — agus tá bord do bheirt againn ar 19:30 más maith leat. An gcoinním é?",
+            "chip": "Freagraithe i 3 nóiméad · bord coinnithe"
+          }
+        },
+        {
+          "title": "Glacann an áirithint ó théacs",
+          "text": "Scríobhann custaiméir rialta uimhir na bialainne. Seiceálann an gníomhaire an leabhar, tairgeann sé na boird fhálta, agus deimhníonn sé an ceann a roghnaíonn siad.",
+          "demo": {
+            "from": "Daniel Kowalski",
+            "ask": "Bord do 6 tráthnóna Dé Sathairn?",
+            "slots": [
+              "Sath 18:00",
+              "Sath 18:30",
+              "Sath 20:00",
+              "Sath 21:00"
+            ],
+            "chip": "Curtha in áirithe Sath 20:00 · deimhnithe trí théacs"
+          }
+        }
+      ],
+      "together": {
+        "title": "An chistin, an t-urlár agus na gníomhairí i seomra amháin",
+        "text": "Roinneann an príomhchócaire, an bainisteoir agus na gníomhairí na cainéil chéanna. Postálann duine an speisialta i #cistin; iompaíonn an gníomhaire ina théacs do na custaiméirí rialta é. Fanann ordú soláthraí go dtí go dtabharfaidh an t-úinéir a thoil. Má dhéanann an gníomhaire freagra mícheart uair amháin, insíonn tú dó é, agus ní tharlaíonn sé arís.",
+        "points": [
+          "Ceadaíonn an t-úinéir gach ordú soláthraí agus gach aisíocaíocht.",
+          "Ní fhreagraíonn gníomhaire amháin gearán riamh.",
+          "Feiceann an fhoireann cad a sheol an gníomhaire agus chuig cé, sa snáithe céanna."
+        ]
+      }
+    },
+    "accountants": {
+      "intro": [
+        "Caitear am cleachtais i ndiaidh lorg: na ráitis bhainc nár tháinig, na hadmhálacha a dhéanann cliant dearmad orthu arís is arís eile, an fhilleadh CBL atá dlite i naoi lá agus fós gan uimhreacha. Is í an comhpháirtí ba chóir a bheith ag comhairle a thabhairt ag seoladh ríomhphoist meabhrúcháin.",
+        "Tá eolas ag gníomhairí Nessie ar spriocdhátaí gach cliant agus ar an méid atá ar iarraidh do gach ceann acu. Déanann siad iarraidh mhúinte, i do ton féin, ar an gcainéal a fhreagraíonn an cliant, agus insíonn siad duit cé na cliaint atá fós taobh thiar. Cuireann an gníomhaire cliant nua ar bun: an litir chomhaontaithe, an ceistiúnachán, an rochtain ar an gcóras cuntasaíochta. Déanann do dhaoine an chomhairle."
+      ],
+      "lines": {
+        "chase": {
+          "label": "Iarraidh",
+          "title": "Déantar iarraidh ar na doiciméid atá ar iarraidh gach seachtain, i do ton féin.",
+          "summary": "Tá a fhios ag an ngníomhaire cad atá ar iarraidh do gach cliant agus iarrann sé air. Nuair a thagann sé, comhdaíonn sé é agus marcálann sé an liosta. Feiceann tú cé atá fós taobh thiar.",
+          "stages": [
+            "Seiceáil Dé Luain",
+            "Aimsíonn an rud atá ar iarraidh",
+            "Iarrann ar gach cliant",
+            "Comhdaíonn an rud a thagann",
+            "Feiceann tú cé atá taobh thiar"
+          ]
+        },
+        "deadlines": {
+          "label": "Spriocdhátaí",
+          "title": "Tá gach comhad ar an gclár lena dháta.",
+          "summary": "CBL, bliain airgeadais, ráitis dheimhnithe: coinníonn an gníomhaire ar an gclár iad, bogann sé iad de réir mar a dhéantar an obair, agus tugann sé rabhadh duit dhá sheachtain roimh ré.",
+          "stages": [
+            "Spriocdháta socraithe",
+            "Rianaíonn an obair",
+            "Tugann rabhadh dhá sheachtain roimh ré",
+            "Athbhreithníonn an comhpháirtí",
+            "Comhad curtha isteach"
+          ]
+        },
+        "onboarding": {
+          "label": "Cliaint nua",
+          "title": "Cuirtear cliant nua ar bun roimh an gcéad chruinniú.",
+          "summary": "Litir chomhaontaithe seolta, ceistiúnachán freagraithe, rochtain ar an gcóras cuntasaíochta iarrtha: déanann an gníomhaire an socrú agus insíonn sé duit cad a d’fhoghlaim sé.",
+          "stages": [
+            "Cliant ag clárú",
+            "Seolann an litir",
+            "Bailíonn na freagraí",
+            "Dearbhaíonn an comhpháirtí",
+            "Réidh le comhairle a thabhairt"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Iarrann sé ar an méid atá ar iarraidh",
+          "text": "Gach Luan scríobhann an gníomhaire chuig na cliaint atá fós ag dul ar aghaidh le doiciméid, i do ton féin, agus tuairisceoidh sé cé atá taobh thiar.",
+          "demo": {
+            "when": "Gach Luan · 08:00",
+            "chores": [
+              "Iarr ar 9 gcliant ráitis",
+              "Comhdaigh 4 cinn a tháinig",
+              "Tuairiscigh cé atá fós taobh thiar"
+            ],
+            "chip": "3 chliant fós taobh thiar · comhpháirtí curtha ar an eolas"
+          }
+        },
+        {
+          "title": "Freagraíonn sé na ceisteanna ráithiúla",
+          "text": "“An féidir liom é seo a éileamh?” “Cathain atá CBL dlite?” Freagraíonn an gníomhaire ó do threoir féin; fanann aon chomhairle le cuntasóir.",
+          "demo": {
+            "from": "Tom Barker",
+            "ask": "Cathain atá ár bhfilleadh CBL dlite agus cad atá uaim fós uait?",
+            "working": "Ag seiceáil spriocdhátaí Tom agus liosta na ndoiciméad…",
+            "checked": "Dlite 7 Feab · 2 ráiteas bainc ar iarraidh",
+            "agent": "Ashdown",
+            "subject": "Filleadh CBL",
+            "reply": "Dlite 7 Feabhra. Tá ráitis Deireadh Fómhair agus Mí na Samhna fós uainn.",
+            "chip": "Freagraithe i 1 nóiméad · comhairle ar bith ní thugtar"
+          }
+        },
+        {
+          "title": "Coinníonn an clár cruinn",
+          "text": "Is ticéad gach spriocdháta. Bogann an gníomhaire é de réir mar a tharlaíonn an obair agus iarrann sé ar an gcomhpháirtí athbhreithniú a dhéanamh sula gcomhdaítear é.",
+          "demo": {
+            "ask": "Comhdaigh filleadh CBL do Barker Teo. · £4,120 dlite",
+            "chip": "Athbhreithnithe agus comhdaithe ag Priya"
+          }
+        }
+      ],
+      "together": {
+        "title": "Iarrann na gníomhairí; comhairlíonn na cuntasóirí",
+        "text": "Roinneann an cleachtas agus a ghníomhairí cainéal amháin do gach cliant. Déanann an gníomhaire an iarraidh, an comhadú agus an socrú; athbhreithníonn comhpháirtí gach comhad agus tugann sé gach comhairle. Ní thugann an gníomhaire comhairle riamh, agus nuair nach bhfuil sé cinnte, fiafraíonn sé sa chainéal.",
+        "points": [
+          "Athbhreithníonn comhpháirtí gach comhad sula dtéann sé.",
+          "Tagann comhairle ó dhuine; freagraíonn an gníomhaire fíricí ó do threoir amháin.",
+          "Is féidir le cliaint teacht ar a gcuntasóir i gcónaí, ní hamháin ar an ngníomhaire."
+        ]
+      }
+    },
+    "charities": {
+      "intro": [
+        "Tá duine amháin i bhfoirm charthanachta bheag ag plé le hairgead a bhailiú, cumarsáid agus an clár deonach, de ghnáth ag an am céanna. Ní iarrtar deontais mar níor chonaic éinne iad; tugtar buíochas do dheontóirí go déanach; faigheann oibrithe deonacha amach faoin Satharn oíche Aoine.",
+        "Déanann gníomhairí Nessie taighde ar na deontais a bhfuil cáilíocht agat dóibh, thar oíche, agus dréachtaíonn siad na hiarratais ó do thuarascáil bhliantúil féin, ó do bheartais agus ó do thairiscintí roimhe seo. Tá cúig cinn réidh le do cheadú ar maidin, agus tairgeann an gníomhaire seiceáil arís gach dhá sheachtain. Faigheann gach síntiús buíochas i do ghuth, agus cloiseann na hoibrithe deonacha faoin Satharn ar an Luan."
+      ],
+      "lines": {
+        "grants": {
+          "label": "Deontais",
+          "title": "Gach deontas a bhfuil tú incháilithe dó, aimsithe agus dréachtaithe.",
+          "summary": "Bunaíochtaí, comhairlí, cistí crannchuir: léann an gníomhaire na critéir i gcoinne an méid a dhéanann tú agus dréachtaíonn sé na cinn a oireann, ó do cháipéisí féin.",
+          "stages": [
+            "Cuardaíonn thar oíche",
+            "Seiceálann incháilitheacht",
+            "Dréachtaíonn ó do dhoiciméid",
+            "Ceadaíonn tú",
+            "Curtha isteach"
+          ]
+        },
+        "donors": {
+          "label": "Deontóirí",
+          "title": "Gach deontóir buíoch an lá céanna.",
+          "summary": "Tagann síntiús isteach; scríobhann an gníomhaire an buíochas mar a scríobhfadh do stiúrthóir é, cuireann sé an deontóir ar an liosta ceart, agus tugann sé nóta faoi na rudaí a thaitníonn leo.",
+          "stages": [
+            "Síntiús ag teacht isteach",
+            "Dréachtaíonn an buíochas",
+            "Laistigh de do rialacha",
+            "Cuirtear leis an CRM",
+            "Buíochas tugtha"
+          ]
+        },
+        "volunteers": {
+          "label": "Oibrithe deonacha",
+          "title": "Eagraítear an Satharn ar an Luan.",
+          "summary": "Fiafraíonn an gníomhaire cé atá in ann teacht, líonann sé an clár, seolann sé na sonraí ar WhatsApp ina dteanga féin do gach oibrí deonach, agus insíonn sé don chomhordaitheoir cé atá ar iarraidh.",
+          "stages": [
+            "Imeacht ar an gclár",
+            "Fiafraíonn cé atá in ann teacht",
+            "Líonann an clár",
+            "Seiceálann an comhordaitheoir",
+            "Gach duine curtha ar an eolas"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Faigheann deontais thar oíche",
+          "text": "Iarr uair amháin. Cuardaíonn sé, seiceálann sé na critéir i gcoinne do charthanachta agus tagann sé ar ais leis na cinn is féidir leat a bhuachan.",
+          "demo": {
+            "source": "Maoinitheoirí deontas · An Ríocht Aontaithe",
+            "query": "spórt óige, faoi £25k",
+            "found": [
+              "Sport England · deontais bheaga, 3 sheachtaine",
+              "Community Fund · dámhachtainí do gach duine",
+              "Bunaíocht chontae · clár óige"
+            ],
+            "chip": "5 iarratas dréachtaithe le haghaidh ceadú"
+          }
+        },
+        {
+          "title": "Fanann sé le do cheadú chun iarratas a chur isteach",
+          "text": "Dréachtaítear gach iarratas ó do cháipéisí féin, agus fanann sé go léifidh an duine freagrach é agus go brúfaidh sé Ceadaigh.",
+          "demo": {
+            "ask": "Cuir isteach deontas beag Sport England · £9,800",
+            "chip": "Ceadaithe ag Hana · curtha isteach"
+          }
+        },
+        {
+          "title": "Cuireann na hoibrithe deonacha ar an eolas",
+          "text": "Teachtaireacht amháin faoin Satharn sroicheann gach oibrí deonach ar an gclár, ina dteanga féin, ar WhatsApp.",
+          "demo": {
+            "channel": "WhatsApp · 18 oibrí deonacha an Satharn",
+            "message": "Satharn: bailímid ag an bpábhailiún ag 09:00. Éadaí ard-infheicsiúla agus lámhainní curtha ar fáil; tabhair uisce leat.",
+            "languages": [
+              "Béarla",
+              "Urdais",
+              "Polainnis"
+            ],
+            "chip": "18 seolta · 16 deimhnithe · 2 iarrtha arís"
+          }
+        }
+      ],
+      "together": {
+        "title": "Déanann na gníomhairí an cuardach; cinneann do dhaoine cad atá le hiarraidh",
+        "text": "Oibríonn an stiúrthóir, an bailitheoir airgid agus na gníomhairí sna cainéil chéanna. Tugann an gníomhaire na deontais agus na dréachtaí; cinneann na daoine cé acu atá le cur isteach agus cad a ghealltfaidh an charthanacht. Fanann caidreamh le deontóirí le daoine; déanann an gníomhaire cinnte nach ndéantar dearmad ar aon duine.",
+        "points": [
+          "Ceadaíonn duine gach iarratas agus gach teachtaireacht deontóra.",
+          "Míníonn an gníomhaire cén fáth a bhfuil deontas oiriúnach, agus foghlaimíonn sé ón méid a dhiúltaíonn tú.",
+          "Is féidir le hoibrithe deonacha agus deontóirí teacht ar dhuine i gcónaí."
+        ]
+      }
+    },
+    "clinics": {
+      "intro": [
+        "Tuigeann duine ar bith a oibríonn le coinní costas fón ciúin: an áirithint a chuaigh chuig an salon ar an mbealach toisc nár fhreagair éinne, an slot a d’fhan folamh toisc gur tháinig an cealú ag ocht a chlog ar maidin.",
+        "Freagraíonn gníomhairí Nessie an fón, comhrá an tsuímh ghréasáin, WhatsApp agus an ríomhphost. Cuireann siad in áirithe i do dhialann, seolann siad an meabhrúchán dhá lá roimh ré, agus nuair a chealaíonn duine tairgeann siad an slot don liosta feithimh sula mbaineann an fáiltitheoir a cóta di. Tá na ceisteanna a fhreagraíonn tú fiche uair sa lá freagraithe ó do nótaí féin."
+      ],
+      "lines": {
+        "booking": {
+          "label": "Áirithintí",
+          "title": "Curtha in áirithe ar an gcainéal ar bith a d’úsáid siad.",
+          "summary": "Téacs, glao, teachtaireacht ar Instagram: léann an gníomhaire an dialann, tairgeann sé na slots agus deimhníonn sé an ceann a roghnaíonn siad.",
+          "stages": [
+            "Scríobhann nó glaonn an cliant",
+            "Léann an dialann",
+            "Tairgeann slots saora",
+            "Laistigh de do rialacha",
+            "Curtha in áirithe agus meabhraithe"
+          ]
+        },
+        "cancellation": {
+          "label": "Cealuithe",
+          "title": "Líontar slot cealaithe sula gcosnaíonn sé tú.",
+          "summary": "Cealaítear an 10:00 ag 08:10. Faoi 08:20 tá sé tairgthe ag an ngníomhaire do na triúr atá ag feitheamh, agus tá sé ag an gcéad duine a deir tá.",
+          "stages": [
+            "Cealú ag 08:10",
+            "Léann an liosta feithimh",
+            "Tairgtear an slot",
+            "Buann an chéad tá",
+            "Dialann lán arís"
+          ]
+        },
+        "questions": {
+          "label": "Ceisteanna",
+          "title": "An fiche ceist laethúil, freagraithe ó do nótaí.",
+          "summary": "Parcáil, praghsanna, cad atá le tabhairt leat, cá fhad a thógann sé: freagraíonn an gníomhaire ó na rudaí a scríobh tú uair amháin. Téann aon rud leighis nó neamhghnách chuig duine.",
+          "stages": [
+            "Tagann an cheist",
+            "Seiceálann do nótaí",
+            "Freagraíonn go soiléir",
+            "Neamhghnách → duine",
+            "Freagraithe"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Áirithíonn sé ó théacs",
+          "text": "Scríobhann an cliant uimhir an stiúideo. Léann an gníomhaire an dialann agus tairgeann sé na slots saora; cuirtear an áirithint agus an meabhrúchán ar bun le chéile.",
+          "demo": {
+            "from": "Sofia Rossi",
+            "ask": "An bhfuil seans ar bith ar ghearradh agus dath tráthnóna Dé Déardaoin?",
+            "slots": [
+              "Déa 13:00",
+              "Déa 14:30",
+              "Déa 16:00",
+              "Aoi 10:00"
+            ],
+            "chip": "Curtha in áirithe Déa 16:00 le Leah · meabhrúchán Mái"
+          }
+        },
+        {
+          "title": "Líonann cealú",
+          "text": "Tugtar an slot don liosta feithimh an nóiméad a osclaítear é, agus teachtaireacht ag gach duine ina dteanga féin.",
+          "demo": {
+            "channel": "Téacs · liosta feithimh, triúr",
+            "message": "Osclaíodh slot 10:00 inniu. An chéad duine a fhreagraíonn faigheann é.",
+            "languages": [
+              "Béarla",
+              "Rómáinis",
+              "Spáinnis"
+            ],
+            "chip": "Líonta i 6 nóiméad"
+          }
+        },
+        {
+          "title": "Seolann na meabhrúcháin gach lá",
+          "text": "Dhá lá roimh ré, faigheann gach coinne meabhrúchán. Athchuirtear áirithintí a theastaíonn athrú uathu; deimhnítear an chuid eile sa dialann.",
+          "demo": {
+            "when": "Gach lá · 09:00",
+            "chores": [
+              "Meabhraigh do 14 cliant Dé Déardaoin",
+              "Athchuir 2 a d’fhreagair",
+              "Deimhnigh an chuid eile sa dialann"
+            ],
+            "chip": "Déanta · 1 riosca gan teacht marcáilte"
+          }
+        }
+      ],
+      "together": {
+        "title": "Do dheasc tosaigh, gan an obair leadránach",
+        "text": "Oibríonn an fáiltitheoir agus na gníomhairí sa chainéal céanna. Cuireann an gníomhaire in áirithe agus meabhraíonn sé; láimhseálann an fáiltitheoir an cliant a theastaíonn uaidh labhairt, agus insíonn sé don ghníomhaire uair amháin nuair is gá rud a dhéanamh ar bhealach eile. Téann aon rud leighis, pearsanta nó neamhghnách chuig duine.",
+        "points": [
+          "Athraíonn praghsanna agus táillí cealaithe ach nuair a deir tú é.",
+          "Téann aon rud leighis nó pearsanta chuig duine, i ngach cás.",
+          "Feiceann foireann gach áirithint a rinne an gníomhaire, sa dialann agus sa chainéal."
+        ]
+      }
+    },
+    "recruiters": {
+      "intro": [
+        "Is é an uair in-íoctha ag comhairleoir an uair a chaitear le hiarrthóir atá oiriúnach do ról, nó le cliant atá ar tí fostú. Is é an chuid eile den lá ná foinsiú, scagthástálacha tosaigh, cur is cúlú dialainne agus an lorg nach ndearnadh.",
+        "Cuardaíonn gníomhairí Nessie na clár poist agus do bhunachar sonraí féin do gach ról, seolann siad an chéad teachtaireacht, reáchtálann siad na ceisteanna scagtha a scríobh do chomhairleoir, agus áirithíonn siad an t-agallamh i dhá dhialann. Faigheann gach iarrthóir agus cliant an leanúint ar am. Feiceann an comhairleoir gearrliosta, ní carn."
+      ],
+      "lines": {
+        "sourcing": {
+          "label": "Foinsiú",
+          "title": "Gearrliosta do gach ról faoin maidin.",
+          "summary": "Cuardaíonn an gníomhaire na clár agus do bhunachar thar oíche, scórálann sé gach iarrthóir i gcoinne an bhriefe, agus tosaíonn an comhairleoir an lá le deich n-ainm.",
+          "stages": [
+            "Ról oscailte",
+            "Cuardaíonn thar oíche",
+            "Scórálann an oiriúnacht",
+            "Roghnaíonn an comhairleoir",
+            "Gearrliosta de 10"
+          ]
+        },
+        "screening": {
+          "label": "Scagadh",
+          "title": "Ritheann an chéad scagadh é féin, le do cheisteanna.",
+          "summary": "Scríobhann an gníomhaire chuig gach iarrthóir, cuireann sé ceisteanna an chomhairleora, agus taifeadann sé na freagraí ar an taifead. Tuarastal, tréimhse fógra, cead oibre: déanta roimh an nglao.",
+          "stages": [
+            "Scríobhann chuig an iarrthóir",
+            "Cuireann do cheisteanna",
+            "Taifeadann na freagraí",
+            "Laistigh de do rialacha",
+            "Réidh le glaoch"
+          ]
+        },
+        "interviews": {
+          "label": "Agallaimh",
+          "title": "Agallaimh curtha in áirithe gan an cur is cúlú dialainne.",
+          "summary": "Aimsíonn an gníomhaire am a oireann don chliant agus don iarrthóir, seolann sé na cuiridh agus na nótaí ullmhúcháin, agus leanann sé an t-aiseolas ina dhiaidh sin.",
+          "stages": [
+            "Deir an cliant tá",
+            "Aimsíonn slot",
+            "Seolann cuiridh",
+            "Leanann aiseolas",
+            "Céim na tairiscine"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Foinsíonn thar oíche",
+          "text": "Na clár agus do bhunachar féin, léite gach oíche do gach ról oscailte. Déantar scóráil ar an méid a oireann, agus bíonn sé ag fanacht ar maidin.",
+          "demo": {
+            "source": "Clár + bunachar sonraí · 6 ról oscailte",
+            "query": "Senior QS, Manchester",
+            "found": [
+              "J. Okafor · QS, 7 bliana, fógra 4 seachtaine",
+              "M. Lindqvist · senior QS, conradh",
+              "A. Byrne · QS, ag bogadh go Manchester"
+            ],
+            "chip": "10 ar an ngearrliosta do Dan"
+          }
+        },
+        {
+          "title": "Reáchtálann an chéad scagadh",
+          "text": "Do cheisteanna, curtha ag an ngníomhaire, freagraithe ar thaifead an iarrthóra sula dtógann an comhairleoir an guthán.",
+          "demo": {
+            "agents": [
+              "Foinsíonn",
+              "Scagann",
+              "Cuireann in áirithe"
+            ],
+            "chip": "Scagtha agus curtha in áirithe · snáithe amháin do gach iarrthóir"
+          }
+        },
+        {
+          "title": "Áirithíonn an t-agallamh",
+          "text": "Aimsíonn an gníomhaire an slot is féidir leis an dá thaobh, agus seolann sé na cuiridh, an seoladh agus na nótaí ullmhúcháin.",
+          "demo": {
+            "from": "Bainisteoir fostaíochta, Fairbank",
+            "ask": "An féidir linn J. Okafor a fheiceáil an tseachtain seo?",
+            "slots": [
+              "Mái 10:00",
+              "Céa 14:00",
+              "Déa 11:00",
+              "Aoi 09:30"
+            ],
+            "chip": "Curtha in áirithe Déa 11:00 · an dá thaobh curtha ar cuireadh"
+          }
+        }
+      ],
+      "together": {
+        "title": "Cuireann comhairleoirí daoine ar fáil; coinníonn na gníomhairí an phíblíne ag bogadh",
+        "text": "Roinneann an deasc agus na gníomhairí cainéal amháin do gach ról. Tugann an gníomhaire an gearrliosta agus a chúiseanna; roghnaíonn an comhairleoir cé le glaoch agus insíonn sé don ghníomhaire cad atá le lorg an chéad uair eile. Déanann daoine tairiscintí, rátaí agus rud ar bith a mbeadh imní ar an gcliant faoi.",
+        "points": [
+          "Ceadaíonn comhairleoir gach gearrliosta agus gach teachtaireacht chliant.",
+          "Foghlaimíonn an gníomhaire rialacha na deisce uair amháin agus coinníonn sé iad.",
+          "Is féidir le hiarrthóirí agus cliaint teacht ar an gcomhairleoir i gcónaí, ní hamháin ar an ngníomhaire."
+        ]
+      }
+    },
+    "architects": {
+      "intro": [
+        "Foilsítear an obair a theastaíonn ó stiúideo ailtireachta gach lá áit éigin: tairseach soláthair comhairle, liosta tairisceana cumann tithíochta, fógra preas ó chuideachta mhór faoi shuíomh nua. Níl na huaireanta ag éinne i stiúideo ocht ndaoine chun iad a léamh go léir, agus mar sin cloiseann an stiúideo faoin bpost nuair a bhuann iomaitheoir é.",
+        "Abair leis an ngníomhaire taighde cad ba cheart a fhaire — gach comhairle sa Ríocht Aontaithe, abair, agus na 500 cuideachta is mó — agus tógann sé an liosta é féin: aimsíonn sé gach comhairle agus a tairseach soláthair, mapálann sé iad de réir réigiúin agus seiceálann sé iad ar an sceideal a shocraíonn tú. Léann sé fógraí na gcuideachtaí le haghaidh rud ar bith a mbeidh ailtire de dhíth air. Nuair a oireann rud, léann an gníomhaire an achoimre, seiceálann sé i gcoinne do phortfóiliú agus dréachtaíonn sé an léiriú spéise. Tagann tú isteach chuig ceithre thogra, léann tú iad, agus ceadaíonn tú na cinn is fiú tairiscint a dhéanamh orthu."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Tairiscintí",
+          "title": "Léitear gach tairseach comhairle a d’iarr tú, gach oíche.",
+          "summary": "Iarr gach comhairle sa tír agus aimsíonn an gníomhaire iad go léir, mapálann sé tairseach gach ceann, léann sé thar oíche iad agus coinníonn sé na cinn a oireann don stiúideo.",
+          "stages": [
+            "Breathnaíonn ar gach comhairle",
+            "Léann an achoimre",
+            "Seiceálann an oiriúnacht",
+            "Dréachtaíonn an tairiscint",
+            "Ar do dheasc ag 8"
+          ]
+        },
+        "companies": {
+          "label": "Cliaint mhóra",
+          "title": "Nuair a phleanálann cuideachta mhór foirgneamh, cloiseann tú ar dtús.",
+          "summary": "Ceanncheathrú nua, síneadh monarchan, slabhra siopaí: léann an gníomhaire na fógraí agus na hiarratais pleanála agus dréachtaíonn sé an chéad chur chuige.",
+          "stages": [
+            "Fógraíonn an chuideachta",
+            "Léann na pleananna",
+            "Dréachtaíonn an cur chuige",
+            "Ceadaíonn tú",
+            "Cruinniú curtha in áirithe"
+          ]
+        },
+        "bid": {
+          "label": "An tairiscint",
+          "title": "Dréachtaítear an togra ó d’obair roimhe seo féin.",
+          "summary": "Scríobhann an gníomhaire ó do phortfóiliú, do scálaí táillí agus do dhoiciméid. Cuireann d’ailtirí an smaoineamh dearaidh in eagar; láimhseálann an gníomhaire na foirmeacha, na spriocdhátaí agus an cur isteach.",
+          "stages": [
+            "Roghnaíonn tú an tairiscint",
+            "Dréachtaíonn ó do dhoiciméid",
+            "Cuireann na hailtirí in eagar",
+            "Ceadaíonn an comhpháirtí",
+            "Curtha isteach in am"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Léann na tairseacha thar oíche",
+          "text": "Gach comhairle ar an liosta a thóg sé duit, ar an sceideal a shocraíonn tú. Seiceáiltear an méid a aimsíonn sé i gcoinne do phortfóiliú sula bhfeiceann tú é.",
+          "demo": {
+            "source": "Tairseacha comhairle · 317 faireachán",
+            "query": "seirbhísí ailtireachta",
+            "found": [
+              "Comhairle Leeds · síneadh scoile bunscoile",
+              "Comhairle Bristol · athchóiriú leabharlainne",
+              "Comhairle Kent · creat 40 teach"
+            ],
+            "chip": "4 thogra dréachtaithe le haghaidh 08:00"
+          }
+        },
+        {
+          "title": "Tá na tairiscintí réidh le do cheadú",
+          "text": "Fanann gach dréacht le comhpháirtí. Léann tú é le caife agus ceadaíonn tú é, cuireann tú ar ais é le nótaí, nó scaoileann tú é.",
+          "demo": {
+            "ask": "Cuir isteach an tairiscint: athchóiriú leabharlainne Bristol, táille £48k",
+            "chip": "Ceadaithe ag Marek · curtha isteach 09:12"
+          }
+        },
+        {
+          "title": "Ní chailleann sé spriocdháta riamh",
+          "text": "Tá gach tairiscint bheo ar an gclár lena spriocdháta. Iarrann an gníomhaire na doiciméid a theastaíonn fós ó d’fhoireann, sa chainéal.",
+          "demo": {
+            "when": "Gach maidin · 07:30",
+            "chores": [
+              "Bristol: 6 lá fágtha, 2 dhoiciméad ar iarraidh",
+              "Creat Kent: ceisteanna freagraithe",
+              "Leeds: curtha isteach, ag fanacht ar thoradh"
+            ],
+            "chip": "Clár nuashonraithe · 2 dhuine curtha ar an eolas"
+          }
+        }
+      ],
+      "together": {
+        "title": "Aimsíonn na gníomhairí an obair; socraíonn na hailtirí cad atá le lorg",
+        "text": "Is comhrá idir na comhpháirtithe agus na gníomhairí, i gcainéal, gach maidin, cé na tairiscintí le dul ina ndiaidh. Tugann an gníomhaire an gearrliosta agus a chúiseanna; roghnaíonn na comhpháirtithe. Fanann an smaoineamh dearaidh leis na hailtirí; téann foirmeacha, spriocdhátaí agus iarraidh chuig na gníomhairí.",
+        "points": [
+          "Ceadaíonn comhpháirtí gach tairiscint sula gcuirtear isteach í.",
+          "Cuireann ailtirí an togra in eagar sa snáithe ina ndréachtaigh an gníomhaire é.",
+          "Míníonn an gníomhaire cén fáth ar ghearrliostáil sé tairiscint, agus foghlaimíonn sé ón méid a scaoileann tú."
+        ]
+      }
+    },
+    "builders": {
+      "intro": [
+        "Cailleann cuideachta tógála obair in dhá áit: na tairiscintí nár fhaca sí riamh, agus na luachanna a seoladh amach seachtain mhall toisc go raibh an measúnóir ar an láthair. Ansin caillfidh sí dea-thoil nuair a chaithfidh an cliant glaoch chun fiafraí cén fáth nár tháinig an plástrálaí.",
+        "Abair le gníomhairí Nessie cé na tairseacha tairisceana agus cé na cumainn tithíochta ar cheart dóibh faire a dhéanamh orthu sna ceantair a n-oibríonn tú iontu; léann siad gach fiosrúchán a shroicheann bosca isteach na cuideachta, agus dréachtaíonn siad an luachan ó do leabhar praghsanna féin. Le linn na hoibre tiontaíonn siad teachtaireacht bhainisteoir an láithreáin sa chainéal ina nuashonrú a fhaigheann an cliant trí théacs, agus ordaíonn siad ábhair sula gcaithfidh an trucail fanacht."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Tairiscintí",
+          "title": "Gach post poiblí i do cheantar, aimsithe an lá a bhfoilsítear é.",
+          "summary": "Foilsíonn comhairlí, cumainn tithíochta agus scoileanna a gcuid oibre. Léann an gníomhaire gach ceann acu agus coinníonn sé na poist a fhéadann do chuideachta a dhéanamh.",
+          "stages": [
+            "Breathnaíonn ar na tairseacha",
+            "Léann an post",
+            "Seiceálann an acmhainn",
+            "Dréachtaíonn an tairiscint",
+            "Socraíonn tú"
+          ]
+        },
+        "quotes": {
+          "label": "Luachanna",
+          "title": "Dréachtaítear an luach ó do leabhar praghsanna an lá céanna.",
+          "summary": "Scríobhann úinéir tí ríomhphost faoi shíneadh. Cuireann an gníomhaire na ceisteanna a chuireann tú i gcónaí, dréachtaíonn sé an luach ó do rátaí, agus seiceálann do mheasúnóir é.",
+          "stages": [
+            "Fiosrúchán ag teacht",
+            "Fiafraíonn do cheisteanna",
+            "Dréachtaíonn ó leabhar praghsanna",
+            "Ceadaíonn an measúnóir",
+            "Luach seolta"
+          ]
+        },
+        "site": {
+          "label": "Ar an láthair",
+          "title": "Cloiseann an cliant sula gcaithfidh sé fiafraí.",
+          "summary": "Postálann bainisteoir an láithreáin “plástrálaí bogtha go Déardaoin” sa chainéal oibre. Insíonn an gníomhaire don chliant trí théacs agus athordaíonn sé an seachadadh.",
+          "stages": [
+            "Postálann bainisteoir an láithreáin",
+            "Insíonn don chliant",
+            "Bogann an seachadadh",
+            "Laistigh de do rialacha",
+            "Gan aon ghlaoch"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Aimsíonn na tairiscintí is féidir leat a bhuachan",
+          "text": "Léann an gníomhaire gach tairseach i do cheantar agus scaoileann sé na rudaí nach féidir leat a dhéanamh: ró-fhada, ró-mhór, ceird mhícheart.",
+          "demo": {
+            "source": "Tairiscintí · laistigh de 40 míle",
+            "query": "saothair tógála",
+            "found": [
+              "Cumann tithíochta · 12 athchóiriú cistine",
+              "Comhairle pharóiste · díon an halla",
+              "Iontaobhas acadaimh · bloc seomraí ranga"
+            ],
+            "chip": "3 oireann · tairiscintí dréachtaithe don bhainisteoir"
+          }
+        },
+        {
+          "title": "Coinníonn an cliant ar an eolas",
+          "text": "Tiontaítear líne amháin ó bhainisteoir an láithreáin ina théacs amháin chuig an gcliant, i nguth na cuideachta, leis an dáta nua.",
+          "demo": {
+            "channel": "tionscadal-17-oakfield",
+            "members": "ceathrar · gníomhaire amháin",
+            "person": "Gary Holt",
+            "agent": "Oifig",
+            "ask": "Tá an plástrálaí Déardaoin anois, ní Mái — an insíonn mé don chliant é?",
+            "reply": "Insíodh do Bhean Patel trí théacs. Tá sí sásta le Déardaoin. Bogadh seachadadh an phlástrachláir go Céadaoin.",
+            "chip": "Cliant curtha ar an eolas · seachadadh bogtha"
+          }
+        },
+        {
+          "title": "Ordaíonn sula bhfanann an trucail",
+          "text": "Logáilte isteach i do chuntas ceannaí, feiceann sé cad atá ag teastáil ón gcéim eile agus fiafraíonn sé díot sula ordaíonn sé.",
+          "demo": {
+            "system": "Ceannaí · tionscadal Oakfield",
+            "ask": "Ídeoidh an plástrachlár roimh Dhéardaoin — ordaigh 40 bileog don Chéadaoin?",
+            "chip": "Ordú ceadaithe ag Gary · Céadaoin 07:00",
+            "items": [
+              "Plástrachlár",
+              "Insliú",
+              "Ceangáin"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Reáchtálann an láithreán an tionscadal; reáchtálann na gníomhairí an pháipéarachas",
+        "text": "Roinneann bainisteoir an láithreáin, an measúnóir agus na gníomhairí cainéal amháin do gach tionscadal. Ní théann luach amach ach nuair a cheadaíonn an measúnóir é; tairiscint ach nuair a deir an bainisteoir é. Foghlaimíonn an gníomhaire do luachanna agus do rialacha uair amháin agus coinníonn sé iad.",
+        "points": [
+          "Ceadaíonn an measúnóir gach luach; ceadaíonn an bainisteoir gach tairiscint.",
+          "Tagann nuashonruithe cliant ón méid a phostáil bainisteoir an láithreáin i ndáiríre.",
+          "Ordaítear ábhair le cead duine, ó do chuntas ceannaí féin."
+        ]
+      }
+    },
+    "estateAgents": {
+      "intro": [
+        "Is fiosrúcháin atá i lá gníomhaireachta eastáit: seolann an tairseach daichead, glaonn an guthán, teastaíonn cuairt ó gach ceann acu, agus teastaíonn lorg ó gach cuairt. Caitheann na hidirbheartaithe ba chóir a bheith ag druidim leis na díolacháin an tráthnóna ag athshocrú an Déardaoin.",
+        "Freagraíonn gníomhairí Nessie gach fiosrúchán ón liosta agus ó do nótaí, cuireann siad an chuairt in áirithe sa fhéilire, seolann siad an meabhrúchán, agus leanann siad suas ina dhiaidh sin leis an gceist a bheadh agat féin a chur. Faigheann an díoltóir an nuashonrú seachtainiúil gan éinne ag scríobh é. Labhraíonn d’idirbheartaithe leis na ceannaitheoirí atá réidh."
+      ],
+      "lines": {
+        "enquiries": {
+          "label": "Fiosrúcháin",
+          "title": "Daichead fiosrúchán ón tairseach freagraithe sula n-oscailtear an oifig.",
+          "summary": "Faigheann gach ceann freagra ón liosta agus rogha slots cuairte. Tá na cinn a chuireann in áirithe sa fhéilire faoi naoi.",
+          "stages": [
+            "Fiosrúchán ón tairseach",
+            "Léann an liosta",
+            "Tairgeann slots cuairte",
+            "Laistigh de do rialacha",
+            "Cuairt curtha in áirithe"
+          ]
+        },
+        "followup": {
+          "label": "Leanúint suas",
+          "title": "Gach cuairt faigheann leanúint suas an lá dár gcionn.",
+          "summary": "Fiafraíonn an gníomhaire cad a shíl siad, cuireann sé an freagra ar thaifead an cheannaitheora, agus insíonn sé don idirbheartaí cé na ceannaitheoirí atá te.",
+          "stages": [
+            "Tarlaíonn an chuairt",
+            "Fiafraíonn an mhaidin dár gcionn",
+            "Logálann an freagra",
+            "Na daoine te chugat",
+            "Tairiscint déanta"
+          ]
+        },
+        "vendors": {
+          "label": "Díoltóirí",
+          "title": "Scríobhann nuashonrú Aoine an díoltóra é féin.",
+          "summary": "Cuairteanna, aiseolas, spéis tairsí: dréachtaíonn an gníomhaire an ríomhphost seachtainiúil do gach díoltóir ó na rudaí a tharla. Ceadaíonn an idirbheartaí é le haon chliceáil amháin.",
+          "stages": [
+            "Aoine 16:00",
+            "Bailíonn an tseachtain",
+            "Dréachtaíonn do gach díoltóir",
+            "Ceadaíonn tú",
+            "Díoltóirí nuashonraithe"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Áirithíonn an chuairt ón bhfiosrúchán",
+          "text": "Scríobhann an ceannaitheoir tríd an tairseach ag 23:40. Freagraíonn an gníomhaire ón liosta agus tairgeann sé na slots a choinníonn d’idirbheartaithe oscailte.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "An bhfuil 14 Bóthar Elm fós ar fáil? An bhféadfaimis é a fheiceáil an tseachtain seo?",
+            "slots": [
+              "Céa 17:30",
+              "Déa 12:00",
+              "Déa 18:00",
+              "Sath 10:30"
+            ],
+            "chip": "Curtha in áirithe Déa 18:00 · meabhrúchán socraithe"
+          }
+        },
+        {
+          "title": "Leanann suas an mhaidin dár gcionn",
+          "text": "Téacs an mhaidin dár gcionn, i nguth na gníomhaireachta. Téann an freagra ar thaifead an cheannaitheora agus feiceann an idirbheartaí cé atá te.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Thaitin sé linn go mór. An nglacfadh siad £5k faoi bhun an phraghais iarrtha?",
+            "working": "Ag logáil an aiseolais agus ag seiceáil nótaí an díoltóra…",
+            "checked": "Ceannaitheoir marcáilte te · idirbheartaí curtha ar an eolas",
+            "agent": "Hartley",
+            "subject": "14 Bóthar Elm",
+            "reply": "Go hiontach a chloisteáil. Déanfaidh Jo glaoch ort inniu faoi thairiscint.",
+            "chip": "Aistrithe chuig Jo leis an snáithe iomlán"
+          }
+        },
+        {
+          "title": "Scríobhann an nuashonrú don díoltóir",
+          "text": "Gach Aoine cloiseann gach díoltóir cad a tharla: cuairteanna, aiseolas agus spéis ón tairseach, dréachtaithe le go gceadaíonn an idirbheartaí iad.",
+          "demo": {
+            "when": "Gach Aoine · 16:00",
+            "chores": [
+              "14 Bóthar Elm: 3 chuairt, 1 te",
+              "7 Lána an Mhuilinn: athbhreithniú praghais molta",
+              "Bloc 2, The Maltings: tairiscint ar feitheamh"
+            ],
+            "chip": "18 nuashonrú díoltóra réidh le ceadú"
+          }
+        }
+      ],
+      "together": {
+        "title": "Druideann na hidirbheartaithe; coinníonn na gníomhairí an fhéilire",
+        "text": "Roinneann an fhoireann agus na gníomhairí cainéal amháin do gach maoin. Áirithíonn, meabhraíonn agus leanann an gníomhaire suas; déanann an t-idirbheartaí an glao nuair a bhíonn ceannaitheoir réidh. Tagann tairiscintí, athruithe praghais agus rud ar bith a mbeadh imní ar an díoltóir faoi amach ach nuair a deir duine é.",
+        "points": [
+          "Ceadaíonn idirbheartaí gach nuashonrú díoltóra agus gach comhrá faoi phraghas.",
+          "Tugtar ceannaitheoir te do dhuine, leis an stair iomlán.",
+          "Is féidir le húinéirí talún agus díoltóirí iarraidh ar dhuine, agus faigheann siad duine."
+        ]
+      }
+    },
+    "shops": {
+      "intro": [
+        "Is iad na custaiméirí is fearr atá ag siopa na daoine a cheannaíonn cheana féin. Ba mhaith leo a fhios a bheith acu nuair a thagann séasúr nua, nuair a bheidh a méid ar fáil arís, nuair a bheidh an rud a d’iarr siad ann. Tógann sé lá sa tseachtain ar dhuine iad a chur ar an eolas, agus mar sin ní tharlaíonn sé.",
+        "Tá gníomhairí Nessie logáilte isteach i do chóras stoic agus i do CRM. Nuair a thagann an seachadadh, insíonn siad do na custaiméirí a d’iarr é, ar WhatsApp, téacs nó ríomhphost, i dteanga an chustaiméara. Freagraíonn siad “Cá bhfuil m’ordú?” ón gcóras orduithe, ritheann siad an fheachtas míosúil a cheadaíonn do fhoireann, agus freagraíonn siad tuairimí ar do phostálacha sóisialta i do ghuth féin."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Stoc nua",
+          "title": "Tagann an seachadadh agus cloiseann na custaiméirí cearta.",
+          "summary": "Daichead duine d’fhiafraigh faoin gcóta geimhridh. Nuair a bheidh sé ar an seilf, seolfar daichead teachtaireacht, gach ceann i dteanga an chustaiméara sin, agus ceadaíonn tú gach ceann acu roimhe sin.",
+          "stages": [
+            "Seachadadh curtha in áirithe",
+            "Aimsíonn cé d’fhiafraigh",
+            "Dréachtaíonn an teachtaireacht",
+            "Ceadaíonn tú",
+            "Custaiméirí curtha ar an eolas"
+          ]
+        },
+        "support": {
+          "label": "Tacaíocht",
+          "title": "“Cá bhfuil m’ordú?” freagraithe ón ordú féin.",
+          "summary": "Léann an gníomhaire an t-ordú, rianú an chúiréara agus do pholasaí aisghabhálacha, agus freagraíonn sé. Fanann aisíocaíocht le duine.",
+          "stages": [
+            "Custaiméir ag scríobh",
+            "Léann an t-ordú",
+            "Seiceálann do pholasaí",
+            "Laistigh de do rialacha",
+            "Freagraithe"
+          ]
+        },
+        "campaign": {
+          "label": "Feachtais",
+          "title": "Dréachtaítear an fheachtas míosúil, ní eagla é.",
+          "summary": "Dréachtaíonn an gníomhaire an ríomhphost agus na postálacha ó an méid atá nua agus an méid a díoladh. Cuireann d’fhoireann in eagar agus ceadaíonn sí; seolann sé agus tuairiscíonn sé.",
+          "stages": [
+            "Tosaíonn an mhí",
+            "Dréachtaíonn ríomhphost agus postálacha",
+            "Cuireann an fhoireann in eagar",
+            "Ceadaíonn tú",
+            "Seolta agus tomhaiste"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Insíonn do chustaiméirí rialta cad atá istigh",
+          "text": "Teachtaireacht amháin faoin seachadadh, seolta chuig na custaiméirí a theastaigh uathu, gach ceann ina dteanga féin, ar an gcainéal is fearr leo.",
+          "demo": {
+            "channel": "WhatsApp · 40 custaiméir a d’iarr",
+            "message": "Tá an cóta olla ar ais i ngach méid. An mian leat go gcoinneoimid ceann duit?",
+            "languages": [
+              "Béarla",
+              "Polainnis",
+              "Portaingéilis"
+            ],
+            "chip": "40 seolta · 12 coinnithe · 9 díolta"
+          }
+        },
+        {
+          "title": "Freagraíonn tacaíocht ón ordú",
+          "text": "Léann sé an t-ordú agus an rianú agus insíonn sé don chustaiméir an rud a fheiceann sé. Dréachtaítear aisíocaíocht agus fanann sí le do thoil.",
+          "demo": {
+            "ask": "Aisíoc €64.00 d’ordú #2210 (aisghabhadh, faighte)",
+            "chip": "Ceadaithe ag Nina · aisíoc seolta"
+          }
+        },
+        {
+          "title": "Coinníonn an cuntas sóisialta beo",
+          "text": "Postálann sé an rud a cheadaigh tú agus freagraíonn sé na tuairimí faoina, ar an mbealach a mhúin tú dó.",
+          "demo": {
+            "network": "Facebook · Harbour Outfitters",
+            "post": "Tá na cótaí olla ar ais. Gach méid, sa siopa agus ar líne.",
+            "person": "Ola Nowak",
+            "comment": "An bhfuil sé agat i nglas, i méid 12?",
+            "reply": "Tá — dhá cheann fágtha i nglas, méid 12. An mian leat go gcoinneoimid ceann duit go dtí Satharn?",
+            "chip": "Freagraithe i 4 nóiméad · ceann coinnithe"
+          }
+        }
+      ],
+      "together": {
+        "title": "Roinneann urlár an tsiopa agus na gníomhairí an cuntar",
+        "text": "Labhraíonn an fhoireann agus na gníomhairí sna cainéil chéanna. Faigheann ceist custaiméara a theastaíonn duine uaidh duine; ní sheoltar teachtaireacht chuig daichead custaiméir go dtí go gceadaíonn duine ar an bhfoireann é. Fanann praghsanna, aisíocaíochtaí agus feachtais le daoine.",
+        "points": [
+          "Ceadaíonn duine ar dtús gach craolachán do chustaiméirí.",
+          "Fanann aisíocaíochtaí agus athruithe praghais le do cheadú.",
+          "Aistrítear custaiméir a iarrann duine chuig duine, leis an snáithe."
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "draft": "<strong>Þetta er uppkast.</strong> Það lýsir því hvernig Nessie virkar í raun í dag, en lögfræðingur hefur ekki farið yfir það og Nessie hefur ekki enn verið sett á markað. Líttu á það sem yfirlýsingu um fyrirætlanir, ekki sem fullgildan samning.",
+  "parties": {
+    "heading": "1. Við hverja þú gerir samning",
+    "company": "Nessie er smíðað af <strong>UnlikeOtherAI s.r.o.</strong>, fyrirtæki sem er skráð í Tékklandi. Í þessum skilmálum merkja „við“ og „okkur“ það fyrirtæki og „þú“ merkir þann einstakling eða þá stofnun sem notar Nessie."
+  },
+  "cloud": {
+    "heading": "2. Notkun á Nessie Cloud",
+    "scope": "Þessir skilmálar gilda um Nessie Cloud: við rekum Nessie fyrir þig og þú greiðir okkur mánaðargjald."
+  },
+  "accounts": {
+    "heading": "3. Nessie Cloud: aðgangar og innskráning",
+    "sso": "Nessie Cloud er ekki með eigin lykilorð. Þú skráir þig inn með <strong>UnlikeOtherAI SSO</strong>, sem er yfirvaldið um það hver þú ert, hvaða stofnun þú tilheyrir og í hvaða teymum þú ert. Aðgangur þinn, prófíll þinn og aðild stofnunar þinnar eru stofnuð og breytt þar, ekki í Nessie.",
+    "consequences": "Af því leiða þrjár afleiðingar í reynd. Stjórnendur þínir hjá UnlikeOtherAI ráða því hverjir geta komist inn á Nessie-leigjanda þinn. Ef einhver er fjarlægður þar missir hann aðgang hér. Og ef þú lokar UnlikeOtherAI-aðgangi þínum missirðu um leið aðgang að Nessie Cloud.",
+    "responsibility": "Þú berð ábyrgð á því sem gerist undir aðgöngum stofnunar þinnar. Láttu okkur vita á <contact>{{email}}</contact> ef þú telur að aðgangur hafi verið misnotaður."
+  },
+  "use": {
+    "heading": "4. Ásættanleg notkun",
+    "intro": "Hvernig sem þú notar Nessie máttu ekki:",
+    "items": [
+      "brjóta lög með því eða nota það til að aðstoða aðra við að brjóta lög;",
+      "nota það til að áreita, svíkja, villa á sér heimildir gagnvart eða skaða fólk — meðal annars með því að láta fulltrúa senda tölvupóst sem þykist vera frá einhverjum sem hann er ekki;",
+      "reyna að komast í gögn annars viðskiptavinar, brjótast út úr þínum leigjanda eða trufla einangrunina milli stofnana;",
+      "tengja pósthólf, dagatal, MCP-þjón eða annan aðgang sem þú hefur ekki heimild til að tengja;",
+      "beina verkfærum fulltrúa að innviðum sem þú stjórnar ekki til að ráðast á þá eða ofhlaða þá;",
+      "endurselja Nessie Cloud eða setja eigið vörumerki á það, eða nota það sem bakenda í samkeppnisvöru."
+    ],
+    "credentials": "Nessie reynir að halda auðkennisgögnum utan samtala: skanni hafnar skilaboðum sem líta út fyrir að innihalda leyndarmál og býðst til að geyma gildið í hvelfingu í staðinn. Það er öryggisnet, ekki trygging. Það er áfram á þinni ábyrgð að halda auðkennisgögnum utan spjalls."
+  },
+  "fees": {
+    "heading": "5. Gjöld, greiðsla og skattar",
+    "intro": "Nessie Cloud er innheimt mánaðarlega. Birt verð eru:",
+    "table": {
+      "columns": {
+        "what": "Hvað",
+        "price": "Verð",
+        "counted": "Hvernig það er talið"
+      },
+      "rows": [
+        {
+          "what": "Fólk",
+          "price": "3 € á notanda / mánuði",
+          "counted": "Fyrir hvern mennskan notanda í stofnun þinni."
+        },
+        {
+          "what": "Geymslurými",
+          "price": "10 € á TB / mánuði",
+          "counted": "Einn reikningur fyrir allt teymið. Það er aldrei margfaldað með fjölda notenda."
+        },
+        {
+          "what": "Gervigreindarstarfsfólk",
+          "price": "Ekkert sætisgjald",
+          "counted": "Fulltrúar taka ekki sæti, sama hversu marga þú býrð til."
+        },
+        {
+          "what": "Ályktun (inference)",
+          "price": "Á hvert tóken",
+          "counted": "Aðeins innheimt þegar fulltrúi keyrir á líkönum sem við útvegum."
+        }
+      ]
+    },
+    "ownAccounts": "<strong>Þú getur komið með þína eigin gervigreindaraðganga.</strong> Ef þú tengir gervigreindaraðganga sem þú greiðir þegar fyrir — þar á meðal áskriftir — keyra fulltrúar þínir á þeim og við bætum engu gjaldi við þá ályktun. Þú greiðir þjónustuveitanda þínum beint, samkvæmt hans skilmálum. Ef þú notar líkönin sem við útvegum innheimtum við á hvert tóken.",
+    "ledger": "Nessie skráir hvert líkanakall í kostnaðarbók tókena: þjónustuveitanda, líkan, fjölda tókena og áætlaðan kostnað, sundurliðað eftir stofnun, teymi, verkefni, rás, fulltrúa og einstaklingi. Notkunargjöld byggjast á þeirri bók og þú getur skoðað hana.",
+    "billing": "Reikningagerðin sjálf er hjá UnlikeOtherAI en ekki innan Nessie. Yfirlit þitt, áskrift þín og greiðsluupplýsingar þínar eru þar og kortagreiðslur eru afgreiddar af Stripe. Nessie geymir engar kortaupplýsingar, enga áskrift og enga reikninga sjálft."
+  },
+  "data": {
+    "heading": "6. Gögnin þín og hver á þau",
+    "ownership": "<strong>Efnið þitt er áfram þitt.</strong> Skilaboð, skrár, skjöl, verkefni, uppsetning fulltrúa og allt annað sem þú setur inn í Nessie tilheyrir þér. Við gerum ekki tilkall til eignarhalds á því og við seljum það ekki.",
+    "processing": "Við vinnum það til að reka þjónustuna: til að geyma það og afhenda, til að senda það til þess líkanaþjónustuveitanda sem uppsetning þín er stillt á þegar fulltrúi keyrir, til að skrá það í vísi svo fulltrúar og leit finni það, og til að halda úti rekjanleikaskránni og kostnaðarbókinni sem varan byggist á. Hvað verður um persónuupplýsingar og hverjir aðrir koma að þeim er útskýrt í <privacy>persónuverndarstefnunni</privacy>.",
+    "selfHosted": "Ef Nessie er sjálfhýst hjá þér höfum við ekkert af því undir höndum. Það er á þínum innviðum og við sjáum það aldrei."
+  },
+  "agents": {
+    "heading": "7. Gervigreindarstarfsfólk og hvað þú berð ábyrgð á",
+    "software": "Fulltrúar Nessie eru hugbúnaður. Þeir eru ekki fólk, ekki starfsmenn og ekki faglegir ráðgjafar. Þeir skila niðurstöðu með því að spyrja mállíkan, sem þýðir að niðurstaðan getur verið röng, ófullnægjandi eða uppspuni — og röng á þann hátt að hún hljómar fullviss.",
+    "responsibility": "<strong>Þú berð ábyrgð á því sem fulltrúar þínir gera.</strong> Þú ákveður hvaða fulltrúar eru til, hverju þeir ná til, hvaða verkfæri þeir hafa, hvaða pósthólf þeir mega nota og hvað keyrir án þess að manneskja líti á það fyrst. Nessie gefur þér samþykkishlið sem halda aftur af afdrifaríkum aðgerðum þar til einhver samþykkir þær, rekjanleikaskrá yfir það sem hver fulltrúi gerði og hverju var hafnað, og afmörkun á hvern fulltrúa svo hann sjái aðeins þær rásir, þau verkefni og skjöl sem þú gafst honum. Það er þín ákvörðun hvort þú kveikir á þessari vernd og hvar þú dregur línuna.",
+    "actions": "Fulltrúar geta sent tölvupóst frá raunverulegu netfangi, svarað í pósthólfi sem þú tengdir, kallað á ytri verkfæri og athafnað sig í öðrum kerfum. Þegar þeir gera það er það stofnun þín sem athafnar sig. Notaðu ekki afurðir fulltrúa í neitt sem varðar lögfræði, læknisfræði, fjármál eða öryggi án þess að hæfur einstaklingur yfirfari þær."
+  },
+  "availability": {
+    "heading": "8. Aðgengi og þjónusta",
+    "intro": "Við viljum að Nessie Cloud sé áreiðanlegt og viljum frekar segja þér hvað við lofum ekki en lofa einhverju sem við getum ekki staðið við.",
+    "items": [
+      "<strong>Við skuldbindum okkur ekki til neins uppitíma.</strong> Við birtum engan þjónustusamning (SLA) og skuldum engar þjónustuinneignir.",
+      "Við setjum breytingar í Nessie Cloud í loftið stöðugt. Við kunnum að breyta, bæta við eða fjarlægja eiginleika og eitthvað sem þú reiðir þig á kann að virka öðruvísi eftir uppfærslu.",
+      "Hlutar Nessie eru háðir þjónustu sem við rekum ekki — líkanaþjónustuveitendum, póstþjónustuveitendum, vafra- og leitarþjónustuveitendum og auðkenningu. Þegar einhver þeirra liggur niðri eða hafnar beiðni hættir sá hluti Nessie að virka og við getum ekki lagað það fyrir þig.",
+      "Þjónusta er veitt með tölvupósti á <contact>{{email}}</contact>."
+    ]
+  },
+  "warranties": {
+    "heading": "9. Ábyrgðir",
+    "disclaimer": "Fyrir Nessie Cloud veitum við þjónustuna með hæfilegri kunnáttu og vandvirkni. Umfram það, og að því marki sem lög leyfa, veitum við enga ábyrgð: ekki að þjónustan verði órofin eða villulaus, ekki að hún uppfylli kröfur þínar og ekki að nokkuð sem gervigreindarlíkan skilar í gegnum hana sé nákvæmt."
+  },
+  "liability": {
+    "heading": "10. Skaðabótaábyrgð",
+    "mandatory": "Ekkert hér takmarkar ábyrgð sem lög heimila ekki að takmarka — þar á meðal ábyrgð á andláti eða líkamstjóni af völdum gáleysis og ábyrgð á svikum.",
+    "exclusions": "Með þeim fyrirvara, og að því marki sem lög leyfa, berum við ekki ábyrgð á óbeinu, sérstöku, tilfallandi eða afleiddu tjóni, á töpuðum hagnaði, töpuðum tekjum eða töpuðum viðskiptum, né á tapi eða skemmdum á gögnum, jafnvel þótt okkur hafi verið tjáð að slíkt tjón væri mögulegt."
+  },
+  "termination": {
+    "heading": "11. Riftun og lok þjónustu",
+    "ending": "Þú getur hætt að nota Nessie Cloud hvenær sem er með því að segja upp áskriftinni. Við getum fryst eða lokað aðgangi þínum ef þú brýtur þessa skilmála, ef gjöld eru ógreidd eða ef lög krefjast þess. Þar sem það er sanngjarnt munum við láta þig vita fyrst og gefa þér færi á að bæta úr.",
+    "discontinuation": "Ef við hættum alfarið að bjóða Nessie Cloud munum við gefa þér fyrirvara og tímabil til að sækja gögnin þín."
+  },
+  "changes": {
+    "heading": "12. Breytingar á þessum skilmálum",
+    "update": "Við kunnum að uppfæra þessa skilmála. Þegar breyting hefur umtalsverð áhrif á viðskiptavini Nessie Cloud munum við láta þig vita áður en hún tekur gildi og uppfærða útgáfan verður birt á þessari síðu ásamt dagsetningu sinni. Ef þú sættir þig ekki við breytingu er úrræði þitt að hætta að nota Nessie Cloud og segja upp áskriftinni."
+  },
+  "law": {
+    "heading": "13. Lögsaga og varnarþing",
+    "governing": "Um þessa skilmála gilda lög <strong>Tékklands</strong> og dómstólar í Tékklandi hafa einkalögsögu í hvers kyns ágreiningi sem af þeim leiðir eða af notkun þinni á Nessie. Ef þú ert neytandi fellir þetta ekki úr gildi neina vernd sem þú nýtur samkvæmt ófrávíkjanlegum lögum þess lands sem þú býrð í.",
+    "severability": "Ef einhver hluti þessara skilmála reynist óframfylgjanlegur gilda önnur ákvæði áfram."
+  },
+  "contact": {
+    "heading": "14. Hafa samband",
+    "write": "Skrifaðu til <contact>{{email}}</contact> um allt sem stendur á þessari síðu."
+  }
+}

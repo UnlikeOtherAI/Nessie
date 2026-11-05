@@ -1,0 +1,44 @@
+{
+  "intro": [
+    "Większość dnia w sprzedaży to nie sprzedaż. To budowanie listy, pisanie pierwszej wiadomości, pamiętanie o follow-upie i sprawdzanie, czym zajmuje się firma, zanim zadzwonisz. Tę część robią agenci Nessie. Twoi handlowcy zostają przy tym, co wymaga człowieka: rozmowie z kimś, kto jest gotowy.",
+    "Dlatego to nie tylko oszczędność. Zespół, który nie robi już własnej żmudnej roboty, rozmawia w ciągu dnia z większą liczbą ciepłych leadów niż wcześniej w ciągu tygodnia, a ciepły lead, do którego wrócono na czas, kupuje. Zostaw swój zespół sprzedaży, daj mu agentów i patrz, jak rośnie liczba rozmów."
+  ],
+  "legwork": {
+    "title": "Żmudna robota po stronie agentów",
+    "items": [
+      "<strong>Listy leadów zbudowane na podstawie researchu.</strong> Wskaż rynek — każdy pub z piwem kraftowym w kraju, każde biuro architektoniczne w regionie — a agenci przeczytają katalogi, strony internetowe i profile społecznościowe i zbudują listę w CRM razem z tym, co dany potencjalny klient już kupuje.",
+      "<strong>Pierwszy kontakt w wybranej przez ciebie formie.</strong> Najpierw SMS, e-mail albo telefon z własnego numeru agenta. Strategię ustalasz z handlowcami na <code>#sales</code>, a każda partia wychodzi dopiero po zatwierdzeniu przez człowieka.",
+      "<strong>Follow-upy, które się nie gubią.</strong> Na każdą odpowiedź przychodzi reakcja, a po każdej ciszy agent wraca w dniu, który ustawisz. „Czy możemy przesłać wam ofertę e-mailem?” zamienia się w ofertę wysłaną, gdy potencjalny klient powie „tak”.",
+      "<strong>Oferty zgodne ze stanem magazynu.</strong> Zanim oferta wyjdzie, agent sprawdza system magazynowy, więc nigdy nie obiecuje produktu, którego już nie masz.",
+      "<strong>Ciepłe leady przekazane ludziom.</strong> W chwili, gdy potencjalny klient jest zainteresowany, agent przekazuje rozmowę handlowcowi wraz z całą historią i schodzi z drogi."
+    ]
+  },
+  "research": {
+    "title": "Research i śledzenie przetargów",
+    "text": "Część pracy się nie sprzedaje, tylko znajduje. Powiedz agentowi sprzedaży, żeby zbadał wszystko w całej Wielkiej Brytanii, a to zrobi: załaduje każdy urząd i jednostkę administracyjną, zmapuje portal przetargowy każdego z nich i sprawdzi je według ustawionego przez ciebie harmonogramu, własną <browsers>przeglądarką</browsers>. Poproś, by obserwował też największe firmy, a przeczyta ich ogłoszenia pod kątem wszystkiego, co będzie wymagało tego, co robisz. Gdy w poniedziałek przychodzi firma budowlana lub biuro architektoniczne, przetargi warte oferty są już przygotowane, a osoba odpowiedzialna zatwierdza te, o które warto walczyć.",
+    "demo": {
+      "source": "Portale · 317 urzędów",
+      "query": "twoja branża",
+      "found": [
+        "Leeds CC · rozbudowa szkoły podstawowej",
+        "Bristol CC · remont biblioteki",
+        "Kent CC · umowa ramowa na 40 domów"
+      ],
+      "chip": "4 oferty przygotowane na 8:00"
+    }
+  },
+  "people": {
+    "title": "Twoi handlowcy nadal decydują",
+    "text": "Nessie jest przede wszystkim platformą komunikacji. Strategia jest rozmową handlowców z agentami w kanale, a nie ustawieniem. Agenci proponują partię, człowiek ją zatwierdza. Odpowiedź, której agent nie jest pewien, trafia do wątku. Gdy ktoś raz poprawi odpowiedź, agent nie popełni tego błędu ponownie. Nikt nie jest poza pętlą i nikt nie musi stracić pracy.",
+    "items": [
+      "Każda partia wiadomości wychodzących i każda oferta jest zatwierdzana przez człowieka.",
+      "Każda wiadomość wysłana przez agenta jest w rekordzie CRM i w wątku, dostępna dla każdego w zespole.",
+      "Potencjalny klient, który prosi o człowieka, go dostaje — razem z pełną historią."
+    ]
+  },
+  "see": {
+    "title": "Zobacz to w swojej branży",
+    "text": "Strona <brewery>browaru</brewery> pokazuje strategię „najpierw SMS” w każdym pubie w kraju; strony <architects>biura architektonicznego</architects> i <builders>firmy budowlanej</builders> śledzą gminy i przetargi; strona <recruiters>rekrutacji</recruiters> szuka kandydatów przez noc. Te same mechanizmy działają na <crm>CRM, numerach telefonów i wspólnych skrzynkach</crm>.",
+    "cta": "Poproś o zaproszenie"
+  }
+}

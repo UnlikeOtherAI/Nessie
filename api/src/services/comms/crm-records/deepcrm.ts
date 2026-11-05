@@ -10,7 +10,7 @@ import {
   type CrmFieldDefinition,
 } from '@nessie/schemas'
 import { z } from 'zod'
-import type { DeepCrmHumanCall } from '../deepcrm-human-call.js'
+import type { DeepCrmHumanCall } from '@nessie/mcp-manage'
 import { CrmRecordError, schemaFingerprint, type CrmRecordProvider } from './provider.js'
 
 import { deepCrmPayload as payload, deepCrmMutation } from './deepcrm-transport.js'
@@ -148,6 +148,9 @@ export const createDeepCrmRecordProvider = (input: {
           ...attribute.config,
           nativeType: attribute.type,
           nativeWritable: attribute.value_source === 'stored',
+          // The Company field stays protected; explicit native employment links are editable.
+          nativeRelationWritable: type === 'reference' && attribute.value_source === 'stored'
+            && targets.length > 0 && relation !== undefined && !input.protectedRelations?.includes(relation.id),
           nativeUnique: attribute.is_unique,
         },
         ...(attribute.group

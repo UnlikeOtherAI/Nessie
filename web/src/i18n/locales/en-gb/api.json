@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "What the API is",
+    "oneApi": "Nessie has one HTTP API. The admin web app, the macOS and iOS clients and the remote executor daemon are all ordinary clients of it, and nothing they can do is reachable any other way. It is a JSON API over a Fastify server, it is not GraphQL, and it has no separate “public” subset: the surface your own scripts call is the surface the product calls.",
+    "versioning": "There is no version segment in the path. Every route lives under <code>/api</code>, except the inbound MCP endpoint at <code>POST /mcp</code> and a handful of <code>/.well-known/</code> discovery documents. Compatibility is managed by only ever adding fields, so a client that ignores what it does not recognise keeps working."
+  },
+  "baseUrl": {
+    "heading": "Base URL",
+    "origin": "Nessie is self-hosted, so the base URL is whatever origin your deployment serves the API on — the operator sets it as <code>NESSIE_API_PUBLIC_URL</code>, and the same value is what the API uses when it has to mint an absolute URL of its own. On the instance we run, that is <code>https://api.nessie.works</code>; a development instance started with <code>pnpm dev</code> answers on <code>http://localhost:5454</code>.",
+    "cors": "The admin web app is a different origin from the API, so browser clients are subject to a CORS allowlist (<code>NESSIE_CORS_ORIGINS</code>). Requests from a script or a server have no origin to check and are unaffected."
+  },
+  "auth": {
+    "heading": "Authenticating",
+    "intro": "Every request outside a small set of deliberately public routes carries an access token in the standard header:",
+    "token": "The token is a signed JWT minted by the API. It is short-lived — thirty minutes by default (<code>NESSIE_AUTH_TOKEN_TTL</code>) — and it is the only credential an ordinary caller ever presents. <strong>Nessie has no long-lived personal API keys.</strong> If you want a script to call the API, it signs in the same way a person’s browser does and renews its token as it goes.",
+    "getting": {
+      "heading": "Getting a token",
+      "session": "<code>POST /api/auth/session</code> mints a session. It answers with the access token and the caller’s identity, and sets the renewal token as a separate HTTP-only cookie.",
+      "modes": "How you prove who you are depends on how the instance is deployed. An instance running in <code>local</code> mode accepts an email and password. On a <code>hosted</code> or <code>selfHosted</code> instance password sign-in is refused outright with <code>403 PASSWORD_AUTH_DISABLED</code>, and the only way in is the configured identity provider — so the account can never grow a second, weaker identity path beside it."
+    },
+    "sso": {
+      "heading": "Signing in through an identity provider",
+      "intro": "Single sign-on is an OAuth authorisation-code exchange with PKCE, in three steps. Nessie’s own identity provider is UnlikeOtherAI, which also owns the organisation and team structure an instance mirrors; the exchange below is the same shape for any configured provider.",
+      "providers": "<code>GET /api/auth/providers</code> lists what this instance accepts, each with a <code>providerId</code>, a label and whether the sign-in page should redirect to it automatically.",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, with <code>codeChallenge</code>, <code>redirectUri</code> and <code>state</code> as query parameters, answers with <code>{{authorizeResponse}}</code>. Send the person there.",
+      "exchange": "The provider returns them to your <code>redirectUri</code> with a code. Post that back as <code>POST /api/auth/session</code> with <code>{{sessionBody}}</code> — all four are required together, and an incomplete set is a <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+    },
+    "renewing": {
+      "heading": "Renewing a session",
+      "cookie": "The renewal token is never in a response body. It is set as an HTTP-only cookie named <code>nessie_refresh</code>, scoped to the <code>/api/auth</code> path, with a thirty-day lifetime by default (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Calling <code>POST /api/auth/refresh</code> with that cookie consumes it, issues a fresh access token and sets a new cookie in its place — the tokens rotate, so a stolen one is good only until the real client next refreshes.",
+      "slots": "A browser signed into several accounts keeps one such cookie per sign-in, named <slotCookie/>, and names the one a request is about with the <code>x-nessie-account-slot</code> header. A client that sends no such header is about <code>nessie_refresh</code>, which is all a command-line client needs.",
+      "cookieJar": "A command-line client therefore needs a cookie jar. With <code>curl</code> that is <code>--cookie-jar</code> on the sign-in call and <code>--cookie</code> on the refresh, as in the worked example below."
+    },
+    "checked": {
+      "heading": "What is checked on every request",
+      "body": "Authentication is not only a signature check. Before a handler runs, the API verifies the token’s signature and expiry, confirms the session has not been revoked (both by the user-wide token version and by the individual session id), and loads the caller’s membership of the organisation the token names. A deactivated membership is a <code>403</code>. When the organisation is backed by an external identity provider, the caller’s current standing is re-checked against that provider on the request rather than read from the token, so access removed upstream stops working immediately instead of at the next expiry."
+    },
+    "other": {
+      "heading": "Credentials that are not session tokens",
+      "body": "Two other bearer credentials exist, and neither is a general-purpose key. A voice device credential is accepted only on the voice call routes; an agent access credential is accepted only on the MCP endpoint. Presenting either anywhere else is refused with a <code>403</code> naming the credential, not retried as a weaker session — see <mcp>MCP and connected tools</mcp> for how the agent credential is issued."
+    }
+  },
+  "envelope": {
+    "heading": "The response envelope",
+    "success": "Every successful response is an object with a <code>data</code> key. There is no bare array and no top-level payload at the root, so a client never has to discriminate on shape:",
+    "lists": "List endpoints add a <code>meta</code> object beside it. Nothing else is ever added at the top level.",
+    "failures": "Failures use one shape too, whatever produced them:",
+    "fields": "<code>code</code> is the machine-readable part and is what you should branch on; <code>message</code> is for a person. <code>field</code> and <code>details</code> are present when the failure is specific enough to locate. An unhandled server error is always <code>500 INTERNAL_ERROR</code> with a fixed message — the underlying error text is logged, never returned, because it can have picked up request data on its way out.",
+    "errors": {
+      "heading": "Error codes you will meet first",
+      "columns": {
+        "status": "Status",
+        "code": "Code",
+        "meaning": "Meaning"
+      },
+      "meanings": {
+        "accountDeactivated": "The membership of this organisation has been deactivated.",
+        "authRequired": "No bearer token, or the header was malformed.",
+        "internalError": "An unhandled server error, deliberately opaque.",
+        "notFound": "No such route, or no such record visible to this caller.",
+        "rateLimited": "A bucket is full. Read <code>Retry-After</code>.",
+        "tokenExpired": "The access token is past its expiry. Refresh and retry.",
+        "tokenRevoked": "The session was signed out, or every session was forced out.",
+        "validationError": "The body or query did not match the schema."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Pagination",
+    "keyset": "List endpoints page with an opaque keyset cursor, not an offset — rows are inserted while somebody reads, and with an offset the second page silently repeats a record the first page already showed.",
+    "parameters": "Three query parameters are accepted: <code>cursor</code>, <code>limit</code> and <code>direction</code> (<code>forward</code> or <code>backward</code>). The default page is 25 and the ceiling is 100; a larger value is clamped rather than rejected. Endpoints that also sort or filter add <code>sort</code>, <code>order</code> and a free-text <code>q</code>.",
+    "meta": "The page’s <code>meta</code> tells you where you are:",
+    "cursors": "<code>nextCursor</code> and <code>prevCursor</code> are both real: Previous and Next are both controls a person expects. They are opaque — the server encodes its own sort key into them, and a client that parses or constructs one will break the moment a list changes how it orders. <code>total</code> is present on most lists and omitted where counting is not meaningful, such as ranked search results."
+  },
+  "rateLimits": {
+    "heading": "Rate limits",
+    "window": "Limits are per fixed window and are enforced before the request body is even read. A rejected request is <code>429</code> with the code <code>RATE_LIMITED</code> and a <code>Retry-After</code> header in seconds.",
+    "buckets": "Most buckets are keyed on the client IP; the credential-sensitive ones — sign-in, refresh, password re-proof, MCP credential writes — keep a per-account counter as well and reject when <em>either</em> trips, so one address spraying many accounts and one account attacked from many addresses both run into a wall. Sign-in defaults to 10 attempts per IP and 5 per email address per ten minutes; posting a message defaults to 60 per minute; writes under <code>/api/agents</code> to 60 per minute. Every threshold is configurable per deployment, so treat these as the shipped defaults rather than a contract. Health checks and the realtime streams are exempt."
+  },
+  "realtime": {
+    "heading": "Realtime",
+    "intro": "Polling a list is the wrong way to follow a conversation. Three streaming endpoints exist instead:",
+    "events": "<code>GET /api/events/stream</code> — server-sent events for everything the signed-in person can see.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events for one thread. It honours <code>Last-Event-ID</code>, so a reconnect resumes rather than restarts.",
+    "activity": "<code>GET /api/activity</code> — a WebSocket carrying the activity feed.",
+    "token": "Browsers cannot set headers on a WebSocket handshake, so the WebSocket route also accepts the access token as a <code>?token=</code> query parameter. That is the only place a token belongs in a URL; every other route takes the header."
+  },
+  "families": {
+    "heading": "The resource families",
+    "intro": "There are well over a thousand endpoints, which is far too many to list. They group into families, and once you know a family’s prefix the individual routes are predictable — a collection at the prefix, a record beneath it, and named actions as <code>POST</code> sub-paths.",
+    "columns": {
+      "family": "Family",
+      "prefix": "Prefix",
+      "covers": "What it covers"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Agent definitions, their channel bindings, conversations, to-dos and status.",
+        "family": "Agents"
+      },
+      "approvals": {
+        "covers": "The queue of actions an agent may not take unilaterally, and the one call that resolves them.",
+        "family": "Approvals"
+      },
+      "audit": {
+        "covers": "The organisation’s hash-chained audit trail, with a verification endpoint. Owners and admins.",
+        "family": "Audit"
+      },
+      "auth": {
+        "covers": "Sign-in, renewal, sign-out, the current identity, a person’s own sessions.",
+        "family": "Auth"
+      },
+      "calls": {
+        "covers": "In-channel calling, and the voice assistant’s session, transcript and device tokens.",
+        "family": "Calls and voice"
+      },
+      "channels": {
+        "covers": "The conversation model: channels hold threads, threads hold messages, replies nest under a root.",
+        "family": "Channels and threads"
+      },
+      "connectedTools": {
+        "covers": "MCP servers this instance calls out to. See <mcp>MCP and connected tools</mcp>.",
+        "family": "Connected tools"
+      },
+      "cost": {
+        "covers": "Token and cost accounting, budgets and run timings; separately, credits and top-ups. Owners and admins.",
+        "family": "Cost and usage"
+      },
+      "executors": {
+        "covers": "The machines agents work on, their environments, and the daemon pairing channel.",
+        "family": "Executors"
+      },
+      "health": {
+        "covers": "Liveness and readiness, both public. <code>/api/health/ready</code> also checks the database.",
+        "family": "Health"
+      },
+      "knowledge": {
+        "covers": "Spaces of versioned pages and files, with comments, backlinks and search.",
+        "family": "Knowledge"
+      },
+      "mail": {
+        "covers": "Connected mailboxes, agent mailboxes, and drafts an agent wrote for a person to approve.",
+        "family": "Mail"
+      },
+      "organisation": {
+        "covers": "Tenant, team and membership administration, including invitations.",
+        "family": "Organisation and teams"
+      },
+      "projects": {
+        "covers": "Work tracking: boards and columns under a project, tasks on them, iterations over those.",
+        "family": "Projects and boards"
+      },
+      "runs": {
+        "covers": "Live agent runs: cancel, continue, restart, bind to an executor.",
+        "family": "Runs"
+      },
+      "search": {
+        "covers": "Message search, organisation-wide or scoped to one channel.",
+        "family": "Search"
+      },
+      "secrets": {
+        "covers": "Write-only credential storage with explicit grants, and layered configuration values.",
+        "family": "Secrets and settings"
+      },
+      "triggers": {
+        "covers": "Schedules and webhooks that start agent work, with their firing history.",
+        "family": "Triggers"
+      },
+      "uploads": {
+        "covers": "Upload a file first, then link the returned id to a message.",
+        "family": "Uploads"
+      }
+    },
+    "rights": "Rights are enforced per route, not per family. Broadly: the audit log, the cost ledger, policy rules and the inference control plane are surfaces for organisation owners and admins, while conversations, projects, knowledge and approvals are open to any member and narrowed by what that member can actually see."
+  },
+  "examples": {
+    "heading": "Worked examples",
+    "signIn": {
+      "heading": "Sign in and keep the renewal cookie",
+      "intro": "On a <code>local</code>-mode instance, with a password. The access token comes back in the body; the renewal token lands in the cookie jar.",
+      "refresh": "When the token expires, exchange the cookie for a new one:",
+      "refreshed": "The response is the same <code>{{shape}}</code> shape, and the cookie jar now holds the rotated renewal token."
+    },
+    "channels": {
+      "heading": "List the channels you can see",
+      "filters": "Add <code>?teamId=…</code> to narrow to one team, or <code>?includeArchived=true</code> to include archived channels. The <code>defaultThreadId</code> is what you post to next."
+    },
+    "post": {
+      "heading": "Post a message",
+      "intro": "A message needs either some <code>content</code> or at least one uploaded attachment. Send an <code>Idempotency-Key</code> and a retried request resolves to the message the first attempt created rather than posting a second copy.",
+      "created": "A new message is <code>201</code>:",
+      "replay": "A replay of the same idempotency key answers <code>200</code> with the original message and an empty <code>pendingAgentInvites</code>, because the first attempt already did the alerting and dispatch that the array describes.",
+      "refusals": "Two refusals on this route are worth handling explicitly. Content past the chat length limit is <code>413 MESSAGE_TOO_LARGE</code>, and the right response is to upload the text as a file instead. Content that structurally looks like a credential is <code>422 SECRET_INTERCEPTED</code> — the server refuses before the message is stored, dispatched or logged, and the credential belongs in <code>/api/secrets</code>."
+    }
+  }
+}

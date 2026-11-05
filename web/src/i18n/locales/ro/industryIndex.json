@@ -1,0 +1,96 @@
+{
+  "home": {
+    "kicker": "Industrii",
+    "title": "În ce industrie activați?",
+    "text": "Apăsați pe industria dvs. ca să vedeți ce face o echipă de agenți acolo toată ziua, ce face mai departe fără să i se ceară și unde rămân oamenii dvs. în control.",
+    "other": "Alte industrii"
+  },
+  "suite": {
+    "sales": "Departamentul de vânzări",
+    "research": "Cercetare și urmărirea licitațiilor",
+    "crm": "CRM",
+    "phone": "Numere de telefon, WhatsApp și SMS",
+    "mailboxes": "Căsuțe de e-mail comune",
+    "newsletter": "Newslettere și campanii",
+    "social": "Rețele sociale",
+    "support": "Suport pentru clienți din documentele dvs.",
+    "translation": "Orice limbă",
+    "documents": "Documentele dvs.",
+    "employees": "Angajați digitali în propriul software",
+    "browser": "Agenți cu browsere"
+  },
+  "items": {
+    "breweries": {
+      "label": "Fabrici de bere și producători de băuturi",
+      "subtitle": "Fiecare pub din țară, găsit, contactat și urmărit.",
+      "title": "O fabrică de bere care ajunge la fiecare pub cu bere artizanală din țară",
+      "summary": "Agenți care construiesc lista fiecărui local care merită aprovizionat, deschid conversația prin SMS sau e-mail, urmăresc fără să uite și oferă doar berea pe care o aveți în stoc."
+    },
+    "escapeRooms": {
+      "label": "Camere de evadare și atracții",
+      "subtitle": "Rezervări, întrebări și newslettere, în limba fiecărui vizitator.",
+      "title": "O cameră de evadare care răspunde fiecărui vizitator, în limba lui",
+      "summary": "Formular de contact, calendar de rezervări și lista de abonați la newsletter, toate gestionate de agenți care țin minte fiecare vizitator și îi scriu în limba lui."
+    },
+    "hotels": {
+      "label": "Hoteluri și cazări de vacanță",
+      "subtitle": "Oaspeți care primesc răspuns zi și noapte, în limba lor.",
+      "title": "O recepție care nu se închide niciodată",
+      "summary": "Agenți care răspund oaspeților prin e-mail, WhatsApp și telefon, în limba lor, pe baza informațiilor pe care le-ați dat despre camere, zonă și reguli."
+    },
+    "restaurants": {
+      "label": "Restaurante și cafenele",
+      "subtitle": "Stoc, rezervări, recenzii și comanda de miercuri.",
+      "title": "Un restaurant care comandă înainte ca rafturile să se golească",
+      "summary": "Agenți care văd sistemul dvs. de stocuri, rezervările și recenziile și vă întreabă miercurea dacă să plasați comanda, ca să nu rămâneți fără produse în weekend."
+    },
+    "accountants": {
+      "label": "Contabili și consultanți",
+      "subtitle": "Documente solicitate, termene respectate, clienți integrați.",
+      "title": "Un birou în care fiecare termen este urmărit înainte de a fi depășit",
+      "summary": "Agenți care cer clienților documentele pe care le așteptați, țin pe tablă fiecare termen de depunere, integrează un client nou și răspund la întrebările pe care clienții le pun în fiecare trimestru."
+    },
+    "charities": {
+      "label": "Organizații caritabile și nonprofit",
+      "subtitle": "Granturi găsite și redactate, donatori mulțumiți, voluntari organizați.",
+      "title": "O organizație caritabilă cu cinci cereri de grant gata până dimineața",
+      "summary": "Agenți care găsesc fiecare grant la care sunteți eligibil, redactează cererea din propriile documente, mulțumesc fiecărui donator și țin voluntarii informați."
+    },
+    "clinics": {
+      "label": "Clinici, saloane și studiouri",
+      "subtitle": "Agenda plină, reamintiri trimise, locurile libere reocupate.",
+      "title": "O agendă care se umple singură și rămâne plină",
+      "summary": "Agenți care programează consultații din orice canal, trimit reamintirile, umplu un loc anulat din lista de așteptare și răspund la întrebările pe care le primiți zilnic."
+    },
+    "recruiters": {
+      "label": "Agenții de recrutare",
+      "subtitle": "Candidați găsiți, preselectați și programați; clienții rămân în legătură.",
+      "title": "Un birou de recrutare care caută candidați în timp ce dvs. plasați",
+      "summary": "Agenți care găsesc candidați, fac prima selecție, programează interviurile și țin în legătură fiecare client și candidat, ca consultanții să își petreacă ziua plasând oameni."
+    },
+    "architects": {
+      "label": "Studiouri de arhitectură",
+      "subtitle": "Primăriile și clienții mari pe care îi numiți, urmăriți pentru următoarea licitație.",
+      "title": "Un studio de arhitectură cu patru oferte care vă așteaptă în fiecare dimineață",
+      "summary": "Spuneți unui agent să urmărească toate primăriile și cele mai mari companii pentru lucrări de arhitectură, iar ofertele sunt redactate înainte să ajungeți."
+    },
+    "builders": {
+      "label": "Constructori și meseriași",
+      "subtitle": "Licitații găsite, oferte redactate, clienți informați.",
+      "title": "O firmă de construcții care depune ofertă la fiecare lucrare pentru care trebuie",
+      "summary": "Agenți care urmăresc licitațiile publice și solicitările private, redactează devizele din lista dvs. de prețuri și țin fiecare client informat despre ce se întâmplă pe șantier."
+    },
+    "estateAgents": {
+      "label": "Agenții imobiliare și de închiriere",
+      "subtitle": "Vizionări programate, cumpărători urmăriți, proprietarii informați.",
+      "title": "O agenție imobiliară în care nicio vizionare nu se uită",
+      "summary": "Agenți care răspund la fiecare solicitare de pe portal, programează vizionările, urmăresc fiecare cumpărător și țin proprietarii și vânzătorii informați, fără ca vreun consultant să ridice telefonul."
+    },
+    "shops": {
+      "label": "Magazine și magazine online",
+      "subtitle": "Actualizări de stoc pentru clienții fideli, suport din propriile documente, campanii.",
+      "title": "Un magazin ai cărui clienți fideli știu mereu ce a sosit",
+      "summary": "Agenți care îi informează pe clienții fideli prin WhatsApp sau SMS despre ce a sosit de curând, răspund la întrebările de suport din propriile documente și derulează campaniile aprobate de echipă."
+    }
+  }
+}

@@ -155,6 +155,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     todosTabAvailable,
     visibleActiveTab,
   } = useChannelTab({
+    messagesOnly: Boolean(scope?.wireframeContext),
     activeChannel,
     boundAgents,
     conversationsColumnFits: conversationsColumn.fits,
@@ -230,15 +231,16 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
   // An agent conversation answers the existing call control with a live voice
   // call. A shared room's General thread retains its provider-linked meeting.
   const voiceCall = usePersonalAssistantCall()
-  const voiceCapability = useVoiceCapability()
   const voiceTarget = isPersonalAssistantConversation || !activeThreadId
     ? null : (inConversation && conversationThreadAgent
       ? { agentId: conversationThreadAgent.id, threadId: activeThreadId }
       : activeChannel?.type === 'dm' && conversationAgent
         ? { agentId: conversationAgent.id, threadId: activeThreadId }
         : null)
-  const voiceCallSupported = Boolean(isPersonalAssistantConversation || voiceTarget)
-    && voiceCapability.data?.available === true
+  const agentCallable = Boolean(isPersonalAssistantConversation || voiceTarget)
+  // Only an agent conversation offers a voice call, so only one asks.
+  const voiceCapability = useVoiceCapability({ enabled: agentCallable })
+  const voiceCallSupported = agentCallable && voiceCapability.data?.available === true
   const [voiceDialogOpen, setVoiceDialogOpen] = useState(false)
   const onCallButton = () => {
     if (!voiceCallSupported) {
@@ -250,6 +252,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
   }
 
   const messageSurface = useChannelMessageSurface({
+    wireframeContext: scope?.wireframeContext,
     activeChannel,
     activeThreadId,
     agents,
@@ -327,6 +330,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
         <div className={scope && (routeTool || messageSurface.replyThread.openRootMessageId)
           ? 'hidden' : 'flex min-h-0 min-w-0 flex-1'} ref={conversationsColumn.ref}>
           {details.screen ?? <ChannelConversationSurface
+            packageEditor={Boolean(scope?.wireframeContext)}
             header={scope?.header(chatToolHeaderActions({
               agents: chatToolAgents, hideConversations: true, onOpenTool: openToolScreen, single: true, t,
             }))}
@@ -483,7 +487,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
             setSelectedMessageAgent(null)
             onSelectAgent(agentId)
           }}
-          onSendAsFile={messageSurface.composer.sendAsFile}
+          onSendAsFile={scope?.wireframeContext ? undefined : messageSurface.composer.sendAsFile}
         />
         {!scope ? <Outlet /> : null}
       </section>

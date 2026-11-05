@@ -1,0 +1,231 @@
+{
+  "what": {
+    "heading": "Hvad en fjern-executor er",
+    "agentHasNoComputer": "En agent i Nessie har ingen computer. Den kan læse det, der står i Nessie, tale med folk og kalde forbundne værktøjer over netværket — men den kan ikke åbne en fil på en laptop, køre en kommando eller se en side, der kun findes bag nogens login. En fjern-executor er måden, du giver den en maskine at arbejde på.",
+    "daemon": "En executor er en lille daemon, du installerer på en computer, du styrer. Den parrer sig udad med din Nessie-instans, beviser, hvilken maskine den er, med en nøgle, der aldrig forlader værten, og tilbyder derefter et fast, navngivet sæt handlinger — intet andet. Arbejde kommer som enkeltvise signerede kommandoer; resultater kommer tilbage som afgrænsede, strukturerede kvitteringer. Maskinen accepterer aldrig en indgående forbindelse fra Nessie.",
+    "isNot": "Det er værd at være præcis om, hvad en executor <strong>ikke</strong> er, for de fleste fjernadgangsværktøjer er en af disse ting, og en executor er bevidst ingen af dem. Der er ingen SSH, ingen generel fjernshell, ingen tilslutning til en terminalmultiplexer, du allerede har åben, ingen standardinput fra skyen og ingen generel proxy til det lokale netværk. Den er ikke en MCP-server, og den er ikke en container eller et miljø til cloud-eksekvering — Nessie har allerede dem, og de er noget andet. En executor er et endepunkt, der selv bærer sine tilladelser, med en lukket liste af handlinger, og den liste er hele overfladen.",
+    "owner": {
+      "heading": "Hvem en executor tilhører",
+      "intro": "Hver executor oprettes med præcis ét omfang, og omfanget kan ikke ændres bagefter. Det afgør, hvem der må bruge executoren, og hvem der må administrere den.",
+      "headers": {
+        "scope": "Omfang",
+        "invoke": "Hvem må bruge den",
+        "manage": "Hvem administrerer adgang"
+      },
+      "rows": [
+        {
+          "scope": "Privat",
+          "invoke": "Den anmodende person og den præcise kaldte agent skal <em>begge</em> være navngivne tildelte. Den ene alene er ikke nok.",
+          "manage": "En tildelt menneskelig administrator. Agenter kan kun bruge en privat executor, aldrig administrere den."
+        },
+        {
+          "scope": "Projekt",
+          "invoke": "En person, der har adgang til netop det projekt, og kun fra en kørsel i det projekt.",
+          "manage": "En organisationsadministrator eller en projektejer eller -administrator."
+        },
+        {
+          "scope": "Organisation",
+          "invoke": "En person med organisationsadgang.",
+          "manage": "En organisationsadministrator."
+        }
+      ],
+      "lastAdmin": "En privat executor skal altid have mindst én aktiv menneskelig administrator. At fjerne den sidste direkte fejler. Hvis en offboarding-transaktion ville efterlade ingen, holder executoren op med at acceptere nyt arbejde, afslutter det, den har, og tilbagekalder sig selv. En organisationsejer har en nødadgangsvej, der kun kan tilbagekalde: den afslutter en executor, de ikke ellers administrerer, uden at vise dens private liste, sessioner eller indhold. Privat adgang overføres aldrig stille til en anden."
+    }
+  },
+  "operations": {
+    "heading": "Hvad en agent faktisk kan gøre med den",
+    "intro": "Handlingsvokabularet er fast i koden og ikke konfigureret pr. installation. Det deler sig i to, og delingen afgør, hvad du skal installere: nogle handlinger betjenes af daemonen fra dens egen scratch-mappe uden nogen virtuel maskine, og resten kræver en gæst-VM pr. session på værten.",
+    "headers": {
+      "operation": "Handling",
+      "does": "Hvad den gør",
+      "guest": "Gæst-VM"
+    },
+    "yes": "Ja",
+    "no": "Nej",
+    "rows": {
+      "fileRead": "Viser og læser filer under den ene arbejdsmappe-rod, der er valgt ved parring.",
+      "fileWrite": "Skriver ind i en copy-on-write-kladde af den arbejdsmappe. Den åbner aldrig den rigtige rod for skrivning.",
+      "review": "Melder, hvad kladden har ændret — op til 100 relative stier med type og bytestørrelse samt et manifest-digest. Den indeholder ikke filindhold.",
+      "stop": "Nedlægger den session, som kørslen ejer.",
+      "run": "Kører én kommando som en shell-fri argumentvektor i en gæst uden udgående trafik. Der er ingen shell-streng nogen steder i denne vej.",
+      "browser": "Styrer en browser inde i gæsten mod en oprindelsesliste, der er konfigureret på maskinen. Observation returnerer et afgrænset tilgængelighedstræ og et valgfrit nedskaleret billede. Handlingerne er navigér, klik, skriv, tryk og rul mod en node, agenten lige har observeret — aldrig en selector, en koordinat eller et script.",
+      "coding": "Starter en styret Codex-session i gæsten og læser typede livscyklustilstande tilbage. Der er ingen terminaltilslutning og ingen prompt-kanal: agenten får at vide, om sessionen kører, ikke hvad der står på dens skærm.",
+      "promote": "Anvender en gennemgået kladde på den rigtige arbejdsmappe. Dette er den eneste handling, der skriver til værten, og den tilbydes bevidst slet ikke til modeller."
+    },
+    "bundle": "De handlinger, der ikke kræver en gæst, er <strong>arbejdsmappe-pakken</strong>. En vært, der ikke kan starte en gæst, er ikke en ødelagt executor: den parrer normalt, melder sin sandbox-backend som <code>none</code> og annoncerer kun arbejdsmappe-pakken og intet andet. Det er den tilstand, en Windows-udgave uden Hyper-V eller en Linux-maskine, hvis bruger ikke kan bruge <code>/dev/kvm</code>, ender i. Grænsefladen navngiver den i stedet for at fejle uklart.",
+    "browserNote": "Browserarbejde starter aldrig af sig selv på agentens eget initiativ. Den almindelige enkelt-handlingsbinding afviser <code>browser.open</code> og <code>browser.observe</code> uden undtagelse. En browserkørsel startes af en person fra en kanal, som ét bundt af fire handlinger på en ny kørsel, og der kan ikke tilføjes flere bindinger til den bagefter. Styrede kodningssessioner fungerer på samme måde.",
+    "unavailable": "To yderligere grupper findes i koden og er bevidst utilgængelige. Handlinger til at styre en Chrome-fane, du allerede er logget ind i, har en komplet lokal implementering og en native-messaging-udvidelse, men kontrolplanet nægter at annoncere dem, før serveren kan bevise, at den oprindelige samtale var privat, og registrere, hvem der videregav hvad. Fundamentet er bevidst inaktivt, og udvidelsen er ikke med i nogen af installationsprogrammerne. Og flere kodningshandlinger — attach, prompt, interrupt og close — er navngivet i skemaet, men har ingen implementering, så de kan ikke gives."
+  },
+  "how": {
+    "heading": "Sådan virker det",
+    "outbound": {
+      "heading": "Forbindelsen er altid udgående",
+      "body": "Daemonen opretter udgående HTTPS- og WSS-forbindelser til din Nessie-API og ingen andre steder. Nessie ringer aldrig til en laptop, har aldrig en adresse for en, og behandler aldrig et katalogendepunkt som en maskintransport. Derfor virker en executor hjemmefra, bag NAT, på et firmanetværk eller VPN, uden portvideresendelse og uden indgående firewallregel. Og derfor er det at stoppe daemonen en komplet og øjeblikkelig afbrydelse.",
+      "https": "API-oprindelsen skal være HTTPS. Den eneste undtagelse er en loopback-adresse for folk, der kører Nessie på deres egen maskine, styret af en egen miljøvariabel. Ingen almindelig flag gør en produktionsoprindelse til ren HTTP."
+    },
+    "pairing": {
+      "heading": "Parring beviser en maskine, og en person bekræfter den",
+      "twoSided": "Parring er et tosidet bevis. En berettiget person opretter executoren i Nessie med dens omfang, og Nessie udsteder en tilmelding: en tilfældig 256-bit-udfordring, hvoraf Nessie kun gemmer en SHA-256-verifikator. Den er gyldig i 10 minutter og kan bruges én gang.",
+      "machine": "På maskinen genererer daemonen et Ed25519-nøglepar, gemmer det i ejerprivat, OS-beskyttet lager og skriver den præcise signerede anmodning til disk <em>før</em> den foretager noget netværkskald. Så kan et tabt svar forsøges igen med den samme forberedte nøgle i stedet for stille at parre to gange. Derefter sender den tilmeldings-id'et, udfordringen, sin offentlige nøgle og en bevis-signatur. Nessie gemmer den offentlige nøgle og dens fingeraftryk. Den gemmer aldrig den private nøgle.",
+      "confirm": "Nessie viser derefter fingeraftrykket til en person, som bekræfter det. Indtil den bekræftelse og et efterfølgende bevis for besiddelse er executoren offline. Parring kan aldrig fuldføres fra chattekst eller en terminaltranskription: det kræver en bevidst menneskelig handling i web- eller desktop-grænsefladen.",
+      "lostKey": "En maskine, der mister sin nøgle, kan ikke genskabe sin executor-post. Den tilbagekaldes og tilmeldes igen som en ny executor. Nøglerotation er derimod én transaktion, signeret både af den gamle og den nye nøgle."
+    },
+    "descriptor": {
+      "heading": "Descriptoren er maskinens signerede udsagn om sig selv",
+      "claim": "En parret daemon offentliggør en <strong>descriptor</strong>: et signeret, monotont revideret udsagn om rene strukturelle fakta — hvilke handlingsskemaer den understøtter, dens ressource- og netværksgrænser, dens platform og et digest af dens lokale politik. Den indeholder ingen værtsstier og skaber ingen autoritet i skyen.",
+      "review": "En ny revision aktiveres aldrig ved ankomst. Den gemmes som afventende gennemgang, og en berettiget person skal se den og bekræfte den, før den kan påvirke, hvad der er tilgængeligt. Det er det, der forhindrer, at en opdatering af egenskaber stille giver ny magt: en nyannonceret handling starter afvist.",
+      "signature": "Vær klar over, hvad signaturen beviser. En descriptor signeret af en parret executornøgle beviser, at nøglen fremsatte udsagnet. Den beviser ikke, at værten er ikke-kompromitteret, og grænsefladen skal sige det."
+    },
+    "dispatch": {
+      "heading": "Afsendelse: kandidat, binding, kommando, kvittering",
+      "candidate": "En agent navngiver aldrig en executor. Før en kørsel kan bruge en, omsætter Nessie den logiske handling til en ugennemsigtig, kortlivet <em>tilgængelighedskandidat</em>. Svaret indeholder intet executor-id. Databasen gemmer kun et digest af håndtaget sammen med, hvem og hvad det blev løst for. Modeller og klienter modtager et håndtag, ikke en maskine, de kan vælge.",
+      "resolver": "Tilgængelighed er én resolver, brugt ens af API'en, workeren, grænsefladen og assistenten:",
+      "binding": "Forbrug af kandidaten opretter en <strong>binding</strong> under et databaselås. Låsen tjekker alle disse betingelser igen og rykker en monoton fence frem. Afsendelse tjekker dem endnu en gang. Konsekvensen er, at en tilbagetrukket tilladelse, en indsnævret politik eller en tilbagekaldt executor mellem to trin stopper arbejdet i stedet for at blive bemærket bagefter. Og et nyt forsøg kan aldrig ende på en anden maskine end den, kørslen blev bundet til.",
+      "queue": "Selve kommandoen kører på Nessies almindelige kø-job og værktøjskald-livscyklus i stedet for en egen. Daemonen henter arbejde via sin godkendte kontrolkanal; der bliver aldrig skubbet til den. En kommando går gennem fire kvitteringer og ingen andre:",
+      "frames": "Hver besked binder kommando-id, kørslens proveniens, bindingens fence, kapacitetsrevisionen, en udløbstid, en idempotensnøgle og digests af både argumenterne og payloaden. Daemonen afviser en uoverensstemmelse, en forældet politik, en gentagelse eller et andet resultat for en kommando, den allerede har afsluttet. Argumenter og endelige resultater krypteres med AES-256-GCM i hvile. Databasen gemmer afgrænset ciphertext og kanoniske digests, ikke indhold.",
+      "unknown": "Hvis en kvittering går tabt, antager Nessie <em>ikke</em> succes. Kommandoen registreres som et ukendt resultat, og kørslen følger den normale genoprettelsesvej. Daemonen, som journalfører hver leveret kommando lokalt, før den begynder arbejdet, gentager ikke bivirkningen. En sen kvittering kan stadig løse tvetydigheden ærligt."
+    },
+    "trust": {
+      "heading": "Tillidsgrænse",
+      "headers": {
+        "principal": "Aktør",
+        "can": "Må",
+        "cannot": "Må ikke"
+      },
+      "rows": [
+        {
+          "principal": "Person",
+          "can": "Parre en executor, administrere den når berettiget, bekræfte adgang og ændringer af politik.",
+          "cannot": "Udvide en politik, som maskinen selv afviser, eller handle uden gældende berettigelse."
+        },
+        {
+          "principal": "Agent, herunder den personlige assistent",
+          "can": "Kalde en handling, der allerede er tilgængelig for den. Forberede en foreslået adgangsændring til den person, der bad om den.",
+          "cannot": "Administrere adgang, godkende sig selv, vælge en maskine, ændre lokal politik eller anvende en ændring, den selv har forberedt."
+        },
+        {
+          "principal": "Nessie-kontrolplanet",
+          "can": "Løse tilgængelighed, binde en kørsel, udlevere kommandoer og gemme redigerede revisionsfakta.",
+          "cannot": "Ringe til maskinen, udvide lokal politik, nå værtens legitimationsoplysninger eller behandle terminaltekst som en godkendelse eller et resultat."
+        },
+        {
+          "principal": "Executor-daemonen",
+          "can": "Håndhæve lokal politik, parre udad, køre gæsten og gatewayen og kvittere for kommandoer.",
+          "cannot": "Udvide sit eget omfang, acceptere forældet eller gentaget arbejde, udsætte værtens arbejdsmappe eller legitimationsoplysninger direkte eller sende rå lokale data ind i revisionssporet."
+        },
+        {
+          "principal": "Gæst-VM og værktøjerne i den",
+          "can": "Arbejde i en copy-on-write-sandbox og nå netværket kun gennem gatewayen.",
+          "cannot": "Nå værtens filer, værtens legitimationsoplysninger, direkte netværk eller DNS eller overføre en ændring på værten."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Installation og parring af en executor",
+    "summary": "Installer Mac-CLI'en med Homebrew, Mac-appene med Homebrew casks, Linux-CLI'en via APT eller DNF eller Windows-executoren via WinGet. Hvert parrede team har sine egne tilladelser, gemt på computeren. Nessie styrer adgang inden for teamet, men den kan ikke ændre lokale ressourcer.",
+    "guide": "<setup>Installations- og parringsvejledningen</setup> har præcise kommandoer, det tosidede otte-cifrede kodeflow, lokale indstillinger, opstart, opdateringer og afinstallation.",
+    "proven": {
+      "heading": "Hvor langt hver platform faktisk er bevist",
+      "body": "Tilstanden for de tre gæst-sandkasser er forskellig, og forskellen er væsentlig. macOS er backenden med en fungerende, afprøvet gæstevej. Firecracker-backenden på Linux og Hyper-V-backenden på Windows er implementeret og dækket af tests på værtssiden — opstartssekvensen, diskbillederne, kontrol- og udgangstransporterne og kladdeprotokollen. Men ingen gæst er endnu startet på rigtig hardware i projektets kontinuerlige integration, fordi det kræver en maskine med KVM eller Hyper-V, og de jobs, der skulle bevise det, har aldrig haft en. Arbejdsmappe-pakken, som ikke kræver nogen gæst, er afprøvet fra ende til anden på Windows mod en rigtig kontrolloop. Behandl gæstebaserede handlinger på Linux og Windows som ubeviste, indtil du har bevist dem på din egen hardware. Parringsskærmen i Nessie siger det samme med sine egne ord."
+    }
+  },
+  "security": {
+    "heading": "Sikkerhed og indeslutning",
+    "root": {
+      "heading": "Én arbejdsmappe-rod, og dens sti bliver på maskinen",
+      "selection": "Parring vælger præcis én kanonisk arbejdsmappe-rod: én mappe, ikke et sæt mapper og aldrig deres nærmeste fælles forælder. Nessie får at vide rodens basisnavn, så en person kan genkende grænsen i grænsefladen. Den fulde sti bliver i maskinens tilstand, som kun ejeren kan læse, og den uploades aldrig. Det er muligt at ændre roden, men først når alle lokale kladder og sandkasser er fjernet. Ændringen giver en ny descriptor-revision, der går gennem den samme menneskelige gennemgang som enhver anden politikændring. Den kan aldrig stille udvides til en forældermappe.",
+      "paths": "Filhandlinger accepterer kun relative stier. De afviser traversering og alle symbolske link-komponenter, kontrollerer igen, at den konfigurerede rod stadig er en almindelig mappe, og returnerer afgrænsede, strukturerede resultater uden værtssti."
+    },
+    "writes": {
+      "heading": "Skrivninger går til en kopi, og kun en person kan anvende dem",
+      "draft": "En agent skriver aldrig til dine filer. <code>file.write</code> opretter et afgrænset copy-on-write-træ under daemonens egen tilstandsmappe, nøglet til kørslen. Senere læsninger og lister for den kørsel ser kladden. Arbejde i gæsten, herunder kodningssessioner, bruger den samme copy-on-write-scratch.",
+      "promote": "At anvende en kladde på den rigtige arbejdsmappe er en enkelt handling — <code>workspace.promote</code> — og det er den eneste skrivning til værten i systemet. Den har slet intet skema, der vender mod modellen. Ingen agent, ingen assistent og ingen sti leveret af kalderen kan gøre en kladde til en skrivning på værten. I stedet åbner en person <strong>Dine gennemgåede kladder</strong>, trykker <strong>Gennemgå anvendelse</strong> og bekræfter med sin nuværende adgangskode. Serveren kontrollerer så det bekræftede gennemgangsdigest, manifest-digestet, den oprindelige kørsel, bruger og agent, autorisationsrevisionen, handlingstilladelsen og den aktive lokale politik, før den opretter kommandoen. På maskinen genopbygger daemonen selv manifestet og afviser et digest, der har ændret sig. En redigering foretaget efter gennemgangen kan dermed ikke snige sig med på gennemgangens godkendelse.",
+      "apply": "Selve anvendelsen er descriptor-baseret og journalført. Den native hjælper modtager arbejdsmappens rod og kladden som allerede åbne mappe-deskriptorer, aldrig som stier. Den validerer hver komponent med operationer uden at følge links, afviser symbolske links, hårde links, specialfiler og mount-krydsninger og har en alt-eller-gendan-journal. Et nedbrud fuldfører derfor enten det validerede manifest eller gendanner originalen, før noget andet kører."
+    },
+    "guest": {
+      "heading": "Gæsten har intet netværk, og udgående trafik tvinges",
+      "isolation": "Når en handling har brug for en gæst, er det en Linux-mikro-VM pr. session uden hjemmemappe fra værten, ingen Docker-socket, ingen SSH-agent, intet nedarvet miljø og ingen værtsmontering ud over arbejdsmappe-delingen. Den kørbare runtime-montering er skrivebeskyttet. Den skrivbare arbejdsmappe-montering forbyder eksekvering, så alt, der kører, kommer fra den verificerede runtime-payload og ikke fra noget, en agent har skrevet. Gæsten skifter til en uprivilegeret identitet, før den åbner nogen socket, og en root-ejet deling får opstarten til at fejle i stedet for at efterlade en privilegeret arbejdsbyrde kørende.",
+      "noNetwork": "Vigtigst er det, at gæsten ingen netværksgrænseflade har. På Linux konfigurerer opstartssekvensen bevidst aldrig en, og der oprettes ingen TAP-enhed. På Windows fjernes det virtuelle netværkskort, Hyper-V tilføjer som standard, under installationen. Gæstens eneste rute ud af maskinen er en loopback-proxy inde i den, tunneleret over en virtuel socket til en bro på værten. Broen giver bytes videre til daemonens egen gateway, en lytter på en owner-only lokal socket uden TCP-lytter og uden generel videresendelsestilstand. Det er her, HTTP-, CONNECT-, WebSocket-, redirect-, oprindelses-, download- og upload-politikken håndhæves, med Nessies eksisterende pinned-fetch-mekanisme i stedet for en ny implementering af de samme regler. Der er ingen NAT-bro og ingen direkte DNS-resolver. Alternativ DNS-trafik, rå TCP, QUIC og proxy-omgåelse er alt sammen nægtet.",
+      "origins": "Oprindelseslisten, som gatewayen håndhæver, konfigureres på maskinen af dens ejer og uploades bevidst aldrig. Grænsefladen siger det klart i stedet for at lade som om, Nessie er en editor for oprindelsespolitik. For at vide, hvad en browser-executor må nå, skal du spørge den person, der ejer maskinen."
+    },
+    "credentials": {
+      "heading": "Legitimationsoplysninger",
+      "store": "Intet værts-legitimationslager monteres nogensinde i en gæst. Hverken nøglering, <code>~/.codex</code> eller <code>~/.claude</code>, ikke et globalt CLI-token og ikke en miljøvariabel med en API-nøgle. Det eneste understøttede login for en styret kodningssession er en ejerprivat godkendelsesfil. Dens indhold læses kun af den ejerkontrollerede initrd-bygger — aldrig af Nessie, aldrig af descriptoren, aldrig af en log eller en kommandoargument. Filen flyttes én gang til et privat hjem inde i gæsten, som destrueres sammen med VM'en. Den gæst kan nå præcis én oprindelse.",
+      "browser": "Browser-executoren er endnu strengere: hver session får en frisk, privat browserprofil og afviser en, arbejdsmappen har forberedt. Den starter derfor uden cookies, uden udvidelser og uden nogen nedarvet indlogget tilstand.",
+      "persisted": "Rådata kan kun nå en modeludbyder inden for en eksplicit, afgrænset kørsel. Det Nessie gemmer, er redigerede manifester, digests af argumenter og politik, resultat-digests og struktureret status. Filindhold, terminaloutput, browser-DOM, legitimationsoplysninger og autentificeringsfaktorer er forbudt i databaseposter, revisionsposter, logs, realtidshændelser og fejlrapporter."
+    },
+    "grants": {
+      "heading": "Hvad en operatør giver, og hvordan de tager det tilbage",
+      "exact": "Tilladelse til at bruge en executor er ikke én enkelt afbryder. En agent kan kun kalde en handling, når den har en tilladelse til den <em>præcise</em> executor og den <em>præcise</em> handling, <em>og</em> den almindelige logiske værktøjspolitik tillader det, <em>og</em> kørslens omfang matcher, <em>og</em> maskinens egen lokale politik tillader det. At give én executor en handling giver derfor ingen adgang på en anden. Og en opdatering af egenskaber kan ikke udvide noget, fordi nye handlinger ankommer nægtet.",
+      "immediate": "Agentadgang og deling træder begge i kraft med det samme på selve siden, uden godkendelsesfortsættelse, adgangskodeprompt eller nyt login-trin. På executorens fane <strong>Agenter</strong> tænder eller slukker en administrator direkte en agents adgang til maskinen. Under <strong>Deling</strong> giver de en person Kan bruge eller Admin, eller udvider brugen til et projekt eller til alle i det aktuelle team, på samme måde. I din egen assistentsamtale — kun der, aldrig i en delt kanal, et planlagt job eller en anden agents kørsel — kan assistenten i stedet forberede en ændring af agentadgang eller tildeling. Den poster et bekræftelseskort i samtalen. Intet ændres, før du trykker Tillad adgang på det, og chattekst er aldrig en bekræftelse.",
+      "password": "Tre ændringer kræver stadig, at du indtaster din nuværende adgangskode i det øjeblik, du bekræfter: aktivering af en descriptor-revision, en assistent-forberedt tildeling, der giver en person, ikke en agent, maskinen, og en stående politik, der lader kolleger starte kommandoer på den som dens ejer, den uovervågede ticket-arbejdspolitik. Frakobling eller sletning af en maskine beder bevidst om ingen af delene, da en nødstopskontakt aldrig må være sværere at nå end det, den stopper. Anvendelse af en gennemgået kladde kræver altid adgangskoden. Revisionssporet registrerer den handlende person og assistentens involvering hver for sig.",
+      "states": "En executor bevæger sig gennem et lille, eksplicit sæt tilstande:",
+      "lifecycle": "Hovedmenuen <strong>Computer</strong> er, hvor en administrator forbereder hver livscyklusændring: sæt den på pause, genoptag den, når den er sat på pause, afbryd forbindelsen eller slet den. Pause efterlader en executor online, men stopper den i at acceptere kommandoer. Afbrydelse ugyldiggør dens klientcertifikater og alle udestående kandidathåndtag, og den kan ikke fortrydes — en afbrudt executor parres igen som en ny. Slet gør det samme og fjerner også executoren fra listen. I modsætning til afbrydelse tilbydes den uanset executorens tilstand, også afventende parring og allerede afbrudt, fordi det er den eneste måde, en executor forlader listen på. Tømning — at færdiggøre det arbejde, den allerede har, før den stopper med at tage mere — er en reel tredje tilstand i protokollen. Grænsefladen kan vise en computer i den, men intet her starter en. Kun et direkte kald til API'en gør det. Hver bekræftet adgangsændring, gennemgang af descriptor og livscyklusovergang, også en tømning, rykker desuden daemonens forbindelsesepoke frem. Dens næste kontrolforespørgsel — højst et sekund senere — fejler lukket og stopper alle kørende gæster, før den kan genoptage forbindelsen. Tilbagekaldelse er ikke en anmodning, som maskinen kan ignorere."
+    }
+  },
+  "operating": {
+    "heading": "Drift af en executor",
+    "health": {
+      "heading": "Kontrollér, at den er sund",
+      "liveness": "Nessies eget svar er liveness. En daemon signerer et heartbeat, og en executor, hvis seneste autentificerede aktivitet er ældre end 60 sekunder, markeres varigt som offline, før den kan listes, vælges eller få arbejde sendt. En executor, der vises som online, har bevist sig selv inden for det seneste minut.",
+      "noEndpoint": "Der er intet sundhedsendepunkt på maskinen. Daemonen lytter slet ikke på en port, der er åben for operatøren, og det er bevidst. På macOS og Linux spørger du CLI'en direkte:",
+      "where": "På macOS rapporterer status hver teams launchd-agent. systemctl-kommandoen gælder kun Linux. På Windows er ikonet i systembakken det hurtige svar, dets menu nævner årsagen, og servicelogfilen indeholder detaljerne. På begge platforme viser executorens fane <strong>Oversigt</strong> i Nessie dens godkendte profiler, dens dataafgrænsning, hvornår den sidst blev set, og eventuelle afventende lokale politikforslag, der venter på gennemgang."
+    },
+    "logs": {
+      "heading": "Logs",
+      "headers": {
+        "platform": "Platform",
+        "where": "Hvor"
+      },
+      "linux": "<linuxLog/>. Daemonen fører ingen egen logfil.",
+      "windows": "<windowsLog/>, som <strong>Åbn logmappe</strong> i systembakken åbner",
+      "refusals": "Hver afvisning, en person kan handle på, havner der: en usigneret eller manipuleret runtime, en tilstandsmappe, der ikke kan sikres, eller en executor, der ikke startede ved opstart. Det, der aldrig havner der, er en parringsudfordring, en nøgle eller et barneprocesses output. Der er ingen logniveau-indstilling at hæve, fordi der ikke er mere detaljeret logning at slå til.",
+      "mac": "Mac-CLI'en skriver hvert teams servicelog til <macLog/>."
+    },
+    "upgrading": {
+      "heading": "Opgradering",
+      "body": "Opgrader CLI'en via Homebrew, APT eller DNF, og genstart derefter hvert teams service med <code>disable</code> efterfulgt af <code>enable</code>. WinGet opgraderer Windows-executoren. Direkte Nessie Desktop-installationsprogrammer tilbyder signerede opdateringer i appen. MSI- og Debian-installationer bruger deres pakkehåndtering. Parringer og lokale tilladelser overlever opgraderinger."
+    },
+    "removing": {
+      "heading": "Stop og fjernelse",
+      "stopping": "Et stop er en kontrolleret nedlukning, som daemonen selv styrer, ikke en tvungen afbrydelse. Den modtager et afslutningssignal, stopper alle gæstesessioner, frigiver sin lease og afslutter. På Linux venter enheden 15 sekunder på et nedlukningsbudget på 10 sekunder og eskalerer bevidst aldrig til en tvungen afbrydelse, som ikke kan fanges. Grunden er, at en daemon, der dræbes midt i nedlukningen, efterlader en mikro-VM og et arbejdsområde-overlay uden nogen proces tilbage til at rydde op. Et stop, der hænger, er derfor synlig i <code>systemctl --user status</code> i stedet for stille. Eskalering er en udtrykkelig menneskelig beslutning.",
+      "linux": "Sådan fjerner du Linux-pakken:",
+      "windows": "På Windows stopper og fjerner <code>msiexec /x</code> servicen, dens registreringsposter og opstartsposten for systembakken. På begge platforme efterlades den parrede tilstand bevidst — <linuxState/> på Linux og <windowsState/> på Windows. En parring er en maskinnøgle og en signeret politikrevision, og afinstallation af et program er ikke en anmodning om at ødelægge dem. Geninstallation finder dem, hvor de var. Slet mappen manuelt for at glemme en parring, og tilbagekald executoren i Nessie for at afslutte den fra den anden side.",
+      "forget": "Windows-systembakken og desktop-companionen tilbyder begge <strong>Glem parringen på denne computer</strong> som en førsteklasses handling. Den stopper den lokale daemon, fjerner maskinnøglen og mappevalget og sletter de lokale kladdekopier permanent efter én native bekræftelse. Den server-side executor og dens revisionshistorik efterlades, så en ejer kan beholde eller tilbagekalde den."
+    },
+    "failures": {
+      "heading": "Almindelige fejl",
+      "headers": {
+        "symptom": "Symptom",
+        "meaning": "Hvad det betyder"
+      },
+      "rows": [
+        {
+          "symptom": "Executoren parrer, men tilbyder kun filhandlinger",
+          "meaning": "Værten meldte ingen brugbar sandbox-backend. På Linux skal du tjekke, om du kan læse og skrive <code>/dev/kvm</code>, og om du er i gruppen <code>kvm</code>. Log af og på igen, efter du har tilføjet dig selv. På Windows har udgaven ingen Hyper-V. Det er en udgave, ikke en indstilling."
+        },
+        {
+          "symptom": "Executor-kontrollerne mangler helt",
+          "meaning": "Buildet kan ikke verificeres fra den forventede udgiver. På Linux skal runtime være ejet af root uden skrivebit for gruppe eller verden. På Windows og macOS skal signaturen matche udgiveren eller teamet, der er fastlagt i buildet. Hver af disse afviser med ord og navngiver løsningen i stedet for at skjule kontrollerne."
+        },
+        {
+          "symptom": "Tjenesten kører, men starter ingen daemon og afviser hver kommando",
+          "meaning": "Noget i installationen blev erstattet efter pakningen. Det er den tilsigtede adfærd: en manipuleret installation svarer med årsagen i stedet for at forsvinde, for en stoppet service ville få systembakken til at nævne den forkerte løsning."
+        },
+        {
+          "symptom": "En kørsel ender med et ukendt resultat",
+          "meaning": "En terminal kvittering gik tabt. Nessie rapporterer ikke et resultat, det ikke har modtaget. Kommandoen markeres som ukendt, kørslen tager genoprettelsesvejen, og bivirkningen gentages ikke. En sen kvittering fra daemonen kan stadig løse det."
+        },
+        {
+          "symptom": "En handling, der virkede i går, afvises i dag",
+          "meaning": "En betingelse ændrede sig mellem binding og afsendelse, og kontrollerne gentages ved hvert trin: en tilladelse trukket tilbage, en descriptor-revision, der venter på gennemgang, en indsnævret lokal politik, et omfang, der ikke længere matcher kørslen, eller en tilbagekaldelse. Afvisningen nævner, hvilken det er."
+        },
+        {
+          "symptom": "En agent beder om en browser og får at vide, at den ikke kan",
+          "meaning": "Browser- og kodningsarbejde startes af en person fra en kanal som et samlet bundt på en ny kørsel. Den almindelige bindingsvej afviser dem med vilje, og ingen browserhandling kan tilføjes til en kørsel, der allerede laver noget andet."
+        }
+      ]
+    }
+  }
+}

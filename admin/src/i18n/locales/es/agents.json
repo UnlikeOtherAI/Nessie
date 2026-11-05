@@ -852,7 +852,8 @@
         "description": "Buscar en el directorio del equipo y cambiar las preferencias."
       }
     },
-    "checklistIncluded": "Incluido en el acceso a los tickets."
+    "checklistIncluded": "Incluido en el acceso a los tickets.",
+    "channelServiceGranted": "Lo concede el canal: quienes lo gestionan eligen los servicios en la página del canal."
   },
   "deepCrm": {
     "sectionDescription": "Registros de clientes en DeepCRM, en nombre de la persona para la que actúa este agente. Activa un grupo entero o una sola herramienta; cada herramienta es la propia de DeepCRM.",
@@ -872,11 +873,11 @@
     "documents": "Documentos",
     "memories": "Recuerdos",
     "title": "Recuerdos",
-    "description": "Lo que este agente ha aprendido, guardado por el servicio de memoria. Solo ves recuerdos aprendidos en lugares que puedes abrir.",
+    "description": "Lo que este agente ha aprendido. Solo ves recuerdos de lugares que puedes abrir.",
     "switchLabel": "Guardar recuerdos de este agente",
     "switchOn": "Activado",
     "switchOff": "Desactivado",
-    "switchDescription": "Si está activado, este agente guarda lo que aprende. Al desactivarlo no guarda nada nuevo; lo que ya guardó sigue aquí para leerlo u olvidarlo.",
+    "switchDescription": "Si está activado, este agente aprende procedimientos reutilizables y usa el servicio de memoria. Al desactivarlo se detienen ambas funciones. Los recuerdos existentes siguen disponibles para leerlos u olvidarlos.",
     "notConfigured": "El servicio de memoria aún no está conectado en este Nessie.",
     "identityRequired": "Inicia sesión con UnlikeOtherAI en este equipo para ver los recuerdos.",
     "openSettings": "Abrir la configuración de memoria",
@@ -905,6 +906,7 @@
     "forget": "Olvidar",
     "editTitle": "Corregir este recuerdo",
     "editGuidance": "Tu corrección se guarda como borrador. La versión en uso sigue en uso.",
+    "localCandidateEditGuidance": "Tu corrección sustituye este recuerdo por una versión sin verificar. Revisa los pasos corregidos antes de confiar en ellos.",
     "editLabel": "Texto del recuerdo",
     "cancel": "Cancelar",
     "saved": "Guardado como borrador.",
@@ -958,11 +960,35 @@
       "MEMORY_UNCHANGED": "No se cambió nada.",
       "generic": "Algo salió mal. Inténtalo de nuevo."
     },
-    "savedPreferences": "Preferencias guardadas",
-    "localAvailable": "Las preferencias que pides guardar a este agente siguen disponibles aunque la memoria aprendida esté desactivada o desconectada.",
+    "savedPreferences": "Recuerdos guardados",
+    "localAvailable": "Los recuerdos que pidas guardar a este agente seguirán disponibles aunque el aprendizaje esté desactivado o desconectado.",
     "personalEditGuidance": "Actualiza lo que el agente debe recordar para ti. La versión anterior dejará de utilizarse.",
-    "corrected": "Tu preferencia guardada se ha actualizado.",
+    "corrected": "Tu recuerdo guardado se ha actualizado.",
     "proposeCorrection": "Proponer corrección",
-    "updatePreference": "Actualizar preferencia"
+    "updatePreference": "Actualizar recuerdo",
+    "procedures": "Procedimientos aprendidos",
+    "reliable": "Fiable",
+    "unverifiedProcedure": "Procedimiento sin verificar. Compruebe su aplicabilidad y sus pasos antes de usarlo.",
+    "lastSuccessfulRun": "Última ejecución correcta",
+    "learningStates": {
+      "candidate": "Candidato",
+      "suspended": "Suspendido"
+    },
+    "reliableHelp": "Marque un procedimiento como fiable tras revisar sus pasos y condiciones. Sin conexión, solo una persona puede hacerlo.",
+    "evidence": "Usos: {{applied}} · Éxitos: {{passed}} · Fallos: {{failed}}",
+    "stateReasons": {
+      "passed_in_runs": "Confirmado en ejecuciones posteriores",
+      "failed_in_run": "Falló en una ejecución",
+      "failed_trial": "No superó una prueba",
+      "marked_reliable": "Una persona lo marcó como fiable",
+      "marked_unreliable": "Una persona lo marcó como no fiable",
+      "corrected": "Corregido; requiere otra revisión",
+      "forgotten": "Olvidado"
+    },
+    "reliableBlocked": {
+      "requires_trials": "Este procedimiento necesita una verificación independiente antes de marcarlo como fiable.",
+      "write_denied": "Necesitas permiso para modificar este agente.",
+      "retired": "Esta versión se ha retirado."
+    }
   }
 }

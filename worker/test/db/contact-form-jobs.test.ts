@@ -28,7 +28,7 @@ import { runDatabaseTest } from './support.js'
  * "The emails"): each submission's CRM record and list membership, the note to
  * the team, the marketing confirmation email, the consent a pressed link
  * writes, and the sweep — over the newsletter fixture's team, mailbox and
- * list, with DeepCRM, HubSpot and the mail server as functions.
+ * list, with DeepCRM and the mail server as functions; legacy HubSpot writes refuse.
  */
 
 type Sent = Omit<OutboundEmail, 'fromAddress'>
@@ -286,58 +286,31 @@ runDatabaseTest('a refusal, a team with no CRM and a form with no mailbox each k
   })
 })
 
-/** HubSpot's API as the worker reaches it: searches and creates kept, every other request refused. */
-const hubSpot = (existing: Array<{ email: string; id: string }>) => {
-  const requests: Array<{ body: unknown; method: string; path: string }> = []
-  const fetchImpl = (async (input: URL, init: RequestInit) => {
-    const url = new URL(String(input))
-    const method = init.method ?? 'GET'
-    const body = typeof init.body === 'string' ? JSON.parse(init.body) as Record<string, unknown> : null
-    requests.push({ body, method, path: url.pathname })
-    if (method === 'POST' && url.pathname === '/crm/v3/objects/contacts/search') {
-      type Search = { filterGroups: Array<{ filters: Array<{ value: string }> }> }
-      const email = (body as Search).filterGroups[0]?.filters[0]?.value
-      return new Response(JSON.stringify({
-        results: existing.filter((contact) => contact.email === email)
-          .map((contact) => ({ id: contact.id, properties: {} })),
-      }), { status: 200 })
-    }
-    if (method === 'POST' && url.pathname === '/crm/v3/objects/contacts') {
-      return new Response(JSON.stringify({ id: 'hs-new' }), { status: 201 })
-    }
-    return new Response(null, { status: 500 })
-  }) as unknown as FormSubmittedDeps['hubSpotFetch']
-  return { fetchImpl, requests }
-}
-
-runDatabaseTest('on HubSpot a contact is matched untouched, or made with no consent properties', async () => {
+runDatabaseTest('a legacy HubSpot authority cannot receive a contact-form write', async () => {
   await withNewsletter(async (fixture) => {
-    await fixture.prisma.commsCrmAuthority.create({ data: {
+    const authority = await fixture.prisma.commsCrmAuthority.create({ data: {
       connectionRef: 'secret_hubspot_authority', organizationId: fixture.organizationId, provider: 'hubspot',
       providerAccountId: '12345', teamId: fixture.teamId,
     } })
-    const fields: ContactFormField[] = [
-      { help: '', kind: 'email', label: 'Email', options: [], propertyKey: 'email', required: true, tag: 'EMAIL' },
-      { help: '', kind: 'text', label: 'First name', options: [], propertyKey: 'firstname', required: false, tag: 'FNAME' },
-      { help: '', kind: 'textarea', label: 'Message', options: [], propertyKey: null, required: true, tag: 'MESSAGE' },
-    ]
-    const form = await formOf(fixture, { fields, notifyConnectionId: null })
-    const known = await submissionOf(fixture, form.id)
-    const fresh = await submissionOf(fixture, form.id)
-    const portal = hubSpot([{ email: known.email, id: 'hs-known' }])
-    const deps = depsOf(fixture, deepCrm(() => completed({})), mailServer(), {
-      hubSpotFetch: portal.fetchImpl,
-      resolveSecret: async (ref) => (ref === 'secret_hubspot_authority' ? 'hubspot-token' : null),
+    const form = await formOf(fixture, { notifyConnectionId: null })
+    const submission = await submissionOf(fixture, form.id)
+    const crm = deepCrm(() => { throw new Error('Legacy record IDs must not be sent to DeepCRM') })
+    let credentialReads = 0
+    let hubSpotCalls = 0
+    const deps = depsOf(fixture, crm, mailServer(), {
+      hubSpotFetch: async () => { hubSpotCalls += 1; throw new Error('HubSpot is agent-only') },
+      resolveSecret: async () => { credentialReads += 1; return 'unused-legacy-token' },
     })
-    await handleContactFormSubmitted(deps, { submissionId: known.id, teamId: fixture.teamId }, { attempt: 1 })
-    assert.equal((await rowOf(fixture, known.id)).providerRecordId, 'hs-known')
-    assert.deepEqual(portal.requests.map((entry) => `${entry.method} ${entry.path}`), ['POST /crm/v3/objects/contacts/search'])
-
-    await handleContactFormSubmitted(deps, { submissionId: fresh.id, teamId: fixture.teamId }, { attempt: 1 })
-    assert.equal((await rowOf(fixture, fresh.id)).providerRecordId, 'hs-new')
-    const made = portal.requests.at(-1)
-    assert.equal(`${made?.method} ${made?.path}`, 'POST /crm/v3/objects/contacts')
-    assert.deepEqual(made?.body, { properties: { email: fresh.email, firstname: 'Jana' } })
+    const job = { submissionId: submission.id, teamId: fixture.teamId }
+    const retry = await retryOf(handleContactFormSubmitted(deps, job, { attempt: 1 }))
+    assert.equal(retry.delayMs, 60_000)
+    const pending = await rowOf(fixture, submission.id)
+    assert.deepEqual([pending.providerRecordId, pending.recordSettledAt], [null, null])
+    await handleContactFormSubmitted(deps, job, { attempt: 50 })
+    const blocked = await rowOf(fixture, submission.id)
+    assert.deepEqual([blocked.recordBlockedCode, blocked.providerRecordId], ['unavailable', null])
+    assert.deepEqual([credentialReads, hubSpotCalls, crm.calls.length], [0, 0, 0])
+    assert.equal((await fixture.prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: authority.id } })).provider, 'hubspot')
   })
 })
 

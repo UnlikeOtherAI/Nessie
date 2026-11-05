@@ -68,7 +68,7 @@ dbTest('the root provisions every accessible project’s folder, once, and mirro
     data: { organizationId: organization.id, role: 'member', userId: user.id },
   })
   const [apollo, sales, anchor, deleted] = await Promise.all([
-    prisma.project.create({ data: { name: `Apollo-${suffix.slice(0, 6)}`, organizationId: organization.id } }),
+    prisma.project.create({ data: { name: `Apollo-${suffix.slice(0, 6)}`, avatarEmoji: '🧠', organizationId: organization.id } }),
     prisma.project.create({ data: { name: `Sales-${suffix.slice(0, 6)}`, organizationId: organization.id } }),
     prisma.project.create({
       data: { channelRoot: true, name: `Anchor-${suffix.slice(0, 6)}`, organizationId: organization.id },
@@ -77,6 +77,11 @@ dbTest('the root provisions every accessible project’s folder, once, and mirro
       data: { deletedAt: new Date(), name: `Gone-${suffix.slice(0, 6)}`, organizationId: organization.id },
     }),
   ])
+  const avatar = await prisma.attachment.create({ data: {
+    organizationId: organization.id, kind: 'image', mime: 'image/png',
+    filename: 'project.png', sizeBytes: 64n, storageKey: `test/${suffix}/project.png`,
+  } })
+  await prisma.project.update({ where: { id: sales.id }, data: { avatarAttachmentId: avatar.id } })
   await prisma.projectMember.create({
     data: { projectId: apollo.id, role: 'owner', userId: user.id },
   })
@@ -104,6 +109,8 @@ dbTest('the root provisions every accessible project’s folder, once, and mirro
   const apolloSpaceId = first.root.projects[0]?.space.spaceId
   assert.ok(apolloSpaceId)
   assert.equal(first.root.projects[0]?.space.name, 'Project Documents')
+  assert.equal(first.root.projects[0]?.space.projectAvatarEmoji, '🧠')
+  assert.equal(first.root.projects[0]?.space.projectAvatarAttachmentId, null)
   // The project's Documents folder is never also a shared folder.
   assert.equal(first.root.shared.some((space) => space.spaceId === apolloSpaceId), false)
 
@@ -136,6 +143,8 @@ dbTest('the root provisions every accessible project’s folder, once, and mirro
   )
   const salesRow = owners.root.projects.find((project) => project.projectId === sales.id)
   assert.ok(salesRow?.space.spaceId, 'an owner’s non-member project still has its folder')
+  assert.equal(salesRow.space.projectAvatarAttachmentId, avatar.id)
+  assert.equal(salesRow.space.projectAvatarEmoji, null)
   assert.equal(owners.root.projects.some((project) => project.projectId === anchor.id), false)
   assert.equal(owners.root.projects.some((project) => project.projectId === deleted.id), false)
 })

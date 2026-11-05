@@ -194,7 +194,7 @@ test('Your settings is one list under a title that does not fold', () => {
   assert.deepEqual(row(model, 'settings', '/settings/profile').leading, { icon: 'person' })
   const superuserModel = buildSettingsMenuModel({ pathname: '/settings', t,
     viewer: { billingAvailable: false, isSuperAdmin: true } })
-  assert.ok(rows(group(superuserModel, 'settings')).some((item) => item.to === '/settings/hubspot'))
+  assert.equal(rows(group(superuserModel, 'settings')).some((item) => item.to === '/settings/hubspot'), false)
 })
 
 test('Usage is offered only where the billing service answers for this person', () => {

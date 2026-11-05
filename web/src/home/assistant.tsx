@@ -1,7 +1,7 @@
 import { faCheck, faMicrophone, faPhone } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { assistant } from './content'
+import { useAssistantCopy } from './content'
 import { PersonPaths, RoughFilter } from './people-back'
 
 // "Everyone gets an assistant": a call from the car, transcribed as it is
@@ -20,8 +20,9 @@ const landMs = 900
 const settleMs = 450
 const endMs = 4800
 
-function useCall(visible: boolean) {
-  const lines = assistant.script
+type Script = ReturnType<typeof useAssistantCopy>['script']
+
+function useCall(visible: boolean, lines: Script) {
   const [state, setState] = useState({ phase: 'ring' as Phase, line: 0, chars: 0, done: 0 })
   const [seconds, setSeconds] = useState(0)
   const [still, setStill] = useState(false)
@@ -75,7 +76,8 @@ export function Assistant() {
   const paTile = useRef<HTMLSpanElement>(null)
   const resultRefs = useRef<(HTMLParagraphElement | null)[]>([])
   const flyer = useRef<HTMLSpanElement>(null)
-  const state = useCall(visible)
+  const assistant = useAssistantCopy()
+  const state = useCall(visible, assistant.script)
 
   useEffect(() => {
     const element = root.current
@@ -134,12 +136,12 @@ export function Assistant() {
               <div className="n-call-line">
                 <figure className="n-call-end n-call-you">
                   <CallSketch ringing={!connected} talking={state.phase === 'talk'} />
-                  <figcaption>You</figcaption>
+                  <figcaption>{assistant.call.you}</figcaption>
                 </figure>
                 <div className={connected && !ended ? 'n-call-link n-call-link-on' : 'n-call-link'}>
                   <span className="n-call-status">
                     <FontAwesomeIcon icon={faPhone} />
-                    {ended ? 'Call ended' : connected ? clock : 'Calling…'}
+                    {ended ? assistant.call.ended : connected ? clock : assistant.call.calling}
                   </span>
                   <span className="n-call-wire"><i /><i /><i /></span>
                   <span className={connected && !ended ? 'n-call-wave n-call-wave-on' : 'n-call-wave'}>
@@ -157,7 +159,7 @@ export function Assistant() {
                   >
                     <img alt="" src="/nessie-mark.svg" />
                   </span>
-                  <figcaption>Personal Assistant</figcaption>
+                  <figcaption>{assistant.call.assistant}</figcaption>
                 </figure>
               </div>
               <div className="n-call-transcript">
@@ -196,7 +198,7 @@ export function Assistant() {
                     <p aria-hidden="true" className="n-assistant-result" ref={(el) => { resultRefs.current[i] = el }}>
                       <FontAwesomeIcon icon={faCheck} />
                       <span>{assistant.script[i]?.result}</span>
-                      {i === 2 && <span className="n-assistant-approve">Approve</span>}
+                      {i === 2 && <span className="n-assistant-approve">{assistant.call.approve}</span>}
                     </p>
                   </div>
                 </article>

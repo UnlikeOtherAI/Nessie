@@ -1,0 +1,25 @@
+{
+  "formLabel": "Kontaktų forma",
+  "writeTo": "Rašykite adresu <mail>{{email}}</mail> ir atsakysime per vieną darbo dieną.",
+  "next": {
+    "title": "Kas bus toliau",
+    "text": "Kiekvieną žinutę skaito Nessie komandos žmogus ir atsako el. paštu. Jei paprašysite naujienų, pirmiausia gausite vieną el. laišką adresui patvirtinti ir nieko daugiau, kol jo nepatvirtinsite.",
+    "direct": "Taip pat galite rašyti tiesiogiai adresu <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Susisiekite su mumis",
+    "description": "Papasakokite, kuo galime padėti. Atsakysime el. paštu.",
+    "required": "žymi privalomus laukus",
+    "email": "El. pašto adresas",
+    "firstName": "Vardas",
+    "lastName": "Pavardė",
+    "message": "Žinutė",
+    "marketing": "Siųskite man naujienas ir pasiūlymus el. paštu. Galiu bet kada atsisakyti.",
+    "send": "Siųsti žinutę",
+    "success": "Ačiū! Jūsų žinutė išsiųsta.",
+    "invalidEmail": "Įveskite galiojantį el. pašto adresą.",
+    "failed": "Žinutės išsiųsti nepavyko. Pabandykite dar kartą po akimirkos.",
+    "requiredField": "Šis laukas privalomas.",
+    "tooLong": "Per ilgas tekstas."
+  }
+}

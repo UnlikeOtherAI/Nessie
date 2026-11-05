@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Geef elk product zijn eigen siteagent",
+    "text": "Site Agent Toolbox verbindt een agent met een webproduct dat je team gebruikt. In Nessie Admin maak je voor dat product een installatie aan, stel je de verbinding in en kopieer je de eigen snippet naar de site. Voor een ander product kun je een andere installatie toevoegen, zonder dat verbinding, installatienotities of siteaccess worden gedeeld."
+  },
+  "can": {
+    "title": "Wat de agent kan doen",
+    "inspect": "Als een persoon is ingelogd op de gekoppelde site en toestemming heeft om te handelen, kan de agent de huidige pagina bekijken, een zichtbare link volgen, een formulier invullen en de bediening gebruiken. Hij ziet de pagina waarop de persoon zit en gebruikt de bestaande rechten van de site. De chat blijft binnen de huidige browsersessie. Nessie bewaart geen transcript of runhistorie voor deze pagina-assistent.",
+    "teach": "Een beheerder van de installatie kan vanuit de chat een herbruikbare paginaprocedure aanleren. Jev controleert elk voorgesteld geheugen. Informatie die specifiek is voor een persoon of team wordt eruit gehaald en opnieuw gecontroleerd voordat een procedure kan worden opgeslagen. Leerrecords beschrijven bedieningselementen en stappen van de pagina, geen klanten of inhoud van het team."
+  },
+  "pays": {
+    "title": "Je ingelogde team betaalt het AI-gebruik",
+    "signIn": "Mensen loggen in de chat van Nessie in met UnlikeOtherAI en kiezen het team dat de inferentie betaalt. Het gebruik volgt de bestaande model- en tegoedregels van dat team. Een installatie activeert geen abonnement of proefperiode; terugkerende installatiekosten en proefperiodes zijn nog niet beschikbaar.",
+    "frame": "De website ontvangt de verbinding voor de paginatools. Het Nessie-frame houdt inloggen, teamselectie en inferentieverzoeken op de origin van Nessie."
+  },
+  "start": {
+    "title": "Aan de slag",
+    "text": "Open in Nessie Admin Siteagents voor het geselecteerde team, registreer de exacte beveiligde origin van de site en kopieer het installatiescript. Voeg dat ene script toe aan de site om de chat te tonen. Nessie gebruikt dezelfde integratie in de eigen Help-lade, waar mensen kunnen wisselen tussen paginahulp en Chat.",
+    "setUp": "Een siteagent instellen"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "revision": "30e568ada6dc66af3de0c80f15f3174b7816a94d",
+  "before": true,
+  "evidence": [
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "person",
+      "url": "http://127.0.0.1:5785/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "business",
+      "url": "http://127.0.0.1:5785/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "person-unavailable",
+      "url": "http://127.0.0.1:5785/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "name": "business-unavailable",
+      "url": "http://127.0.0.1:5785/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 390,
+      "height": 900,
+      "name": "person",
+      "url": "http://127.0.0.1:5785/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 390,
+      "height": 900,
+      "name": "business",
+      "url": "http://127.0.0.1:5785/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    },
+    {
+      "width": 390,
+      "height": 900,
+      "name": "person-unavailable",
+      "url": "http://127.0.0.1:5785/comms/customers/deepcrm/88888888-8888-4888-8888-888888888888/record-1"
+    },
+    {
+      "width": 390,
+      "height": 900,
+      "name": "business-unavailable",
+      "url": "http://127.0.0.1:5785/comms/records/deepcrm/88888888-8888-4888-8888-888888888888/obj-company/company-1"
+    }
+  ]
+}

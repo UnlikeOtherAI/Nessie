@@ -239,7 +239,8 @@ const PageEditorSession = ({
   // workbook behind it untouched and disagreeing with it.
   if (page?.kind === 'spreadsheet') {
     return (
-      <KnowledgePane hideNavigation={hideNavigation} onBack={onBack} screen={screen} title={page.title}>
+      <KnowledgePane shareDocument={page} hideNavigation={hideNavigation}
+        onBack={onBack} screen={screen} title={page.title}>
         <div className="p-6">
           <FormError>{t('spreadsheetEditorNotice')}</FormError>
         </div>
@@ -250,6 +251,7 @@ const PageEditorSession = ({
   return (
     <form className="h-full" id={formId} onSubmit={submit}>
       <KnowledgePane
+        shareDocument={page ?? undefined}
         bottomActions={actions}
         hideNavigation={hideNavigation}
         onBack={onBack}

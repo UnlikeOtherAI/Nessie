@@ -187,7 +187,7 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
           </div>
         ) : !crmReady ? (
           <p className="text-sm text-[color:var(--tx2)]">
-            {t('link.noAuthority')} <Link to="/comms/crm-settings">{t('link.setUp')}</Link>
+            {t('link.noAuthority')} <Link to="/admin/apps/deep-crm">{t('link.setUp')}</Link>
           </p>
         ) : (
           <>

@@ -1,0 +1,14 @@
+{
+  "label": "Newsletter signup",
+  "title": "Get Nessie updates",
+  "description": "Product news and updates from Nessie.",
+  "requiredNote": "indicates required",
+  "emailLabel": "Email address",
+  "submit": "Subscribe to newsletter",
+  "success": "Almost done. We’ve sent you an email — please confirm your address by clicking the link in it.",
+  "errors": {
+    "email": "Please enter a valid email address.",
+    "failed": "Something went wrong. Please try again.",
+    "required": "This field is required."
+  }
+}

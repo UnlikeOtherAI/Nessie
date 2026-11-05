@@ -146,24 +146,25 @@ const settledValueText = (
  * the text/fields/chips/link renderers, which is precisely the per-arrangement
  * duplication the one-renderer rule exists to prevent.
  */
-const CardStaticBlock = ({ block }: {
+const CardStaticBlock = ({ block, detailsOpen = false }: {
   block: Extract<PresentedAgentCardBlock, { type: 'text' | 'fields' | 'chips' | 'details' | 'image' | 'link' }>
+  detailsOpen?: boolean
 }) => {
   if (block.type === 'text' || block.type === 'fields' || block.type === 'chips') {
     return <AgentCardSummaryBlock block={block} renderText={(markdown) =>
       <AgentCardProse className="agent-card-text" markdown={markdown} />} />
   }
   if (block.type === 'details') {
-    // Native <details>, closed on load: it is keyboard- and screen-reader-
+    // Native <details>: the surface chooses whether wording is visible on load; it is keyboard- and screen-reader-
     // correct for free, it survives with JavaScript mid-hydration, and the
     // summary is findable by the browser's own in-page search when open.
     // stopPropagation because the whole card is a click target for the thread.
     return (
-      <details className="agent-card-details">
+      <details className="agent-card-details" open={detailsOpen}>
         <summary onClick={(event) => event.stopPropagation()}>{block.summary}</summary>
         <div className="agent-card-details-body">
           {block.blocks.map((nested, nestedIndex) => (
-            <CardStaticBlock block={nested} key={`${nested.type}-${nestedIndex}`} />
+            <CardStaticBlock block={nested} detailsOpen={detailsOpen} key={`${nested.type}-${nestedIndex}`} />
           ))}
         </div>
       </details>
@@ -208,6 +209,7 @@ const CardStaticBlock = ({ block }: {
 export const AgentCardBlocks = ({
   agentName,
   blocks,
+  detailsOpen = false,
   disabled,
   fieldErrors = {},
   onChoiceChange,
@@ -224,6 +226,8 @@ export const AgentCardBlocks = ({
   /** Who is asking, for the line that says the agent never sees a secret. */
   agentName: string
   blocks: PresentedAgentCardBlock[]
+  /** Review surfaces reveal the complete wording before the person can approve it. */
+  detailsOpen?: boolean
   disabled: boolean
   fieldErrors?: Record<string, string>
   onChoiceChange: (block: AgentCardChoiceBlock, answer: AgentCardChoiceAnswer) => void
@@ -258,7 +262,7 @@ export const AgentCardBlocks = ({
         || block.type === 'image'
         || block.type === 'link'
       ) {
-        return <CardStaticBlock block={block} key={`${block.type}-${index}`} />
+        return <CardStaticBlock block={block} detailsOpen={detailsOpen} key={`${block.type}-${index}`} />
       }
       if (block.type === 'choice') {
         const answer = choiceAnswerOf(block, values, ownAnswers)

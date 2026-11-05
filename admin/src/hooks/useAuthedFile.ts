@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react'
 import { isCurrentTeamContent, readTeamContentContext } from '../lib/team-content-context'
 import { getBaseUrl } from '../lib/api-client'
-import { blobCacheKey, peekBlobUrl, releaseBlobUrl, retainBlobUrl, storeBlobUrl } from '../lib/blob-cache'
+import {
+  blobCacheKey,
+  peekBlobUrl,
+  readBlobOnce,
+  releaseBlobUrl,
+  retainBlobUrl,
+  storeBlobUrl,
+} from '../lib/blob-cache'
 import { readTextPreview } from '../lib/bounded-text-preview'
 
 // Fetch a download path with the bearer token and expose it as an object URL so
@@ -51,13 +58,18 @@ export const useAuthedObjectUrlStateFromPath = (
     let held = false
     const headers = new Headers()
     if (token) headers.set('authorization', `Bearer ${token}`)
-    fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
-      .then((res) => {
-        if (!res.ok || (avatarOverrideOnly && res.headers.get('x-uoa-avatar-source') === 'generated')) {
-          throw new Error(String(res.status))
-        }
-        return res.blob()
-      })
+    // Every mount that misses at once joins one read, and so does this effect
+    // re-running for a rotated token mid-read: the bytes do not depend on which
+    // live token fetched them. An anonymous read is kept apart from an
+    // authenticated one, so a token arriving never joins a read made without it.
+    readBlobOnce(`${cacheKey}:${token ? 'authed' : 'anonymous'}`, () =>
+      fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
+        .then((res) => {
+          if (!res.ok || (avatarOverrideOnly && res.headers.get('x-uoa-avatar-source') === 'generated')) {
+            throw new Error(String(res.status))
+          }
+          return res.blob()
+        }))
       .then((blob) => {
         // A blob: URL inherits the admin origin, so the blob's MIME type drives
         // how an <iframe> renders it. The server echoes the upload's (attacker-

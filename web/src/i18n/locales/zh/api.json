@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "API 是什么",
+    "oneApi": "Nessie 只有一套 HTTP API。管理后台网页应用、macOS 和 iOS 客户端以及远程执行器守护进程，都只是它的普通客户端，它们能做的任何事情也只能通过这套 API 完成。它是运行在 Fastify 服务器上的 JSON API，不是 GraphQL，也没有单独划出的“公开”子集：你自己的脚本调用的接口，就是产品本身调用的接口。",
+    "versioning": "路径中没有版本段。所有路由都位于 <code>/api</code> 之下，入站 MCP 端点 <code>POST /mcp</code> 和少数 <code>/.well-known/</code> 发现文档除外。兼容性通过只增加字段来保证，因此忽略自己无法识别的字段的客户端仍可正常工作。"
+  },
+  "baseUrl": {
+    "heading": "基础 URL",
+    "origin": "Nessie 支持自行托管，因此基础 URL 就是你的部署提供 API 服务的源地址。运维人员将其设置为 <code>NESSIE_API_PUBLIC_URL</code>，API 需要生成自身的绝对 URL 时也使用同一个值。在我们运行的实例上，它是 <code>https://api.nessie.works</code>；用 <code>pnpm dev</code> 启动的开发实例则在 <code>http://localhost:5454</code> 上响应。",
+    "cors": "管理后台网页应用与 API 不同源，因此浏览器客户端受 CORS 白名单（<code>NESSIE_CORS_ORIGINS</code>）约束。来自脚本或服务器的请求没有需要检查的源，不受影响。"
+  },
+  "auth": {
+    "heading": "身份验证",
+    "intro": "除少数刻意公开的路由外，每个请求都要在标准请求头中携带访问令牌：",
+    "token": "令牌是 API 签发的已签名 JWT。它的有效期很短，默认为三十分钟（<code>NESSIE_AUTH_TOKEN_TTL</code>），也是普通调用方唯一需要出示的凭证。<strong>Nessie 没有长期有效的个人 API 密钥。</strong>如果你希望脚本调用 API，它应采用与人使用浏览器时相同的方式登录，并在过程中持续续期令牌。",
+    "getting": {
+      "heading": "获取令牌",
+      "session": "<code>POST /api/auth/session</code> 用于创建会话。它会返回访问令牌和调用方的身份信息，并将刷新令牌设置为一个单独的仅 HTTP Cookie。",
+      "modes": "你如何证明身份，取决于实例的部署方式。以 <code>local</code> 模式运行的实例接受邮箱和密码。在 <code>hosted</code> 或 <code>selfHosted</code> 实例上，密码登录会被直接拒绝，返回 <code>403 PASSWORD_AUTH_DISABLED</code>，唯一的登录方式是已配置的身份提供方。这样，账户就不会在它旁边另外形成第二条更弱的身份路径。"
+    },
+    "sso": {
+      "heading": "通过身份提供方登录",
+      "intro": "单点登录是采用 PKCE 的 OAuth 授权码交换，分为三步。Nessie 自身的身份提供方是 UnlikeOtherAI，它同时负责实例所映射的组织与团队结构。下面的交换流程对任何已配置的提供方都是同样的结构。",
+      "providers": "<code>GET /api/auth/providers</code> 列出该实例接受的登录方式，每项都包含 <code>providerId</code>、名称，以及登录页面是否应自动跳转到该提供方。",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code> 以 <code>codeChallenge</code>、<code>redirectUri</code> 和 <code>state</code> 作为查询参数，返回 <code>{{authorizeResponse}}</code>。将用户引导至该地址。",
+      "exchange": "提供方会携带一个授权码，将用户送回你的 <code>redirectUri</code>。随后以 <code>{{sessionBody}}</code> 作为请求体，将其 POST 到 <code>POST /api/auth/session</code>。这四项必须同时提供，缺少任何一项都会返回 <code>400 EXTERNAL_AUTH_INCOMPLETE</code>。"
+    },
+    "renewing": {
+      "heading": "续期会话",
+      "cookie": "刷新令牌永远不会出现在响应正文中。它以名为 <code>nessie_refresh</code> 的仅 HTTP Cookie 形式设置，作用范围限定在 <code>/api/auth</code> 路径下，默认有效期为三十天（<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>）。携带该 Cookie 调用 <code>POST /api/auth/refresh</code> 会消耗它，签发新的访问令牌，并以新 Cookie 替换旧的一个。令牌会轮换，因此被盗的令牌只在真实客户端下一次刷新之前有效。",
+      "slots": "在浏览器中登录多个账户时，每次登录各保留一个此类 Cookie，名称为 <slotCookie/>，并通过 <code>x-nessie-account-slot</code> 请求头指明某个请求针对的是哪一个。未发送该请求头的客户端针对的是 <code>nessie_refresh</code>；命令行客户端只需要它就够了。",
+      "cookieJar": "因此，命令行客户端需要一个 Cookie 存储。使用 <code>curl</code> 时，在登录调用上使用 <code>--cookie-jar</code>，在刷新调用上使用 <code>--cookie</code>，见下方的示例。"
+    },
+    "checked": {
+      "heading": "每个请求都会检查什么",
+      "body": "身份验证不只是检查签名。在处理程序运行之前，API 会验证令牌的签名和有效期，确认会话未被吊销（既检查用户级的令牌版本，也检查单个会话 ID），并加载调用方在该令牌所指定组织中的成员身份。已停用的成员身份会返回 <code>403</code>。当组织由外部身份提供方支撑时，调用方的当前状态会在该请求中向该提供方重新核实，而不是从令牌中读取。因此，在上游被撤销的访问权限会立即失效，而不是等到下一次令牌过期。"
+    },
+    "other": {
+      "heading": "并非会话令牌的凭证",
+      "body": "还存在另外两种 Bearer 凭证，且两者都不是通用密钥。语音设备凭证仅在语音通话路由上被接受；智能体访问凭证仅在 MCP 端点上被接受。在其他任何位置出示这两种凭证，都会返回一个注明该凭证名称的 <code>403</code>，而不会被降级为较弱的会话重试。关于智能体凭证的签发方式，请参阅 <mcp>MCP 与已连接工具</mcp>。"
+    }
+  },
+  "envelope": {
+    "heading": "响应封装格式",
+    "success": "每个成功的响应都是一个带有 <code>data</code> 键的对象。根部不会有裸数组，也没有顶层的载荷，因此客户端无需根据结构进行判断：",
+    "lists": "列表接口会在旁边添加一个 <code>meta</code> 对象。顶层绝不会添加其他内容。",
+    "failures": "无论出错原因是什么，失败响应也采用同一种结构：",
+    "fields": "<code>code</code> 是机器可读的部分，客户端应据此进行分支判断；<code>message</code> 面向用户。当失败足够具体、可以定位时，会包含 <code>field</code> 和 <code>details</code>。未处理的服务器错误始终返回 <code>500 INTERNAL_ERROR</code> 及固定消息。底层错误文本只会被记录，绝不返回，因为它在传出途中可能已混入请求数据。",
+    "errors": {
+      "heading": "你最先会遇到的错误代码",
+      "columns": {
+        "status": "状态",
+        "code": "代码",
+        "meaning": "含义"
+      },
+      "meanings": {
+        "accountDeactivated": "你在该组织中的成员身份已被停用。",
+        "authRequired": "缺少 Bearer 令牌，或请求头格式有误。",
+        "internalError": "未处理的服务器错误，内容刻意保持不透明。",
+        "notFound": "路由不存在，或调用方无法看到该记录。",
+        "rateLimited": "限流计数桶已满。请读取 <code>Retry-After</code>。",
+        "tokenExpired": "访问令牌已过期。请刷新后重试。",
+        "tokenRevoked": "会话已退出登录，或所有会话均已被强制下线。",
+        "validationError": "请求体或查询参数与架构不匹配。"
+      }
+    }
+  },
+  "pagination": {
+    "heading": "分页",
+    "keyset": "列表接口使用不透明的键集游标进行分页，而不是偏移量。数据在有人读取时仍会不断插入，使用偏移量时，第二页会悄无声息地重复第一页已展示过的记录。",
+    "parameters": "接受三个查询参数：<code>cursor</code>、<code>limit</code> 和 <code>direction</code>（<code>forward</code> 或 <code>backward</code>）。默认每页 25 条，上限为 100 条；超过上限的值会被截断，而不是被拒绝。同时支持排序或筛选的接口还会添加 <code>sort</code>、<code>order</code> 和自由文本参数 <code>q</code>。",
+    "meta": "页面的 <code>meta</code> 会告诉你当前所处的位置：",
+    "cursors": "<code>nextCursor</code> 和 <code>prevCursor</code> 都是真实可用的：用户习惯于同时看到“上一页”和“下一页”两个控件。游标是不透明的——服务器会将自己的排序键编码在其中，因此，解析或自行构造游标的客户端，会在列表排序方式改变的那一刻出错。<code>total</code> 出现在大多数列表中；在计数没有意义的地方（例如排名搜索结果）则会省略。"
+  },
+  "rateLimits": {
+    "heading": "速率限制",
+    "window": "限制按固定时间窗口计算，并且在请求体被读取之前就已强制执行。被拒绝的请求返回 <code>429</code>，代码为 <code>RATE_LIMITED</code>，并附带以秒为单位的 <code>Retry-After</code> 请求头。",
+    "buckets": "大多数限流桶以客户端 IP 为键；对凭证敏感的桶（登录、刷新、重新验证密码、MCP 凭证写入）还会额外维护一个按账户计数的计数器，并且<em>两者任一</em>触发即拒绝。因此，无论是一个地址尝试大量账户，还是一个账户被多个地址攻击，都会碰到限制。登录的默认值为：每个 IP 每十分钟 10 次尝试，每个邮箱地址每十分钟 5 次；发送消息的默认值为每分钟 60 次；<code>/api/agents</code> 下的写入操作为每分钟 60 次。每项阈值都可以按部署单独配置，因此请把这些数字视为出厂默认值，而非承诺。健康检查和实时流不受限制。"
+  },
+  "realtime": {
+    "heading": "实时",
+    "intro": "轮询列表并不是跟进对话的正确方式。为此，系统提供了三个流式端点：",
+    "events": "<code>GET /api/events/stream</code> —— 服务器发送事件，推送已登录用户可见的全部内容。",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> —— 针对单个线程的服务器发送事件。它遵循 <code>Last-Event-ID</code>，因此重新连接时会从断点继续，而不是从头开始。",
+    "activity": "<code>GET /api/activity</code> —— 承载活动动态的 WebSocket。",
+    "token": "浏览器无法在 WebSocket 握手时设置请求头，因此 WebSocket 路由同时接受以 <code>?token=</code> 查询参数传递的访问令牌。这是令牌唯一可以出现在 URL 中的地方；其他所有路由都通过请求头传递。"
+  },
+  "families": {
+    "heading": "资源系列",
+    "intro": "共有一千多个端点，数量太多，无法一一列出。它们按系列分组。只要知道某个系列的前缀，各个路由就很容易预测：前缀处是集合，其下是单条记录，命名操作则是 <code>POST</code> 子路径。",
+    "columns": {
+      "family": "系列",
+      "prefix": "前缀",
+      "covers": "涵盖内容"
+    },
+    "rows": {
+      "agents": {
+        "covers": "智能体定义、其频道绑定、对话、待办事项和状态。",
+        "family": "智能体"
+      },
+      "approvals": {
+        "covers": "智能体不得单方面执行的操作队列，以及处理这些操作的唯一调用。",
+        "family": "审批"
+      },
+      "audit": {
+        "covers": "组织的哈希链审计日志，附带验证端点。所有者和管理员可用。",
+        "family": "审计"
+      },
+      "auth": {
+        "covers": "登录、续期、退出登录、当前身份，以及个人自己的会话。",
+        "family": "身份验证"
+      },
+      "calls": {
+        "covers": "频道内通话，以及语音助手的会话、转录和设备令牌。",
+        "family": "通话与语音"
+      },
+      "channels": {
+        "covers": "对话模型：频道包含线程，线程包含消息，回复嵌套在根消息之下。",
+        "family": "频道与线程"
+      },
+      "connectedTools": {
+        "covers": "该实例对外调用的 MCP 服务器。参见 <mcp>MCP 与已连接工具</mcp>。",
+        "family": "已连接工具"
+      },
+      "cost": {
+        "covers": "token 与成本核算、预算和运行耗时；另外还包括积分和充值。所有者和管理员可用。",
+        "family": "成本与用量"
+      },
+      "executors": {
+        "covers": "智能体工作所在的机器、它们的运行环境，以及守护进程的配对通道。",
+        "family": "执行器"
+      },
+      "health": {
+        "covers": "存活与就绪检查，均为公开接口。<code>/api/health/ready</code> 还会检查数据库。",
+        "family": "健康检查"
+      },
+      "knowledge": {
+        "covers": "带版本的页面和文件空间，包括评论、反向链接和搜索。",
+        "family": "知识库"
+      },
+      "mail": {
+        "covers": "已连接的邮箱、智能体邮箱，以及智能体为供人审批而撰写的草稿。",
+        "family": "邮件"
+      },
+      "organisation": {
+        "covers": "租户、团队和成员管理，包括邀请。",
+        "family": "组织与团队"
+      },
+      "projects": {
+        "covers": "工作跟踪：项目下的看板和列，列上的任务，以及对这些任务的迭代。",
+        "family": "项目与看板"
+      },
+      "runs": {
+        "covers": "正在运行的智能体任务：取消、继续、重启、绑定到执行器。",
+        "family": "运行"
+      },
+      "search": {
+        "covers": "消息搜索，可覆盖整个组织或限定在某一个频道内。",
+        "family": "搜索"
+      },
+      "secrets": {
+        "covers": "只写凭证存储（需明确授权），以及分层配置值。",
+        "family": "密钥与设置"
+      },
+      "triggers": {
+        "covers": "启动智能体工作的定时任务和 Webhook，以及它们的触发记录。",
+        "family": "触发器"
+      },
+      "uploads": {
+        "covers": "先上传文件，再将返回的 ID 关联到消息。",
+        "family": "上传"
+      }
+    },
+    "rights": "权限按路由强制执行，而不是按系列。大体而言：审计日志、成本账本、策略规则和推理控制平面是面向组织所有者和管理员的界面；对话、项目、知识库和审批对任何成员开放，但会按该成员实际可见的范围收窄。"
+  },
+  "examples": {
+    "heading": "示例",
+    "signIn": {
+      "heading": "登录并保留刷新 Cookie",
+      "intro": "在 <code>local</code> 模式的实例上，使用密码登录。访问令牌在响应正文中返回；刷新令牌则保存到 Cookie 存储中。",
+      "refresh": "令牌过期时，用 Cookie 换取新的令牌：",
+      "refreshed": "响应结构与 <code>{{shape}}</code> 相同，Cookie 存储中此时保存的是已轮换的刷新令牌。"
+    },
+    "channels": {
+      "heading": "列出你可以看到的频道",
+      "filters": "添加 <code>?teamId=…</code> 可限定为某一个团队，或添加 <code>?includeArchived=true</code> 以包含已归档的频道。<code>defaultThreadId</code> 即为你下一条消息要发送到的线程。"
+    },
+    "post": {
+      "heading": "发送消息",
+      "intro": "消息需要包含 <code>content</code> 或至少一个已上传的附件。发送 <code>Idempotency-Key</code> 后，重试的请求会返回首次尝试所创建的那条消息，而不会再发送一份副本。",
+      "created": "新消息返回 <code>201</code>：",
+      "replay": "使用相同幂等键的重放请求会返回 <code>200</code>，附带原始消息以及空的 <code>pendingAgentInvites</code>，因为首次尝试已经完成了该数组所描述的提醒和分发。",
+      "refusals": "该路由上有两种拒绝情况需要单独处理。超出聊天长度上限的内容返回 <code>413 MESSAGE_TOO_LARGE</code>，正确的做法是改为将文本作为文件上传。在结构上看起来像凭证的内容返回 <code>422 SECRET_INTERCEPTED</code>——服务器会在消息被存储、分发或记录之前即予以拒绝，凭证应保存到 <code>/api/secrets</code> 中。"
+    }
+  }
+}

@@ -78,7 +78,9 @@
       "backAiModels": "Back to AI models",
       "skills": "Skills",
       "toolFeedback": "System tool feedback",
-      "backContactForms": "Back to Contact forms"
+      "backContactForms": "Back to Contact forms",
+      "backTemplates": "Back to Templates",
+      "backOutreach": "Back to Outreach"
     },
     "projectsRail": "Projects",
     "helpAndFeedback": "Help and feedback"
@@ -241,7 +243,7 @@
         "peopleTitle": "People and organisation",
         "peopleDescription": "Manage people and organisation structure.",
         "clientsTitle": "Clients",
-        "clientsDescription": "Manage connected channels, saved replies, and customer records.",
+        "clientsDescription": "Manage connected channels, saved replies and translation.",
         "advancedTitle": "Advanced tools",
         "advancedDescription": "Open administrative configuration and system operations."
       },

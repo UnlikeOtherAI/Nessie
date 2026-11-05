@@ -1,0 +1,25 @@
+{
+  "formLabel": "Kontaktu veidlapa",
+  "writeTo": "Rakstiet uz <mail>{{email}}</mail>, un mēs atbildēsim vienas darbdienas laikā.",
+  "next": {
+    "title": "Kas notiek tālāk",
+    "text": "Katru ziņojumu izlasa kāds no Nessie komandas, un atbilde nāk e-pastā. Ja pieprasāt jaunumus, vispirms saņemsiet vienu e-pastu adreses apstiprināšanai, un nekas vairāk nenāks, kamēr to neizdarīsiet.",
+    "direct": "Varat arī rakstīt tieši uz <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Sazinieties ar mums",
+    "description": "Pastāstiet, kā varam palīdzēt. Atbildēsim e-pastā.",
+    "required": "norāda obligātu lauku",
+    "email": "E-pasta adrese",
+    "firstName": "Vārds",
+    "lastName": "Uzvārds",
+    "message": "Ziņojums",
+    "marketing": "Sūtiet man jaunumus un piedāvājumus e-pastā. Varu atteikties jebkurā brīdī.",
+    "send": "Nosūtīt ziņojumu",
+    "success": "Paldies! Jūsu ziņojums ir nosūtīts.",
+    "invalidEmail": "Lūdzu, ievadiet derīgu e-pasta adresi.",
+    "failed": "Jūsu ziņojumu neizdevās nosūtīt. Lūdzu, pēc brīža mēģiniet vēlreiz.",
+    "requiredField": "Šis lauks ir obligāts.",
+    "tooLong": "Šis ir pārāk garš."
+  }
+}

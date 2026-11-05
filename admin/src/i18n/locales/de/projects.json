@@ -519,7 +519,21 @@
       "published": "Veröffentlicht",
       "archived": "Archiviert",
       "draft": "Entwurf"
-    }
+    },
+    "linkExisting": "Dokument oder Ordner verknüpfen",
+    "selectDocument": "Dokument oder Ordner",
+    "link": "Verknüpfen",
+    "cancelLink": "Abbrechen",
+    "noBoardAccess": "Dieses Board hat keinen Zugriff.",
+    "copyWarning": "Eine Kopie von „{{name}}“ im Projekt dieses Tickets erstellen? Alle mit Zugriff auf das Projekt können die Kopie lesen. Sie enthält den aktuellen Inhalt, einschließlich der Dateien in einem Ordner. Spätere Änderungen am Original und dessen Versionsverlauf werden nicht übernommen.",
+    "makeCopy": "Kopie erstellen",
+    "copying": "Wird kopiert…",
+    "copyError": "Die Kopie konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+    "linkError": "Der Dokumentlink konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
+    "loadLinksError": "Verknüpfte Dokumente konnten nicht geladen werden.",
+    "linkUnavailable": "Nicht verfügbar",
+    "linked": "Verknüpft",
+    "removeLink": "Verknüpfung zu {{name}} entfernen"
   },
   "taskFields": {
     "noOptions": "Noch keine Optionen.",

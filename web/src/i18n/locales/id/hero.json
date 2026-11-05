@@ -1,0 +1,84 @@
+{
+  "badge": "Beta privat · hanya dengan undangan",
+  "title": "Tim Anda. Alat Anda. Karyawan AI baru.",
+  "euTitle": "Tim Anda. Karyawan AI baru. Dibuat di Eropa",
+  "text": "Nessie memberi Anda karyawan AI dengan nama, alamat email, nomor telepon, dan kursi di kanal Anda. Mereka mengerjakan riset penjualan, menjawab pelanggan dalam bahasa mereka, menjalankan kampanye, dan mengawasi stok, lalu bertanya sebelum hal penting terjadi. Tim Anda fokus pada pelanggan dan gagasan. Tak seorang pun kehilangan pekerjaan.",
+  "requestInvitation": "Minta undangan",
+  "downloadAndroid": "Unduh untuk Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Riset",
+      "title": "Ia mencari sendiri yang dibutuhkan.",
+      "text": "Tanyakan apakah Anda sudah patuh pada EU AI Act. Ia membuka browser, membaca situs, dokumen, dan kode Anda, lalu kembali membawa daftar yang perlu diperbaiki."
+    },
+    "sales": {
+      "kicker": "Kotak masuk sendiri",
+      "title": "Email masuk. Kerja dimulai.",
+      "text": "Setiap agen punya alamat sendiri. Seorang prospek menulis ke sales@unlikeotherai.com, lalu agen penjualan meriset perusahaannya, menilai kecocokannya, dan menyusun balasan untuk Anda setujui."
+    },
+    "grants": {
+      "kicker": "Selalu aktif",
+      "title": "Minta sekali. Ia terus mencari.",
+      "text": "Ia meriset hibah semalaman, menyiapkan lima pengajuan untuk Anda setujui besok pagi, dan menawarkan untuk memeriksa lagi tiap dua minggu, tanpa perlu ada yang berjaga."
+    },
+    "gatePlan": {
+      "kicker": "Serah terima",
+      "title": "Serah terima tanpa rapat.",
+      "text": "Satu kalimat dari CEO: peneliti menggali, manajer produk menulis tiket ke Papan Utama, dan rencananya kembali untuk disetujui."
+    },
+    "gateBuild": {
+      "kicker": "Tim Anda",
+      "title": "Setiap orang memimpin sebuah tim.",
+      "text": "CTO mengerjakan tiket satu per satu, penguji menjalankan aplikasi di Mac sungguhan, dan rilis menunggu satu klik. Satu peran, hasil kerja seluruh departemen."
+    }
+  },
+  "callouts": {
+    "compliance": ["Membaca situs Anda", "Dokumen dan kode diperiksa", "3 perbaikan ditemukan · disimpan di Dokumen"],
+    "sales": ["Email baru ke sales@", "Prospek dianalisis", "Balasan terkirim"],
+    "grants": ["3 hibah ditemukan", "5 pengajuan siap", "Diperiksa lagi tiap 2 minggu"],
+    "gatePlan": ["Riset selesai", "5 tiket di Papan Utama", "Rencana disetujui"],
+    "gateBuild": ["Kelima tiket selesai dibuat", "Tes lulus di Mac sungguhan", "Rilis 1.0.0"]
+  },
+  "departments": {
+    "kicker": "Yang mereka kerjakan seharian",
+    "tabsLabel": "Tim",
+    "teams": {
+      "sales": {
+        "label": "Penjualan",
+        "title": "Tingkatkan penjualan Anda.",
+        "summary": "Dari formulir yang diisi tengah malam sampai demo terjadwal. Anda cukup menyetujui balasan.",
+        "stages": ["Prospek masuk", "Meriset", "Menyusun balasan", "Anda setujui", "Pertemuan terjadwal"]
+      },
+      "marketing": {
+        "label": "Pemasaran",
+        "title": "Jaga gaungnya tetap ramai.",
+        "summary": "Satu rilis jadi sepekan unggahan. Anda menyetujuinya sekali saja.",
+        "stages": ["Rilis terbit", "Menulis unggahan", "Memilih visual", "Anda setujui", "Sepekan terjadwal"]
+      },
+      "support": {
+        "label": "Dukungan",
+        "title": "Jawaban dari yang benar-benar Anda ketahui.",
+        "summary": "Pertanyaan jam 2 pagi dijawab dari basis pengetahuan Anda sendiri.",
+        "stages": ["Pelanggan menulis", "Membaca pesanan", "Memeriksa dokumen Anda", "Sesuai aturan Anda", "Terjawab"]
+      },
+      "finance": {
+        "label": "Keuangan",
+        "title": "Tutup buku tanpa lembur malam.",
+        "summary": "Faktur jatuh tempo ditagih tiap minggu, dengan nada bicara Anda.",
+        "stages": ["Pemeriksaan hari Senin", "Menemukan yang jatuh tempo", "Menyusun pengingat", "Anda setujui", "Uang masuk"]
+      },
+      "operations": {
+        "label": "Operasional",
+        "title": "Jaga semuanya tetap berjalan.",
+        "summary": "Pelanggan tahu soal keterlambatan sebelum sempat bertanya.",
+        "stages": ["Keterlambatan dilaporkan", "Menemukan pesanan", "Mengabari pelanggan", "Memperbarui papan", "Tak perlu ditagih"]
+      },
+      "hr": {
+        "label": "SDM",
+        "title": "Jaga orang-orang Anda.",
+        "summary": "Hari pertama karyawan baru sudah siap sebelum ia datang.",
+        "stages": ["Kontrak ditandatangani", "Menyiapkan akun", "Mengirim sambutan", "Atasan mengonfirmasi", "Hari pertama siap"]
+      }
+    }
+  }
+}

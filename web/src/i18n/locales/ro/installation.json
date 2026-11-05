@@ -1,0 +1,134 @@
+{
+  "needs": {
+    "heading": "Ce trebuie să aveți înainte să începeți",
+    "intro": "Nessie este un monorepo pnpm de servicii Node, plus două pachete statice. Indiferent de felul în care îl rulați, aceleași patru lucruri trebuie să existe mai întâi.",
+    "items": [
+      "<strong>PostgreSQL cu <code>pgvector</code>.</strong> Nu este opțional și nu poate fi înlocuit — migrările rulează <code>CREATE EXTENSION vector</code> și creează coloane <code>vector(1024)</code>. Producția rulează <code>pgvector/pgvector:pg17</code>.",
+      "<strong>Node 22 și pnpm.</strong> Fiecare Dockerfile din <code>infrastructure/docker/</code> se bazează pe <code>node:22-slim</code>, iar depozitul își fixează managerul de pachete în <code>package.json</code>-ul din rădăcină (<code>pnpm@10.22.0</code>).",
+      "<strong>Un endpoint de model compatibil OpenAI și o cheie pentru el.</strong> Agenții și embedding-urile trec amândoi prin el. Vedeți „Configurarea inferenței” mai jos.",
+      "<strong>Stocare de obiecte compatibilă S3</strong>, pentru orice implementare care nu este cea locală de dezvoltare. Încărcările pe discul local sunt refuzate în afara modului <code>local</code>, iar acest refuz este o eroare la pornire, nu o pornire degradată — vedeți „Pe o singură mașină sau într-un cloud administrat”."
+    ],
+    "tooling": "Docker și un proxy invers sunt necesare pentru calea cu containere descrisă mai jos, iar un domeniu și TLS pentru orice este accesibil din internet.",
+    "sizingGap": "Dimensionarea hardware — numărul minim de procesoare, memorie și spațiu pe disc pentru un anumit număr de persoane — nu este menționată nicăieri în depozit, deci nici această pagină nu o menționează."
+  },
+  "components": {
+    "heading": "Componentele și modul în care se îmbină",
+    "columns": {
+      "component": "Componentă",
+      "whatItIs": "Ce este",
+      "ingress": "Acces din exterior"
+    },
+    "yes": "Da",
+    "no": "Nu",
+    "objectStorageName": "Stocare de obiecte",
+    "rows": {
+      "admin": "Interfața produsului — un pachet static construit cu Vite și servit de nginx.",
+      "api": "API-ul HTTP/WebSocket Fastify. Fiecare client vorbește doar cu acesta.",
+      "gateway": "Un releu opțional de notificări push pentru APNs și FCM. Este oprit, dacă nu îl activați în mod deliberat.",
+      "objectStorage": "Atașamente, avatare și fișiere din baza de cunoștințe. Compatibilă S3; în producție se folosește MinIO.",
+      "postgres": "Baza de date, coada de sarcini și magistrala în timp real — toate trei.",
+      "web": "Site-ul public. Static, opțional și neimplicat în rularea produsului.",
+      "worker": "Orchestrarea agenților și rulările în fundal. Interoghează coada de sarcini și nu leagă niciun port."
+    },
+    "oneImage": "API-ul și worker-ul sunt <strong>o singură imagine</strong>. Cele două pachete sunt strâns legate, deci <code>Dockerfile.app</code> construiește întreaga echipă o singură dată, iar containerul worker suprascrie comanda cu <code>node worker/dist/index.js</code>. În modul <code>local</code> nu există deloc container worker: API-ul rulează worker-ul încorporat în propriul proces.",
+    "noRedis": "<strong>Nu există Redis.</strong> Coada de sarcini și transportul în timp real se bazează pe Postgres, din decizie, nu din omisiune — arborele Google Cloud șterge modulele Pub/Sub și Redis din același motiv.",
+    "ports": {
+      "heading": "Porturi",
+      "local": "În dezvoltarea locală, API-ul rulează implicit pe <code>5454</code>, iar interfața de administrare pe <code>5455</code>. O copie de lucru își poate lua propria pereche setând <code>NESSIE_API_PORT</code> și <code>NESSIE_ADMIN_PORT</code>, în mediu sau în fișierul <code>.env</code> al depozitului; toate uneltele din depozit, inclusiv suitele de teste în browser, citesc aceleași două valori. Alegeți perechea înainte de pornire și păstrați-o: mutarea unui serviciu aflat în execuție pe alt port face ca interfața de administrare să comunice cu un API greșit.",
+      "production": "Producția este altceva și nu este modificată de această regulă. Containerul API ascultă intern pe <code>5554</code> (fixat cu <code>NESSIE_API_PORT</code>), iar releul push pe <code>5556</code>, ambele în spatele proxy-ului invers."
+    }
+  },
+  "development": {
+    "heading": "Rularea pe o singură mașină, pentru dezvoltare",
+    "intro": "Depozitul include un fișier Compose cu doar o bază de date, iar atât îi trebuie bucla de lucru locală.",
+    "afterInstall": "Acest container publică Postgres pe <code>55432</code>, cu utilizatorul, parola și baza de date numite toate <code>nessie</code>. Puneți șirul de conectare într-un <code>.env</code> în rădăcina depozitului — scriptul de dezvoltare al API-ului îl citește — apoi aplicați migrările și construiți worker-ul o dată, pentru că în modul local API-ul încarcă worker-ul din <code>dist</code>-ul construit:",
+    "afterEnv": "<code>pnpm dev</code> rulează API-ul și interfața de administrare în paralel, cu reîncărcare la cald, pe porturile 5454 și 5455. Verificați că API-ul a răspuns la <code>GET /api/health</code>."
+  },
+  "postgres": {
+    "heading": "Postgres și cerința pgvector",
+    "extensions": "Trei extensii sunt create chiar de migrări — <code>vector</code>, <code>pg_trgm</code> și <code>pgcrypto</code> — deci rolul care le rulează trebuie să aibă voie să creeze extensii. Pe un Postgres administrat, acesta este lucrul de verificat înaintea tuturor celorlalte.",
+    "vectorWidth": "Lățimea vectorilor face parte din schemă, nu este o setare. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> și <code>knowledge_page_chunks.embedding</code> sunt coloane <code>vector(N)</code>, iar <code>N</code> este declarat o singură dată ca <code>EMBEDDING_DIMENSIONS</code> în <code>packages/schemas/src/embedding.ts</code> — în prezent 1024, lățimea nativă a modelului de embedding folosit în producție. Fiecare cerere de embedding trimite această lățime, deci un furnizor care ar răspunde cu o altă lățime eșuează zgomotos, în loc să scrie vectori pe care baza de date îi respinge. Trecerea la un model de embedding de altă lățime înseamnă editarea acestei constante, scrierea unei migrări care redefinește tipul celor trei coloane și recalcularea embedding-urilor: vectorii de lățimi diferite nu se pot converti, deci migrarea îi setează pe NULL în loc să îi trunchieze.",
+    "sharedNetwork": "Dacă rulați Nessie lângă alte aplicații pe o rețea Docker comună, dați containerului bazei de date un nume distinct. Serviciul Compose al proiectului se numește <code>nessie-postgres</code> și niciodată <code>postgres</code>, pentru că numele serviciului devine un alias DNS pe rețeaua comună, iar o coliziune face ca <code>postgres:5432</code> să distribuie în rotație între două baze de date."
+  },
+  "configuration": {
+    "heading": "Configurarea",
+    "layers": "Configurarea la rulare este stratificată: un fișier <code>nessie.config.json</code> montat în mod read-only în API și în worker, peste care se suprapun variabilele de mediu. Corespondența dintre cele două este <code>ConfigEnvMap</code> din <code>packages/config</code>, care este lista de referință.",
+    "mode": "<code>NESSIE_MODE</code> alege forma implementării: <code>local</code> (implicit și calea dezvoltatorului), <code>hosted</code> sau <code>selfHosted</code> — valoarea setată de o instalare găzduită de dvs. Dezactivează autentificarea de dezvoltare și cere o listă permisă CORS.",
+    "tableIntro": "Acestea sunt setările fără de care o implementare <code>selfHosted</code> nu pornește sau nu funcționează:",
+    "columns": {
+      "variable": "Variabilă",
+      "why": "De ce"
+    },
+    "rows": {
+      "authSecret": "32 de octeți în hex (<code>openssl rand -hex 32</code>). Semnează sesiunile și tokenurile de inițializare. Pornirea eșuează fără el în afara modului <code>local</code>, iar trebuie să fie aceeași valoare pe fiecare replică și între implementări, altfel fiecare sesiune moare la fiecare lansare.",
+      "cors": "Originea interfeței de administrare. Administrarea și API-ul sunt origini separate, iar API-ul trebuie să includă în lista permisă originea pe care o servește.",
+      "database": "Șirul de conectare la Postgres.",
+      "keyRing": "Un inel de chei JSON și eticheta care selectează rădăcina activă, obligatorii în afara modului <code>local</code>. Este o rădăcină <em>separată</em> de secretul de semnare — inelul criptează fiecare secret durabil pe care îl stochează Nessie. Nu le folosiți una drept cealaltă.",
+      "model": "Unde merge inferența. Vedeți mai jos.",
+      "publicUrls": "Folosite pentru a emite URI-urile de redirecționare OAuth în afara unei cereri HTTP. Fără prima, API-ul aruncă o eroare în momentul cererii.",
+      "storage": "Trebuie să fie <code>s3</code>. <code>filesystem</code> este implicit și este refuzat în modurile <code>hosted</code> și <code>selfHosted</code>, deci o implementare care nu setează nimic aici nu pornește, în loc să scrie încărcările pe un disc la care niciun alt container nu are acces."
+    },
+    "example": "<code>infrastructure/compose/.env.prod.example</code> are forma exactă a tuturor, cu blocurile opționale — stocarea de obiecte, seiful de secrete, SSO, e-mailul conectat — comentate la locul lor. Catalogul complet, cu fiecare setare opțională, se află în <code>docs/deployment/configuration.md</code>."
+  },
+  "compose": {
+    "heading": "Implementarea cu Docker Compose",
+    "intro": "Copiați <code>.env.prod.example</code> în <code>.env</code> lângă <code>docker-compose.prod.yml</code> și completați-l, apoi porniți baza de date, construiți, migrați și porniți serviciile. Ordinea contează: migrările și datele inițiale (seed) rulează pe o bază de date deja pornită, înainte ca vreun serviciu să deservească.",
+    "lint": "Dockerfile-urile de producție rulează lint-ul fiecărui pachet înainte să îl construiască, deci o eroare de lint este o eroare de construire.",
+    "reconcile": {
+      "heading": "Pasul reconcile nu este opțional",
+      "body": "<code>reconcile</code> populează regulile de politică implicite ale fiecărei organizații și completează retroactiv permisiunile pentru instrumentele MCP protejate și pentru Personal Assistant. API-ul făcea asta înainte la pornire, pe fiecare replică; acum se conectează, ascultă și nu face nimic altceva, deci <strong>fără acest pas, prima organizație nu are reguli de politică, iar fiecare legare a unui agent este refuzată</strong>. Este idempotent, deci rularea lui la fiecare implementare nu costă nimic — iar o actualizare aplicată manual trebuie să-l ruleze și ea."
+    }
+  },
+  "firstOwner": {
+    "heading": "Primul cont de proprietar",
+    "intro": "O instalare <code>selfHosted</code> nouă nu are utilizatori, deci API-ul generează un token de inițializare de unică folosință și înregistrează un URL de configurare. Tokenul trăiește în Postgres, nu într-un proces, astfel încât fiecare replică este de acord asupra lui.",
+    "open": "Deschideți <bootstrapUrl/> și creați contul de proprietar. Tokenul expiră după 15 minute; reporniți serviciul API ca să generați unul nou.",
+    "sso": "<strong>Dacă configurați SSO, nu există deloc pas de inițializare.</strong> Modul de inițializare este suprimat în momentul în care este activat un furnizor extern de autentificare — altfel ar prelua ecranul de autentificare — iar prima persoană care se autentifică prin SSO inițializează echipa implicită și devine proprietarul ei."
+  },
+  "inference": {
+    "heading": "Configurarea inferenței",
+    "chat": "Chatul este compatibil OpenAI. <code>NESSIE_MODEL_BASE_URL</code> este endpoint-ul, <code>NESSIE_MODEL_API_KEY</code> tokenul de autentificare, iar <code>NESSIE_MODEL_PROVIDER</code> numește adaptorul — Nessie are adaptoare compilate pentru <code>openai</code>, <code>kimi</code> și <code>deepseek</code>, iar orice altceva trece prin conectorul generic compatibil OpenAI. <code>NESSIE_MODEL_NAME</code> setează modelul implicit al implementării, pe care îl depășește selecția de model a fiecărui agent.",
+    "embeddings": "<strong>Embedding-urile sunt rutate separat</strong>, pentru că furnizorul de chat s-ar putea să nu le ofere deloc — DeepSeek, de exemplu, nu are endpoint pentru embedding-uri. Fiecare câmp <code>NESSIE_EMBEDDING_*</code> nesetat moștenește furnizorul de chat, deci o implementare care nu setează niciunul calculează embedding-urile prin endpoint-ul de chat. Setați <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> și, pe un proxy care rutează după serviciu, segmentul de serviciu, atunci când furnizorul de chat nu poate calcula embedding-uri. Greșeala aici eșuează discret, nu zgomotos: recuperarea din memorie și căutarea în baza de cunoștințe trec pe un canal lexical și își văd mai departe de treabă, iar în jurnal apare <code>kb_search: query embedding failed</code>.",
+    "accounting": "Contabilizarea proprie a cheltuielilor Nessie — registrul de tokeni pe organizație și poarta de buget — nu depinde de endpoint-ul către care îl îndreptați și funcționează identic indiferent dacă atribuirea semnată per apel este configurată sau nu."
+  },
+  "signIn": {
+    "heading": "Autentificarea",
+    "intro": "Nessie autentifică persoanele prin UnlikeOtherAI, care administrează și structura organizațiilor și a echipelor. Pagina de autentificare din administrare afișează un singur buton „Login / Register”.",
+    "flow": "Integrarea este un flux bazat pe config-JWT, nu pe OIDC standard: API-ul servește un document de configurare JWT semnat RS256 la <code>GET /api/auth/sso/config</code> și JWKS-ul corespunzător la <code>GET /.well-known/jwks.json</code>, ambele pe gazda API-ului. Punerea în funcțiune este o secvență făcută o singură dată — generați o pereche de chei RSA-2048 și setați <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> și <code>UOA_CONTACT_EMAIL</code>; apăsați o dată butonul, ceea ce deschide o cerere de integrare; așteptați aprobarea, care trimite un link de unică folosință la adresa de contact, cu secretul clientului; setați <code>UOA_CLIENT_SECRET</code> și reporniți API-ul. <code>kid</code> trebuie să fie unic pentru fiecare domeniu."
+  },
+  "domain": {
+    "heading": "Punerea în spatele unui domeniu, cu TLS",
+    "origins": "O implementare servește trei nume: site-ul public, interfața de administrare și API-ul. <strong>Originile administrării și ale API-ului nu sunt interschimbabile.</strong> <code>Dockerfile.admin</code> încorporează <code>VITE_API_BASE_URL</code> în pachet la momentul construirii, deci fiecare artefact de administrare construit — inclusiv o versiune desktop care îl include — trebuie construit pentru originea API-ului. Dacă îl construiți pentru originea proprie a administrării, <code>/api/auth/providers</code> se rezolvă către shell-ul HTML al administrării, iar autentificarea rămâne blocată la „Loading providers...”.",
+    "proxy": "Producția termină TLS la Caddy, care obține certificate pentru fiecare nume de gazdă prin HTTP-01 și nu are nevoie de un plugin de furnizor DNS pentru asta. Îndreptați proxy-ul către containerele de administrare și de site pe portul 80 și către API pe portul său intern.",
+    "hops": "Setați <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> la numărul de proxy-uri din fața API-ului — 1 în spatele unui singur proxy invers. Implicit este <code>0</code>, care ignoră complet <code>X-Forwarded-For</code>. Aceasta este o singură decizie cu două consecințe: ea stabilește și cheia limitelor de rată pentru autentificare, deci o valoare prea mică face ca fiecare client să împartă găleata proxy-ului, iar una prea mare permite unui client să-și falsifice propria adresă. Greșiți spre valori mici și măsurați.",
+    "subdomains": "Servirea fiecărei organizații și fiecărei echipe pe propriul subdomeniu este posibilă și dezactivată implicit. Este reglementată de <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>: dacă nu este setată, organizațiile nu sunt rutate deloc după numele gazdei, iar poarta de emitere a certificatelor, <code>NESSIE_TLS_CHECK_KEY</code>, refuză totul cât timp nu este setată — ceea ce este setarea corectă implicită pentru o implementare care nu folosește această funcție.",
+    "health": {
+      "heading": "Verificări de sănătate",
+      "columns": {
+        "endpoint": "Adresă",
+        "question": "Întrebarea la care răspunde"
+      },
+      "rows": {
+        "alive": "Procesul este în funcțiune? Eșuează doar după ce a început golirea.",
+        "ops": "Cum merge implementarea? Un raport pentru o persoană — semnalele heartbeat ale worker-ilor, adâncimea cozii, sarcinile eșuate definitiv — nu o sondă.",
+        "ready": "Poate această replică să primească cereri noi? Aceasta este cea spre care trebuie îndreptat un echilibrator de sarcină."
+      },
+      "drain": "La <code>SIGTERM</code>, API-ul își încheie cererile în curs, în loc să se oprească pe loc. <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> limitează această golire și este implicit 25 de secunde; păstrați-o sub perioada de grație pe care o oferă orchestratorul containerului, altfel runtime-ul oprește procesul mai întâi și golirea nu folosește la nimic."
+    }
+  },
+  "upgrading": {
+    "heading": "Actualizarea",
+    "steps": "O actualizare înseamnă <code>prisma migrate deploy</code> pe baza de date existentă, apoi datele inițiale (seed), apoi <code>reconcile</code>. Aceleași patru comenzi ca la prima implementare.",
+    "tested": "Calea este testată pe traseul pe care îl parcurge de fapt cine își găzduiește singur Nessie, nu pe o bază de date nouă: CI restaurează o copie luată cu douăzeci de migrări în urmă, o migrează până la versiunea curentă, validează schema și rulează o verificare de funcționare (smoke) pe tabelele de bază. Orice versiune din fereastra de compatibilitate de după ea este o sursă de actualizare dovedită. Folderele de migrare sunt imutabile după ce au fost înregistrate, iar un pas de lint oprește build-ul dacă unul dintre ele este redenumit, renumerotat, șters sau modificat, pentru că toate patru strică <code>migrate deploy</code> pentru o bază care a înregistrat deja rândul vechi.",
+    "parked": "<strong>O migrare eșuată blochează fiecare implementare care urmează.</strong> <code>migrate deploy</code> se oprește la primul eșec și refuză fiecare migrare ulterioară cu <code>P3009</code>, deci instalarea rămâne pe versiunea veche până când cineva o deblochează manual. Propria producție a proiectului a respins o zi întreagă fiecare implementare în acest fel. Deblocarea presupune confirmarea faptului că migrarea eșuată chiar s-a derulat înapoi — niciunul dintre obiectele pe care le creează nu ar trebui să existe, iar ce modifică ar trebui să fie încă în forma originală — și abia apoi marcarea ei drept derulată înapoi. O migrare aplicată pe jumătate nu este un candidat.",
+    "backupGap": "Backup-ul și restaurarea pentru implementarea Compose găzduită de dvs. nu sunt documentate în depozit, deci această pagină nu descrie o procedură pentru ele."
+  },
+  "scaling": {
+    "heading": "Pe o singură mașină sau într-un cloud administrat",
+    "proven": "Calea Docker Compose pe o singură gazdă, descrisă mai sus, este cea dovedită: aceasta rulează producția proprie a proiectului, pe un singur server, cu baza de date, stocarea de obiecte, API-ul, worker-ul, administrarea și site-ul ca containere în spatele unui proxy invers comun.",
+    "enforced": "Trecerea dincolo de o singură mașină schimbă trei lucruri, toate impuse, nu doar recomandate. În afara modului <code>local</code>, Nessie rulează API-ul și worker-ul ca procese separate și în mai multe copii ale fiecăruia, deci orice capabilitate care presupune că un proces deține discul mașinii este refuzată: stocarea de obiecte pe sistemul de fișiere (eroare la pornire), șabloanele de mediu de execuție cu furnizorul <code>docker</code> (fără efect, iar provizionarea eșuează zgomotos) și instrumentele încorporate <code>file_read</code>, <code>file_write</code> și <code>file_glob</code> (un rezultat de instrument eșuat, pe care agentul îl poate citi). Fiecare refuz numește setarea, modul și ce să folosiți în schimb.",
+    "cloud": "Pentru un cloud administrat, depozitul conține un arbore Terraform în <code>infrastructure/terraform/</code>, destinat Google Cloud: API-ul ca serviciu Cloud Run cu un minim de o instanță — ține un client persistent Postgres <code>LISTEN</code> și rulează sweep-uri de întreținere, deci scalarea la zero oprește livrarea în timp real — worker-ul ca pool de worker-i Cloud Run, pentru că nu leagă niciun port și un Service nu ar deveni niciodată gata, un job de migrare care condiționează fiecare lansare, Cloud SQL pentru PostgreSQL 17 și un bucket GCS accesat prin backend-ul compatibil S3.",
+    "unwalked": "<strong>Calea aceea este scrisă, dar nu a fost parcursă.</strong> Depozitul o spune direct, și o spune și această pagină: nu există un proiect Google Cloud pentru ea, nimic din arbore nu a fost planificat sau aplicat pe un proiect real, calea de încărcare multiparte către GCS nu este testată pe un bucket real, tipul de resursă pool de worker-i nu este validat, iar numărul de salturi de proxy de încredere din ea este o valoare provizorie, care trebuie măsurată, nu o măsurătoare. Administrarea și site-ul public nu sunt deloc modelate acolo. Tratați-o ca pe un punct de plecare pe care îl verificați, nu ca pe o implementare suportată.",
+    "dataPage": "Unde trăiesc datele unei implementări, ce păstrează software-ul și ce nu păstrează în mod deliberat face obiectul unei pagini separate: <eu>Realizat în UE și locul unde se află datele dvs.</eu>."
+  }
+}

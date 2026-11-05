@@ -7,7 +7,7 @@ import {
   type CrmCatalog, type CrmObject, type CrmRecord,
 } from '@nessie/schemas'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
-import { crmProfilePath, crmProfilesBase } from '../../../../facades/comms-crm/profiles'
+import { crmProfilesBase } from '../../../../facades/comms-crm/profiles'
 import { commsCrmKeys } from '../../../../facades/comms-crm/keys'
 import { crmRecordPath, crmScopeBase, useCrmIdentity } from '../../../../facades/comms-crm/records'
 import { Row, RowList } from '../../../shared/RowList'
@@ -185,7 +185,7 @@ export const CrmPersonAffiliations = ({ catalog, schema, record }: {
           </>}
         </QueryState>
       ) : <EmptyState action={<Link className="admin-button admin-button-secondary"
-        to={crmProfilePath(schema)}>{t('profiles.setup.title')}</Link>}>
+        to={`${crmRecordPath(schema, record.id)}?section=relationships`}>{t('personJournal.manageRelationships')}</Link>}>
         {t('profiles.affiliationHistory.unconfigured')}
       </EmptyState>}
     </div>

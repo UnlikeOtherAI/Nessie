@@ -80,9 +80,34 @@ the migration; new browser links never emit it.
 ## The address bar follows the switch — in a browser only
 
 `TenantRouterBootstrap` resolves the host before creating React Router with
-the selected team as its basename. `TenantHostGate` holds content until the
+the selected team as its basename. Only the router waits for it:
+`AuthSessionProvider` mounts above the bootstrap (`AppProvider.tsx`), so the
+session's startup `/api/auth/me`, snapshot paint or renewal runs in parallel
+with `/api/hosts/resolve`; an incoming handoff consumed before the router
+exists cleans the address with `history.replaceState`. `/api/hosts/resolve`
+and `/api/organizations/current` live in the session's QueryClient
+(`providers/session-query-client.ts`), never in a team generation's own, so
+each is fetched once per document. `TenantHostGate` holds content until the
 session and address agree. Missing membership, failed switches and unavailable
 lookups fail closed. A stalled public read offers retry after 30 seconds.
+
+The two answers it waits on are asked in parallel, not in turn. `GET
+/api/hosts/team` runs as soon as a bearer worth sending exists — beside
+`/api/auth/me`, never after it; an expired bearer waits for its renewal — on
+the session's own client (`createSessionReadClient`), so the content
+generation `/me` activates does not abort it; every session boundary still
+drops its answer. A named team the address opened is remembered per (origin,
+team path, person) in `localStorage` (`nessie.admin.tenant-teams`,
+`admin/src/lib/tenant-team-storage.ts`, 30 days, cleared with the bearer) and
+seeded into `tenantHostKeys.team(...)` once the person is known — from `/me`,
+or on a return visit from the session snapshot
+([authentication](../deployment-modes-and-auth-spec/authentication.md)). A
+return visit to the same address therefore mounts with neither read answered;
+both still run behind it, and their answers replace the seeds. The seed is a
+hint, never a verdict: a "no team" answer is never remembered, a failed read
+forgets the entry and is treated as today (unavailable, never a verified
+absence), and a seed never overwrites an answer already in the cache, such as
+a redeemed handoff's `tenantTeam`.
 
 `tenant-navigation.ts` is the single document-navigation policy. Team switches,
 invitation acceptance and team creation use it. A different team path replaces
@@ -111,6 +136,62 @@ The router removes it before redemption. The API checks exact Origin and cookie
 possession before ordinary UOA renewal. A rejected proof cannot fall back to an
 unrelated saved account. A 429 honors Retry-After, then obtains a fresh proof.
 See [the handoff verification guide](../testing/tenant-session-handoff.md).
+
+The sign-in chain carries its destination, so a browser does not spend an
+admitted request learning what the server already knows. One service
+(`api/src/services/browser-handoff.ts`) verifies and mints every proof:
+
+- `POST /api/auth/session` takes `browserHandoff: { targetUrl }`. When the UOA
+  exchange's live directory holds what the address names — a team host, a team
+  path on an organisation's address, an organisation root that is the person's
+  sole team there, or a root with several teams (the portal) — the response
+  carries `tenantHandoff: { url }`, the target with its proof fragment, bound to
+  the family the exchange just issued. Anything else (an unheld, malformed or
+  foreign target, UOA unavailable, a non-UOA sign-in) leaves the field out and
+  the client takes its existing path; the sign-in itself never fails over it.
+- `POST /api/auth/uoa/team` takes `browserHandoff: true` and answers
+  `tenantHandoff` for the switched team's path address on `/channels`, bound to
+  the session the switch rotated. A team with no address answers nothing.
+- The proof names the team it was verified for (`team`, absent for a portal or
+  an origin-only request on an organisation's address). Redeeming it, or a
+  landing entry, through `POST /api/auth/refresh` answers
+  `tenantTeam: { externalOrgId, externalTeamId }`. A direct handoff also signs
+  `teamPath` and returns it as `tenantTeamPath`: the exact organisation-path
+  prefix, an empty string for its root, or `null` for a team-specific hostname.
+  Only a hint matching the incoming path seeds the tenant's team
+  read instead of a second `GET /api/hosts/team`. Admission on the tenant is
+  unchanged: the app still renders only once the session is on that team.
+  The seed is keyed from the signed prefix, not the router's mutable bootstrap
+  state. Missing bindings and a changed path use ordinary `/api/hosts/team`
+  resolution. Origin-only proofs and canonical landing entries cannot seed an
+  unrelated organisation path.
+
+The browser side (`admin/src/lib/browser-handoff.ts`):
+
+- The callback completes on `/login` itself. `LoginRoute` shows the waiting card
+  instead of the form while `?code=` or `?error=` is in the address; there is no
+  separate completion route. When a validated tenant return is stored and the
+  browser is not a native shell, the exchange (ordinary or targeted) sends it as
+  `browserHandoff.targetUrl`. A `tenantHandoff` on that target's origin is
+  followed at once with `window.location.replace`, which also retires the spent
+  callback URL from history; the return is forgotten first. The session need not
+  already be on the target team: the destination's `TenantHostGate` switches as
+  it does for any arrival. Without the field, `TenantReturnHandoff`'s leaving
+  step runs as before.
+- A switcher pick (`useTeamSelect`) sends `browserHandoff: true` and lands on the
+  returned URL, skipping `/api/hosts/address` and `/api/auth/tenant-handoff`; on
+  the same origin it drops the proof and navigates to the clean path. Other
+  callers of `switchUoaTeam` do not ask for one. The attempt and its opening
+  card belong to `TeamOpeningProvider`, above the shell's content fence:
+  applying the switched session retires the old team's content and unmounts
+  the shell, so a switcher-owned attempt would be cancelled before it could
+  leave and the new team would render under the old address.
+- A redeemed proof's `tenantTeam` is written into
+  `tenantHostKeys.team(hostname, teamPath)` before the session applies, so the
+  gate's `useTenantTeam` is already answered. A portal redemption carries none
+  and the gate asks as before.
+- On `/login?return=…` the form shows at once; validation runs in the background
+  and only a signed-in session leaving for the return waits on it.
 
 Sign-in starts and completes at `nessie.works/login`; a verified tenant return
 preserves organisation and team selection. Interactive authorization must finish

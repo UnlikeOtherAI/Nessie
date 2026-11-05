@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "Komu: <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Re: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Čeká na vaše schválení",
+    "approve": "Schválit",
+    "approved": "Schváleno",
+    "decline": "Zamítnout"
+  },
+  "cost": {
+    "auditLog": "Auditní záznam"
+  }
+}

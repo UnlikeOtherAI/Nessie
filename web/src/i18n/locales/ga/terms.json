@@ -1,0 +1,115 @@
+{
+  "draft": "<strong>Is dréacht é seo.</strong> Déanann sé cur síos ar an gcaoi a n-oibríonn Nessie i ndáiríre sa lá atá inniu ann, ach níor athbhreithnigh dlíodóir é agus níor seoladh Nessie go fóill. Caith leis mar ráiteas rúin, ní mar chonradh críochnaithe.",
+  "parties": {
+    "heading": "1. Cé leis a bhfuil tú ag comhaontú",
+    "company": "Is é <strong>UnlikeOtherAI s.r.o.</strong>, cuideachta atá cláraithe i bPoblacht na Seice, a dhéanann Nessie. Sna téarmaí seo, ciallaíonn “sinn” agus “muid” an chuideachta sin, agus ciallaíonn “tú” an duine nó an eagraíocht a úsáideann Nessie."
+  },
+  "cloud": {
+    "heading": "2. Nessie Cloud a úsáid",
+    "scope": "Clúdaíonn na téarmaí seo Nessie Cloud: reáchtálaimid Nessie ar do shon, agus íocann tú táille mhíosúil linn."
+  },
+  "accounts": {
+    "heading": "3. Nessie Cloud: cuntais agus logáil isteach",
+    "sso": "Níl pasfhocail dá chuid féin ag Nessie Cloud. Logálann tú isteach trí <strong>UnlikeOtherAI SSO</strong>, an t-údarás a chinneann cé thú, cén eagraíocht a bhfuil tú i do bhall di agus cé na foirne a bhfuil tú iontu. Cruthaítear agus athraítear do chuntas, do phróifíl agus ballraíocht d’eagraíochta ansin, ní i Nessie.",
+    "consequences": "Tá trí iarmhairt phraiticiúla ag baint leis sin. Rialaíonn do riarthóirí in UnlikeOtherAI cé a fhéadann teacht ar do thionónta Nessie. Má bhainimid duine as sin, baintear a rochtain anseo freisin. Agus má dhúnann tú do chuntas UnlikeOtherAI, cailleann tú rochtain ar Nessie Cloud leis.",
+    "responsibility": "Tá tú freagrach as an méid a tharlaíonn faoi chuntais d’eagraíochta. Inis dúinn ag <contact>{{email}}</contact> má chreideann tú gur mí-úsáideadh cuntas."
+  },
+  "use": {
+    "heading": "4. Úsáid inghlactha",
+    "intro": "Pé úsáid a bhainfidh tú as Nessie, ní cheadaítear duit:",
+    "items": [
+      "an dlí a bhriseadh leis, nó é a úsáid chun cabhrú le duine eile an dlí a bhriseadh;",
+      "é a úsáid chun daoine a chrá, a chalaois, a phearsanú nó dochar a dhéanamh dóibh — lena n-áirítear gníomhaire a chur ag seoladh ríomhphoist a ligeann air gur duine eile é;",
+      "iarracht a dhéanamh teacht ar shonraí custaiméara eile, éalú as do thionónta, nó cur isteach ar an leithlisiú idir eagraíochtaí;",
+      "bosca ríomhphoist, féilire, freastalaí MCP nó aon chuntas eile a cheangal mura bhfuil údarás agat é sin a dhéanamh;",
+      "uirlisí gníomhaire a dhíriú ar bhonneagar nach bhfuil á rialú agat d’fhonn ionsaí a dhéanamh air nó ró-ualach a chur air;",
+      "Nessie Cloud a athdhíol nó a athbhrandáil, nó é a úsáid mar chúlchóras táirge iomaíoch."
+    ],
+    "credentials": "Déanann Nessie iarracht dintiúir a choinneáil amach as comhráite: diúltaíonn scanóir do theachtaireachtaí a bhfuil cuma orthu go bhfuil rún iontu, agus tairgeann sé an luach a stóráil i dtaisceadán ina n-ionad. Líon sábháilteachta is ea é sin, ní ráthaíocht. Is leatsa fós an fhreagracht as dintiúir a choinneáil amach as an gcomhrá."
+  },
+  "fees": {
+    "heading": "5. Táillí, billeáil agus cáin",
+    "intro": "Billeáiltear Nessie Cloud go míosúil. Seo iad na praghsanna foilsithe:",
+    "table": {
+      "columns": {
+        "what": "Cad é",
+        "price": "Praghas",
+        "counted": "Conas a chuntar é"
+      },
+      "rows": [
+        {
+          "what": "Daoine",
+          "price": "€3 in aghaidh an úsáideora / mí",
+          "counted": "In aghaidh gach úsáideora daonna i d’eagraíocht."
+        },
+        {
+          "what": "Stóras",
+          "price": "€10 in aghaidh an TB / mí",
+          "counted": "Bille amháin don fhoireann ar fad. Ní iolraítear é riamh faoi líon na n-úsáideoirí."
+        },
+        {
+          "what": "Fostaithe intleachta shaorga",
+          "price": "Gan táille suíocháin",
+          "counted": "Ní ghlacann gníomhairí suíochán, is cuma cé mhéad a chruthaíonn tú."
+        },
+        {
+          "what": "Tátal",
+          "price": "In aghaidh an chomhartha",
+          "counted": "Ní mhuirearaítear é ach nuair a ritheann gníomhaire ar mhúnlaí a sholáthraímid."
+        }
+      ]
+    },
+    "ownAccounts": "<strong>Is féidir leat do chuntais AI féin a thabhairt leat.</strong> Má cheanglaíonn tú cuntais AI a íocann tú astu cheana — síntiúis ina measc — ritheann do ghníomhairí orthu agus ní chuirimid aon mhuirear leis an tátal sin. Íocann tú le do sholáthraí go díreach, faoina théarmaí siúd. Má úsáideann tú na múnlaí a sholáthraímid ina ionad sin, billeáilimid in aghaidh an chomhartha.",
+    "ledger": "Taifeadann Nessie gach glao ar mhúnla i leabhar costais comharthaí: an soláthraí, an múnla, líon na gcomharthaí agus costas measta, briste síos de réir eagraíochta, foirne, tionscadail, cainéil, gníomhaire agus duine. Is air sin a bhunaítear muirir úsáide, agus is féidir leat é a fheiceáil.",
+    "billing": "Tá an bhilleáil féin in UnlikeOtherAI seachas laistigh de Nessie. Tá do ráiteas, do shíntiús agus do shonraí íocaíochta ann, agus próiseálann Stripe íocaíochtaí cárta. Níl aon sonraí cárta, síntiús ná sonrasc ag Nessie féin."
+  },
+  "data": {
+    "heading": "6. Do shonraí, agus cé leis iad",
+    "ownership": "<strong>Is leatsa d’ábhar i gcónaí.</strong> Is leatsa teachtaireachtaí, comhaid, doiciméid, tascanna, cumraíocht gníomhairí agus gach rud eile a chuireann tú isteach i Nessie. Ní éilímid úinéireacht air, agus ní dhíolaimid é.",
+    "processing": "Próiseálaimid é chun an tseirbhís a reáchtáil: chun é a stóráil agus a sheachadadh, chun é a sheoladh chuig an soláthraí múnla a bhfuil d’imlonnú cumraithe leis nuair a ritheann gníomhaire, chun é a innéacsú ionas gur féidir le gníomhairí agus le cuardach teacht air, agus chun an cosán iniúchta agus an leabhar costais a choinneáil a bhfuil an táirge tógtha timpeall orthu. Tá an méid a tharlaíonn do shonraí pearsanta, agus cé eile a láimhseálann iad, leagtha amach sa <privacy>bheartas príobháideachais</privacy>.",
+    "selfHosted": "Má óstálann tú féin é, níl aon chuid de againn. Tá sé ar do bhonneagar féin agus ní fheicimid riamh é."
+  },
+  "agents": {
+    "heading": "7. Fostaithe intleachta shaorga, agus an méid a bhfuil tú freagrach as",
+    "software": "Is bogearraí iad gníomhairí Nessie. Ní daoine iad, ní fostaithe iad agus ní comhairleoirí gairmiúla iad. Táirgeann siad aschur trí mhúnla teanga a chur ar fhiosrú, rud a chiallaíonn go bhféadfadh an t-aschur a bheith mícheart, easnamhach nó cumtha — agus mícheart ar bhealach a thugann le tuiscint go bhfuil muinín iomlán as.",
+    "responsibility": "<strong>Tá tú freagrach as an méid a dhéanann do ghníomhairí.</strong> Is tusa a chinneann cé na gníomhairí atá ann, cad a fhéadann siad a bhaint amach, cé na huirlisí atá acu, cé na boscaí ríomhphoist a fhéadann siad a úsáid, agus cad a ritheann gan duine ag féachaint air ar dtús. Tugann Nessie duit geataí formheasa a choinníonn gníomhartha tábhachtacha siar go dtí go nglacann duine leo, cosán iniúchta ar an méid a rinne gach gníomhaire agus ar an méid a diúltaíodh, agus scóipeáil in aghaidh an ghníomhaire ionas nach bhfeiceann gníomhaire ach na cainéil, na tionscadail agus na doiciméid a thug tú dó. Is leatsa an cinneadh an gcuireann tú na cosaintí sin ar siúl, agus cén áit a leagann tú an líne.",
+    "actions": "Is féidir le gníomhairí ríomhphost a sheoladh ó sheoladh fíor, freagra a thabhairt i mbosca ríomhphoist a cheangail tú, uirlisí seachtracha a ghlaoch agus gníomhú ar chórais eile. Nuair a dhéanann siad sin, is í d’eagraíocht féin atá ag gníomhú. Ná húsáid aschur gníomhaire d’aon rud dlíthiúil, leighis, airgeadais nó criticiúil ó thaobh sábháilteachta de gan duine cáilithe é a sheiceáil."
+  },
+  "availability": {
+    "heading": "8. Infhaighteacht agus tacaíocht",
+    "intro": "Ba mhaith linn go mbeadh Nessie Cloud iontaofa, agus b’fhearr linn a insint duit cad nach ndéanaimid a gheallúint ná rud a gheallúint nach bhfuilimid in ann a chomhlíonadh.",
+    "items": [
+      "<strong>Níl aon ghealltanas ama fónaimh ann.</strong> Ní fhoilsímid SLA ar bith agus ní dhlímid creidmheasanna seirbhíse.",
+      "Imlonnaímid athruithe ar Nessie Cloud go leanúnach. D’fhéadfaimis gnéithe a athrú, a chur leis nó a bhaint, agus d’fhéadfadh rud a bhfuil tú ag brath air oibriú ar bhealach difriúil tar éis nuashonraithe.",
+      "Braitheann codanna de Nessie ar sheirbhísí nach reáchtálaimid — soláthraithe múnlaí, soláthraithe ríomhphoist, soláthraithe brabhsálaí agus cuardaigh, féiniúlacht. Nuair a bhíonn ceann acu sin as feidhm nó nuair a dhiúltaíonn sé iarraidh, stopann an chuid sin de Nessie ag obair, agus ní féidir linn é a shocrú duit.",
+      "Tá tacaíocht ar fáil trí ríomhphost ag <contact>{{email}}</contact>."
+    ]
+  },
+  "warranties": {
+    "heading": "9. Barántais",
+    "disclaimer": "Maidir le Nessie Cloud, soláthraímid an tseirbhís le scil agus cúram réasúnta. Lasmuigh de sin, agus a mhéid a cheadaíonn an dlí, ní thugaimid aon bharántas: ní go mbeidh an tseirbhís gan bhriseadh ná saor ó earráidí, ní go gcomhlíonfaidh sí do riachtanais, agus ní go mbeidh aon rud a tháirgeann múnla AI tríd go beacht."
+  },
+  "liability": {
+    "heading": "10. Dliteanas",
+    "mandatory": "Ní chuireann aon rud anseo teorainn le dliteanas nach féidir teorainn a chur leis de réir an dlí — lena n-áirítear dliteanas as bás nó gortú pearsanta de dheasca faillí, agus as calaois.",
+    "exclusions": "Faoi réir sin, agus a mhéid a cheadaíonn an dlí, nílimid faoi dhliteanas as caillteanas indíreach, speisialta, teagmhasach nó iarmhartach, as brabúis, ioncam nó gnó caillte, ná as sonraí a chailleadh nó a thruailliú, fiú má dúradh linn go bhféadfadh an caillteanas tarlú."
+  },
+  "termination": {
+    "heading": "11. Foirceannadh",
+    "ending": "Is féidir leat stop de Nessie Cloud a úsáid am ar bith trí do shíntiús a chealú. Féadfaimid do rochtain a chur ar fionraí nó deireadh a chur léi má sháraíonn tú na téarmaí seo, má fhágtar táillí gan íoc, nó má éilíonn an dlí é. Nuair is réasúnta é a dhéanamh, inseoimid duit roimh ré agus tabharfaimid deis duit an scéal a cheartú.",
+    "discontinuation": "Má scoirimid de Nessie Cloud a thairiscint go hiomlán, tabharfaimid fógra duit agus tréimhse inar féidir leat do shonraí a bhaint amach."
+  },
+  "changes": {
+    "heading": "12. Athruithe ar na téarmaí seo",
+    "update": "Féadfaimid na téarmaí seo a nuashonrú. Nuair a théann athrú i bhfeidhm go substaintiúil ar chustaiméirí Nessie Cloud, inseoimid duit é sula dtagann sé i bhfeidhm, agus foilseofar an leagan nuashonraithe ar an leathanach seo agus a dháta leis. Mura nglacann tú le hathrú, is é do leigheas stop de Nessie Cloud a úsáid agus do shíntiús a chealú."
+  },
+  "law": {
+    "heading": "13. Dlí rialaithe agus dlínse",
+    "governing": "Rialaítear na téarmaí seo le dlí <strong>Phoblacht na Seice</strong>, agus tá dlínse eisiach ag cúirteanna Phoblacht na Seice ar aon díospóid a eascraíonn astu nó as d’úsáid de Nessie. Más tomhaltóir thú, ní bhaineann sé seo de aon chosaint atá agat faoi dhlí éigeantach na tíre ina gcónaíonn tú.",
+    "severability": "Má fhaightear nach bhfuil cuid ar bith de na téarmaí seo infheidhmithe, fanann an chuid eile i bhfeidhm."
+  },
+  "contact": {
+    "heading": "14. Teagmháil",
+    "write": "Scríobh chuig <contact>{{email}}</contact> faoi aon rud ar an leathanach seo."
+  }
+}

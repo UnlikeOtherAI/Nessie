@@ -1,0 +1,44 @@
+{
+  "intro": [
+    "Il-parti l-kbira ta’ jum ta’ bejgħ m’hijiex bejgħ. Hija t-tfassil tal-lista, il-kitba tal-ewwel messaġġ, it-tiftakir li tkompli tħares lejn il-klijent, u l-għarfien ta’ x’tagħmel il-kumpanija qabel it-telefonata. L-aġenti ta’ Nessie jieħdu ħsieb din il-parti. In-nies tal-bejgħ tiegħek jżommu l-parti li teħtieġ persuna: il-konversazzjoni ma’ min hu lest.",
+    "Għalhekk dan mhux biss iffrankar. Tim li ma jagħmilx aktar il-ħidma preparatorja tiegħu stess jitkellem ma’ aktar leads sħan f’jum milli kien jitkellem f’ġimgħa, u lead sħun li jiġi segwit fil-ħin jikkonverti. Żomm it-tim tal-bejgħ tiegħek; agħtih aġenti; ara kemm jiżdiedu l-konversazzjonijiet."
+  ],
+  "legwork": {
+    "title": "Il-ħidma preparatorja, magħmula mill-aġenti",
+    "items": [
+      "<strong>Listi ta’ leads mibnija mir-riċerka.</strong> Semmi suq — kull pub tal-birra artiġjanali fil-pajjiż, kull studju tal-arkitettura f’reġjun — u l-aġenti jaqraw direttorji, siti web u paġni soċjali u jibnu l-lista fis-CRM b’dak li kull prospett diġà jixtri.",
+      "<strong>L-ewwel kuntatt kif tagħżel int.</strong> SMS l-ewwel, email, telefonata min-numru tal-aġent stess. L-istrateġija tiġi miftehma man-nies tal-bejgħ tiegħek f’<code>#sales</code>, u kull lott joħroġ meta persuna tapprovah.",
+      "<strong>Segwiment li ma jiżloqx.</strong> Kull tweġiba tiġi mwieġba u kull skiet jiġi segwit fil-jum li tistabbilixxi. “Nistgħu nibagħtulek email bl-offerta tagħna?” issir l-offerta, mibgħuta meta l-prospett jgħid iva.",
+      "<strong>Offerti li jaqblu mal-istokk tiegħek.</strong> Qabel ma toħroġ offerta, l-aġent jaqra s-sistema tal-istokk tiegħek, u għalhekk qatt ma jwiegħed prodott li m’għadekx għandek.",
+      "<strong>Leads sħan jingħataw lin-nies.</strong> Hekk kif prospett jinteressa, l-aġent jgħaddi l-konversazzjoni lil bejjiegħ bl-istorja kollha, u joħroġ mit-triq."
+    ]
+  },
+  "research": {
+    "title": "Riċerka u monitoraġġ ta’ sejħiet għall-offerti",
+    "text": "Ċertu xogħol ma jinbigħx; jinstab. Għid lill-aġent tal-bejgħ tiegħek jirriċerka dak kollu madwar ir-Renju Unit u jagħmel hekk: iniżżel kull kunsill u żona amministrattiva, jimmappja l-portal tas-sejħiet għall-offerti ta’ kull wieħed, u jiċċekkjahom skont l-iskeda li tistabbilixxi, bil-<browsers>browser</browsers> tiegħu stess. Itlob li josserva wkoll l-akbar kumpaniji, u jaqra l-avviżi tagħhom għal kull ħaġa li se teħtieġ dak li tagħmel. Meta nhar it-Tnejn tidħol kumpanija tal-bini jew studju tal-arkitettura, is-sejħiet għall-offerti li jixirqilhom li toffri għalihom ikunu abbozzati u jistennew, u l-persuna responsabbli tapprova dawk li għandhom jiġu segwiti.",
+    "demo": {
+      "source": "Portali · 317-il kunsill",
+      "query": "is-sengħa tiegħek",
+      "found": [
+        "Leeds CC · estensjoni ta’ skola primarja",
+        "Bristol CC · rinnovazzjoni ta’ librerija",
+        "Kent CC · qafas ta’ 40 dar"
+      ],
+      "chip": "4 proposti abbozzati għat-08:00"
+    }
+  },
+  "people": {
+    "title": "In-nies tal-bejgħ tiegħek jibqgħu f’idejhom",
+    "text": "Nessie hija l-ewwel nett pjattaforma ta’ komunikazzjoni. L-istrateġija hija konversazzjoni bejn in-nies tal-bejgħ tiegħek u l-aġenti f’kanal, mhux issettjar. L-aġenti jipproponu lott; persuna tapprovah. Tweġiba li l-aġent mhux ċert dwarha titqajjem fit-thread. Meta xi ħadd jikkoreġi tweġiba darba, l-aġent ma jerġax jagħmel dak l-iżball. Ħadd mhu barra mill-ħarsa, u ħadd m’għandu bżonn jitlef xogħolu.",
+    "items": [
+      "Kull lott ta’ outreach u kull offerta tiġi approvata minn persuna.",
+      "Kull messaġġ li bagħat l-aġent jinsab fir-rekord tas-CRM u fit-thread, biex jaqrah kull min hu fit-tim.",
+      "Prospett li jitlob persuna jikseb waħda, bl-istorja sħiħa."
+    ]
+  },
+  "see": {
+    "title": "Ara kif jaħdem fil-qasam tiegħek",
+    "text": "Il-paġna tal-<brewery>birrerija</brewery> issegwi strateġija li tibda bl-SMS fuq kull pub tal-pajjiż; il-paġni tal-<architects>istudju tal-arkitettura</architects> u tal-<builders>bennej</builders> josservaw il-kunsilli u s-sejħiet għall-offerti; il-paġna tar-<recruiters>rekrutaġġ</recruiters> issib kandidati matul il-lejl. L-istess mekkaniżmi jaħdmu fuq is-<crm>CRM, in-numri tat-telefon u l-kaxxi tal-posta kondiviżi</crm>.",
+    "cta": "Itlob stedina"
+  }
+}

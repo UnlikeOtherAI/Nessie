@@ -1,3 +1,6 @@
+import { WIREFRAME_DESIGNER_SLUG } from '@nessie/team-admin'
+import { readContextView } from './context-state-store.js'
+import { authorizeContextSources } from './context-source-authority.js'
 import { createWorkerPersonReader } from '../person-displays.js'
 import { loadRunAlwaysSkills } from './run-skill-admission.js'
 import { loadRunSkillIndex } from './run-skill-index.js'
@@ -35,6 +38,9 @@ import {
 import { addedReplyRestriction } from './agent-message.js'
 import type { ConversationReader } from './conversation-arrivals.js'
 import { buildModelPrompt, loadConversation } from './prompt.js'
+import { buildAgentTodoFactsBlock } from './agent-todo-facts.js'
+import { measurePromptSections } from './run-timing-stages.js'
+import type { ProviderMessage } from '@nessie/runtime'
 import { buildOneOnOnePlanBlock } from './one-on-one-plan.js'
 import { viewerSatisfiesBasis } from '@nessie/runtime'
 import { openRunRequestedReads, resolveDisclosureViewer } from './disclosure-viewer.js'
@@ -163,7 +169,10 @@ export const prepareRunExecution = async (
   // recalling another assignment or the specialist's private DM defeats that isolation.
   // A customer's wake, and any untrusted event's wake, recalls nothing either:
   // what it answers from is what it reads through the tools it is allowed.
-  const recall = !ticketWorkRecallSkipped(payload.actorContext) && !context.run.delegationInvocationId
+  // Package editing has its own private thread and checkpoint; unrelated recall must not enter shared authoring.
+  const packageAuthoring = context.agent.systemManaged && context.agent.systemSlug === WIREFRAME_DESIGNER_SLUG
+  const recall = !packageAuthoring && !ticketWorkRecallSkipped(payload.actorContext)
+    && !context.run.delegationInvocationId
     && !admission.clientsReply && !admission.confined && !context.emailTriggerReply
   const privateTodoScope = privateTodoRecallScopeForTools(todoScope, context.channel.id, resolvedToolIds, context.agent)
   // Mail is not a Message row, so a run woken by email would otherwise see only
@@ -191,13 +200,20 @@ export const prepareRunExecution = async (
   // With the memory service set up for this agent, the person's card and what
   // was discovered join the same context (`retrieveRunRecall`).
   const recallAndMark = async () => {
+    context.memoryRecallLatencyMs = 0
     if (!recall) return { learnedContext: null, memories: [] }
+    const recallStarted = performance.now()
     const recalled = await retrieveRunRecall(deps, context, payload, input.prompt, liveEntitlements, {
       holdsProjectWriteTools: projectWriteRecall,
       privateTodoScope,
+      toolNames: new Set([...resolvedToolIds, ...mcpToolset.entries.map(entry => entry.exposedName),
+        ...executorToolset.handledNames]),
     })
+    context.memoryRecallLatencyMs = performance.now() - recallStarted
     const injectedRecallIds = recalled.memories.flatMap((memory) => memory.recallId ? [memory.recallId] : [])
-    if (injectedRecallIds.length > 0) await markRecallsInjected(injectedRecallIds, deps.searchConfig.pool)
+    if (injectedRecallIds.length > 0) {
+      await markRecallsInjected(injectedRecallIds, context.run.id, deps.searchConfig.pool)
+    }
     return recalled
   }
   // The checkpoint and approval reads are pure, so they wait beside recall.
@@ -234,8 +250,16 @@ export const prepareRunExecution = async (
         : null)
       : Promise.resolve(null),
   )
-  const memoryContext = [buildMemoryContext(memories), learnedContext]
-    .filter((part): part is string => Boolean(part)).join('\n\n') || null
+  // Recall already fitted both halves to the memory budget (`retrieveRunRecall`).
+  const memorySection = buildMemoryContext({ learned: learnedContext, memories })
+  // Timing measures the sections the budget touches by their exact bytes, so
+  // the per-call split survives the working view relabelling the transcript.
+  const measured = (messages: ProviderMessage[]): ProviderMessage[] => {
+    context.promptSections = measurePromptSections(messages, {
+      memory: memorySection.sections, todoFacts: buildAgentTodoFactsBlock(admission.todoFacts ?? null),
+    })
+    return messages
+  }
 
   // A checkpoint gets exactly the treatment the transcript gets, and for the
   // same reason: it is a carry-forward channel for another run's words. The
@@ -249,10 +273,24 @@ export const prepareRunExecution = async (
   // Withheld: the person resuming cannot reach the sources, so the run must not
   // answer them from it. Admitted: inherit, so the continuation's own reply is
   // restricted the way the interrupted one was.
-  const checkpoint = loadedCheckpoint
+  let checkpoint = loadedCheckpoint
     && !viewerSatisfiesBasis(loadedCheckpoint.basisScopes, viewer)
     ? null
     : loadedCheckpoint
+  if (checkpoint) {
+    // A narrative checkpoint may quote archived results as well as the current working view.
+    // Its old scope stamp alone cannot prove a forgotten memory is still readable.
+    const prior = await readContextView(deps.prisma, checkpoint.sourceRunId)
+    if (!prior) checkpoint = null
+    else {
+      try {
+        await authorizeContextSources(deps, payload, context, prior.sourceReceipts)
+        for (const receipt of prior.sourceReceipts) for (const version of receipt.versions) {
+          context.consumedSources.recordAdmittedVersion?.(version)
+        }
+      } catch { checkpoint = null }
+    }
+  }
   // Its note may also quote local program output, which its basis cannot say
   // (`loadCheckpointHostOutputScopes`); admitting it re-stamps that too.
   if (checkpoint) {
@@ -275,8 +313,9 @@ export const prepareRunExecution = async (
     projectOperatorToolIds,
     liveRequester,
     executorToolset,
-    initialMessages: buildModelPrompt(conversation, context, context.emailTriggerReply
-      ? `${input.prompt}\n\n${emailReplyConfinementPrompt(context.emailTriggerReply)}` : input.prompt, memoryContext, {
+    initialMessages: measured(buildModelPrompt(conversation, context, context.emailTriggerReply
+      ? `${input.prompt}\n\n${emailReplyConfinementPrompt(context.emailTriggerReply)}` : input.prompt,
+    memorySection.text, {
       interactive: payload.interactive,
       explicitGoalIntent,
       trigger: input.trigger,
@@ -295,6 +334,8 @@ export const prepareRunExecution = async (
         researchTools: mcpToolset.managedResearchToolNames,
         hasCardPost: resolvedToolIds.has('card_post'),
         hasWebSearch: resolvedToolIds.has('web_search'),
+        hasWebFetch: resolvedToolIds.has('web_fetch'),
+        hasCapabilityUse: resolvedToolIds.has(CAPABILITY_USE_TOOL_ID),
         isHandoffTurn: input.isHandoffTurn,
       },
       mailbox: {
@@ -336,14 +377,15 @@ export const prepareRunExecution = async (
       hasPlatformSkills,
       hasCapabilityWorkers: resolvedToolIds.has(CAPABILITY_USE_TOOL_ID),
       todoFacts: admission.todoFacts,
-      memory: { hasSave: resolvedToolIds.has('memory_save'), hasSearch: resolvedToolIds.has('memory_search') },
+      memory: { hasSave: resolvedToolIds.has('memory_save'), hasSearch: resolvedToolIds.has('memory_search'),
+        hasRead: resolvedToolIds.has('memory_read') },
       documents: admission.documentsHome
         ? {
           ...admission.documentsHome,
           toolIds: resolvedToolIds,
         }
         : undefined,
-    }),
+    })),
     mcpToolset,
     memories,
     resolvedToolIds,

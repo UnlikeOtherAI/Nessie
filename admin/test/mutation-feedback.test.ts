@@ -47,6 +47,7 @@ const MUTATE_CALL = /\.mutate(?:Async)?\(/
 const READS_ITS_OWN_ERROR = new RegExp([
   '\\bonError\\b', '\\bcatch\\b', '\\btoFormErrors\\b', '\\bformErrorMessage\\b',
   '\\bbillingActionErrorMessage\\b', '\\bsmsErrorMessage\\b', '\\buseAutosave\\b',
+  '\\.autosave\\.error\\b',
 ].join('|'))
 
 /**
@@ -66,10 +67,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     + 'verifies the failure beside the action and successful retry without a duplicate fallback toast.',
   'pages/admin/OrganizationSsoPage.tsx':
     'The UOA continuation renders open.isError through the existing FormError, with distinct reauthentication and unavailable messages.',
-  'components/features/comms/contact-forms/ContactFormScreen.tsx':
-    'Its one mutation is the rename, which useTitleRename autosaves; the refusal is read onto the SaveStatus line beside the title.',
-  'components/features/comms/newsletter/signup/SignupFormScreen.tsx':
-    'Its one mutation is the rename, which useTitleRename autosaves; the refusal is read onto the SaveStatus line beside the title.',
   'pages/admin/ModelChoicesPage.tsx':
     'Hands its write to ModelChoicesScreen, whose useAutosave reads the refusal onto the one SaveStatus line.',
   'pages/admin/ModelProfilesPage.tsx':

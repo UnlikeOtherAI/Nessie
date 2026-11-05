@@ -1,0 +1,1155 @@
+{
+  "page": {
+    "kicker": "Settore · {{label}}",
+    "cta": "Richiedi un invito",
+    "intro": "La situazione",
+    "day": "Una giornata tipo",
+    "tabs": "Ambiti di lavoro",
+    "next": {
+      "kicker": "Da solo",
+      "title": "Cosa fa dopo, senza che tu glielo chieda.",
+      "text": "Ogni scheda mostra una cosa che gli agenti fanno da soli in questo settore. Le parole sono quelle del mestiere; il meccanismo è lo stesso che ottiene ogni team Nessie."
+    },
+    "together": {
+      "kicker": "Resta una piattaforma di comunicazione",
+      "text": "Nessie è prima di tutto una piattaforma di chat: canali, thread, messaggi diretti e chiamate. Le tue persone e i tuoi agenti pianificano nelle stesse stanze, decidono insieme la strategia e vedono il lavoro degli altri. Nessuno resta fuori dal giro."
+    },
+    "suite": {
+      "title": "Su cosa si basa",
+      "text": "Le parti di Nessie su cui si appoggia questa pagina, ognuna spiegata nella sua pagina."
+    }
+  },
+  "items": {
+    "breweries": {
+      "intro": [
+        "Il problema di vendita di un birrificio non è la birra; è il lavoro di gambe. Ci sono migliaia di pub, ognuno vuole un primo messaggio, un follow-up, un campione e una telefonata, e le persone che dovrebbero versare alle degustazioni scrivono invece email a cui nessuno risponde.",
+        "Gli agenti di Nessie studiano ogni pub di birra artigianale del paese, capiscono quali sono adatti e aprono la conversazione come la sceglierebbero i tuoi venditori: prima un messaggio, poi un’email con l’offerta quando il pub risponde. Ogni follow-up parte in tempo. Prima che parta un’offerta, l’agente controlla il tuo magazzino, così non promette mai una botte che non hai più."
+      ],
+      "lines": {
+        "leads": {
+          "label": "Ricerca pub",
+          "title": "Ogni pub del paese, in una lista entro lunedì.",
+          "summary": "L’agente legge elenchi, mappe e i siti e le pagine social dei pub, e costruisce la lista con le birre che ognuno già serve.",
+          "stages": [
+            "Scegli la zona",
+            "Ricerca dei pub",
+            "Valutazione dell’adattamento",
+            "Nel CRM",
+            "Lista pronta"
+          ]
+        },
+        "outreach": {
+          "label": "Primo contatto",
+          "title": "Prima un messaggio, poi l’offerta, poi il follow-up. Senza dimenticanze.",
+          "summary": "Il tuo venditore approva la strategia una volta sola. L’agente invia il primo messaggio, e quando il gestore risponde «certo, mandala», segue l’email con l’offerta.",
+          "stages": [
+            "Strategia approvata",
+            "Invio del messaggio",
+            "Il gestore risponde",
+            "Email con l’offerta",
+            "Follow-up fissato"
+          ]
+        },
+        "stock": {
+          "label": "Magazzino",
+          "title": "Offre solo ciò che è in cella frigorifera.",
+          "summary": "Prima di ogni offerta l’agente legge il magazzino. L’IPA esaurita la settimana scorsa non è in lista; la nuova pale ale arrivata ieri sì.",
+          "stages": [
+            "Offerta richiesta",
+            "Legge il magazzino",
+            "Prepara l’offerta",
+            "Entro le tue regole",
+            "Inviata, senza errori"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Costruisce la lista mentre tu produci",
+          "text": "Ogni settimana gira un controllo sulla zona che hai indicato. Nuovi pub e nuovi proprietari compaiono in lista con ciò che servono.",
+          "demo": {
+            "source": "Pub · Yorkshire",
+            "query": "pub di birra artigianale",
+            "found": [
+              "The Grey Horse, Leeds · 8 spine artigianali",
+              "Alternativa a Brewdog: Northern Monk Refectory",
+              "The Fox, Harrogate · nuovo proprietario"
+            ],
+            "chip": "142 pub in lista · 19 nuovi questa settimana"
+          }
+        },
+        {
+          "title": "Apre con un messaggio, come concordato",
+          "text": "Il primo messaggio è breve e parte via SMS. Il tuo venditore approva il lotto in #sales; una risposta sposta la conversazione su email, dove sta l’offerta.",
+          "demo": {
+            "channel": "sales",
+            "members": "2 persone · 1 agente",
+            "person": "Priya Shah",
+            "agent": "Scout",
+            "ask": "Il lotto 3 va bene: manda gli SMS.",
+            "reply": "Inviati 40 messaggi. 11 hanno detto sì; le loro offerte arrivano per email e i follow-up sono fissati.",
+            "chip": "11 contatti caldi passati a Priya"
+          }
+        },
+        {
+          "title": "Controlla il magazzino prima di promettere",
+          "text": "L’offerta che riceve il pub corrisponde al magazzino. Se una birra sta finendo, l’agente la sostituisce con una che hai.",
+          "demo": {
+            "system": "Magazzino · Cella frigorifera",
+            "ask": "L’IPA è scesa a 4 fusti: offro la pale ale al suo posto?",
+            "chip": "Offerta inviata con pale ale · IPA trattenuta",
+            "items": [
+              "Pale ale (in cask)",
+              "IPA (in fusto)",
+              "Stout (in cask)"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "I venditori decidono la strategia; gli agenti fanno il lavoro di gambe",
+        "text": "La strategia (prima il messaggio, a chi telefonare, cosa offrire) si concorda tra i tuoi venditori e gli agenti in #sales, e ogni lotto parte solo quando una persona lo approva. Quando un pub dice sì, l’agente lo passa al tuo venditore con tutta la storia. Il tuo team passa la giornata su contatti caldi e degustazioni, non sui primi messaggi.",
+        "points": [
+          "Un venditore approva ogni lotto di contatti e ogni offerta.",
+          "Una risposta calda passa a una persona con l’intera conversazione.",
+          "Il magazzino si legge in tempo reale; un agente non promette mai più di quanto hai."
+        ]
+      }
+    },
+    "escapeRooms": {
+      "intro": [
+        "Un piccolo locale vive di prenotazioni. Il modulo di contatto si riempie di notte, il calendario ha buchi che nessuno trova il tempo di riempire, e la newsletter parte quando qualcuno finalmente si ricorda. I turisti scrivono in giapponese, spagnolo e tedesco, e la risposta arriva in ritardo o nella lingua sbagliata.",
+        "Con Nessie, gli agenti del locale leggono ogni modulo e ogni email, rispondono in base a quello che gli hai detto sulle tue stanze, tengono il calendario e inviano la newsletter a ciascuno nella lingua in cui ha scritto. Quando una stanza si allaga e il sabato va spostato, l’agente trova tutti i prenotati e li avvisa prima che escano di casa."
+      ],
+      "lines": {
+        "bookings": {
+          "label": "Prenotazioni",
+          "title": "Ogni richiesta diventa una prenotazione o una risposta chiara.",
+          "summary": "Una famiglia giapponese chiede di sabato a mezzanotte. Quando ti svegli, è già prenotata e ha le indicazioni.",
+          "stages": [
+            "Modulo a mezzanotte",
+            "Legge in giapponese",
+            "Controlla il calendario",
+            "Entro le tue regole",
+            "Prenotata e confermata"
+          ]
+        },
+        "incident": {
+          "label": "Un imprevisto",
+          "title": "Quando il sabato va spostato, tutti lo sanno prima di uscire di casa.",
+          "summary": "Un messaggio da te: «La stanza Faraone è chiusa questo fine settimana.» L’agente trova ogni prenotazione, prepara l’offerta di riprenotazione e la invia quando glielo dici.",
+          "stages": [
+            "Lo segnali tu",
+            "Trova le prenotazioni",
+            "Prepara le offerte",
+            "Lo approvi tu",
+            "Tutti avvisati"
+          ]
+        },
+        "newsletter": {
+          "label": "Newsletter",
+          "title": "Una newsletter, scritta una volta, letta in dodici lingue.",
+          "summary": "Scrivi la notizia della nuova stanza. Ogni iscritto la riceve nella lingua in cui si è iscritto, e l’agente fa follow-up con chi l’ha aperta.",
+          "stages": [
+            "Scrivi la notizia",
+            "Traduce per ogni lettore",
+            "Lo approvi tu",
+            "Invio alla lista",
+            "Follow-up con chi l’ha aperta"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Risponde al modulo prima che tu sia sveglio",
+          "text": "Ogni richiesta dal modulo di contatto viene letta, risposta con le tue note sulle stanze e prenotata se il visitatore chiede un orario.",
+          "demo": {
+            "from": "Yuki Tanaka",
+            "ask": "土曜日の午後、4人で予約できますか？",
+            "slots": [
+              "Sab 13:00",
+              "Sab 14:30",
+              "Sab 16:00",
+              "Sab 17:30"
+            ],
+            "chip": "Prenotata sab 16:00 · confermata in giapponese"
+          }
+        },
+        {
+          "title": "Avvisa i visitatori prenotati di un cambiamento",
+          "text": "Un imprevisto, una chiusura o un’apertura in ritardo: l’agente trova chi è coinvolto e invia a ciascuno un solo messaggio nella sua lingua.",
+          "demo": {
+            "channel": "Email · 14 prenotazioni di questo sabato",
+            "message": "La stanza Faraone è chiusa sabato. Ecco due nuovi orari, oppure un rimborso completo.",
+            "languages": [
+              "Giapponese",
+              "Spagnolo",
+              "Tedesco"
+            ],
+            "chip": "14 inviate · 9 riprenotate · 2 rimborsate"
+          }
+        },
+        {
+          "title": "Tiene viva la newsletter",
+          "text": "La lista cresce dal modulo di iscrizione sul tuo sito. L’agente prepara l’email del mese; tu la approvi; parte, e l’agente ti dice chi l’ha aperta.",
+          "demo": {
+            "when": "Primo lunedì · 09:00",
+            "chores": [
+              "Prepara la newsletter del mese",
+              "Traduce in 12 lingue",
+              "Riporta chi ha aperto quella del mese scorso"
+            ],
+            "chip": "Bozza pronta per la tua approvazione"
+          }
+        }
+      ],
+      "together": {
+        "title": "Resta il tuo locale, con la tua voce",
+        "text": "Gli agenti lavorano negli stessi canali del tuo staff. Una domanda su un gruppo di venti persone finisce in #bookings e la risponde chi è in turno; il resto lo fa l’agente. Non esce nulla verso i visitatori che tu non abbia approvato, e quando correggi una risposta una volta, non torna più.",
+        "points": [
+          "Approvi ogni messaggio su una modifica a una prenotazione.",
+          "Staff e agenti organizzano il weekend in un solo canale.",
+          "Un visitatore che preferisce una persona ne ottiene una: l’agente gli passa la conversazione."
+        ]
+      }
+    },
+    "hotels": {
+      "intro": [
+        "Gli ospiti fanno sempre le stesse domande a ogni ora: posso fare il check-in in anticipo, c’è parcheggio, quanto dista la stazione, mi mandate la fattura. La persona alla reception risponde a quelle che può, e le altre aspettano la mattina.",
+        "Gli agenti di Nessie conoscono tutto ciò che sai sulla struttura e rispondono nella lingua dell’ospite, sul canale che l’ospite ha usato. Raccolgono le richieste di prenotazione, inviano le indicazioni per l’arrivo e segnalano ciò che è insolito al tuo team, nel canale dove lavori già."
+      ],
+      "lines": {
+        "enquiry": {
+          "label": "Richieste",
+          "title": "Una richiesta alle 2 di notte è una prenotazione entro le 2:05.",
+          "summary": "L’ospite scrive in tedesco, l’agente controlla la disponibilità e le tue tariffe, e risponde in tedesco con il link per prenotare.",
+          "stages": [
+            "L’ospite scrive",
+            "Controlla la disponibilità",
+            "Applica la tua tariffa",
+            "Entro le tue regole",
+            "Prenotato"
+          ]
+        },
+        "arrival": {
+          "label": "Arrivi",
+          "title": "Ogni ospite ha tutto ciò che serve prima di arrivare.",
+          "summary": "Tre giorni prima, ogni ospite riceve le indicazioni, il codice della porta e i consigli sulla zona, nella sua lingua, e l’agente risponde ai messaggi.",
+          "stages": [
+            "Tre giorni prima",
+            "Prepara il benvenuto",
+            "Traduce per ospite",
+            "Invio su WhatsApp",
+            "Risponde ai messaggi"
+          ]
+        },
+        "phone": {
+          "label": "Telefono",
+          "title": "Il telefono risponde quando alla reception non c’è nessuno.",
+          "summary": "L’agente risponde alla chiamata, risponde a ciò che può con le tue note e lascia al turno del mattino un riepilogo di ciò che non ha potuto risolvere.",
+          "stages": [
+            "Il telefono squilla",
+            "L’agente risponde",
+            "Controlla le tue note",
+            "Riepilogo in #reception",
+            "Il mattino segue"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Risponde all’ospite nella sua lingua",
+          "text": "L’ospite scrive in tedesco; l’agente risponde in tedesco, con la tua descrizione delle camere e il regolamento della struttura.",
+          "demo": {
+            "from": "Lena Fischer",
+            "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
+            "working": "Controllo le partenze di venerdì…",
+            "checked": "La camera 4 è libera dalle 10:00 di venerdì",
+            "agent": "Reception",
+            "subject": "Früher Check-in",
+            "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
+            "chip": "Risposto in tedesco in 2 minuti"
+          }
+        },
+        {
+          "title": "Invia a tutti gli ospiti i dettagli di arrivo",
+          "text": "Un solo messaggio di benvenuto, scritto una volta da te, arriva a ogni ospite in arrivo nella sua lingua tre giorni prima del viaggio.",
+          "demo": {
+            "channel": "WhatsApp · arrivi di venerdì",
+            "message": "La tua camera è pronta dalle 15:00. Il codice della porta e le indicazioni sono qui sotto.",
+            "languages": [
+              "Tedesco",
+              "Francese",
+              "Italiano"
+            ],
+            "chip": "11 inviati · 3 domande risposte"
+          }
+        },
+        {
+          "title": "Segnala ciò che non riesce a risolvere",
+          "text": "Un ospite chiede il check-out tardi in un giorno pieno. L’agente lo chiede in #reception, e chi è in turno decide con un tocco.",
+          "demo": {
+            "channel": "reception",
+            "members": "3 persone · 1 agente",
+            "person": "Addetto reception",
+            "agent": "Sam",
+            "ask": "La camera 7 chiede il check-out alle 14:00 di domenica — la camera si libera alle 15:00. Lo consento?",
+            "reply": "Sì, consentilo. Digli che alle 14:00 va bene.",
+            "chip": "Ospite avvisato in 1 minuto"
+          }
+        }
+      ],
+      "together": {
+        "title": "Il team fissa le regole; gli agenti le rispettano",
+        "text": "Il regolamento, le tariffe e le eccezioni sono tue. Gli agenti lavorano al loro interno e chiedono quando qualcosa esce dai limiti. Reception, pulizie e agenti condividono gli stessi canali, così un arrivo in ritardo o una caldaia guasta è un solo thread che tutti possono vedere.",
+        "points": [
+          "Tariffe e rimborsi cambiano solo con l’approvazione di una persona.",
+          "Un reclamo di un ospite arriva sempre a una persona.",
+          "Le pulizie vedono l’elenco degli arrivi dell’agente nello stesso canale."
+        ]
+      }
+    },
+    "restaurants": {
+      "intro": [
+        "Un ristorante funziona su una dozzina di piccole decisioni al giorno che nessuno ha tempo di prendere durante il servizio: l’ordine al fornitore, il tavolo prenotato due volte, la recensione che aspetta una risposta, gli habitué che dovrebbero sapere della specialità di venerdì.",
+        "Gli agenti di Nessie entrano nel tuo sistema di magazzino, nel registro delle prenotazioni e negli account social. Tengono d’occhio le scorte e notano che i burger di carne, i crostacei e alcune verdure finiranno prima di sabato. Mercoledì ti chiedono: «Vuoi che faccia l’ordine, così non restiamo corti nel weekend?» Dici di sì, ed è fatto."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Magazzino",
+          "title": "L’ordine parte mercoledì, non sabato mattina.",
+          "summary": "L’agente legge il sistema di magazzino ogni giorno. Quando vede che nel weekend mancherà qualcosa, prepara l’ordine al fornitore e te lo chiede una volta.",
+          "stages": [
+            "Legge il magazzino",
+            "Vede la carenza",
+            "Prepara l’ordine",
+            "Lo approvi tu",
+            "Consegnato venerdì"
+          ]
+        },
+        "reviews": {
+          "label": "Recensioni",
+          "title": "Ogni recensione ha risposta, con il tuo tono.",
+          "summary": "Una recensione compare su Google o Instagram. L’agente risponde come gli hai insegnato; un reclamo aspetta una persona.",
+          "stages": [
+            "Recensione pubblicata",
+            "Legge la prenotazione",
+            "Prepara la risposta",
+            "Entro le tue regole",
+            "Risposto"
+          ]
+        },
+        "regulars": {
+          "label": "Habitué",
+          "title": "I tuoi habitué sanno della specialità di venerdì via SMS.",
+          "summary": "Lo chef scrive la specialità in #kitchen. L’agente la trasforma in un messaggio WhatsApp o SMS per gli habitué che hanno chiesto di saperlo, e fissa le prenotazioni che arrivano.",
+          "stages": [
+            "Lo chef pubblica la specialità",
+            "Prepara il messaggio",
+            "Lo approvi tu",
+            "Inviato agli habitué",
+            "Prenotazioni fissate"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Tiene d’occhio il magazzino per te",
+          "text": "Connesso al tuo sistema di gestione del magazzino, l’agente vede cosa sta per finire e cosa serviranno le prenotazioni del weekend.",
+          "demo": {
+            "system": "Magazzino · Cucina",
+            "ask": "Vuoi che faccia l’ordine mercoledì, così non restiamo corti nel weekend?",
+            "chip": "Ordine approvato · consegna venerdì alle 07:00",
+            "items": [
+              "Burger di carne",
+              "Crostacei",
+              "Verdure"
+            ]
+          }
+        },
+        {
+          "title": "Risponde a una recensione come faresti tu",
+          "text": "Ha letto le tue risposte passate e la prenotazione a cui si riferisce la recensione. Un ringraziamento parte subito; un reclamo viene preparato per te.",
+          "demo": {
+            "network": "Instagram · @thecornerbistro",
+            "post": "La specialità di venerdì: tagliatelle ai funghi selvatici. Prenota un tavolo dal link.",
+            "person": "Marta Ruiz",
+            "comment": "È vegetariana? Vengo con mia sorella venerdì!",
+            "reply": "Sì, lo è — e abbiamo un tavolo per due alle 19:30, se va bene. Lo tengo?",
+            "chip": "Risposto in 3 minuti · tavolo tenuto"
+          }
+        },
+        {
+          "title": "Prende la prenotazione da un SMS",
+          "text": "Un habitué scrive al numero del ristorante. L’agente controlla l’agenda, propone i tavoli liberi e conferma quello che sceglie.",
+          "demo": {
+            "from": "Daniel Kowalski",
+            "ask": "Tavolo per 6 sabato sera?",
+            "slots": [
+              "Sab 18:00",
+              "Sab 18:30",
+              "Sab 20:00",
+              "Sab 21:00"
+            ],
+            "chip": "Prenotato sab 20:00 · confermato via SMS"
+          }
+        }
+      ],
+      "together": {
+        "title": "La cucina, la sala e gli agenti in una stanza sola",
+        "text": "Lo chef, il gestore e gli agenti condividono gli stessi canali. La specialità la pubblica una persona in #kitchen; l’agente la trasforma nel messaggio per gli habitué. Un ordine al fornitore aspetta il sì del titolare. Se l’agente sbaglia una risposta una volta, glielo dici, e non succede più.",
+        "points": [
+          "Il titolare approva ogni ordine al fornitore e ogni rimborso.",
+          "Un reclamo non riceve mai risposta dal solo agente.",
+          "Lo staff vede cosa ha inviato l’agente e a chi, nello stesso thread."
+        ]
+      }
+    },
+    "accountants": {
+      "intro": [
+        "Il tempo di uno studio se ne va a inseguire: gli estratti conto che non arrivano, le ricevute che i clienti dimenticano sempre, la dichiarazione IVA che scade tra nove giorni e ancora non ha i numeri. Il socio che dovrebbe consigliare sta mandando email di promemoria.",
+        "Gli agenti di Nessie conoscono le scadenze di ogni cliente e ciò che manca per ciascuno. Sollecitano con garbo, con il tuo tono, sul canale su cui il cliente risponde, e ti dicono quali clienti sono ancora indietro. Un nuovo cliente lo avvia l’agente: lettera d’incarico, questionario, accesso al sistema contabile. Le persone del tuo studio consigliano."
+      ],
+      "lines": {
+        "chase": {
+          "label": "Solleciti",
+          "title": "I documenti mancanti vengono sollecitati ogni settimana, con il tuo tono.",
+          "summary": "L’agente sa cosa manca a ciascun cliente e lo chiede. Quando arriva, lo archivia e spunta l’elenco. Vedi chi è ancora indietro.",
+          "stages": [
+            "Controllo del lunedì",
+            "Trova cosa manca",
+            "Sollecita ogni cliente",
+            "Archivia ciò che arriva",
+            "Vedi chi è indietro"
+          ]
+        },
+        "deadlines": {
+          "label": "Scadenze",
+          "title": "Ogni adempimento è nel registro con la sua data.",
+          "summary": "IVA, chiusure d’esercizio, dichiarazioni annuali di conferma: l’agente li tiene nel registro, li sposta man mano che il lavoro procede e ti avvisa due settimane prima.",
+          "stages": [
+            "Scadenza fissata",
+            "Segue il lavoro",
+            "Avviso due settimane prima",
+            "Il socio controlla",
+            "Depositato"
+          ]
+        },
+        "onboarding": {
+          "label": "Nuovi clienti",
+          "title": "Un nuovo cliente è pronto prima del primo incontro.",
+          "summary": "Lettera d’incarico inviata, questionario compilato, accesso al sistema contabile richiesto: l’agente fa la configurazione e ti dice cosa ha capito.",
+          "stages": [
+            "Il cliente si iscrive",
+            "Invia la lettera",
+            "Raccoglie le risposte",
+            "Il socio conferma",
+            "Pronto a consigliare"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Sollecita ciò che manca",
+          "text": "Ogni lunedì l’agente scrive ai clienti che devono ancora dei documenti, con il tuo tono, e ti dice chi è indietro.",
+          "demo": {
+            "when": "Ogni lunedì · 08:00",
+            "chores": [
+              "Sollecita 9 clienti per gli estratti conto",
+              "Archivia 4 documenti arrivati",
+              "Segnala chi è ancora indietro"
+            ],
+            "chip": "3 clienti ancora indietro · socio avvisato"
+          }
+        },
+        {
+          "title": "Risponde alle domande trimestrali",
+          "text": "«Posso detrarlo?» «Quando scade l’IVA?» L’agente risponde con le tue linee guida; tutto ciò che è consulenza aspetta un commercialista.",
+          "demo": {
+            "from": "Tom Barker",
+            "ask": "Quando scade la nostra dichiarazione IVA e cosa vi serve ancora da me?",
+            "working": "Controllo le scadenze di Tom e l’elenco dei documenti…",
+            "checked": "Scadenza 7 feb · 2 estratti conto mancanti",
+            "agent": "Ashdown",
+            "subject": "Dichiarazione IVA",
+            "reply": "Scadenza 7 febbraio. Ci servono ancora gli estratti conto di ottobre e novembre.",
+            "chip": "Risposto in 1 minuto · nessuna consulenza data"
+          }
+        },
+        {
+          "title": "Tiene il registro vero",
+          "text": "Ogni scadenza è un ticket. L’agente la sposta man mano che il lavoro procede e chiede al socio di controllare prima del deposito.",
+          "demo": {
+            "ask": "Depositare la dichiarazione IVA per Barker Ltd · 4.120 £ da versare",
+            "chip": "Controllata e depositata da Priya"
+          }
+        }
+      ],
+      "together": {
+        "title": "Gli agenti sollecitano; i commercialisti consigliano",
+        "text": "Lo studio e i suoi agenti condividono un canale per cliente. L’agente si occupa di solleciti, archiviazione e configurazione; un socio controlla ogni deposito e dà ogni consiglio. L’agente non consiglia mai, e quando non è sicuro lo chiede nel canale.",
+        "points": [
+          "Un socio controlla ogni deposito prima che parta.",
+          "Il consiglio viene da una persona; l’agente risponde ai fatti dalle tue linee guida.",
+          "I clienti possono sempre parlare con il loro commercialista, non solo con l’agente."
+        ]
+      }
+    },
+    "charities": {
+      "intro": [
+        "Una piccola associazione ha una sola persona che si occupa di raccolta fondi, comunicazione e turni dei volontari, di solito tutto insieme. Bandi che non vengono presentati perché nessuno li ha visti; donatori ringraziati in ritardo; volontari che scoprono il sabato il venerdì sera.",
+        "Gli agenti di Nessie cercano per te, durante la notte, i finanziamenti per cui hai i requisiti, e preparano le domande a partire dal tuo bilancio annuale, dalle tue politiche e dalle candidature passate. Cinque sono pronte per la tua approvazione al mattino, e l’agente propone di ricontrollare ogni due settimane. Ogni donazione riceve un ringraziamento con la tua voce, e i volontari sanno del sabato il lunedì."
+      ],
+      "lines": {
+        "grants": {
+          "label": "Finanziamenti",
+          "title": "Ogni finanziamento per cui hai i requisiti, trovato e preparato.",
+          "summary": "Fondazioni, comuni, fondi della lotteria: l’agente confronta i criteri con ciò che fai e prepara le domande adatte, a partire dai tuoi documenti.",
+          "stages": [
+            "Cerca di notte",
+            "Verifica i requisiti",
+            "Prepara dai tuoi documenti",
+            "Lo approvi tu",
+            "Inviata"
+          ]
+        },
+        "donors": {
+          "label": "Donatori",
+          "title": "Ogni donatore ringraziato lo stesso giorno.",
+          "summary": "Arriva una donazione; l’agente scrive il ringraziamento come lo scriverebbe il tuo direttore, aggiunge il donatore alla lista giusta e annota ciò che gli sta a cuore.",
+          "stages": [
+            "Arriva la donazione",
+            "Prepara il ringraziamento",
+            "Entro le tue regole",
+            "Aggiunto al CRM",
+            "Ringraziato"
+          ]
+        },
+        "volunteers": {
+          "label": "Volontari",
+          "title": "Il sabato si organizza il lunedì.",
+          "summary": "L’agente chiede chi può venire, completa il turno, invia i dettagli su WhatsApp nella lingua di ogni volontario, e dice al coordinatore chi manca.",
+          "stages": [
+            "Evento nel registro",
+            "Chiede chi può venire",
+            "Completa il turno",
+            "Il coordinatore controlla",
+            "Tutti informati"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Trova i finanziamenti di notte",
+          "text": "Chiedi una volta. Cerca, verifica i criteri rispetto alla tua associazione e ti riporta quelli che puoi ottenere.",
+          "demo": {
+            "source": "Finanziatori · UK",
+            "query": "sport giovanile, sotto 25.000 £",
+            "found": [
+              "Sport England · piccoli contributi, 3 settimane",
+              "Community Fund · Awards for All",
+              "Fondazione della contea · programma giovanile"
+            ],
+            "chip": "5 domande preparate per l’approvazione"
+          }
+        },
+        {
+          "title": "Aspetta il tuo sì prima di inviare",
+          "text": "Ogni domanda è preparata dai tuoi documenti e aspetta che la persona responsabile la legga e prema Approva.",
+          "demo": {
+            "ask": "Inviare la domanda per il piccolo contributo Sport England · 9.800 £",
+            "chip": "Approvata da Hana · inviata"
+          }
+        },
+        {
+          "title": "Informa i volontari",
+          "text": "Un solo messaggio sul sabato raggiunge ogni volontario del turno, nella sua lingua, su WhatsApp.",
+          "demo": {
+            "channel": "WhatsApp · i 18 volontari di sabato",
+            "message": "Sabato: ritrovo al padiglione alle 09:00. Gilet catarifrangenti e guanti forniti; porta dell’acqua.",
+            "languages": [
+              "Inglese",
+              "Urdu",
+              "Polacco"
+            ],
+            "chip": "18 inviati · 16 confermati · 2 sollecitati"
+          }
+        }
+      ],
+      "together": {
+        "title": "Gli agenti cercano; le persone decidono cosa chiedere",
+        "text": "Il direttore, il responsabile della raccolta fondi e gli agenti lavorano negli stessi canali. L’agente porta i finanziamenti e le bozze; le persone decidono quali presentare e cosa promette l’associazione. Le relazioni con i donatori restano alle persone; l’agente si assicura che nessuno venga dimenticato.",
+        "points": [
+          "Una persona approva ogni domanda e ogni messaggio ai donatori.",
+          "L’agente spiega perché un finanziamento è adatto, e impara da ciò che rifiuti.",
+          "Volontari e donatori possono sempre raggiungere una persona."
+        ]
+      }
+    },
+    "clinics": {
+      "intro": [
+        "Chi lavora su appuntamenti conosce il costo di un telefono muto: la prenotazione andata al salone di fronte perché nessuno ha risposto, lo slot rimasto vuoto perché la disdetta è arrivata alle otto del mattino.",
+        "Gli agenti di Nessie rispondono al telefono, alla chat del sito, su WhatsApp e via email. Prenotano nella tua agenda, inviano il promemoria due giorni prima e, quando qualcuno disdice, offrono lo slot alla lista d’attesa prima che la receptionist abbia tolto il cappotto. Le domande a cui rispondi venti volte al giorno ricevono risposta dalle tue note."
+      ],
+      "lines": {
+        "booking": {
+          "label": "Prenotazioni",
+          "title": "Prenotato su qualunque canale abbia usato.",
+          "summary": "Un messaggio, una chiamata, un messaggio su Instagram: l’agente legge l’agenda, propone gli orari e conferma quello scelto.",
+          "stages": [
+            "Il cliente scrive o chiama",
+            "Legge l’agenda",
+            "Propone gli orari liberi",
+            "Entro le tue regole",
+            "Prenotato e ricordato"
+          ]
+        },
+        "cancellation": {
+          "label": "Disdette",
+          "title": "Uno slot disdetto viene riempito prima che ti costi.",
+          "summary": "Lo slot delle 10:00 viene disdetto alle 08:10. Alle 08:20 l’agente l’ha offerto alle tre persone in attesa, e chi risponde per primo sì se lo prende.",
+          "stages": [
+            "Disdetta alle 08:10",
+            "Legge la lista d’attesa",
+            "Offre lo slot",
+            "Vince il primo sì",
+            "Agenda di nuovo piena"
+          ]
+        },
+        "questions": {
+          "label": "Domande",
+          "title": "Le venti domande quotidiane, risposte dalle tue note.",
+          "summary": "Parcheggio, prezzi, cosa portare, quanto dura: l’agente risponde da ciò che hai scritto una volta sola. Ciò che è medico o insolito va a una persona.",
+          "stages": [
+            "Arriva la domanda",
+            "Controlla le tue note",
+            "Risponde in modo chiaro",
+            "Insolita → una persona",
+            "Risposta data"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Prenota da un SMS",
+          "text": "La cliente scrive al numero dello studio. L’agente legge l’agenda e propone gli slot liberi; prenotazione e promemoria si fissano insieme.",
+          "demo": {
+            "from": "Sofia Rossi",
+            "ask": "C’è posto per un taglio e colore giovedì pomeriggio?",
+            "slots": [
+              "Gio 13:00",
+              "Gio 14:30",
+              "Gio 16:00",
+              "Ven 10:00"
+            ],
+            "chip": "Prenotato gio 16:00 con Leah · promemoria mar"
+          }
+        },
+        {
+          "title": "Riempie una disdetta",
+          "text": "Lo slot viene offerto alla lista d’attesa nel momento in cui si libera, con ogni persona avvisata nella sua lingua.",
+          "demo": {
+            "channel": "SMS · lista d’attesa, 3 persone",
+            "message": "Oggi si è appena liberato uno slot alle 10:00. Chi risponde per primo lo prende.",
+            "languages": [
+              "Inglese",
+              "Romeno",
+              "Spagnolo"
+            ],
+            "chip": "Riempito in 6 minuti"
+          }
+        },
+        {
+          "title": "Invia i promemoria ogni giorno",
+          "text": "Due giorni prima, ogni appuntamento riceve un promemoria. Chi risponde chiedendo una modifica viene riprenotato; gli altri sono confermati in agenda.",
+          "demo": {
+            "when": "Ogni giorno · 09:00",
+            "chores": [
+              "Ricorda ai 14 clienti di giovedì",
+              "Riprenota 2 che hanno risposto",
+              "Conferma gli altri in agenda"
+            ],
+            "chip": "Fatto · 1 rischio di mancata presentazione segnalato"
+          }
+        }
+      ],
+      "together": {
+        "title": "La tua reception, con il lavoro ripetitivo tolto di mezzo",
+        "text": "La receptionist e gli agenti lavorano nello stesso canale. L’agente prenota e ricorda; la receptionist si occupa del cliente che vuole parlare, e dice all’agente una volta sola quando qualcosa va fatto in modo diverso. Ciò che è medico, personale o insolito spetta a una persona.",
+        "points": [
+          "Prezzi e penali di disdetta cambiano solo quando lo dici tu.",
+          "Ciò che è medico o personale passa sempre a una persona.",
+          "Lo staff vede ogni prenotazione fatta dall’agente, in agenda e nel canale."
+        ]
+      }
+    },
+    "recruiters": {
+      "intro": [
+        "L’ora fatturabile di un consulente è quella passata con un candidato adatto a un ruolo, o con un cliente che sta per assumere. Il resto della giornata va in ricerca, primi colloqui, scambi di messaggi per trovare un orario e il follow-up che non è stato fatto.",
+        "Gli agenti di Nessie cercano sui portali del lavoro e nel tuo database per ogni ruolo, inviano il primo messaggio, fanno le domande di screening scritte dal consulente e fissano il colloquio in entrambe le agende. Ogni candidato e ogni cliente riceve il follow-up in tempo. Il consulente vede una shortlist, non una pila."
+      ],
+      "lines": {
+        "sourcing": {
+          "label": "Ricerca",
+          "title": "Una shortlist per ogni ruolo entro la mattina.",
+          "summary": "L’agente cerca ogni notte sui portali e nel tuo database, valuta ogni candidato rispetto al brief, e il consulente inizia la giornata con dieci nomi.",
+          "stages": [
+            "Ruolo aperto",
+            "Ricerca di notte",
+            "Valuta l’adattamento",
+            "Il consulente sceglie",
+            "Shortlist di 10"
+          ]
+        },
+        "screening": {
+          "label": "Screening",
+          "title": "Il primo screening si fa da solo, con le tue domande.",
+          "summary": "L’agente scrive a ogni candidato, fa le domande del consulente e registra le risposte nella scheda. Stipendio, preavviso, permesso di lavoro: fatto prima della chiamata.",
+          "stages": [
+            "Scrive al candidato",
+            "Fa le tue domande",
+            "Registra le risposte",
+            "Entro le tue regole",
+            "Pronto per una chiamata"
+          ]
+        },
+        "interviews": {
+          "label": "Colloqui",
+          "title": "Colloqui fissati senza lo scambio di messaggi.",
+          "summary": "L’agente trova un orario adatto a cliente e candidato, invia gli inviti e le note di preparazione, e poi sollecita il feedback.",
+          "stages": [
+            "Il cliente dice sì",
+            "Trova uno slot",
+            "Invia gli inviti",
+            "Sollecita il feedback",
+            "Fase dell’offerta"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Cerca di notte",
+          "text": "Portali e database, letti ogni notte per ogni ruolo aperto. Chi è adatto viene valutato e pronto la mattina.",
+          "demo": {
+            "source": "Portali + database · 6 ruoli aperti",
+            "query": "Senior QS, Manchester",
+            "found": [
+              "J. Okafor · QS, 7 anni, preavviso 4 settimane",
+              "M. Lindqvist · senior QS, contratto",
+              "A. Byrne · QS, si trasferisce a Manchester"
+            ],
+            "chip": "10 in shortlist per Dan"
+          }
+        },
+        {
+          "title": "Fa lo screening",
+          "text": "Le tue domande, fatte dall’agente, con le risposte registrate nella scheda del candidato prima che il consulente prenda il telefono.",
+          "demo": {
+            "agents": [
+              "Ricerca",
+              "Screening",
+              "Prenota"
+            ],
+            "chip": "Screening fatto e colloquio prenotato · un thread per candidato"
+          }
+        },
+        {
+          "title": "Prenota il colloquio",
+          "text": "L’agente trova lo slot che va bene a entrambe le parti e invia gli inviti, l’indirizzo e le note di preparazione.",
+          "demo": {
+            "from": "Responsabile assunzioni, Fairbank",
+            "ask": "Possiamo vedere J. Okafor questa settimana?",
+            "slots": [
+              "Mar 10:00",
+              "Mer 14:00",
+              "Gio 11:00",
+              "Ven 09:30"
+            ],
+            "chip": "Prenotato gio 11:00 · entrambe le parti invitate"
+          }
+        }
+      ],
+      "together": {
+        "title": "I consulenti collocano; gli agenti tengono in movimento la pipeline",
+        "text": "Lo studio e gli agenti condividono un canale per ruolo. L’agente porta la shortlist con le sue ragioni; il consulente sceglie chi chiamare e dice all’agente cosa cercare la prossima volta. Offerte, tariffe e tutto ciò che un cliente potrebbe contestare lo fanno le persone.",
+        "points": [
+          "Un consulente approva ogni shortlist e ogni messaggio ai clienti.",
+          "L’agente impara le regole dello studio una volta e le rispetta.",
+          "Candidati e clienti possono sempre raggiungere il consulente, non solo l’agente."
+        ]
+      }
+    },
+    "architects": {
+      "intro": [
+        "Il lavoro che uno studio di architettura cerca viene pubblicato ogni giorno da qualche parte: il portale degli appalti di un comune, l’elenco delle gare di un ente per l’edilizia abitativa, il comunicato di una grande azienda su un nuovo sito. Nessuno in uno studio di otto persone ha le ore per leggerli tutti, così lo studio viene a sapere di un incarico quando lo vince un concorrente.",
+        "Di’ all’agente di ricerca che cosa tenere d’occhio — per esempio ogni comune del Regno Unito e le 500 aziende più grandi — e lui costruisce da solo l’elenco: trova ogni comune e il suo portale degli appalti, li mappa per regione e li controlla con la cadenza che stabilisci. Legge gli annunci delle aziende per capire che cosa avrà bisogno di un architetto. Quando qualcosa è adatto, l’agente legge il brief, lo confronta con il tuo portfolio e prepara la manifestazione di interesse. Ti arrivano quattro proposte: le leggi e approvi quelle per cui vale la pena concorrere."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Gare",
+          "title": "Ogni portale comunale che hai chiesto, letto ogni notte.",
+          "summary": "Chiedi ogni comune del Paese e l’agente li trova tutti, mappa il portale di ciascuno, li legge durante la notte e tiene quelli adatti allo studio.",
+          "stages": [
+            "Controlla ogni comune",
+            "Legge il bando",
+            "Verifica l’adattamento",
+            "Prepara l’offerta",
+            "Sulla tua scrivania alle 8"
+          ]
+        },
+        "companies": {
+          "label": "Grandi clienti",
+          "title": "Quando una grande azienda progetta un edificio, lo sai per primo.",
+          "summary": "Una nuova sede, l’ampliamento di uno stabilimento, una catena di negozi: l’agente legge gli annunci e le domande di permesso di costruire e prepara il primo contatto.",
+          "stages": [
+            "L’azienda annuncia",
+            "Legge i progetti",
+            "Prepara il contatto",
+            "Lo approvi tu",
+            "Incontro fissato"
+          ]
+        },
+        "bid": {
+          "label": "L’offerta",
+          "title": "La proposta è preparata dal tuo lavoro passato.",
+          "summary": "L’agente scrive a partire dal tuo portfolio, dalle tue tariffe professionali e dai tuoi documenti. I tuoi architetti rivedono il ragionamento progettuale; l’agente si occupa di moduli, scadenze e invio.",
+          "stages": [
+            "Scegli l’offerta",
+            "Prepara dai tuoi documenti",
+            "Gli architetti rivedono",
+            "Il socio approva",
+            "Inviata in tempo"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Legge i portali di notte",
+          "text": "Ogni comune dell’elenco che ha costruito per te, con la cadenza che stabilisci. Quello che trova viene valutato rispetto al tuo portfolio prima che tu lo veda.",
+          "demo": {
+            "source": "Portali comunali · 317 monitorati",
+            "query": "servizi di architettura",
+            "found": [
+              "Leeds CC · ampliamento di una scuola primaria",
+              "Bristol CC · ristrutturazione di una biblioteca",
+              "Kent CC · accordo quadro per 40 abitazioni"
+            ],
+            "chip": "4 proposte preparate per le 08:00"
+          }
+        },
+        {
+          "title": "Le offerte sono pronte per il tuo sì",
+          "text": "Ogni bozza aspetta un socio. La leggi con il caffè e la approvi, la rimandi con delle note, o la scarti.",
+          "demo": {
+            "ask": "Inviare l’offerta: ristrutturazione della biblioteca di Bristol, compenso 48.000 £",
+            "chip": "Approvata da Marek · inviata alle 09:12"
+          }
+        },
+        {
+          "title": "Non perde mai una scadenza",
+          "text": "Ogni offerta aperta è nel registro con la sua scadenza. L’agente sollecita nel canale i documenti che ancora servono dal tuo team.",
+          "demo": {
+            "when": "Ogni mattina · 07:30",
+            "chores": [
+              "Bristol: 6 giorni, 2 documenti mancanti",
+              "Accordo quadro di Kent: domande risposte",
+              "Leeds: inviata, in attesa dell’esito"
+            ],
+            "chip": "Registro aggiornato · 2 persone avvisate"
+          }
+        }
+      ],
+      "together": {
+        "title": "Gli agenti trovano il lavoro; gli architetti decidono cosa inseguire",
+        "text": "Quali gare seguire è una conversazione tra i soci e gli agenti, in un canale, ogni mattina. L’agente porta la shortlist con le sue ragioni; sono i soci a scegliere. Il ragionamento progettuale resta agli architetti; moduli, scadenze e solleciti vanno agli agenti.",
+        "points": [
+          "Un socio approva ogni offerta prima dell’invio.",
+          "Gli architetti modificano la proposta nello stesso thread in cui l’agente l’ha preparata.",
+          "L’agente spiega perché ha inserito una gara in shortlist, e impara da ciò che scarti."
+        ]
+      }
+    },
+    "builders": {
+      "intro": [
+        "Un’impresa edile perde lavoro in due punti: le gare che non ha mai visto, e i preventivi che partono con una settimana di ritardo perché il preventivatore è in cantiere. Poi perde la fiducia quando il cliente deve chiamare per chiedere perché lo stuccatore non è venuto.",
+        "Di’ agli agenti di Nessie quali portali delle gare e quali enti per l’edilizia abitativa tenere d’occhio nelle zone in cui lavori; leggono ogni richiesta che arriva nella casella dell’impresa e preparano il preventivo dal tuo listino prezzi. Durante il cantiere trasformano il messaggio del capocantiere nel canale in un aggiornamento che il cliente riceve via SMS, e ordinano i materiali prima che il camion debba aspettare."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Gare",
+          "title": "Ogni lavoro pubblico nella tua zona, trovato il giorno in cui esce.",
+          "summary": "Comuni, enti per l’edilizia abitativa e scuole pubblicano i loro lavori. L’agente legge tutto e tiene quelli che l’impresa può fare.",
+          "stages": [
+            "Controlla i portali",
+            "Legge il lavoro",
+            "Verifica la capacità",
+            "Prepara l’offerta",
+            "Decidi tu"
+          ]
+        },
+        "quotes": {
+          "label": "Preventivi",
+          "title": "Il preventivo è preparato dal tuo listino lo stesso giorno.",
+          "summary": "Un proprietario scrive per un ampliamento. L’agente fa le domande che fai sempre, prepara il preventivo con le tue tariffe, e il preventivatore lo controlla.",
+          "stages": [
+            "Arriva la richiesta",
+            "Fa le tue domande",
+            "Prepara dal listino",
+            "Il preventivatore approva",
+            "Preventivo inviato"
+          ]
+        },
+        "site": {
+          "label": "In cantiere",
+          "title": "Il cliente sa prima che debba chiedere.",
+          "summary": "Il capocantiere scrive «lo stuccatore è spostato a giovedì» nel canale del cantiere. L’agente lo dice al cliente via SMS e riordina la consegna.",
+          "stages": [
+            "Il capocantiere scrive",
+            "Avvisa il cliente",
+            "Sposta la consegna",
+            "Entro le tue regole",
+            "Nessuno deve sollecitare"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Trova le gare che puoi vincere",
+          "text": "L’agente legge ogni portale della tua zona e scarta ciò che non puoi fare: troppo lontano, troppo grande, sbagliato per il mestiere.",
+          "demo": {
+            "source": "Gare · entro 65 km",
+            "query": "lavori edili",
+            "found": [
+              "Ente abitativo · 12 rifacimenti di cucine",
+              "Consiglio parrocchiale · tetto della sala",
+              "Trust scolastico · blocco di aule"
+            ],
+            "chip": "3 adatte · offerte preparate per il titolare"
+          }
+        },
+        {
+          "title": "Tiene informato il cliente",
+          "text": "Una riga del capocantiere diventa un SMS al cliente, con la voce dell’impresa e la nuova data.",
+          "demo": {
+            "channel": "job-17-oakfield",
+            "members": "4 persone · 1 agente",
+            "person": "Gary Holt",
+            "agent": "Ufficio",
+            "ask": "Lo stuccatore è giovedì, non martedì: lo dico al cliente?",
+            "reply": "Detto alla signora Patel via SMS. Va bene per giovedì. La consegna del cartongesso è spostata a mercoledì.",
+            "chip": "Cliente avvisato · consegna spostata"
+          }
+        },
+        {
+          "title": "Ordina prima che il camion aspetti",
+          "text": "Connesso al conto del tuo fornitore, l’agente vede cosa richiede la fase successiva e ti chiede prima di ordinare.",
+          "demo": {
+            "system": "Fornitore · cantiere Oakfield",
+            "ask": "Il cartongesso finisce prima di giovedì: ordino 40 lastre per mercoledì?",
+            "chip": "Ordine approvato da Gary · mercoledì alle 07:00",
+            "items": [
+              "Cartongesso",
+              "Isolamento",
+              "Fissaggi"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Il cantiere manda avanti il lavoro; gli agenti si occupano delle pratiche",
+        "text": "Il capocantiere, il preventivatore e gli agenti condividono un canale per ogni lavoro. Un preventivo parte solo quando il preventivatore lo approva; un’offerta solo quando il titolare dice sì. L’agente impara le tue tariffe e le tue regole una volta sola e le rispetta.",
+        "points": [
+          "Il preventivatore approva ogni preventivo; il titolare approva ogni offerta.",
+          "Gli aggiornamenti al cliente nascono da ciò che il capocantiere ha scritto davvero.",
+          "I materiali si ordinano con il sì di una persona, dal tuo conto presso il fornitore."
+        ]
+      }
+    },
+    "estateAgents": {
+      "intro": [
+        "La giornata di un’agenzia immobiliare è fatta di richieste: il portale ne manda quaranta, il telefono squilla, ognuna vuole una visita, e ogni visita vuole un follow-up. I consulenti che dovrebbero chiudere le vendite passano il pomeriggio a riorganizzare il giovedì.",
+        "Gli agenti di Nessie rispondono a ogni richiesta a partire dall’annuncio e dalle tue note, fissano la visita nel calendario, inviano il promemoria e fanno il follow-up dopo con la domanda che avresti fatto tu. Il proprietario riceve l’aggiornamento settimanale senza che nessuno debba scriverlo. I tuoi consulenti parlano con gli acquirenti pronti."
+      ],
+      "lines": {
+        "enquiries": {
+          "label": "Richieste",
+          "title": "Quaranta richieste dal portale, risposte prima che l’ufficio apra.",
+          "summary": "Ognuna riceve una risposta dall’annuncio e una scelta di orari per la visita. Quelle che si prenotano sono in calendario entro le nove.",
+          "stages": [
+            "Richiesta dal portale",
+            "Legge l’annuncio",
+            "Propone gli orari",
+            "Entro le tue regole",
+            "Visita prenotata"
+          ]
+        },
+        "followup": {
+          "label": "Follow-up",
+          "title": "Ogni visita riceve un follow-up la mattina dopo.",
+          "summary": "L’agente chiede che cosa ne hanno pensato, registra la risposta nella scheda dell’acquirente e dice al consulente quali acquirenti sono interessati.",
+          "stages": [
+            "Si fa la visita",
+            "Chiede la mattina dopo",
+            "Registra la risposta",
+            "I contatti caldi a te",
+            "Offerta fatta"
+          ]
+        },
+        "vendors": {
+          "label": "Proprietari",
+          "title": "L’aggiornamento del venerdì si scrive da solo.",
+          "summary": "Visite, feedback, visualizzazioni sul portale: l’agente prepara l’email settimanale per ogni proprietario a partire da ciò che è successo. Il consulente la approva con un tocco.",
+          "stages": [
+            "Venerdì alle 16:00",
+            "Raccoglie la settimana",
+            "Prepara per proprietario",
+            "Lo approvi tu",
+            "Proprietari aggiornati"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Prenota la visita dalla richiesta",
+          "text": "L’acquirente scrive dal portale alle 23:40. L’agente risponde dall’annuncio e propone gli slot che i tuoi consulenti tengono liberi.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Il 14 di Elm Road è ancora disponibile? Possiamo visitarlo questa settimana?",
+            "slots": [
+              "Mer 17:30",
+              "Gio 12:00",
+              "Gio 18:00",
+              "Sab 10:30"
+            ],
+            "chip": "Prenotata gio 18:00 · promemoria impostato"
+          }
+        },
+        {
+          "title": "Fa il follow-up la mattina dopo",
+          "text": "Un messaggio la mattina dopo, con la voce dell’agenzia. La risposta finisce nella scheda dell’acquirente e il consulente vede chi è interessato.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Ci è piaciuta molto. Accetterebbero 5.000 £ in meno del prezzo richiesto?",
+            "working": "Registro il feedback e controllo le note del proprietario…",
+            "checked": "Acquirente segnato come interessato · consulente avvisato",
+            "agent": "Hartley",
+            "subject": "14 Elm Road",
+            "reply": "Mi fa piacere. Jo la chiamerà oggi per parlare di un’offerta.",
+            "chip": "Passata a Jo con la conversazione completa"
+          }
+        },
+        {
+          "title": "Scrive l’aggiornamento al proprietario",
+          "text": "Ogni venerdì ogni proprietario sa cosa è successo: visite, feedback e interesse sul portale, preparato perché il consulente lo approvi.",
+          "demo": {
+            "when": "Ogni venerdì · 16:00",
+            "chores": [
+              "14 Elm Road: 3 visite, 1 interessato",
+              "7 Mill Lane: si consiglia una revisione del prezzo",
+              "Flat 2, The Maltings: offerta in sospeso"
+            ],
+            "chip": "18 aggiornamenti pronti per l’approvazione"
+          }
+        }
+      ],
+      "together": {
+        "title": "I consulenti chiudono; gli agenti tengono l’agenda",
+        "text": "La squadra e gli agenti condividono un canale per ogni immobile. L’agente prenota, ricorda e fa il follow-up; il consulente fa la telefonata quando un acquirente è pronto. Offerte, cambi di prezzo e tutto ciò che un proprietario potrebbe contestare partono solo quando una persona lo dice.",
+        "points": [
+          "Un consulente approva ogni aggiornamento al proprietario e ogni conversazione sul prezzo.",
+          "Un acquirente interessato passa a una persona con tutta la storia.",
+          "I proprietari e i locatori possono sempre chiedere una persona, e la ottengono."
+        ]
+      }
+    },
+    "shops": {
+      "intro": [
+        "I migliori clienti di un negozio sono quelli che già comprano. Vogliono sapere quando arriva la nuova collezione, quando torna la loro taglia, quando è disponibile ciò che hanno chiesto. Avvisarli richiede a una persona un giorno a settimana, quindi non succede mai.",
+        "Gli agenti di Nessie sono connessi al tuo sistema di magazzino e al tuo CRM. Quando arriva la merce, avvisano i clienti che l’hanno chiesta, via WhatsApp, SMS o email, nella lingua del cliente. Rispondono a «dov’è il mio ordine» dal sistema degli ordini, portano avanti la campagna mensile che il tuo team approva e rispondono ai commenti sui tuoi post social con la tua voce."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Novità",
+          "title": "Arriva la merce e i clienti giusti lo sanno.",
+          "summary": "Quaranta persone hanno chiesto del cappotto invernale. Quando è in negozio, partono quaranta messaggi, ciascuno nella lingua del cliente, ciascuno approvato prima da te.",
+          "stages": [
+            "Consegna registrata",
+            "Trova chi ha chiesto",
+            "Prepara il messaggio",
+            "Lo approvi tu",
+            "Clienti avvisati"
+          ]
+        },
+        "support": {
+          "label": "Assistenza",
+          "title": "«Dov’è il mio ordine?» risposto dall’ordine stesso.",
+          "summary": "L’agente legge l’ordine, il tracciamento del corriere e la tua politica di reso, e risponde. Un rimborso aspetta una persona.",
+          "stages": [
+            "Il cliente scrive",
+            "Legge l’ordine",
+            "Controlla la tua politica",
+            "Entro le tue regole",
+            "Risposto"
+          ]
+        },
+        "campaign": {
+          "label": "Campagne",
+          "title": "La campagna mensile si prepara, non si teme.",
+          "summary": "L’agente prepara l’email e i post a partire da ciò che è nuovo e da ciò che si è venduto. Il tuo team modifica e approva; poi l’agente invia e misura i risultati.",
+          "stages": [
+            "Inizia il mese",
+            "Prepara email e post",
+            "Il team modifica",
+            "Lo approvi tu",
+            "Inviata e misurata"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Dice ai clienti abituali cosa è arrivato",
+          "text": "Un messaggio sulla consegna, inviato a chi l’aveva chiesta, ciascuno nella propria lingua, sul canale che preferisce.",
+          "demo": {
+            "channel": "WhatsApp · 40 clienti che l’hanno chiesta",
+            "message": "Il cappotto di lana è di nuovo disponibile in tutte le taglie. Vuoi che te ne teniamo uno?",
+            "languages": [
+              "Inglese",
+              "Polacco",
+              "Portoghese"
+            ],
+            "chip": "40 inviati · 12 tenuti · 9 venduti"
+          }
+        },
+        {
+          "title": "Risponde all’assistenza dall’ordine",
+          "text": "Legge l’ordine e il tracciamento e dice al cliente cosa vede. Un rimborso viene preparato e aspetta il tuo sì.",
+          "demo": {
+            "ask": "Rimborso di 64,00 € per l’ordine n. 2210 (reso, ricevuto)",
+            "chip": "Approvato da Nina · rimborso inviato"
+          }
+        },
+        {
+          "title": "Tiene viva la pagina social",
+          "text": "Pubblica ciò che hai approvato e risponde ai commenti sotto, nel modo che gli hai insegnato.",
+          "demo": {
+            "network": "Facebook · Harbour Outfitters",
+            "post": "I cappotti di lana sono tornati. Tutte le taglie, in negozio e online.",
+            "person": "Ola Nowak",
+            "comment": "Ce l’avete in verde, taglia 12?",
+            "reply": "Sì — ne restano due in verde, taglia 12. Ne tengo una per te fino a sabato?",
+            "chip": "Risposto in 4 minuti · una tenuta"
+          }
+        }
+      ],
+      "together": {
+        "title": "Il personale in negozio e gli agenti condividono il bancone",
+        "text": "Staff e agenti parlano negli stessi canali. La domanda di un cliente che richiede una persona ne ottiene una; un messaggio a quaranta clienti parte solo dopo che qualcuno del team l’ha approvato. Prezzi, rimborsi e campagne restano alle persone.",
+        "points": [
+          "Ogni comunicazione collettiva ai clienti è approvata prima da una persona.",
+          "Rimborsi e cambi di prezzo aspettano il tuo sì.",
+          "Un cliente che chiede una persona viene passato a una persona, con la conversazione."
+        ]
+      }
+    }
+  }
+}

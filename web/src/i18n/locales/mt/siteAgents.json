@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Agħti lil kull prodott l-aġent tas-sit tiegħu",
+    "text": "Site Agent Toolbox jgħaqqad aġent ma’ prodott web li t-tim tiegħek juża. F’Nessie Admin toħloq installazzjoni għal dak il-prodott, tikkonfigura l-konnessjoni tiegħu u tikkopja s-snippet tiegħu stess fis-sit. Tista’ żżid installazzjoni oħra għal prodott ieħor mingħajr ma taqsam il-konnessjoni tiegħu, in-noti tas-setup jew l-aċċess għas-sit."
+  },
+  "can": {
+    "title": "X’jista’ jagħmel l-aġent",
+    "inspect": "Meta persuna tkun dħalet fis-sit konness u jkollha permess taġixxi, l-aġent jista’ jispezzjona l-paġna kurrenti, isegwi link li jidher, jimla formola u juża l-kontrolli tagħha. Jara l-paġna li l-persuna tkun fiha u juża l-permessi li diġà għandu s-sit. Iċ-chat tibqa’ fis-sessjoni kurrenti tal-browser. Nessie ma taħżen ebda traskrizzjoni jew storja ta’ tħaddim għal dan l-assistent tal-paġna.",
+    "teach": "Amministratur tal-installazzjoni jista’ jgħallem proċedura riutilizzabbli tal-paġna mic-chat. Jev jirrevedi kull memorja proposta. L-informazzjoni speċifika għal persuna jew tim titneħħa u terġa’ tiġi riveduta qabel ma proċedura tkun tista’ tinħażen. Ir-rekords tat-tagħlim jiddeskrivu l-kontrolli u l-passi tal-paġna, mhux klijenti jew kontenut tat-tim."
+  },
+  "pays": {
+    "title": "It-tim li dħalt miegħu jħallas għall-użu tal-AI",
+    "signIn": "In-nies jidħlu b’UnlikeOtherAI fiċ-chat ta’ Nessie u jagħżlu t-tim li jħallas għall-inferenza. L-użu jsegwi r-regoli tal-mudelli u tal-krediti li diġà jgħoddu għal dak it-tim. Installazzjoni ma tattivax abbonament jew prova; tariffi rikorrenti tal-installazzjoni u provi għadhom mhumiex disponibbli.",
+    "frame": "Is-sit jirċievi l-konnessjoni tal-għodda tal-paġna. Il-frame ta’ Nessie iżomm l-idħol, l-għażla tat-tim u t-talbiet ta’ inferenza fuq l-origin ta’ Nessie."
+  },
+  "start": {
+    "title": "Kif tibda",
+    "text": "F’Nessie Admin, iftaħ Site agents għat-tim magħżul, irreġistra l-origin sigur eżatt tas-sit u kkopja l-iskript tal-installazzjoni tiegħu. Żid dak l-iskript wieħed mas-sit biex turi ċ-chat. Nessie tuża l-istess integrazzjoni fil-Help drawer tagħha, fejn in-nies jistgħu jaqilbu bejn l-għajnuna tal-paġna u Chat.",
+    "setUp": "Waqqaf aġent tas-sit"
+  }
+}

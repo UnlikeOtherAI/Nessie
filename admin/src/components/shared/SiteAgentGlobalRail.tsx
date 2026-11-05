@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useViewport } from '../../hooks/useViewport'
@@ -63,6 +63,11 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
     return () => { observer.disconnect(); window.removeEventListener('resize', update) }
   }, [open, wide])
   const enabled = drawer?.enabled && drawer.globalRail
+  // The same rule HelpRail uses to show its Chat panel: Chat is on screen when
+  // the rail is open and either the page has no Help or Help's Chat tab is chosen.
+  const chatVisible = Boolean(enabled && open && (!help || drawer?.mode === 'chat'))
+  const setChatVisible = drawer?.setChatVisible
+  useEffect(() => { setChatVisible?.(chatVisible) }, [chatVisible, setChatVisible])
   const visible = wide ? open : open || overlay.mounted
   return <div className="flex min-h-0 min-w-0 flex-1">
     <div className="flex min-h-0 min-w-0 flex-1">{children}</div>

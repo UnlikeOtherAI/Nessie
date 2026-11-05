@@ -120,6 +120,20 @@ are named `nessie_<surface>_<verb>`:
   Nessie) and contact form submissions. **Message customers** — replying, or a
   first email or text — is its own permission and starts unticked; a program
   can only reply on a conversation assigned to you, so claim it first.
+- **Outreach and templates:** `nessie_clients_outreach_list` and
+  `nessie_clients_template_list` lead to drafts, batch field values, Review,
+  delivery reports, reusable wording, translations and WhatsApp approval
+  submission. Sending or resuming a batch needs Message customers permission
+  and its exact reviewed revision.
+- **Customer services:** `nessie_clients_service_channels_list` discovers
+  channels whose services you may manage; list, save, pause/resume and remove
+  use the same rules as the Services section. Existing app/browser/calendar
+  access must already be available.
+- **CRM and photos:** business and location records, including opening hours,
+  live in DeepCRM and are reachable through its native MCP server. Nessie's
+  managed DeepCRM tools use the signed-in person's UOA team. A photo task needs
+  a model that can read images; [the verification journey](testing/clients-mcp-photo.md)
+  checks the saved typed data instead of trusting a completion message.
 
 ## When it stops working
 

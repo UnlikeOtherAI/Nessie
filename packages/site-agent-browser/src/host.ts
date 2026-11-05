@@ -317,7 +317,9 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     frame.title = siteAgentPresentation(options.assistantName, document.documentElement.lang).title
     frame.referrerPolicy = 'no-referrer'
     frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox')
-    frame.src = opened || options.mount ? frameUrl(config) : 'about:blank'
+    // A widget nobody has opened stays blank, mounted drawer included: loading the protected document is what
+    // asks the host for a session handoff, and a person who never opens Chat should cost neither.
+    frame.src = opened ? frameUrl(config) : 'about:blank'
     shell.mountFrame(frame)
     if (opened) shell.open()
     options.onState?.('waiting')

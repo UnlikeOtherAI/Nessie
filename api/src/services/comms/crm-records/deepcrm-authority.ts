@@ -1,11 +1,13 @@
 import { z } from 'zod'
 import type { ClientProfileMapping } from '@nessie/schemas'
-import type { DeepCrmHumanCall } from '../deepcrm-human-call.js'
+import type { DeepCrmHumanCall } from '@nessie/mcp-manage'
 import { createDeepCrmRecordProvider } from './deepcrm.js'
 import { deepCrmPayload, deepCrmMutation } from './deepcrm-transport.js'
 import { CrmRecordError, schemaFingerprint } from './provider.js'
 import type { CrmAuthorityProvider, CrmAuthorityCatalog } from './authority-provider.js'
 import { clientOpeningHoursJsonSchema, profileRelationKey } from './profile-definitions.js'
+import { createDeepCrmJournal } from './deepcrm-journal.js'
+import { CrmWatchFeedSchema } from '@nessie/schemas'
 
 const Snapshot = z.object({
   schema_version: z.number().int(),
@@ -25,6 +27,7 @@ const Snapshot = z.object({
         id: z.string(),
         slug: z.string(),
         forward_name: z.string(),
+        inverse_name: z.string().optional(),
         from_object_type: z.string().nullable(),
         to_object_type: z.string().nullable(),
         cardinality: z.enum(['one_to_one', 'one_to_many', 'many_to_one', 'many_to_many']),
@@ -70,6 +73,7 @@ export const createDeepCrmAuthorityProvider = (input: {
         id: relation.id,
         key: relation.slug,
         label: relation.forward_name,
+        inverseLabel: relation.inverse_name,
         fromObjectId: id(relation.from_object_type),
         toObjectId: id(relation.to_object_type),
         cardinality: relation.cardinality,
@@ -105,6 +109,9 @@ export const createDeepCrmAuthorityProvider = (input: {
     })
   }
   return {
+    journal: createDeepCrmJournal(input.call, catalog),
+    changes: async (recordId, cursor) => CrmWatchFeedSchema.parse(deepCrmPayload(await input.call(
+      'crm_changes_since', { record_ids: [recordId], ...(cursor === undefined ? {} : { cursor }), limit: 50 }))),
     catalog,
     record,
     async defineObject(definition, idempotencyKey) {

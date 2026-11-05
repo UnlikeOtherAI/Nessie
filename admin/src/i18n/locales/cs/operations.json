@@ -464,6 +464,17 @@
     "computerTook": "počítač ho převzal po {{wait}}",
     "firstOutput": "první výstup o {{wait}} později",
     "modelTime": "model pracoval {{time}}",
-    "promptTokens": "přibližně {{tokens}} tokenů vstupu"
+    "promptTokens": "přibližně {{tokens}} tokenů vstupu",
+    "memory": {
+      "total": "Paměť: přibližně {{tokens}} z {{budget}} vyhrazených tokenů",
+      "section": {
+        "memory_cards": "Jak jednat s tazatelem: {{tokens}}",
+        "memory_procedures": "Postupy: {{tokens}}",
+        "memory_thoughts": "Vybavené vzpomínky: {{tokens}}",
+        "memory_learned": "Naučené vzpomínky: {{tokens}}",
+        "todo_facts": "Fakta o úkolech: {{tokens}}",
+        "admitted_checkpoint": "Poznámka k pokračování: {{tokens}}"
+      }
+    }
   }
 }

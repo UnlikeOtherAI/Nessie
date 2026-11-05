@@ -1,0 +1,54 @@
+{
+  "intro": "Enamik tarkvara, millega teie ettevõte töötab, ei ole kunagi agente silmas pidades ehitatud. Broneerimissüsteem, tarnija tellimisportaal, laosüsteem, omavalitsuse hankeportaal, kinnisvaraportaal, teie ettevõtte Facebook ja Instagram: ühelgi neist pole ühendust ja enamikul seda kunagi ei tulegi. Nessie agendid ei vaja seda. Nad kasutavad brauserit nagu iga teine teie meeskonnaliige.",
+  "bookingsDemo": {
+    "session": "Meeskonna sisselogimine",
+    "steps": [
+      "Avas laupäeva",
+      "Broneeris Vaarao toa kell 14:00",
+      "Kinnitus saadetud"
+    ],
+    "chip": "Broneeritud · Tanaka perele teatatud"
+  },
+  "where": {
+    "title": "Päris brauser, pilves või teie arvutis",
+    "text": "Igal meeskonnal on pilves brauser, mida selle agendid jagavad, ja iga agent hoiab selles oma vahelehti. Kui töö vajab midagi, mis toimib ainult teie kontorist – süsteem teie enda võrgus, veebisait, mis usaldab ainult teie aadressi –, kasutab agent selle asemel teie arvutis olevat brauserit, sinna paigaldatud Nessie rakenduse kaudu."
+  },
+  "signIn": {
+    "title": "Logige sisse üks kord",
+    "items": [
+      "<strong>Sisse logib inimene, mitte agent.</strong> Te avate meeskonna brauseri oma vestlusest, logite kontole sisse nii, nagu alati, ja kinnitate, et sisselogimist jagatakse meeskonnaga. Sestpeale töötavad brauserijuurdepääsuga agendid selles kontos.",
+      "<strong>Paroolid jäävad inimestele.</strong> Kui leht küsib parooli või koodi, sisestatakse see turvalise sisestuskaardi kaudu. Agent ei näe seda kunagi ja see ei ilmu üheski vestluses.",
+      "<strong>Isiklik jääb isiklikuks.</strong> Teie enda kontod – isiklik e-post, pank – on isiklik sisselogimine, mida kasutatakse ainult teie privaatses vestluses oma agentidega. Keegi teine meeskonnast neile ligi ei pääse.",
+      "<strong>Üks lüliti agendi kohta.</strong> Brauserijuurdepääs on lüliti agendi vahekaardil Juurdepääs. Agent ilma selleta ei ava brauserit kunagi."
+    ]
+  },
+  "control": {
+    "title": "Jälgige seda, võtke üle, andke tagasi",
+    "text": "Te saate jälgida iga agendi brauserit, kui ta töötab, võtta igal hetkel juhtimise üle ja anda see tagasi. Enne kui ta liigub veebisaidile, mida talle kasutada ei palutud, küsib ta luba. Ekraanipildid ja failid, mida ta alla laadib, jõuavad dokumentidesse, kus meeskond neid näeb. Töö toimub kanalis nagu iga teinegi: agent ütleb, mida ta tegi, inimene parandab teda ja sestpeale teeb ta seda nii."
+  },
+  "jobs": {
+    "title": "Milleks meeskonnad seda kasutavad",
+    "items": [
+      "<strong>Broneeringud.</strong> Broneeringute vastuvõtmine, tõstmine ja tühistamine broneerimissüsteemis, mille eest te juba maksate.",
+      "<strong>Ladu ja tarnijad.</strong> Laosüsteemis allesoleva lugemine ja tellimuse mustandi koostamine tarnija portaalis, mille inimene kinnitab.",
+      "<strong>Sotsiaalmeedia.</strong> Postitamine ettevõtte Facebooki, Instagrami või TikToki kontole ja kommentaaridele vastamine, sisse logitud ettevõtte kontole.",
+      "<strong>Uuringud.</strong> Öelge agendile, et ta leiaks kõik riigi omavalitsused, ja ta laadib need kõik, rühmitab igaühe hankeportaali ning kontrollib neid teie määratud ajakava järgi.",
+      "<strong>Kõik, mis nõuab sisselogimist ja millel pole API-t.</strong> Kinnisvaraportaalid, riigiteenused, raamatupidamise veebisaidid, vana halduspaneel, mida keegi puutuda ei taha."
+    ]
+  },
+  "supplierDemo": {
+    "session": "Meeskonna sisselogimine",
+    "steps": [
+      "Avas kolmapäeva tellimuse",
+      "Lisas pihvid, mereannid ja köögiviljad",
+      "Salvestatud Tomile kinnitamiseks"
+    ],
+    "chip": "Tellimus koostatud · ootab Tomi"
+  },
+  "connectors": {
+    "title": "Kui ühendus on olemas",
+    "text": "Brauser on ühendusest aeglasem ja veebisait võib selle all muutuda. Kui süsteem pakub korralikku ühendust – Google Workspace, Xero, HubSpot või mis tahes rakendus rakenduste poes –, kasutavad agendid seda ning jätavad brauseri kõige muu jaoks. Teie enda tarkvara sees töötab <employees>digitaalne töötaja</employees> lehel kasutaja kõrval.",
+    "see": "Vaadake seda tööl <restaurant>restoranis</restaurant>, <escapeRoom>põgenemistoas</escapeRoom>, <architects>arhitektuuribüroos</architects> või <shop>poes</shop>.",
+    "cta": "Taotlege kutset"
+  }
+}

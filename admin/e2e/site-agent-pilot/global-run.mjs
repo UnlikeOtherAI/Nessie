@@ -76,6 +76,7 @@ try {
     let teamId = '78000000-0000-4000-8000-000000000003'
     let signedIn = width !== 390
     let redeemed = 0
+    let issued = 0
     let releasePending
     const queue = []
     const requests = []
@@ -96,6 +97,7 @@ try {
     await context.route('**/api/auth/site-agent/end', (route) => route.fulfill({ json: { data: { ended: true } } }))
     await context.route('**/api/auth/debug-login/*', (route) => {
       if (route.request().url().endsWith('/issue')) {
+        issued += 1
         assert.equal(route.request().headers().authorization, 'Bearer fixture-grant-source-token')
         return route.fulfill({ json: { data: { url: ADMIN_URL,
           token: route.request().postDataJSON().siteAgent ? 'nessie-site-session-v1.fixture' : 'a'.repeat(43) } } })
@@ -150,6 +152,14 @@ try {
     const response = await page.goto(`${ADMIN_URL}/admin/site-agents`)
     assert.equal(response.status(), 200)
     await page.getByRole('heading', { name: 'Site agents', exact: true }).waitFor()
+    // The host shell exists once bootstrap answers, and its frame's address is
+    // decided in the same step: until Chat is opened it stays blank and no
+    // session handoff is issued.
+    await page.waitForFunction(() => [...document.querySelectorAll('[data-nessie-embed-host]')].length === 1)
+    const issuedBeforeChat = issued
+    assert.equal(page.frames().some((candidate) => candidate.url().includes('/site-agent/embed/')), false,
+      'The protected frame must wait until Chat is opened')
+    assert.equal(issued, issuedBeforeChat, 'No session handoff before Chat is opened')
     await openChat(page)
     await page.waitForFunction(() => [...document.querySelectorAll('[data-nessie-embed-host]')].length === 1)
     const frameForPage = (target) => until(() => target.frames().find((frame) => frame.url().includes('/site-agent/embed/')),

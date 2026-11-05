@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Geben Sie jedem Produkt seinen eigenen Site-Agenten",
+    "text": "Die Site Agent Toolbox verbindet einen Agenten mit einem Webprodukt, das Ihr Team nutzt. In Nessie Admin legen Sie für dieses Produkt eine Installation an, konfigurieren ihre Verbindung und kopieren ihr eigenes Snippet in die Website. Für ein weiteres Produkt können Sie eine weitere Installation anlegen, ohne dass Verbindung, Einrichtungsnotizen oder Website-Zugriff geteilt werden."
+  },
+  "can": {
+    "title": "Was der Agent kann",
+    "inspect": "Wenn eine Person auf der verbundenen Website angemeldet ist und handeln darf, kann der Agent die aktuelle Seite untersuchen, einem sichtbaren Link folgen, ein Formular ausfüllen und seine Steuerelemente bedienen. Er sieht die Seite, auf der die Person ist, und nutzt die bestehenden Berechtigungen der Website. Der Chat bleibt in der aktuellen Browsersitzung. Nessie speichert für diesen Seitenassistenten weder ein Protokoll noch einen Verlauf der Läufe.",
+    "teach": "Ein Administrator der Installation kann im Chat einen wiederverwendbaren Seitenablauf beibringen. Jev prüft jede vorgeschlagene Erinnerung. Angaben, die sich auf eine Person oder ein Team beziehen, werden entfernt und erneut geprüft, bevor ein Ablauf gespeichert werden kann. Angelernte Abläufe beschreiben Steuerelemente und Schritte der Seite, nicht Kunden oder Inhalte des Teams."
+  },
+  "pays": {
+    "title": "Ihr angemeldetes Team zahlt für die KI-Nutzung",
+    "signIn": "Personen melden sich im Chat von Nessie mit UnlikeOtherAI an und wählen das Team, das die Inferenz bezahlt. Die Nutzung folgt den bestehenden Modell- und Guthabenregeln dieses Teams. Eine Installation aktiviert kein Abonnement und keine Testphase; wiederkehrende Installationsgebühren und Testphasen gibt es noch nicht.",
+    "frame": "Die Website erhält die Verbindung zu den Seitenwerkzeugen. Der Nessie-Frame hält Anmeldung, Teamauswahl und Inferenzanfragen auf dem Ursprung von Nessie."
+  },
+  "start": {
+    "title": "Erste Schritte",
+    "text": "Öffnen Sie in Nessie Admin die Site-Agenten für das gewählte Team, registrieren Sie den genauen sicheren Ursprung der Website und kopieren Sie ihr Installationsskript. Fügen Sie dieses eine Skript in die Website ein, damit der Chat angezeigt wird. Nessie nutzt dieselbe Integration in seiner eigenen Hilfe-Seitenleiste, in der man zwischen Seitenhilfe und Chat wechseln kann.",
+    "setUp": "Site-Agenten einrichten"
+  }
+}

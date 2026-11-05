@@ -6,6 +6,7 @@ import {
   ExecutorPlatformFactsSchema,
   type ExecutorLocalMcpReport,
   type ExecutorMachineStats,
+  type FolderSyncHeartbeatSummary,
   type ExecutorSignedDescriptor,
 } from '@nessie/schemas'
 
@@ -69,6 +70,11 @@ export type ExecutorDaemonControlType =
   | 'poll'
   | 'cancel'
   | 'receipt'
+  /**
+   * Every folder-sync request (docs/standards/folder-sync.md → "Wire"); its
+   * signed `operation` keeps one from being replayed as another.
+   */
+  | 'sync'
 
 export const verifyExecutorDaemonSignature = (
   machinePublicKey: string,
@@ -241,6 +247,8 @@ export const reportExecutorHeartbeat = async (
   input: {
     connectionEpoch: string
     executorId: string
+    /** The folder-sync summary (`ExecutorDaemonHeartbeatWithFolderSyncRequestSchema`); signed when present. */
+    folderSync?: FolderSyncHeartbeatSummary
     localMcp?: ExecutorLocalMcpReport
     machineStats?: ExecutorMachineStats
     observedAt: string
@@ -272,6 +280,7 @@ export const reportExecutorHeartbeat = async (
       {
         connectionEpoch: input.connectionEpoch,
         executorId: executor.id,
+        ...(input.folderSync === undefined ? {} : { folderSync: input.folderSync }),
         // The field joins the signed payload exactly when the daemon sent it.
         // Canonical JSON distinguishes an absent key from a present one, so a
         // daemon too old to report still verifies the payload it always sent.
@@ -318,6 +327,14 @@ export const reportExecutorHeartbeat = async (
       },
       select: { activeConnectionEpoch: true, status: true },
     })
+    // The sync summary keeps Nessie's Sync tab live between reports. Only an
+    // existing row takes it: the handshake is the one path that creates one.
+    if (input.folderSync !== undefined) {
+      await tx.executorFolderSync.updateMany({
+        where: { executorId: executor.id },
+        data: { heartbeatSummary: input.folderSync, heartbeatSummaryAt: observedAt },
+      })
+    }
     // The heartbeat intake: what the ticket's sessions here cost since they
     // were last counted, then a ticket working on this machine — or charged
     // by it — past one of its limits stops here, and its sessions' closes

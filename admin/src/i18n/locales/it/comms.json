@@ -24,7 +24,12 @@
     "lists": "Elenchi",
     "signupForms": "Moduli di iscrizione",
     "contactForms": "Moduli di contatto",
-    "tasks": "Attività"
+    "tasks": "Attività",
+    "outreach": "Outreach",
+    "outreachRows": {
+      "batches": "Invii",
+      "templates": "Modelli"
+    }
   },
   "accounts": {
     "title": "Canali",
@@ -553,7 +558,8 @@
     "drafting": "Scrittura della bozza…",
     "emailDraft": "Bozza dell’email",
     "aiEmailError": "Impossibile scrivere la bozza dell’email. Riprova.",
-    "sentIn": "Le risposte vengono inviate in {{language}}"
+    "sentIn": "Le risposte vengono inviate in {{language}}",
+    "templateFields": "Compila {{fields}} prima di inviare."
   },
   "connect": {
     "title": "Collega Facebook e Instagram",
@@ -723,14 +729,14 @@
       },
       "records": {
         "title": "Con chi stai parlando",
-        "body": "Contatti, aziende e la fase in cui si trova ciascuno, conservati in Nessie o nel tuo HubSpot."
+        "body": "Contatti, aziende e fasi della pipeline, conservati in DeepCRM e collegati automaticamente al tuo team."
       },
       "trial": "Prova Clienti gratis per un mese",
       "back": "Indietro",
       "trialNote": "Il primo mese è gratuito. Non viene addebitato nulla finché non scegli un piano."
     },
     "guide": {
-      "lead": "Tre passi e Clienti è operativo.",
+      "lead": "Collega un canale e decidi chi risponde.",
       "channel": {
         "title": "Collega un canale",
         "body": "Un canale è un indirizzo a cui scrivono i clienti: una casella condivisa, la tua pagina Facebook e il tuo account Instagram, un numero SMS o un numero WhatsApp. I suoi messaggi arrivano nella Posta.",
@@ -747,22 +753,8 @@
         "open": "Scegli chi risponde su {{channel}}",
         "docs": "Scrivi cosa devono sapere gli agenti",
         "replies": "Risposte salvate",
-        "perChannel": "Lo scegli su ogni canale una volta collegato."
-      },
-      "records": {
-        "title": "Tieni le schede clienti",
-        "body": "Nessie tiene per te contatti, aziende e fasi del ciclo di vita. Usi già HubSpot? Collega quello, invece.",
-        "useNessie": "Usa le schede di Nessie",
-        "useHubSpot": "Collega HubSpot",
-        "saving": "Configurazione…",
-        "ready": "Schede: {{provider}}",
-        "providers": {
-          "nessie": "Nessie",
-          "hubspot": "HubSpot"
-        },
-        "open": "Schede clienti",
-        "failed": "Non è stato possibile configurare le schede.",
-        "askAdmin": "Dove tenere le schede lo sceglie il proprietario o un amministratore del team."
+        "perChannel": "Lo scegli su ogni canale una volta collegato.",
+        "services": "Definisca i servizi sul canale quando l’agente deve controllare un ordine o effettuare una prenotazione. Ogni servizio usa solo l’app, il browser del team o il calendario che sceglie."
       }
     },
     "help": {
@@ -772,7 +764,7 @@
       },
       "who": {
         "title": "Chi fa cosa",
-        "body": "Gli amministratori collegano i canali e scelgono dove tenere le schede. Chiunque nel team risponde, assegna e risolve le conversazioni. Un agente agisce entro il ruolo impostato su ogni canale."
+        "body": "Gli amministratori collegano i canali. DeepCRM conserva i dati dei clienti del team. I membri rispondono, assegnano e risolvono le conversazioni; gli agenti usano le autorizzazioni di ogni canale."
       },
       "terms": {
         "title": "Cosa significano le parole",
@@ -924,5 +916,194 @@
     "unknownLanguage": "Lingua sconosciuta",
     "translateFailed": "Impossibile tradurre questo messaggio. Riprova.",
     "sendFailed": "Impossibile tradurre la risposta. Non è stata inviata."
+  },
+  "services": {
+    "title": "Servizi",
+    "intro": "Compiti che l’agente di questo canale può svolgere per un cliente, come prenotare un tavolo o controllare un ordine. Il cliente chiede con parole sue, l’agente compila i dati che indicate e un passaggio separato svolge il compito solo con ciò che consentite qui. Quel passaggio non vede mai la conversazione.",
+    "webNote": "I visitatori del sito sono anonimi, quindi questa chat offre solo servizi che chiunque può usare.",
+    "noAgent": "I servizi vengono richiesti dall’agente del canale. Aggiungete prima un agente.",
+    "empty": "Ancora nessun servizio.",
+    "add": "Aggiungi servizio",
+    "loading": "Caricamento dei servizi…",
+    "error": "Impossibile caricare i servizi.",
+    "edit": "Modifica",
+    "editNamed": "Modifica {{name}}",
+    "switchLabel": "{{name}} può essere richiesto",
+    "paused": "Disattivato",
+    "effect": {
+      "read": "Consulta qualcosa",
+      "act": "Modifica qualcosa"
+    },
+    "approval": {
+      "ask": "Una persona approva ogni richiesta",
+      "automatic": "Procede senza chiedere"
+    },
+    "identity": {
+      "sender": "Per il cliente che scrive",
+      "none": "Per chiunque"
+    },
+    "capability": {
+      "team_browser": "Browser del team su {{origins}}",
+      "connector": "App collegata: {{count}} strumenti",
+      "connector_one": "App collegata: {{count}} strumento",
+      "connector_other": "App collegata: {{count}} strumenti",
+      "calendar": "Calendario {{calendar}}: {{operations}}"
+    },
+    "operations": {
+      "freebusy": "controllare gli orari liberi",
+      "create": "aggiungere eventi"
+    },
+    "today": "{{count}} richieste oggi",
+    "today_one": "{{count}} richiesta oggi",
+    "today_other": "{{count}} richieste oggi",
+    "lastFailure": {
+      "not_possible": "L’ultima richiesta non si è potuta soddisfare ({{time}})",
+      "needs_person": "L’ultima richiesta è stata passata a una persona ({{time}})",
+      "failed": "L’ultima richiesta non è riuscita ({{time}})",
+      "expired": "L’ultima richiesta non è stata approvata in tempo ({{time}})"
+    },
+    "unhealthy": "Questo servizio ha smesso di funzionare ed è stato disattivato. Controllate cosa usa, poi riattivatelo.",
+    "noSignIn": "Il browser del team non ha ancora effettuato l’accesso a {{origin}}.",
+    "signIn": "Accedi",
+    "signInError": "Impossibile aprire il browser.",
+    "unauthorized": "La persona che l’ha configurato non gestisce più questo canale, quindi non può procedere da solo.",
+    "reauthorize": "Eseguilo con la mia autorizzazione",
+    "changeError": "Impossibile modificare il servizio.",
+    "refusals": {
+      "nameTaken": "Questo canale ha già un servizio con questo nome.",
+      "openRequests": "Una richiesta per questo servizio è ancora in corso. Rimuovetelo quando sarà terminata.",
+      "notManager": "Solo chi gestisce questo canale può far procedere un servizio senza chiedere.",
+      "noBrowser": "Questo team non ha ancora un browser cloud che possa usare.",
+      "tooMany": "Un canale può avere al massimo 20 servizi.",
+      "capabilityUnavailable": "Ciò che usa questo servizio non è disponibile per questo team. Sceglietelo di nuovo.",
+      "senderOnWebsite": "I visitatori del sito sono anonimi, quindi una chat sul sito può offrire solo servizi per chiunque.",
+      "unavailable": "Non è possibile aggiungere servizi a questo canale."
+    },
+    "dialog": {
+      "addTitle": "Aggiungi un servizio",
+      "editTitle": "Modifica {{name}}",
+      "name": "Nome",
+      "namePlaceholder": "Prenota un tavolo",
+      "procedure": "Passaggi",
+      "procedureHelp": "Cosa fare, con parole vostre. Il cliente non vede mai questi passaggi e nulla di ciò che scrive può cambiarli.",
+      "procedurePlaceholder": "Aprite la pagina delle prenotazioni, scegliete data e ora, inserite il numero di ospiti e il nome del cliente, poi confermate.",
+      "fields": "Dati forniti dal cliente",
+      "fieldsHelp": "L’agente li chiede al cliente. Solo questi valori arrivano al compito.",
+      "fieldNumbered": "Dato {{number}}",
+      "fieldName": "Nome del dato {{number}}",
+      "fieldNamePlaceholder": "Data",
+      "fieldType": "Tipo di risposta per {{name}}",
+      "fieldTypes": {
+        "text": "Testo",
+        "date": "Data",
+        "time": "Ora",
+        "integer": "Numero",
+        "enum": "Scelta"
+      },
+      "fieldRequired": "Obbligatorio",
+      "fieldRequiredNamed": "{{name}} è obbligatorio",
+      "fieldMaxLength": "Risposta più lunga, in caratteri",
+      "fieldOptions": "Scelte per {{name}}, una per riga",
+      "fieldOptionsPlaceholder": "Terrazza\nInterno",
+      "addField": "Aggiungi un dato",
+      "removeField": "Rimuovi {{name}}",
+      "capability": "Cosa può usare",
+      "kinds": {
+        "team_browser": "Browser del team",
+        "connector": "App collegata",
+        "calendar": "Calendario"
+      },
+      "origins": "Siti web, uno per riga",
+      "originsHelp": "Il compito può aprire solo questi siti, nel browser del team con accesso effettuato. Tutto il resto viene rifiutato.",
+      "app": "App",
+      "chooseApp": "Scegli un’app",
+      "noApps": "In questo team non ci sono ancora app collegate.",
+      "connection": "Account",
+      "chooseAccount": "Scegli un account",
+      "currentConnection": "L’account scelto in precedenza",
+      "tools": "Strumenti che può usare",
+      "calendarAccount": "Account Google",
+      "noCalendarAccounts": "Non avete collegato nessun account Google.",
+      "calendarId": "Calendario",
+      "calendarIdHelp": "«primary» è il calendario principale dell’account.",
+      "operations": "Può",
+      "operationChoices": {
+        "freebusy": "Controllare gli orari liberi",
+        "create": "Aggiungere eventi"
+      },
+      "effect": "Cosa fa",
+      "identity": "Per chi è",
+      "identityHelp": {
+        "sender": "Il compito riceve l’indirizzo o il numero del cliente come il canale l’ha ricevuto, mai uno digitato, così un cliente può chiedere solo delle proprie cose.",
+        "none": "Il compito non riceve alcun indirizzo del cliente. Usatelo per ciò che chiunque può chiedere, come gli orari o i tavoli liberi."
+      },
+      "webSender": "I visitatori del sito sono anonimi, quindi una chat sul sito offre solo servizi per chiunque.",
+      "approval": "Una persona approva ogni richiesta",
+      "approvalHelp": {
+        "ask": "I gestori del canale ricevono Approva e Annulla nel thread della richiesta. Nel frattempo il cliente viene avvisato che qualcuno lo ricontatterà.",
+        "automatic": "Il compito parte appena il cliente chiede, con la vostra autorizzazione."
+      },
+      "more": "Limiti",
+      "limitsSummary": "{{customer}} al giorno per cliente, {{channel}} all’ora",
+      "perCustomerPerDay": "Richieste per cliente al giorno",
+      "perEndpointPerHour": "Richieste su questo canale all’ora",
+      "limitsHelp": "Fino a {{customer}} per cliente al giorno e {{channel}} sul canale all’ora.",
+      "create": "Aggiungi servizio",
+      "creating": "Aggiunta…",
+      "cancel": "Annulla",
+      "remove": "Rimuovi servizio",
+      "removeTitle": "Rimuovere {{name}}?",
+      "removeBody": "L’agente non potrà più richiederlo e le sue richieste passate verranno rimosse insieme a esso.",
+      "approvalManagerOnly": "Non avete il ruolo di gestore di questo canale, quindi ogni richiesta attende l’approvazione di un gestore del canale."
+    },
+    "issues": {
+      "name": {
+        "missing": "Date un nome al servizio.",
+        "tooLong": "Usate al massimo 80 caratteri."
+      },
+      "procedure": {
+        "missing": "Scrivete i passaggi.",
+        "tooLong": "Usate al massimo 4.000 caratteri."
+      },
+      "fields": {
+        "nameMissing": "Date un nome a questo dato.",
+        "nameTwice": "Ogni dato ha bisogno di un nome proprio.",
+        "optionsMissing": "Aggiungete almeno una scelta.",
+        "maxLength": "Usate un numero intero da 1 a 200."
+      },
+      "capability": {
+        "originsMissing": "Aggiungete il sito su cui lavora il compito.",
+        "originInvalid": "«{{value}}» non è un indirizzo di sito. Usate solo l’inizio dell’indirizzo, ad esempio https://booking.example.com",
+        "originTwice": "Indicate ogni sito una sola volta.",
+        "originsTooMany": "Indicate al massimo 10 siti.",
+        "connectorMissing": "Scegliete un’app e un account.",
+        "toolsMissing": "Scegliete almeno uno strumento.",
+        "calendarMissing": "Scegliete un account Google.",
+        "operationsMissing": "Scegliete cosa può fare."
+      },
+      "identity": {
+        "webSender": "I visitatori del sito sono anonimi: scegliete Per chiunque."
+      },
+      "limits": {
+        "range": "Per cliente: da 1 a 20 al giorno. Sul canale: da 1 a 100 all’ora."
+      },
+      "form": {
+        "invalid": "Qualcosa qui non si può ancora salvare. Controllate ogni dato."
+      }
+    },
+    "request": {
+      "label": "Servizio: {{name}}",
+      "status": {
+        "proposed": "Richiesto",
+        "awaiting_approval": "In attesa dell’approvazione di una persona",
+        "running": "In corso",
+        "done": "Fatto",
+        "not_possible": "Non è stato possibile",
+        "needs_person": "Passato a una persona",
+        "failed": "Non riuscito",
+        "expired": "Non approvato in tempo"
+      },
+      "open": "Apri"
+    }
   }
 }

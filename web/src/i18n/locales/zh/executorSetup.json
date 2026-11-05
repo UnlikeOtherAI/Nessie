@@ -1,0 +1,47 @@
+{
+  "intro": "执行器可将你控制的电脑连接到 Nessie。请在操作系统中使用其文件和程序应当被使用的那个账户进行安装。无需安装 Node.js，也无需检出源代码。",
+  "macos": {
+    "heading": "macOS",
+    "cli": "CLI 需要 Apple 芯片上的 macOS 15 或更高版本：",
+    "apps": "如需完整的 Nessie 桌面应用，或带有本地权限窗口的独立执行器：",
+    "choose": "选择你想使用的界面。每个配对只运行一个监督进程。在执行器应用中，<strong>Settings → Open Nessie Executor when I log in</strong> 用于控制自动启动。"
+  },
+  "debian": {
+    "heading": "Debian 和 Ubuntu",
+    "intro": "在 x86_64 架构的 Debian 12 及以上或 Ubuntu 22.04 及以上版本中，使用已签名的 APT 软件源："
+  },
+  "fedora": {
+    "heading": "Fedora、Rocky Linux 和 AlmaLinux",
+    "intro": "在 x86_64 架构的 Fedora，或 Rocky Linux / AlmaLinux 9 及以上版本中，使用已签名的 RPM 软件源：",
+    "services": "Linux 后台服务需要 systemd。软件包已包含运行时；APT 或 DNF 会将 Git 和 tmux 作为依赖一并安装。"
+  },
+  "windows": {
+    "heading": "Windows 执行器",
+    "intro": "使用 WinGet 安装已签名的独立执行器：",
+    "open": "从开始菜单或系统托盘打开 <strong>Nessie Executor</strong>。新的团队连接以你当前登录的 Windows 账户运行。安装程序还会提供独立的服务账户监督进程。交互式终端程序仅在用户会话连接中运行，因为只有在此类连接中才能使用其登录凭证。"
+  },
+  "pair": {
+    "heading": "配对团队",
+    "intro": "以你的普通账户运行 CLI，不要使用 sudo：",
+    "ownServer": "如果使用你自己的 Nessie 服务器，请将 <code>nessie</code> 替换为其 HTTPS API 地址。桌面执行器中的 <strong>Add team</strong> 会启动相同的流程。",
+    "steps": [
+      "复制电脑上显示的八位数字代码。",
+      "在 Nessie 中打开 <strong>Admin › Computers › Add a computer</strong>。粘贴代码，选择组织、团队和访问范围，并核对指纹。",
+      "在电脑上确认所声明的组织和团队。",
+      "确认执行器处于在线状态，在 Nessie 中查看其能力，并为目标智能体授予访问权限。"
+    ],
+    "another": "代码十分钟后过期，且只能使用一次。如需配对另一个团队，请重复执行 <code>login</code> 或 <strong>Add team</strong>。每个连接都有各自的机器密钥、文件夹、命令规则和启动服务。",
+    "permissions": "默认允许所有命令，但需通过结构性安全检查；本地拒绝列表优先于允许列表。文件夹和命令权限仅存储在这台电脑上，无法通过 Nessie 更改。Nessie 负责控制团队内哪些人员和智能体可以使用此连接。更改权限前请先停止本地守护进程，然后再重新启动。",
+    "terminal": "在这些命令规则允许的范围内，智能体还可以在这台电脑的交互式终端中启动 Codex、Gemini、Claude、Shell 或任何其他已安装的程序；除此之外不做其他配置。这些程序必须已安装，并在同一账户下完成登录；macOS 和 Linux 还需要 tmux。终端程序拥有该操作系统账户的访问权限，其所在文件夹并非沙箱。沙箱化的 <code>command.run</code> 另外需要 <executors>访客运行时</executors>。"
+  },
+  "startup": {
+    "heading": "启动、状态与更新",
+    "autostart": "交互式 <code>login</code> 在你确认配对后启用自动启动。在 macOS 上，launchd 代理会在你登录时启动该团队的连接。在 Linux 上，systemd 用户服务和 lingering（驻留）设置会让连接在注销和重启后保持不中断。",
+    "foreground": "<code>disable</code> 会停止服务，但不会删除其配对信息或权限。若要使用前台会话，请先禁用其服务，然后使用 <daemonCommand/>。使用显式 <code>--state-dir</code> 创建的配对采用前台监督。",
+    "logs": "Mac CLI 的日志位于 <macLog/>。Linux 日志可通过 <linuxLog/> 查看。",
+    "upgrade": "使用你的软件包管理器进行升级：",
+    "windowsUpgrade": "在 Windows 上，请使用 <wingetUpgrade/>。升级后，依次执行 <code>disable</code> 和 <code>enable</code> 来重启每个 CLI 服务。CLI 配对密钥和本地权限保存在 <stateDir/> 中。桌面应用则将其状态保存在该账户的应用数据目录中。两者都位于已安装的软件包之外，因此升级时会予以保留。",
+    "remove": "要卸载该软件，请先禁用所有 CLI 服务，或关闭应用的登录设置并退出应用，然后通过同一软件包管理器卸载。卸载不会删除配对状态。若要撤销访问权限，请在 Nessie 中 <strong>Disconnect</strong> 或 <strong>Delete</strong> 该执行器；仅删除本地文件并不会撤销服务器上的记录。",
+    "details": "有关本地配置的详细信息，请参阅 <executors>本地控制</executors>。"
+  }
+}

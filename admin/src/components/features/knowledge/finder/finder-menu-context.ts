@@ -1,4 +1,3 @@
-import { appDocumentPath } from '../../../../lib/team-path'
 import type { KnowledgeAccessSummary } from '@nessie/schemas'
 import type {
   KnowledgePageRecord,
@@ -60,17 +59,6 @@ export const spaceAccessSummary = (
     visibility: space.visibility,
     writeRestricted: space.writeRestricted,
   }
-}
-
-/**
- * The address a row copies. A folder's link opens the browser *at* the folder;
- * everything else opens the item. Both are addresses the Finder already reads
- * on a cold start, so a pasted link lands where the person was.
- */
-export const pageLink = (spaceId: string, pageId: string, folder: boolean): string => {
-  const origin = typeof window === 'undefined' ? '' : window.location.origin
-  const base = `${origin}${appDocumentPath(`/knowledge-base/spaces/${encodeURIComponent(spaceId)}`)}`
-  return `${base}?${folder ? 'folder' : 'pageId'}=${encodeURIComponent(pageId)}`
 }
 
 export type DeleteConfirmCopy = { title: string; body: string; confirmLabel: string }

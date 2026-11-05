@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "Šta je API",
+    "oneApi": "Nessie ima jedan HTTP API. Admin veb aplikacija, klijenti za macOS i iOS i udaljeni executor daemon su obični klijenti tog API-ja, i ništa što oni mogu da urade nije dostupno nijednim drugim putem. Reč je o JSON API-ju nad Fastify serverom, to nije GraphQL i nema poseban „javni“ podskup: skup mogućnosti koje pozivaju vaše skripte isti je onaj koji poziva i sam proizvod.",
+    "versioning": "Putanja nema segment za verziju. Sve rute nalaze se pod <code>/api</code>, osim dolazne MCP krajnje tačke <code>POST /mcp</code> i nekoliko dokumenata za otkrivanje pod <code>/.well-known/</code>. Kompatibilnost se održava tako što se polja samo dodaju, pa klijent koji ignoriše ono što ne prepoznaje nastavlja da radi."
+  },
+  "baseUrl": {
+    "heading": "Osnovni URL",
+    "origin": "Nessie se samostalno hostuje, pa je osnovni URL origin na kojem vaša instalacija služi API. Operater ga postavlja kao <code>NESSIE_API_PUBLIC_URL</code>, a ista vrednost je ono što API koristi kada treba da napravi sopstveni apsolutni URL. Na instanci koju mi pokrećemo to je <code>https://api.nessie.works</code>; razvojna instanca pokrenuta sa <code>pnpm dev</code> odgovara na <code>http://localhost:5454</code>.",
+    "cors": "Admin veb aplikacija je drugi origin u odnosu na API, pa su browser klijenti podvrgnuti CORS listi dozvoljenih (<code>NESSIE_CORS_ORIGINS</code>). Zahtevi iz skripte ili sa servera nemaju origin koji bi se proveravao i nisu pogođeni."
+  },
+  "auth": {
+    "heading": "Autentifikacija",
+    "intro": "Svaki zahtev van malog skupa namerno javnih ruta nosi pristupni token u standardnom zaglavlju:",
+    "token": "Token je potpisani JWT koji izdaje API. Kratkog je veka: podrazumevano trideset minuta (<code>NESSIE_AUTH_TOKEN_TTL</code>), i to je jedini akreditiv koji običan pozivalac ikad prikazuje. <strong>Nessie nema dugotrajne lične API ključeve.</strong> Ako želite da skripta poziva API, prijavljuje se na isti način kao korisnikov pregledač i obnavlja token dok radi.",
+    "getting": {
+      "heading": "Dobijanje tokena",
+      "session": "<code>POST /api/auth/session</code> izdaje sesiju. Odgovara pristupnim tokenom i identitetom pozivaoca i postavlja token za obnavljanje kao zaseban HTTP-only kolačić.",
+      "modes": "Način dokazivanja identiteta zavisi od toga kako je instanca postavljena. Instanca koja radi u <code>local</code> režimu prihvata imejl adresu i lozinku. Na instanci tipa <code>hosted</code> ili <code>selfHosted</code> prijava lozinkom se odmah odbija sa <code>403 PASSWORD_AUTH_DISABLED</code>, a jedini ulaz je konfigurisani provajder identiteta, tako da nalog nikad ne može da dobije drugi, slabiji način prijave pored njega."
+    },
+    "sso": {
+      "heading": "Prijava preko provajdera identiteta",
+      "intro": "Jedinstvena prijava je OAuth razmena autorizacionog koda uz PKCE, u tri koraka. Nessie-jev sopstveni provajder identiteta je UnlikeOtherAI, koji ujedno poseduje strukturu organizacija i timova koju instanca preslikava; razmena ispod ima isti oblik za svakog konfigurisanog provajdera.",
+      "providers": "<code>GET /api/auth/providers</code> navodi provajdere koje ova instanca prihvata, svakog sa <code>providerId</code>, nazivom i podatkom da li stranica za prijavu treba automatski da preusmeri na njega.",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, sa <code>codeChallenge</code>, <code>redirectUri</code> i <code>state</code> kao parametrima upita, odgovara sa <code>{{authorizeResponse}}</code>. Preusmerite korisnika tamo.",
+      "exchange": "Provajder vraća korisnika na vaš <code>redirectUri</code> sa kodom. Pošaljite taj kod nazad kao <code>POST /api/auth/session</code> sa <code>{{sessionBody}}</code>. Sva četiri su obavezna zajedno, a nepotpun skup daje <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+    },
+    "renewing": {
+      "heading": "Obnavljanje sesije",
+      "cookie": "Token za obnavljanje nikad nije u telu odgovora. Postavlja se kao HTTP-only kolačić pod nazivom <code>nessie_refresh</code>, vezan za putanju <code>/api/auth</code>, sa podrazumevanim trajanjem od trideset dana (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Pozivanje <code>POST /api/auth/refresh</code> sa tim kolačićem troši ga, izdaje svež pristupni token i postavlja novi kolačić umesto starog. Tokeni se rotiraju, pa je ukraden token upotrebljiv samo do sledećeg osvežavanja pravog klijenta.",
+      "slots": "Pregledač prijavljen na više naloga čuva jedan takav kolačić za svaku prijavu, pod nazivom <slotCookie/>, i navodi onaj na koji se zahtev odnosi zaglavljem <code>x-nessie-account-slot</code>. Klijent koji takvo zaglavlje ne šalje odnosi se na <code>nessie_refresh</code>, što je sve što je potrebno klijentu iz komandne linije.",
+      "cookieJar": "Klijent iz komandne linije zato treba skladište kolačića (cookie jar). Uz <code>curl</code>, to su <code>--cookie-jar</code> pri pozivu za prijavu i <code>--cookie</code> pri osvežavanju, kao u primeru ispod."
+    },
+    "checked": {
+      "heading": "Šta se proverava pri svakom zahtevu",
+      "body": "Autentifikacija nije samo provera potpisa. Pre nego što se handler pokrene, API proverava potpis i rok važenja tokena, potvrđuje da sesija nije opozvana (i prema brojaču verzije tokena za celog korisnika i prema pojedinačnom ID-ju sesije) i učitava članstvo pozivaoca u organizaciji koju token navodi. Neaktivno članstvo daje <code>403</code>. Kada je organizacija zasnovana na spoljnom provajderu identiteta, trenutni status pozivaoca se proverava kod tog provajdera pri samom zahtevu, a ne čita iz tokena, pa pristup ukinut spolja prestaje odmah, a ne tek pri sledećem isteku."
+    },
+    "other": {
+      "heading": "Akreditivi koji nisu tokeni sesije",
+      "body": "Postoje još dva bearer akreditiva, i nijedan nije opšti ključ. Akreditiv glasovnog uređaja prihvata se samo na rutama za glasovne pozive; akreditiv agenta prihvata se samo na MCP krajnjoj tački. Ako se bilo koji od njih prikaže bilo gde drugde, odbija se sa <code>403</code> koji imenuje akreditiv, a ne ponovo proba kao slabija sesija. Pogledajte <mcp>MCP i povezani alati</mcp> za način izdavanja akreditiva agenta."
+    }
+  },
+  "envelope": {
+    "heading": "Omotač odgovora",
+    "success": "Svaki uspešan odgovor je objekat sa ključem <code>data</code>. Nema golog niza ni payload-a na najvišem nivou, pa klijent nikad ne mora da prepoznaje oblik:",
+    "lists": "Krajnje tačke sa listama dodaju objekat <code>meta</code> pored njega. Na najvišem nivou se nikad ništa drugo ne dodaje.",
+    "failures": "Greške koriste takođe jedan oblik, bez obzira na to šta ih je izazvalo:",
+    "fields": "<code>code</code> je deo namenjen mašini i na njemu treba grananje; <code>message</code> je za čoveka. <code>field</code> i <code>details</code> postoje kada je greška dovoljno specifična da se lokalizuje. Neobrađena serverska greška je uvek <code>500 INTERNAL_ERROR</code> sa fiksnom porukom. Tekst podležeće greške se beleži, ali se nikad ne vraća, jer je mogao da pokupi podatke iz zahteva dok izlazi napolje.",
+    "errors": {
+      "heading": "Kodovi grešaka koje ćete najpre sresti",
+      "columns": {
+        "status": "Status",
+        "code": "Kod",
+        "meaning": "Značenje"
+      },
+      "meanings": {
+        "accountDeactivated": "Članstvo u ovoj organizaciji je deaktivirano.",
+        "authRequired": "Nema bearer tokena ili je zaglavlje neispravno.",
+        "internalError": "Neobrađena serverska greška, namerno neotkrivena.",
+        "notFound": "Nema takve rute ili nema takvog zapisa vidljivog ovom pozivaocu.",
+        "rateLimited": "Iskorišćen je limit zahteva. Pročitajte <code>Retry-After</code>.",
+        "tokenExpired": "Pristupni token je istekao. Osvežite ga i pokušajte ponovo.",
+        "tokenRevoked": "Sesija je odjavljena ili su sve sesije prinudno prekinute.",
+        "validationError": "Telo ili upit nisu odgovarali šemi."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Paginacija",
+    "keyset": "Krajnje tačke sa listama stranicu traže neprozirnim kursorom zasnovanim na ključu, a ne ofsetom. Redovi se umeću dok neko čita, a sa ofsetom druga stranica tiho ponavlja zapis koji je prva već prikazala.",
+    "parameters": "Prihvataju se tri parametra upita: <code>cursor</code>, <code>limit</code> i <code>direction</code> (<code>forward</code> ili <code>backward</code>). Podrazumevana stranica ima 25 stavki, a gornja granica je 100; veća vrednost se svodi na granicu, a ne odbija. Krajnje tačke koje takođe sortiraju ili filtriraju dodaju <code>sort</code>, <code>order</code> i slobodan tekst <code>q</code>.",
+    "meta": "<code>meta</code> stranice pokazuje gde se nalazite:",
+    "cursors": "<code>nextCursor</code> i <code>prevCursor</code> su oba stvarna: „Prethodna“ i „Sledeća“ su dve kontrole koje korisnik očekuje. Oni su neprozirni: server u njih kodira sopstveni ključ sortiranja, pa klijent koji ih parsira ili pravi sam pokvariće se čim lista promeni redosled. <code>total</code> postoji u većini lista i izostavlja se tamo gde brojanje nema smisla, na primer kod rangiranih rezultata pretrage."
+  },
+  "rateLimits": {
+    "heading": "Ograničenja broja zahteva",
+    "window": "Ograničenja važe po fiksnom vremenskom prozoru i proveravaju se pre nego što se telo zahteva uopšte pročita. Odbijen zahtev dobija <code>429</code> sa kodom <code>RATE_LIMITED</code> i zaglavljem <code>Retry-After</code> u sekundama.",
+    "buckets": "Većina ograničenja vezuje se za IP adresu klijenta. Ona osetljiva na akreditive (prijava, osvežavanje, ponovna provera lozinke i upisi MCP akreditiva) pored toga čuvaju brojač po nalogu i odbijaju zahtev kada se okine <em>bilo koji</em> od njih, pa i jedna adresa koja šalje mnogo naloga i jedan nalog napadnut sa mnogo adresa udaraju u zid. Prijava podrazumevano dozvoljava 10 pokušaja po IP adresi i 5 po imejl adresi u deset minuta; slanje poruke podrazumevano 60 u minuti; upisi pod <code>/api/agents</code> 60 u minuti. Svaki prag se može podesiti po instalaciji, pa ove vrednosti shvatite kao podrazumevane isporučene vrednosti, a ne kao ugovor. Provere zdravlja i strimovi u realnom vremenu su izuzeti."
+  },
+  "realtime": {
+    "heading": "U realnom vremenu",
+    "intro": "Praćenje razgovora čitanjem liste uzastopno nije pravi način. Umesto toga postoje tri strimujuće krajnje tačke:",
+    "events": "<code>GET /api/events/stream</code> — server-sent događaji za sve što prijavljena osoba može da vidi.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent događaji za jednu nit. Poštuje <code>Last-Event-ID</code>, pa se ponovno povezivanje nastavlja, a ne kreće ispočetka.",
+    "activity": "<code>GET /api/activity</code> — WebSocket koji nosi feed aktivnosti.",
+    "token": "Pregledači ne mogu da postavljaju zaglavlja pri WebSocket rukovanju (handshake), pa WebSocket ruta prihvata i pristupni token kao parametar upita <code>?token=</code>. To je jedino mesto gde token sme da bude u URL-u; sve druge rute uzimaju zaglavlje."
+  },
+  "families": {
+    "heading": "Porodice resursa",
+    "intro": "Ima znatno više od hiljadu krajnjih tačaka, što je previše da bi se sve navele. Grupisane su u porodice, a kada znate prefiks porodice, pojedinačne rute su predvidljive: kolekcija na prefiksu, zapis ispod nje i imenovane radnje kao <code>POST</code> podputanje.",
+    "columns": {
+      "family": "Porodica",
+      "prefix": "Prefiks",
+      "covers": "Šta obuhvata"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Definicije agenata, njihova vezivanja za kanale, razgovori, zadaci i status.",
+        "family": "Agenti"
+      },
+      "approvals": {
+        "covers": "Red radnji koje agent ne sme da preduzme sam i jedan poziv kojim se one razrešavaju.",
+        "family": "Odobrenja"
+      },
+      "audit": {
+        "covers": "Hash-ulančani revizioni trag organizacije, sa krajnjom tačkom za proveru. Vlasnici i administratori.",
+        "family": "Revizija"
+      },
+      "auth": {
+        "covers": "Prijava, obnavljanje, odjava, trenutni identitet i sopstvene sesije osobe.",
+        "family": "Autentifikacija"
+      },
+      "calls": {
+        "covers": "Pozivi unutar kanala, kao i sesija glasovnog asistenta, transkript i tokeni uređaja.",
+        "family": "Pozivi i glas"
+      },
+      "channels": {
+        "covers": "Model razgovora: kanali drže niti, niti drže poruke, a odgovori su ugnježdeni ispod korena.",
+        "family": "Kanali i niti"
+      },
+      "connectedTools": {
+        "covers": "MCP serveri kojima ova instanca šalje zahteve. Pogledajte <mcp>MCP i povezani alati</mcp>.",
+        "family": "Povezani alati"
+      },
+      "cost": {
+        "covers": "Obračun tokena i troškova, budžeti i vremena izvršavanja; odvojeno, krediti i dopune. Vlasnici i administratori.",
+        "family": "Troškovi i potrošnja"
+      },
+      "executors": {
+        "covers": "Mašine na kojima agenti rade, njihova okruženja i kanal za uparivanje daemona.",
+        "family": "Executori"
+      },
+      "health": {
+        "covers": "Provera živosti i spremnosti, obe javne. <code>/api/health/ready</code> takođe proverava bazu podataka.",
+        "family": "Provere stanja"
+      },
+      "knowledge": {
+        "covers": "Prostori sa verzionisanim stranicama i fajlovima, sa komentarima, povratnim vezama i pretragom.",
+        "family": "Baza znanja"
+      },
+      "mail": {
+        "covers": "Povezani poštanska sandučad, sandučad agenata i nacrti koje je agent napisao da ih osoba odobri.",
+        "family": "Pošta"
+      },
+      "organisation": {
+        "covers": "Administracija organizacije, timova i članstava, uključujući pozivnice.",
+        "family": "Organizacija i timovi"
+      },
+      "projects": {
+        "covers": "Praćenje rada: table i kolone unutar projekta, zadaci na njima i iteracije nad njima.",
+        "family": "Projekti i table"
+      },
+      "runs": {
+        "covers": "Aktivna izvršavanja agenata: otkazivanje, nastavak, ponovno pokretanje, vezivanje za executor.",
+        "family": "Izvršavanja"
+      },
+      "search": {
+        "covers": "Pretraga poruka, za celu organizaciju ili ograničena na jedan kanal.",
+        "family": "Pretraga"
+      },
+      "secrets": {
+        "covers": "Skladište akreditiva samo za upis, sa eksplicitnim dozvolama i slojevitim konfiguracionim vrednostima.",
+        "family": "Tajne i podešavanja"
+      },
+      "triggers": {
+        "covers": "Rasporedi i webhook-ovi koji pokreću rad agenata, sa istorijom okidanja.",
+        "family": "Okidači"
+      },
+      "uploads": {
+        "covers": "Prvo otpremite fajl, a zatim vežite vraćeni ID za poruku.",
+        "family": "Otpremanja"
+      }
+    },
+    "rights": "Prava se proveravaju po ruti, a ne po porodici. Uglavnom: revizioni trag, evidencija troškova, pravila politike i kontrolna ravan za inferenciju su površine za vlasnike i administratore organizacije, dok su razgovori, projekti, znanje i odobrenja otvoreni svakom članu i sužavaju se prema tome šta taj član zaista može da vidi."
+  },
+  "examples": {
+    "heading": "Primeri",
+    "signIn": {
+      "heading": "Prijava i čuvanje kolačića za obnavljanje",
+      "intro": "Na instanci u <code>local</code> režimu, sa lozinkom. Pristupni token dolazi u telu odgovora, a token za obnavljanje ide u skladište kolačića.",
+      "refresh": "Kada token istekne, zamenite kolačić za novi:",
+      "refreshed": "Odgovor je isti <code>{{shape}}</code> oblik, a skladište kolačića sada drži rotirani token za obnavljanje."
+    },
+    "channels": {
+      "heading": "Izlistavanje kanala koje vidite",
+      "filters": "Dodajte <code>?teamId=…</code> da suzite na jedan tim, ili <code>?includeArchived=true</code> da uključite arhivirane kanale. <code>defaultThreadId</code> je ono na šta sledeće šaljete poruku."
+    },
+    "post": {
+      "heading": "Slanje poruke",
+      "intro": "Poruka mora imati neki <code>content</code> ili bar jedan otpremljen prilog. Pošaljite <code>Idempotency-Key</code>, pa će ponovljeni zahtev biti razrešen u poruku koju je napravio prvi pokušaj, umesto da pošalje drugi primerak.",
+      "created": "Nova poruka dobija <code>201</code>:",
+      "replay": "Ponavljanje istog ključa za idempotentnost odgovara sa <code>200</code>, sa originalnom porukom i praznim nizom <code>pendingAgentInvites</code>, jer je prvi pokušaj već obavio obaveštavanje i slanje koje taj niz opisuje.",
+      "refusals": "Dva odbijanja na ovoj ruti vredna su posebne obrade. Sadržaj iznad granice dužine poruke dobija <code>413 MESSAGE_TOO_LARGE</code>, a pravi odgovor je otpremiti tekst kao fajl. Sadržaj koji po strukturi liči na akreditiv dobija <code>422 SECRET_INTERCEPTED</code>. Server odbija zahtev pre nego što se poruka sačuva, pošalje ili zabeleži, a akreditiv pripada u <code>/api/secrets</code>."
+    }
+  }
+}

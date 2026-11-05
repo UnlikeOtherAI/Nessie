@@ -11,6 +11,7 @@ import {
 } from '@nessie/runtime'
 import type { McpToolset } from './mcp-toolset.js'
 import type { LoopResumeState } from './loop-resume.js'
+import { WEB_GATHERING_BRIEF, webGatheringGuide, webOperationGroup } from './web-gathering-catalog.js'
 
 const categories = new Map(TOOL_CATEGORIES.map((category) => [category.id, category]))
 
@@ -26,7 +27,8 @@ export const builtinCatalogOperations = (
   return {
     capabilityId: category.id,
     capabilityLabel: category.label,
-    capabilityBrief: category.discoveryBrief,
+    capabilityBrief: category.id === 'web' ? WEB_GATHERING_BRIEF : category.discoveryBrief,
+    ...(category.id === 'web' ? webOperationGroup(tool.id) : {}),
     descriptor: { toolName: tool.id, description: tool.description, inputSchema: tool.parameters },
     summary: tool.summary,
   }
@@ -153,6 +155,8 @@ export type RunCatalogInput = {
   additionalGuides?: readonly CatalogGuide[]
   selectedOperationIds?: ReadonlySet<string> | null
   capabilityIds?: ReadonlySet<string> | null
+  /** An admitted procedure index requires a full read before use. Complete facts do not. */
+  hasProcedureIndex?: boolean
 }
 
 /** Every operation and guide a run's catalog holds, before any of it is projected. */
@@ -168,9 +172,19 @@ export const runCatalogMembers = (input: RunCatalogInput): {
     ? properties.server.enum.filter((item): item is string => typeof item === 'string') : []
   const computers = Array.isArray(properties?.executorId?.enum)
     ? properties.executorId.enum.filter((item): item is string => typeof item === 'string') : []
+  const operations = [
+    ...builtinCatalogOperations(input.builtins),
+    ...mcpCatalogOperations(input.mcpToolset),
+    ...executorCatalogOperations(input.executorDescriptors),
+  ].filter((operation) => !input.selectedOperationIds
+    || input.selectedOperationIds.has(operation.descriptor.toolName)
+    || operation.descriptor.toolName === 'system_tool_feedback')
+    .filter((operation) => !input.capabilityIds || input.capabilityIds.has(operation.capabilityId)
+      || operation.descriptor.toolName === 'worker_report'
+      || operation.descriptor.toolName === 'system_tool_feedback')
   const builtinCapabilities = new Set(input.builtins.map((tool) => tool.category))
   const guides: CatalogGuide[] = TOOL_CATEGORIES.filter((category) =>
-    builtinCapabilities.has(category.id)).map((category) => ({
+    category.id !== 'web' && builtinCapabilities.has(category.id)).map((category) => ({
     capabilityId: category.id,
     capabilityLabel: category.label,
     capabilityBrief: category.discoveryBrief,
@@ -195,26 +209,24 @@ export const runCatalogMembers = (input: RunCatalogInput): {
       })),
     ],
   })
+  guides.push(...webGatheringGuide(operations))
   guides.push(...deepCrmCatalogGuide(input.mcpToolset))
   guides.push(...(input.additionalGuides ?? []))
   return {
-    operations: [
-      ...builtinCatalogOperations(input.builtins),
-      ...mcpCatalogOperations(input.mcpToolset),
-      ...executorCatalogOperations(input.executorDescriptors),
-    ].filter((operation) => !input.selectedOperationIds
-      || input.selectedOperationIds.has(operation.descriptor.toolName)
-      || operation.descriptor.toolName === 'system_tool_feedback')
-      .filter((operation) => !input.capabilityIds || input.capabilityIds.has(operation.capabilityId)
-        || operation.descriptor.toolName === 'worker_report'
-        || operation.descriptor.toolName === 'system_tool_feedback'),
+    operations,
     guides: guides.filter((guide) => !input.capabilityIds || input.capabilityIds.has(guide.capabilityId)),
   }
 }
 
 export const createRunToolCatalog = (input: RunCatalogInput): ToolCatalog => {
   const { operations, guides } = runCatalogMembers(input)
-  return new ToolCatalog(operations, undefined, guides)
+  const catalog = new ToolCatalog(operations, undefined, guides)
+  // An admitted procedure should cost one read, not a model-led discovery walk.
+  // Membership and the schema budget still apply; dispatch rechecks the source.
+  if (input.hasProcedureIndex && catalog.hasOperation('memory_read')) {
+    catalog.execute({ action: 'load', operationIds: ['memory_read'] })
+  }
+  return catalog
 }
 
 /** Checkpoints capture the catalog and recorded calls in one durable state write. */

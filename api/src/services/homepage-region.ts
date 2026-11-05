@@ -6,7 +6,10 @@ const euCountries = new Set([
   'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
 ])
 
-export const homepageRegionForIp = async (ip: string): Promise<'eu' | 'world'> => {
+export type HomepageRegion = { region: 'eu' | 'world'; country: string | null }
+
+/** The landing page's EU headline and its language offer both read this one lookup. */
+export const homepageRegionForIp = async (ip: string): Promise<HomepageRegion> => {
   const country = await visitorCountry(ip)
-  return country && euCountries.has(country) ? 'eu' : 'world'
+  return { region: country && euCountries.has(country) ? 'eu' : 'world', country }
 }

@@ -758,15 +758,15 @@
       },
       "clients_read": {
         "label": "Lire Clients",
-        "detail": "Voir les conversations avec les clients, les contacts, les listes de contacts, les newsletters et les envois de formulaires que vous voyez."
+        "detail": "Lire les conversations clients, contacts, listes, newsletters et formulaires accessibles, ainsi que les envois groupés, modèles de messages et services des canaux."
       },
       "clients_write": {
         "label": "Travailler dans Clients",
-        "detail": "Ajouter des notes, prendre, attribuer et clore des conversations, tenir les listes de contacts et préparer les newsletters. Chaque newsletter reste envoyée par une personne."
+        "detail": "Gérer les conversations et listes de contacts, préparer des newsletters et envois groupés, et gérer les modèles de messages et services des canaux. Une personne envoie toujours chaque newsletter."
       },
       "clients_send": {
         "label": "Écrire aux clients",
-        "detail": "Répondre aux clients et commencer des conversations par e-mail ou SMS en votre nom. Les clients les reçoivent. Désactivé tant que vous ne l’activez pas."
+        "detail": "Répondre ou commencer des conversations par e-mail/SMS, et envoyer ou reprendre des envois groupés vérifiés en votre nom. Les clients les reçoivent. Désactivé tant que vous ne l’activez pas."
       },
       "website_tools": {
         "label": "Utiliser les outils des sites web",

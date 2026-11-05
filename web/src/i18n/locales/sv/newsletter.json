@@ -1,0 +1,14 @@
+{
+  "label": "Anmälan till nyhetsbrev",
+  "title": "Få nyheter från Nessie",
+  "description": "Produktnyheter och uppdateringar från Nessie.",
+  "requiredNote": "anger obligatoriskt fält",
+  "emailLabel": "E-postadress",
+  "submit": "Prenumerera på nyhetsbrevet",
+  "success": "Nästan klart. Vi har skickat ett mejl till dig – bekräfta din adress genom att klicka på länken i det.",
+  "errors": {
+    "email": "Ange en giltig e-postadress.",
+    "failed": "Något gick fel. Försök igen.",
+    "required": "Det här fältet är obligatoriskt."
+  }
+}
