@@ -1,5 +1,5 @@
 import { channelInTeamWhere } from '@nessie/db'
-import { prepareActorHumanAuthority } from '@nessie/runtime'
+import { agentHoldsExplicitBuiltin, originalHumanAuthorId, prepareActorHumanAuthority } from '@nessie/runtime'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { isProjectAccessibleToUser } from '@nessie/team-admin'
 import { personalAssistantHomeKey, type AuthorizedActionContext,
@@ -25,9 +25,8 @@ export const prepareClientsManagementActor = async (deps: { prisma: PrismaClient
       executionMode: 'inference' } },
   select: { threadId: true, agent: { select: { agentKind: true, systemManaged: true, teamId: true,
     visibility: true, toolPolicy: true } }, triggerMessage: { select: { role: true, userId: true,
-    agentId: true, onBehalfOfUserId: true, threadId: true } } } })
-  if (!run || run.triggerMessage?.role !== 'user' || run.triggerMessage.userId !== userId
-    || run.triggerMessage.agentId || run.triggerMessage.onBehalfOfUserId
+    agentId: true, onBehalfOfUserId: true, metadata: true, threadId: true } } } })
+  if (!run || !run.triggerMessage || originalHumanAuthorId(run.triggerMessage) !== userId
     || run.triggerMessage.threadId !== run.threadId) throw denied()
   const registry = await deps.prisma.toolRegistryEntry.findUnique({ where: { organizationId_scopeKey_toolId: {
     organizationId: source.tenant.organizationId, scopeKey: 'builtin', toolId } }, select: { enabled: true } })
@@ -39,6 +38,7 @@ export const prepareClientsManagementActor = async (deps: { prisma: PrismaClient
     projectId: true, visibility: true, members: { select: { userId: true } } } } } })
   if (!thread || source.actionContext.channelId !== thread.channelId) throw denied()
   const personal = run.agent.systemManaged && run.agent.agentKind === 'personal_assistant'
+    && agentHoldsExplicitBuiltin(run.agent, toolId)
     && thread.channel.type === 'dm' && thread.channel.systemChannelType === 'personal_assistant'
     && thread.channel.dmKey === personalAssistantHomeKey({ organizationId: source.tenant.organizationId,
       teamId, userId }) && thread.channel.members.length === 1 && thread.channel.members[0]?.userId === userId
