@@ -29,6 +29,8 @@ test('explicit package scope includes changed packages and their dependents only
     '--filter=...@nessie/admin --filter=...@nessie/runtime');
   assert.equal(packageScopeForFiles(['scripts/ci-scope.mjs'], read), '--filter=!*');
   assert.equal(packageScopeForFiles(['admin/test/fixture/index.ts'], read), '--filter=...@nessie/admin');
+  assert.equal(packageScopeForFiles(['api/prisma/schema.prisma'], read), '--filter=*');
+  assert.equal(packageScopeForFiles(['api/prisma/migrations/example/migration.sql'], read), '--filter=*');
 });
 
 test('Windows-native scope includes every shipped Windows source tree', () => {
