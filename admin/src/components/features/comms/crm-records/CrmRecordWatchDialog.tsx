@@ -40,7 +40,8 @@ const WatchForm = ({ watch, update, targets, canEnable, onClose, onReload }: { w
     event.preventDefault(); void save({ ...draft, enabled: true })
   }}>
     {!canEnable ? <div role="status" className="grid gap-2 text-sm text-[color:var(--tx2)]">
-      <p>{t('watch.recordUnavailable')}</p>
+      <p>{t(!watch ? 'watch.recordUnavailableNew' : watch.enabled
+        ? 'watch.recordUnavailable' : 'watch.recordUnavailablePaused')}</p>
       <button type="button" className="admin-button admin-button-secondary justify-self-start"
         onClick={onReload}>{commonT('retry')}</button>
     </div> : null}
@@ -72,6 +73,7 @@ const WatchForm = ({ watch, update, targets, canEnable, onClose, onReload }: { w
         emptyLabel={t('watch.noAgents')} loadingLabel={t('loading')} errorLabel={t('watch.agentsFailed')}>
         {() => <RecipientBar agents={eligible} users={[]} token={token}
           label={t('watch.agent')} placeholder={t('watch.chooseAgent')} closeAfterSelection single
+          disabled={update.isPending || !canEnable}
           recipients={draft.agentId ? [{ kind: 'agent', id: draft.agentId }] : []}
           onChange={recipients => setDraft(current => ({ ...current,
             agentId: recipients.at(-1)?.id ?? null }))} />}
