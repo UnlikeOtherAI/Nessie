@@ -79,3 +79,12 @@ not-applied proof permits correction with a new key, and dismissed/reopened
 native confirmation continues only after an explicit Confirm. The fixture is
 an HTTP boundary; native attempt-receipt gates must establish server recovery.
 `CRM_CREATE_EXPECT_FIXED=0` captures the prior lost-draft failure.
+
+The local headless `admin/e2e/crm-records/contact-recovery.mjs` uses the actual
+People → Add contacts → By hand doorway with a native typed first/last name.
+At desktop and phone widths it checks the host's visible Retry, locked original
+values, an unrelated incomplete list choice, exact-body/key replay and the
+same resulting person. `CRM_CONTACT_EXPECT_FIXED=0` captures the actual base
+failure state. The create-recovery journey also includes lost initial
+confirmation and recovery of the same retained challenge before explicit
+Confirm (`CRM_CREATE_INITIAL_ONLY=1` runs that case alone).
