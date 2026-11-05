@@ -6,6 +6,7 @@ import { ClientOpeningHoursSchema, ClientsCrmRecordWriteInputSchema, ClientsCrmS
 import { z } from 'zod'
 import type { ConsumedSourceSink } from './disclosure-basis.js'
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
+import { loadCrmWriteTarget } from './crm-write-target.js'
 
 const permitKey = Symbol('crm-write-disclosure')
 const PERMIT_MS = 30_000
@@ -79,8 +80,8 @@ const sourceOwned = (call: CrmWriteDisclosureCall, userId: string) => {
 }
 const facts = async (prisma: Db, call: CrmWriteDisclosureCall, userId: string) => {
   const [request, run, authority] = await Promise.all([
-    prisma.message.findFirst({ where: { id: call.messageId, threadId: call.threadId }, select: {
-      role: true, userId: true, agentId: true, onBehalfOfUserId: true, metadata: true, content: true,
+    prisma.message.findFirst({ where: { id: call.messageId, threadId: call.threadId, deletedAt: null }, select: {
+      role: true, userId: true, agentId: true, onBehalfOfUserId: true, metadata: true, content: true, deletedAt: true,
     } }),
     prisma.run.findFirst({ where: { id: call.runId, agentId: call.agentId, threadId: call.threadId,
       triggerMessageId: call.messageId, status: 'running' },
@@ -90,7 +91,7 @@ const facts = async (prisma: Db, call: CrmWriteDisclosureCall, userId: string) =
     select: { id: true, provider: true, updatedAt: true } }),
   ])
   const args = canonical(call)
-  if (!request || originalHumanAuthorId(request) !== userId || !args || !authority
+  if (!request || request.deletedAt !== null || originalHumanAuthorId(request) !== userId || !args || !authority
     || authority.provider !== 'deepcrm' || authority.updatedAt.toISOString() !== revisions(args).authorityVersion
     || run?.id !== call.runId || run.agentId !== call.agentId || run.threadId !== call.threadId
     || run.triggerMessageId !== call.messageId) return null
@@ -118,6 +119,8 @@ const judge = async (request: string, proposal: string,
 export const authorizeCrmWriteDisclosure = async (input: CrmWriteDisclosureCall & {
   prisma: Db; liveRequester: boolean; parentAgentId: string | null
   runUtility?: (prompt: string) => Promise<string | null>
+  assertSourcesCurrent?: () => Promise<void>
+  clientsIdentityOperation?: Parameters<typeof loadCrmWriteTarget>[1]
   now?: () => number
 }): Promise<Admission> => {
   if (input.toolName !== 'clients_crm_record_write' && input.toolName !== 'clients_crm_schema_write')
@@ -130,6 +133,7 @@ export const authorizeCrmWriteDisclosure = async (input: CrmWriteDisclosureCall 
     const userId = effectiveUserIdOfActor(input.actorContext)
     const args = canonical(input)
     if (!userId || !input.liveRequester || input.parentAgentId !== null || !input.runUtility
+      || !input.assertSourcesCurrent || !input.clientsIdentityOperation
       || !input.toolCallId || !input.messageId || !args || !structuredOnly(args)
       || input.actorContext.actor.actorType === 'user' && input.actorContext.actor.actorId !== userId
       || input.actorContext.actionContext.agentId !== input.agentId
@@ -137,14 +141,24 @@ export const authorizeCrmWriteDisclosure = async (input: CrmWriteDisclosureCall 
       || input.actorContext.actionContext.channelId !== input.channelId
       || input.actorContext.tenant.organizationId !== input.organizationId
       || input.actorContext.tenant.teamId !== input.teamId || !sourceOwned(input, userId)) return { status: 'denied' }
+    await input.assertSourcesCurrent()
+    const target = await loadCrmWriteTarget(input, input.clientsIdentityOperation)
+    input.sources.add({ scopeType: 'user', scopeId: userId })
     const current = await facts(input.prisma, input, userId)
     if (!current) return { status: 'denied' }
+    if (target.schema.authorityId !== current.authorityId) return { status: 'denied' }
+    const targetHash = hash(target)
     const expected = binding(input, current.authorityId)
     const proposal = JSON.stringify({ teamId: input.teamId, authorityId: current.authorityId,
-      toolName: input.toolName, args })
+      toolName: input.toolName, args, target })
     if (Buffer.byteLength(proposal) > MAX_STRUCTURED_BYTES
       || !await judge(current.request, proposal, input.runUtility)
       || expected !== binding(input, current.authorityId)) return { status: 'denied' }
+    await input.assertSourcesCurrent()
+    const afterJudge = await facts(input.prisma, input, userId)
+    if (!afterJudge || afterJudge.requestHash !== current.requestHash
+      || afterJudge.authorityId !== current.authorityId || expected !== binding(input, current.authorityId))
+      return { status: 'denied' }
     const now = input.now ?? (() => performance.now())
     const expiresAt = now() + PERMIT_MS
     let consumed = false
@@ -154,10 +168,13 @@ export const authorizeCrmWriteDisclosure = async (input: CrmWriteDisclosureCall 
       try {
         if (now() >= expiresAt || !sourceOwned(call, userId)
           || binding(call, current.authorityId) !== expected) return false
+        const freshTarget = await loadCrmWriteTarget(call, input.clientsIdentityOperation!)
+        await input.assertSourcesCurrent!()
         const fresh = await facts(input.prisma, call, userId)
         if (!fresh) return false
         return now() < expiresAt && fresh.authorityId === current.authorityId
-          && fresh.requestHash === current.requestHash && binding(call, current.authorityId) === expected
+          && fresh.requestHash === current.requestHash && hash(freshTarget) === targetHash
+          && binding(call, current.authorityId) === expected
       } catch { return false }
     } })
     return { status: 'authorized', permit }
