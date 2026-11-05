@@ -385,14 +385,15 @@ when one changes, the same turn updates it, not this section.
   `Organization.externalOrgId`), and one UOA **team** is one **team** inside
   it — a team IS the UOA team; a project is Nessie's own and lives inside one.
   Flattening several UOA organisations into one local container, or keeping any
-  second local copy of the org hierarchy, is the same violation as duplicating
+  second server-side copy of the org hierarchy, is the same violation as duplicating
   identity rows, with the same remedy: an API-backed refactor plus a data
   migration, never a compatibility copy. Creation, renames, the unbound no-IdP
   install, route families, and the standing duplication gaps:
   read [docs/standards/team-model.md](docs/standards/team-model.md) before
   writing code here — the local model is still called `Team` and its
   `projectId` foreign key currently points the wrong way. The rule itself
-  lives in `docs/brief.md` → "Current SSO identity invariant".
+  lives in `docs/brief.md` → "Current SSO identity invariant"; non-authoritative
+  client-side caches, including localStorage snapshots, are allowed.
 - **Teams are wholly independent; the organisation shares only people, its
   owner/admin and settings.** No project, channel, conversation, agent,
   document, ticket, connection or search result crosses from one team to
@@ -445,6 +446,7 @@ when one changes, the same turn updates it, not this section.
   an owner. ChatGPT, Claude and Claude Code connect through the OAuth 2.1
   authorization server at `/mcp/oauth/*`, CLI agents through the device grant;
   both reach one consent decision. Per-tool team admission uses the instance-owned UOA authorizer. Tools declare `effect`, `title` and external reach;
+  Clients services, outreach batches and templates mirror the UI; batch Send/Resume require `clients_send`.
   `website_tools` separately gates hosted page tools. `https://nessie.works/mcp` is a
   proxied alias named back as the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
@@ -627,6 +629,7 @@ when one changes, the same turn updates it, not this section.
   [`docs/standards/local-ollama-agents.md`](docs/standards/local-ollama-agents.md)
   before touching local discovery, bindings, host transport, presence or its
   user/executor surfaces.
+  Owner-configured OpenAI vision requires explicit model consent and inline bytes; follow [the endpoint contract](docs/plans/2026-10-09-executor-openai-endpoints.md#images).
 - **Sequential task sets** use deterministic import, scheduling and output;
   native agent tools share the UI's authority, and configured Ollama search
   stays on the selected executor. Read
@@ -663,6 +666,7 @@ when one changes, the same turn updates it, not this section.
   the agent's own access says; the key is public, Allowed websites locks
   browsers only, and the limits bound every other caller. Read [`docs/plans/2026-10-16-website-chat/overview.md`](docs/plans/2026-10-16-website-chat/overview.md)
   before writing code here.
+- **A customer's message drives real work only as a typed request a separate, confined run carries out**; read [customer services](docs/standards/clients-services.md) before writing code here.
 - **Clients sender identities use one typed assignment flow per address or number.**
   Read [contact identities](docs/standards/comms-contacts.md),
   [message CRM suggestions](docs/standards/clients-crm-message-suggestions.md) and
@@ -674,15 +678,10 @@ when one changes, the same turn updates it, not this section.
   sign-in lasts one import, its token erased when the read ends.
   Read [`docs/standards/comms-contact-lists.md`](docs/standards/comms-contact-lists.md)
   before writing code here.
-- **A newsletter is one email sent once to one contact list, through the
-  team's own mailbox.** The people are read from the CRM as the person
-  sending, and a recipient row is the delivery record, never a contact; one
-  function renders the email the builder edits; a recipient is written to at
-  most once, and an unknown outcome is never sent again; the links a sent
-  email carries work without a session and do not expire; an agent prepares a
-  campaign and a person sends it.
-  Read [`docs/standards/newsletter.md`](docs/standards/newsletter.md)
-  before writing code here.
+- **A newsletter is one email sent once to one contact list, through the team's own mailbox.**
+  Read [the newsletter standard](docs/standards/newsletter.md) before changing its audience, rendering, sending, links or approval.
+- **An outreach batch is one message on one Clients channel, approved once and sent as one conversation message
+  per recipient; an unknown outcome is never resent.** Read [`docs/standards/outreach.md`](docs/standards/outreach.md) first; its local headless journey is `test:e2e:outreach`.
 - **A contact form is a signup form's machinery with its own submissions, and its list requires consent.**
   Read [`docs/standards/contact-forms.md`](docs/standards/contact-forms.md)
   before writing code here.

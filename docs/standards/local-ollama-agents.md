@@ -45,6 +45,11 @@ Its identity is explicitly an owner configuration pin, not an observed Ollama
 weight manifest. The local/ollama provider ID remains the existing signed
 local-device lane identifier; it does not select the executor transport.
 
+Owner-configured OpenAI endpoints may declare vision explicitly. The selected
+binding, worker image preparation and host transport retain that same model
+capability; only admitted inline image bytes reach the endpoint. Configuration
+and verification are in [Images](../plans/2026-10-09-executor-openai-endpoints.md#images).
+
 ## Shared computers
 
 A person who pins a **team-visible** agent they own to a model on their own

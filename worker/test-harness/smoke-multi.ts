@@ -27,6 +27,7 @@ import {
 } from './smoke-multi-runtime.js'
 import { assertSharedStorageReachable } from './smoke-multi-storage.js'
 import { createSmokeUoaFixture } from './smoke-multi-uoa.js'
+import { runOutreachMultiSmoke } from './outreach-multi.js'
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const CHAOS = process.argv.includes('--chaos')
@@ -168,6 +169,13 @@ const main = async (): Promise<void> => {
   let token = bootstrapBody.data?.token
   if (!token) throw new Error(`bootstrap failed (${bootstrap.status}): ${JSON.stringify(bootstrapBody)}`)
 
+  // Keep the sender fixture's queued batch away from the full workers' real channel adapter.
+  // Its own two OS processes exercise claims and settlements over a stub external provider.
+  const { disconnectPrismaClient, enqueueRunExecution, getPrismaClient } = await import('@nessie/db')
+  const prisma = getPrismaClient()
+  await runOutreachMultiSmoke(prisma)
+  check('two outreach sender processes offer every recipient exactly once', true, '3 messages, one batch')
+
   const workers = mocks.map((mock, index) =>
     lifecycle.startProcess(`worker-${index + 1}`, resolve(REPO_ROOT, 'worker', 'dist', 'index.js'), {
       ...shared,
@@ -185,10 +193,8 @@ const main = async (): Promise<void> => {
   await Promise.all(workers.map((w) => waitFor(`${w.label} ready`, () => ready(w), 180_000)))
 
   const proxy = await lifecycle.startProxy(API_PORTS)
-  const { disconnectPrismaClient, enqueueRunExecution, getPrismaClient } = await import('@nessie/db')
   const { createPgPool } = await import('@nessie/runtime')
   const { RunExecuteJobPayloadSchema } = await import('@nessie/schemas')
-  const prisma = getPrismaClient()
   const pool = createPgPool(DATABASE_URL, { max: 4, min: 0 })
   const runIds: string[] = []
 

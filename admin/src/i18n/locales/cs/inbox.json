@@ -56,6 +56,7 @@
     "clientsAgentHelpUnnamed": "{{agent}} potřebuje pomoc se zákazníkem",
     "clientsRepliesPaused": "Automatické odpovědi zákazníkovi jsou pozastavené: {{customer}}",
     "clientsRepliesPausedUnnamed": "Automatické odpovědi zákazníkovi jsou pozastavené",
+    "clientsServicePaused": "Služba na kanálu {{channel}} se zastavila: kdo ji uložil, už kanál nespravuje. Správce ji obnoví tím, že ji znovu uloží",
     "clientsAnAgent": "Agent",
     "clientsProvider": {
       "facebook": "Facebook",

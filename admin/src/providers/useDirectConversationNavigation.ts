@@ -49,6 +49,25 @@ export const useNavigateToDm = (): ((userId: string) => void) => {
 }
 
 /**
+ * Opens the person's own Browser on the team session, in their conversation
+ * with themselves — where team sign-ins are made. `POST /api/dm/:userId` with
+ * their own id finds or makes that conversation.
+ */
+export const useTeamBrowserSignInDoorway = () => {
+  const navigate = useOpenRoute()
+  const { me } = useAuthSession()
+  const openDm = useOpenDm()
+  const open = useCallback((onError?: (error: Error) => void) => {
+    if (!me) return
+    openDm.mutate(me.user.id, {
+      onError,
+      onSuccess: (channel) => { void navigate(`/channels/${channel.id}/tools/browser?session=team`) },
+    })
+  }, [me, navigate, openDm])
+  return { open, isPending: openDm.isPending }
+}
+
+/**
  * Opens the one-to-one conversation with an agent. Agent channel bindings are
  * also used by ordinary channels, so the server's stable DM key is the only
  * authority for resolving this destination.

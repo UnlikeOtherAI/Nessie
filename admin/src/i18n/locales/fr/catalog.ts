@@ -4,6 +4,7 @@ import kelpie from './kelpie.json'
 import sms from './sms.json'
 import websiteChat from './websiteChat.json'
 import siteAgents from './siteAgents.json'
+import outreachTemplates from './outreachTemplates.json'
 import type { TranslationNamespace } from '../../namespaces'
 import hubspotSync from './hubspotSync.json'
 import accountMenu from './accountMenu.json'
@@ -46,6 +47,7 @@ import settingsConnections from './settingsConnections.json'
 import commsCrm from './commsCrm.json'
 import commsSavedReplies from './commsSavedReplies.json'
 import commsNewsletter from './commsNewsletter.json'
+import commsOutreach from './commsOutreach.json'
 import contactForms from './contactForms.json'
 import modelTiers from './modelTiers.json'
 import agentSetup from './agentSetup.json'
@@ -99,6 +101,7 @@ export default {
   commsCrm,
   commsSavedReplies,
   commsNewsletter,
+  commsOutreach,
   contactForms,
   modelTiers,
   agentSetup,
@@ -114,4 +117,5 @@ export default {
   platformSkills,
   websiteChat,
   siteAgents,
+  outreachTemplates,
 } satisfies Record<TranslationNamespace, unknown>

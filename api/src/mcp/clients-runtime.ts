@@ -1,16 +1,19 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import type { FileService, ModelClient } from '@nessie/runtime'
+import { PreparedUoaReadExpired, type FileService, type ModelClient } from '@nessie/runtime'
 import {
   CommsMailboxReplyError,
+  CommsEndpointServiceError,
+  CommsSourceAuthorityError,
   CustomerProviderError,
   NewsletterError,
+  OutreachError,
   type CommsSmsRuntime,
 } from '@nessie/team-admin'
 
 import type { CommsMetaRuntime } from '../routes/comms/meta-runtime.js'
 import type { RouteDeps } from '../routes/types.js'
-import { deepCrmConnectionFor } from '../routes/comms/customer-read.js'
+import { deepCrmConnectionFor } from '../services/comms/customer-provider-resolution.js'
 import { CommsConversationChangeError } from '../services/comms/conversation-changes.js'
 import { resolveCommsConversationScope } from '../services/comms/conversation-query.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
@@ -18,6 +21,12 @@ import { ContactActionError } from '../services/comms/contacts/errors.js'
 import type { CommsStagesReader } from '../services/comms/overview-lifecycle.js'
 import { CommsReplyFailure } from '../services/comms/reply.js'
 import { CommsSmsSendFailure } from '../services/comms/sms-send.js'
+import { createCommsEndpointServiceAccess } from '../services/comms/endpoint-services.js'
+import { createOutreachServices } from '../services/comms/outreach/create-services.js'
+import { OutreachForbiddenError } from '../services/comms/outreach/authority.js'
+import type { OutreachServices } from '../services/comms/outreach/services.js'
+import { CommsTranslationError } from '../services/comms/translation.js'
+import type { WhatsAppTemplateRuntime } from '../services/comms/whatsapp-templates/client.js'
 
 /**
  * What the Clients tools are built with: the same contact, stage, send and
@@ -32,6 +41,9 @@ import { CommsSmsSendFailure } from '../services/comms/sms-send.js'
  */
 export type McpClientsRuntime = {
   contacts: ContactServiceDeps
+  outreach: OutreachServices
+  services: ReturnType<typeof createCommsEndpointServiceAccess>
+  whatsapp: WhatsAppTemplateRuntime | null
   modelClient: ModelClient | null
   send: {
     encryptionSecret: RouteDeps['encryptionKeyRing']
@@ -45,7 +57,8 @@ export type McpClientsRuntime = {
 
 export const createMcpClientsRuntime = (
   deps: RouteDeps,
-  input: { meta: CommsMetaRuntime | null; sms: CommsSmsRuntime | null; stages: CommsStagesReader },
+  input: { meta: CommsMetaRuntime | null; sms: CommsSmsRuntime | null; stages: CommsStagesReader;
+    logger?: Parameters<typeof createOutreachServices>[1]['logger']; whatsapp?: WhatsAppTemplateRuntime | null },
 ): McpClientsRuntime => ({
   contacts: createContactServiceDeps({
     prisma: deps.prisma,
@@ -54,6 +67,9 @@ export const createMcpClientsRuntime = (
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
   }),
   modelClient: deps.sharedModelClient ?? null,
+  outreach: createOutreachServices(deps, { sms: input.sms, logger: input.logger ?? console }),
+  services: createCommsEndpointServiceAccess(deps),
+  whatsapp: input.whatsapp ?? null,
   send: {
     encryptionSecret: deps.encryptionKeyRing,
     fileService: deps.fileService,
@@ -98,7 +114,18 @@ export const clientsRefusal = (error: unknown): { code: string; error: string } 
     || error instanceof NewsletterError
     || error instanceof CommsMailboxReplyError
     || error instanceof CommsSmsSendFailure
+    || error instanceof OutreachError
+    || error instanceof CommsTranslationError
+    || error instanceof CommsEndpointServiceError
   ) return { code: error.code, error: error.message }
+  if (error instanceof OutreachForbiddenError) return { code: 'FORBIDDEN', error: error.message }
+  if (error instanceof CommsSourceAuthorityError && error.status === 'denied') {
+    return { code: 'NOT_FOUND', error: 'Channel or service not found' }
+  }
+  if (error instanceof CommsSourceAuthorityError || error instanceof PreparedUoaReadExpired
+    || error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
+    return { code: 'AUTHORIZATION_UNAVAILABLE', error: 'Account authority must be refreshed. Try again.' }
+  }
   if (error instanceof CustomerProviderError) return { code: `CRM_${error.code}`, error: error.message }
   throw error
 }

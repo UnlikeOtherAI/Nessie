@@ -852,7 +852,8 @@
         "description": "Im Teamverzeichnis suchen und Einstellungen ändern."
       }
     },
-    "checklistIncluded": "Im Zugriff auf Tickets enthalten."
+    "checklistIncluded": "Im Zugriff auf Tickets enthalten.",
+    "channelServiceGranted": "Vom Kanal vergeben: Seine Verwalter wählen die Dienste auf der Seite des Kanals."
   },
   "deepCrm": {
     "sectionDescription": "Kundendatensätze in DeepCRM, im Namen der Person, für die dieser Agent handelt. Schalten Sie eine ganze Gruppe oder ein einzelnes Tool; jedes Tool stammt direkt aus DeepCRM.",

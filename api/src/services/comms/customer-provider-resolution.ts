@@ -3,7 +3,7 @@ import type { DeepCrmMcpIdentityService } from '@nessie/runtime'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { customerProviderForAuthority, type CustomerAuthority, type CustomerProvider } from '@nessie/team-admin'
 
-import { createDeepCrmHumanCall } from './deepcrm-human-call.js'
+import { createDeepCrmHumanCall } from '@nessie/mcp-manage'
 
 /** Who is reading: the signed-in person and the request they made. */
 export type CustomerViewer = {
@@ -27,6 +27,15 @@ export type DeepCrmConnection = {
   mcpUrl: string
   identity: DeepCrmMcpIdentityService | null
 }
+
+/** The deployment's CRM transport, shared by HTTP and MCP composition. */
+export const deepCrmConnectionFor = (deps: {
+  config: { integrations: { deepCrmMcpUrl: string } }
+  deepCrmMcpIdentity?: DeepCrmMcpIdentityService | null
+}): DeepCrmConnection => ({
+  mcpUrl: deps.config.integrations.deepCrmMcpUrl,
+  identity: deps.deepCrmMcpIdentity ?? null,
+})
 
 /**
  * A team on DeepCRM needs nothing from its readers but their Nessie sign-in:

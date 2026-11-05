@@ -185,3 +185,30 @@ runDatabaseTest('a conversation alert goes when somebody takes it over or resume
     assert.equal(await fixture.count(), 0)
   })
 })
+
+runDatabaseTest('a paused service alerts only its channel team and clears by recovery without deleting the alert', async () => {
+  await withClientsChannel(async (fixture) => {
+    const { prisma, endpointId, organizationId, managerId } = fixture
+    const endpoint = await prisma.commsEndpoint.update({ where: { id: endpointId },
+      data: { syncHealthCode: 'healthy' }, include: { team: true } })
+    const service = await prisma.commsEndpointService.create({ data: {
+      organizationId, teamId: endpoint.teamId!, endpointId, name: 'Check an order', procedure: 'Read the order status.',
+      fields: [], capability: { kind: 'team_browser', origins: ['https://orders.example.test'] },
+      effect: 'read', identity: 'none', approval: 'automatic', grantedByUserId: managerId,
+      limits: { perCustomerPerDay: 5, perEndpointPerHour: 20 }, pausedAt: new Date(), healthReason: 'authority',
+    } })
+    const alert = await prisma.userAlert.create({ data: { organizationId, userId: managerId,
+      kind: 'clients_attention', commsEndpointId: endpointId, eventKey: `service:${service.id}`,
+      metadata: { reason: 'service_paused' } } })
+    const count = (teamId: string) => prisma.userAlert.count({ where: visibleUserAlertWhere({
+      organizationId, userId: managerId, teamId,
+    }) })
+    assert.equal(await count(endpoint.teamId!), 1)
+    const other = await prisma.team.create({ data: { projectId: endpoint.team!.projectId, name: 'Other team' } })
+    assert.equal(await count(other.id), 0)
+    await prisma.commsEndpointService.update({ where: { id: service.id },
+      data: { pausedAt: null, healthReason: null } })
+    assert.equal(await count(endpoint.teamId!), 0)
+    assert.equal(await prisma.userAlert.count({ where: { id: alert.id } }), 1)
+  })
+})

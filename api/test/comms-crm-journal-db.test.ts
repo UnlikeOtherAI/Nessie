@@ -5,7 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createCrmJournalService } from '../src/services/comms/crm-records/journal.js'
 import { createDeepCrmAuthorityProvider } from '../src/services/comms/crm-records/deepcrm-authority.js'
-import type { DeepCrmHumanCall } from '../src/services/comms/deepcrm-human-call.js'
+import type { DeepCrmHumanCall } from '@nessie/mcp-manage'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('journal confirmation reauthorizes the exact human, team, object, record and schema', async t => {
