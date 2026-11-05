@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8579
+        - id: row_10671
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8577
+            - id: button_10669
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_card
-            - id: icon_8578
+            - id: icon_10670
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8576
+            - id: heading_10668
               component: heading
               props:
                 text: Record Company card payment
                 level: 1
-            - id: button_8575
+            - id: button_10667
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_card_payment
-        - id: divider_8586
+        - id: divider_10678
           component: divider
           props: {}
-        - id: split_8585
+        - id: split_10677
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8584
+            - id: stack_10676
               component: stack
               props:
                 gap: 20
@@ -99,7 +99,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: card_payment_review
-            - id: section_8583
+            - id: section_10675
               component: section
               props: {}
               surface: false
@@ -120,16 +120,16 @@ page:
                   sizeKey: help_size_card_payment
                   collapsedKey: help_card_payment
               children:
-                - id: heading_8580
+                - id: heading_10672
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8581
+                - id: paragraph_10673
                   component: paragraph
                   props:
                     text: Record Company card payment
-                - id: button_8574
+                - id: button_10666
                   component: button
                   props:
                     label: Ask agent
@@ -140,9 +140,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Record Company card payment · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Record Company card payment · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8582
+                - id: button_10674
                   component: button
                   props:
                     label: Close panel
@@ -156,13 +168,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8587
+        - id: text_10679
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_10680
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8588
+        - id: nav_10681
           component: nav
           props:
             items:
@@ -188,7 +211,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8589
+        - id: nav_10682
           component: nav
           props:
             items:

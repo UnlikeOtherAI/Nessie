@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6084
+        - id: row_8005
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6082
+            - id: button_8003
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_6083
+            - id: icon_8004
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6081
+            - id: heading_8002
               component: heading
               props:
                 text: Receipt review defaults
                 level: 1
-            - id: button_6080
+            - id: button_8001
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_review_defaults
-        - id: divider_6091
+        - id: divider_8012
           component: divider
           props: {}
-        - id: split_6090
+        - id: split_8011
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6089
+            - id: stack_8010
               component: stack
               props:
                 gap: 20
@@ -107,7 +107,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: preferences
-            - id: section_6088
+            - id: section_8009
               component: section
               props: {}
               surface: false
@@ -128,16 +128,16 @@ page:
                   sizeKey: help_size_review_defaults
                   collapsedKey: help_review_defaults
               children:
-                - id: heading_6085
+                - id: heading_8006
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6086
+                - id: paragraph_8007
                   component: paragraph
                   props:
                     text: Receipt review defaults
-                - id: button_6079
+                - id: button_8000
                   component: button
                   props:
                     label: Ask agent
@@ -148,9 +148,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Receipt review defaults · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Receipt review defaults · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6087
+                - id: button_8008
                   component: button
                   props:
                     label: Close panel
@@ -164,13 +176,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6092
+        - id: text_8013
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_8014
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6093
+        - id: nav_8015
           component: nav
           props:
             items:
@@ -196,7 +219,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6094
+        - id: nav_8016
           component: nav
           props:
             items:

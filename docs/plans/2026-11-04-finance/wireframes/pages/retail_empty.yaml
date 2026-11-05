@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6922
+        - id: row_8914
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_6921
+            - id: icon_8913
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6920
+            - id: heading_8912
               component: heading
               props:
                 text: Finance · Retail team
                 level: 1
-            - id: button_6919
+            - id: button_8911
               component: button
               props:
                 label: Help
@@ -46,15 +46,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_retail_empty
-        - id: divider_6929
+        - id: divider_8921
           component: divider
           props: {}
-        - id: split_6928
+        - id: split_8920
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6927
+            - id: stack_8919
               component: stack
               props:
                 gap: 20
@@ -63,12 +63,24 @@ page:
                   component: paragraph
                   props:
                     text: Northstar · Retail
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: retail_setup_done
+                      equals: false
                 - id: paragraph_1918
                   component: paragraph
                   props:
                     text: >-
                       This team has no Finance records. No Studio receipts, selections or agent requests have
                       been carried over.
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: retail_setup_done
+                      equals: false
                 - id: button_1919
                   component: button
                   props:
@@ -78,7 +90,53 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: retail_setup
-            - id: section_6926
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: retail_setup_done
+                      equals: false
+                - id: paragraph_3602
+                  component: paragraph
+                  props:
+                    text: Retail Finance is configured. Only Retail data is shown.
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: retail_setup_done
+                      equals: true
+                - id: button_3629
+                  component: button
+                  props:
+                    label: Open Retail account
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: retail_account
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: retail_account_created
+                      equals: true
+                - id: button_3630
+                  component: button
+                  props:
+                    label: Add Retail account
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: retail_account_new
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: retail_setup_done
+                      equals: true
+            - id: section_8918
               component: section
               props: {}
               surface: false
@@ -99,16 +157,16 @@ page:
                   sizeKey: help_size_retail_empty
                   collapsedKey: help_retail_empty
               children:
-                - id: heading_6923
+                - id: heading_8915
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6924
+                - id: paragraph_8916
                   component: paragraph
                   props:
                     text: You are viewing the Retail team. Its Finance records are separate from Studio.
-                - id: button_6925
+                - id: button_8917
                   component: button
                   props:
                     label: Close panel
@@ -122,13 +180,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6930
+        - id: text_8922
           component: text
           props:
             text: Northstar · Retail
+    - injectableId: team_switch_control
+      content:
+        - id: button_8923
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: retail_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6931
+        - id: nav_8924
           component: nav
           props:
             items:
@@ -137,11 +206,11 @@ page:
                 active: false
               - label: Clients
                 icon: address-book
-                route: clients
+                route: retail_clients
                 active: false
               - label: Finance
                 icon: wallet
-                route: overview
+                route: retail_empty
                 active: true
               - label: Projects
                 icon: folder
@@ -154,45 +223,45 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6932
+        - id: nav_8925
           component: nav
           props:
             items:
               - group: Finance
                 active: false
               - label: Overview
-                route: overview
+                route: retail_empty
                 icon: chart-line
                 active: true
               - label: Receipts
-                route: receipts
+                route: retail_receipts
                 icon: receipt
                 active: false
               - label: Transactions
-                route: transactions
+                route: retail_transactions
                 icon: list
                 active: false
               - label: Accounts
-                route: accounts
+                route: retail_accounts
                 icon: building-columns
                 active: false
               - label: Invoices
-                route: invoices
+                route: retail_invoices
                 icon: file-invoice
                 active: false
               - label: Suppliers
-                route: suppliers
+                route: retail_suppliers
                 icon: store
                 active: false
               - label: Scheduled entries
-                route: schedules
+                route: retail_schedules
                 icon: calendar
                 active: false
               - label: Reports
-                route: reports
+                route: retail_reports
                 icon: chart-pie
                 active: false
               - label: Preferences
-                route: preferences
+                route: retail_preferences
                 icon: sliders
                 active: false

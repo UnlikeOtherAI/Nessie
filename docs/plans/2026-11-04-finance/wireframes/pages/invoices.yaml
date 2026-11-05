@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4909
+        - id: row_6765
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_4907
+            - id: icon_6763
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4906
+            - id: heading_6762
               component: heading
               props:
                 text: Invoices
                 level: 1
-            - id: button_4908
+            - id: button_6764
               component: button
               props:
                 label: New invoice
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_new
-            - id: button_4905
+            - id: button_6761
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoices
-        - id: divider_4919
+        - id: divider_6775
           component: divider
           props: {}
-        - id: split_4918
+        - id: split_6774
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4917
+            - id: stack_6773
               component: stack
               props:
                 gap: 20
@@ -130,7 +130,7 @@ page:
                                 text: Issued 1 Nov · due 15 Nov
                                 variant: meta
                         - id: text_1960
-                          component: text
+                          component: paragraph
                           props:
                             text: "{{appState.invoice_014_summary}}"
                           stateBindings:
@@ -139,7 +139,7 @@ page:
                           component: icon
                           props:
                             name: chevron-right
-                    - id: section_1968
+                    - id: section_3758
                       component: section
                       props: {}
                       surface: false
@@ -150,34 +150,485 @@ page:
                         align: center
                       interaction:
                         - type: navigation
-                          targetRoute: invoice_015_current
+                          targetRoute: invoice_draft
                       children:
-                        - id: stack_1965
+                        - id: stack_3755
                           component: stack
                           props:
                             gap: 4
                           size:
                             width: 100%
                           children:
-                            - id: text_1963
+                            - id: text_3753
                               component: text
                               props:
                                 text: INV-015 · Oak & Co
-                            - id: text_1964
+                            - id: text_3754
                               component: text
                               props:
                                 text: £600.00 GBP · due 18 Nov
                                 variant: meta
-                        - id: text_1966
-                          component: text
+                        - id: text_3756
+                          component: paragraph
                           props:
                             text: "{{appState.invoice_015_summary}}"
                           stateBindings:
                             text: "{{appState.invoice_015_summary}}"
-                        - id: icon_1967
+                        - id: icon_3757
                           component: icon
                           props:
                             name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_015_view
+                          equals: standard_draft
+                    - id: section_3764
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoice_issued
+                      children:
+                        - id: stack_3761
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_3759
+                              component: text
+                              props:
+                                text: INV-015 · Oak & Co
+                            - id: text_3760
+                              component: text
+                              props:
+                                text: £600.00 GBP · due 18 Nov
+                                variant: meta
+                        - id: text_3762
+                          component: paragraph
+                          props:
+                            text: "{{appState.invoice_015_summary}}"
+                          stateBindings:
+                            text: "{{appState.invoice_015_summary}}"
+                        - id: icon_3763
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_015_view
+                          equals: standard_issued
+                    - id: section_3770
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_015_view
+                          value: standard_paid
+                        - type: navigation
+                          targetRoute: invoice_015_paid
+                      children:
+                        - id: stack_3767
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_3765
+                              component: text
+                              props:
+                                text: INV-015 · Oak & Co
+                            - id: text_3766
+                              component: text
+                              props:
+                                text: £600.00 GBP · due 18 Nov
+                                variant: meta
+                        - id: text_3768
+                          component: paragraph
+                          props:
+                            text: "{{appState.invoice_015_summary}}"
+                          stateBindings:
+                            text: "{{appState.invoice_015_summary}}"
+                        - id: icon_3769
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_015_view
+                          equals: standard_paid
+                    - id: section_3776
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_015_view
+                          value: standard_cancelled
+                        - type: navigation
+                          targetRoute: invoice_015_cancelled
+                      children:
+                        - id: stack_3773
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_3771
+                              component: text
+                              props:
+                                text: INV-015 · Oak & Co
+                            - id: text_3772
+                              component: text
+                              props:
+                                text: £600.00 GBP · due 18 Nov
+                                variant: meta
+                        - id: text_3774
+                          component: paragraph
+                          props:
+                            text: "{{appState.invoice_015_summary}}"
+                          stateBindings:
+                            text: "{{appState.invoice_015_summary}}"
+                        - id: icon_3775
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_015_view
+                          equals: standard_cancelled
+                    - id: section_3782
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoice_remainder_draft
+                      children:
+                        - id: stack_3779
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_3777
+                              component: text
+                              props:
+                                text: INV-015 · Oak & Co
+                            - id: text_3778
+                              component: text
+                              props:
+                                text: £60.00 GBP · due 18 Nov
+                                variant: meta
+                        - id: text_3780
+                          component: paragraph
+                          props:
+                            text: "{{appState.invoice_015_summary}}"
+                          stateBindings:
+                            text: "{{appState.invoice_015_summary}}"
+                        - id: icon_3781
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_015_view
+                          equals: remaining_draft
+                    - id: section_3788
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoice_remainder_issued
+                      children:
+                        - id: stack_3785
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_3783
+                              component: text
+                              props:
+                                text: INV-015 · Oak & Co
+                            - id: text_3784
+                              component: text
+                              props:
+                                text: £60.00 GBP · due 18 Nov
+                                variant: meta
+                        - id: text_3786
+                          component: paragraph
+                          props:
+                            text: "{{appState.invoice_015_summary}}"
+                          stateBindings:
+                            text: "{{appState.invoice_015_summary}}"
+                        - id: icon_3787
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_015_view
+                          equals: remaining_issued
+                    - id: section_3794
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_015_view
+                          value: remaining_paid
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_015_variant
+                          value: remaining
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_015_status
+                          value: paid
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_015_summary
+                          value: Paid · £0.00 outstanding · £60.00 invoice
+                        - type: navigation
+                          targetRoute: invoice_remainder_paid
+                      children:
+                        - id: stack_3791
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_3789
+                              component: text
+                              props:
+                                text: INV-015 · Oak & Co
+                            - id: text_3790
+                              component: text
+                              props:
+                                text: £60.00 GBP · due 18 Nov
+                                variant: meta
+                        - id: text_3792
+                          component: paragraph
+                          props:
+                            text: "{{appState.invoice_015_summary}}"
+                          stateBindings:
+                            text: "{{appState.invoice_015_summary}}"
+                        - id: icon_3793
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_015_view
+                          equals: remaining_paid
+                    - id: section_3800
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoice_design_draft
+                      children:
+                        - id: stack_3797
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_3795
+                              component: text
+                              props:
+                                text: INV-015 · Oak & Co
+                            - id: text_3796
+                              component: text
+                              props:
+                                text: £540.00 GBP · due 18 Nov
+                                variant: meta
+                        - id: text_3798
+                          component: paragraph
+                          props:
+                            text: "{{appState.invoice_015_summary}}"
+                          stateBindings:
+                            text: "{{appState.invoice_015_summary}}"
+                        - id: icon_3799
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_015_view
+                          equals: design_draft
+                    - id: section_3806
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoice_design_issued
+                      children:
+                        - id: stack_3803
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_3801
+                              component: text
+                              props:
+                                text: INV-015 · Oak & Co
+                            - id: text_3802
+                              component: text
+                              props:
+                                text: £540.00 GBP · due 18 Nov
+                                variant: meta
+                        - id: text_3804
+                          component: paragraph
+                          props:
+                            text: "{{appState.invoice_015_summary}}"
+                          stateBindings:
+                            text: "{{appState.invoice_015_summary}}"
+                        - id: icon_3805
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_015_view
+                          equals: design_issued
+                    - id: section_3812
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_015_view
+                          value: design_paid
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_015_variant
+                          value: design
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_015_status
+                          value: paid
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_015_summary
+                          value: Paid · £0.00 outstanding · £540.00 invoice
+                        - type: navigation
+                          targetRoute: invoice_design_paid
+                      children:
+                        - id: stack_3809
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_3807
+                              component: text
+                              props:
+                                text: INV-015 · Oak & Co
+                            - id: text_3808
+                              component: text
+                              props:
+                                text: £540.00 GBP · due 18 Nov
+                                variant: meta
+                        - id: text_3810
+                          component: paragraph
+                          props:
+                            text: "{{appState.invoice_015_summary}}"
+                          stateBindings:
+                            text: "{{appState.invoice_015_summary}}"
+                        - id: icon_3811
+                          component: icon
+                          props:
+                            name: chevron-right
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_015_view
+                          equals: design_paid
                 - id: section_2472
                   component: section
                   props: {}
@@ -224,7 +675,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: clients
-            - id: section_4916
+            - id: section_6772
               component: section
               props: {}
               surface: false
@@ -245,30 +696,30 @@ page:
                   sizeKey: help_size_invoices
                   collapsedKey: help_invoices
               children:
-                - id: heading_4910
+                - id: heading_6766
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4911
+                - id: paragraph_6767
                   component: paragraph
                   props:
                     text: >-
                       Invoices track what customers owe. Issuing is distinct from sending. Recorded payments
                       link to account transactions.
-                - id: divider_4912
+                - id: divider_6768
                   component: divider
                   props: {}
-                - id: heading_4913
+                - id: heading_6769
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4914
+                - id: paragraph_6770
                   component: paragraph
                   props:
                     text: Invoices
-                - id: button_4904
+                - id: button_6760
                   component: button
                   props:
                     label: Ask agent
@@ -279,9 +730,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Invoices · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Invoices · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4915
+                - id: button_6771
                   component: button
                   props:
                     label: Close panel
@@ -292,10 +755,10 @@ page:
                       scope: app
                       stateKey: help_invoices
                       value: true
-        - id: divider_4920
+        - id: divider_6776
           component: divider
           props: {}
-        - id: section_4923
+        - id: section_6779
           component: section
           props:
             title: "Prototype only: show another state"
@@ -304,7 +767,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_4921
+            - id: button_6777
               component: button
               props:
                 label: No search matches
@@ -313,7 +776,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices_no_matches
-            - id: button_4922
+            - id: button_6778
               component: button
               props:
                 label: Another list page
@@ -325,13 +788,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4924
+        - id: text_6780
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_6781
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4925
+        - id: nav_6782
           component: nav
           props:
             items:
@@ -357,7 +831,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4926
+        - id: nav_6783
           component: nav
           props:
             items:

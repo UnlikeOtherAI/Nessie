@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13731
+        - id: row_23169
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13729
+            - id: button_23167
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_13730
+            - id: icon_23168
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13728
+            - id: heading_23166
               component: heading
               props:
                 text: Existing Nessie · review 1
                 level: 1
               size:
                 width: 180
-        - id: divider_13734
+        - id: divider_23172
           component: divider
           props: {}
-        - id: button_3225
+        - id: button_4957
           component: button
           props:
             label: Your settings · language
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_account_locale
-        - id: button_3226
+        - id: button_4958
           component: button
           props:
             label: Apps and connections
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_connections
-        - id: button_3227
+        - id: button_4959
           component: button
           props:
             label: Xero · Northstar Studio
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_connection_xero
-        - id: button_3228
+        - id: button_4960
           component: button
           props:
             label: Xero access checked
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_connection_checked
-        - id: button_3229
+        - id: button_4961
           component: button
           props:
             label: Reconnect Studio mailbox
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_connection_reconnect
-        - id: button_3230
+        - id: button_4962
           component: button
           props:
             label: Check restored connection
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_connection_return
-        - id: button_3231
+        - id: button_4963
           component: button
           props:
             label: Clients
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_clients
-        - id: button_3232
+        - id: button_4964
           component: button
           props:
             label: Oak & Co
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_clients_customer
-        - id: button_3233
+        - id: button_4965
           component: button
           props:
             label: CFO · tool access
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_access
-        - id: button_3234
+        - id: button_4966
           component: button
           props:
             label: Choose an agent
@@ -141,3 +141,21 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_picker
+        - id: button_4967
+          component: button
+          props:
+            label: Clients
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_clients_finance_off
+        - id: button_4968
+          component: button
+          props:
+            label: Clients · Retail
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_clients

@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9554
+        - id: row_15129
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_9553
+            - id: icon_15128
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9552
+            - id: heading_15127
               component: heading
               props:
                 text: Duplicate receipts
                 level: 1
               size:
                 width: 240
-            - id: button_9551
+            - id: button_15126
               component: button
               props:
                 label: Help / chat
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9566
+        - id: divider_15141
           component: divider
           props: {}
         - id: tab_bar_458
@@ -128,6 +128,12 @@ page:
                   size:
                     width: 16
                     minWidth: 16
+              visibility:
+                condition:
+                  type: state_equals
+                  scope: app
+                  key: office_duplicate_decision
+                  equals: pending
         - id: button_467
           component: button
           props:
@@ -137,13 +143,60 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_duplicate_history
+        - id: paragraph_4269
+          component: paragraph
+          props:
+            text: OfficeLab pair kept as separate purchases. This pair is no longer suggested.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: office_duplicate_decision
+              equals: separate
+        - id: button_4270
+          component: button
+          props:
+            label: View recorded duplicate
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_receipt_duplicate
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: office_duplicate_decision
+              equals: duplicate
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9567
+        - id: text_15142
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_15143
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_15144
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -154,44 +207,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_9555
+        - id: heading_15130
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9556
+        - id: paragraph_15131
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_9557
+        - id: paragraph_15132
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_9558
+        - id: paragraph_15133
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_9559
+        - id: paragraph_15134
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_9560
+        - id: paragraph_15135
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_9561
+        - id: divider_15136
           component: divider
           props: {}
-        - id: heading_9562
+        - id: heading_15137
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9563
+        - id: paragraph_15138
           component: paragraph
           props:
             text: Duplicate receipts
-        - id: button_9550
+        - id: button_15125
           component: button
           props:
             label: Ask agent
@@ -204,7 +257,7 @@ page:
               value: Duplicate receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9564
+        - id: button_15139
           component: button
           props:
             label: Close panel

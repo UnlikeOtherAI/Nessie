@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9271
+        - id: row_14818
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9269
+            - id: button_14816
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: icon_9270
+            - id: icon_14817
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9268
+            - id: heading_14815
               component: heading
               props:
                 text: OfficeLab · OL-1082 saved
                 level: 1
               size:
                 width: 180
-            - id: button_9267
+            - id: button_14814
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9283
+        - id: divider_14830
           component: divider
           props: {}
         - id: alert_345
@@ -93,10 +93,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9284
+        - id: text_14831
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_14832
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_14833
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -107,44 +129,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_9272
+        - id: heading_14819
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9273
+        - id: paragraph_14820
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_9274
+        - id: paragraph_14821
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_9275
+        - id: paragraph_14822
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_9276
+        - id: paragraph_14823
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_9277
+        - id: paragraph_14824
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_9278
+        - id: divider_14825
           component: divider
           props: {}
-        - id: heading_9279
+        - id: heading_14826
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9280
+        - id: paragraph_14827
           component: paragraph
           props:
             text: OfficeLab · OL-1082
-        - id: button_9266
+        - id: button_14813
           component: button
           props:
             label: Ask agent
@@ -157,7 +179,7 @@ page:
               value: OfficeLab · OL-1082 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9281
+        - id: button_14828
           component: button
           props:
             label: Close panel

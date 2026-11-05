@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10868
+        - id: row_16699
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10866
+            - id: button_16697
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_preview
-            - id: icon_10867
+            - id: icon_16698
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10865
+            - id: heading_16696
               component: heading
               props:
                 text: Fix import row
                 level: 1
               size:
                 width: 180
-            - id: button_10864
+            - id: button_16695
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10876
+        - id: divider_16707
           component: divider
           props: {}
         - id: alert_1252
@@ -92,7 +92,7 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_import_preview
+                  targetRoute: m_import_corrected
             - id: button_1256
               component: button
               props:
@@ -101,7 +101,7 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_import_preview
+                  targetRoute: m_import_row_excluded
             - id: button_1257
               component: button
               props:
@@ -114,10 +114,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10877
+        - id: text_16708
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_16709
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_16710
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -128,31 +150,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10869
+        - id: heading_16700
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10870
+        - id: paragraph_16701
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_10871
+        - id: divider_16702
           component: divider
           props: {}
-        - id: heading_10872
+        - id: heading_16703
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10873
+        - id: paragraph_16704
           component: paragraph
           props:
             text: Fix import row
-        - id: button_10863
+        - id: button_16694
           component: button
           props:
             label: Ask agent
@@ -165,7 +187,7 @@ page:
               value: Fix import row · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10874
+        - id: button_16705
           component: button
           props:
             label: Close panel

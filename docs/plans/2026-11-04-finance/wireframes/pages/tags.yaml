@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6052
+        - id: row_7971
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6050
+            - id: button_7969
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_6051
+            - id: icon_7970
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6049
+            - id: heading_7968
               component: heading
               props:
                 text: Tags
                 level: 1
-            - id: button_6048
+            - id: button_7967
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_tags
-        - id: divider_6059
+        - id: divider_7978
           component: divider
           props: {}
-        - id: split_6058
+        - id: split_7977
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6057
+            - id: stack_7976
               component: stack
               props:
                 gap: 20
@@ -108,7 +108,7 @@ page:
                         size: lg
                       interaction:
                         - type: navigation
-                          targetRoute: agent_review
+                          targetRoute: agent_tags
                 - id: section_1524
                   component: section
                   props: {}
@@ -129,7 +129,7 @@ page:
                         align: center
                       interaction:
                         - type: navigation
-                          targetRoute: transactions
+                          targetRoute: transactions_tag
                       children:
                         - id: stack_1514
                           component: stack
@@ -166,7 +166,7 @@ page:
                         align: center
                       interaction:
                         - type: navigation
-                          targetRoute: transactions
+                          targetRoute: transactions_tag_november
                       children:
                         - id: stack_1520
                           component: stack
@@ -192,7 +192,46 @@ page:
                           component: icon
                           props:
                             name: chevron-right
-            - id: section_6056
+                - id: section_3564
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: transactions_tag_travel
+                  children:
+                    - id: stack_3561
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_3559
+                          component: paragraph
+                          props:
+                            text: "{{appState.travel_tag}}"
+                          stateBindings:
+                            text: "{{appState.travel_tag}}"
+                        - id: text_3560
+                          component: text
+                          props:
+                            text: 3 October travel movements
+                            variant: meta
+                    - id: text_3562
+                      component: text
+                      props:
+                        text: Open
+                    - id: icon_3563
+                      component: icon
+                      props:
+                        name: chevron-right
+            - id: section_7975
               component: section
               props: {}
               surface: false
@@ -213,16 +252,16 @@ page:
                   sizeKey: help_size_tags
                   collapsedKey: help_tags
               children:
-                - id: heading_6053
+                - id: heading_7972
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6054
+                - id: paragraph_7973
                   component: paragraph
                   props:
                     text: Tags
-                - id: button_6047
+                - id: button_7966
                   component: button
                   props:
                     label: Ask agent
@@ -233,9 +272,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Tags · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Tags · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6055
+                - id: button_7974
                   component: button
                   props:
                     label: Close panel
@@ -249,13 +300,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6060
+        - id: text_7979
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_7980
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6061
+        - id: nav_7981
           component: nav
           props:
             items:
@@ -281,7 +343,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6062
+        - id: nav_7982
           component: nav
           props:
             items:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8547
+        - id: row_10637
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8545
+            - id: button_10635
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: suppliers_page_2
-            - id: icon_8546
+            - id: icon_10636
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8544
+            - id: heading_10634
               component: heading
               props:
                 text: Harbour Cafe
                 level: 1
-            - id: button_8543
+            - id: button_10633
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_cafe
-        - id: divider_8554
+        - id: divider_10644
           component: divider
           props: {}
-        - id: split_8553
+        - id: split_10643
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8552
+            - id: stack_10642
               component: stack
               props:
                 gap: 20
@@ -105,7 +105,7 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_8551
+            - id: section_10641
               component: section
               props: {}
               surface: false
@@ -126,16 +126,16 @@ page:
                   sizeKey: help_size_supplier_cafe
                   collapsedKey: help_supplier_cafe
               children:
-                - id: heading_8548
+                - id: heading_10638
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8549
+                - id: paragraph_10639
                   component: paragraph
                   props:
                     text: Harbour Cafe
-                - id: button_8542
+                - id: button_10632
                   component: button
                   props:
                     label: Ask agent
@@ -146,9 +146,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Harbour Cafe · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Harbour Cafe · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8550
+                - id: button_10640
                   component: button
                   props:
                     label: Close panel
@@ -162,13 +174,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8555
+        - id: text_10645
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_10646
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8556
+        - id: nav_10647
           component: nav
           props:
             items:
@@ -194,7 +217,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8557
+        - id: nav_10648
           component: nav
           props:
             items:
