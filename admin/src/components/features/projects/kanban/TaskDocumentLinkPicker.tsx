@@ -27,7 +27,7 @@ export const TaskDocumentLinkPicker = ({ taskId, onClose }: { taskId: string; on
       void cache.invalidateQueries({ queryKey: taskKeys.documents(taskId) })
       onClose()
     } else if (progress.data?.status === 'failed') {
-      setError(progress.data.error ?? t('taskDocuments.linkError'))
+      setError(t('taskDocuments.copyError'))
       setTransferId(undefined)
     }
   }, [cache, onClose, progress.data, progress.isPlaceholderData, t, taskId])
@@ -53,7 +53,7 @@ export const TaskDocumentLinkPicker = ({ taskId, onClose }: { taskId: string; on
         }
       },
       onError: (cause) => setError(transferRefusalSentence(
-        (cause as { code?: string }).code, cause.message)),
+        (cause as { code?: string }).code, cause.message, t('taskDocuments.copyError'))),
     })
   }
 

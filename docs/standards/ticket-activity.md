@@ -22,6 +22,7 @@ and folders. Its Link document or folder action opens the shared document picker
 including readable project documents, general knowledge and direct page shares
 inside the selected team. Links are separate from ownership: one source can appear
 on several tickets, and removing a link never archives or deletes its source.
+Linked rows open the shared Documents view through its stable item route.
 
 The shared `@nessie/team-admin` task-document-links service checks both the person
 and the board's project audience. The person's creator privileges, organisation
@@ -41,7 +42,8 @@ cannot release material the destination is forbidden to receive.
 REST: `GET/POST /api/knowledge-base/tasks/:taskId/links` and
 `DELETE /api/knowledge-base/tasks/:taskId/links/:pageId`. These routes use the
 normal ticket disclosure gate, knowledge policy and shared service. Writes also
-require project modification access. Audit events record the link change and the
+require project modification access; read-only Knowledge access is sufficient
+because linking does not edit the source. Audit events record the link change and the
 content-free `task.activity` event refreshes open tickets.
 
 ## Access: one predicate, asked everywhere

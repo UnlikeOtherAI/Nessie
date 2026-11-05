@@ -1,5 +1,5 @@
 import { createDocumentLinksFixture } from './document-links-fixture'
-import { DocumentLinksNavigation } from './document-links-navigation'
+import { DocumentLinksNavigation, TaskDialogRouter } from './document-links-navigation'
 import { BackProbe } from './back-fixture'
 import { createFixtureComment, createFixtureComments } from './comments-fixture'
 import { applyDelegatedFixture } from './delegated-fixture'
@@ -13,7 +13,7 @@ import { DndContext } from '@dnd-kit/core'
 import { SortableContext } from '@dnd-kit/sortable'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import type { TaskAttachmentRecord, TaskLabelRecord, TaskRecord } from '@nessie/schemas'
 
 import { KanbanCard } from '../../src/components/features/projects/kanban/KanbanCard'
@@ -477,7 +477,7 @@ createRoot(document.getElementById('root')!).render(
     <AuthSessionProvider>
       <ApiClientProvider client={client}>
         <AgentIdentityProvider>
-          <MemoryRouter
+          <TaskDialogRouter
             initialEntries={[scenario === 'settings' || scenario === 'columns' || scenario === 'types'
               ? `/projects/${PROJECT}/boards/${BOARD}/settings?tab=${scenario === 'types' ? 'types' : scenario === 'columns' ? 'columns' : 'labels'}`
               : `/projects/${PROJECT}/board`]}
@@ -489,7 +489,7 @@ createRoot(document.getElementById('root')!).render(
                 <DocumentLinksNavigation><Scenario /></DocumentLinksNavigation>
               </div>
             </LocalBackProvider>
-          </MemoryRouter>
+          </TaskDialogRouter>
         </AgentIdentityProvider>
       </ApiClientProvider>
     </AuthSessionProvider>

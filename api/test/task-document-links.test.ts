@@ -21,6 +21,11 @@ dbTest('the ticket route gates reads and writes and refreshes other viewers afte
     registerTaskDocumentLinkRoutes(app, { ...deps, knowledgeProvider: provider })])
   try {
     await seedDefaultPolicies(prisma, h.ids.organizationId, h.ids.memberId)
+    // Linking changes the ticket, so read-only Knowledge access is sufficient.
+    await prisma.policyRule.create({ data: { organizationId: h.ids.organizationId,
+      scope: 'organization', scopeId: h.ids.organizationId, resourceType: 'knowledge_page',
+      action: 'edit', effect: 'deny', priority: 100, createdBy: h.ids.memberId,
+      bindings: { create: { actorType: 'user', actorId: h.ids.memberId } } } })
     const space = await prisma.knowledgeSpace.create({ data: { organizationId: h.ids.organizationId,
       projectId: h.ids.projectId, visibility: 'organization', name: 'Handbook', createdBy: h.ids.memberId } })
     const page = await provider.createPage({ organizationId: h.ids.organizationId, spaceId: space.id,

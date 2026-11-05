@@ -528,6 +528,7 @@
     "copyWarning": "Créer une copie de « {{name}} » dans le projet de ce ticket ? Toutes les personnes ayant accès au projet pourront lire la copie. Elle contiendra le contenu actuel, y compris les fichiers d’un dossier. Les modifications ultérieures de l’original et son historique des versions ne seront pas repris.",
     "makeCopy": "Créer une copie",
     "copying": "Copie en cours…",
+    "copyError": "Impossible de créer une copie. Veuillez réessayer.",
     "linkError": "Impossible de modifier ce lien vers le document. Réessayez.",
     "loadLinksError": "Impossible de charger les documents liés.",
     "linkUnavailable": "Indisponible",
