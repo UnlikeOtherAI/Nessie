@@ -17,8 +17,9 @@ export const publishPackage = async state => {
   }
 }
 
-export const installWireframeFixture = async (context, state, { baseline = false } = {}) => {
-  const { fixture, posts } = await installPresenceFixture(context)
+export const installWireframeFixture = async (context, state,
+  { baseline = false, projectDocuments = false, readOnly = false } = {}) => {
+  const { fixture, posts } = await installPresenceFixture(context, { projectDocuments, readOnly })
   const { ids, documentFixture } = fixture
   const original = documentFixture.listedPages.find(row => row.id === documentId)
   if (!state.page) state.page = { ...original, kind: 'package', title: 'Website', parentPageId: null,

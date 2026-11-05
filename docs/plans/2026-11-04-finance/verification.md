@@ -3,6 +3,11 @@
 This verifies the wireframe proposal, not production Finance functionality.
 The user must review the interface before implementation starts.
 
+This is the original 4 November delivery record. The subsequent six-round
+journey audit and its current evidence are recorded in
+[journey-audit.md](journey-audit.md); the results below remain tied to their
+original revisions.
+
 ## Environment and revisions
 
 - Windows Maxis: local headless Chrome, desktop 1280×900 and phone 390×844.

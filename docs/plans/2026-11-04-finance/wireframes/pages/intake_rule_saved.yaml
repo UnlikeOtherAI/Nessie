@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6148
+        - id: row_8077
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6146
+            - id: button_8075
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: intake
-            - id: icon_6147
+            - id: icon_8076
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6145
+            - id: heading_8074
               component: heading
               props:
                 text: Forwarding rule saved
                 level: 1
-            - id: button_6144
+            - id: button_8073
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_intake_rule_saved
-        - id: divider_6155
+        - id: divider_8084
           component: divider
           props: {}
-        - id: split_6154
+        - id: split_8083
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6153
+            - id: stack_8082
               component: stack
               props:
                 gap: 20
@@ -98,9 +98,21 @@ page:
                         variant: secondary
                         size: lg
                       interaction:
+                        - type: set_state
+                          scope: app
+                          stateKey: finance_context
+                          value: Forwarding rule saved · Studio team
+                        - type: set_state
+                          scope: app
+                          stateKey: finance_task
+                          value: Ask agent to review older mail
+                        - type: set_state
+                          scope: app
+                          stateKey: finance_actor
+                          value: CFO
                         - type: navigation
                           targetRoute: agent_request
-            - id: section_6152
+            - id: section_8081
               component: section
               props: {}
               surface: false
@@ -121,16 +133,16 @@ page:
                   sizeKey: help_size_intake_rule_saved
                   collapsedKey: help_intake_rule_saved
               children:
-                - id: heading_6149
+                - id: heading_8078
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6150
+                - id: paragraph_8079
                   component: paragraph
                   props:
                     text: Forwarding rule saved
-                - id: button_6143
+                - id: button_8072
                   component: button
                   props:
                     label: Ask agent
@@ -141,9 +153,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Forwarding rule saved · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Forwarding rule saved · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6151
+                - id: button_8080
                   component: button
                   props:
                     label: Close panel
@@ -157,13 +181,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6156
+        - id: text_8085
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_8086
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6157
+        - id: nav_8087
           component: nav
           props:
             items:
@@ -189,7 +224,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6158
+        - id: nav_8088
           component: nav
           props:
             items:

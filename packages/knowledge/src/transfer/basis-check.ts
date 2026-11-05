@@ -148,6 +148,14 @@ export const findTransferBasisRefusal = async (
     JOIN knowledge_pages p ON p.id = v.page_id
     WHERE p.id = ANY(${pageIdArray})
       AND b.organization_id = ${input.organizationId}::uuid
+    UNION ALL
+    SELECT p.id AS page_id, p.title, v.id AS version_id,
+           'channel' AS scope_type, d.source_channel_id AS scope_id
+    FROM knowledge_page_version_disclosure_sources d
+    JOIN knowledge_page_versions v ON v.id = d.version_id
+    JOIN knowledge_pages p ON p.id = v.page_id
+    WHERE p.id = ANY(${pageIdArray})
+      AND d.organization_id = ${input.organizationId}::uuid
   `)
   const destination = destinationScopeForSpace(input.targetSpace)
   for (const row of rows) {

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7171
+        - id: row_9177
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7169
+            - id: button_9175
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_ready
-            - id: icon_7170
+            - id: icon_9176
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7168
+            - id: heading_9174
               component: heading
               props:
                 text: Harbour Cafe · history
                 level: 1
-            - id: button_7167
+            - id: button_9173
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_harbour_history
-        - id: divider_7185
+        - id: divider_9191
           component: divider
           props: {}
-        - id: split_7184
+        - id: split_9190
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7183
+            - id: stack_9189
               component: stack
               props:
                 gap: 20
@@ -85,7 +85,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: harbour_transaction
-            - id: section_7182
+            - id: section_9188
               component: section
               props: {}
               surface: false
@@ -106,44 +106,44 @@ page:
                   sizeKey: help_size_harbour_history
                   collapsedKey: help_harbour_history
               children:
-                - id: heading_7172
+                - id: heading_9178
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_7173
+                - id: paragraph_9179
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_7174
+                - id: paragraph_9180
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_7175
+                - id: paragraph_9181
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_7176
+                - id: paragraph_9182
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_7177
+                - id: paragraph_9183
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_7178
+                - id: divider_9184
                   component: divider
                   props: {}
-                - id: heading_7179
+                - id: heading_9185
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7180
+                - id: paragraph_9186
                   component: paragraph
                   props:
                     text: Harbour Cafe · history
-                - id: button_7166
+                - id: button_9172
                   component: button
                   props:
                     label: Ask agent
@@ -154,9 +154,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Harbour Cafe · history · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Harbour Cafe · history · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7181
+                - id: button_9187
                   component: button
                   props:
                     label: Close panel
@@ -170,13 +182,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7186
+        - id: text_9192
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_9193
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7187
+        - id: nav_9194
           component: nav
           props:
             items:
@@ -202,7 +225,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7188
+        - id: nav_9195
           component: nav
           props:
             items:

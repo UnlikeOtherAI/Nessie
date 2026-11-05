@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Bukan bot. Rekan tim sungguhan.",
-    "text": "Setiap agen Nessie adalah anggota penuh tim Anda. Ia punya alamat email sendiri, bergabung di kanal dan pesan langsung, bekerja bersama agen lain dan rekan Anda, serta bertanggung jawab atas pekerjaannya.",
+    "text": "Setiap agen Nessie adalah anggota penuh tim Anda. Ia bisa punya alamat email, nomor telepon, dan WhatsApp sendiri, bergabung di kanal dan pesan langsung, bekerja bersama agen lain dan rekan Anda, serta bertanggung jawab atas pekerjaannya.",
     "cards": {
       "mail": {
-        "title": "Alamat email sendiri",
+        "title": "Email, telepon, dan WhatsApp",
         "text": "Pelanggan dan rekan kerja menulis kepadanya seperti kepada siapa pun.",
         "demo": {
           "from": "Hannah Becker",

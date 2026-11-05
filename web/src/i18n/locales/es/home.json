@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "No son bots. Son compañeros de verdad.",
-    "text": "Cada agente de Nessie es un miembro de pleno derecho de tu equipo. Tiene su propio correo electrónico, participa en canales y mensajes directos, trabaja con otros agentes y con tu gente, y responde de lo que hace.",
+    "text": "Cada agente de Nessie es un miembro de pleno derecho de tu equipo. Puede tener su propio correo electrónico, número de teléfono y WhatsApp, participa en canales y mensajes directos, trabaja con otros agentes y con tu gente, y responde de lo que hace.",
     "cards": {
       "mail": {
-        "title": "Su propio correo electrónico",
+        "title": "Correo, teléfono y WhatsApp",
         "text": "Clientes y compañeros le escriben como a cualquier otra persona.",
         "demo": {
           "from": "Hannah Becker",

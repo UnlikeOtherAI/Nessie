@@ -24,6 +24,7 @@ const SpreadsheetPane = lazy(() => import('./spreadsheet/live/LiveSpreadsheetPan
 type KnowledgeDocumentPaneProps = {
   // The on-demand full-body fetch, handed on so the preview can render the
   // kit's loading / error / retry line for it.
+  packageFilesInMenu?: boolean
   bodyQuery: { isError: boolean; isLoading: boolean; refetch: () => unknown }
   breadcrumbPages: KnowledgePageRecord[]
   canWrite: boolean
@@ -43,6 +44,7 @@ type KnowledgeDocumentPaneProps = {
 // attachments for readable documents/files and a new version for file nodes.
 export const KnowledgeDocumentPane = ({
   bodyQuery,
+  packageFilesInMenu = false,
   breadcrumbPages,
   canWrite,
   hideNavigation = false,
@@ -77,7 +79,8 @@ export const KnowledgeDocumentPane = ({
     <div className="relative h-full w-full">
       {page.kind === 'package' ? (
         <Suspense fallback={<div className="p-4">{t('wireframe.opening')}</div>}>
-          <WireframePane page={page} canWrite={canWrite} screen={screen} hideNavigation={hideNavigation}
+          <WireframePane filesInMenu={packageFilesInMenu} page={page} canWrite={canWrite}
+            screen={screen} hideNavigation={hideNavigation}
             onBack={onBack} />
         </Suspense>
       ) : page.kind === 'spreadsheet' ? (

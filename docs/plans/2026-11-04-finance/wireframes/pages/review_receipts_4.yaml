@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8686
+        - id: row_14032
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8684
+            - id: button_14030
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_8685
+            - id: icon_14031
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8683
+            - id: heading_14029
               component: heading
               props:
                 text: Receipts · review 4
                 level: 1
-        - id: divider_8689
+        - id: divider_14035
           component: divider
           props: {}
-        - id: button_2984
+        - id: button_4541
           component: button
           props:
             label: Eurotrain · ET-432
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_fx
-        - id: button_2985
+        - id: button_4542
           component: button
           props:
             label: OfficeLab · credit note
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: credit_note
-        - id: button_2986
+        - id: button_4543
           component: button
           props:
             label: Match receipt to transaction
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_match
-        - id: button_2987
+        - id: button_4544
           component: button
           props:
             label: Link this transaction?
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_match_confirm
-        - id: button_2988
+        - id: button_4545
           component: button
           props:
             label: Selected receipts
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_bulk
-        - id: button_2989
+        - id: button_4546
           component: button
           props:
             label: Change category
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: bulk_category
-        - id: button_2990
+        - id: button_4547
           component: button
           props:
             label: 2 receipts updated
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: bulk_result
-        - id: button_2991
+        - id: button_4548
           component: button
           props:
             label: OfficeLab · OL-1082
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_ready_linked
-        - id: button_2992
+        - id: button_4549
           component: button
           props:
             label: OfficeLab · check amounts
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_invalid
-        - id: button_2993
+        - id: button_4550
           component: button
           props:
             label: Harbour Cafe · original
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: harbour_source
-        - id: button_2994
+        - id: button_4551
           component: button
           props:
             label: Harbour Cafe · history
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: harbour_history
-        - id: button_2995
+        - id: button_4552
           component: button
           props:
             label: Eurotrain · ET-432

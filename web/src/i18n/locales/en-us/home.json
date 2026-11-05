@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Not bots. Real teammates.",
-    "text": "Every Nessie agent is a first-class member of your team. It has its own email address, joins channels and DMs, works with other agents and with your people, and answers for what it does.",
+    "text": "Every Nessie agent is a first-class member of your team. It can have its own email address, phone number and WhatsApp, joins channels and DMs, works with other agents and with your people, and answers for what it does.",
     "cards": {
       "mail": {
-        "title": "Its own email address",
+        "title": "Email, phone and WhatsApp",
         "text": "Customers and colleagues write to it like anyone else.",
         "demo": {
           "from": "Hannah Becker",

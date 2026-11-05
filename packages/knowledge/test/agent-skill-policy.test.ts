@@ -191,3 +191,16 @@ dbTest('policy scopes, stale writes, direct references, continuation, restrictio
     await prisma.user.deleteMany({ where: { id: userId } }); await prisma.$disconnect()
   }
 })
+
+test('available wireframe guidance is inherited without making its body always loaded', () => {
+  const skill: PublishedSkillSummary = { id: randomUUID(), categoryId: randomUUID(),
+    slug: 'wireframe-authoring', name: 'Wireframe authoring', category: 'Authoring',
+    description: 'Edit wireframe packages', classification: 'checked', source: null,
+    releaseId: randomUUID(), defaultLoadMode: 'available' }
+  const input = { mode: 'selected_only' as const, revision: 0, catalogue: [skill], unavailable: [] }
+  const inherited = composeAgentSkillPolicy({ ...input, selections: [] })
+  assert.deepEqual(inherited.effective.map(row => [row.skillId, row.loadMode, row.inherited]),
+    [[skill.id, 'available', true]])
+  const excluded = composeAgentSkillPolicy({ ...input, selections: [{ skillId: skill.id, loadMode: 'excluded' }] })
+  assert.equal(excluded.effective[0]!.loadMode, 'excluded')
+})

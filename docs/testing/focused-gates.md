@@ -2,11 +2,12 @@
 
 Local vision uses the executor `test:local-openai` and worker `test:local-inference-lifecycle` Turbo gates; their database requirements and separate live photo check follow the [endpoint contract](../plans/2026-10-09-executor-openai-endpoints.md#images).
 
-Finance interface proposal (WF prototype only): run
-`node docs/plans/2026-11-04-finance/verify-prototype.cjs` against the local WF
-preview with the environment described in the [proposal](../plans/2026-11-04-finance/README.md#reproduce-the-preview).
-It clicks desktop/phone routes and records screenshots; it does not run in CI,
-build Nessie applications, use a database or verify production Finance behavior.
+Finance WF prototype: `node docs/plans/2026-11-04-finance/verify-prototype.cjs`
+checks desktop/phone routes, actions and layout. `node docs/plans/2026-11-04-finance/verify-journeys.cjs`
+checks intake, evidence, financial outcomes and leave/reopen continuity.
+Use the local environment in the [proposal](../plans/2026-11-04-finance/README.md#reproduce-the-preview)
+and [journey audit](../plans/2026-11-04-finance/journey-audit.md). Neither runs in CI,
+builds Nessie applications, uses a database or verifies production Finance behavior.
 
 `test:web-gathering`: [public web gathering](web-gathering.md#verification-and-cost).
 `test:tool-results`: [tool-result bounds and retained originals](context-recovery-evaluation.md#deterministic-tool-result-gate).
@@ -420,10 +421,8 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 
 ## Documents and knowledge
 
-- Thread SSE identity and delivery changes use `test:thread-stream` on
-  `@nessie/api` with `DATABASE_URL` exported; see the [wireframe guide](wireframe-packages.md).
-- [Wireframe package verification](wireframe-packages.md) covers the focused Turbo
-  gate, folder-sync boundary, desktop/phone browser journey and real FullSend edits.
+- [Wireframe package and thread SSE verification](wireframe-packages.md) covers
+  the focused gates, database requirements, folder sync, and local/FullSend journeys.
 
 - Spreadsheet live publication and legacy draft repair use
   `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:spreadsheet-publication --filter=@nessie/knowledge --concurrency=2`.
@@ -558,6 +557,7 @@ Build the admin's workspace dependencies first through Turbo
 the journey starts the source-based API and Vite server from its own checkout.
 
 - Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
+- Ticket document/folder links: run `test:ticket-documents` through Turbo on API/worker with an exclusive migrated `DATABASE_URL`, and local `test:e2e:ticket-document-links` on admin; see [ticket activity](../standards/ticket-activity.md#internal-document-and-folder-links).
 
 - Managed Linear setup and exact-state move controls use the local `test:e2e:linear-managed` journey and `test:linear-managed` gate in [managed boards UI verification](linear-managed-boards-ui.md).
 
@@ -993,6 +993,7 @@ isolated `DATABASE_URL`. Rendered checks use the local-only
 `pnpm --filter @nessie/admin test:e2e:crm-storage`; see
 [the verification contract](hubspot-sync.md). No native app inputs change.
 
-Saved record watch database gates and the local headless journey follow [watch verification](crm-record-watches.md).
+Saved record watch database gates and the local headless journeys, including automatic
+temporary-check recovery (`test:e2e:crm-watch-recovery`), follow [watch verification](crm-record-watches.md).
 [Person overview and journal verification](crm-person.md) covers the CRM gate,
 employment-link policy, local browser journey and manual follow-up checks.

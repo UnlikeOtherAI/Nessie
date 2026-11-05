@@ -194,6 +194,23 @@ const jobProgress = async (
   return rows[0]?.progress as { done: number; total: number; error: string | null }
 }
 
+dbTest('queued folder copies preserve parents across batch boundaries', async () => {
+  const seeded = await seed()
+  try {
+    const payload = payloadFor(seeded, randomUUID(), 'copy')
+    await enqueueAndStamp(seeded, payload)
+    await executeKnowledgeTransferJob({ fileService: seeded.fileService, prisma: seeded.prisma }, payload)
+    const copied = await seeded.prisma.knowledgePage.findMany({ where: { spaceId: seeded.targetSpaceId } })
+    assert.equal(copied.length, PAGE_COUNT)
+    const root = copied.find((page) => page.kind === 'folder')!
+    assert.ok(root)
+    assert.notEqual(root.id, seeded.rootId)
+    assert.equal(copied.filter((page) => page.parentPageId === null).length, 1)
+    assert.ok(copied.filter((page) => page.id !== root.id).every((page) => page.parentPageId === root.id))
+    assert.equal(await seeded.prisma.knowledgePage.count({ where: { spaceId: seeded.sourceSpaceId } }), PAGE_COUNT)
+  } finally { await teardown(seeded) }
+})
+
 dbTest('a queued move rewrites every page and chunk in batches and reports progress', async () => {
   const seeded = await seed()
   try {

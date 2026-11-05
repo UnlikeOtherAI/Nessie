@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4893
+        - id: row_6748
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4891
+            - id: button_6746
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: locked_transaction
-            - id: icon_4892
+            - id: icon_6747
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4890
+            - id: heading_6745
               component: heading
               props:
                 text: Reopen Statement to 3 November?
                 level: 1
-            - id: button_4889
+            - id: button_6744
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_reopen
-        - id: divider_4900
+        - id: divider_6755
           component: divider
           props: {}
-        - id: split_4899
+        - id: split_6754
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4898
+            - id: stack_6753
               component: stack
               props:
                 gap: 20
@@ -105,7 +105,16 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: statement
-            - id: section_4897
+                - id: button_3237
+                  component: button
+                  props:
+                    label: Reopen and edit OfficeLab
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: transaction_edit
+            - id: section_6752
               component: section
               props: {}
               surface: false
@@ -126,16 +135,16 @@ page:
                   sizeKey: help_size_reconcile_reopen
                   collapsedKey: help_reconcile_reopen
               children:
-                - id: heading_4894
+                - id: heading_6749
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4895
+                - id: paragraph_6750
                   component: paragraph
                   props:
                     text: Reopen Statement to 3 November?
-                - id: button_4888
+                - id: button_6743
                   component: button
                   props:
                     label: Ask agent
@@ -146,9 +155,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Reopen Statement to 3 November? · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Reopen Statement to 3 November? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4896
+                - id: button_6751
                   component: button
                   props:
                     label: Close panel
@@ -162,13 +183,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4901
+        - id: text_6756
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_6757
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4902
+        - id: nav_6758
           component: nav
           props:
             items:
@@ -194,7 +226,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4903
+        - id: nav_6759
           component: nav
           props:
             items:
