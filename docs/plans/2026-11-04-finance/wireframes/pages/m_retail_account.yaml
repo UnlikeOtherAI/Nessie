@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20913
+        - id: row_20915
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20911
+            - id: button_20913
               component: button
               props:
                 label: Back
@@ -36,26 +36,26 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_retail_configured
-            - id: icon_20912
+            - id: icon_20914
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20910
+            - id: heading_20912
               component: heading
               props:
                 text: Retail till
                 level: 1
               size:
                 width: 180
-        - id: divider_20916
+        - id: divider_20918
           component: divider
           props: {}
-        - id: paragraph_3615
+        - id: paragraph_3617
           component: paragraph
           props:
             text: Retail team · GBP · recorded balance £0.00 · no transactions yet.
-        - id: button_3616
+        - id: button_3618
           component: button
           props:
             label: Back to Retail Finance
@@ -67,13 +67,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20917
+        - id: text_20919
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_20918
+        - id: button_20920
           component: button
           props:
             label: Switch team
@@ -84,7 +84,7 @@ page:
               targetRoute: m_retail_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20919
+        - id: button_20921
           component: button
           props:
             label: Finance menu

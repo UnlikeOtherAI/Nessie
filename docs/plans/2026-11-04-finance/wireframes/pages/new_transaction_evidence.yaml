@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12486
+        - id: row_12488
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12484
+            - id: button_12486
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_new
-            - id: icon_12485
+            - id: icon_12487
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12483
+            - id: heading_12485
               component: heading
               props:
                 text: OfficeLab · attached evidence
                 level: 1
-            - id: button_12482
+            - id: button_12484
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_new_transaction_evidence
-        - id: divider_12493
+        - id: divider_12495
           component: divider
           props: {}
-        - id: split_12492
+        - id: split_12494
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12491
+            - id: stack_12493
               component: stack
               props:
                 gap: 20
@@ -149,7 +149,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transaction_new
-                - id: paragraph_3709
+                - id: paragraph_3711
                   component: paragraph
                   props:
                     text: No receipt linked. The source document remains in Receipts.
@@ -159,7 +159,7 @@ page:
                       scope: app
                       key: evidence_linked
                       equals: false
-            - id: section_12490
+            - id: section_12492
               component: section
               props: {}
               surface: false
@@ -180,16 +180,16 @@ page:
                   sizeKey: help_size_new_transaction_evidence
                   collapsedKey: help_new_transaction_evidence
               children:
-                - id: heading_12487
+                - id: heading_12489
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12488
+                - id: paragraph_12490
                   component: paragraph
                   props:
                     text: OfficeLab · attached evidence
-                - id: button_12481
+                - id: button_12483
                   component: button
                   props:
                     label: Ask agent
@@ -214,7 +214,7 @@ page:
                       value: OfficeLab · attached evidence · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12489
+                - id: button_12491
                   component: button
                   props:
                     label: Close panel
@@ -228,13 +228,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12494
+        - id: text_12496
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12495
+        - id: button_12497
           component: button
           props:
             label: Switch team
@@ -245,7 +245,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12496
+        - id: nav_12498
           component: nav
           props:
             items:
@@ -271,7 +271,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12497
+        - id: nav_12499
           component: nav
           props:
             items:

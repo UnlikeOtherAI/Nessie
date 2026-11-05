@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19171
+        - id: row_19173
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19169
+            - id: button_19171
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_19170
+            - id: icon_19172
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_19168
+            - id: heading_19170
               component: heading
               props:
                 text: Kuwait supplies · check amount
                 level: 1
               size:
                 width: 180
-            - id: button_19167
+            - id: button_19169
               component: button
               props:
                 label: Help / chat
@@ -57,23 +57,23 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19183
+        - id: divider_19185
           component: divider
           props: {}
-        - id: alert_3495
+        - id: alert_3496
           component: alert
           props:
             text: >-
               KWD permits three decimal places. The entered 12.3467 has four; the original shows 12.346.
               Confirm the original amount rather than silently rounding.
             variant: warning
-        - id: input_3496
+        - id: input_3497
           component: input
           props:
             label: Entered total · KWD
             value: "12.3467"
             inputType: text
-        - id: button_3497
+        - id: button_3498
           component: button
           props:
             label: Use original 12.346 KWD
@@ -85,13 +85,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19184
+        - id: text_19186
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19185
+        - id: button_19187
           component: button
           props:
             label: Switch team
@@ -102,7 +102,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19186
+        - id: button_19188
           component: button
           props:
             label: Finance menu
@@ -121,44 +121,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_19172
+        - id: heading_19174
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_19173
-          component: paragraph
-          props:
-            text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_19174
-          component: paragraph
-          props:
-            text: "Needs review: check flagged fields."
         - id: paragraph_19175
           component: paragraph
           props:
-            text: "Ready: reviewed; not necessarily paid or reconciled."
+            text: "Processing: the original is saved; extraction is running."
         - id: paragraph_19176
           component: paragraph
           props:
-            text: "Duplicate: retained alternate, not another purchase."
+            text: "Needs review: check flagged fields."
         - id: paragraph_19177
           component: paragraph
           props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_19178
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_19179
+          component: paragraph
+          props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_19178
+        - id: divider_19180
           component: divider
           props: {}
-        - id: heading_19179
+        - id: heading_19181
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19180
+        - id: paragraph_19182
           component: paragraph
           props:
             text: Kuwait supplies · check amount
-        - id: button_19166
+        - id: button_19168
           component: button
           props:
             label: Ask agent
@@ -171,7 +171,7 @@ page:
               value: Kuwait supplies · check amount · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19181
+        - id: button_19183
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18588
+        - id: row_18590
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18586
+            - id: button_18588
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: icon_18587
+            - id: icon_18589
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18585
+            - id: heading_18587
               component: heading
               props:
                 text: Software subscription · entry recorded
                 level: 1
               size:
                 width: 180
-            - id: button_18584
+            - id: button_18586
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18593
+        - id: divider_18595
           component: divider
           props: {}
         - id: badge_2940
@@ -87,13 +87,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18594
+        - id: text_18596
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18595
+        - id: button_18597
           component: button
           props:
             label: Switch team
@@ -104,7 +104,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18596
+        - id: button_18598
           component: button
           props:
             label: Finance menu
@@ -123,16 +123,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18589
+        - id: heading_18591
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18590
+        - id: paragraph_18592
           component: paragraph
           props:
             text: Software subscription · entry recorded
-        - id: button_18583
+        - id: button_18585
           component: button
           props:
             label: Ask agent
@@ -145,7 +145,7 @@ page:
               value: Software subscription · entry recorded · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18591
+        - id: button_18593
           component: button
           props:
             label: Close panel

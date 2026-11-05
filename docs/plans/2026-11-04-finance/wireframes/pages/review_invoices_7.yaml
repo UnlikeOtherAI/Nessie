@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13121
+        - id: row_13123
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13119
+            - id: button_13121
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13120
+            - id: icon_13122
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13118
+            - id: heading_13120
               component: heading
               props:
                 text: Invoices · review 7
                 level: 1
-        - id: divider_13124
+        - id: divider_13126
           component: divider
           props: {}
-        - id: button_4059
+        - id: button_4061
           component: button
           props:
             label: INV-015 · paid · £540.00
@@ -69,7 +69,7 @@ page:
               value: Paid · £0.00 outstanding · £540.00 invoice
             - type: navigation
               targetRoute: invoice_design_paid
-        - id: button_4060
+        - id: button_4062
           component: button
           props:
             label: INV-015 · current Design services state
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_design_current
-        - id: button_4061
+        - id: button_4063
           component: button
           props:
             label: Invoice payment · £450.00

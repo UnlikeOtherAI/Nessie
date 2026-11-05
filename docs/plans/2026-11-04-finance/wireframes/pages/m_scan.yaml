@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13510
+        - id: row_13512
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13508
+            - id: button_13510
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload
-            - id: icon_13509
+            - id: icon_13511
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_13507
+            - id: heading_13509
               component: heading
               props:
                 text: Scan receipt
                 level: 1
               size:
                 width: 180
-            - id: button_13506
+            - id: button_13508
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13522
+        - id: divider_13524
           component: divider
           props: {}
         - id: image_247
@@ -94,10 +94,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload
-        - id: divider_13523
+        - id: divider_13525
           component: divider
           props: {}
-        - id: section_13525
+        - id: section_13527
           component: section
           props:
             title: "Prototype only: show another state"
@@ -106,7 +106,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_13524
+            - id: button_13526
               component: button
               props:
                 label: Camera permission denied
@@ -118,13 +118,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13526
+        - id: text_13528
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_13527
+        - id: button_13529
           component: button
           props:
             label: Switch team
@@ -135,7 +135,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_13528
+        - id: button_13530
           component: button
           props:
             label: Finance menu
@@ -154,44 +154,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_13511
+        - id: heading_13513
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_13512
-          component: paragraph
-          props:
-            text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_13513
-          component: paragraph
-          props:
-            text: "Needs review: check flagged fields."
         - id: paragraph_13514
           component: paragraph
           props:
-            text: "Ready: reviewed; not necessarily paid or reconciled."
+            text: "Processing: the original is saved; extraction is running."
         - id: paragraph_13515
           component: paragraph
           props:
-            text: "Duplicate: retained alternate, not another purchase."
+            text: "Needs review: check flagged fields."
         - id: paragraph_13516
           component: paragraph
           props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_13517
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_13518
+          component: paragraph
+          props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_13517
+        - id: divider_13519
           component: divider
           props: {}
-        - id: heading_13518
+        - id: heading_13520
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13519
+        - id: paragraph_13521
           component: paragraph
           props:
             text: Scan receipt
-        - id: button_13505
+        - id: button_13507
           component: button
           props:
             label: Ask agent
@@ -204,7 +204,7 @@ page:
               value: Scan receipt · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13520
+        - id: button_13522
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17391
+        - id: row_17393
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17389
+            - id: button_17391
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_bill
-            - id: icon_17390
+            - id: icon_17392
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_17388
+            - id: heading_17390
               component: heading
               props:
                 text: Studio Power · payment
                 level: 1
               size:
                 width: 180
-            - id: button_17387
+            - id: button_17389
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17396
+        - id: divider_17398
           component: divider
           props: {}
         - id: paragraph_2045
@@ -110,13 +110,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17397
+        - id: text_17399
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17398
+        - id: button_17400
           component: button
           props:
             label: Switch team
@@ -127,7 +127,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17399
+        - id: button_17401
           component: button
           props:
             label: Finance menu
@@ -146,16 +146,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17392
+        - id: heading_17394
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17393
+        - id: paragraph_17395
           component: paragraph
           props:
             text: Studio Power · payment
-        - id: button_17386
+        - id: button_17388
           component: button
           props:
             label: Ask agent
@@ -168,7 +168,7 @@ page:
               value: Studio Power · payment · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17394
+        - id: button_17396
           component: button
           props:
             label: Close panel

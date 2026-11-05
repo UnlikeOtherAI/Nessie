@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11634
+        - id: row_11636
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11632
+            - id: button_11634
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: child_account
-            - id: icon_11633
+            - id: icon_11635
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11631
+            - id: heading_11633
               component: heading
               props:
                 text: Studio cash · new purchase
                 level: 1
-            - id: button_11630
+            - id: button_11632
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_child_transaction_new
-        - id: divider_11641
+        - id: divider_11643
           component: divider
           props: {}
-        - id: split_11640
+        - id: split_11642
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11639
+            - id: stack_11641
               component: stack
               props:
                 gap: 20
@@ -101,7 +101,7 @@ page:
                       value: −£8.00
                     - type: navigation
                       targetRoute: child_transactions
-            - id: section_11638
+            - id: section_11640
               component: section
               props: {}
               surface: false
@@ -122,16 +122,16 @@ page:
                   sizeKey: help_size_child_transaction_new
                   collapsedKey: help_child_transaction_new
               children:
-                - id: heading_11635
+                - id: heading_11637
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11636
+                - id: paragraph_11638
                   component: paragraph
                   props:
                     text: Studio cash · new purchase
-                - id: button_11629
+                - id: button_11631
                   component: button
                   props:
                     label: Ask agent
@@ -156,7 +156,7 @@ page:
                       value: Studio cash · new purchase · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11637
+                - id: button_11639
                   component: button
                   props:
                     label: Close panel
@@ -170,13 +170,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11642
+        - id: text_11644
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11643
+        - id: button_11645
           component: button
           props:
             label: Switch team
@@ -187,7 +187,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11644
+        - id: nav_11646
           component: nav
           props:
             items:
@@ -213,7 +213,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11645
+        - id: nav_11647
           component: nav
           props:
             items:

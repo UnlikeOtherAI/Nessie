@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20795
+        - id: row_20797
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20793
+            - id: button_20795
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_tags
-            - id: icon_20794
+            - id: icon_20796
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20792
+            - id: heading_20794
               component: heading
               props:
                 text: Work travel · tag saved
                 level: 1
               size:
                 width: 180
-            - id: button_20791
+            - id: button_20793
               component: button
               props:
                 label: Chat
@@ -57,16 +57,16 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20800
+        - id: divider_20802
           component: divider
           props: {}
-        - id: paragraph_3566
+        - id: paragraph_3568
           component: paragraph
           props:
             text: >-
               Business travel was renamed Work travel on the three reviewed October movements. November and
               Studio tags are unchanged.
-        - id: button_3567
+        - id: button_3569
           component: button
           props:
             label: Inspect affected transactions
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transactions_tag_travel
-        - id: button_3568
+        - id: button_3570
           component: button
           props:
             label: Back to tags
@@ -87,13 +87,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20801
+        - id: text_20803
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20802
+        - id: button_20804
           component: button
           props:
             label: Switch team
@@ -104,7 +104,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20803
+        - id: button_20805
           component: button
           props:
             label: Finance menu
@@ -123,16 +123,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20796
+        - id: heading_20798
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20797
+        - id: paragraph_20799
           component: paragraph
           props:
             text: Work travel · tag saved
-        - id: button_20790
+        - id: button_20792
           component: button
           props:
             label: Ask agent
@@ -145,7 +145,7 @@ page:
               value: Work travel · tag saved · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20798
+        - id: button_20800
           component: button
           props:
             label: Close panel

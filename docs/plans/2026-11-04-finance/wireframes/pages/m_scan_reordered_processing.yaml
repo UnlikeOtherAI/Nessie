@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20849
+        - id: row_20851
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20847
+            - id: button_20849
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_scan_reordered
-            - id: icon_20848
+            - id: icon_20850
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_20846
+            - id: heading_20848
               component: heading
               props:
                 text: OfficeLab scan · 2 pages
                 level: 1
               size:
                 width: 180
-            - id: button_20845
+            - id: button_20847
               component: button
               props:
                 label: Chat
@@ -57,21 +57,21 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20854
+        - id: divider_20856
           component: divider
           props: {}
-        - id: badge_3586
+        - id: badge_3588
           component: badge
           props:
             text: Processing
             variant: outline
-        - id: paragraph_3587
+        - id: paragraph_3589
           component: paragraph
           props:
             text: >-
               Captured source: 2 pages · item detail first, receipt front second. The selected page set is
               retained exactly.
-        - id: button_3588
+        - id: button_3590
           component: button
           props:
             label: Review captured receipt
@@ -83,13 +83,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20855
+        - id: text_20857
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20856
+        - id: button_20858
           component: button
           props:
             label: Switch team
@@ -100,7 +100,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20857
+        - id: button_20859
           component: button
           props:
             label: Finance menu
@@ -119,16 +119,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20850
+        - id: heading_20852
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20851
+        - id: paragraph_20853
           component: paragraph
           props:
             text: OfficeLab scan · 2 pages
-        - id: button_20844
+        - id: button_20846
           component: button
           props:
             label: Ask agent
@@ -141,7 +141,7 @@ page:
               value: OfficeLab scan · 2 pages · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20852
+        - id: button_20854
           component: button
           props:
             label: Close panel

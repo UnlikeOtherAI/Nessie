@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13166
+        - id: row_13168
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13164
+            - id: button_13166
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13165
+            - id: icon_13167
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13163
+            - id: heading_13165
               component: heading
               props:
                 text: Imports · review 1
                 level: 1
-        - id: divider_13169
+        - id: divider_13171
           component: divider
           props: {}
-        - id: button_4106
+        - id: button_4108
           component: button
           props:
             label: Import transactions
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: import_upload
-        - id: button_4107
+        - id: button_4109
           component: button
           props:
             label: Map statement fields
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: import_mapping
-        - id: button_4108
+        - id: button_4110
           component: button
           props:
             label: Save import mapping
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: import_template
-        - id: button_4109
+        - id: button_4111
           component: button
           props:
             label: Review statement import
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: import_preview
-        - id: button_4110
+        - id: button_4112
           component: button
           props:
             label: Fix import row
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: import_errors
-        - id: button_4111
+        - id: button_4113
           component: button
           props:
             label: Already imported entries
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: import_duplicates
-        - id: button_4112
+        - id: button_4114
           component: button
           props:
             label: Import 5 transactions?
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: import_confirm
-        - id: button_4113
+        - id: button_4115
           component: button
           props:
             label: Statement imported
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: import_result
-        - id: button_4114
+        - id: button_4116
           component: button
           props:
             label: Checking import result
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: import_uncertain
-        - id: button_4115
+        - id: button_4117
           component: button
           props:
             label: Undo statement import
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: import_undo
-        - id: button_4116
+        - id: button_4118
           component: button
           props:
             label: Import partly undone
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: import_undo_result
-        - id: button_4117
+        - id: button_4119
           component: button
           props:
             label: Use a saved mapping

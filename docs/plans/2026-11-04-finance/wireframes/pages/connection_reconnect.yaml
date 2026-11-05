@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7361
+        - id: row_7363
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7359
+            - id: button_7361
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: connections
-            - id: icon_7360
+            - id: icon_7362
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7358
+            - id: heading_7360
               component: heading
               props:
                 text: Reconnect Studio mailbox
                 level: 1
-            - id: button_7357
+            - id: button_7359
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_connection_reconnect
-        - id: divider_7368
+        - id: divider_7370
           component: divider
           props: {}
-        - id: split_7367
+        - id: split_7369
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7366
+            - id: stack_7368
               component: stack
               props:
                 gap: 20
@@ -100,7 +100,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: preferences
-            - id: section_7365
+            - id: section_7367
               component: section
               props: {}
               surface: false
@@ -121,16 +121,16 @@ page:
                   sizeKey: help_size_connection_reconnect
                   collapsedKey: help_connection_reconnect
               children:
-                - id: heading_7362
+                - id: heading_7364
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7363
+                - id: paragraph_7365
                   component: paragraph
                   props:
                     text: Reconnect Studio mailbox
-                - id: button_7356
+                - id: button_7358
                   component: button
                   props:
                     label: Ask agent
@@ -155,7 +155,7 @@ page:
                       value: Reconnect Studio mailbox · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7364
+                - id: button_7366
                   component: button
                   props:
                     label: Close panel
@@ -169,13 +169,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7369
+        - id: text_7371
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7370
+        - id: button_7372
           component: button
           props:
             label: Switch team
@@ -186,7 +186,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7371
+        - id: nav_7373
           component: nav
           props:
             items:
@@ -212,7 +212,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7372
+        - id: nav_7374
           component: nav
           props:
             items:

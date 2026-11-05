@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12378
+        - id: row_12380
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12376
+            - id: button_12378
               component: button
               props:
                 label: Back
@@ -35,24 +35,24 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: scan_reordered_review
-            - id: icon_12377
+            - id: icon_12379
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12375
+            - id: heading_12377
               component: heading
               props:
                 text: Captured original · OfficeLab
                 level: 1
-        - id: divider_12381
+        - id: divider_12383
           component: divider
           props: {}
-        - id: paragraph_3593
+        - id: paragraph_3595
           component: paragraph
           props:
             text: OL-1082 · 2 pages · item detail first, receipt front second
-        - id: section_3595
+        - id: section_3597
           component: section
           props:
             title: Page 1 · item detail
@@ -61,11 +61,11 @@ page:
             type: stack
             gap: 12
           children:
-            - id: paragraph_3594
+            - id: paragraph_3596
               component: paragraph
               props:
                 text: Paper 2 × £50.00 · net £100.00 · VAT £20.00 · total £120.00
-        - id: section_3597
+        - id: section_3599
           component: section
           props:
             title: Page 2 · receipt front
@@ -74,13 +74,13 @@ page:
             type: stack
             gap: 12
           children:
-            - id: image_3596
+            - id: image_3598
               component: image
               props:
                 src: officelab.svg
                 alt: OfficeLab original · total £120.00
                 ratio: "6:7"
-        - id: button_3598
+        - id: button_3600
           component: button
           props:
             label: Return to captured receipt
@@ -92,13 +92,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12382
+        - id: text_12384
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12383
+        - id: button_12385
           component: button
           props:
             label: Switch team
@@ -109,7 +109,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12384
+        - id: nav_12386
           component: nav
           props:
             items:
@@ -135,7 +135,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12385
+        - id: nav_12387
           component: nav
           props:
             items:

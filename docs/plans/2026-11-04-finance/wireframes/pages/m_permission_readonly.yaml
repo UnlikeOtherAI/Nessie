@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16500
+        - id: row_16502
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16498
+            - id: button_16500
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_readonly_receipts
-            - id: icon_16499
+            - id: icon_16501
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16497
+            - id: heading_16499
               component: heading
               props:
                 text: OfficeLab · OL-1082 · view only
                 level: 1
               size:
                 width: 180
-            - id: button_16496
+            - id: button_16498
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16505
+        - id: divider_16507
           component: divider
           props: {}
         - id: badge_1758
@@ -103,13 +103,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16506
+        - id: text_16508
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16507
+        - id: button_16509
           component: button
           props:
             label: Switch team
@@ -120,7 +120,7 @@ page:
               targetRoute: m_readonly_teams
     - injectableId: mobile_menu_control
       content:
-        - id: button_16508
+        - id: button_16510
           component: button
           props:
             label: Finance menu
@@ -139,16 +139,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_16501
+        - id: heading_16503
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16502
+        - id: paragraph_16504
           component: paragraph
           props:
             text: OfficeLab · OL-1082
-        - id: button_16495
+        - id: button_16497
           component: button
           props:
             label: Ask agent
@@ -161,7 +161,7 @@ page:
               value: OfficeLab · OL-1082 · Studio team
             - type: navigation
               targetRoute: m_readonly_agent
-        - id: button_16503
+        - id: button_16505
           component: button
           props:
             label: Close panel

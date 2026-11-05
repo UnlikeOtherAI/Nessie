@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4520
+        - id: row_4522
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4518
+            - id: button_4520
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_4519
+            - id: icon_4521
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4517
+            - id: heading_4519
               component: heading
               props:
                 text: Add receipts
                 level: 1
-            - id: button_4516
+            - id: button_4518
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_upload
-        - id: divider_4534
+        - id: divider_4536
           component: divider
           props: {}
-        - id: split_4533
+        - id: split_4535
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4532
+            - id: stack_4534
               component: stack
               props:
                 gap: 20
@@ -208,7 +208,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: upload_progress
-            - id: section_4531
+            - id: section_4533
               component: section
               props: {}
               surface: false
@@ -229,44 +229,44 @@ page:
                   sizeKey: help_size_upload
                   collapsedKey: help_upload
               children:
-                - id: heading_4521
+                - id: heading_4523
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4522
-                  component: paragraph
-                  props:
-                    text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_4523
-                  component: paragraph
-                  props:
-                    text: "Needs review: check flagged fields."
                 - id: paragraph_4524
                   component: paragraph
                   props:
-                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                    text: "Processing: the original is saved; extraction is running."
                 - id: paragraph_4525
                   component: paragraph
                   props:
-                    text: "Duplicate: retained alternate, not another purchase."
+                    text: "Needs review: check flagged fields."
                 - id: paragraph_4526
                   component: paragraph
                   props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_4527
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_4528
+                  component: paragraph
+                  props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_4527
+                - id: divider_4529
                   component: divider
                   props: {}
-                - id: heading_4528
+                - id: heading_4530
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4529
+                - id: paragraph_4531
                   component: paragraph
                   props:
                     text: Add receipts
-                - id: button_4515
+                - id: button_4517
                   component: button
                   props:
                     label: Ask agent
@@ -291,7 +291,7 @@ page:
                       value: Add receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4530
+                - id: button_4532
                   component: button
                   props:
                     label: Close panel
@@ -302,10 +302,10 @@ page:
                       scope: app
                       stateKey: help_upload
                       value: true
-        - id: divider_4535
+        - id: divider_4537
           component: divider
           props: {}
-        - id: section_4538
+        - id: section_4540
           component: section
           props:
             title: "Prototype only: show another state"
@@ -314,7 +314,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_4536
+            - id: button_4538
               component: button
               props:
                 label: Unsupported or oversized files
@@ -323,7 +323,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: upload_invalid
-            - id: button_4537
+            - id: button_4539
               component: button
               props:
                 label: Connection lost during upload
@@ -335,13 +335,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4539
+        - id: text_4541
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_4540
+        - id: button_4542
           component: button
           props:
             label: Switch team
@@ -352,7 +352,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4541
+        - id: nav_4543
           component: nav
           props:
             items:
@@ -378,7 +378,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4542
+        - id: nav_4544
           component: nav
           props:
             items:

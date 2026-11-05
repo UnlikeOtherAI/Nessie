@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5552
+        - id: row_5554
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5550
+            - id: button_5552
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_5551
+            - id: icon_5553
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5549
+            - id: heading_5551
               component: heading
               props:
                 text: Transaction calendar
                 level: 1
-            - id: button_5548
+            - id: button_5550
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_calendar
-        - id: divider_5559
+        - id: divider_5561
           component: divider
           props: {}
-        - id: split_5558
+        - id: split_5560
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5557
+            - id: stack_5559
               component: stack
               props:
                 gap: 20
@@ -85,7 +85,7 @@ page:
                   component: paragraph
                   props:
                     text: November 2026 · Main account · Europe/London
-                - id: paragraph_3663
+                - id: paragraph_3665
                   component: paragraph
                   props:
                     text: November 2026 · Main account · GBP · last selected day {{appState.finance_day}}
@@ -97,42 +97,34 @@ page:
                     columns: 7
                     gap: 4
                   children:
-                    - id: paragraph_3710
-                      component: paragraph
-                      props:
-                        text: Mon
-                    - id: paragraph_3711
-                      component: paragraph
-                      props:
-                        text: Tue
                     - id: paragraph_3712
                       component: paragraph
                       props:
-                        text: Wed
+                        text: Mon
                     - id: paragraph_3713
                       component: paragraph
                       props:
-                        text: Thu
+                        text: Tue
                     - id: paragraph_3714
                       component: paragraph
                       props:
-                        text: Fri
+                        text: Wed
                     - id: paragraph_3715
                       component: paragraph
                       props:
-                        text: Sat
+                        text: Thu
                     - id: paragraph_3716
                       component: paragraph
                       props:
-                        text: Sun
+                        text: Fri
                     - id: paragraph_3717
                       component: paragraph
                       props:
-                        text: —
+                        text: Sat
                     - id: paragraph_3718
                       component: paragraph
                       props:
-                        text: —
+                        text: Sun
                     - id: paragraph_3719
                       component: paragraph
                       props:
@@ -149,7 +141,15 @@ page:
                       component: paragraph
                       props:
                         text: —
-                    - id: button_3632
+                    - id: paragraph_3723
+                      component: paragraph
+                      props:
+                        text: —
+                    - id: paragraph_3724
+                      component: paragraph
+                      props:
+                        text: —
+                    - id: button_3634
                       component: button
                       props:
                         label: "1"
@@ -166,7 +166,7 @@ page:
                           value: "1"
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3633
+                    - id: button_3635
                       component: button
                       props:
                         label: "2"
@@ -183,7 +183,7 @@ page:
                           value: "2"
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3634
+                    - id: button_3636
                       component: button
                       props:
                         label: "3"
@@ -200,7 +200,7 @@ page:
                           value: "3"
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3635
+                    - id: button_3637
                       component: button
                       props:
                         label: "4"
@@ -217,7 +217,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3636
+                    - id: button_3638
                       component: button
                       props:
                         label: "5"
@@ -234,7 +234,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3637
+                    - id: button_3639
                       component: button
                       props:
                         label: "6"
@@ -251,7 +251,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3638
+                    - id: button_3640
                       component: button
                       props:
                         label: "7"
@@ -268,7 +268,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3639
+                    - id: button_3641
                       component: button
                       props:
                         label: "8"
@@ -285,7 +285,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3640
+                    - id: button_3642
                       component: button
                       props:
                         label: "9"
@@ -302,7 +302,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3641
+                    - id: button_3643
                       component: button
                       props:
                         label: "10"
@@ -319,7 +319,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3642
+                    - id: button_3644
                       component: button
                       props:
                         label: "11"
@@ -336,7 +336,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3643
+                    - id: button_3645
                       component: button
                       props:
                         label: "12"
@@ -353,7 +353,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3644
+                    - id: button_3646
                       component: button
                       props:
                         label: "13"
@@ -370,7 +370,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3645
+                    - id: button_3647
                       component: button
                       props:
                         label: "14"
@@ -387,7 +387,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3646
+                    - id: button_3648
                       component: button
                       props:
                         label: "15"
@@ -404,7 +404,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3647
+                    - id: button_3649
                       component: button
                       props:
                         label: "16"
@@ -421,7 +421,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3648
+                    - id: button_3650
                       component: button
                       props:
                         label: "17"
@@ -438,7 +438,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3649
+                    - id: button_3651
                       component: button
                       props:
                         label: "18"
@@ -455,7 +455,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3650
+                    - id: button_3652
                       component: button
                       props:
                         label: "19"
@@ -472,7 +472,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3651
+                    - id: button_3653
                       component: button
                       props:
                         label: "20"
@@ -489,7 +489,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3652
+                    - id: button_3654
                       component: button
                       props:
                         label: "21"
@@ -506,7 +506,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3653
+                    - id: button_3655
                       component: button
                       props:
                         label: "22"
@@ -523,7 +523,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3654
+                    - id: button_3656
                       component: button
                       props:
                         label: "23"
@@ -540,7 +540,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3655
+                    - id: button_3657
                       component: button
                       props:
                         label: "24"
@@ -557,7 +557,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3656
+                    - id: button_3658
                       component: button
                       props:
                         label: "25"
@@ -574,7 +574,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3657
+                    - id: button_3659
                       component: button
                       props:
                         label: "26"
@@ -591,7 +591,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3658
+                    - id: button_3660
                       component: button
                       props:
                         label: "27"
@@ -608,7 +608,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3659
+                    - id: button_3661
                       component: button
                       props:
                         label: "28"
@@ -625,7 +625,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3660
+                    - id: button_3662
                       component: button
                       props:
                         label: "29"
@@ -642,7 +642,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-                    - id: button_3661
+                    - id: button_3663
                       component: button
                       props:
                         label: "30"
@@ -659,7 +659,7 @@ page:
                           value: empty
                         - type: navigation
                           targetRoute: transactions_calendar_day
-            - id: section_5556
+            - id: section_5558
               component: section
               props: {}
               surface: false
@@ -680,16 +680,16 @@ page:
                   sizeKey: help_size_transaction_calendar
                   collapsedKey: help_transaction_calendar
               children:
-                - id: heading_5553
+                - id: heading_5555
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5554
+                - id: paragraph_5556
                   component: paragraph
                   props:
                     text: Transaction calendar
-                - id: button_5547
+                - id: button_5549
                   component: button
                   props:
                     label: Ask agent
@@ -714,7 +714,7 @@ page:
                       value: Transaction calendar · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5555
+                - id: button_5557
                   component: button
                   props:
                     label: Close panel
@@ -728,13 +728,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5560
+        - id: text_5562
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5561
+        - id: button_5563
           component: button
           props:
             label: Switch team
@@ -745,7 +745,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5562
+        - id: nav_5564
           component: nav
           props:
             items:
@@ -771,7 +771,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5563
+        - id: nav_5565
           component: nav
           props:
             items:

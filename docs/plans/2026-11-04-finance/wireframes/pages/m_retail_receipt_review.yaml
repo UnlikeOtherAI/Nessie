@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20937
+        - id: row_20939
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20935
+            - id: button_20937
               component: button
               props:
                 label: Back
@@ -36,31 +36,31 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_retail_capture
-            - id: icon_20936
+            - id: icon_20938
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20934
+            - id: heading_20936
               component: heading
               props:
                 text: Retail parking · review
                 level: 1
               size:
                 width: 180
-        - id: divider_20940
+        - id: divider_20942
           component: divider
           props: {}
-        - id: badge_3620
+        - id: badge_3622
           component: badge
           props:
             text: Needs review
             variant: outline
-        - id: paragraph_3621
+        - id: paragraph_3623
           component: paragraph
           props:
             text: Retail-parking.jpg · £5.00 GBP · 5 November · Travel. Compare the original before confirming.
-        - id: button_3622
+        - id: button_3624
           component: button
           props:
             label: Mark Retail receipt ready
@@ -76,13 +76,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20941
+        - id: text_20943
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_20942
+        - id: button_20944
           component: button
           props:
             label: Switch team
@@ -93,7 +93,7 @@ page:
               targetRoute: m_retail_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20943
+        - id: button_20945
           component: button
           props:
             label: Finance menu

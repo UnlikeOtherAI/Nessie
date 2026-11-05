@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10248
+        - id: row_10250
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10246
+            - id: button_10248
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: locked_replace
-            - id: icon_10247
+            - id: icon_10249
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10245
+            - id: heading_10247
               component: heading
               props:
-                text: Locked_invoice.pdf · processing
+                text: Invoice processing
                 level: 1
-            - id: button_10244
+            - id: button_10246
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_locked_processing
-        - id: divider_10255
+        - id: divider_10257
           component: divider
           props: {}
-        - id: split_10254
+        - id: split_10256
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10253
+            - id: stack_10255
               component: stack
               props:
                 gap: 20
@@ -88,7 +88,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: locked_review
-            - id: section_10252
+            - id: section_10254
               component: section
               props: {}
               surface: false
@@ -109,16 +109,16 @@ page:
                   sizeKey: help_size_locked_processing
                   collapsedKey: help_locked_processing
               children:
-                - id: heading_10249
+                - id: heading_10251
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10250
+                - id: paragraph_10252
                   component: paragraph
                   props:
-                    text: Locked_invoice.pdf · processing
-                - id: button_10243
+                    text: Invoice processing
+                - id: button_10245
                   component: button
                   props:
                     label: Ask agent
@@ -128,7 +128,7 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Locked_invoice.pdf · processing · Studio team
+                      value: Invoice processing · Studio team
                     - type: set_state
                       scope: app
                       stateKey: finance_task
@@ -140,10 +140,10 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Locked_invoice.pdf · processing · Studio team
+                      value: Invoice processing · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10251
+                - id: button_10253
                   component: button
                   props:
                     label: Close panel
@@ -157,13 +157,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10256
+        - id: text_10258
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10257
+        - id: button_10259
           component: button
           props:
             label: Switch team
@@ -174,7 +174,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10258
+        - id: nav_10260
           component: nav
           props:
             items:
@@ -200,7 +200,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10259
+        - id: nav_10261
           component: nav
           props:
             items:

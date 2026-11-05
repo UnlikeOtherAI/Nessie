@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19294
+        - id: row_19296
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19292
+            - id: button_19294
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_retail_empty
-            - id: icon_19293
+            - id: icon_19295
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19291
+            - id: heading_19293
               component: heading
               props:
                 text: Transactions · Retail
                 level: 1
               size:
                 width: 180
-        - id: divider_19297
+        - id: divider_19299
           component: divider
           props: {}
         - id: paragraph_3118
@@ -76,7 +76,7 @@ page:
               scope: app
               key: retail_setup_done
               equals: false
-        - id: paragraph_3601
+        - id: paragraph_3603
           component: paragraph
           props:
             text: Retail Finance is configured. Only Retail data is shown.
@@ -89,13 +89,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19298
+        - id: text_19300
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_19299
+        - id: button_19301
           component: button
           props:
             label: Switch team
@@ -106,7 +106,7 @@ page:
               targetRoute: m_retail_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19300
+        - id: button_19302
           component: button
           props:
             label: Finance menu

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11175
+        - id: row_11177
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11173
+            - id: button_11175
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: locked_transaction
-            - id: icon_11174
+            - id: icon_11176
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11172
+            - id: heading_11174
               component: heading
               props:
                 text: Correct OfficeLab expense
                 level: 1
-            - id: button_11171
+            - id: button_11173
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_expense_correction
-        - id: divider_11182
+        - id: divider_11184
           component: divider
           props: {}
-        - id: split_11181
+        - id: split_11183
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11180
+            - id: stack_11182
               component: stack
               props:
                 gap: 20
@@ -105,7 +105,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: expense_correction_review
-            - id: section_11179
+            - id: section_11181
               component: section
               props: {}
               surface: false
@@ -126,16 +126,16 @@ page:
                   sizeKey: help_size_expense_correction
                   collapsedKey: help_expense_correction
               children:
-                - id: heading_11176
+                - id: heading_11178
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11177
+                - id: paragraph_11179
                   component: paragraph
                   props:
                     text: Correct OfficeLab expense
-                - id: button_11170
+                - id: button_11172
                   component: button
                   props:
                     label: Ask agent
@@ -160,7 +160,7 @@ page:
                       value: Correct OfficeLab expense · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11178
+                - id: button_11180
                   component: button
                   props:
                     label: Close panel
@@ -174,13 +174,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11183
+        - id: text_11185
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11184
+        - id: button_11186
           component: button
           props:
             label: Switch team
@@ -191,7 +191,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11185
+        - id: nav_11187
           component: nav
           props:
             items:
@@ -217,7 +217,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11186
+        - id: nav_11188
           component: nav
           props:
             items:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12950
+        - id: row_12952
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12948
+            - id: button_12950
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_12949
+            - id: icon_12951
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12947
+            - id: heading_12949
               component: heading
               props:
                 text: Receipts · review 7
                 level: 1
-        - id: divider_12953
+        - id: divider_12955
           component: divider
           props: {}
-        - id: button_3817
+        - id: button_3819
           component: button
           props:
             label: Damaged_scan.pdf · processing
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: damaged_processing
-        - id: button_3818
+        - id: button_3820
           component: button
           props:
             label: Damaged_scan.pdf · enter details
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: damaged_manual
-        - id: button_3819
+        - id: button_3821
           component: button
           props:
             label: Damaged_scan.pdf · saved
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: damaged_saved
-        - id: button_3820
+        - id: button_3822
           component: button
           props:
             label: Damaged_scan.pdf · review
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: damaged_review
-        - id: button_3821
+        - id: button_3823
           component: button
           props:
             label: Paper Depot · PD-493
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: damaged_ready
-        - id: button_3822
+        - id: button_3824
           component: button
           props:
             label: Replace Damaged_scan.pdf
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: damaged_replace
-        - id: button_3823
+        - id: button_3825
           component: button
           props:
             label: Replace locked invoice
@@ -111,16 +111,16 @@ page:
           interaction:
             - type: navigation
               targetRoute: locked_replace
-        - id: button_3824
+        - id: button_3826
           component: button
           props:
-            label: Locked_invoice.pdf · processing
+            label: Invoice processing
             variant: link
             size: lg
           interaction:
             - type: navigation
               targetRoute: locked_processing
-        - id: button_3825
+        - id: button_3827
           component: button
           props:
             label: Locked_invoice · review
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: locked_review
-        - id: button_3826
+        - id: button_3828
           component: button
           props:
             label: Riverside Repairs · RR-023
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: locked_ready
-        - id: button_3827
+        - id: button_3829
           component: button
           props:
             label: Review captured pages
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_pages
-        - id: button_3828
+        - id: button_3830
           component: button
           props:
             label: Retake page 2

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11923
+        - id: row_11925
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11921
+            - id: button_11923
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_design_only
-            - id: icon_11922
+            - id: icon_11924
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11920
+            - id: heading_11922
               component: heading
               props:
                 text: Edit retained Design services
                 level: 1
-            - id: button_11919
+            - id: button_11921
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_edit
-        - id: divider_11930
+        - id: divider_11932
           component: divider
           props: {}
-        - id: split_11929
+        - id: split_11931
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11928
+            - id: stack_11930
               component: stack
               props:
                 gap: 20
@@ -99,7 +99,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_design_draft
-            - id: section_11927
+            - id: section_11929
               component: section
               props: {}
               surface: false
@@ -120,16 +120,16 @@ page:
                   sizeKey: help_size_invoice_design_edit
                   collapsedKey: help_invoice_design_edit
               children:
-                - id: heading_11924
+                - id: heading_11926
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11925
+                - id: paragraph_11927
                   component: paragraph
                   props:
                     text: Edit retained Design services
-                - id: button_11918
+                - id: button_11920
                   component: button
                   props:
                     label: Ask agent
@@ -154,7 +154,7 @@ page:
                       value: Edit retained Design services · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11926
+                - id: button_11928
                   component: button
                   props:
                     label: Close panel
@@ -168,13 +168,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11931
+        - id: text_11933
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11932
+        - id: button_11934
           component: button
           props:
             label: Switch team
@@ -185,7 +185,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11933
+        - id: nav_11935
           component: nav
           props:
             items:
@@ -211,7 +211,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11934
+        - id: nav_11936
           component: nav
           props:
             items:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5569
+        - id: row_5571
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5567
+            - id: button_5569
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_5568
+            - id: icon_5570
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5566
+            - id: heading_5568
               component: heading
               props:
                 text: Transfer between accounts
                 level: 1
-            - id: button_5565
+            - id: button_5567
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transfer_new
-        - id: divider_5576
+        - id: divider_5578
           component: divider
           props: {}
-        - id: split_5575
+        - id: split_5577
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5574
+            - id: stack_5576
               component: stack
               props:
                 gap: 20
@@ -140,7 +140,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transfer_confirm
-            - id: section_5573
+            - id: section_5575
               component: section
               props: {}
               surface: false
@@ -161,16 +161,16 @@ page:
                   sizeKey: help_size_transfer_new
                   collapsedKey: help_transfer_new
               children:
-                - id: heading_5570
+                - id: heading_5572
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5571
+                - id: paragraph_5573
                   component: paragraph
                   props:
                     text: Transfer between accounts
-                - id: button_5564
+                - id: button_5566
                   component: button
                   props:
                     label: Ask agent
@@ -195,7 +195,7 @@ page:
                       value: Transfer between accounts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5572
+                - id: button_5574
                   component: button
                   props:
                     label: Close panel
@@ -209,13 +209,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5577
+        - id: text_5579
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5578
+        - id: button_5580
           component: button
           props:
             label: Switch team
@@ -226,7 +226,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5579
+        - id: nav_5581
           component: nav
           props:
             items:
@@ -252,7 +252,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5580
+        - id: nav_5582
           component: nav
           props:
             items:

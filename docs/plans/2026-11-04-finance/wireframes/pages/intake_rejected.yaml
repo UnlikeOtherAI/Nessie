@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10452
+        - id: row_10454
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10450
+            - id: button_10452
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: intake
-            - id: icon_10451
+            - id: icon_10453
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10449
+            - id: heading_10451
               component: heading
               props:
                 text: Email attachment needs attention
                 level: 1
-            - id: button_10448
+            - id: button_10450
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_intake_rejected
-        - id: divider_10459
+        - id: divider_10461
           component: divider
           props: {}
-        - id: split_10458
+        - id: split_10460
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10457
+            - id: stack_10459
               component: stack
               props:
                 gap: 20
@@ -93,7 +93,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: intake
-            - id: section_10456
+            - id: section_10458
               component: section
               props: {}
               surface: false
@@ -114,16 +114,16 @@ page:
                   sizeKey: help_size_intake_rejected
                   collapsedKey: help_intake_rejected
               children:
-                - id: heading_10453
+                - id: heading_10455
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10454
+                - id: paragraph_10456
                   component: paragraph
                   props:
                     text: The Studio inbox rejected a password-protected PDF
-                - id: button_10447
+                - id: button_10449
                   component: button
                   props:
                     label: Ask agent
@@ -148,7 +148,7 @@ page:
                       value: The Studio inbox rejected a password-protected PDF · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10455
+                - id: button_10457
                   component: button
                   props:
                     label: Close panel
@@ -162,13 +162,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10460
+        - id: text_10462
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10461
+        - id: button_10463
           component: button
           props:
             label: Switch team
@@ -179,7 +179,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10462
+        - id: nav_10464
           component: nav
           props:
             items:
@@ -205,7 +205,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10463
+        - id: nav_10465
           component: nav
           props:
             items:

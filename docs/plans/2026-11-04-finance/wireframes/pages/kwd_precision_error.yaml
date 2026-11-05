@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10612
+        - id: row_10614
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10610
+            - id: button_10612
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_10611
+            - id: icon_10613
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10609
+            - id: heading_10611
               component: heading
               props:
                 text: Kuwait supplies · check amount
                 level: 1
-            - id: button_10608
+            - id: button_10610
               component: button
               props:
                 label: Help / chat
@@ -55,33 +55,33 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_kwd_precision_error
-        - id: divider_10626
+        - id: divider_10628
           component: divider
           props: {}
-        - id: split_10625
+        - id: split_10627
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10624
+            - id: stack_10626
               component: stack
               props:
                 gap: 20
               children:
-                - id: alert_3495
+                - id: alert_3496
                   component: alert
                   props:
                     text: >-
                       KWD permits three decimal places. The entered 12.3467 has four; the original shows
                       12.346. Confirm the original amount rather than silently rounding.
                     variant: warning
-                - id: input_3496
+                - id: input_3497
                   component: input
                   props:
                     label: Entered total · KWD
                     value: "12.3467"
                     inputType: text
-                - id: button_3497
+                - id: button_3498
                   component: button
                   props:
                     label: Use original 12.346 KWD
@@ -90,7 +90,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: receipt_kwd
-            - id: section_10623
+            - id: section_10625
               component: section
               props: {}
               surface: false
@@ -111,44 +111,44 @@ page:
                   sizeKey: help_size_kwd_precision_error
                   collapsedKey: help_kwd_precision_error
               children:
-                - id: heading_10613
+                - id: heading_10615
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_10614
-                  component: paragraph
-                  props:
-                    text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_10615
-                  component: paragraph
-                  props:
-                    text: "Needs review: check flagged fields."
                 - id: paragraph_10616
                   component: paragraph
                   props:
-                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                    text: "Processing: the original is saved; extraction is running."
                 - id: paragraph_10617
                   component: paragraph
                   props:
-                    text: "Duplicate: retained alternate, not another purchase."
+                    text: "Needs review: check flagged fields."
                 - id: paragraph_10618
                   component: paragraph
                   props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_10619
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_10620
+                  component: paragraph
+                  props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_10619
+                - id: divider_10621
                   component: divider
                   props: {}
-                - id: heading_10620
+                - id: heading_10622
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10621
+                - id: paragraph_10623
                   component: paragraph
                   props:
                     text: Kuwait supplies · check amount
-                - id: button_10607
+                - id: button_10609
                   component: button
                   props:
                     label: Ask agent
@@ -173,7 +173,7 @@ page:
                       value: Kuwait supplies · check amount · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10622
+                - id: button_10624
                   component: button
                   props:
                     label: Close panel
@@ -187,13 +187,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10627
+        - id: text_10629
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10628
+        - id: button_10630
           component: button
           props:
             label: Switch team
@@ -204,7 +204,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10629
+        - id: nav_10631
           component: nav
           props:
             items:
@@ -230,7 +230,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10630
+        - id: nav_10632
           component: nav
           props:
             items:

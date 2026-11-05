@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14586
+        - id: row_14588
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14584
+            - id: button_14586
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: icon_14585
+            - id: icon_14587
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14583
+            - id: heading_14585
               component: heading
               props:
                 text: Main account · balance history
                 level: 1
               size:
                 width: 180
-            - id: button_14582
+            - id: button_14584
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14591
+        - id: divider_14593
           component: divider
           props: {}
         - id: chart_797
@@ -71,7 +71,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_14594
+            - id: section_14596
               component: section
               props:
                 title: ""
@@ -80,32 +80,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_14592
+                - id: paragraph_14594
                   component: paragraph
                   props:
                     text: "Date: 3 Nov 2026"
-                - id: paragraph_14593
-                  component: paragraph
-                  props:
-                    text: "Closing balance: £12,345.67"
-            - id: section_14597
-              component: section
-              props:
-                title: ""
-              surface: false
-              layout:
-                type: stack
-                gap: 12
-              children:
                 - id: paragraph_14595
                   component: paragraph
                   props:
-                    text: "Date: 2 Nov 2026"
-                - id: paragraph_14596
-                  component: paragraph
-                  props:
-                    text: "Closing balance: £12,433.67"
-            - id: section_14600
+                    text: "Closing balance: £12,345.67"
+            - id: section_14599
               component: section
               props:
                 title: ""
@@ -114,15 +97,15 @@ page:
                 type: stack
                 gap: 12
               children:
+                - id: paragraph_14597
+                  component: paragraph
+                  props:
+                    text: "Date: 2 Nov 2026"
                 - id: paragraph_14598
                   component: paragraph
                   props:
-                    text: "Date: 1 Nov 2026"
-                - id: paragraph_14599
-                  component: paragraph
-                  props:
-                    text: "Closing balance: £12,553.67"
-            - id: section_14603
+                    text: "Closing balance: £12,433.67"
+            - id: section_14602
               component: section
               props:
                 title: ""
@@ -131,11 +114,28 @@ page:
                 type: stack
                 gap: 12
               children:
+                - id: paragraph_14600
+                  component: paragraph
+                  props:
+                    text: "Date: 1 Nov 2026"
                 - id: paragraph_14601
                   component: paragraph
                   props:
+                    text: "Closing balance: £12,553.67"
+            - id: section_14605
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_14603
+                  component: paragraph
+                  props:
                     text: "Date: 31 Oct 2026"
-                - id: paragraph_14602
+                - id: paragraph_14604
                   component: paragraph
                   props:
                     text: "Closing balance: £12,879.07"
@@ -151,13 +151,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14604
+        - id: text_14606
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14605
+        - id: button_14607
           component: button
           props:
             label: Switch team
@@ -168,7 +168,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14606
+        - id: button_14608
           component: button
           props:
             label: Finance menu
@@ -187,16 +187,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_14587
+        - id: heading_14589
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14588
+        - id: paragraph_14590
           component: paragraph
           props:
             text: Main account · balance history
-        - id: button_14581
+        - id: button_14583
           component: button
           props:
             label: Ask agent
@@ -209,7 +209,7 @@ page:
               value: Main account · balance history · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14589
+        - id: button_14591
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18854
+        - id: row_18856
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18852
+            - id: button_18854
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_locked_replace
-            - id: icon_18853
+            - id: icon_18855
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_18851
+            - id: heading_18853
               component: heading
               props:
-                text: Locked_invoice.pdf · processing
+                text: Invoice processing
                 level: 1
               size:
                 width: 180
-            - id: button_18850
+            - id: button_18852
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18859
+        - id: divider_18861
           component: divider
           props: {}
         - id: badge_3004
@@ -83,13 +83,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18860
+        - id: text_18862
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18861
+        - id: button_18863
           component: button
           props:
             label: Switch team
@@ -100,7 +100,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18862
+        - id: button_18864
           component: button
           props:
             label: Finance menu
@@ -119,16 +119,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18855
+        - id: heading_18857
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18856
+        - id: paragraph_18858
           component: paragraph
           props:
-            text: Locked_invoice.pdf · processing
-        - id: button_18849
+            text: Invoice processing
+        - id: button_18851
           component: button
           props:
             label: Ask agent
@@ -138,10 +138,10 @@ page:
             - type: set_state
               scope: app
               stateKey: finance_context
-              value: Locked_invoice.pdf · processing · Studio team
+              value: Invoice processing · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18857
+        - id: button_18859
           component: button
           props:
             label: Close panel

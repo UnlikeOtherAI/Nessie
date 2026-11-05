@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5221
+        - id: row_5223
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5219
+            - id: button_5221
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_queue
-            - id: icon_5220
+            - id: icon_5222
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5218
+            - id: heading_5220
               component: heading
               props:
                 text: Eurotrain · ET-432
                 level: 1
-            - id: button_5217
+            - id: button_5219
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_fx
-        - id: divider_5235
+        - id: divider_5237
           component: divider
           props: {}
-        - id: split_5234
+        - id: split_5236
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5233
+            - id: stack_5235
               component: stack
               props:
                 gap: 20
@@ -122,7 +122,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: exchange_rates
-            - id: section_5232
+            - id: section_5234
               component: section
               props: {}
               surface: false
@@ -143,44 +143,44 @@ page:
                   sizeKey: help_size_receipt_fx
                   collapsedKey: help_receipt_fx
               children:
-                - id: heading_5222
+                - id: heading_5224
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5223
-                  component: paragraph
-                  props:
-                    text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_5224
-                  component: paragraph
-                  props:
-                    text: "Needs review: check flagged fields."
                 - id: paragraph_5225
                   component: paragraph
                   props:
-                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                    text: "Processing: the original is saved; extraction is running."
                 - id: paragraph_5226
                   component: paragraph
                   props:
-                    text: "Duplicate: retained alternate, not another purchase."
+                    text: "Needs review: check flagged fields."
                 - id: paragraph_5227
                   component: paragraph
                   props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_5228
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_5229
+                  component: paragraph
+                  props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_5228
+                - id: divider_5230
                   component: divider
                   props: {}
-                - id: heading_5229
+                - id: heading_5231
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5230
+                - id: paragraph_5232
                   component: paragraph
                   props:
                     text: Eurotrain · ET-432
-                - id: button_5216
+                - id: button_5218
                   component: button
                   props:
                     label: Ask agent
@@ -205,7 +205,7 @@ page:
                       value: Eurotrain · ET-432 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5231
+                - id: button_5233
                   component: button
                   props:
                     label: Close panel
@@ -219,13 +219,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5236
+        - id: text_5238
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5237
+        - id: button_5239
           component: button
           props:
             label: Switch team
@@ -236,7 +236,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5238
+        - id: nav_5240
           component: nav
           props:
             items:
@@ -262,7 +262,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5239
+        - id: nav_5241
           component: nav
           props:
             items:

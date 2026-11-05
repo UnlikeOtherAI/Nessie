@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9611
+        - id: row_9613
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9609
+            - id: button_9611
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_9610
+            - id: icon_9612
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9608
+            - id: heading_9610
               component: heading
               props:
                 text: Invoice details
                 level: 1
-            - id: button_9607
+            - id: button_9609
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_settings
-        - id: divider_9621
+        - id: divider_9623
           component: divider
           props: {}
-        - id: split_9620
+        - id: split_9622
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9619
+            - id: stack_9621
               component: stack
               props:
                 gap: 20
@@ -131,7 +131,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: preferences
-            - id: section_9618
+            - id: section_9620
               component: section
               props: {}
               surface: false
@@ -152,30 +152,30 @@ page:
                   sizeKey: help_size_invoice_settings
                   collapsedKey: help_invoice_settings
               children:
-                - id: heading_9612
+                - id: heading_9614
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_9613
+                - id: paragraph_9615
                   component: paragraph
                   props:
                     text: >-
                       These details identify the business issuing the invoice. Keep payment instructions
                       accurate. This financial business information is separate from people’s SSO profiles.
-                - id: divider_9614
+                - id: divider_9616
                   component: divider
                   props: {}
-                - id: heading_9615
+                - id: heading_9617
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9616
+                - id: paragraph_9618
                   component: paragraph
                   props:
                     text: Invoice details
-                - id: button_9606
+                - id: button_9608
                   component: button
                   props:
                     label: Ask agent
@@ -200,7 +200,7 @@ page:
                       value: Invoice details · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9617
+                - id: button_9619
                   component: button
                   props:
                     label: Close panel
@@ -214,13 +214,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9622
+        - id: text_9624
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9623
+        - id: button_9625
           component: button
           props:
             label: Switch team
@@ -231,7 +231,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9624
+        - id: nav_9626
           component: nav
           props:
             items:
@@ -257,7 +257,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9625
+        - id: nav_9627
           component: nav
           props:
             items:

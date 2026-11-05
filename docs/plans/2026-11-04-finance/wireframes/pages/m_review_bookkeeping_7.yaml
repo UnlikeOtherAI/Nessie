@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21536
+        - id: row_21538
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21534
+            - id: button_21536
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_21535
+            - id: icon_21537
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21533
+            - id: heading_21535
               component: heading
               props:
                 text: Bookkeeping · review 7
                 level: 1
               size:
                 width: 180
-        - id: divider_21539
+        - id: divider_21541
           component: divider
           props: {}
-        - id: button_3946
+        - id: button_3948
           component: button
           props:
             label: Link refund
@@ -60,24 +60,6 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_calendar_refund
-        - id: button_3947
-          component: button
-          props:
-            label: Studio Power · £100.00 payment
-            variant: link
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_calendar_power_payment
-        - id: button_3948
-          component: button
-          props:
-            label: OfficeLab · £120.00
-            variant: link
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_tag_studio_transaction
         - id: button_3949
           component: button
           props:
@@ -86,7 +68,7 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_tag_studio_power_payment
+              targetRoute: m_calendar_power_payment
         - id: button_3950
           component: button
           props:
@@ -95,16 +77,16 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_tag_november_transaction
+              targetRoute: m_tag_studio_transaction
         - id: button_3951
           component: button
           props:
-            label: Harbour Cafe · £24.60
+            label: Studio Power · £100.00 payment
             variant: link
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_tag_november_harbour_transaction
+              targetRoute: m_tag_studio_power_payment
         - id: button_3952
           component: button
           props:
@@ -113,25 +95,25 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_filtered_transaction
+              targetRoute: m_tag_november_transaction
         - id: button_3953
           component: button
           props:
-            label: OfficeLab.pdf
+            label: Harbour Cafe · £24.60
             variant: link
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_evidence_view_edit_download
+              targetRoute: m_tag_november_harbour_transaction
         - id: button_3954
           component: button
           props:
-            label: OfficeLab.pdf
+            label: OfficeLab · £120.00
             variant: link
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_evidence_view_edit_2_download
+              targetRoute: m_filtered_transaction
         - id: button_3955
           component: button
           props:
@@ -140,8 +122,26 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_evidence_view_new_download
+              targetRoute: m_evidence_view_edit_download
         - id: button_3956
+          component: button
+          props:
+            label: OfficeLab.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_evidence_view_edit_2_download
+        - id: button_3957
+          component: button
+          props:
+            label: OfficeLab.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_evidence_view_new_download
+        - id: button_3958
           component: button
           props:
             label: OfficeLab.pdf
