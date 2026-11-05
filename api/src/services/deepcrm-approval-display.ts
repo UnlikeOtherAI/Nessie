@@ -1,8 +1,14 @@
 import type { PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import { DeepCrmApprovalContextSchema, type ApprovalRequestRecord, type AuthorizedActionContext } from '@nessie/schemas'
-import { readUoaOrganizationTeam, UoaRosterIdentityError, withUoaRosterSubjectAssertion } from '@nessie/team-admin'
-import type { RouteDeps } from '../routes/types.js'
+import { readUoaOrganizationTeam, UoaRosterIdentityError, withUoaRosterSubjectAssertion,
+  type LivePersonDisplayResolver } from '@nessie/team-admin'
+import type { UoaAssuranceResolver } from '@nessie/runtime'
+
+export type DeepCrmApprovalDisplayDeps = {
+  personDisplays: LivePersonDisplayResolver
+  uoaAssuranceResolver?: UoaAssuranceResolver
+}
 
 /** Reuse an operation's preflight display read without borrowing labels if its stable subjects changed. */
 export const applyPreparedDeepCrmDisplay = (
@@ -24,7 +30,7 @@ export const applyPreparedDeepCrmDisplay = (
 /** Response-only labels for already-authorized cards, under the original viewer's exact team proof. */
 export const projectDeepCrmApprovalDisplays = async (
   prisma: PrismaClient, rows: readonly ApprovalRequestRecord[], actor: AuthorizedActionContext,
-  deps: Pick<RouteDeps, 'personDisplays' | 'uoaAssuranceResolver'>,
+  deps: DeepCrmApprovalDisplayDeps,
 ): Promise<ApprovalRequestRecord[]> => {
   const safeRows = rows.map(row => {
     if (!row.context || !('deepCrm' in row.context)) return row

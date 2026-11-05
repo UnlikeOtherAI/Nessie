@@ -1,13 +1,16 @@
 import { APPROVAL_ACTIONS, ApprovalRequestRecordSchema, type AuthorizedActionContext } from '@nessie/schemas'
-import type { RouteDeps } from '../../../routes/types.js'
+import type { PrismaClient } from '@prisma/client'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { getApprovalRequest, listApprovalRequests, resolveApprovalRequest } from '../../approvals.js'
-import { projectDeepCrmApprovalDisplays } from '../../deepcrm-approval-display.js'
+import { projectDeepCrmApprovalDisplays, type DeepCrmApprovalDisplayDeps } from '../../deepcrm-approval-display.js'
 import { CrmRecordError } from './provider.js'
 
 const ACTION = APPROVAL_ACTIONS.deepCrmToolContinue
 
 /** Only native CRM decisions. Generic tool, publishing and customer-send approvals are never forwarded. */
-export const createCrmNativeDecisions = (deps: RouteDeps) => {
+export const createCrmNativeDecisions = (deps: DeepCrmApprovalDisplayDeps & {
+  prisma: PrismaClient; humanAuthority?: HumanAuthorityAdmission
+}) => {
   const read = async (actor: AuthorizedActionContext, id: string) => {
     if (actor.actor.actorType !== 'user') throw new CrmRecordError(403, 'CRM_DECISION_FORBIDDEN')
     const row = await getApprovalRequest(deps.prisma, id, actor)
