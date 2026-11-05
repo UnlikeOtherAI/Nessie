@@ -1,15 +1,23 @@
 import { learningMetadataOf, type SearchResult } from '@nessie/memory'
 
+import { memoryEvidenceBody, memoryRecordKind } from '../memory-record-kind.js'
 import type { MemoryEntry } from './memory-budget.js'
 
 export type RecalledThought = Pick<SearchResult, 'content' | 'id' | 'similarity'> & {
-  metadata?: unknown; relevanceSimilarity?: number | null }
+  metadata?: unknown; relevanceSimilarity?: number | null; memoryType?: string }
+
+/** Explicit saves keep their stored type; an index must not cut off a procedure's preconditions. */
+export const isSavedProcedure = (memory: RecalledThought): boolean =>
+  memory.memoryType === 'procedural' && memoryRecordKind(memory.metadata) === 'saved_memory'
 
 export const memoryIndexEntry = (memory: RecalledThought): MemoryEntry => {
   const learning = learningMetadataOf(memory.metadata)
   return {
     id: memory.id,
-    text: learning ? `${learning.descriptor} (applies: ${learning.applicability.slice(0, 120)})` : memory.content.trim(),
+    text: learning ? `${learning.descriptor} (applies: ${learning.applicability.slice(0, 120)})`
+      : isSavedProcedure(memory)
+        ? `Procedure index (unverified). Read with memory_read before use. ${memory.content.trim()}`
+      : memoryEvidenceBody(memory),
     reference: learning ? `[memory ${memory.id}, ${learning.state === 'active' ? 'active' : 'candidate'}]`
       : `[memory ${memory.id}]`,
     ...(learning ? { score: typeof memory.relevanceSimilarity === 'number'

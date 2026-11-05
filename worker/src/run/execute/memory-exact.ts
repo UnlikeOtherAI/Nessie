@@ -6,7 +6,7 @@ export const exactMemoryCandidate = async (
   input: { id: string; organizationId: string; agentId: string; scopes: AccessibleScopes },
 ): Promise<SearchResult[]> => {
   const result = await db.query(`SELECT t.id::text AS id, t.content, t.owner_type AS "ownerType", t.visibility,
-      t.importance, t.metadata, 1::float AS similarity, t.created_at::text AS "createdAt",
+      t.importance, t.metadata, t.memory_type AS "memoryType", 1::float AS similarity, t.created_at::text AS "createdAt",
       1 AS "rankPosition", 'lexical' AS "retrievalMode"
     FROM thoughts t
     WHERE (t.id::text = $1 OR t.metadata->>'remember_revision_id' = $1)

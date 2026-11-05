@@ -59,6 +59,22 @@ export const readContextView = async (prisma: PrismaClient, runId: string,
   return view
 }
 
+/** Retry rolled-back database writes only; never replay the tool or inference.
+ * Each callback rechecks the executor fence and its existing revision/hash.
+ */
+const withContextTransaction = async <T>(
+  prisma: PrismaClient, work: (tx: Prisma.TransactionClient) => Promise<T>,
+): Promise<T> => {
+  for (let attempt = 0; ; attempt += 1) {
+    try { return await prisma.$transaction(work) }
+    catch (error) {
+      const retryable = error instanceof Prisma.PrismaClientKnownRequestError
+        && (error.code === 'P2028' || error.code === 'P2034')
+      if (!retryable || attempt >= 2) throw error
+    }
+  }
+}
+
 export const commitContextView = async (
   prisma: PrismaClient, runId: string, expectedRevision: number, view: StoredContextView, contextKey = 'root',
 ): Promise<void> => {
@@ -70,7 +86,7 @@ export const commitContextView = async (
   if (Buffer.byteLength(json, 'utf8') > MAX_WORKING_VIEW_BYTES) {
     throw new ContextDurabilityError('Working view exceeds its durable byte allowance')
   }
-  await prisma.$transaction(async tx => {
+  await withContextTransaction(prisma, async tx => {
     await holdContextExecutor(tx, runId)
     const prior = contextKey === 'root'
       ? await tx.run.findUnique({ where: { id: runId }, select: { contextView: true } })
@@ -115,7 +131,7 @@ export const retainContextEvidence = async (input: {
   if (encoded.byteLength > MAX_RUN_EVIDENCE_BYTES) throw new ContextDurabilityError('Evidence exceeds run byte allowance')
   const contentHash = createHash('sha256').update(encoded).digest('hex')
   const payload = await compress(encoded)
-  return input.prisma.$transaction(async tx => {
+  return withContextTransaction(input.prisma, async tx => {
     await holdContextExecutor(tx, input.runId)
     const prior = await tx.runContextEvidence.findUnique({
       where: { runId_contextKey_contentHash: { runId: input.runId, contextKey: input.contextKey ?? 'root',

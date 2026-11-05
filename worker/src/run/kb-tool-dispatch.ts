@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { runWireframePackageTool } from './pa-tools/wireframe-package.js'
 import {
   runKbCommentAddTool,
@@ -20,6 +21,16 @@ import {
 } from './pa-tools.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { wrapTool } from './tool-util.js'
+
+// A malformed explicit restriction must never silently become an unrestricted read.
+// Local models sometimes serialize a schema boolean as "True" or "False".
+const publishedOnlyArguments = z.object({
+  publishedOnly: z.preprocess(value => {
+    if (typeof value !== 'string') return value
+    const normalized = value.trim().toLowerCase()
+    return normalized === 'true' ? true : normalized === 'false' ? false : value
+  }, z.boolean().default(false)),
+})
 
 /**
  * Knowledge-base tool dispatch: model arguments arrive as `unknown`, so each
@@ -79,7 +90,7 @@ export const dispatchKbTool = (
     case 'kb_search':
       return wrapTool(inputSummary, () =>
         runKbSearchTool(context, {
-          publishedOnly: args.publishedOnly === true,
+          publishedOnly: publishedOnlyArguments.parse(args).publishedOnly,
           query: String(args.query ?? ''),
           spaceId: typeof args.spaceId === 'string' ? args.spaceId : undefined,
           projectId: typeof args.projectId === 'string' ? args.projectId : undefined,
@@ -92,7 +103,7 @@ export const dispatchKbTool = (
         runKbPageReadTool(context, {
           action: args.action, section: args.section, query: args.query, question: args.question,
           researchId: args.researchId, retry: args.retry,
-          publishedOnly: args.publishedOnly === true,
+          publishedOnly: publishedOnlyArguments.parse(args).publishedOnly,
           pageId: String(args.pageId ?? ''),
           versionId: typeof args.versionId === 'string' ? args.versionId : undefined,
           offset: args.offset,
@@ -114,7 +125,7 @@ export const dispatchKbTool = (
     case 'kb_list':
       return wrapTool(inputSummary, () =>
         runKbListTool(context, {
-          publishedOnly: args.publishedOnly === true,
+          publishedOnly: publishedOnlyArguments.parse(args).publishedOnly,
           spaceId: typeof args.spaceId === 'string' ? args.spaceId : undefined,
           taskId: typeof args.taskId === 'string' ? args.taskId : undefined,
         }),
@@ -183,7 +194,7 @@ export const dispatchKbTool = (
     case 'kb_publish_request':
       return wrapTool(inputSummary, () =>
         runKbPublishRequestTool(context, {
-          publishedOnly: args.publishedOnly === true,
+          publishedOnly: publishedOnlyArguments.parse(args).publishedOnly,
           pageId: String(args.pageId ?? ''),
           reason: typeof args.reason === 'string' ? args.reason : undefined,
         }),

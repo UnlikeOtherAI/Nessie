@@ -20,6 +20,7 @@ export type ThoughtSearchRow = {
   id: string
   content: string
   content_hash: string
+  memory_type?: string
   owner_id: string
   owner_type: string
   organization_id: string
@@ -129,7 +130,7 @@ export const searchThoughtCandidatesInScopes = async (
   const threshold = input.threshold ?? 0.3
   const limit = input.limit ?? 10
   const results = await db.query(
-    `SELECT matched.*, 1 - (t.embedding <=> $1::vector) AS relevance_similarity
+    `SELECT matched.*, t.memory_type, 1 - (t.embedding <=> $1::vector) AS relevance_similarity
      FROM match_thoughts_in_scopes($1::vector, $2, $3::uuid, $4::text[], $5::uuid[],
        $6::"ThoughtAudienceType", $7::uuid, $8::uuid, $9, $10) matched
      JOIN thoughts t ON t.id = matched.id`,

@@ -16,6 +16,8 @@ export type RunUtilityOptions = {
   /** Output ceiling where the lane can set one; a personal subscription keeps its natural capacity. */
   maxOutputTokens?: number
   responseFormat?: JsonObjectResponseFormat
+  /** Optional verdicts may return no text; the physical invocation and usage still settle normally. */
+  allowEmptySuccess?: true
   toolResults?: DelegateToolResultCapture[]
   signal?: AbortSignal
   utilityPurpose?: 'utility' | 'follow_up_review' | 'reviewer'

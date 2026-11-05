@@ -35,8 +35,8 @@ export const MEMORY_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'Search what you have learned before, as the person asking.',
   label: 'Memory Search',
   description:
-    'Search your long-term memories: facts, decisions, procedures and preferences learned in earlier '
-    + 'conversations. Each result names its memory id, where it was learned and when. It finds only what '
+    'Search long-term memories: facts, decisions, procedures and preferences from earlier conversations. '
+    + 'Results name their memory id, source and date. Find only what '
     + 'the person asking may open; with nobody asking, only what this room may read.',
   parameters: {
     type: 'object',
