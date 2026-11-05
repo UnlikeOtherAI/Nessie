@@ -59,6 +59,10 @@ that a requester without the sending grant can review but cannot Send.
 SMS shortage survives reload, shows the shared billing recovery, and can be
 sent once the synthetic prepaid authority admits it. Provider delivery is
 synthetic; the API and data store are real. Browser tests never run in CI.
+An SMTP refusal before DATA leaves the edited message retryable. Pressing Send
+again uses the recovered revision, without a reload or loss of reviewed words.
+A held synthetic provider also exercises delivery in progress: the message and
+Send controls remain unavailable until the existing attempt settles.
 
 `NESSIE_OUTBOX_E2E_FIXTURE=1` enables the existing source aliases for this
 fixture's Vite process; ordinary production bundles omit the fixture entry.
@@ -87,7 +91,7 @@ implementation revision and screenshots.
 - The original design fixture passed its 26 screenshots. Matching base
   screenshots were captured from the actual base revision on ports 5468/5469.
 - After visual review, both journeys passed again: 26 design-fixture pictures
-  and 40 production-flow pictures. The uncertain-delivery warning and row label
+  and 44 production-flow pictures. The uncertain-delivery warning and row label
   are explicit, and an unfinished rewrite keeps its saved note and retry action
   without claiming that the agent is still working.
 

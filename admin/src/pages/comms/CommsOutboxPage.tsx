@@ -141,8 +141,11 @@ export const CommsOutboxPage = () => {
       await navigate(destination, { replace: action !== 'restore' })
       return true
     } catch (cause) {
-      if (isSmsCreditRefusal(cause)) await selected.refetch()
-      else setError(explainRefusal(cause))
+      if (action === 'send') {
+        saved.current.delete(item.id)
+        await selected.refetch()
+      }
+      if (!isSmsCreditRefusal(cause)) setError(explainRefusal(cause))
       return false
     } finally { setBusy(false) }
   }

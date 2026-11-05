@@ -5,6 +5,7 @@ import type { BuiltinToolRuntimeContext } from '../../worker/src/run/tool-types.
 import { settleCommsReply, SmsDomainError } from '@nessie/team-admin'
 import { randomUUID } from 'node:crypto'
 import { createApiResponse } from '../src/lib/api.js'
+import { SmtpError } from '@nessie/agent-mail'
 
 if (process.env.NESSIE_OUTBOX_E2E_FIXTURE !== '1' || !process.env.DATABASE_URL?.includes('outbox')) {
   throw new Error('Outbox browser fixture requires its explicit flag and a dedicated outbox database.')
@@ -13,8 +14,9 @@ await withFixture(async base => {
   const f = await createOutboxFixture(base, true)
   const request = await f.prepare()
   let finish: () => void = () => undefined
+  let releaseSend: () => void = () => undefined
   const finished = new Promise<void>(resolve => { finish = resolve })
-  f.app.post('/api/__fixture/finish', async () => { setImmediate(finish); return { ok: true } })
+  f.app.post('/api/__fixture/finish', async () => { releaseSend(); setImmediate(finish); return { ok: true } })
   f.app.get('/health', () => ({ ok: true }))
   // An unrelated conversation-card composer reads the project directory on mount.
   f.app.get('/api/projects', () => createApiResponse([]))
@@ -54,6 +56,20 @@ await withFixture(async base => {
     where: { id: request.cardMessageId }, select: { id: true, threadId: true, role: true, content: true,
       createdAt: true, metadata: true } }), attachmentCount: 0 }))
   // Test-only provider failure: the real durable mailbox sender owns the resulting state.
+  const send = f.transport.send
+  f.app.post('/api/__fixture/reject-send-once', async () => {
+    f.transport.send = async () => {
+      f.transport.send = send
+      throw new SmtpError('Synthetic temporary refusal before DATA', 451, 'transient', false)
+    }
+    return { ok: true }
+  })
+  f.app.post('/api/__fixture/hold-send', async () => {
+    const released = new Promise<void>(resolve => { releaseSend = resolve })
+    f.transport.send = async (...args) => { await released; await send(...args) }
+    return { ok: true }
+  })
+  f.app.post('/api/__fixture/release-send', async () => { releaseSend(); return { ok: true } })
   f.app.post('/api/__fixture/fail-send', async () => {
     f.transport.send = async () => { throw new Error('synthetic connection loss after SMTP admission') }
     return { ok: true }

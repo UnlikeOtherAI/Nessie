@@ -45,13 +45,15 @@ try {
     page.setDefaultNavigationTimeout(120_000)
     const errors = []
     let expectedCreditRefusal = ''
+    let expectedSendRefusal = ''
     page.on('pageerror', error => errors.push(String(error)))
     page.on('console', message => {
       // HTTP refusals are checked below by exact URL/status; retain other console failures.
       if (message.type() === 'error' && !message.text().startsWith('Failed to load resource:')) errors.push(message.text())
     })
     page.on('response', response => {
-      if (response.status() >= 400 && !(response.status() === 402 && response.url() === expectedCreditRefusal)) {
+      if (response.status() >= 400 && !(response.status() === 402 && response.url() === expectedCreditRefusal)
+        && !(response.status() === 422 && response.url() === expectedSendRefusal)) {
         errors.push(`HTTP ${response.status()} ${response.url()}`)
       }
     })
@@ -84,7 +86,22 @@ try {
       await page.goto(fixtureUrl(`/comms/outbox/${crown.id}?request=${initial.requestId}`))
       await page.getByRole('textbox', { name: 'Subject', exact: true }).waitFor()
       assert.equal(await page.getByRole('textbox', { name: 'Subject', exact: true }).inputValue(), 'Reviewed invitation')
+      assert.equal((await control('reject-send-once')).status, 200)
+      expectedSendRefusal = `${ADMIN_URL}/api/comms/outbox/${crown.id}/send`
+      const rejected = page.waitForResponse(response => response.url() === expectedSendRefusal
+        && response.status() === 422)
       await page.getByRole('button', { name: 'Send email', exact: true }).click()
+      await rejected
+      await page.getByText('Nothing was sent. Fix the sending account or message', { exact: false }).waitFor()
+      assert.equal((await state()).sent.length, 0)
+      await shot(page, 'delivery-failed', width)
+      assert.equal((await control('hold-send')).status, 200)
+      await page.getByRole('button', { name: 'Send email', exact: true }).click()
+      await page.getByText('Sending. This attempt is being checked', { exact: false }).waitFor()
+      assert.equal(await page.getByRole('button', { name: 'Send email', exact: true }).count(), 0)
+      assert.equal(await page.getByRole('textbox', { name: 'Subject', exact: true }).count(), 0)
+      await shot(page, 'delivery-sending', width)
+      assert.equal((await control('release-send')).status, 200)
       const receipt = page.getByRole('status').filter({ hasText: 'Sent to The Crown & Anchor.' })
       await receipt.getByText('Now showing The Plough.', { exact: false }).waitFor()
       assert.equal((await state()).sent.length, 1)

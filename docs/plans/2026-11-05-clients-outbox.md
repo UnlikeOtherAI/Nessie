@@ -126,6 +126,8 @@ their note and messages and offer an explicit new request to the agent.
 SMS credit refusals retain the authoritative code and reuse the shared billing
 recovery notice; a reload never turns an exhausted balance into an ambiguous
 provider failure.
+After a refused Send the reader refreshes its frozen attempt's revision before
+allowing a retry, while retaining the person's reviewed wording.
 
 Prepared words are visible to the account's reviewers. The existing team-write
 source gate refuses copying restricted source content into this shared queue;
