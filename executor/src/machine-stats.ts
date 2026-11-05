@@ -130,12 +130,17 @@ const nvidiaGpus = async (): Promise<ExecutorMachineGpu[] | null> => {
  * which is the honest shape for a shared pool.
  */
 const appleGpus = async (): Promise<ExecutorMachineGpu[] | null> => {
-  const stdout = await probe('ioreg', ['-rc', 'IOAccelerator', '-d', '1', '-w', '0'])
+  const stdout = await probe('/usr/sbin/ioreg', ['-rc', 'IOAccelerator', '-d', '1', '-w', '0'])
   if (stdout === null) return null
   const gpus: ExecutorMachineGpu[] = []
-  for (const block of stdout.split(/\n\+-o /).slice(1)) {
-    const name = /"IOGLBundleName"\s*=\s*"([^"]+)"/.exec(block)?.[1]
-      ?? /^(\S+)/.exec(block)?.[1]
+  // The first accelerator starts at the very first character, so splitting on
+  // a preceding newline and dropping the head loses the only card on a Mac
+  // with one. Split on the marker itself and drop what comes before it.
+  for (const block of stdout.split(/^\+-o /m).filter((part) => part.trim())) {
+    // "model" is the chip ("Apple M4"); the bundle name is its renderer
+    // ("AppleMetalOpenGLRenderer"), which says nothing to a person.
+    const name = /"model"\s*=\s*<?"?([^">,]+)"?/.exec(block)?.[1]?.trim()
+      ?? /"IOGLBundleName"\s*=\s*"([^"]+)"/.exec(block)?.[1]
     const load = /"Device Utilization %"\s*=\s*(\d+)/.exec(block)?.[1]
     const used = /"In use system memory"\s*=\s*(\d+)/.exec(block)?.[1]
     if (!name) continue
@@ -175,11 +180,89 @@ const sysfsGpus = async (): Promise<ExecutorMachineGpu[] | null> => {
   return gpus.length > 0 ? gpus.slice(0, EXECUTOR_MACHINE_GPU_MAXIMUM) : null
 }
 
+/**
+ * Intel on Linux publishes no utilization, only how long the chip stayed in
+ * its RC6 idle state. The share of wall-clock it spent *out* of that state is
+ * activity rather than load — a chip can be out of idle and barely working —
+ * and it is the same figure Linux desktop monitors show, so it is reported as
+ * the card's load with that caveat understood.
+ *
+ * It needs two readings, like the processor's, so the first probe after start
+ * reports nothing.
+ */
+type Rc6Reading = { at: number; residencyMs: number }
+
+const rc6Reading = async (): Promise<Rc6Reading | null> => {
+  const stdout = await probe('sh', ['-c',
+    'for d in /sys/class/drm/card[0-9]*; do '
+    + 'for p in "$d/gt/gt0/rc6_residency_ms" "$d/power/rc6_residency_ms"; do '
+    + '[ -r "$p" ] && { cat "$p"; exit 0; }; done; done'])
+  const residencyMs = Number((stdout ?? '').trim())
+  return Number.isFinite(residencyMs) ? { at: Date.now(), residencyMs } : null
+}
+
+const rc6Load = (previous: Rc6Reading | null, current: Rc6Reading | null): number | null => {
+  if (!previous || !current || current.at <= previous.at) return null
+  const idle = (current.residencyMs - previous.residencyMs) / (current.at - previous.at)
+  return Math.min(1, Math.max(0, 1 - idle))
+}
+
+const createIntelLinuxGpus = (): (() => Promise<ExecutorMachineGpu[] | null>) => {
+  let previous: Rc6Reading | null = null
+  return async () => {
+    const current = await rc6Reading()
+    const load = rc6Load(previous, current)
+    previous = current
+    return load === null ? null : [{ load, name: 'Integrated graphics' }]
+  }
+}
+
+/**
+ * Windows without an NVIDIA card: the busiest engine in the GPU performance
+ * counters, which is the figure Task Manager shows and needs no elevation.
+ * Each engine's counter is reported per process, so the engines are summed
+ * within themselves first and the busiest one wins — an average across
+ * engines would read a pinned 3D engine as a quarter busy.
+ *
+ * The adapter's name comes back from the same call rather than a second
+ * process, and is the real card: a Windows PC lists virtual display drivers
+ * as video controllers too, and simply taking the first one named a build
+ * box's AMD Radeon "USB Mobile Monitor Virtual Display". A real card sits on
+ * the PCI bus and reports its memory; the virtual ones sit on ROOT and report
+ * none.
+ */
+const WINDOWS_GPU_SCRIPT = [
+  '$e = Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -ErrorAction SilentlyContinue',
+  "| Group-Object { $_.Name -replace '^pid_\\d+_', '' }",
+  '| ForEach-Object { ($_.Group | Measure-Object UtilizationPercentage -Sum).Sum }',
+  '| Measure-Object -Maximum;',
+  '$a = Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue',
+  "| Where-Object { $_.PNPDeviceID -like 'PCI\\*' }",
+  '| Sort-Object { [double]($_.AdapterRAM) } -Descending | Select-Object -First 1;',
+  '@{ load = $(if ($e.Count) { [double]$e.Maximum } else { $null }); name = $a.Name }',
+  '| ConvertTo-Json -Compress',
+].join(' ')
+
+const windowsGpus = async (): Promise<ExecutorMachineGpu[] | null> => {
+  const stdout = await probe('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', WINDOWS_GPU_SCRIPT])
+  if (stdout === null) return null
+  try {
+    const parsed = JSON.parse(stdout) as { load?: number | null; name?: string | null }
+    const name = typeof parsed.name === 'string' && parsed.name.trim() ? parsed.name.trim() : 'Graphics'
+    if (typeof parsed.load !== 'number' || !Number.isFinite(parsed.load)) return null
+    return [{ load: Math.min(1, Math.max(0, parsed.load / 100)), name: name.slice(0, 64) }]
+  } catch {
+    return null
+  }
+}
+
 const gpuProbesForPlatform = (): Array<() => Promise<ExecutorMachineGpu[] | null>> => {
   const platform = os.platform()
   if (platform === 'darwin') return [appleGpus, nvidiaGpus]
-  if (platform === 'linux') return [nvidiaGpus, sysfsGpus]
-  return [nvidiaGpus]
+  // AMD answers a utilization figure outright; Intel only ever answers how
+  // long it stayed idle, so it is tried after the card that can simply say.
+  if (platform === 'linux') return [nvidiaGpus, sysfsGpus, createIntelLinuxGpus()]
+  return [nvidiaGpus, windowsGpus]
 }
 
 /**
@@ -189,6 +272,9 @@ const gpuProbesForPlatform = (): Array<() => Promise<ExecutorMachineGpu[] | null
  * every twenty seconds on every machine forever.
  */
 const createGpuReader = (now: () => number = Date.now) => {
+  // Built once: the Intel reading is a difference between two samples, so a
+  // probe list rebuilt per call would forget the previous one every time.
+  const probes = gpuProbesForPlatform()
   let last: ExecutorMachineGpu[] | null = null
   let readAt = -Infinity
   let failures = 0
@@ -200,7 +286,7 @@ const createGpuReader = (now: () => number = Date.now) => {
       // Deliberately not awaited: this heartbeat answers with what is already
       // known, and the probe lands in time for the next one.
       inFlight = (async () => {
-        for (const read of gpuProbesForPlatform()) {
+        for (const read of probes) {
           const gpus = await read()
           if (gpus) { last = gpus; failures = 0; readAt = now(); inFlight = null; return }
         }
@@ -212,6 +298,45 @@ const createGpuReader = (now: () => number = Date.now) => {
     }
     return last
   }
+}
+
+/**
+ * How much memory is actually in use, which is not what `os.freemem()`
+ * answers on two of the three platforms:
+ *
+ * - **macOS** counts only untouched pages as free, so `total - free` reads
+ *   99% on an idle Mac. Activity Monitor's figure is active + wired +
+ *   compressed, which is what this takes.
+ * - **Linux** has the same problem with cache and buffers, and states the
+ *   honest answer itself as `MemAvailable`.
+ * - **Windows** `os.freemem()` is already the available figure.
+ *
+ * A machine reported as out of memory when it is idle is the worst kind of
+ * wrong number, because somebody would route work away from it.
+ */
+const memoryUsage = async (): Promise<ExecutorMachineStats['memory']> => {
+  const totalBytes = os.totalmem()
+  if (totalBytes <= 0) return undefined
+  const used = async (): Promise<number | null> => {
+    if (os.platform() === 'darwin') {
+      const stdout = await probe('/usr/bin/vm_stat', [])
+      if (stdout === null) return null
+      const pageSize = Number(/page size of (\d+)/.exec(stdout)?.[1] ?? 0)
+      const pages = (label: string): number =>
+        Number(new RegExp(`${label}:\\s+(\\d+)`).exec(stdout)?.[1] ?? 0)
+      const inUse = pages('Pages active') + pages('Pages wired down') + pages('Pages occupied by compressor')
+      return pageSize > 0 && inUse > 0 ? inUse * pageSize : null
+    }
+    if (os.platform() === 'linux') {
+      const stdout = await probe('cat', ['/proc/meminfo'])
+      const availableKib = Number(/MemAvailable:\s+(\d+)/.exec(stdout ?? '')?.[1] ?? 0)
+      return availableKib > 0 ? totalBytes - availableKib * 1024 : null
+    }
+    return null
+  }
+  const measured = await used()
+  const usedBytes = measured ?? totalBytes - os.freemem()
+  return { totalBytes, usedBytes: Math.min(totalBytes, Math.max(0, Math.round(usedBytes))) }
 }
 
 /** The volume the executor's own state lives on, which is where its work happens. */
@@ -240,17 +365,13 @@ export const createMachineStatsReader = (stateDir: string): MachineStatsReader =
   const readCpu = createCpuReader()
   const readGpus = createGpuReader()
   return async () => {
-    const totalBytes = os.totalmem()
-    const freeBytes = os.freemem()
     const gpus = readGpus()
-    const disk = await diskUsage(stateDir)
+    const [disk, memory] = await Promise.all([diskUsage(stateDir), memoryUsage()])
     const parsed = ExecutorMachineStatsSchema.safeParse({
       cpu: readCpu(),
       ...(disk ? { disk } : {}),
       ...(gpus ? { gpus } : {}),
-      ...(totalBytes > 0
-        ? { memory: { totalBytes, usedBytes: Math.max(0, totalBytes - freeBytes) } }
-        : {}),
+      ...(memory ? { memory } : {}),
       sampledAt: new Date().toISOString(),
       uptimeSeconds: Math.max(0, Math.round(os.uptime())),
     })
