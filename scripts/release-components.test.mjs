@@ -194,7 +194,9 @@ snapshots:
     ['assets/logo/nessie-mark.svg', 'updated artwork source'],
     ['executor/package.json', JSON.stringify({ name: '@nessie/executor', version: '0.0.0',
       scripts: { 'test:focused': 'node --test focused.test.ts' } })],
-    ['turbo.json', JSON.stringify({ tasks: { 'test:focused': {} } })],
+    ['turbo.json', JSON.stringify({ tasks: { build: { dependsOn: [] } }, globalEnv: ['NEW'] })],
+    ['executor/turbo.json', '{"tasks":{"build":{}}}'],
+    ['packages/runtime/turbo.jsonc', '{ malformed'],
     ['pnpm-lock.yaml', before.replace('integrity: server', 'integrity: different-server')],
   ]) {
     commit(path, body);

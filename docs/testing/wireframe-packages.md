@@ -27,3 +27,15 @@ real DeepSeek edits; a browser fixture is not evidence of that provider path.
 Run the focused Turbo gate before the browser journey so workspace dependencies
 are built from the current revision. Browser fixture initialization applies only
 to the top-level app; the wireframe iframe retains its opaque sandbox origin.
+
+The API gate also verifies live thread replies through the real SSE route and
+Postgres transport. A thread connection retains the original UOA identity
+reference for delivery-time checks, just like document and user streams. An
+allowed viewer receives replies without reopening the drawer; revocation still
+stops subsequent events. During live verification, leave the drawer untouched
+until the final reply appears, then reload and confirm the conversation persists.
+
+For changes limited to thread stream delivery, export `DATABASE_URL` and run
+`pnpm exec turbo run test:thread-stream --filter=@nessie/api --concurrency=1`.
+This covers route registration, PostgreSQL replay/live delivery and access
+revocation without running the other document or executor suites.
