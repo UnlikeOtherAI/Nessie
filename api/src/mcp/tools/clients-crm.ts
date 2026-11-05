@@ -33,7 +33,7 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
     name: 'nessie_clients_crm_schema_get', title: 'Read a CRM object schema', effect: 'read',
     inputSchema: Scope.shape,
     description: 'Read editable fields, typed value constraints, redaction and current revisions for a CRM object. '
-      + 'Use kind objects with objectId for any custom object; contacts and businesses use the team’s standard mapping.',
+      + 'Use kind objects with objectId for custom objects; contacts and businesses use the team’s standard mapping.',
     run: (context, input) => withCrm(context, 'clients_read', (crm, scope) =>
       crm.records.schema(context.actorContext, { ...scope, ...Scope.parse(input) })),
   },
@@ -99,7 +99,7 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_clients_crm_object_define', title: 'Define a CRM object', effect: 'write',
     inputSchema: { definition: CrmObjectDefineWriteSchema },
-    description: 'Define a custom native CRM object with the same manager authority and schema revision checks as Fields. '
+    description: 'Define a custom CRM object with the same manager authority and schema revision checks as Fields. '
       + 'Any native confirmation or approval remains for a person in Clients.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
       crm.objects.define(context.actorContext, scope, CrmObjectDefineWriteSchema.parse(input.definition))),
@@ -107,7 +107,8 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_clients_crm_relations_list', title: 'Read CRM relationships', effect: 'read',
     inputSchema: { ...Anchor.shape, query: Relations },
-    description: 'Read permitted links from one CRM record by a live catalogue relation and direction, with cursor pagination.',
+    description: 'Read permitted links from one CRM record by a live catalogue relation and direction, '
+      + 'with cursor pagination.',
     run: (context, input) => withCrm(context, 'clients_read', (crm, scope) =>
       crm.relations.list(context.actorContext, scope, objectId.parse(input.objectId), recordId.parse(input.recordId),
         Relations.parse(input.query))),
@@ -126,12 +127,15 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
     inputSchema: Anchor.shape,
     description: 'Read the canonical pending relationship state without cancelling, confirming or replaying it.',
     run: (context, input) => withCrm(context, 'clients_read', (crm, scope) =>
-      crm.relations.pending(context.actorContext, scope, objectId.parse(input.objectId), recordId.parse(input.recordId))),
+      crm.relations.pending(context.actorContext, scope, objectId.parse(input.objectId),
+        recordId.parse(input.recordId))),
   },
   ...(['timeline', 'context'] as const).map((kind): McpToolDefinition => ({
-    name: `nessie_clients_crm_${kind}_get`, title: kind === 'timeline' ? 'Read a CRM timeline' : 'Read CRM relationship context',
+    name: `nessie_clients_crm_${kind}_get`,
+    title: kind === 'timeline' ? 'Read a CRM timeline' : 'Read CRM relationship context',
     effect: 'read', inputSchema: { ...Anchor.shape, query: CrmJournalQuerySchema.optional() },
-    description: 'Read permitted native CRM notes/interactions or typed relationship context for one record, a page at a time.',
+    description: 'Read permitted native CRM notes/interactions or typed relationship context for one record, '
+      + 'a page at a time.',
     run: (context, input) => withCrm(context, 'clients_read', (crm, scope) =>
       crm.journal.read(context.actorContext, { ...scope, ...Anchor.parse({ objectId: input.objectId,
         recordId: input.recordId }) }, kind, CrmJournalQuerySchema.parse(input.query ?? {}))),
