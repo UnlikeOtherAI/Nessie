@@ -37,6 +37,7 @@ runDatabaseTest('context boundaries renew the captured human and still refuse re
       const controller = await createRunContextController(pipeline.deps, seeded.payload, context)
       const messages = await controller.prepare([cover({ role: 'user', content: request }, 'direct_prompt')])
       assert.equal(messages.at(-1)?.content, request)
+      await controller.prepare(messages)
       const before = await readContextView(pipeline.prisma, seeded.runId)
       await pipeline.prisma.teamMember.deleteMany({ where: { teamId: scope.teamId, userId: scope.userId } })
       await pipeline.prisma.organizationMember.deleteMany({ where: { organizationId: scope.organizationId,
