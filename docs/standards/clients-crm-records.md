@@ -417,8 +417,9 @@ row id as a separate attempt namespace.
 
 `CommsCrmCreateAttempt` is product operation metadata, not a CRM record copy: it
 stores principal/team, immutable input hash, original authority/native object
-anchor, state and resulting native record id. It contains no CRM field values
-or human profile. Receipts survive record/authority changes and are deleted only
+anchor, state and resulting native record id. These fields contain no CRM
+values or human profile. A pending confirmation additionally retains encrypted
+operation intent as described below. Receipts survive authority changes and are deleted only
 with their owning tenant/team. A known exact attempt rechecks the current human
 and native schema/visibility and may reconcile the same native idempotency key
 despite a cache-only authority revision bump. Fresh writes still require the
@@ -439,6 +440,28 @@ Ordinary status/error codes are not that proof. Native approvals/confirmations
 remain human decisions; a retained continuation carries the create receipt id.
 After an uncertain confirmation response, retry the original create body first
 to read/reconcile its accepted result. No automatic confirmation is performed.
+
+An initial native-confirmation response can itself be lost. The receipt keeps
+the already sealed product token with its original 14-minute expiry. That
+encrypted pending-operation intent contains the original arguments, including
+values, solely to finish this exact requested operation; it is never a record
+authority, cache or value-read surface. Exact-body recovery rechecks current
+rights, authority/native anchor and schema, then returns the same token and
+message without another native mutation/challenge or renewed expiry. A known
+create confirmation tolerates only cache revision drift, with that same exact
+receipt and sealed original input hash; actual authority/schema changes refuse.
+
+Successful finish clears the pending token immediately. Its original expiry
+ends all use; the existing cluster-locked API approval maintenance pass clears
+expired ciphertext every 60 seconds while the API/database are available.
+During downtime it remains encrypted and unusable until the next successful
+pass. Only the token is removed; the attempt and unresolved outcome remain.
+An expired challenge gives a named refusal and never starts a fresh create.
+
+Typed field presentation is staged in that exact operation until native success.
+Failed or still-pending Hours definitions do not change the saved presentation
+or authority cache revision. Successful direct or confirmed definitions save
+the native definition and then its typed presentation through the same finish.
 
 Ordinary record creation persists a caller/team/authority/object-scoped draft
 before sending. Its attempt holds the original authority version, schema
