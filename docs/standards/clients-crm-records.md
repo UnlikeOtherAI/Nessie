@@ -396,8 +396,10 @@ Advanced profile setup remains machine-only and deliberate.
 `profile_mapping_update/profile_advance` expose the same services beside the
 ordinary public catalogue. Installation binds the exact reviewed proposal hash
 and authority/schema revisions and keeps the canonical administrator check.
-Neither adapter can accept a native continuation. No profile setup UI is
-restored, and saving a photo does not justify installing a whole profile.
+The public human-device-grant `profile_advance` may explicitly accept only its
+existing reviewed native confirmation through the canonical setup owner/admin
+checks. The internal PA adapter cannot self-confirm. No profile setup UI is
+restored, and a single typed custom field needs no whole-profile installation.
 
 Directory failures distinguish an unconfigured record type, incompatible live
 schema and conflicting setup. They point to the existing assistant for review,
@@ -474,6 +476,18 @@ An uncertain recorded human Confirm is reconciled with that same sealed
 continuation, original expiry and native idempotency key, not an unconfirmed
 Create whose preflight could issue another challenge. The recorded exact human
 decision remains mandatory; no first-time automatic confirmation is introduced.
+
+### Native decisions through public MCP
+
+`nessie_clients_crm_record_confirm` passes only the explicit confirmed sealed
+product continuation to this same service. The separate
+`nessie_clients_crm_decision_list/get/answer` adapters read and answer only
+`deepcrm.tool.continue` requests through the canonical approval service. They
+keep selected-team visibility, current human UOA role, exact original person
+for confirmation and required different admin/owner for approval. The model
+cannot substitute frozen arguments or raw request state. Generic tool,
+publication and customer-send decisions are outside this surface; no internal
+assistant can use it to self-approve.
 
 Ordinary record creation persists a caller/team/authority/object-scoped draft
 before sending. Its attempt holds the original authority version, schema
