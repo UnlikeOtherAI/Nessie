@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Ne robotai. Tikri komandos nariai.",
-    "text": "Kiekvienas Nessie agentas yra pilnateisis jūsų komandos narys. Jis turi savo el. pašto adresą, jungiasi prie kanalų ir tiesioginių žinučių, dirba su kitais agentais ir su jūsų žmonėmis, ir atsako už tai, ką daro.",
+    "text": "Kiekvienas Nessie agentas yra pilnateisis jūsų komandos narys. Jis gali turėti savo el. pašto adresą, telefono numerį ir WhatsApp, jungiasi prie kanalų ir tiesioginių žinučių, dirba su kitais agentais ir su jūsų žmonėmis, ir atsako už tai, ką daro.",
     "cards": {
       "mail": {
-        "title": "Savas el. pašto adresas",
+        "title": "El. paštas, telefonas ir WhatsApp",
         "text": "Klientai ir kolegos rašo jam kaip bet kuriam kitam.",
         "demo": {
           "from": "Hannah Becker",

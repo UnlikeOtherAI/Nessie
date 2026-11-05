@@ -160,8 +160,9 @@
     "test:tool-argument-contract": "node --test --test-concurrency=1 --import tsx src/run/tool-argument-contract.test.ts src/run/tool-argument-coercion.test.ts test/tool-argument-coercion.test.ts src/run/executor-tool-arguments.test.ts src/run/executor-toolset.test.ts test/db/tool-argument-scope.test.ts",
     "test:crm-storage": "node --test --test-concurrency=1 --import tsx test/db/newsletter-consent-write.test.ts test/db/contact-form-jobs.test.ts",
     "test:web-gathering": "node --test --test-concurrency=1 --import tsx src/run/web-page-reader.test.ts src/run/web-gathering-catalog.test.ts src/run/tool-catalog-adapter.test.ts src/run/capability-worker.test.ts src/run/execute/research-routing.test.ts src/run/execute/prompt.test.ts src/run/tool-discovery-inventory.test.ts test/workflow-tools.test.ts test/web-discovery.test.ts",
-    "test:crm-record-watch": "node --test --test-concurrency=1 --import tsx test/db/crm-record-watch.test.ts",
-    "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/wireframe-authoring.test.ts"
+    "test:crm-record-watch": "node --test --test-concurrency=1 --import tsx src/control/crm-record-watch-feed.test.ts test/db/crm-record-watch.test.ts",
+    "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/wireframe-authoring.test.ts",
+    "test:ticket-documents": "node --test --test-concurrency=1 --import tsx test/knowledge-transfer.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent",

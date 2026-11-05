@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7446
+        - id: row_9464
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7444
+            - id: button_9462
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier_pay
-            - id: icon_7445
+            - id: icon_9463
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7443
+            - id: heading_9461
               component: heading
               props:
                 text: Apply £140.00 to SP-224?
                 level: 1
-            - id: button_7442
+            - id: button_9460
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_pay_confirm
-        - id: divider_7460
+        - id: divider_9478
           component: divider
           props: {}
-        - id: split_7459
+        - id: split_9477
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7458
+            - id: stack_9476
               component: stack
               props:
                 gap: 20
@@ -86,6 +86,10 @@ page:
                         variant: primary
                         size: lg
                       interaction:
+                        - type: set_state
+                          scope: app
+                          stateKey: supplier_224_paid
+                          value: true
                         - type: navigation
                           targetRoute: supplier_bill_paid
                     - id: button_2067
@@ -97,7 +101,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: supplier_pay
-            - id: section_7457
+            - id: section_9475
               component: section
               props: {}
               surface: false
@@ -118,44 +122,44 @@ page:
                   sizeKey: help_size_supplier_pay_confirm
                   collapsedKey: help_supplier_pay_confirm
               children:
-                - id: heading_7447
+                - id: heading_9465
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_7448
+                - id: paragraph_9466
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_7449
+                - id: paragraph_9467
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_7450
+                - id: paragraph_9468
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_7451
+                - id: paragraph_9469
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_7452
+                - id: paragraph_9470
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_7453
+                - id: divider_9471
                   component: divider
                   props: {}
-                - id: heading_7454
+                - id: heading_9472
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7455
+                - id: paragraph_9473
                   component: paragraph
                   props:
                     text: Apply £140.00 to SP-224?
-                - id: button_7441
+                - id: button_9459
                   component: button
                   props:
                     label: Ask agent
@@ -166,9 +170,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Apply £140.00 to SP-224? · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Apply £140.00 to SP-224? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7456
+                - id: button_9474
                   component: button
                   props:
                     label: Close panel
@@ -182,13 +198,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7461
+        - id: text_9479
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_9480
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7462
+        - id: nav_9481
           component: nav
           props:
             items:
@@ -214,7 +241,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7463
+        - id: nav_9482
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11172
+        - id: row_17063
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11170
+            - id: button_17061
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_locale
-            - id: icon_11171
+            - id: icon_17062
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11169
+            - id: heading_17060
               component: heading
               props:
                 text: Locale example · Czech
                 level: 1
               size:
                 width: 180
-            - id: button_11168
+            - id: button_17059
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11177
+        - id: divider_17068
           component: divider
           props: {}
         - id: paragraph_1454
@@ -69,7 +69,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_11180
+            - id: section_17071
               component: section
               props:
                 title: ""
@@ -78,15 +78,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_11178
+                - id: paragraph_17069
                   component: paragraph
                   props:
                     text: "Pole: Částka"
-                - id: paragraph_11179
+                - id: paragraph_17070
                   component: paragraph
                   props:
                     text: "Hodnota: 1 234,50 GBP"
-            - id: section_11183
+            - id: section_17074
               component: section
               props:
                 title: ""
@@ -95,15 +95,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_11181
+                - id: paragraph_17072
                   component: paragraph
                   props:
                     text: "Pole: Datum"
-                - id: paragraph_11182
+                - id: paragraph_17073
                   component: paragraph
                   props:
                     text: "Hodnota: 4. 11. 2026"
-            - id: section_11186
+            - id: section_17077
               component: section
               props:
                 title: ""
@@ -112,11 +112,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_11184
+                - id: paragraph_17075
                   component: paragraph
                   props:
                     text: "Pole: Měna účtu"
-                - id: paragraph_11185
+                - id: paragraph_17076
                   component: paragraph
                   props:
                     text: "Hodnota: GBP"
@@ -136,10 +136,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11187
+        - id: text_17078
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_17079
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_17080
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -150,16 +172,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11173
+        - id: heading_17064
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11174
+        - id: paragraph_17065
           component: paragraph
           props:
             text: Locale example · Czech
-        - id: button_11167
+        - id: button_17058
           component: button
           props:
             label: Ask agent
@@ -172,7 +194,7 @@ page:
               value: Locale example · Czech · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11175
+        - id: button_17066
           component: button
           props:
             label: Close panel

@@ -47,7 +47,15 @@ and a brief instruction to reread under its own permissions, never the human's
 private changed values. It gains no additional tool authority. Both paths remain
 reachable from their ordinary conversation homes.
 
-An identity refusal, unavailable agent or failed model check writes a single
+Schema-change messages to the person include the watched record's current display
+name, read through the same delegated human authority. A failed current-record read
+keeps the pending cursor for retry. The label is escaped in the notice, never cached
+on the watch; agent notifications remain references only and perform no such read.
+An admitted snapshot in the same feed page supplies the label when available.
+Missing or merged live records use a record pointer after the pending events pass
+fresh native feed admission, so presentation cannot block later lifecycle changes.
+
+An identity refusal, unavailable agent or unjudgeable model result writes a single
 generic Personal Assistant health message per configuration revision and reason,
 with an Open record link. This platform notice contains no CRM facts and does
 not act as an expired human; normal reader and push admission still check the
@@ -57,8 +65,15 @@ automatically. Notifications use the existing push locale policy: local users'
 product language is respected; UOA locale is never copied into a server-side
 user profile.
 
-The event producer is [DeepCRM PR 9](https://github.com/UnlikeOtherAI/deepcrm.live/pull/9).
-Nessie must not be released before that native `record_ids` contract is deployed.
+Temporary model transport failures, timeouts, rate limits and service outages also
+retry automatically without changing the saved configuration or pending cursor.
+The retry notice covers any unavailable watch dependency. Unjudgeable evidence,
+model access or credit refusals, and an explicitly unknown paid outcome still stop
+the watch visibly; an unknown paid attempt never authorizes an automatic retry.
+
+The native `record_ids` filter is [DeepCRM PR 9](https://github.com/UnlikeOtherAI/deepcrm.live/pull/9);
+real metadata mutations emit schema events through [PR 10](https://github.com/UnlikeOtherAI/deepcrm.live/pull/10).
+Both contracts must be deployed before the corresponding watch capability is released.
 No external website or company-register monitoring is included.
 
 Focused database and headless browser journeys: [watch verification](../testing/crm-record-watches.md).

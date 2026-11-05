@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Mitte robotid. Päris meeskonnakaaslased.",
-    "text": "Iga Nessie agent on teie meeskonna täieõiguslik liige. Tal on oma e-posti aadress, ta liitub kanalite ja otsesõnumitega, töötab koos teiste agentide ja teie inimestega ning vastutab oma tegude eest.",
+    "text": "Iga Nessie agent on teie meeskonna täieõiguslik liige. Tal võib olla oma e-posti aadress, telefoninumber ja WhatsApp, ta liitub kanalite ja otsesõnumitega, töötab koos teiste agentide ja teie inimestega ning vastutab oma tegude eest.",
     "cards": {
       "mail": {
-        "title": "Oma e-posti aadress",
+        "title": "E-post, telefon ja WhatsApp",
         "text": "Kliendid ja kolleegid kirjutavad talle nagu igaühele teisele.",
         "demo": {
           "from": "Hannah Becker",

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8160
+        - id: row_10218
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8158
+            - id: button_10216
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_eur
-            - id: icon_8159
+            - id: icon_10217
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8157
+            - id: heading_10215
               component: heading
               props:
                 text: Euro cloud services · €29.00
                 level: 1
-            - id: button_8156
+            - id: button_10214
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_eur_cloud_transaction
-        - id: divider_8167
+        - id: divider_10225
           component: divider
           props: {}
-        - id: split_8166
+        - id: split_10224
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8165
+            - id: stack_10223
               component: stack
               props:
                 gap: 20
@@ -87,7 +87,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: exchange_rates
-            - id: section_8164
+            - id: section_10222
               component: section
               props: {}
               surface: false
@@ -108,16 +108,16 @@ page:
                   sizeKey: help_size_eur_cloud_transaction
                   collapsedKey: help_eur_cloud_transaction
               children:
-                - id: heading_8161
+                - id: heading_10219
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8162
+                - id: paragraph_10220
                   component: paragraph
                   props:
                     text: Euro cloud services · €29.00
-                - id: button_8155
+                - id: button_10213
                   component: button
                   props:
                     label: Ask agent
@@ -128,9 +128,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Euro cloud services · €29.00 · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Euro cloud services · €29.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8163
+                - id: button_10221
                   component: button
                   props:
                     label: Close panel
@@ -144,13 +156,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8168
+        - id: text_10226
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_10227
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8169
+        - id: nav_10228
           component: nav
           props:
             items:
@@ -176,7 +199,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8170
+        - id: nav_10229
           component: nav
           props:
             items:

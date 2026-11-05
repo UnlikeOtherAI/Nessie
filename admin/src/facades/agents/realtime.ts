@@ -219,6 +219,8 @@ export const useAgentRealtime = (input: {
       void queryClient.invalidateQueries({ queryKey: taskKeys.epicTickets(message.data.taskId) })
       void queryClient.invalidateQueries({ queryKey: taskKeys.comments(message.data.taskId) })
       void queryClient.invalidateQueries({ queryKey: taskKeys.attachments(message.data.taskId) })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.documents(message.data.taskId) })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.documentLinks(message.data.taskId) })
       void queryClient.invalidateQueries({ queryKey: taskKeys.presented(message.data.taskId) })
       void queryClient.invalidateQueries({
         queryKey: taskKeys.forProject(message.data.projectId),

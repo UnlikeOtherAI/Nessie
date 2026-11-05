@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4521
+        - id: row_6353
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4519
+            - id: button_6351
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_4520
+            - id: icon_6352
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4518
+            - id: heading_6350
               component: heading
               props:
                 text: Transfer between accounts
                 level: 1
-            - id: button_4517
+            - id: button_6349
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transfer_new
-        - id: divider_4528
+        - id: divider_6360
           component: divider
           props: {}
-        - id: split_4527
+        - id: split_6359
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4526
+            - id: stack_6358
               component: stack
               props:
                 gap: 20
@@ -140,7 +140,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transfer_confirm
-            - id: section_4525
+            - id: section_6357
               component: section
               props: {}
               surface: false
@@ -161,16 +161,16 @@ page:
                   sizeKey: help_size_transfer_new
                   collapsedKey: help_transfer_new
               children:
-                - id: heading_4522
+                - id: heading_6354
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4523
+                - id: paragraph_6355
                   component: paragraph
                   props:
                     text: Transfer between accounts
-                - id: button_4516
+                - id: button_6348
                   component: button
                   props:
                     label: Ask agent
@@ -181,9 +181,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Transfer between accounts · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Transfer between accounts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4524
+                - id: button_6356
                   component: button
                   props:
                     label: Close panel
@@ -197,13 +209,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4529
+        - id: text_6361
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_6362
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4530
+        - id: nav_6363
           component: nav
           props:
             items:
@@ -229,7 +252,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4531
+        - id: nav_6364
           component: nav
           props:
             items:

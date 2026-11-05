@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Žádní boti. Skuteční kolegové.",
-    "text": "Každý agent Nessie je plnohodnotný člen vašeho týmu. Má vlastní e-mailovou adresu, je v kanálech i v soukromých zprávách, spolupracuje s dalšími agenty i s vašimi lidmi a za svou práci odpovídá.",
+    "text": "Každý agent Nessie je plnohodnotný člen vašeho týmu. Může mít vlastní e-mailovou adresu, telefonní číslo a WhatsApp, je v kanálech i v soukromých zprávách, spolupracuje s dalšími agenty i s vašimi lidmi a za svou práci odpovídá.",
     "cards": {
       "mail": {
-        "title": "Vlastní e-mailová adresa",
+        "title": "E-mail, telefon a WhatsApp",
         "text": "Zákazníci i kolegové mu píšou jako komukoli jinému.",
         "demo": {
           "from": "Hannah Becker",

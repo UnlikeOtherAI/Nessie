@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11638
+        - id: row_17609
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_11637
+            - id: icon_17608
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11636
+            - id: heading_17607
               component: heading
               props:
                 text: Your access changed
                 level: 1
               size:
                 width: 240
-        - id: divider_11641
+        - id: divider_17612
           component: divider
           props: {}
         - id: alert_2438
@@ -69,12 +69,3 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_permitted_teams
-            - id: button_1743
-              component: button
-              props:
-                label: Return to Clients
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_clients

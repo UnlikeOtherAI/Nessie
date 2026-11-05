@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7984
+        - id: row_10031
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7982
+            - id: button_10029
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_7983
+            - id: icon_10030
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7981
+            - id: heading_10028
               component: heading
               props:
                 text: No matching transactions
                 level: 1
-            - id: button_7980
+            - id: button_10027
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions_no_matches
-        - id: divider_7991
+        - id: divider_10038
           component: divider
           props: {}
-        - id: split_7990
+        - id: split_10037
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7989
+            - id: stack_10036
               component: stack
               props:
                 gap: 20
@@ -87,7 +87,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transactions
-            - id: section_7988
+            - id: section_10035
               component: section
               props: {}
               surface: false
@@ -108,16 +108,16 @@ page:
                   sizeKey: help_size_transactions_no_matches
                   collapsedKey: help_transactions_no_matches
               children:
-                - id: heading_7985
+                - id: heading_10032
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7986
+                - id: paragraph_10033
                   component: paragraph
                   props:
                     text: No matching transactions
-                - id: button_7979
+                - id: button_10026
                   component: button
                   props:
                     label: Ask agent
@@ -128,9 +128,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: No matching transactions · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: No matching transactions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7987
+                - id: button_10034
                   component: button
                   props:
                     label: Close panel
@@ -144,13 +156,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7992
+        - id: text_10039
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_10040
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7993
+        - id: nav_10041
           component: nav
           props:
             items:
@@ -176,7 +199,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7994
+        - id: nav_10042
           component: nav
           props:
             items:

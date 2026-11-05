@@ -44,10 +44,10 @@
   },
   "aiBand": {
     "title": "Ne boti. Pravi sodelavci.",
-    "text": "Vsak agent Nessie je polnopraven član vaše ekipe. Ima svoj e-poštni naslov, je v kanalih in neposrednih sporočilih, dela z drugimi agenti in z vašimi ljudmi ter odgovarja za to, kar naredi.",
+    "text": "Vsak agent Nessie je polnopraven član vaše ekipe. Lahko ima svoj e-poštni naslov, telefonsko številko in WhatsApp, je v kanalih in neposrednih sporočilih, dela z drugimi agenti in z vašimi ljudmi ter odgovarja za to, kar naredi.",
     "cards": {
       "mail": {
-        "title": "Lasten e-poštni naslov",
+        "title": "E-pošta, telefon in WhatsApp",
         "text": "Stranke in sodelavci mu pišejo kot vsakomur drugemu.",
         "demo": {
           "from": "Hannah Becker",

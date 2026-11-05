@@ -149,3 +149,24 @@ the first two after deployment; no native source or installation changed.
 
 Phone folder toolbars use the active folder after Back, preserving the shared
 New and Upload actions alongside the wireframe creation doorway.
+
+## File menu and reusable modules
+
+The package row expands into its logical YAML files in the shared Documents
+tree and project Docs menu. The reading pane has no page dropdown. Columns
+view and standalone windows reuse the package file list; phones open it through
+the Files action. The selected file is scoped to the package in the URL, and
+wireframe links and presence links select that same file.
+
+New packages include `content/components/footer.yaml`, shown under Components.
+The root `components.yaml` imports it through the existing wireframes engine
+namespace format. The browser and filesystem adapters share import traversal,
+cycle detection and conflict handling. Validation checks raw YAML before imports
+and bounds resolved expansion before rendering. Legacy inline definitions remain
+valid. Pages and component modules preview through that same engine; other
+package configuration files display their source.
+
+The `wireframe-authoring` platform skill is seeded as an unpublished draft with
+Available as its default mode. After ordinary Check content and Publish, its
+metadata is discoverable; bodies load only on demand. The designer enables the
+existing read-only skill tools. Permissions and explicit exclusions still apply.
