@@ -220,7 +220,7 @@ export const CreateKnowledgePageBodySchema = OptionalScopeSchema.extend({
   // here would be a page with no version and no attachment. A folder carries
   // no body, bodyRef, changeComment or labels-on-a-version — the provider
   // refuses content on one rather than dropping it.
-  kind: z.enum(['document', 'folder']).optional(),
+  kind: z.enum(['document', 'folder', 'package']).optional(),
   summary: z.string().max(2000).nullable().optional(),
   metadata: JsonRecordSchema.nullable().optional(),
   parentPageId: UuidSchema.nullable().optional(),

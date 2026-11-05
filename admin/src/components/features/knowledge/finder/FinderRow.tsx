@@ -102,7 +102,7 @@ export type FinderRowProps = {
    * column spreads one bag rather than threading two unrelated props.
    */
   rename?: FinderRowRename
-  kind?: 'folder' | 'document' | 'file' | 'spreadsheet' | 'space' | 'virtual' | 'link'
+  kind?: 'folder' | 'document' | 'file' | 'spreadsheet' | 'package' | 'space' | 'virtual' | 'link'
   selected?: boolean
   /** Published is the quiet default; drafts carry a visible status cue. */
   status?: 'draft' | 'published' | 'archived'
@@ -140,7 +140,7 @@ export type FinderRowProps = {
  */
 export type FinderOpenGesture = 'single' | 'double'
 
-const DOCUMENT_KINDS: readonly FinderRowProps['kind'][] = ['document', 'file', 'spreadsheet']
+const DOCUMENT_KINDS: readonly FinderRowProps['kind'][] = ['document', 'file', 'spreadsheet', 'package']
 
 export const finderRowOpenGesture = (
   kind: FinderRowProps['kind'],

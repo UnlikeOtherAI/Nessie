@@ -22,8 +22,13 @@ import type { RouteDeps } from './types.js'
  *   versions without the writer, so a copy opens no window.
  */
 export const apiKnowledgeProviderOptions = (
-  deps: Pick<RouteDeps, 'fileService' | 'sharedModelClient'>,
+  deps: Pick<RouteDeps, 'fileService' | 'sharedModelClient' | 'realtimeHub'>,
 ): NativeKnowledgeProviderOptions => ({
+  onPackageChanged: async event => {
+    await deps.realtimeHub.publishDocumentEphemeral(event.pageId, event.organizationId, 'package.changed', {
+      pageId: event.pageId, revision: event.revision,
+    })
+  },
   readMarkdownAttachment: async (attachmentId, organizationId) => {
     const opened = await deps.fileService.openStream(attachmentId, organizationId)
     return opened?.stream ?? null
