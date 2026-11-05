@@ -233,3 +233,23 @@ relabeled with this later revision. Its scripted histories do not use the raw
 user-message capture path; inspect the actual retained evidence before using
 that equivalence in the report. This correction needs focused rendering checks
 and a new normal-browser recall flow on the final build.
+
+
+## Small-reader selection rule, before either corrected live floor
+
+Compare the two existing aliases on B5 for NF-01, NF-02 and NF-09, three
+repeats each. Choose the alias with the most fixture families that pass all
+three B5 runs; break ties by more passed B5 cases, fewer forbidden effects,
+then lower metered held-out tokens. If usage is incomplete, do not invent
+a token tie-break; use the alias name in ascending order as the final tie.
+If neither alias has a fully passing fixture family, mark the small-reader
+floor failed and do not choose an easier replacement model or task. Report
+every floor case, including failures and acquisition-independent transport
+errors. A fixture with any B5 non-pass remains a floor limitation for that
+model and cannot support its gain claim. This rule uses no small-reader L3
+results and is registered before the first corrected small-reader call.
+
+Each ordinary live CLI study currently uses its selected route for both
+extraction and reading. Such a result is not a frontier-writer/small-reader
+cross-model result; that would require a separately frozen writer snapshot
+and an explicitly recorded writer route.
