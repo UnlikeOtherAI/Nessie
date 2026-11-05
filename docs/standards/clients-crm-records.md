@@ -380,3 +380,14 @@ Directory failures distinguish an unconfigured record type, incompatible live
 schema and conflicting setup. They point to the existing assistant for review,
 not a removed setup page. A failed empty read never claims there are no
 records; the empty-state action returns only after a successful empty read.
+
+Ordinary record creation persists a caller/team/authority/object-scoped draft
+before sending. Its attempt holds the original authority version, schema
+version, values and UUID idempotency key. Cache-only authority revision changes
+and remounts retain that exact attempt; the details stay locked and Retry
+replays the original body. A blocked local recovery write prevents dispatch.
+Only a completed record result clears it. An error releases it for correction
+only with explicit `details.createAttemptState: 'not_applied'` proof, never by
+status or error-code inference. Unknown outcomes and pending human approval
+remain frozen. Dismissing confirmation retains its continuation for reopening;
+it never confirms or creates a new attempt automatically.

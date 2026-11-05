@@ -103,7 +103,7 @@ export const CreateCrmRecordBody = ({
               schema ? (
                 <div className={formClassName}>
                 <CreateCrmRecordForm
-                  key={`${identity}:${schema.authorityId}:${schema.authorityVersion}:${schema.objectId}:${context?.key ?? 'global'}`}
+                  key={`${identity}:${schema.provider}:${schema.teamId}:${schema.kind}:${schema.authorityId}:${schema.objectId}:${context?.key ?? 'global'}`}
                   beforeActions={beforeActions}
                   draftContext={context?.key}
                   formId={formId}
