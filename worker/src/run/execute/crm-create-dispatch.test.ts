@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { clientsRecordCreateArgumentsHash } from '@nessie/runtime'
+import { canonicalClientsManagement } from './clients-write-target.js'
 import { createToolEffectLedger } from './tool-effect-ledger.js'
 
 test('a CRM create seals exact canonical arguments in its committed server dispatch before execution', async () => {
@@ -19,13 +20,17 @@ test('a CRM create seals exact canonical arguments in its committed server dispa
     },
   } }
   const args = { action: 'create', object: { kind: 'businesses' }, record: { authorityVersion: 'v1',
-    schemaVersion: 's1', values: { name: 'Café z fotky' } } }
+    schemaVersion: 'nessie_crm_revision_6c1234f93521b86e87405d79a0536c182edf40b213673d5829aec1f570c98a62',
+    values: { name: 'Café z fotky' } } }
+  const canonical = canonicalClientsManagement('clients_crm_record_write', args).input
   let calls = 0
   const ledger = createToolEffectLedger(prisma as never, { runId: 'run-1', normalizeToolName: name => name,
     isExternalDispatch: () => false }, { executeTool: async toolName => {
     calls += 1
     assert.equal(rows.get('provider-call')?.state, 'dispatched')
-    assert.equal(rows.get('provider-call')?.argumentsHash, clientsRecordCreateArgumentsHash(args))
+    assert.equal(rows.get('provider-call')?.argumentsHash, clientsRecordCreateArgumentsHash(canonical),
+      'the API verifies the decoded canonical body, not its model-facing revision reference')
+    assert.notEqual(rows.get('provider-call')?.argumentsHash, clientsRecordCreateArgumentsHash(args))
     return { inputSummary: '', output: 'original result', success: true, toolName }
   } })
   await ledger.executeTool('clients_crm_record_write', args, 'provider-call')
