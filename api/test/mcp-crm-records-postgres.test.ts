@@ -25,7 +25,7 @@ test('the bounded CRM surface exposes typed product actions without native forwa
   assert.ok(tools.some(tool => tool.name === 'nessie_clients_crm_record_update' && tool.effect === 'write'))
 })
 
-dbTest('public MCP edits structured CRM data through the record service, with team, scope and version checks', async t => {
+dbTest('public MCP edits typed records with team, scope and version checks', async t => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   const userId = randomUUID()
