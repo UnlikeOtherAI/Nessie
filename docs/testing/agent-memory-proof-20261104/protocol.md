@@ -207,3 +207,16 @@ or the failed trial. Label captured user messages as statements/requests,
 not verification that a task completed. This is a source-ID check, with no
 additional model inference. The 32c5d three-case round remains selection data
 and its over-budget outcomes stay failed.
+
+## Raw-message inference duplication
+
+The browser trace also showed incoming original messages invoking metadata and
+reasoning models while the agent answered. Index original user messages with
+their verbatim text, embedding and source IDs, without those two generative
+enrichment calls. Explicit conversation-summary captures retain enrichment.
+Existing metadata is preserved, and the post-run consolidation job still
+extracts durable facts, preferences and procedures. Verify both the stored
+source/index and the absence of capture-model invocations in a normal chat;
+report the change in raw-message enrichment rather than claiming its old
+optional fields are still produced. This adds no memory classifier or query
+planning call.

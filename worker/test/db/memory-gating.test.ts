@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { Pool } from 'pg'
+import { captureUserMessageMemory } from '@nessie/memory'
 import { roomShareOf } from '../../src/run/execute/agent-message.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { resolveDisclosureViewer } from '../../src/run/execute/disclosure-viewer.js'
@@ -167,6 +168,28 @@ runDatabaseTest('search bodies enter the applied ledger once; learned indexes do
     assert.doesNotMatch(index, /Body hidden/)
     assert.equal(await prisma.thoughtRecall.count({ where: { thoughtId: id, runId: indexed.run.run.id,
       appliedAt: { not: null } } }), 0)
+  })
+})
+
+runDatabaseTest('raw message capture indexes original text and source without generative enrichment', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const room = devRoom(s)
+    const thread = await prisma.thread.create({ data: { channelId: room.channelId } })
+    const content = `Original spend request ${randomUUID()}; no inferred task completion.`
+    const message = await prisma.message.create({ data: { threadId: thread.id, role: 'user', userId: s.devId, content } })
+    const before = generativeCalls.length
+    const saved = await captureUserMessageMemory({ channelId: room.channelId, content,
+      memoryOrigin: 'user_authored_team_message', messageId: message.id, organizationId: s.organizationId,
+      projectId: s.projectId, teamId: s.teamId, sourceAudience: 'channel', threadId: thread.id, userId: s.devId,
+      actorType: 'user', actorId: s.devId, privateConversationSources: [],
+    }, { modelClient: modelClient as never, pool })
+    assert.equal(generativeCalls.length, before, 'the raw copy needs no metadata or reasoning inference')
+    const row = await prisma.thought.findUniqueOrThrow({ where: { id: saved.id } })
+    assert.equal(row.content, content)
+    assert.deepEqual(row.metadata, { memory_origin: 'user_authored_team_message', source_audience: 'channel',
+      source_channel_id: room.channelId, source_message_id: message.id, source_thread_id: thread.id })
+    const index = await pool.query('SELECT embedding IS NOT NULL AS indexed FROM thoughts WHERE id=$1', [saved.id])
+    assert.equal(index.rows[0]?.indexed, true)
   })
 })
 
