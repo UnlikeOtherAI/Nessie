@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19706
+        - id: row_19708
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19704
+            - id: button_19706
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_locked_transaction
-            - id: icon_19705
+            - id: icon_19707
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19703
+            - id: heading_19705
               component: heading
               props:
                 text: Correct OfficeLab expense
                 level: 1
               size:
                 width: 180
-            - id: button_19702
+            - id: button_19704
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19711
+        - id: divider_19713
           component: divider
           props: {}
         - id: paragraph_3226
@@ -100,13 +100,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19712
+        - id: text_19714
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19713
+        - id: button_19715
           component: button
           props:
             label: Switch team
@@ -117,7 +117,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19714
+        - id: button_19716
           component: button
           props:
             label: Finance menu
@@ -136,16 +136,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19707
+        - id: heading_19709
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19708
+        - id: paragraph_19710
           component: paragraph
           props:
             text: Correct OfficeLab expense
-        - id: button_19701
+        - id: button_19703
           component: button
           props:
             label: Ask agent
@@ -158,7 +158,7 @@ page:
               value: Correct OfficeLab expense · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19709
+        - id: button_19711
           component: button
           props:
             label: Close panel

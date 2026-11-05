@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5450
+        - id: row_5452
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5448
+            - id: button_5450
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_5449
+            - id: icon_5451
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5447
+            - id: heading_5449
               component: heading
               props:
                 text: New transaction
                 level: 1
-            - id: button_5446
+            - id: button_5448
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_new
-        - id: divider_5457
+        - id: divider_5459
           component: divider
           props: {}
-        - id: split_5456
+        - id: split_5458
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5455
+            - id: stack_5457
               component: stack
               props:
                 gap: 20
@@ -232,7 +232,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: new_transaction_evidence
-                - id: paragraph_3708
+                - id: paragraph_3710
                   component: paragraph
                   props:
                     text: No receipt linked. The source document remains in Receipts.
@@ -242,7 +242,7 @@ page:
                       scope: app
                       key: evidence_linked
                       equals: false
-            - id: section_5454
+            - id: section_5456
               component: section
               props: {}
               surface: false
@@ -263,16 +263,16 @@ page:
                   sizeKey: help_size_transaction_new
                   collapsedKey: help_transaction_new
               children:
-                - id: heading_5451
+                - id: heading_5453
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5452
+                - id: paragraph_5454
                   component: paragraph
                   props:
                     text: New transaction
-                - id: button_5445
+                - id: button_5447
                   component: button
                   props:
                     label: Ask agent
@@ -297,7 +297,7 @@ page:
                       value: New transaction · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5453
+                - id: button_5455
                   component: button
                   props:
                     label: Close panel
@@ -311,13 +311,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5458
+        - id: text_5460
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5459
+        - id: button_5461
           component: button
           props:
             label: Switch team
@@ -328,7 +328,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5460
+        - id: nav_5462
           component: nav
           props:
             items:
@@ -354,7 +354,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5461
+        - id: nav_5463
           component: nav
           props:
             items:

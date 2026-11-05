@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19306
+        - id: row_19308
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19304
+            - id: button_19306
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_retail_empty
-            - id: icon_19305
+            - id: icon_19307
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19303
+            - id: heading_19305
               component: heading
               props:
                 text: Accounts · Retail
                 level: 1
               size:
                 width: 180
-        - id: divider_19309
+        - id: divider_19311
           component: divider
           props: {}
         - id: paragraph_3120
@@ -76,7 +76,7 @@ page:
               scope: app
               key: retail_setup_done
               equals: false
-        - id: paragraph_3602
+        - id: paragraph_3604
           component: paragraph
           props:
             text: Retail Finance is configured. Only Retail data is shown.
@@ -86,7 +86,7 @@ page:
               scope: app
               key: retail_setup_done
               equals: true
-        - id: button_3628
+        - id: button_3630
           component: button
           props:
             label: Open Retail account
@@ -101,7 +101,7 @@ page:
               scope: app
               key: retail_setup_done
               equals: true
-        - id: button_3629
+        - id: button_3631
           component: button
           props:
             label: Add Retail account
@@ -119,13 +119,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19310
+        - id: text_19312
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_19311
+        - id: button_19313
           component: button
           props:
             label: Switch team
@@ -136,7 +136,7 @@ page:
               targetRoute: m_retail_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19312
+        - id: button_19314
           component: button
           props:
             label: Finance menu

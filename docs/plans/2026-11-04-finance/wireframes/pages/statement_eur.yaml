@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7899
+        - id: row_7901
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7897
+            - id: button_7899
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_eur
-            - id: icon_7898
+            - id: icon_7900
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7896
+            - id: heading_7898
               component: heading
               props:
                 text: Euro account · Statement to 3 November
                 level: 1
-            - id: button_7895
+            - id: button_7897
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_statement_eur
-        - id: divider_7906
+        - id: divider_7908
           component: divider
           props: {}
-        - id: split_7905
+        - id: split_7907
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7904
+            - id: stack_7906
               component: stack
               props:
                 gap: 20
@@ -86,7 +86,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account_eur
-            - id: section_7903
+            - id: section_7905
               component: section
               props: {}
               surface: false
@@ -107,16 +107,16 @@ page:
                   sizeKey: help_size_statement_eur
                   collapsedKey: help_statement_eur
               children:
-                - id: heading_7900
+                - id: heading_7902
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7901
+                - id: paragraph_7903
                   component: paragraph
                   props:
                     text: Euro account · Statement to 3 November
-                - id: button_7894
+                - id: button_7896
                   component: button
                   props:
                     label: Ask agent
@@ -141,7 +141,7 @@ page:
                       value: Euro account · Statement to 3 November · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7902
+                - id: button_7904
                   component: button
                   props:
                     label: Close panel
@@ -155,13 +155,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7907
+        - id: text_7909
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7908
+        - id: button_7910
           component: button
           props:
             label: Switch team
@@ -172,7 +172,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7909
+        - id: nav_7911
           component: nav
           props:
             items:
@@ -198,7 +198,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7910
+        - id: nav_7912
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19538
+        - id: row_19540
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19536
+            - id: button_19538
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_send
-            - id: icon_19537
+            - id: icon_19539
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19535
+            - id: heading_19537
               component: heading
               props:
                 text: Reconnect Studio mailbox for INV-015
                 level: 1
               size:
                 width: 180
-        - id: divider_19541
+        - id: divider_19543
           component: divider
           props: {}
         - id: paragraph_3177
@@ -69,13 +69,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19542
+        - id: text_19544
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19543
+        - id: button_19545
           component: button
           props:
             label: Switch team
@@ -86,7 +86,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19544
+        - id: button_19546
           component: button
           props:
             label: Finance menu

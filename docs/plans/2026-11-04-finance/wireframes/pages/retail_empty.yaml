@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8124
+        - id: row_8126
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_8123
+            - id: icon_8125
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8122
+            - id: heading_8124
               component: heading
               props:
                 text: Finance · Retail team
                 level: 1
-            - id: button_8121
+            - id: button_8123
               component: button
               props:
                 label: Help
@@ -46,15 +46,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_retail_empty
-        - id: divider_8131
+        - id: divider_8133
           component: divider
           props: {}
-        - id: split_8130
+        - id: split_8132
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8129
+            - id: stack_8131
               component: stack
               props:
                 gap: 20
@@ -96,7 +96,7 @@ page:
                       scope: app
                       key: retail_setup_done
                       equals: false
-                - id: paragraph_3599
+                - id: paragraph_3601
                   component: paragraph
                   props:
                     text: Retail Finance is configured. Only Retail data is shown.
@@ -106,7 +106,7 @@ page:
                       scope: app
                       key: retail_setup_done
                       equals: true
-                - id: button_3626
+                - id: button_3628
                   component: button
                   props:
                     label: Open Retail account
@@ -121,7 +121,7 @@ page:
                       scope: app
                       key: retail_setup_done
                       equals: true
-                - id: button_3627
+                - id: button_3629
                   component: button
                   props:
                     label: Add Retail account
@@ -136,7 +136,7 @@ page:
                       scope: app
                       key: retail_setup_done
                       equals: true
-            - id: section_8128
+            - id: section_8130
               component: section
               props: {}
               surface: false
@@ -157,16 +157,16 @@ page:
                   sizeKey: help_size_retail_empty
                   collapsedKey: help_retail_empty
               children:
-                - id: heading_8125
+                - id: heading_8127
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_8126
+                - id: paragraph_8128
                   component: paragraph
                   props:
                     text: You are viewing the Retail team. Its Finance records are separate from Studio.
-                - id: button_8127
+                - id: button_8129
                   component: button
                   props:
                     label: Close panel
@@ -180,13 +180,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8132
+        - id: text_8134
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_8133
+        - id: button_8135
           component: button
           props:
             label: Switch team
@@ -197,7 +197,7 @@ page:
               targetRoute: retail_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8134
+        - id: nav_8136
           component: nav
           props:
             items:
@@ -223,7 +223,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8135
+        - id: nav_8137
           component: nav
           props:
             items:

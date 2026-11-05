@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13103
+        - id: row_13105
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13101
+            - id: button_13103
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13102
+            - id: icon_13104
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13100
+            - id: heading_13102
               component: heading
               props:
                 text: Invoices · review 5
                 level: 1
-        - id: divider_13106
+        - id: divider_13108
           component: divider
           props: {}
-        - id: button_4033
+        - id: button_4035
           component: button
           props:
             label: Review new refund
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: paid_refund_new
-        - id: button_4034
+        - id: button_4036
           component: button
           props:
             label: INV-014 · refund recorded
@@ -70,7 +70,7 @@ page:
               value: true
             - type: navigation
               targetRoute: paid_refund_done
-        - id: button_4035
+        - id: button_4037
           component: button
           props:
             label: Link existing Oak refund
@@ -79,7 +79,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: customer_refund_existing
-        - id: button_4036
+        - id: button_4038
           component: button
           props:
             label: INV-015 · edit Printed handbook
@@ -88,7 +88,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_remainder_edit
-        - id: button_4037
+        - id: button_4039
           component: button
           props:
             label: INV-015 · remaining-line draft
@@ -97,7 +97,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_remainder_draft
-        - id: button_4038
+        - id: button_4040
           component: button
           props:
             label: Issue remaining-line INV-015?
@@ -106,7 +106,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_remainder_issue
-        - id: button_4039
+        - id: button_4041
           component: button
           props:
             label: INV-015 · issued · £60.00
@@ -115,7 +115,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_remainder_issued
-        - id: button_4040
+        - id: button_4042
           component: button
           props:
             label: Send remaining-line INV-015
@@ -124,7 +124,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_remainder_send
-        - id: button_4041
+        - id: button_4043
           component: button
           props:
             label: INV-015 · sent · £60.00
@@ -133,7 +133,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_remainder_sent
-        - id: button_4042
+        - id: button_4044
           component: button
           props:
             label: INV-015.pdf · £60.00
@@ -142,7 +142,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_remainder_pdf
-        - id: button_4043
+        - id: button_4045
           component: button
           props:
             label: Payment · remaining-line INV-015
@@ -151,7 +151,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_remainder_payment
-        - id: button_4044
+        - id: button_4046
           component: button
           props:
             label: Review £60.00 incoming entry

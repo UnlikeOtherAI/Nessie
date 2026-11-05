@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16322
+        - id: row_16324
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16320
+            - id: button_16322
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_export_done
-            - id: icon_16321
+            - id: icon_16323
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16319
+            - id: heading_16321
               component: heading
               props:
                 text: Attachment preview
                 level: 1
               size:
                 width: 180
-        - id: divider_16325
+        - id: divider_16327
           component: divider
           props: {}
         - id: paragraph_1694
@@ -60,7 +60,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_16333
+            - id: section_16335
               component: section
               props:
                 title: ""
@@ -69,35 +69,35 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_16326
-                  component: paragraph
-                  props:
-                    text: "Supplier: Harbour Cafe"
-                - id: paragraph_16327
-                  component: paragraph
-                  props:
-                    text: "Date: 1 Nov"
                 - id: paragraph_16328
                   component: paragraph
                   props:
-                    text: "Reference: HC-018"
+                    text: "Supplier: Harbour Cafe"
                 - id: paragraph_16329
                   component: paragraph
                   props:
-                    text: "Net: 20.50"
+                    text: "Date: 1 Nov"
                 - id: paragraph_16330
                   component: paragraph
                   props:
-                    text: "Tax: 4.10"
+                    text: "Reference: HC-018"
                 - id: paragraph_16331
                   component: paragraph
                   props:
-                    text: "Total: 24.60"
+                    text: "Net: 20.50"
                 - id: paragraph_16332
                   component: paragraph
                   props:
+                    text: "Tax: 4.10"
+                - id: paragraph_16333
+                  component: paragraph
+                  props:
+                    text: "Total: 24.60"
+                - id: paragraph_16334
+                  component: paragraph
+                  props:
                     text: "Currency: GBP"
-            - id: section_16341
+            - id: section_16343
               component: section
               props:
                 title: ""
@@ -106,31 +106,31 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_16334
-                  component: paragraph
-                  props:
-                    text: "Supplier: OfficeLab"
-                - id: paragraph_16335
-                  component: paragraph
-                  props:
-                    text: "Date: 2 Nov"
                 - id: paragraph_16336
                   component: paragraph
                   props:
-                    text: "Reference: OL-1082"
+                    text: "Supplier: OfficeLab"
                 - id: paragraph_16337
                   component: paragraph
                   props:
-                    text: "Net: 100.00"
+                    text: "Date: 2 Nov"
                 - id: paragraph_16338
                   component: paragraph
                   props:
-                    text: "Tax: 20.00"
+                    text: "Reference: OL-1082"
                 - id: paragraph_16339
                   component: paragraph
                   props:
-                    text: "Total: 120.00"
+                    text: "Net: 100.00"
                 - id: paragraph_16340
+                  component: paragraph
+                  props:
+                    text: "Tax: 20.00"
+                - id: paragraph_16341
+                  component: paragraph
+                  props:
+                    text: "Total: 120.00"
+                - id: paragraph_16342
                   component: paragraph
                   props:
                     text: "Currency: GBP"
@@ -162,13 +162,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16342
+        - id: text_16344
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16343
+        - id: button_16345
           component: button
           props:
             label: Switch team
@@ -179,7 +179,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16344
+        - id: button_16346
           component: button
           props:
             label: Finance menu

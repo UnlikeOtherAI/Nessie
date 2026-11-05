@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12178
+        - id: row_12180
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12176
+            - id: button_12178
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: eurotrain_conflict
-            - id: icon_12177
+            - id: icon_12179
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12175
+            - id: heading_12177
               component: heading
               props:
                 text: Eurotrain · latest version
                 level: 1
-            - id: button_12174
+            - id: button_12176
               component: button
               props:
                 label: Chat
@@ -55,31 +55,31 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_eurotrain_latest
-        - id: divider_12185
+        - id: divider_12187
           component: divider
           props: {}
-        - id: split_12184
+        - id: split_12186
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12183
+            - id: stack_12185
               component: stack
               props:
                 gap: 20
               children:
-                - id: badge_3491
+                - id: badge_3492
                   component: badge
                   props:
                     text: Needs review
                     variant: outline
-                - id: paragraph_3492
+                - id: paragraph_3493
                   component: paragraph
                   props:
                     text: >-
                       ET-432 · €49.00 EUR · tags: Travel, Client visit. The latest revision is retained; no
                       GBP value was substituted.
-                - id: button_3493
+                - id: button_3494
                   component: button
                   props:
                     label: Continue reviewing Eurotrain
@@ -88,7 +88,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: receipt_fx
-            - id: section_12182
+            - id: section_12184
               component: section
               props: {}
               surface: false
@@ -109,16 +109,16 @@ page:
                   sizeKey: help_size_eurotrain_latest
                   collapsedKey: help_eurotrain_latest
               children:
-                - id: heading_12179
+                - id: heading_12181
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12180
+                - id: paragraph_12182
                   component: paragraph
                   props:
                     text: Eurotrain · latest version
-                - id: button_12173
+                - id: button_12175
                   component: button
                   props:
                     label: Ask agent
@@ -143,7 +143,7 @@ page:
                       value: Eurotrain · latest version · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12181
+                - id: button_12183
                   component: button
                   props:
                     label: Close panel
@@ -157,13 +157,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12186
+        - id: text_12188
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12187
+        - id: button_12189
           component: button
           props:
             label: Switch team
@@ -174,7 +174,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12188
+        - id: nav_12190
           component: nav
           props:
             items:
@@ -200,7 +200,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12189
+        - id: nav_12191
           component: nav
           props:
             items:

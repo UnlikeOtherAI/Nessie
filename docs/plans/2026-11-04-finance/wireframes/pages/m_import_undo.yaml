@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15653
+        - id: row_15655
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15651
+            - id: button_15653
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_result
-            - id: icon_15652
+            - id: icon_15654
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15650
+            - id: heading_15652
               component: heading
               props:
                 text: Undo statement import
                 level: 1
               size:
                 width: 180
-            - id: button_15649
+            - id: button_15651
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15661
+        - id: divider_15663
           component: divider
           props: {}
         - id: alert_1287
@@ -138,13 +138,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15662
+        - id: text_15664
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15663
+        - id: button_15665
           component: button
           props:
             label: Switch team
@@ -155,7 +155,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15664
+        - id: button_15666
           component: button
           props:
             label: Finance menu
@@ -174,31 +174,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_15654
+        - id: heading_15656
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15655
+        - id: paragraph_15657
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_15656
+        - id: divider_15658
           component: divider
           props: {}
-        - id: heading_15657
+        - id: heading_15659
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15658
+        - id: paragraph_15660
           component: paragraph
           props:
             text: Undo statement import
-        - id: button_15648
+        - id: button_15650
           component: button
           props:
             label: Ask agent
@@ -211,7 +211,7 @@ page:
               value: Undo statement import · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15659
+        - id: button_15661
           component: button
           props:
             label: Close panel

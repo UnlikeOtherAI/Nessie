@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18268
+        - id: row_18270
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18266
+            - id: button_18268
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_overdue
-            - id: icon_18267
+            - id: icon_18269
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18265
+            - id: heading_18267
               component: heading
               props:
                 text: Review reminder · INV-013
                 level: 1
               size:
                 width: 180
-        - id: divider_18271
+        - id: divider_18273
           component: divider
           props: {}
         - id: paragraph_2458
@@ -102,10 +102,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_overdue
-        - id: divider_18272
+        - id: divider_18274
           component: divider
           props: {}
-        - id: section_18275
+        - id: section_18277
           component: section
           props:
             title: "Prototype only: show another state"
@@ -114,7 +114,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_18273
+            - id: button_18275
               component: button
               props:
                 label: Delivery response lost
@@ -123,7 +123,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reminder_uncertain
-            - id: button_18274
+            - id: button_18276
               component: button
               props:
                 label: Mailbox access rejected
@@ -135,13 +135,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18276
+        - id: text_18278
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18277
+        - id: button_18279
           component: button
           props:
             label: Switch team
@@ -152,7 +152,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18278
+        - id: button_18280
           component: button
           props:
             label: Finance menu

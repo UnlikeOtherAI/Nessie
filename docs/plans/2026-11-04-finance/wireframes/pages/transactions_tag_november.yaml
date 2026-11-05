@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12246
+        - id: row_12248
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12244
+            - id: button_12246
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: tags
-            - id: icon_12245
+            - id: icon_12247
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12243
+            - id: heading_12245
               component: heading
               props:
                 text: November · tagged transactions
                 level: 1
-            - id: button_12242
+            - id: button_12244
               component: button
               props:
                 label: Chat
@@ -55,24 +55,24 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions_tag_november
-        - id: divider_12253
+        - id: divider_12255
           component: divider
           props: {}
-        - id: split_12252
+        - id: split_12254
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12251
+            - id: stack_12253
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3522
+                - id: paragraph_3523
                   component: paragraph
                   props:
                     text: "Tag: November · actual recorded movements only; unlinked receipts are excluded."
-                - id: section_3528
+                - id: section_3529
                   component: section
                   props: {}
                   surface: false
@@ -85,31 +85,31 @@ page:
                     - type: navigation
                       targetRoute: tag_november_transaction
                   children:
-                    - id: stack_3525
+                    - id: stack_3526
                       component: stack
                       props:
                         gap: 4
                       size:
                         width: 100%
                       children:
-                        - id: text_3523
+                        - id: text_3524
                           component: text
                           props:
                             text: OfficeLab OL-1082
-                        - id: text_3524
+                        - id: text_3525
                           component: text
                           props:
                             text: 2 Nov · Main account
                             variant: meta
-                    - id: text_3526
+                    - id: text_3527
                       component: text
                       props:
                         text: −£120.00 GBP
-                    - id: icon_3527
+                    - id: icon_3528
                       component: icon
                       props:
                         name: chevron-right
-                - id: section_3534
+                - id: section_3535
                   component: section
                   props: {}
                   surface: false
@@ -122,31 +122,31 @@ page:
                     - type: navigation
                       targetRoute: tag_november_harbour_transaction
                   children:
-                    - id: stack_3531
+                    - id: stack_3532
                       component: stack
                       props:
                         gap: 4
                       size:
                         width: 100%
                       children:
-                        - id: text_3529
+                        - id: text_3530
                           component: text
                           props:
                             text: Harbour Cafe
-                        - id: text_3530
+                        - id: text_3531
                           component: text
                           props:
                             text: 1 Nov · Company card
                             variant: meta
-                    - id: text_3532
+                    - id: text_3533
                       component: text
                       props:
                         text: −£24.60 GBP
-                    - id: icon_3533
+                    - id: icon_3534
                       component: icon
                       props:
                         name: chevron-right
-                - id: button_3535
+                - id: button_3536
                   component: button
                   props:
                     label: Back to tags
@@ -155,7 +155,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: tags
-            - id: section_12250
+            - id: section_12252
               component: section
               props: {}
               surface: false
@@ -176,16 +176,16 @@ page:
                   sizeKey: help_size_transactions_tag_november
                   collapsedKey: help_transactions_tag_november
               children:
-                - id: heading_12247
+                - id: heading_12249
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12248
+                - id: paragraph_12250
                   component: paragraph
                   props:
                     text: November · tagged transactions
-                - id: button_12241
+                - id: button_12243
                   component: button
                   props:
                     label: Ask agent
@@ -210,7 +210,7 @@ page:
                       value: November · tagged transactions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12249
+                - id: button_12251
                   component: button
                   props:
                     label: Close panel
@@ -224,13 +224,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12254
+        - id: text_12256
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12255
+        - id: button_12257
           component: button
           props:
             label: Switch team
@@ -241,7 +241,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12256
+        - id: nav_12258
           component: nav
           props:
             items:
@@ -267,7 +267,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12257
+        - id: nav_12259
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20925
+        - id: row_20927
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20923
+            - id: button_20925
               component: button
               props:
                 label: Back
@@ -36,30 +36,30 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_retail_configured
-            - id: icon_20924
+            - id: icon_20926
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20922
+            - id: heading_20924
               component: heading
               props:
                 text: Add Retail receipt
                 level: 1
               size:
                 width: 180
-        - id: divider_20928
+        - id: divider_20930
           component: divider
           props: {}
-        - id: paragraph_3617
+        - id: paragraph_3619
           component: paragraph
           props:
             text: "Selected team: Retail. Sample file: Retail-parking.jpg. This upload belongs only to Retail."
-        - id: upload_3618
+        - id: upload_3620
           component: upload
           props:
             label: Choose Retail original
-        - id: button_3619
+        - id: button_3621
           component: button
           props:
             label: Upload Retail sample
@@ -71,13 +71,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20929
+        - id: text_20931
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_20930
+        - id: button_20932
           component: button
           props:
             label: Switch team
@@ -88,7 +88,7 @@ page:
               targetRoute: m_retail_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20931
+        - id: button_20933
           component: button
           props:
             label: Finance menu

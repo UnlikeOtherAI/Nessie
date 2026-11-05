@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16011
+        - id: row_16013
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16009
+            - id: button_16011
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_category_edit
-            - id: icon_16010
+            - id: icon_16012
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16008
+            - id: heading_16010
               component: heading
               props:
                 text: Archive Office supplies?
                 level: 1
               size:
                 width: 180
-            - id: button_16007
+            - id: button_16009
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16016
+        - id: divider_16018
           component: divider
           props: {}
         - id: paragraph_1502
@@ -100,13 +100,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16017
+        - id: text_16019
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16018
+        - id: button_16020
           component: button
           props:
             label: Switch team
@@ -117,7 +117,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16019
+        - id: button_16021
           component: button
           props:
             label: Finance menu
@@ -136,16 +136,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_16012
+        - id: heading_16014
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16013
+        - id: paragraph_16015
           component: paragraph
           props:
             text: Archive Office supplies?
-        - id: button_16006
+        - id: button_16008
           component: button
           props:
             label: Ask agent
@@ -158,7 +158,7 @@ page:
               value: Archive Office supplies? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16014
+        - id: button_16016
           component: button
           props:
             label: Close panel

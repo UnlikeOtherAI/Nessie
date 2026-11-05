@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21572
+        - id: row_21574
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21570
+            - id: button_21572
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_21571
+            - id: icon_21573
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21569
+            - id: heading_21571
               component: heading
               props:
                 text: Invoices · review 2
                 level: 1
               size:
                 width: 180
-        - id: divider_21575
+        - id: divider_21577
           component: divider
           props: {}
-        - id: button_3994
+        - id: button_3996
           component: button
           props:
             label: Credit or cancel invoice
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_cancel
-        - id: button_3995
+        - id: button_3997
           component: button
           props:
             label: Credit INV-014
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_credit
-        - id: button_3996
+        - id: button_3998
           component: button
           props:
             label: INV-014 · history
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_history
-        - id: button_3997
+        - id: button_3999
           component: button
           props:
             label: Record payment · INV-015
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_payment_new_015
-        - id: button_3998
+        - id: button_4000
           component: button
           props:
             label: INV-015 · paid
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_015_paid
-        - id: button_3999
+        - id: button_4001
           component: button
           props:
             label: Credit note · INV-014
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_credit_review
-        - id: button_4000
+        - id: button_4002
           component: button
           props:
             label: INV-014 · credited
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_credited
-        - id: button_4001
+        - id: button_4003
           component: button
           props:
             label: Cancel INV-015?
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_015_cancel
-        - id: button_4002
+        - id: button_4004
           component: button
           props:
             label: INV-015 · cancelled
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_015_cancelled
-        - id: button_4003
+        - id: button_4005
           component: button
           props:
             label: Choose incoming transaction
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_payment_pick
-        - id: button_4004
+        - id: button_4006
           component: button
           props:
             label: Allocate £750.00 to INV-014?
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_payment_link_confirm
-        - id: button_4005
+        - id: button_4007
           component: button
           props:
             label: Record incoming payment

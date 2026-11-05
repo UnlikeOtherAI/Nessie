@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20823
+        - id: row_20825
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20821
+            - id: button_20823
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_scan_one_page
-            - id: icon_20822
+            - id: icon_20824
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_20820
+            - id: heading_20822
               component: heading
               props:
                 text: OfficeLab · captured receipt
                 level: 1
               size:
                 width: 180
-            - id: button_20819
+            - id: button_20821
               component: button
               props:
                 label: Chat
@@ -57,21 +57,21 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20828
+        - id: divider_20830
           component: divider
           props: {}
-        - id: badge_3578
+        - id: badge_3580
           component: badge
           props:
             text: "{{appState.scan_single_status}}"
             variant: outline
           stateBindings:
             text: "{{appState.scan_single_status}}"
-        - id: paragraph_3579
+        - id: paragraph_3581
           component: paragraph
           props:
             text: OL-1082 · £100.00 net + £20.00 VAT = £120.00 GBP · 1 captured page · receipt front only.
-        - id: button_3580
+        - id: button_3582
           component: button
           props:
             label: View captured original
@@ -80,7 +80,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_scan_single_source
-        - id: button_3581
+        - id: button_3583
           component: button
           props:
             label: Mark ready
@@ -102,13 +102,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20829
+        - id: text_20831
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20830
+        - id: button_20832
           component: button
           props:
             label: Switch team
@@ -119,7 +119,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20831
+        - id: button_20833
           component: button
           props:
             label: Finance menu
@@ -138,16 +138,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20824
+        - id: heading_20826
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20825
+        - id: paragraph_20827
           component: paragraph
           props:
             text: OfficeLab · captured receipt
-        - id: button_20818
+        - id: button_20820
           component: button
           props:
             label: Ask agent
@@ -160,7 +160,7 @@ page:
               value: OfficeLab · captured receipt · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20826
+        - id: button_20828
           component: button
           props:
             label: Close panel

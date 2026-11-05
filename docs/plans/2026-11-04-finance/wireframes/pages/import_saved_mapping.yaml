@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9033
+        - id: row_9035
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9031
+            - id: button_9033
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_mapping
-            - id: icon_9032
+            - id: icon_9034
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9030
+            - id: heading_9032
               component: heading
               props:
                 text: Use a saved mapping
                 level: 1
-            - id: button_9029
+            - id: button_9031
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_saved_mapping
-        - id: divider_9043
+        - id: divider_9045
           component: divider
           props: {}
-        - id: split_9042
+        - id: split_9044
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9041
+            - id: stack_9043
               component: stack
               props:
                 gap: 20
@@ -109,7 +109,7 @@ page:
                   component: paragraph
                   props:
                     text: Applying a template remaps the preview only. Review detected columns before importing.
-            - id: section_9040
+            - id: section_9042
               component: section
               props: {}
               surface: false
@@ -130,31 +130,31 @@ page:
                   sizeKey: help_size_import_saved_mapping
                   collapsedKey: help_import_saved_mapping
               children:
-                - id: heading_9034
+                - id: heading_9036
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_9035
+                - id: paragraph_9037
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_9036
+                - id: divider_9038
                   component: divider
                   props: {}
-                - id: heading_9037
+                - id: heading_9039
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9038
+                - id: paragraph_9040
                   component: paragraph
                   props:
                     text: Use a saved mapping
-                - id: button_9028
+                - id: button_9030
                   component: button
                   props:
                     label: Ask agent
@@ -179,7 +179,7 @@ page:
                       value: Use a saved mapping · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9039
+                - id: button_9041
                   component: button
                   props:
                     label: Close panel
@@ -193,13 +193,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9044
+        - id: text_9046
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9045
+        - id: button_9047
           component: button
           props:
             label: Switch team
@@ -210,7 +210,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9046
+        - id: nav_9048
           component: nav
           props:
             items:
@@ -236,7 +236,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9047
+        - id: nav_9049
           component: nav
           props:
             items:

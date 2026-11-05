@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12977
+        - id: row_12979
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12975
+            - id: button_12977
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_12976
+            - id: icon_12978
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12974
+            - id: heading_12976
               component: heading
               props:
                 text: Receipts · review 10
                 level: 1
-        - id: divider_12980
+        - id: divider_12982
           component: divider
           props: {}
-        - id: button_3856
+        - id: button_3858
           component: button
           props:
             label: OfficeLab scan · 1 page
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_single_processing
-        - id: button_3857
+        - id: button_3859
           component: button
           props:
             label: OfficeLab · captured receipt
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_single_review
-        - id: button_3858
+        - id: button_3860
           component: button
           props:
             label: Captured original · OfficeLab
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_single_source
-        - id: button_3859
+        - id: button_3861
           component: button
           props:
             label: OfficeLab scan · 2 pages
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_reordered_processing
-        - id: button_3860
+        - id: button_3862
           component: button
           props:
             label: OfficeLab · captured receipt
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_reordered_review
-        - id: button_3861
+        - id: button_3863
           component: button
           props:
             label: Captured original · OfficeLab
@@ -102,24 +102,6 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_reordered_source
-        - id: button_3862
-          component: button
-          props:
-            label: OfficeLab · attached original
-            variant: link
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: evidence_view_edit
-        - id: button_3863
-          component: button
-          props:
-            label: OfficeLab · attached original
-            variant: link
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: evidence_view_edit_2
         - id: button_3864
           component: button
           props:
@@ -128,8 +110,26 @@ page:
             size: lg
           interaction:
             - type: navigation
-              targetRoute: evidence_view_new
+              targetRoute: evidence_view_edit
         - id: button_3865
+          component: button
+          props:
+            label: OfficeLab · attached original
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: evidence_view_edit_2
+        - id: button_3866
+          component: button
+          props:
+            label: OfficeLab · attached original
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: evidence_view_new
+        - id: button_3867
           component: button
           props:
             label: OfficeLab · attached original

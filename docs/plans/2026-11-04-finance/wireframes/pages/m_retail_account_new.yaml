@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20901
+        - id: row_20903
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20899
+            - id: button_20901
               component: button
               props:
                 label: Back
@@ -36,41 +36,41 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_retail_configured
-            - id: icon_20900
+            - id: icon_20902
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20898
+            - id: heading_20900
               component: heading
               props:
                 text: New Retail account
                 level: 1
               size:
                 width: 180
-        - id: divider_20904
+        - id: divider_20906
           component: divider
           props: {}
-        - id: input_3611
+        - id: input_3613
           component: input
           props:
             label: Account name
             value: Retail till
             inputType: text
-        - id: select_3612
+        - id: select_3614
           component: select
           props:
             label: Currency
             options:
               - GBP
             placeholder: GBP
-        - id: input_3613
+        - id: input_3615
           component: input
           props:
             label: Opening balance
             value: "0.00"
             inputType: text
-        - id: button_3614
+        - id: button_3616
           component: button
           props:
             label: Create Retail account
@@ -82,13 +82,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20905
+        - id: text_20907
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_20906
+        - id: button_20908
           component: button
           props:
             label: Switch team
@@ -99,7 +99,7 @@ page:
               targetRoute: m_retail_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20907
+        - id: button_20909
           component: button
           props:
             label: Finance menu

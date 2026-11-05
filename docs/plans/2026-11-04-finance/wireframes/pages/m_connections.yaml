@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16127
+        - id: row_16129
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16125
+            - id: button_16127
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_16126
+            - id: icon_16128
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16124
+            - id: heading_16126
               component: heading
               props:
                 text: Apps and connections
                 level: 1
               size:
                 width: 180
-            - id: button_16123
+            - id: button_16125
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16132
+        - id: divider_16134
           component: divider
           props: {}
         - id: paragraph_1562
@@ -166,13 +166,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16133
+        - id: text_16135
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16134
+        - id: button_16136
           component: button
           props:
             label: Switch team
@@ -183,7 +183,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16135
+        - id: button_16137
           component: button
           props:
             label: Finance menu
@@ -202,16 +202,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_16128
+        - id: heading_16130
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16129
+        - id: paragraph_16131
           component: paragraph
           props:
             text: Apps and connections
-        - id: button_16122
+        - id: button_16124
           component: button
           props:
             label: Ask agent
@@ -224,7 +224,7 @@ page:
               value: Apps and connections · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16130
+        - id: button_16132
           component: button
           props:
             label: Close panel

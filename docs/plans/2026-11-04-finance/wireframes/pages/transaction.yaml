@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5430
+        - id: row_5432
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5428
+            - id: button_5430
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_5429
+            - id: icon_5431
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5427
+            - id: heading_5429
               component: heading
               props:
                 text: OfficeLab · £120.00
                 level: 1
-            - id: button_5426
+            - id: button_5428
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction
-        - id: divider_5440
+        - id: divider_5442
           component: divider
           props: {}
-        - id: split_5439
+        - id: split_5441
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5438
+            - id: stack_5440
               component: stack
               props:
                 gap: 20
@@ -188,7 +188,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: template_edit
-                - id: paragraph_3706
+                - id: paragraph_3708
                   component: paragraph
                   props:
                     text: No receipt linked. The source document remains in Receipts.
@@ -198,7 +198,7 @@ page:
                       scope: app
                       key: evidence_linked
                       equals: false
-            - id: section_5437
+            - id: section_5439
               component: section
               props: {}
               surface: false
@@ -219,30 +219,30 @@ page:
                   sizeKey: help_size_transaction
                   collapsedKey: help_transaction
               children:
-                - id: heading_5431
+                - id: heading_5433
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5432
+                - id: paragraph_5434
                   component: paragraph
                   props:
                     text: >-
                       A linked receipt supplies evidence. Editing the transaction never silently changes its
                       source document.
-                - id: divider_5433
+                - id: divider_5435
                   component: divider
                   props: {}
-                - id: heading_5434
+                - id: heading_5436
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5435
+                - id: paragraph_5437
                   component: paragraph
                   props:
                     text: OfficeLab · £120.00
-                - id: button_5425
+                - id: button_5427
                   component: button
                   props:
                     label: Ask agent
@@ -267,7 +267,7 @@ page:
                       value: OfficeLab · £120.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5436
+                - id: button_5438
                   component: button
                   props:
                     label: Close panel
@@ -281,13 +281,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5441
+        - id: text_5443
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5442
+        - id: button_5444
           component: button
           props:
             label: Switch team
@@ -298,7 +298,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5443
+        - id: nav_5445
           component: nav
           props:
             items:
@@ -324,7 +324,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5444
+        - id: nav_5446
           component: nav
           props:
             items:

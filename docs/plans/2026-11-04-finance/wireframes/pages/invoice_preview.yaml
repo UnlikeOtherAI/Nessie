@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6085
+        - id: row_6087
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6083
+            - id: button_6085
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_draft
-            - id: icon_6084
+            - id: icon_6086
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6082
+            - id: heading_6084
               component: heading
               props:
                 text: Invoice preview
                 level: 1
-            - id: button_6081
+            - id: button_6083
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_preview
-        - id: divider_6095
+        - id: divider_6097
           component: divider
           props: {}
-        - id: split_6094
+        - id: split_6096
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6093
+            - id: stack_6095
               component: stack
               props:
                 gap: 20
@@ -154,7 +154,7 @@ page:
                     text: >-
                       Invoice line basis: £510.00 net + £90.00 VAT = £600.00 GBP. Both lines remain on the
                       issued document and its PDF.
-            - id: section_6092
+            - id: section_6094
               component: section
               props: {}
               surface: false
@@ -175,31 +175,31 @@ page:
                   sizeKey: help_size_invoice_preview
                   collapsedKey: help_invoice_preview
               children:
-                - id: heading_6086
+                - id: heading_6088
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6087
+                - id: paragraph_6089
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_6088
+                - id: divider_6090
                   component: divider
                   props: {}
-                - id: heading_6089
+                - id: heading_6091
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6090
+                - id: paragraph_6092
                   component: paragraph
                   props:
                     text: Invoice preview
-                - id: button_6080
+                - id: button_6082
                   component: button
                   props:
                     label: Ask agent
@@ -224,7 +224,7 @@ page:
                       value: Invoice preview · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6091
+                - id: button_6093
                   component: button
                   props:
                     label: Close panel
@@ -238,13 +238,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6096
+        - id: text_6098
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6097
+        - id: button_6099
           component: button
           props:
             label: Switch team
@@ -255,7 +255,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6098
+        - id: nav_6100
           component: nav
           props:
             items:
@@ -281,7 +281,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6099
+        - id: nav_6101
           component: nav
           props:
             items:

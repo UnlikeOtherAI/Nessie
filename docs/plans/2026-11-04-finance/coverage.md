@@ -200,7 +200,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Invoices | Record incoming payment | payment_create |
 | Invoices | Check payment amount | payment_invalid |
 | Agents | Prepare credit note · INV-014 | agent_credit |
-| Agents | {{appState.finance_actor}} · conversation | agent_received |
+| Agents | Finance conversation | agent_received |
 | Access | Choose an available team | permitted_teams |
 | Overview | Finance · Retail team | retail_empty |
 | Access | Set up Retail Finance | retail_setup |
@@ -317,7 +317,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Receipts | Paper Depot · PD-493 | damaged_ready |
 | Receipts | Replace Damaged_scan.pdf | damaged_replace |
 | Receipts | Replace locked invoice | locked_replace |
-| Receipts | Locked_invoice.pdf · processing | locked_processing |
+| Receipts | Invoice processing | locked_processing |
 | Receipts | Locked_invoice · review | locked_review |
 | Receipts | Riverside Repairs · RR-023 | locked_ready |
 | Receipts | Review captured pages | scan_pages |
@@ -443,7 +443,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Bookkeeping | Local transport · 18 Oct | travel_bus |
 | Bookkeeping | Taxi · 22 Oct | travel_taxi |
 | Bookkeeping | November · tagged transactions | transactions_tag_november |
-| Bookkeeping | {{appState.travel_tag}} · transactions | transactions_tag_travel |
+| Bookkeeping | Tagged travel transactions | transactions_tag_travel |
 | Preferences | Work travel · tag saved | tags_travel_saved |
 | Receipts | OfficeLab scan · 1 page | scan_single_processing |
 | Receipts | OfficeLab · captured receipt | scan_single_review |
@@ -457,7 +457,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Access | Add Retail receipt | retail_capture |
 | Access | Retail parking · review | retail_receipt_review |
 | Access | Retail parking · ready | retail_receipt_ready |
-| Bookkeeping | {{appState.finance_day}} November · Main account | transactions_calendar_day |
+| Bookkeeping | Transactions by day | transactions_calendar_day |
 | Bookkeeping | OfficeLab · attached evidence | new_transaction_evidence |
 | Bookkeeping | Choose evidence for OfficeLab | new_transaction_evidence_pick |
 | Bookkeeping | Attach OfficeLab original | new_transaction_evidence_attach |

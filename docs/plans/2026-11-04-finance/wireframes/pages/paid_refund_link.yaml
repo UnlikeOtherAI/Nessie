@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11464
+        - id: row_11466
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11462
+            - id: button_11464
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: paid_refund_pick
-            - id: icon_11463
+            - id: icon_11465
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11461
+            - id: heading_11463
               component: heading
               props:
                 text: Review existing refund
                 level: 1
-            - id: button_11460
+            - id: button_11462
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_paid_refund_link
-        - id: divider_11471
+        - id: divider_11473
           component: divider
           props: {}
-        - id: split_11470
+        - id: split_11472
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11469
+            - id: stack_11471
               component: stack
               props:
                 gap: 20
@@ -87,7 +87,7 @@ page:
                       value: true
                     - type: navigation
                       targetRoute: paid_refund_done
-            - id: section_11468
+            - id: section_11470
               component: section
               props: {}
               surface: false
@@ -108,16 +108,16 @@ page:
                   sizeKey: help_size_paid_refund_link
                   collapsedKey: help_paid_refund_link
               children:
-                - id: heading_11465
+                - id: heading_11467
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11466
+                - id: paragraph_11468
                   component: paragraph
                   props:
                     text: Review existing refund
-                - id: button_11459
+                - id: button_11461
                   component: button
                   props:
                     label: Ask agent
@@ -142,7 +142,7 @@ page:
                       value: Review existing refund · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11467
+                - id: button_11469
                   component: button
                   props:
                     label: Close panel
@@ -156,13 +156,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11472
+        - id: text_11474
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11473
+        - id: button_11475
           component: button
           props:
             label: Switch team
@@ -173,7 +173,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11474
+        - id: nav_11476
           component: nav
           props:
             items:
@@ -199,7 +199,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11475
+        - id: nav_11477
           component: nav
           props:
             items:

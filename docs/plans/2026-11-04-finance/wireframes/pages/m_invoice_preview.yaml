@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14918
+        - id: row_14920
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14916
+            - id: button_14918
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_draft
-            - id: icon_14917
+            - id: icon_14919
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14915
+            - id: heading_14917
               component: heading
               props:
                 text: Invoice preview
                 level: 1
               size:
                 width: 180
-            - id: button_14914
+            - id: button_14916
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14926
+        - id: divider_14928
           component: divider
           props: {}
         - id: paragraph_2489
@@ -86,7 +86,7 @@ page:
               props:
                 gap: 16
               children:
-                - id: section_14931
+                - id: section_14933
                   component: section
                   props:
                     title: ""
@@ -95,23 +95,23 @@ page:
                     type: stack
                     gap: 12
                   children:
-                    - id: paragraph_14927
-                      component: paragraph
-                      props:
-                        text: "Line: Design services"
-                    - id: paragraph_14928
-                      component: paragraph
-                      props:
-                        text: "Net: £450.00"
                     - id: paragraph_14929
                       component: paragraph
                       props:
-                        text: "VAT: £90.00"
+                        text: "Line: Design services"
                     - id: paragraph_14930
                       component: paragraph
                       props:
+                        text: "Net: £450.00"
+                    - id: paragraph_14931
+                      component: paragraph
+                      props:
+                        text: "VAT: £90.00"
+                    - id: paragraph_14932
+                      component: paragraph
+                      props:
                         text: "Total: £540.00"
-                - id: section_14936
+                - id: section_14938
                   component: section
                   props:
                     title: ""
@@ -120,19 +120,19 @@ page:
                     type: stack
                     gap: 12
                   children:
-                    - id: paragraph_14932
-                      component: paragraph
-                      props:
-                        text: "Line: Printed handbook"
-                    - id: paragraph_14933
-                      component: paragraph
-                      props:
-                        text: "Net: £60.00"
                     - id: paragraph_14934
                       component: paragraph
                       props:
-                        text: "VAT: £0.00"
+                        text: "Line: Printed handbook"
                     - id: paragraph_14935
+                      component: paragraph
+                      props:
+                        text: "Net: £60.00"
+                    - id: paragraph_14936
+                      component: paragraph
+                      props:
+                        text: "VAT: £0.00"
+                    - id: paragraph_14937
                       component: paragraph
                       props:
                         text: "Total: £60.00"
@@ -183,13 +183,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14937
+        - id: text_14939
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14938
+        - id: button_14940
           component: button
           props:
             label: Switch team
@@ -200,7 +200,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14939
+        - id: button_14941
           component: button
           props:
             label: Finance menu
@@ -219,31 +219,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_14919
+        - id: heading_14921
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14920
+        - id: paragraph_14922
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_14921
+        - id: divider_14923
           component: divider
           props: {}
-        - id: heading_14922
+        - id: heading_14924
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14923
+        - id: paragraph_14925
           component: paragraph
           props:
             text: Invoice preview
-        - id: button_14913
+        - id: button_14915
           component: button
           props:
             label: Ask agent
@@ -256,7 +256,7 @@ page:
               value: Invoice preview · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14924
+        - id: button_14926
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18896
+        - id: row_18898
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18894
+            - id: button_18896
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_scan_check
-            - id: icon_18895
+            - id: icon_18897
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_18893
+            - id: heading_18895
               component: heading
               props:
                 text: Review captured pages
                 level: 1
               size:
                 width: 180
-            - id: button_18892
+            - id: button_18894
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18901
+        - id: divider_18903
           component: divider
           props: {}
         - id: paragraph_3020
@@ -69,7 +69,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_18905
+            - id: section_18907
               component: section
               props:
                 title: ""
@@ -78,19 +78,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_18902
-                  component: paragraph
-                  props:
-                    text: "Position: 1"
-                - id: paragraph_18903
-                  component: paragraph
-                  props:
-                    text: "Page: Receipt front"
                 - id: paragraph_18904
                   component: paragraph
                   props:
+                    text: "Position: 1"
+                - id: paragraph_18905
+                  component: paragraph
+                  props:
+                    text: "Page: Receipt front"
+                - id: paragraph_18906
+                  component: paragraph
+                  props:
                     text: "Action: Total and supplier"
-            - id: section_18909
+            - id: section_18911
               component: section
               props:
                 title: ""
@@ -99,15 +99,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_18906
+                - id: paragraph_18908
                   component: paragraph
                   props:
                     text: "Position: 2"
-                - id: paragraph_18907
+                - id: paragraph_18909
                   component: paragraph
                   props:
                     text: "Page: Item detail"
-                - id: paragraph_18908
+                - id: paragraph_18910
                   component: paragraph
                   props:
                     text: "Action: Continuation"
@@ -150,13 +150,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18910
+        - id: text_18912
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18911
+        - id: button_18913
           component: button
           props:
             label: Switch team
@@ -167,7 +167,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18912
+        - id: button_18914
           component: button
           props:
             label: Finance menu
@@ -186,16 +186,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18897
+        - id: heading_18899
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18898
+        - id: paragraph_18900
           component: paragraph
           props:
             text: Review captured pages
-        - id: button_18891
+        - id: button_18893
           component: button
           props:
             label: Ask agent
@@ -208,7 +208,7 @@ page:
               value: Review captured pages · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18899
+        - id: button_18901
           component: button
           props:
             label: Close panel

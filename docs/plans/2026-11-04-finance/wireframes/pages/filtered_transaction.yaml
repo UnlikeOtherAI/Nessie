@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12736
+        - id: row_12738
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12734
+            - id: button_12736
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions_filtered
-            - id: icon_12735
+            - id: icon_12737
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12733
+            - id: heading_12735
               component: heading
               props:
                 text: OfficeLab · £120.00
                 level: 1
-            - id: button_12732
+            - id: button_12734
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_filtered_transaction
-        - id: divider_12746
+        - id: divider_12748
           component: divider
           props: {}
-        - id: split_12745
+        - id: split_12747
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12744
+            - id: stack_12746
               component: stack
               props:
                 gap: 20
@@ -188,7 +188,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: template_edit
-                - id: paragraph_3706
+                - id: paragraph_3708
                   component: paragraph
                   props:
                     text: No receipt linked. The source document remains in Receipts.
@@ -198,7 +198,7 @@ page:
                       scope: app
                       key: evidence_linked
                       equals: false
-            - id: section_12743
+            - id: section_12745
               component: section
               props: {}
               surface: false
@@ -219,30 +219,30 @@ page:
                   sizeKey: help_size_filtered_transaction
                   collapsedKey: help_filtered_transaction
               children:
-                - id: heading_12737
+                - id: heading_12739
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_12738
+                - id: paragraph_12740
                   component: paragraph
                   props:
                     text: >-
                       A linked receipt supplies evidence. Editing the transaction never silently changes its
                       source document.
-                - id: divider_12739
+                - id: divider_12741
                   component: divider
                   props: {}
-                - id: heading_12740
+                - id: heading_12742
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12741
+                - id: paragraph_12743
                   component: paragraph
                   props:
                     text: OfficeLab · £120.00
-                - id: button_12731
+                - id: button_12733
                   component: button
                   props:
                     label: Ask agent
@@ -267,7 +267,7 @@ page:
                       value: OfficeLab · £120.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12742
+                - id: button_12744
                   component: button
                   props:
                     label: Close panel
@@ -281,13 +281,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12747
+        - id: text_12749
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12748
+        - id: button_12750
           component: button
           props:
             label: Switch team
@@ -298,7 +298,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12749
+        - id: nav_12751
           component: nav
           props:
             items:
@@ -324,7 +324,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12750
+        - id: nav_12752
           component: nav
           props:
             items:

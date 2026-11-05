@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8802
+        - id: row_8804
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8800
+            - id: button_8802
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: analysis_chart
-            - id: icon_8801
+            - id: icon_8803
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8799
+            - id: heading_8801
               component: heading
               props:
                 text: October travel · source entries
                 level: 1
-            - id: button_8798
+            - id: button_8800
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_analysis_sources
-        - id: divider_8809
+        - id: divider_8811
           component: divider
           props: {}
-        - id: split_8808
+        - id: split_8810
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8807
+            - id: stack_8809
               component: stack
               props:
                 gap: 20
@@ -112,7 +112,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: analysis_chart
-            - id: section_8806
+            - id: section_8808
               component: section
               props: {}
               surface: false
@@ -133,16 +133,16 @@ page:
                   sizeKey: help_size_analysis_sources
                   collapsedKey: help_analysis_sources
               children:
-                - id: heading_8803
+                - id: heading_8805
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8804
+                - id: paragraph_8806
                   component: paragraph
                   props:
                     text: October travel · source entries
-                - id: button_8797
+                - id: button_8799
                   component: button
                   props:
                     label: Ask agent
@@ -167,7 +167,7 @@ page:
                       value: October travel · source entries · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8805
+                - id: button_8807
                   component: button
                   props:
                     label: Close panel
@@ -181,13 +181,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8810
+        - id: text_8812
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_8811
+        - id: button_8813
           component: button
           props:
             label: Switch team
@@ -198,7 +198,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8812
+        - id: nav_8814
           component: nav
           props:
             items:
@@ -224,7 +224,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8813
+        - id: nav_8815
           component: nav
           props:
             items:

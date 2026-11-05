@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10316
+        - id: row_10318
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10314
+            - id: button_10316
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: scan_pages
-            - id: icon_10315
+            - id: icon_10317
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10313
+            - id: heading_10315
               component: heading
               props:
                 text: Retake page 2
                 level: 1
-            - id: button_10312
+            - id: button_10314
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_scan_retake
-        - id: divider_10323
+        - id: divider_10325
           component: divider
           props: {}
-        - id: split_10322
+        - id: split_10324
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10321
+            - id: stack_10323
               component: stack
               props:
                 gap: 20
@@ -81,7 +81,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: scan_pages
-            - id: section_10320
+            - id: section_10322
               component: section
               props: {}
               surface: false
@@ -102,16 +102,16 @@ page:
                   sizeKey: help_size_scan_retake
                   collapsedKey: help_scan_retake
               children:
-                - id: heading_10317
+                - id: heading_10319
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10318
+                - id: paragraph_10320
                   component: paragraph
                   props:
                     text: Retake page 2
-                - id: button_10311
+                - id: button_10313
                   component: button
                   props:
                     label: Ask agent
@@ -136,7 +136,7 @@ page:
                       value: Retake page 2 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10319
+                - id: button_10321
                   component: button
                   props:
                     label: Close panel
@@ -150,13 +150,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10324
+        - id: text_10326
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10325
+        - id: button_10327
           component: button
           props:
             label: Switch team
@@ -167,7 +167,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10326
+        - id: nav_10328
           component: nav
           props:
             items:
@@ -193,7 +193,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10327
+        - id: nav_10329
           component: nav
           props:
             items:

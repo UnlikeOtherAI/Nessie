@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21410
+        - id: row_21412
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21408
+            - id: button_21410
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_21409
+            - id: icon_21411
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21407
+            - id: heading_21409
               component: heading
               props:
                 text: Receipts · review 3
                 level: 1
               size:
                 width: 180
-        - id: divider_21413
+        - id: divider_21415
           component: divider
           props: {}
-        - id: button_3765
+        - id: button_3767
           component: button
           props:
             label: Receipt problems
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_problems
-        - id: button_3766
+        - id: button_3768
           component: button
           props:
             label: OfficeLab · OL-1082 changed
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_conflict
-        - id: button_3767
+        - id: button_3769
           component: button
           props:
             label: Keep your OfficeLab changes?
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_unsaved_receipt
-        - id: button_3768
+        - id: button_3770
           component: button
           props:
             label: Original receipt
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_source
-        - id: button_3769
+        - id: button_3771
           component: button
           props:
             label: Original receipt · page 2
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_source_2
-        - id: button_3770
+        - id: button_3772
           component: button
           props:
             label: Receipt history
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_history
-        - id: button_3771
+        - id: button_3773
           component: button
           props:
             label: Duplicate receipts
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_duplicates
-        - id: button_3772
+        - id: button_3774
           component: button
           props:
             label: Compare duplicate receipts
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_duplicate_compare
-        - id: button_3773
+        - id: button_3775
           component: button
           props:
             label: Keep the first upload?
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_duplicate_confirm
-        - id: button_3774
+        - id: button_3776
           component: button
           props:
             label: Keep both receipts
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_duplicate_separate
-        - id: button_3775
+        - id: button_3777
           component: button
           props:
             label: OfficeLab · email copy
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_duplicate
-        - id: button_3776
+        - id: button_3778
           component: button
           props:
             label: Duplicate decisions

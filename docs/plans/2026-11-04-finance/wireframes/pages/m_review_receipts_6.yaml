@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21437
+        - id: row_21439
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21435
+            - id: button_21437
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_21436
+            - id: icon_21438
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21434
+            - id: heading_21436
               component: heading
               props:
                 text: Receipts · review 6
                 level: 1
               size:
                 width: 180
-        - id: divider_21440
+        - id: divider_21442
           component: divider
           props: {}
-        - id: button_3804
+        - id: button_3806
           component: button
           props:
             label: Studio internet · SI-028
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_internet_review
-        - id: button_3805
+        - id: button_3807
           component: button
           props:
             label: Studio internet · SI-028
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_internet_ready
-        - id: button_3806
+        - id: button_3808
           component: button
           props:
             label: OfficeLab · Xero draft created
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_xero_sent
-        - id: button_3807
+        - id: button_3809
           component: button
           props:
             label: OL-1082 · original · view only
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_readonly_source
-        - id: button_3808
+        - id: button_3810
           component: button
           props:
             label: OL-1082 · original · page 2
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_readonly_source_2
-        - id: button_3809
+        - id: button_3811
           component: button
           props:
             label: OfficeLab.pdf
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_readonly_source_download
-        - id: button_3810
+        - id: button_3812
           component: button
           props:
             label: OfficeLab.pdf
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_readonly_source_2_download
-        - id: button_3811
+        - id: button_3813
           component: button
           props:
             label: OfficeLab · original
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_linked_receipt_source
-        - id: button_3812
+        - id: button_3814
           component: button
           props:
             label: OfficeLab · original · page 2
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_linked_receipt_source_2
-        - id: button_3813
+        - id: button_3815
           component: button
           props:
             label: Edit OfficeLab · OL-1082
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_linked_receipt_edit
-        - id: button_3814
+        - id: button_3816
           component: button
           props:
             label: Original · CN-1082
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_credit_note_source
-        - id: button_3815
+        - id: button_3817
           component: button
           props:
             label: CN-1082.pdf

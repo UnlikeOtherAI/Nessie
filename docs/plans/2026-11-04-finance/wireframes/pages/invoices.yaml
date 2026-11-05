@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5981
+        - id: row_5983
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_5979
+            - id: icon_5981
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5978
+            - id: heading_5980
               component: heading
               props:
                 text: Invoices
                 level: 1
-            - id: button_5980
+            - id: button_5982
               component: button
               props:
                 label: New invoice
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_new
-            - id: button_5977
+            - id: button_5979
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoices
-        - id: divider_5991
+        - id: divider_5993
           component: divider
           props: {}
-        - id: split_5990
+        - id: split_5992
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5989
+            - id: stack_5991
               component: stack
               props:
                 gap: 20
@@ -224,7 +224,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: clients
-            - id: section_5988
+            - id: section_5990
               component: section
               props: {}
               surface: false
@@ -245,30 +245,30 @@ page:
                   sizeKey: help_size_invoices
                   collapsedKey: help_invoices
               children:
-                - id: heading_5982
+                - id: heading_5984
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5983
+                - id: paragraph_5985
                   component: paragraph
                   props:
                     text: >-
                       Invoices track what customers owe. Issuing is distinct from sending. Recorded payments
                       link to account transactions.
-                - id: divider_5984
+                - id: divider_5986
                   component: divider
                   props: {}
-                - id: heading_5985
+                - id: heading_5987
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5986
+                - id: paragraph_5988
                   component: paragraph
                   props:
                     text: Invoices
-                - id: button_5976
+                - id: button_5978
                   component: button
                   props:
                     label: Ask agent
@@ -293,7 +293,7 @@ page:
                       value: Invoices · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5987
+                - id: button_5989
                   component: button
                   props:
                     label: Close panel
@@ -304,10 +304,10 @@ page:
                       scope: app
                       stateKey: help_invoices
                       value: true
-        - id: divider_5992
+        - id: divider_5994
           component: divider
           props: {}
-        - id: section_5995
+        - id: section_5997
           component: section
           props:
             title: "Prototype only: show another state"
@@ -316,7 +316,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_5993
+            - id: button_5995
               component: button
               props:
                 label: No search matches
@@ -325,7 +325,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices_no_matches
-            - id: button_5994
+            - id: button_5996
               component: button
               props:
                 label: Another list page
@@ -337,13 +337,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5996
+        - id: text_5998
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5997
+        - id: button_5999
           component: button
           props:
             label: Switch team
@@ -354,7 +354,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5998
+        - id: nav_6000
           component: nav
           props:
             items:
@@ -380,7 +380,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5999
+        - id: nav_6001
           component: nav
           props:
             items:
