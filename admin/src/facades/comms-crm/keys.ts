@@ -1,7 +1,10 @@
-import type { CommsCustomerKey, CrmRecordKind } from '@nessie/schemas'
+import type { CommsCustomerKey, CrmObject, CrmRecordKind } from '@nessie/schemas'
 
 export const commsCrmKeys = {
   all: ['comms-crm'] as const,
+  watch: (identity: string, scope: Pick<CrmObject, 'provider' | 'teamId'> | null,
+    recordId: string, part: 'settings' | 'targets' = 'settings') =>
+    ['comms-crm', 'watch', identity, scope?.provider, scope?.teamId, recordId, part] as const,
   journal: (identity: string, kind: 'timeline' | 'context',
     scope: { authorityId: string; authorityVersion: string; objectId: string }, recordId: string) =>
     ['comms-crm', 'journal', kind, identity, scope.authorityId, scope.authorityVersion, scope.objectId, recordId] as const,

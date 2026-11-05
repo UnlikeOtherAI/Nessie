@@ -1188,5 +1188,62 @@
     "saveFailed": "The save wasn’t confirmed. Your draft is still here. Press {{action}} to try again.",
     "atDueTime": "At the due time",
     "addRelationship": "Add relationship"
+  },
+  "watch": {
+    "open": "Watch changes",
+    "watching": "Watching changes",
+    "needsAttention": "Watch needs attention",
+    "title": "Watch changes",
+    "recordLoading": "Loading the record…",
+    "recordUnavailable": "This record couldn’t be loaded. You can pause this watch, but you’ll need to load the record before changing or resuming it.",
+    "recordUnavailablePaused": "This record couldn’t be loaded. Retry to load it before changing or resuming this watch.",
+    "recordUnavailableNew": "This record couldn’t be loaded. Retry to load it before starting a watch.",
+    "changes": "Which changes?",
+    "criteria": "What are you looking for?",
+    "criteriaPlaceholder": "For example: ownership changes or someone moving to another company.",
+    "destination": "Who should be told?",
+    "messageMe": "Message me",
+    "tellAgent": "Tell an agent",
+    "messageHelp": "You’ll get a message in your Personal Assistant conversation.",
+    "agentHelp": "The agent gets notified in your conversation with it and keeps its existing permissions.",
+    "agent": "Which agent?",
+    "chooseAgent": "Choose an agent",
+    "agentsFailed": "Couldn’t load agents.",
+    "modelHelp": "Model checks use your team’s credits when changes arrive.",
+    "fromNow": "Only new changes after you save are included. Changes made while paused or stopped are skipped.",
+    "saveFailed": "Couldn’t save the watch. Your choices are still here. Try saving again.",
+    "changedElsewhere": "These settings changed while you were editing. Reload to see the latest version. This replaces your edits here.",
+    "reload": "Reload latest settings",
+    "start": "Start watching",
+    "save": "Save watch",
+    "resume": "Resume watching",
+    "pause": "Pause watch",
+    "paused": "This watch is paused. Changes saved during the pause won’t be sent when you resume.",
+    "loadFailed": "Couldn’t load the watch settings.",
+    "levels": {
+      "any": "Any change",
+      "structure": "Structure and relationships",
+      "significant": "Significant changes",
+      "custom": "Custom criteria"
+    },
+    "levelHelp": {
+      "any": "All saved changes, including your edits and changes made by agents or imports.",
+      "structure": "Relationship links, merges, deletions, restores and changes to this record type’s fields.",
+      "significant": "Material changes to identity, status, contact details or relationships. Cosmetic edits are ignored.",
+      "custom": "Describe the saved changes that matter to you."
+    },
+    "health": {
+      "ok": "Watching new saved changes.",
+      "unavailable": "DeepCRM is unavailable. This watch will retry automatically.",
+      "needs_sign_in": "This watch stopped because your access to this record needs renewing. Save and resume to start it again.",
+      "agent_unavailable": "The selected agent is unavailable. Choose another agent or message yourself.",
+      "criteria_unavailable": "The model check needs attention. Check your model access or criteria, then save to resume."
+    },
+    "restart": "Save and resume",
+    "pausedLabel": "Watch paused",
+    "stopped": "Watch stopped",
+    "retrying": "Watch retrying",
+    "startHelp": "Only changes saved after you start watching are included.",
+    "noAgents": "No agents are available here. Choose Message me."
   }
 }

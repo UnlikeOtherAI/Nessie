@@ -5,7 +5,7 @@ import test from 'node:test'
 import ts from 'typescript'
 
 /**
- * The API build reads every workspace package through its built declarations
+ * The API build and typecheck read every workspace package through its built declarations
  * (docs/standards/build-and-release.md, "Lint gates and generation ordering").
  * Workspace packages publish their sources as `types`, so a package — or a new
  * subpath export — that `api/tsconfig.build.json`'s `paths` miss does not
