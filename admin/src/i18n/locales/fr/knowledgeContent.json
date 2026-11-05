@@ -274,7 +274,8 @@
     "chooseSpace": "Choisissez un espace Documents",
     "space": "Espace {{label}}",
     "spaceRoot": "Racine spatiale",
-    "chooseFile": "Choisissez un fichier"
+    "chooseFile": "Choisissez un fichier",
+    "chooseItem": "Choisir un document ou un dossier"
   },
   "readablePreview": {
     "title": "Aperçu lisible",

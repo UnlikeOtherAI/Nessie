@@ -449,6 +449,11 @@
         "NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE"
       ]
     },
+    "test:ticket-documents": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "test:ticket-display": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],

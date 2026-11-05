@@ -519,7 +519,20 @@
       "published": "Publié",
       "archived": "Archivé",
       "draft": "Brouillon"
-    }
+    },
+    "linkExisting": "Lier un document ou un dossier",
+    "selectDocument": "Document ou dossier",
+    "link": "Lier",
+    "cancelLink": "Annuler",
+    "noBoardAccess": "Ce tableau n’a pas accès à cet élément.",
+    "copyWarning": "Créer une copie de « {{name}} » dans le projet de ce ticket ? Toutes les personnes ayant accès au projet pourront lire la copie. Elle contiendra le contenu actuel, y compris les fichiers d’un dossier. Les modifications ultérieures de l’original et son historique des versions ne seront pas repris.",
+    "makeCopy": "Créer une copie",
+    "copying": "Copie en cours…",
+    "linkError": "Impossible de lier ce document. Réessayez.",
+    "loadLinksError": "Impossible de charger les documents liés.",
+    "linkUnavailable": "Indisponible",
+    "linked": "Lié",
+    "removeLink": "Supprimer le lien vers {{name}}"
   },
   "taskFields": {
     "noOptions": "Aucune option pour le moment.",

@@ -1,5 +1,10 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 
+import { copySpreadsheetHead } from '../spreadsheet/copy.js'
+import type { TransferCopyAttachmentWork } from './copy-files.js'
+export { applyTransferCopyAttachments } from './copy-files.js'
+export type { TransferCopyAttachmentWork, TransferCopyFileOps, ApplyTransferCopyAttachmentsInput } from './copy-files.js'
+
 import { indexVersionChunks } from '../native-version-writer.js'
 import {
   knowledgeChangeAuthor, recordKnowledgeChanges, SYSTEM_KNOWLEDGE_CHANGE_ACTOR, type KnowledgeChangeInput,
@@ -35,13 +40,6 @@ import type { TransferSpaceScope, TransferSubtreeNode } from './collect.js'
 // `metadata` travels with a copy except for the three keys that describe the
 // source's place in the world rather than its content.
 const DROPPED_METADATA_KEYS = new Set(['transfer', 'taskId', 'folder'])
-
-export type TransferCopyAttachmentWork = {
-  sourceAttachmentId: string
-  newPageId: string
-  /** Set for a file node's version attachment; null for a drawer attachment. */
-  newVersionId: string | null
-}
 
 export type TransferCopyPlan = {
   /** Source page id → the copy's id, in parent-before-child order. */
@@ -186,24 +184,27 @@ export const planTransferCopy = async (
       })
     }
 
+    const spreadsheet = source.kind === 'spreadsheet' ? await copySpreadsheetHead(tx, {
+      organizationId: input.organizationId, sourcePageId: node.id, pageId: created.id,
+    }) : null
     const version = await currentVersion(tx, node)
-    if (!version) continue
+    if (!version && !spreadsheet) continue
 
     const copiedVersion = await tx.knowledgePageVersion.create({
       data: {
         pageId: created.id,
         versionNumber: 1,
-        body: version.body,
-        bodyRef: version.bodyRef,
+        body: spreadsheet?.body ?? version?.body,
+        bodyRef: spreadsheet ? null : version?.bodyRef,
         // Pointed at the source's bytes only until phase two re-stores them;
         // `applyTransferCopyAttachments` overwrites this with the new row's id
         // and the rollback removes the page entirely if it cannot.
         attachmentId: null,
-        sourceContentHash: version.sourceContentHash,
+        sourceContentHash: spreadsheet?.sourceContentHash ?? version?.sourceContentHash,
         authorType: input.actor.actorType,
         authorId: input.actor.actorId,
         changeComment: `Copied from ${input.sourceSpaceName}`,
-        trust: version.trust as never,
+        trust: (version?.trust ?? 'explicitly_confirmed') as never,
         origin: 'user_authored',
       },
       select: { id: true },
@@ -213,7 +214,7 @@ export const planTransferCopy = async (
     // Provenance travels with content: §4.1 has already judged the destination
     // able to satisfy these, but the rows must exist so a later move of the
     // copy is judged on the truth rather than on an empty basis.
-    await tx.$executeRaw(Prisma.sql`
+    if (version) await tx.$executeRaw(Prisma.sql`
       INSERT INTO knowledge_page_version_basis_scopes
         (version_id, organization_id, scope_type, scope_id)
       SELECT ${copiedVersion.id}::uuid, organization_id, scope_type, scope_id
@@ -221,7 +222,7 @@ export const planTransferCopy = async (
       WHERE version_id = ${version.id}::uuid
       ON CONFLICT DO NOTHING
     `)
-    await tx.$executeRaw(Prisma.sql`
+    if (version) await tx.$executeRaw(Prisma.sql`
       INSERT INTO knowledge_page_version_disclosure_sources
         (version_id, organization_id, source_channel_id, source_author_user_id)
       SELECT ${copiedVersion.id}::uuid, organization_id, source_channel_id, source_author_user_id
@@ -255,11 +256,16 @@ export const planTransferCopy = async (
           taskId: null,
           kind: source.kind,
         },
-        { id: copiedVersion.id, body: version.body },
+        { id: copiedVersion.id, body: spreadsheet?.body ?? version?.body ?? null },
       )
     }
 
-    if (version.attachmentId) {
+    if (spreadsheet) {
+      attachmentWork.push({ bytes: spreadsheet.xlsx, filename: source.title + '.xlsx',
+        newPageId: created.id, newVersionId: copiedVersion.id })
+      await tx.spreadsheetHead.update({ where: { pageId: created.id },
+        data: { snapshotVersionId: copiedVersion.id } })
+    } else if (version?.attachmentId) {
       attachmentWork.push({
         sourceAttachmentId: version.attachmentId,
         newPageId: created.id,
@@ -268,10 +274,10 @@ export const planTransferCopy = async (
     }
     const drawer = await tx.attachment.findMany({
       where: { knowledgePageId: node.id, organizationId: input.organizationId },
-      select: { id: true },
+      select: { id: true, mime: true },
     })
     for (const attachment of drawer) {
-      if (attachment.id === version.attachmentId) continue
+      if (attachment.id === version?.attachmentId || attachment.mime === 'application/vnd.ironcalc') continue
       attachmentWork.push({
         sourceAttachmentId: attachment.id,
         newPageId: created.id,
@@ -318,88 +324,4 @@ export const rollbackTransferCopy = async (
     })))
     return deleted.count
   })
-}
-
-/**
- * The bytes half of a copy, and its rollback.
- *
- * Structurally typed rather than importing `FileService` so `@nessie/knowledge`
- * keeps no dependency on `@nessie/runtime`; the real service satisfies it.
- */
-export type TransferCopyFileOps = {
-  copy(
-    attachmentId: string,
-    input: {
-      organizationId: string
-      uploaderId: string | null
-      scope: { projectId?: string | null; teamId?: string | null; spaceId?: string | null }
-      knowledgePageId?: string | null
-      attribution: unknown
-    },
-  ): Promise<{ attachment: { id: string } } | null>
-  delete(
-    attachmentId: string,
-    organizationId: string,
-    attribution: never,
-    scope?: { projectId?: string | null; teamId?: string | null; spaceId?: string | null },
-  ): Promise<boolean>
-}
-
-export type ApplyTransferCopyAttachmentsInput = {
-  organizationId: string
-  targetSpace: TransferSpaceScope
-  work: readonly TransferCopyAttachmentWork[]
-  actorUserId: string | null
-  attribution: unknown
-}
-
-/**
- * Re-stores every attachment the plan named. On any failure it deletes the
- * copies it had already stored and rethrows, so the caller's own rollback of
- * the rows leaves **nothing** behind — not a page, not an `Attachment` row, not
- * an orphan object in the bucket. A quota refusal arrives here as the
- * `QuotaExceededError` the store threw and is answered 507 upstream.
- */
-export const applyTransferCopyAttachments = async (
-  files: TransferCopyFileOps,
-  prisma: Pick<Prisma.TransactionClient, 'knowledgePageVersion'>,
-  input: ApplyTransferCopyAttachmentsInput,
-): Promise<{ attachmentsCopied: number }> => {
-  const scope = {
-    projectId: input.targetSpace.projectId,
-    teamId: input.targetSpace.teamId,
-    spaceId: input.targetSpace.id,
-  }
-  const stored: string[] = []
-  try {
-    for (const item of input.work) {
-      const copied = await files.copy(item.sourceAttachmentId, {
-        organizationId: input.organizationId,
-        uploaderId: input.actorUserId,
-        scope,
-        knowledgePageId: item.newPageId,
-        attribution: input.attribution,
-      })
-      // A source attachment that vanished between the plan and here leaves the
-      // copy without bytes rather than failing the whole transfer: the row it
-      // would have backed is a file node whose version simply has no
-      // attachment, which every reader already handles.
-      if (!copied) continue
-      stored.push(copied.attachment.id)
-      if (item.newVersionId) {
-        await prisma.knowledgePageVersion.update({
-          where: { id: item.newVersionId },
-          data: { attachmentId: copied.attachment.id },
-        })
-      }
-    }
-    return { attachmentsCopied: stored.length }
-  } catch (error) {
-    for (const attachmentId of stored) {
-      await files
-        .delete(attachmentId, input.organizationId, input.attribution as never, scope)
-        .catch(() => undefined)
-    }
-    throw error
-  }
 }
