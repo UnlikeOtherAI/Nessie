@@ -26,7 +26,7 @@
 //   test_*        '1' when that test group's inputs changed
 //   smoke         '1' when the API/worker smoke path changed
 //   upgrade       '1' when the API upgrade path changed
-//   turbo_scope   '--affected' when narrowing is safe; '' when it is not
+//   turbo_scope   affected/explicit package selectors; '' for a full graph
 //
 // Local use: `node scripts/ci-scope.mjs` prints the decision and the reason.
 
@@ -36,7 +36,9 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { EXECUTOR_PACKAGE_INPUTS, filterNativeInputs, isOtherPlatformInput,
-  isTestInput, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
+  isTestInput, isTurboConfiguration, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
+
+import { packageScopeForFiles } from './ci-package-scope.mjs';
 
 // Root-level paths that no package directory owns. A change to any of them
 // invalidates the whole graph, so `--affected` must not be trusted.
@@ -45,7 +47,6 @@ const GLOBAL_FILES = [
   'package.json',
   'pnpm-lock.yaml',
   'pnpm-workspace.yaml',
-  'turbo.json',
   'tsconfig.json',
   'tsconfig.base.json',
   'eslint.config.js',
@@ -137,7 +138,8 @@ function resolveBase() {
 }
 
 function isGlobal(file) {
-  return GLOBAL_FILES.includes(file) || GLOBAL_PREFIXES.some((p) => file.startsWith(p));
+  return !isTurboConfiguration(file)
+    && (GLOBAL_FILES.includes(file) || GLOBAL_PREFIXES.some((p) => file.startsWith(p)));
 }
 
 function isDocs(file) {
@@ -145,7 +147,7 @@ function isDocs(file) {
 }
 
 export function isWindowsNative(file) {
-  return !isDocs(file) && !isOtherPlatformInput(file)
+  return !isTurboConfiguration(file) && !isDocs(file) && !isOtherPlatformInput(file)
     && !(isTestInput(file) && matchesPrefix(file, EXECUTOR_PACKAGE_INPUTS))
     && (matchesPrefix(file, WINDOWS_NATIVE_PREFIXES)
     || NATIVE_BUILD_FILES.includes(file)
@@ -162,7 +164,7 @@ export function isImageInput(name, file) {
   if (!prefixes) throw new Error(`Unknown production image ${name}`);
   // Every Dockerfile installs from the workspace manifests, even when that
   // package's source is outside this image's build closure.
-  return !isDocs(file) && (isGlobal(file) || IMAGE_BUILD_FILES.includes(file)
+  return !isTurboConfiguration(file) && !isDocs(file) && (isGlobal(file) || IMAGE_BUILD_FILES.includes(file)
     || matchesPrefix(file, IMAGE_BUILD_PREFIXES)
     || (name === 'admin' && file === 'scripts/dev-ports.mjs')
     || file === `infrastructure/docker/Dockerfile.${name}`
@@ -171,6 +173,7 @@ export function isImageInput(name, file) {
 }
 
 export function scopesForFiles(files, full = false, nativeFiles = { desktop: files, windows_native: files }) {
+  files = files.filter(file => !isTurboConfiguration(file));
   const workspaceFull = full || files.some(isGlobal);
   const changed = (prefixes) => workspaceFull
     || files.some((file) => !isDocs(file) && matchesPrefix(file, prefixes));
@@ -291,7 +294,11 @@ function run() {
     test_leg: ({ api: scopes.test_api, 'worker-unit': scopes.test_worker,
       'worker-db': scopes.test_worker, executors: scopes.test_executors,
       other: scopes.test_other })[process.env.CI_TEST_GROUP] ? '1' : '',
-    turbo_scope: decision.full || decision.workspaceFull ? '' : '--affected',
+    turbo_scope: decision.full || decision.workspaceFull ? ''
+      : files.some(isTurboConfiguration)
+      ? packageScopeForFiles(files.filter(file => !isTurboConfiguration(file) && !isDocs(file)),
+        file => readAfter(file) ?? readBefore(file))
+      : '--affected',
     base: decision.base || '',
     base_run_id: decision.runId ? String(decision.runId) : '',
   };

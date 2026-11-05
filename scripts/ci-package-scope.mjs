@@ -1,0 +1,32 @@
+// Explicit package selectors keep Turbo configuration files out of change
+// detection. Turbo still owns dependency expansion and task prerequisites.
+import { posix } from 'node:path'
+
+export const packageScopeForFiles = (files, readFile) => {
+  const workspace = readFile('pnpm-workspace.yaml') ?? ''
+  const section = /^packages:\s*\n((?:[ \t]+[^\n]*(?:\n|$))*)/m.exec(workspace)?.[1] ?? ''
+  const patterns = [...section.matchAll(/^\s*-\s*["']?([^\s"']+)["']?\s*$/gm)].map(match => match[1])
+  if (!patterns.length) throw new Error('Cannot resolve workspace package paths')
+  const ownsPackage = directory => patterns.some(pattern => !pattern.startsWith('!')
+    && posix.matchesGlob(directory, pattern)) && !patterns.some(pattern => pattern.startsWith('!')
+    && posix.matchesGlob(directory, pattern.slice(1)))
+  const packages = new Set()
+  for (const file of files) {
+    let directory = posix.dirname(file)
+    while (directory !== '.') {
+      const source = ownsPackage(directory) ? readFile(`${directory}/package.json`) : null
+      if (source !== null) {
+        const { name } = JSON.parse(source)
+        if (typeof name !== 'string' || !/^[@a-zA-Z0-9/._-]+$/.test(name)) {
+          throw new Error(`Invalid workspace package name in ${directory}/package.json`)
+        }
+        packages.add(name)
+        break
+      }
+      directory = posix.dirname(directory)
+    }
+  }
+  return packages.size
+    ? [...packages].sort().map(name => `--filter=...${name}`).join(' ')
+    : '--filter=!*'
+}
