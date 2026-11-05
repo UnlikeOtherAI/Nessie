@@ -24,13 +24,20 @@ async function run() {
       const accounts = await tx.billingStripeAccount.findMany({ select: {
         stripeAccountId: true, livemode: true, _count: { select: { customers: true } },
       } });
-      const tariffs = await tx.billingTariff.findMany({ where, orderBy: [{ key: 'asc' }, { version: 'asc' }],
+      const columns = await tx.$queryRaw`SELECT column_name FROM information_schema.columns
+        WHERE table_schema=current_schema() AND ((table_name='billing_tariffs' AND column_name='anniversary_seats')
+          OR (table_name='billing_credit_top_up_offers' AND column_name='manual_purchase_enabled'))`;
+      const published = columns.some(row => row.column_name === 'anniversary_seats');
+      const manualOffers = columns.some(row => row.column_name === 'manual_purchase_enabled');
+      const tariffs = await tx.billingTariff.findMany({ where, orderBy: [{ key: 'asc' }, { version: 'desc' }],
         select: { key: true, version: true, isDefault: true, currency: true, collectionMode: true,
           monthlyChargeBasis: true, monthlyAmountMinor: true, seatPolicy: true, seatChargeTiming: true,
-          usagePaymentMode: true, mode: true } });
+          usagePaymentMode: true, mode: true, ...(published ? { anniversarySeats: true } : {}),
+          stripePrices: { where: { account: { stripeAccountId: expectedAccount, livemode: false } },
+            select: { stripeMonthlyPriceId: true } } } });
       const policies = await tx.billingCreditFundingPolicy.findMany({ where: { ...where, active: true },
         orderBy: { currency: 'asc' }, select: { currency: true, topUpEnabled: true,
-          topUpOffers: { where: { active: true }, orderBy: { paymentAmountMinor: 'asc' },
+          topUpOffers: { where: { active: true, ...(manualOffers ? { manualPurchaseEnabled: true } : {}) }, orderBy: { paymentAmountMinor: 'asc' },
             select: { paymentAmountMinor: true } } } });
       return { readOnly: true, service, accounts, tariffs, policies,
         assignments: await tx.billingTariffAssignment.count({ where }),
@@ -57,10 +64,24 @@ async function run() {
       blockers.push('hosted_provider_unavailable');
     }
   }
-  const def = snapshot.tariffs.find((row) => row.isDefault);
-  if (!def || def.collectionMode !== 'STRIPE' || def.monthlyChargeBasis !== 'PER_SEAT'
-      || def.monthlyAmountMinor <= 0n) blockers.push('default_does_not_collect_paid_seats');
   for (const currency of ['EUR', 'GBP', 'USD']) {
+    const tariff = snapshot.tariffs.find(row => row.key === 'standard-' + currency.toLowerCase());
+    const price = tariff?.stripePrices[0]?.stripeMonthlyPriceId;
+    if (!tariff?.anniversarySeats || tariff.currency !== currency || tariff.collectionMode !== 'STRIPE' ||
+      tariff.monthlyChargeBasis !== 'PER_SEAT' || tariff.seatPolicy !== 'AUTOMATIC' ||
+      tariff.seatChargeTiming !== 'PRORATED' || tariff.usagePaymentMode !== 'PREPAID' || tariff.monthlyAmountMinor <= 0n || !price) {
+      blockers.push('regional_seat_catalog_unpublished_' + currency);
+    } else if (provider.status === 'matched_test_account') {
+      const response = await fetch('https://api.stripe.com/v1/prices/' + encodeURIComponent(price), {
+        headers: { Authorization: 'Bearer ' + key }, redirect: 'error', signal: AbortSignal.timeout(10_000),
+      });
+      const remote = await response.json();
+      if (!response.ok || remote.id !== price || remote.livemode !== false || !remote.active ||
+        remote.currency !== currency.toLowerCase() || remote.unit_amount?.toString() !== tariff.monthlyAmountMinor.toString() ||
+        remote.recurring?.interval !== 'month' || remote.recurring.interval_count !== 1 || remote.recurring.usage_type !== 'licensed') {
+        blockers.push('regional_stripe_price_unverified_' + currency);
+      }
+    }
     const policy = snapshot.policies.find((row) => row.currency === currency && row.topUpEnabled);
     const amounts = (policy?.topUpOffers ?? []).map((row) => Number(row.paymentAmountMinor));
     if (![500, 1000, 2000, 10000, 50000].every((amount) => amounts.includes(amount))) {
