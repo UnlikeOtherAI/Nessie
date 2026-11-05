@@ -16,6 +16,7 @@ COPY scripts/with-private-package-tokens.sh scripts/with-private-package-tokens.
 COPY packages/ packages/
 COPY executor/packages/ executor/packages/
 COPY executor/scripts/compile.mjs executor/scripts/compile.mjs
+COPY executor/scripts/native-lockfile.mjs executor/scripts/native-lockfile.mjs
 COPY executor/tsconfig.base.json executor/tsconfig.base.json
 COPY web/ web/
 COPY api/package.json api/package.json
