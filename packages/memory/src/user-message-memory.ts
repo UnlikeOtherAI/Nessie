@@ -46,6 +46,9 @@ export const captureUserMessageMemory = async (
       audienceType: 'user',
       channelId: input.channelId,
       content: input.content,
+      // Original messages are searchable evidence. Durable interpretation belongs
+      // to post-run consolidation; do not run metadata/reasoning models for a copy.
+      skipExtraction: input.memoryOrigin !== 'user_conversation_summary',
       metadata: {
         memory_origin: input.memoryOrigin,
         source_audience: input.sourceAudience,

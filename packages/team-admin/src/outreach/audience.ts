@@ -174,7 +174,7 @@ export const outreachRequiredKeys = (
 }
 
 /** Each address's language as the Clients contact holds it: preferred, else the first it speaks. */
-const contactLanguages = async (
+export const outreachContactLanguages = async (
   db: OutreachDb, batch: OutreachBatchRow, addresses: string[],
 ): Promise<Map<string, { contactId: string; language: string | null }>> => {
   const identities = addresses.length === 0 ? [] : await db.commsContactIdentity.findMany({
@@ -229,7 +229,7 @@ export const commitOutreachAudienceStep = async (
   const stops = await outreachHardStops(tx, batch, [...people.keys()], now)
   const variants = batch.templateId ? await outreachTemplateVariants(tx, batch.templateId, channel) : null
   const shared = outreachBatchFields(batch)
-  const languages = await contactLanguages(tx, batch, [...people.keys()])
+  const languages = await outreachContactLanguages(tx, batch, [...people.keys()])
   const rows: Prisma.OutreachRecipientCreateManyInput[] = []
   for (const person of people.values()) {
     const stop = stops.get(person.address)
@@ -244,7 +244,8 @@ export const commitOutreachAudienceStep = async (
     const required = outreachRequiredKeys(batch, language, variants)
     if (required.some((key) => !fields[key]?.trim())) { bump('missingField'); continue }
     rows.push({ address: person.address, authorityId: person.authorityId, batchId: batch.id,
-      contactId: contact?.contactId ?? null, fields, language,
+      contactId: contact?.contactId ?? null,
+      fields: Object.fromEntries(required.map((key) => [key, fields[key]!])), language,
       name, organizationId: batch.organizationId, providerRecordId: person.providerRecordId, teamId: batch.teamId })
   }
   const { maxRecipientsPerBatch } = await readOutreachSettings(tx, scope)

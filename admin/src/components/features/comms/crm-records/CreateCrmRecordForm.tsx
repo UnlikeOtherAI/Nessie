@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ClientRecordReferenceSchema,
@@ -6,7 +6,7 @@ import {
   type CrmField,
   type CrmObject,
 } from '@nessie/schemas'
-import { draftKey, useDraft } from '../../../../navigation/useDraft'
+import { useCrmCreateDraft } from './use-crm-create-draft'
 import { Notice } from '../../../primitives/Notice'
 import { useCrmIdentity, useCrmAction } from '../../../../facades/comms-crm/records'
 import { CrmMutationFeedback } from './CrmMutationFeedback'
@@ -26,6 +26,7 @@ export const CreateCrmRecordForm = ({
   onCancel,
   onCreated,
   onPendingChange,
+  onRecoveryChange,
   initialValues,
   draftContext,
   submitLabel,
@@ -40,58 +41,70 @@ export const CreateCrmRecordForm = ({
   onCancel?: () => void
   onCreated?: (id: string, name: string) => void
   onPendingChange?: (pending: boolean) => void
+  onRecoveryChange?: (recovering: boolean) => void
   /** The button, in the words of the host that asked for the record: "Create person" for a contact's. */
   submitLabel?: string | undefined
 }) => {
-  const { t } = useTranslation('commsCrm')
+  const { t, i18n } = useTranslation('commsCrm')
+  const { t: common } = useTranslation('common')
   const identity = useCrmIdentity()
-  const draft = useDraft<Record<string, unknown>>(
-    draftKey(
-      'client-record',
-      `${identity}:${schema.teamId}:${schema.authorityId}:${schema.authorityVersion}:${schema.objectId}:${schema.schemaVersion}:new:${draftContext ?? 'global'}:`,
-    ),
-    {
-      initial: initialValues ?? {},
-      revive: (stored) => {
-        if (
-          !stored ||
-          typeof stored !== 'object' ||
-          Array.isArray(stored) ||
-          JSON.stringify(stored).length > 65536
-        )
-          return null
-        const values = stored as Record<string, unknown>
-        return Object.keys(values).every((key) =>
-          schema.fields.some((field) => field.key === key && !field.readOnly))
-          ? values
-          : null
-      },
-    },
-  )
-  const changed = draft.draft
-  const setChanged = draft.setDraft
+  const draft = useCrmCreateDraft(identity, schema, initialValues, draftContext)
+  const { readDraft, setDraft, flush } = draft
+  const changed = draft.draft.values
+  const attempt = draft.draft.attempt
+  const [storageError, setStorageError] = useState(false)
+  const [showChallenge, setShowChallenge] = useState(true)
+  const preparing = useRef(false)
+  const [persisting, setPersisting] = useState(false)
   const affiliation = recordFormShape(schema) === 'affiliation'
   const person = ClientRecordReferenceSchema.safeParse(changed.person)
   const suggestedName = person.success
     ? person.data.displayName?.trim() || person.data.recordId : ''
   const nameValue = Object.hasOwn(changed, schema.nameField) ? changed[schema.nameField] : suggestedName
   const [invalidKeys, setInvalidKeys] = useState<string[]>([])
-  const action = useCrmAction(schema, (result) => {
-    draft.clear({})
+  const actionScope = attempt ? { ...schema, authorityVersion: attempt.body.authorityVersion } : schema
+  const action = useCrmAction(actionScope, (result) => {
+    draft.clear({ values: {}, attempt: null })
     if (result.recordId) onCreated?.(result.recordId,
       typeof nameValue === 'string' ? nameValue : '')
-  })
-  const frozen = action.pending || action.result?.state === 'confirmation'
+  }, { recovered: showChallenge && !attempt?.reconcile ? attempt?.result : null,
+    onRefused: (failure) => {
+      if (failure.details && typeof failure.details === 'object'
+        && 'createAttemptState' in failure.details && failure.details.createAttemptState === 'not_applied') {
+        setDraft((current) => ({ ...current, attempt: null }))
+        void flush()
+      }
+    } })
+  const continuationReady = action.result?.state === 'confirmation' || (showChallenge && !attempt?.reconcile
+    && action.result?.state === 'approval_required' && attempt?.result?.state === 'confirmation')
+  const frozen = persisting || action.pending || continuationReady
+  useEffect(() => {
+    const result = action.result
+    if (result && result.state !== 'done' && readDraft().attempt?.result !== result) {
+      setDraft((current) => current.attempt ? { ...current, attempt: { ...current.attempt,
+        result: result.state === 'approval_required' && current.attempt.result?.state === 'confirmation'
+          ? current.attempt.result : result, reconcile: false } } : current)
+      setShowChallenge(true)
+      void flush()
+    }
+  }, [action.result, readDraft, setDraft, flush])
   useEffect(() => {
     onPendingChange?.(frozen)
   }, [frozen, onPendingChange])
+  const recovering = Boolean(attempt) && !frozen
+  useEffect(() => { onRecoveryChange?.(recovering) }, [recovering, onRecoveryChange])
   const valueOf = (field: CrmField): unknown =>
     field.key === schema.nameField && affiliation ? nameValue : changed[field.key]
   const editable = (field: CrmField): boolean => !field.readOnly
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault()
-    if (frozen || Object.keys(changed).length === 0) return
+    if (preparing.current || frozen || Object.keys(changed).length === 0) return
+    const savedAttempt = draft.readDraft().attempt
+    if (savedAttempt) {
+      await action.run({ method: 'post', path: '/records', body: savedAttempt.body })
+      return
+    }
     // Every required field is checked, not only the ones touched: a record
     // without its name would otherwise travel to the CRM to be refused there.
     const layout = recordFormLayout(schema, undefined, initialValues)
@@ -102,25 +115,67 @@ export const CreateCrmRecordForm = ({
       .map((field) => field.key)
     setInvalidKeys(invalid)
     if (invalid.length > 0) return
-    void action.run({
-      method: 'post',
-      path: '/records',
-      body: {
-        authorityVersion: schema.authorityVersion,
-        schemaVersion: schema.schemaVersion,
-        values: affiliation ? { ...changed, [schema.nameField]: nameValue } : changed,
-      },
-    })
+    const body = {
+      authorityVersion: schema.authorityVersion,
+      schemaVersion: schema.schemaVersion,
+      values: structuredClone(affiliation ? { ...changed, [schema.nameField]: nameValue } : changed),
+      idempotencyKey: crypto.randomUUID(),
+    }
+    preparing.current = true
+    setPersisting(true)
+    draft.setDraft({ values: changed, attempt: { body, result: null, reconcile: true } })
+    try {
+      await draft.flush({ requireLocal: true })
+      setStorageError(false)
+    } catch {
+      draft.setDraft({ values: changed, attempt: null })
+      setStorageError(true)
+      return
+    } finally {
+      preparing.current = false
+      setPersisting(false)
+    }
+    await action.run({ method: 'post', path: '/records', body })
+  }
+
+  const feedback = { ...action,
+    // The held-attempt notice supplies the action for an unclassified transport failure.
+    error: attempt && !i18n.exists(`fields.errors.${action.error}`, { ns: 'commsCrm' }) ? '' : action.error,
+    result: showChallenge && !attempt?.reconcile
+    && action.result?.state === 'approval_required' && attempt?.result?.state === 'confirmation'
+    ? attempt.result : action.result }
+  const confirm = async () => {
+    const result = feedback.result
+    if (!result || !('continuation' in result) || preparing.current) return
+    preparing.current = true
+    setPersisting(true)
+    setDraft((current) => current.attempt
+      ? { ...current, attempt: { ...current.attempt, reconcile: true } } : current)
+    try {
+      await flush({ requireLocal: true })
+      await action.run({ method: 'post', path: '/continue',
+        body: { continuation: result.continuation, confirmed: true } })
+    } catch {
+      setStorageError(true)
+    } finally {
+      preparing.current = false
+      setPersisting(false)
+    }
   }
 
   return (
     <form className="grid gap-5" id={formId} noValidate onSubmit={submit}>
-      <CrmMutationFeedback action={action} />
+      <CrmMutationFeedback action={feedback} onConfirm={() => void confirm()} onDismiss={() => {
+        action.dismiss()
+        setShowChallenge(false)
+      }} />
+      {storageError ? <Notice role="alert" tone="danger">{t('create.keepOpen')}</Notice> : null}
+      {attempt && !frozen ? <Notice role="status" tone="warning">{t('create.recovery')}</Notice> : null}
       {invalidKeys.length > 0 ? (
         <Notice role="alert" tone="danger">{t('profiles.invalidValues')}</Notice>
       ) : null}
       <CrmRecordFields
-        disabled={frozen}
+        disabled={frozen || Boolean(attempt)}
         editable={editable}
         errorOf={(field) => invalidKeys.includes(field.key)
           ? t(fieldRequired(field) && valueOf(field) == null ? 'fields.requiredValue' : 'fields.invalidValue')
@@ -128,7 +183,8 @@ export const CreateCrmRecordForm = ({
         initialValues={initialValues}
         onChange={(field, value) => {
           setInvalidKeys((keys) => keys.filter((key) => key !== field.key))
-          setChanged((previous) => ({ ...previous, [field.key]: value }))
+          draft.setDraft((previous) => previous.attempt ? previous
+            : { ...previous, values: { ...previous.values, [field.key]: value } })
         }}
         schema={schema}
         valueOf={valueOf}
@@ -145,7 +201,7 @@ export const CreateCrmRecordForm = ({
           disabled={frozen || Object.keys(changed).length === 0}
           type="submit"
         >
-          {!action.pending && submitLabel ? submitLabel : t(
+          {attempt && !frozen ? common('retry') : !action.pending && submitLabel ? submitLabel : t(
             action.pending
               ? 'fields.saving'
               : schema.kind === 'contacts'

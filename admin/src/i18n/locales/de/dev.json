@@ -50,12 +50,6 @@
     "computers": "Computer",
     "sessions": "Sitzungen"
   },
-  "load": {
-    "cpu": "CPU {{value}}",
-    "memory": "RAM {{value}}",
-    "gpu": "GPU {{value}}",
-    "unknown": "Noch keine Werte"
-  },
   "presence": {
     "offline": "Antwortet nicht",
     "paused": "Ausgeschaltet",

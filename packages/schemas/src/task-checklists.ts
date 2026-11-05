@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-import { TaskIdSchema } from './ids.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { TaskIdSchema } from '@nessie/executor-protocol/ids'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 const Title = z.string().trim().min(1).max(500)
 const Key = z.string().min(1).max(200)

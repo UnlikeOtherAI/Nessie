@@ -49,6 +49,7 @@ import commsCrm from './commsCrm.json'
 import commsSavedReplies from './commsSavedReplies.json'
 import commsNewsletter from './commsNewsletter.json'
 import commsOutreach from './commsOutreach.json'
+import commsOutbox from './commsOutbox.json'
 import contactForms from './contactForms.json'
 import modelTiers from './modelTiers.json'
 import agentSetup from './agentSetup.json'
@@ -103,6 +104,7 @@ export default {
   commsSavedReplies,
   commsNewsletter,
   commsOutreach,
+  commsOutbox,
   contactForms,
   modelTiers,
   agentSetup,

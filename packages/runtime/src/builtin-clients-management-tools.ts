@@ -1,0 +1,98 @@
+import { CLIENTS_CRM_WATCH_TOOL_ID, CLIENTS_OUTREACH_MANAGE_TOOL_ID, CLIENTS_TEMPLATE_MANAGE_TOOL_ID,
+  CLIENTS_CRM_PROFILE_READ_TOOL_ID, CLIENTS_CRM_PROFILE_WRITE_TOOL_ID,
+  CLIENTS_CRM_READ_TOOL_ID, CLIENTS_CRM_RECORD_WRITE_TOOL_ID, CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID,
+  ClientsCrmReadInputSchema, ClientsCrmRecordWriteInputSchema, ClientsCrmSchemaWriteInputSchema,
+  ClientsCrmProfileReadInputSchema, ClientsCrmProfileWriteInputSchema,
+  ClientsCrmWatchInputSchema, ClientsOutreachManageInputSchema,
+  ClientsTemplateManageInputSchema } from '@nessie/schemas'
+import type { BuiltinToolDefinition } from './builtin-tools-types.js'
+
+const management = {
+  category: 'clients' as const, safe: false, requiresLiveRequester: true, requiresExplicitGrant: true,
+  deriveParametersFromInputSchema: true as const,
+  parameters: { type: 'object' as const, properties: { action: { type: 'string' } }, required: ['action'] },
+}
+
+/** Person-requested management. The worker derives complete schemas from the canonical inputs. */
+export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  {
+    ...management, id: CLIENTS_CRM_READ_TOOL_ID, label: 'Read Client Records And Fields',
+    summary: 'Read the live CRM model, typed fields and permitted records.',
+    description: 'Catalogue/schema/list/get native CRM records through the canonical Clients product service. '
+      + 'Read the object schema before writing and retain the returned authority/schema/record revisions. '
+      + 'Use kind objects and its live objectId for custom objects. Typed opening hours and field presentation '
+      + 'match the UI. CRM data stays upstream; returned values are requester-private source evidence.',
+    inputSchema: ClientsCrmReadInputSchema,
+  },
+  {
+    ...management, id: CLIENTS_CRM_RECORD_WRITE_TOOL_ID, label: 'Save Typed Client Records',
+    summary: 'Create or update typed CRM records through Clients.',
+    description: 'Save only named fields using the exact live authority/schema/record revisions last read. '
+      + 'Read back before reporting success. Hours use the typed schema rather than a note. '
+      + 'Native redaction, conflict, data policy and source-disclosure checks remain. '
+      + 'This is a bounded product action, not an arbitrary native MCP invocation or approval continuation.',
+    inputSchema: ClientsCrmRecordWriteInputSchema,
+  },
+  {
+    ...management, id: CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID, label: 'Change Typed Client Fields',
+    summary: 'Request a reviewed native CRM field or object definition.',
+    description: 'Per-call human approval covers exact field_define/update/archive or object_define arguments. '
+      + 'Uses the live catalogue and authority/schema revisions. Defining typed hours also saves the product’s '
+      + 'hours presentation, so UI and MCP edit the same structured values. Native admin/protected-field '
+      + 'checks and native approvals remain. A single typed custom field needs no whole-profile installation. '
+      + 'After a lost Hours-definition response, read fresh schema and repeat the exact reviewed definition '
+      + 'with fresh revisions to reconcile its presentation; an existing raw JSON field alone is not completion.',
+    requiresApproval: true, inputSchema: ClientsCrmSchemaWriteInputSchema,
+  },
+  {
+    ...management, id: CLIENTS_OUTREACH_MANAGE_TOOL_ID, label: 'Manage Outreach Drafts',
+    summary: 'Prepare outreach batches and read delivery reports; never sends.',
+    description: 'Work in Clients → Outreach as the live requesting person, inside their selected team. '
+      + 'Use batch_list to resolve IDs and batch_get before changing an existing batch. '
+      + 'Use channels_list/contact_lists to resolve sender and audience names. '
+      + 'Actions: batch_list/get/create/update/review/cancel, recipients_list and settings_get/update. '
+      + 'Drafts, fields and revisions match the UI. Inspect the canonical action schema from tool_catalog. '
+      + 'Actual Send/Resume stays with a person in Clients or the existing clients_batch_propose approval card. '
+      + 'This tool cannot approve, grant channel/app access, or act on a customer wake.',
+    inputSchema: ClientsOutreachManageInputSchema,
+  },
+  {
+    ...management, id: CLIENTS_TEMPLATE_MANAGE_TOOL_ID, label: 'Manage Message Templates',
+    summary: 'Create or edit reusable wording, language variants and provider submissions.',
+    description: 'Use template_list/get to read saved wording, then template_create/update, variant_save/translate '
+      + 'or whatsapp_submit. Follow the canonical action schema from tool_catalog. Archive/restore uses '
+      + 'template_update. Translation uses the team policy and preserves merge fields. WhatsApp submission '
+      + 'requests provider approval and sends no customer message. Current person, team and manager '
+      + 'authority match Clients → Outreach → Templates. No customer wake or schedule may act.',
+    inputSchema: ClientsTemplateManageInputSchema,
+  },
+  {
+    ...management, id: CLIENTS_CRM_WATCH_TOOL_ID, label: 'Manage Personal CRM Watches',
+    summary: 'Read, enable, update or pause the requester’s own CRM record watch.',
+    description: 'Use read for the requester’s current record watch and targets for existing eligible agents. '
+      + 'Save uses the same typed configuration, expected revision and live schema/authority revisions as '
+      + 'the record’s eye control. It creates no agent permission and never changes another person’s watch. '
+      + 'Criteria are interpreted by the watch model. The requester’s preference stays private. '
+      + 'Only their live PA home or an explicitly granted shared agent’s bound project conversation may act.',
+    inputSchema: ClientsCrmWatchInputSchema,
+  },
+  {
+    ...management, id: CLIENTS_CRM_PROFILE_READ_TOOL_ID, label: 'Review Advanced CRM Profile Setup',
+    summary: 'Read the native catalogue, setup progress or an advanced schema proposal.',
+    description: 'Deliberate machine-only administration: catalogue/status/review an advanced CRM profile. '
+      + 'Ordinary people access needs no profile installation. Review exposes exact proposed changes, '
+      + 'proposalHash and authority/schema revisions; present those before requesting an installation. '
+      + 'Install a whole profile only when the person requests that reviewed model. Requires CRM admin authority.',
+    inputSchema: ClientsCrmProfileReadInputSchema,
+  },
+  {
+    ...management, id: CLIENTS_CRM_PROFILE_WRITE_TOOL_ID, label: 'Apply Reviewed CRM Profile Setup',
+    summary: 'Request an explicitly reviewed profile installation, mapping or safe next step.',
+    description: 'Requires a per-call human approval for the exact frozen install/mapping/advance arguments. '
+      + 'Use the reviewed proposalHash and live authority/schema revisions, or the existing setupId. '
+      + 'Canonical admin checks remain. Native confirmation/approval cannot be accepted here: '
+      + 'acceptContinuation:true is refused and pending setup must be reported to the person. '
+      + 'Report pending setup and its next required decision to the person.',
+    requiresApproval: true, inputSchema: ClientsCrmProfileWriteInputSchema,
+  },
+]

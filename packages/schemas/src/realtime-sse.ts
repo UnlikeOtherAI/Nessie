@@ -7,8 +7,8 @@ import {
   RunIdSchema,
   ThreadIdSchema,
   type ThreadId,
-} from './ids.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+} from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 // SSE half of the realtime catalog: chat/thread streaming only. Agent activity
 // and presence belong on the WebSocket (see realtime-ws.ts). Import from

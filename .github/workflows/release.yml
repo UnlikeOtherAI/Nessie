@@ -24,6 +24,7 @@ jobs:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           fetch-depth: 0
 
       - name: Require the current main commit
@@ -132,6 +133,8 @@ jobs:
     steps:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -207,6 +210,8 @@ jobs:
     steps:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       # Before anything is built, and naming every variable that is absent. A
       # release that cannot be notarized is a failed release, never a quietly
@@ -245,7 +250,7 @@ jobs:
       - name: Verify the published image independently of its build
         run: |
           set -euo pipefail
-          dmg="$(find dist -maxdepth 1 -type f -name 'NessieExecutor_*.dmg' -print -quit)"
+          dmg="$(find executor/dist -maxdepth 1 -type f -name 'NessieExecutor_*.dmg' -print -quit)"
           test -n "$dmg"
           case "$(basename "$dmg")" in
             *UNSIGNED*|*DEVELOPMENT*)
@@ -281,6 +286,8 @@ jobs:
           cp "$dmg" "release/${{ matrix.asset }}"
 
       - name: Prepare the Homebrew executor cask
+        env:
+          NESSIE_EXECUTOR_RELEASE_REPOSITORY: UnlikeOtherAI/Nessie
         run: node executor/packaging/cli/generate-app-manifests.mjs executor "$GITHUB_REF_NAME" release/Nessie-Executor-macOS-Apple-Silicon.dmg release
 
       - name: Upload the executor menu bar download
@@ -312,6 +319,8 @@ jobs:
     steps:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -384,6 +393,8 @@ jobs:
     steps:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -454,6 +465,8 @@ jobs:
     steps:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Download release candidates
         uses: actions/download-artifact@v4

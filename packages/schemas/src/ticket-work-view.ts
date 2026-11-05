@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-import { AgentIdSchema, ChannelIdSchema, TaskIdSchema, ThreadIdSchema } from './ids.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { AgentIdSchema, ChannelIdSchema, TaskIdSchema, ThreadIdSchema } from '@nessie/executor-protocol/ids'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { TICKET_WORK_ACTIVITY_EVENT_TYPES } from './task-events.js'
 import { TicketTriggerSkipReasonSchema } from './ticket-triggers.js'
 import { DelegatedTicketCardSchema, DelegatedTicketOwnerSchema, DelegatedTicketWorkSchema } from './delegated-ticket.js'

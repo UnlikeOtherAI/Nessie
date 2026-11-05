@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { NonEmptyStringSchema } from './schema-primitives.js'
+import { NonEmptyStringSchema } from '@nessie/executor-protocol/schema-primitives'
 
 const destination = z.object({ projectId: z.string().uuid(), boardId: z.string().uuid() }).strict()
 /** Product board routing; the provider's team remains the only import container. */

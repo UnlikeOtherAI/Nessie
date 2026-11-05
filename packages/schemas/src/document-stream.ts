@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { DocumentStreamErrorReasonSchema } from './realtime-sse.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 // REST contract for live document composition. Shared so the API validates and
 // the admin consumes one definition rather than two drifting copies.

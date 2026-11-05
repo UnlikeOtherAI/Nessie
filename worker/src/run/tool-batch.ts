@@ -21,6 +21,7 @@ export type ToolApprovalSuspension = {
 }
 
 export type ExecutedToolResult = {
+  knowledgeDiscovery?: import('./discovery-continuation.js').KnowledgeDiscovery
   /** Technical root cap denied this effect before dispatch. Stop after closing the whole batch. */
   rootAllowanceExhausted?: true
   workerEvidence?: WorkerEvidenceReceipt

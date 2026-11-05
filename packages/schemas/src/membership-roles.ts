@@ -1,4 +1,4 @@
-import type { AccessContext } from './access-context.js'
+import type { AccessContext } from '@nessie/executor-protocol/access-context'
 
 /**
  * Organisation owners and admins have identical product management permissions.

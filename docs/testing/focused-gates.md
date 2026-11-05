@@ -1,6 +1,8 @@
 # Focused verification gates
 
-Local vision uses the executor `test:local-openai` and worker `test:local-inference-lifecycle` Turbo gates; their database requirements and separate live photo check follow the [endpoint contract](../plans/2026-10-09-executor-openai-endpoints.md#images).
+Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
+
+Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
 Finance WF prototype: `node docs/plans/2026-11-04-finance/verify-prototype.cjs`
 checks desktop/phone routes, actions and layout. `node docs/plans/2026-11-04-finance/verify-journeys.cjs`
@@ -723,7 +725,6 @@ Exact agent-authored scheduled messages: `test:scheduled-messages` on
 Covers saved content, required recipient timezone/offset, DST, intrinsic tool
 availability, ownership and fire-time admission, transaction recovery and the
 message publishing outbox; no browser or native build is involved.
-
 
 ## Enterprise sign-in assurance
 

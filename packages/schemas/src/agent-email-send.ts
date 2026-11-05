@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { HumanAuthorizationOriginSchema } from './access-context.js'
+import { HumanAuthorizationOriginSchema } from '@nessie/executor-protocol/access-context'
 import { EmailAttachmentIdsSchema } from './email-attachments.js'
 import { SignatureInlineImagesSchema } from './email-signature.js'
-import { MESSAGE_ATTACHMENT_LIMIT } from './messaging.js'
+import { MESSAGE_ATTACHMENT_LIMIT } from '@nessie/executor-protocol/messaging'
 
 const EmailTextSchema = z.string().min(1).max(100_000).refine(value => value.trim().length > 0)
 

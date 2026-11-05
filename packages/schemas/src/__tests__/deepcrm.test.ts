@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { AuthorizedActionContextSchema } from '../access-context.js'
+import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 import {
   APPROVAL_ACTIONS,
   APPROVAL_EFFECT_ACTIONS,

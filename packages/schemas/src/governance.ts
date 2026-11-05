@@ -9,8 +9,8 @@ import {
   PolicyIdSchema,
   ProjectIdSchema,
   TeamIdSchema,
-} from './ids.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+} from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 // ─── Phase 2: Policy Enforcement ────────────────────────────────────────────
 

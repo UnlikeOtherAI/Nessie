@@ -16,8 +16,8 @@ import {
   type CrmProfileDeps,
   type CrmAuthorityScope,
 } from './access.js'
-import { CrmRecordError, schemaFingerprint, type CrmProviderMutation } from './provider.js'
-import { CLIENT_PROFILE_OBJECTS, clientOpeningHoursJsonSchema } from './profile-definitions.js'
+import { CrmRecordError, type CrmProviderMutation } from './provider.js'
+import { CLIENT_PROFILE_OBJECTS, openingHoursJsonSchemaMatches } from './profile-definitions.js'
 import { profileSnapshot, unaffectedProfileFingerprint } from './profile-proposal.js'
 
 const Pending = z.object({
@@ -166,7 +166,7 @@ export const createCrmProfileSetupService = (deps: CrmProfileDeps) => {
         field.readOnly ||
         (authority.provider === 'deepcrm' &&
           presentation.type === 'hours' &&
-          schemaFingerprint(field.config?.schema) !== schemaFingerprint(clientOpeningHoursJsonSchema()))
+          !openingHoursJsonSchemaMatches(field.config?.schema))
       ) {
         throw new CrmRecordError(400, 'CRM_MAPPING_INVALID')
       }

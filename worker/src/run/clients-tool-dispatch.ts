@@ -17,7 +17,11 @@ import {
   CLIENTS_TASKS_TOOL_ID,
 } from '@nessie/runtime'
 import { CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID,
-  CLIENTS_SERVICES_TOOL_ID, CLIENTS_TEMPLATE_LIST_TOOL_ID } from '@nessie/schemas'
+  CLIENTS_SERVICES_TOOL_ID, CLIENTS_TEMPLATE_LIST_TOOL_ID,
+  CLIENTS_CRM_WATCH_TOOL_ID, CLIENTS_OUTREACH_MANAGE_TOOL_ID, CLIENTS_TEMPLATE_MANAGE_TOOL_ID,
+  CLIENTS_CRM_PROFILE_READ_TOOL_ID, CLIENTS_CRM_PROFILE_WRITE_TOOL_ID,
+  CLIENTS_CRM_READ_TOOL_ID, CLIENTS_CRM_RECORD_WRITE_TOOL_ID, CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID } from '@nessie/schemas'
+import { runClientsManagementTool } from './pa-tools/clients-management.js'
 
 import { runClientsBatchProposeTool, runClientsTemplateListTool } from './pa-tools/clients-batch-tool.js'
 import {
@@ -45,6 +49,15 @@ export const dispatchClientsTool = (
   inputSummary: string,
 ): Promise<AgenticToolResult> | null => {
   switch (toolName) {
+    case CLIENTS_CRM_WATCH_TOOL_ID:
+    case CLIENTS_OUTREACH_MANAGE_TOOL_ID:
+    case CLIENTS_TEMPLATE_MANAGE_TOOL_ID:
+    case CLIENTS_CRM_PROFILE_READ_TOOL_ID:
+    case CLIENTS_CRM_PROFILE_WRITE_TOOL_ID:
+    case CLIENTS_CRM_READ_TOOL_ID:
+    case CLIENTS_CRM_RECORD_WRITE_TOOL_ID:
+    case CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsManagementTool(toolName, context, args))
     case CLIENTS_ASK_TOOL_ID:
       return wrapTool(inputSummary, () => runClientsAskTool(context, args))
     case CLIENTS_SERVICES_TOOL_ID:

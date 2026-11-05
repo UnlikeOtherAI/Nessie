@@ -1,0 +1,100 @@
+{
+  "title": "Bandeja de salida",
+  "views": {
+    "to_review": "Por revisar",
+    "with_agent": "Con el agente",
+    "sent": "Enviados",
+    "skipped": "Omitidos"
+  },
+  "menu": {
+    "count_one": "{{count}} mensaje",
+    "count_other": "{{count}} mensajes",
+    "requests": "Solicitudes"
+  },
+  "queue": {
+    "count_one": "{{count}} mensaje",
+    "count_other": "{{count}} mensajes",
+    "requestChip": "Solicitud: {{request}}",
+    "resize": "Cambiar el ancho de la lista"
+  },
+  "empty": {
+    "firstTitle": "Aún no hay nada que revisar",
+    "firstBody": "Cuando pides a un agente que prepare mensajes en lugar de enviarlos —por ejemplo, una presentación para cada pub que encuentre—, cada uno espera aquí con los motivos y las pruebas del agente. No sale nada hasta que pulsas Enviar.",
+    "to_review": "Todos los mensajes tienen respuesta. Los nuevos aparecen aquí a medida que los agentes los preparan.",
+    "with_agent": "Ningún mensaje está con un agente. Un mensaje que devuelves con una nota espera aquí hasta que el agente lo reescribe.",
+    "sent": "Todavía no se ha enviado nada desde la bandeja de salida.",
+    "skipped": "No se ha omitido ningún mensaje."
+  },
+  "row": {
+    "rewritten": "Reescrito",
+    "edited": "Editado"
+  },
+  "reader": {
+    "title": "Mensaje",
+    "select": "Elige un mensaje para revisarlo.",
+    "via": "{{channel}} · preparado por {{agent}} {{time}}"
+  },
+  "brief": {
+    "from": "De",
+    "title": "Por qué este mensaje",
+    "hide": "Ocultar",
+    "show": "Mostrar",
+    "to": "Para",
+    "reasonBy": "Por qué {{agent}} los eligió",
+    "findings": "Lo que encontró",
+    "source": "(fuente: {{title}})",
+    "evidence": "Pruebas ({{count}})",
+    "folded": "Los motivos y las pruebas del agente"
+  },
+  "evidence": {
+    "kinds": {
+      "conversation": "Conversación",
+      "dashboard": "Panel",
+      "document": "Documento",
+      "file": "Archivo",
+      "link": "Página web",
+      "record": "Contacto",
+      "research": "Informe de investigación"
+    },
+    "openExternal": "{{title}} (se abre en una pestaña nueva)"
+  },
+  "message": {
+    "label": "El mensaje que se enviará",
+    "title": "Mensaje",
+    "subject": "Asunto",
+    "body": "Texto",
+    "edited": "Has editado este mensaje.",
+    "restore": "Deshacer mis cambios",
+    "length_one": "{{count}} carácter",
+    "length_other": "{{count}} caracteres",
+    "smsLength_one": "{{count}} carácter · {{parts}} × SMS",
+    "smsLength_other": "{{count}} caracteres · {{parts}} × SMS"
+  },
+  "actions": {
+    "skip": "Omitir",
+    "sendBack": "Devolver al agente…",
+    "restore": "Revisar de nuevo",
+    "sendEmail": "Enviar correo",
+    "sendWhatsapp": "Enviar por WhatsApp",
+    "sendSms": "Enviar SMS"
+  },
+  "notice": {
+    "justSent": "Enviado a {{name}}. Ahora ves {{next}}.",
+    "rewritten": "{{agent}} lo reescribió después de tu nota:",
+    "withAgent": "{{by}} lo devolvió a {{agent}} {{time}} con la nota de abajo. Vuelve a Por revisar cuando esté reescrito; no se ha enviado nada.",
+    "sent": "Enviado por {{by}} {{time}}.",
+    "openConversation": "Abrir la conversación",
+    "skipped": "Omitido por {{by}} {{time}}. No se envió nada."
+  },
+  "sendBack": {
+    "title": "Devolver a {{agent}}",
+    "lead": "Di qué hay que cambiar. {{agent}} reescribe el mensaje y vuelve a Por revisar con tu nota al lado.",
+    "note": "¿Qué debería cambiar?",
+    "noteHelp": "Por ejemplo: «No menciones el precio; invítalos mejor a una cata».",
+    "everyHelp": "Cada uno se reescribe y vuelve aquí para que lo revises.",
+    "cancel": "Cancelar",
+    "submit": "Devolver",
+    "every_one": "Usar también esta nota para el otro mensaje pendiente de esta solicitud ({{count}})",
+    "every_other": "Usar también esta nota para los otros {{count}} mensajes pendientes de esta solicitud"
+  }
+}

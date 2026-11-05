@@ -123,6 +123,10 @@ export type AgenticLoopInput = {
     messages: ProviderMessage[], outputText: string,
     options?: Pick<CompletionReviewOptions, 'malformedOutput' | 'malformedIssues'> & { tools?: ToolSchemaDescriptor[] },
   ) => Promise<FollowUpDecision>
+  /** Called only after knowledge discovery stalls, on the concrete proposed batch. */
+  reviewDiscovery?: (
+    messages: ProviderMessage[], evidence: import('./discovery-continuation.js').DiscoveryReviewEvidence,
+  ) => Promise<import('./discovery-continuation.js').DiscoveryVerdict | null>
   runInference: (
     messages: ProviderMessage[],
     captured?: { toolResults: ExecutedToolResult[] },

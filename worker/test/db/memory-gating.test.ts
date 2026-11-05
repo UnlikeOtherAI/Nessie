@@ -3,14 +3,16 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { Pool } from 'pg'
+import { captureUserMessageMemory } from '@nessie/memory'
 import { roomShareOf } from '../../src/run/execute/agent-message.js'
+import { buildMemoryContext } from '../../src/run/execute/memory.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { resolveDisclosureViewer } from '../../src/run/execute/disclosure-viewer.js'
 import { runMemorySaveTool, runMemorySearchTool } from '../../src/run/pa-tools/memory-tools.js'
 import { runMemoryReadTool } from '../../src/run/pa-tools/memory-read.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
-import { askerPayload, devRoom, embedQuestion, paHome, recallIn, roomRun, withSeed,
+import { askerPayload, devRoom, embedQuestion, paHome, recallDetailsIn, recallIn, roomRun, withSeed,
   type Room, type Seed } from './memory-gating-fixture.js'
 
 runDatabaseTest('rule 3: the developers room never recalls finance, even for the CEO who may open it', async (t) => {
@@ -72,7 +74,7 @@ const toolRun = async (
   pool: Pool,
   s: Seed,
   room: Room,
-  asker: { live: boolean; userId: string },
+  asker: { live: boolean; userId: string; messageId?: string },
 ) => {
   const sink = createConsumedSourceSink()
   const payload = await askerPayload(prisma, s, asker.userId)
@@ -83,7 +85,7 @@ const toolRun = async (
     assert.equal(viewer.kind, 'user')
     if (viewer.kind === 'user') {
       sink.openRequestedReads({
-        messageId: randomUUID(),
+        messageId: asker.messageId ?? randomUUID(),
         scopeKeys: new Set(viewer.scopes.map((scope) => `${scope.scopeType}:${scope.scopeId}`)),
         userId: asker.userId,
       })
@@ -139,6 +141,89 @@ runDatabaseTest('memory_read rechecks guessed ids, agent privacy, suppression an
       context.runContext!, proof), /withdrawn|no longer readable/)
 
     await assert.rejects(runMemoryReadTool(context, { id, offset: first.nextOffset }), /unavailable|not readable/)
+  })
+})
+
+runDatabaseTest('search bodies enter the applied ledger once; learned indexes do not count as body reads', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const id = s.thoughts.devRoom
+    const { context, run } = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.devId })
+    const before = await prisma.thought.findUniqueOrThrow({ where: { id }, select: { appliedCount: true } })
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const body = await runMemorySearchTool(context, { query: id })
+      assert.match(body, /view=body/)
+      assert.match(body, /only an index needs memory_read/)
+    }
+    const after = await prisma.thought.findUniqueOrThrow({ where: { id }, select: { appliedCount: true } })
+    assert.equal(after.appliedCount, before.appliedCount + 1)
+    assert.equal(await prisma.thoughtRecall.count({ where: { thoughtId: id, runId: run.run.id,
+      appliedAt: { not: null } } }), 1)
+
+    await prisma.thought.update({ where: { id }, data: { content: 'Body hidden until an explicit read.', metadata: {
+      learning: { kind: 'template', state: 'candidate', descriptor: 'Spend template', applicability: 'Spend reports',
+        toolNames: [], evidence: { runIds: [], toolCallIds: [] }, supersedes: [], uncertainty: 0.5, provenance: 'observed' },
+    } } })
+    const indexed = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.devId })
+    const index = await runMemorySearchTool(indexed.context, { query: id })
+    assert.match(index, /view=index/)
+    assert.doesNotMatch(index, /Body hidden/)
+    assert.equal(await prisma.thoughtRecall.count({ where: { thoughtId: id, runId: indexed.run.run.id,
+      appliedAt: { not: null } } }), 0)
+  })
+})
+
+runDatabaseTest('raw message capture indexes original text and source without generative enrichment', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const room = devRoom(s)
+    const thread = await prisma.thread.create({ data: { channelId: room.channelId } })
+    const content = `Original spend request ${randomUUID()}; no inferred task completion.`
+    const message = await prisma.message.create({ data: { threadId: thread.id, role: 'user', userId: s.devId, content } })
+    const before = generativeCalls.length
+    const saved = await captureUserMessageMemory({ channelId: room.channelId, content,
+      memoryOrigin: 'user_authored_team_message', messageId: message.id, organizationId: s.organizationId,
+      projectId: s.projectId, teamId: s.teamId, sourceAudience: 'channel', threadId: thread.id, userId: s.devId,
+      actorType: 'user', actorId: s.devId, privateConversationSources: [],
+    }, { modelClient: modelClient as never, pool })
+    assert.equal(generativeCalls.length, before, 'the raw copy needs no metadata or reasoning inference')
+    const row = await prisma.thought.findUniqueOrThrow({ where: { id: saved.id } })
+    assert.equal(row.content, content)
+    assert.equal(row.memoryCategory, 'fact', 'provenance-only metadata uses the existing unclassified fallback')
+    assert.deepEqual(row.metadata, { memory_origin: 'user_authored_team_message', source_audience: 'channel',
+      source_channel_id: room.channelId, source_message_id: message.id, source_thread_id: thread.id })
+    const index = await pool.query('SELECT embedding IS NOT NULL AS indexed FROM thoughts WHERE id=$1', [saved.id])
+    assert.equal(index.rows[0]?.indexed, true)
+  })
+})
+
+runDatabaseTest('ordinary recall omits the current captured request and preserves earlier messages and exact reads', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const room = devRoom(s)
+    const id = s.thoughts.devRoom
+    const thought = await prisma.thought.findUniqueOrThrow({ where: { id } })
+    const thread = await prisma.thread.create({ data: { channelId: room.channelId } })
+    const message = () => prisma.message.create({ data: { threadId: thread.id, role: 'user',
+      userId: s.devId, content: thought.content } })
+    const earlier = await message()
+    const current = await message()
+    const metadata = (source: string) => ({ memory_origin: 'user_authored_team_message', source_message_id: source,
+      source_channel_id: room.channelId, source_thread_id: thread.id, source_audience: 'channel' })
+    await prisma.thought.update({ where: { id }, data: { metadata: metadata(earlier.id), ownerType: 'user',
+      ownerId: s.devId, userId: s.devId, audienceType: 'user', audienceId: s.devId, visibility: 'private',
+      threadId: thread.id, memoryCategory: 'intent' } })
+    const previous = await toolRun(prisma, pool, s, room, { live: true, userId: s.devId, messageId: current.id })
+    const history = await runMemorySearchTool(previous.context, { query: 'spend', limit: 20 })
+    assert.ok(memoryIdsIn(history).includes(id))
+    assert.match(history, /record=user_message/)
+    assert.match(history, /not proof that work was completed/)
+
+    await prisma.thought.update({ where: { id }, data: { metadata: metadata(current.id) } })
+    const now = await toolRun(prisma, pool, s, room, { live: true, userId: s.devId, messageId: current.id })
+    const result = await runMemorySearchTool(now.context, { query: 'spend', limit: 20 })
+    assert.ok(!memoryIdsIn(result).includes(id), 'the current prompt is not evidence of earlier work')
+    assert.equal(await prisma.thoughtRecall.count({ where: { thoughtId: id, runId: now.run.run.id } }), 0)
+    assert.equal((await prisma.thought.findUniqueOrThrow({ where: { id } })).deletedAt, null)
+    const exact = JSON.parse(await runMemoryReadTool(now.context, { id })) as { content: string }
+    assert.equal(exact.content, thought.content, 'an intentional authorized read still works')
   })
 })
 
@@ -227,7 +312,11 @@ runDatabaseTest('memory_save files knowledge under the current room, and the roo
     assert.equal(row?.channel_id, s.devRoomId)
     assert.equal(row?.team_id, s.teamId)
     assert.equal(row?.memory_type, 'procedural')
-    assert.ok((await recallIn(prisma, pool, s, devRoom(s), s.devId)).includes(id))
+    const recalled = await recallDetailsIn(prisma, pool, s, devRoom(s), s.devId)
+    assert.equal(recalled.find(memory => memory.id === id)?.memoryType, 'procedural')
+    const rendered = buildMemoryContext({ memories: recalled })
+    assert.equal(rendered.hasProcedureIndex, true, 'a non-DM room preserves the same stored procedure type')
+    assert.match(rendered.text!, /Procedure index \(unverified\)\. Read with memory_read before use/)
     // The model already wrote the memory: one embedding, no extraction call.
     assert.deepEqual(generativeCalls, [])
   })

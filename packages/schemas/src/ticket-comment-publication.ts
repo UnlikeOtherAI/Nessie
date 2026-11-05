@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { EXECUTOR_IMAGE_MIME_TYPES, EXECUTOR_RESULT_IMAGE_MAX_BYTES, EXECUTOR_RESULT_IMAGE_MAXIMUM,
-  EXECUTOR_RESULT_IMAGES_TOTAL_MAX_BYTES } from './executor-attachments.js'
+  EXECUTOR_RESULT_IMAGES_TOTAL_MAX_BYTES } from '@nessie/executor-protocol/executor-attachments'
 import { TASK_COMMENT_MAX_CHARS } from './task-comments.js'
 
 export const TICKET_PUBLICATION_FILE_MAX = EXECUTOR_RESULT_IMAGE_MAXIMUM

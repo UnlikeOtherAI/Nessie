@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { UoaSessionIdentitySchema } from './access-context.js'
+import { UoaSessionIdentitySchema } from '@nessie/executor-protocol/access-context'
 
 // An agent home's three suggested questions (docs/done/2026-09-26-agent-home-suggestions.md).
 // The home's read claims the hourly attempt and enqueues this job in the same

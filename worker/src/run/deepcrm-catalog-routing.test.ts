@@ -137,6 +137,22 @@ test('loading a DeepCRM group loads its operations, or refuses with them as the 
   assert.deepEqual(big.snapshot().activeIds, [])
 })
 
+test('typed Clients routing names only held tools and keeps native private refusals closed', () => {
+  const ids = new Set(['clients_crm_read', 'clients_crm_record_write', 'clients_crm_schema_write'])
+  const product = buildDeepCrmRoutingBlock(deepCrmRoutingFacts({}, ids))
+  assert.match(product ?? '', /capabilityId "clients"/)
+  for (const id of ids) assert.ok(product?.includes(id))
+  assert.match(product ?? '', /exact own-source authorization/)
+  assert.match(product ?? '', /Unknown or other private authors remain blocked/)
+  assert.match(product ?? '', /schema change requires human approval/)
+  const readOnly = buildDeepCrmRoutingBlock(deepCrmRoutingFacts({}, new Set(['clients_crm_read'])))
+  assert.doesNotMatch(readOnly ?? '', /clients_crm_record_write|clients_crm_schema_write/)
+  const refused = buildDeepCrmRoutingBlock(deepCrmRoutingFacts({ deepCrmRefusal: 'Native tools unavailable.' }, ids))
+  assert.match(refused ?? '', /Native tools unavailable/)
+  assert.match(refused ?? '', /clients_crm_record_write/)
+  assert.equal(deepCrmRoutingFacts({}, new Set()), null)
+})
+
 test('the routing block names the person and team and only the tools the run holds', async () => {
   const full = buildDeepCrmRoutingBlock(deepCrmRoutingFacts(await toolsetFor(ROWS)))
   assert.ok(full)
@@ -168,6 +184,14 @@ test('the routing block names the person and team and only the tools the run hol
   ])))
   assert.match(writer ?? '', /\(mcp_crm_schema_get, mcp_crm_record_create, mcp_crm_record_assert\)/,
     'the writes are named when the run holds them')
+
+  const typedWriter = buildDeepCrmRoutingBlock(deepCrmRoutingFacts(await toolsetFor([
+    ...ROWS.filter((row) => row.name === 'crm_schema_get'),
+    { id: '20000000-0000-4000-8000-000000000021', name: 'crm_record_create', group: RECORDS, access: 'standard' },
+  ]), new Set(['clients_crm_read', 'clients_crm_record_write'])))
+  assert.doesNotMatch(typedWriter ?? '', /mcp_crm_record_create/)
+  assert.match(typedWriter ?? '', /raw native DeepCRM tool refuses private conversation input, do not retry/)
+  assert.match(typedWriter ?? '', /Held product actions may continue only if their exact own-request authorization/)
 
   const noCore = buildDeepCrmRoutingBlock(deepCrmRoutingFacts(await toolsetFor(
     ROWS.filter((row) => row.name === 'crm_suppression_check'),

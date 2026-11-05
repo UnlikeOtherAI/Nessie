@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
 import { ColumnCategorySchema } from './board-lifecycle.js'
-import { AgentIdSchema, BoardColumnIdSchema, BoardIdSchema, ProjectIdSchema, UserIdSchema } from './ids.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { AgentIdSchema, BoardColumnIdSchema, BoardIdSchema, ProjectIdSchema, UserIdSchema } from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * Boards, their columns, and the filter that makes a board a *view* over its

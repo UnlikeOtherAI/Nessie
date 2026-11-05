@@ -18,7 +18,7 @@ import {
   AgentStoreGateSchema,
 } from './agent-store-findings.js'
 import { MessageEmbedOriginSchema } from './jobs.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * The Agent Store — publishing an agent and reviewing a public submission.

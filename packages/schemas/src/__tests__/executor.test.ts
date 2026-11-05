@@ -27,8 +27,8 @@ import {
   ExecutorRunLaunchResponseSchema,
   ExecutorScopeSchema,
   ExecutorWorkspaceReviewRecordResponseSchema,
-} from '../executor.js'
-import { canonicalExecutorJson } from '../executor-canonical.js'
+} from '@nessie/executor-protocol/executor'
+import { canonicalExecutorJson } from '@nessie/executor-protocol/executor-canonical'
 
 const ids = {
   agent: '2c85024e-a05b-4c89-8adc-36448a51d121',

@@ -1,0 +1,84 @@
+import { z } from 'zod'
+import { CrmWatchWriteSchema } from './crm-record-watch.js'
+import { CLIENTS_CRM_READ_TOOL_ID, CLIENTS_CRM_RECORD_WRITE_TOOL_ID, CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID,
+  ClientsCrmReadInputSchema, ClientsCrmRecordWriteInputSchema,
+  ClientsCrmSchemaWriteInputSchema } from './clients-crm-management.js'
+import { CrmProfileAdvanceSchema, CrmProfileInstallSchema, CrmProfileMappingWriteSchema,
+  CrmProfileReviewSchema } from './clients-profile-actions.js'
+import { OutreachBatchCreateSchema, OutreachBatchListQuerySchema, OutreachBatchReviewSchema,
+  OutreachBatchUpdateSchema, OutreachRecipientQuerySchema, OutreachSettingsUpdateSchema,
+} from './outreach.js'
+import { MessageTemplateCreateSchema, MessageTemplateListQuerySchema, MessageTemplateUpdateSchema,
+  MessageTemplateVariantTranslateSchema, MessageTemplateVariantWriteSchema,
+  OutreachWhatsAppSubmitSchema } from './outreach-templates.js'
+
+export const CLIENTS_OUTREACH_MANAGE_TOOL_ID = 'clients_outreach_manage'
+export const CLIENTS_CRM_WATCH_TOOL_ID = 'clients_crm_watch'
+export const CLIENTS_TEMPLATE_MANAGE_TOOL_ID = 'clients_template_manage'
+export const CLIENTS_CRM_PROFILE_READ_TOOL_ID = 'clients_crm_profile_read'
+export const CLIENTS_CRM_PROFILE_WRITE_TOOL_ID = 'clients_crm_profile_write'
+const Id = z.string().uuid()
+
+/** Preparation and reporting only. Sending keeps its existing person-approved pathway. */
+export const ClientsOutreachManageInputSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('channels_list') }).strict(),
+  z.object({ action: z.literal('contact_lists') }).strict(),
+  z.object({ action: z.literal('batch_list'), query: OutreachBatchListQuerySchema.optional() }).strict(),
+  z.object({ action: z.literal('batch_get'), batchId: Id }).strict(),
+  z.object({ action: z.literal('batch_create'), batch: OutreachBatchCreateSchema }).strict(),
+  z.object({ action: z.literal('batch_update'), batchId: Id, patch: OutreachBatchUpdateSchema }).strict(),
+  z.object({ action: z.literal('batch_review'), batchId: Id, review: OutreachBatchReviewSchema.optional() }).strict(),
+  z.object({ action: z.literal('batch_cancel'), batchId: Id }).strict(),
+  z.object({ action: z.literal('recipients_list'), batchId: Id,
+    query: OutreachRecipientQuerySchema.optional() }).strict(),
+  z.object({ action: z.literal('settings_get') }).strict(),
+  z.object({ action: z.literal('settings_update'), patch: OutreachSettingsUpdateSchema }).strict(),
+])
+export const ClientsTemplateManageInputSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('template_list'), query: MessageTemplateListQuerySchema.optional() }).strict(),
+  z.object({ action: z.literal('template_get'), templateId: Id }).strict(),
+  z.object({ action: z.literal('template_create'), template: MessageTemplateCreateSchema }).strict(),
+  z.object({ action: z.literal('template_update'), templateId: Id, patch: MessageTemplateUpdateSchema }).strict(),
+  z.object({ action: z.literal('variant_save'), templateId: Id, variant: MessageTemplateVariantWriteSchema }).strict(),
+  z.object({ action: z.literal('variant_translate'), templateId: Id,
+    translation: MessageTemplateVariantTranslateSchema }).strict(),
+  z.object({ action: z.literal('whatsapp_submit'), templateId: Id, variantId: Id,
+    submission: OutreachWhatsAppSubmitSchema }).strict(),
+])
+export const ClientsCrmProfileReadInputSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('catalog') }).strict(),
+  z.object({ action: z.literal('status') }).strict(),
+  z.object({ action: z.literal('review'), review: CrmProfileReviewSchema.optional() }).strict(),
+])
+export const ClientsCrmProfileWriteInputSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('install'), installation: CrmProfileInstallSchema }).strict(),
+  z.object({ action: z.literal('mapping'), mapping: CrmProfileMappingWriteSchema }).strict(),
+  z.object({ action: z.literal('advance'), advance: CrmProfileAdvanceSchema.extend({
+    acceptContinuation: z.literal(false).optional(),
+  }) }).strict(),
+])
+export const ClientsCrmWatchInputSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('targets'), recordId: Id }).strict(),
+  z.object({ action: z.literal('read'), recordId: Id }).strict(),
+  z.object({ action: z.literal('save'), recordId: Id, watch: CrmWatchWriteSchema }).strict(),
+])
+export const ClientsManagementOperationSchema = z.object({ operation: z.literal('client_management'),
+  management: z.discriminatedUnion('tool', [
+    z.object({ tool: z.literal(CLIENTS_OUTREACH_MANAGE_TOOL_ID), input: ClientsOutreachManageInputSchema }).strict(),
+    z.object({ tool: z.literal(CLIENTS_TEMPLATE_MANAGE_TOOL_ID), input: ClientsTemplateManageInputSchema }).strict(),
+    z.object({ tool: z.literal(CLIENTS_CRM_WATCH_TOOL_ID), input: ClientsCrmWatchInputSchema }).strict(),
+    z.object({ tool: z.literal(CLIENTS_CRM_PROFILE_READ_TOOL_ID), input: ClientsCrmProfileReadInputSchema }).strict(),
+    z.object({ tool: z.literal(CLIENTS_CRM_PROFILE_WRITE_TOOL_ID), input: ClientsCrmProfileWriteInputSchema }).strict(),
+    z.object({ tool: z.literal(CLIENTS_CRM_READ_TOOL_ID), input: ClientsCrmReadInputSchema }).strict(),
+    z.object({ tool: z.literal(CLIENTS_CRM_RECORD_WRITE_TOOL_ID), input: ClientsCrmRecordWriteInputSchema }).strict(),
+    z.object({ tool: z.literal(CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID), input: ClientsCrmSchemaWriteInputSchema }).strict(),
+  ]),
+}).strict()
+export type ClientsManagementOperation = z.infer<typeof ClientsManagementOperationSchema>
+
+const READ_ACTIONS: readonly string[] = [
+  'channels_list', 'contact_lists', 'batch_list', 'batch_get', 'recipients_list', 'settings_get',
+  'template_list', 'template_get',
+]
+export const clientsOutreachActionWrites = (action: z.infer<typeof ClientsOutreachManageInputSchema>['action']
+  | z.infer<typeof ClientsTemplateManageInputSchema>['action']) => !READ_ACTIONS.includes(action)

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { CommsMessageAttachmentSchema } from './customer-comms.js'
 import { MailboxSignatureSettingsSchema, UpdateMailboxSignatureSettingsBodySchema } from './email-signature.js'
-import { MESSAGE_ATTACHMENT_LIMIT } from './messaging.js'
+import { MESSAGE_ATTACHMENT_LIMIT } from '@nessie/executor-protocol/messaging'
 
 /**
  * Queue topics and API contracts for hosted agent mailboxes.

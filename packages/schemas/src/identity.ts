@@ -7,10 +7,10 @@ import {
   TeamIdSchema,
   ThreadIdSchema,
   UserIdSchema,
-} from './ids.js'
+} from '@nessie/executor-protocol/ids'
 import { OrganizationThemeSchema } from './organization-theme.js'
 import { ThemeChoiceSchema } from './custom-theme.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { ClientLanguageTagSchema, ClientsTranslationModeSchema } from './comms-translation.js'
 
 export const AuthProviderResponseTypeSchema = z.enum([

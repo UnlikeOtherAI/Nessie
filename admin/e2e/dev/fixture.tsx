@@ -55,33 +55,18 @@ const ALL = [
 ]
 
 /**
- * The computers the column lists, each answering a different amount about
- * itself: a Mac with Apple's shared-memory graphics, a Windows box with an
- * NVIDIA card, a laptop that is not answering at all.
+ * The computers the column lists: two answering, one not. How hard each is
+ * working is the executor's to report and does not travel yet, so the rows
+ * say what they can — the work on them, or why they can take none.
  */
 const COMPUTERS = [
   { id: STUDIO, label: 'Studio Mac', status: 'online', scope: { kind: 'private', organizationId: ORG },
     profiles: ['coding_session'], authorizationRevision: 1, viewerAccess: { kind: 'owner' },
-    createdAt: '2026-10-01T00:00:00.000Z', updatedAt: '2026-10-01T00:00:00.000Z',
-    machineStats: { observedAt: minutesAgo(0), stats: {
-      cpu: { cores: 12, load: 0.42, loadAverage: [3.1, 2.4, 1.9] },
-      disk: { usedBytes: 780_000_000_000, totalBytes: 1_000_000_000_000 },
-      gpus: [{ name: 'Apple M3 Max', load: 0.18, memoryUsedBytes: 6_400_000_000 }],
-      memory: { usedBytes: 41_000_000_000, totalBytes: 64_000_000_000 },
-      sampledAt: minutesAgo(0), uptimeSeconds: 420_000,
-    } } },
+    createdAt: '2026-10-01T00:00:00.000Z', updatedAt: '2026-10-01T00:00:00.000Z', },
   { id: MAXIS, label: 'Maxis', status: 'online', scope: { kind: 'organization', organizationId: ORG },
     profiles: ['coding_session'], authorizationRevision: 1, sharedWithTeam: true,
     viewerAccess: { kind: 'team' },
-    createdAt: '2026-10-01T00:00:00.000Z', updatedAt: '2026-10-01T00:00:00.000Z',
-    machineStats: { observedAt: minutesAgo(0), stats: {
-      cpu: { cores: 32, load: 0.91 },
-      disk: { usedBytes: 2_100_000_000_000, totalBytes: 4_000_000_000_000 },
-      gpus: [{ name: 'NVIDIA GeForce RTX 4090', load: 0.88,
-        memoryUsedBytes: 19_300_000_000, memoryTotalBytes: 25_700_000_000 }],
-      memory: { usedBytes: 92_000_000_000, totalBytes: 128_000_000_000 },
-      sampledAt: minutesAgo(0), uptimeSeconds: 96_000,
-    } } },
+    createdAt: '2026-10-01T00:00:00.000Z', updatedAt: '2026-10-01T00:00:00.000Z', },
   { id: THINKPAD, label: 'Ondrej’s ThinkPad', status: 'offline', viewerAccess: { kind: 'owner' },
     scope: { kind: 'private', organizationId: ORG }, profiles: ['coding_session'], authorizationRevision: 1,
     createdAt: '2026-10-01T00:00:00.000Z', updatedAt: '2026-10-01T00:00:00.000Z' },

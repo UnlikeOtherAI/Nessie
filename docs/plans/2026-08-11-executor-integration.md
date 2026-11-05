@@ -909,7 +909,7 @@ Production controls require an enclosing macOS signature with its pinned Develop
 
 Suggested ownership boundaries:
 
-- `packages/schemas/src/executor.ts`: versioned public descriptor, pairing,
+- `executor/packages/protocol/src/executor.ts`: versioned public descriptor, pairing,
   command, session, and policy schemas shared at process boundaries.
 - `packages/executor-manage`: the one shared executor authority for
   entitlement/availability resolution, private-assignment validation,

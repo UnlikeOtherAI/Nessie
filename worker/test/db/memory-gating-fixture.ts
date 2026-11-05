@@ -252,14 +252,14 @@ export const askerPayload = async (prisma: PrismaClient, s: Seed, userId: string
   interactive: true,
 })
 
-export const recallIn = async (
+export const recallDetailsIn = async (
   prisma: PrismaClient,
   pool: Pool,
   s: Seed,
   room: Room,
   userId: string,
   sink = createConsumedSourceSink(),
-): Promise<string[]> => {
+) => {
   const memories = await retrieveRelevantMemories(
     { prisma, searchConfig: { modelClient: { embed: async () => vector() }, pool } } as never,
     roomRun(s, room, sink) as never,
@@ -267,8 +267,13 @@ export const recallIn = async (
     'spend',
     { kind: 'local', organizationId: s.organizationId, userId },
   )
-  return memories.map(({ id }) => id).sort()
+  return memories
 }
+
+export const recallIn = async (
+  prisma: PrismaClient, pool: Pool, s: Seed, room: Room, userId: string,
+  sink = createConsumedSourceSink(),
+): Promise<string[]> => (await recallDetailsIn(prisma, pool, s, room, userId, sink)).map(({ id }) => id).sort()
 
 export const devRoom = (s: Seed): Room => ({ agentKind: 'shared', channelId: s.devRoomId, systemChannelType: null })
 export const paHome = (channelId: string): Room => ({

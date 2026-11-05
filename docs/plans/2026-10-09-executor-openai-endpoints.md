@@ -98,6 +98,13 @@ local file URLs and undeclared vision before any model POST. Existing request
 size bounds and source/recipient permission checks still apply. Ollama's
 separate transport remains text-only.
 
+A message attachment retains the same original human author and inherited
+private sources as its carrying message. An owner's own photo is eligible for
+their selected computer; a third person's or untraceable private source still
+refuses delivery. Reading the fixed server `local_source_permission` notice
+does not carry the failed run's sources into a fresh retry: the exact notice
+key contains no prompt material. Ordinary agent replies retain their lineage.
+
 A multimodal model name is insufficient: Strata must actually be started with
 its compatible image encoder and projection weights. A text-only Strata process
 returns a named HTTP 400 refusal for image input. Verify the live server with

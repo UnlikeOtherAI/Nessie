@@ -149,7 +149,10 @@
     "add": "Ajouter un champ",
     "addNamed": "Ajouter {{key}}",
     "remove": "Retirer",
-    "failed": "Les champs n’ont pas été enregistrés."
+    "failed": "Les champs n’ont pas été enregistrés.",
+    "keyTaken": "Ce nom de champ est déjà utilisé. Choisissez un autre nom.",
+    "keyInvalid": "Utilisez un nom contenant au moins une lettre de A à Z.",
+    "noCrmFields": "Aucun champ CRM ne peut être utilisé dans un message."
   },
   "composer": {
     "insert": "Insérer un modèle",

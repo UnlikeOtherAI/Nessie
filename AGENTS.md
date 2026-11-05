@@ -1,7 +1,8 @@
 # Nessie Agent Standards
 
-When designing any page or building any UI in the admin or in Nessie, consult
-[the UI design skill](skills/ui-design/SKILL.md).
+Initialize the public `executor/` submodule with `git submodule update --init --recursive`; edit its own repository and advance the pin here under [the extraction plan](docs/plans/2026-11-05-executor-public-repository.md).
+
+When designing or building UI in the admin or Nessie, consult [the UI design skill](skills/ui-design/SKILL.md).
 
 Use the internal [Unslop skill](https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md)
 for all copy and composition.
@@ -117,30 +118,11 @@ Wireframe package files, `.wf.zip` import/export and private editing conversatio
 
 ## Ports
 
-- **Defaults: API `5454`, admin `5455`.** A checkout that sets nothing binds
-  these, and UI verification is then `http://localhost:5455`.
-- **A worktree may take its own pair, and should whenever the defaults are
-  busy.** Set `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT` — in the environment,
-  or as `KEY=VALUE` lines in the repo root `.env`, which is the same file the
-  API's dev script loads. Both are resolved in exactly one place,
-  [`scripts/dev-ports.mjs`](scripts/dev-ports.mjs), which the `predev` guard,
-  the Vite dev/preview server, the `/api` proxy, the executor's pairing origin
-  and the browser harnesses all read; the API reads the same
-  `NESSIE_ADMIN_PORT` for the admin origin local mode trusts and returns
-  people to (`api/src/lib/local-admin.ts`). Move the pair there and the whole
-  worktree moves with it; never hardcode a port beside that resolver.
-- **Within one worktree the pair is fixed.** Do not restart either service on a
-  different port than the one it came up on — the admin proxies `/api` to the
-  API port resolved at startup, so a mid-session move points the browser at one
-  instance and its data at another.
-- **Never take a port another worktree is on.** `predev` probes first and
-  refuses rather than killing anything: it names the holding process (`lsof`,
-  or `netstat`/`tasklist` on Windows) and the variable to set instead. Killing
-  the holder destroys a parallel session's dev loop, and adopting its server
-  means verifying a change against a checkout that does not contain it.
-- Defaults moved from 5554/5555 on 2026-06-11 because an Android emulator
-  (`gpteen_api34`) squats on 5554/5555 — see the emulator-port-conflict memory.
-- **Production is unchanged:** the API container's internal port stays `5554`, pinned via `NESSIE_API_PORT` in `infrastructure/compose/docker-compose.prod.yml` (behind the shared Caddy proxy). Only local dev moved.
+**Defaults: API `5454`, admin `5455`; a worktree may take its own pair with
+`NESSIE_API_PORT` / `NESSIE_ADMIN_PORT`, resolved in one place
+([`scripts/dev-ports.mjs`](scripts/dev-ports.mjs)), and never takes a port
+another worktree is on.** Read [local dev ports](docs/standards/dev-ports.md)
+before changing a port, a resolver or a dev script.
 
 ## Dev mode (hot reload)
 
@@ -446,7 +428,7 @@ when one changes, the same turn updates it, not this section.
   an owner. ChatGPT, Claude and Claude Code connect through the OAuth 2.1
   authorization server at `/mcp/oauth/*`, CLI agents through the device grant;
   both reach one consent decision. Per-tool team admission uses the instance-owned UOA authorizer. Tools declare `effect`, `title` and external reach;
-  Clients services, outreach batches and templates mirror the UI; batch Send/Resume require `clients_send`.
+  Clients services, outreach batches, templates, follow-ups, personal watches and typed CRM record actions mirror the UI; batch Send/Resume require `clients_send`. CRM adapters follow [paired agents](docs/standards/paired-agents.md#crm-records-and-fields); internal discovery/preparation and exact private requests follow [outreach](docs/standards/outreach.md#internal-management-tools).
   `website_tools` separately gates hosted page tools. `https://nessie.works/mcp` is a
   proxied alias named back as the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
@@ -755,7 +737,7 @@ when one changes, the same turn updates it, not this section.
   and an `input_required` answer is an approval card whose continuation runs
   as the presser.
   Read [`docs/standards/deepcrm.md`](docs/standards/deepcrm.md)
-  before writing code here.
+  before writing code here; typed MCP, exact-create recovery and sealed family-specific human CRM decisions follow [Clients CRM](docs/standards/clients-crm-records.md); model/MCP revision references follow [photo acceptance](docs/testing/clients-mcp-photo.md).
 - **Xero is a first-party connector.** Named draft tools keep draft semantics;
   the common sender validates credential targets and tenant scope without a
   blanket financial-effect restriction. Read [Xero](docs/standards/xero.md).

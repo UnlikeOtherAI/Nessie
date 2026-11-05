@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createApiResponseSchema } from '../api.js'
+import { createApiResponseSchema } from '@nessie/executor-protocol/api'
 import { AttachmentRecordSchema } from '../attachments.js'
-import type { OrganizationId } from '../ids.js'
+import type { OrganizationId } from '@nessie/executor-protocol/ids'
 
 test('response envelopes preserve transformed attachment outputs and branded reference types', () => {
   const response = createApiResponseSchema(AttachmentRecordSchema).parse({ data: {

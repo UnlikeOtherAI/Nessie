@@ -9,6 +9,16 @@ ring, so the focused service gate does not require CI encryption settings.
 Clients MCP parity and the requested photo-to-hours user journey follow
 [photo and MCP verification](../clients-mcp-photo.md); the API outreach gate
 includes the MCP SDK/PostgreSQL authority and UI-readback cases.
+Typed CRM record adapters use `test:mcp-crm --filter=@nessie/api` through Turbo
+with a migrated `DATABASE_URL` exported. The actual SDK drives the canonical
+record service; native provider responses are controlled, while team admission,
+scope refusals, revision guards and value-free audit writes use PostgreSQL.
+`test:clients-management` through Turbo on `@nessie/schemas`, `@nessie/worker`
+and `@nessie/api`, with `DATABASE_URL` exported, verifies internal management
+schemas/discovery, customer-wake/source refusals, live PA admission and the same
+saved template read through the actual public MCP SDK. The API gate also runs
+canonical record-watch and follow-up database cases. Existing UI homes remain
+Clients → Outreach, Tasks and the record eye control; these adapters add no UI.
 
 Outreach batches and message templates follow [outreach](../../standards/outreach.md#verification):
 `test:outreach` through Turbo on `@nessie/schemas`, `@nessie/team-admin`, `@nessie/api`,
@@ -35,3 +45,50 @@ resolved approvals, batch-specific field values and recipient settlement refresh
 the services journey checks inserted fields and draft reload.
 Both journeys start a fresh Vite process with the existing source-fixture
 aliases enabled, so dependency builds cannot reload the page by rewriting `dist`.
+
+`api/test/outreach-native-fields.test.ts` is included in the API `test:outreach`
+gate. It covers native custom values, current human/team reads, per-record
+redaction and denial, language-specific field reads and retained values, and
+retry of the same batch after a provider outage. Its formatter checks exact
+decimals, zero/false, typed names, multiple choice labels and refusal to stringify
+arbitrary JSON.
+
+The local-only `node admin/e2e/crm-records/setup-review.mjs` journey opens the
+real channel service editor and Outreach template routes at 1280 and 390 pixels.
+It checks inspecting saved connector scope without a PUT, native CRM field
+choices, reserved/duplicate-name errors and failed metadata recovery.
+`CRM_SETUP_SHOTS_DIR` chooses its screenshot directory;
+`CRM_SETUP_EXPECT_FIXED=0` captures the base controls for comparison.
+
+The local headless `admin/e2e/crm-records/setup-review.mjs` checks connector
+scope preservation and live custom template-field selection/validation. Set
+`CRM_SETUP_CONTEXT=1` to exercise initial saved app/account inspection through
+the existing service record DTO. `mapping-errors.mjs` checks all three CRM
+setup failures and healthy recovery. `CRM_HOURS_COMPANY=1` on
+`hours-readback.mjs` checks the ordinary Businesses list and record link with
+an empty advanced profile mapping. These are HTTP fixtures, not a claim of
+native persistence. Use the worktree port resolver and existing CRM source
+fixture aliases; never run UI gates in CI.
+
+`node admin/e2e/crm-records/create-recovery.mjs` is a local-only headless
+ordinary Businesses → Add business journey at desktop/phone sizes. It models
+accepted creation with two lost responses, a cache-only authority bump, normal
+retry, reload/reopen and eventual same-record recovery; exactly one creation
+is allowed. It also checks blocked draft storage prevents dispatch, explicit
+not-applied proof permits correction with a new key, and dismissed/reopened
+native confirmation continues only after an explicit Confirm. The fixture is
+an HTTP boundary; native attempt-receipt gates must establish server recovery.
+`CRM_CREATE_EXPECT_FIXED=0` captures the prior lost-draft failure.
+
+The local headless `admin/e2e/crm-records/contact-recovery.mjs` uses the actual
+People → Add contacts → By hand doorway with a native typed first/last name.
+At desktop and phone widths it checks the host's visible Retry, locked original
+values, an unrelated incomplete list choice, exact-body/key replay and the
+same resulting person. `CRM_CONTACT_EXPECT_FIXED=0` captures the actual base
+failure state. The create-recovery journey also includes lost initial
+confirmation and recovery of the same retained challenge before explicit
+Confirm (`CRM_CREATE_INITIAL_ONLY=1` runs that case alone).
+
+The Clients Outbox design (prepared messages awaiting review) has the headless
+`@nessie/admin test:e2e:outbox` journey at 1280 and 390 px over invented data; it
+runs locally only, never in CI ([the Outbox plan](../../plans/2026-11-05-clients-outbox.md#seeing-it)).

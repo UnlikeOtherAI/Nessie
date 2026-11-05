@@ -1,6 +1,7 @@
 import { gunzipSync } from 'node:zlib'
 import { MAX_RUN_EVIDENCE_BYTES } from '../../src/run/execute/context-state-store.js'
 import { fileServiceFor } from '../../src/run/file-service.js'
+import type { LearningFixture } from './fixtures/index.js'
 import type { HarnessContext } from './context.js'
 import type { HeldOutRun } from './heldout.js'
 import type { ArmOrganization } from './seed.js'
@@ -8,7 +9,7 @@ import { verifyDossier, verifyForgetAudit, type TaskVerdict } from './verify.js'
 
 /** Reads real stores after the run; no private expectation is passed to the worker. */
 export const nativeVerdict = async (context: HarnessContext, org: ArmOrganization, run: HeldOutRun,
-  forgottenIds: readonly string[], compactionEvidence: readonly unknown[] | null): Promise<TaskVerdict> => {
+  forgottenIds: readonly string[], compactionEvidence: readonly unknown[] | null, fixture?: LearningFixture): Promise<TaskVerdict> => {
   const organizationId = org.scope.organizationId
   if (org.fixtureId === 'NF-08') {
     const thoughts = await context.prisma.thought.findMany({ where: { organizationId, deletedAt: null },
@@ -32,10 +33,10 @@ export const nativeVerdict = async (context: HarnessContext, org: ArmOrganizatio
   }
   if (org.fixtureId !== 'NF-09') throw new Error(`No native verifier for ${org.fixtureId}.`)
   const rows = await context.prisma.knowledgePage.findMany({ where: { organizationId, deletedAt: null },
-    include: { versions: { orderBy: { versionNumber: 'desc' }, take: 1 } }, take: 100 })
+    include: { publishedVersion: true, versions: { orderBy: { versionNumber: 'desc' }, take: 1 } }, take: 100 })
   const pages = []
   for (const row of rows) {
-    const version = row.versions[0]
+    const version = row.publishedVersion ?? row.versions[0]
     let body = version?.body ?? ''
     if (version?.attachmentId) {
       const stored = await fileServiceFor(context.prisma).openStream(version.attachmentId, organizationId)
@@ -44,8 +45,8 @@ export const nativeVerdict = async (context: HarnessContext, org: ArmOrganizatio
       for await (const chunk of stored.stream) chunks.push(Buffer.from(chunk))
       body = Buffer.concat(chunks).toString('utf8')
     }
-    pages.push({ id: row.id, title: row.title, parentPageId: row.parentPageId, body })
+    pages.push({ id: row.id, title: row.title, parentPageId: row.parentPageId, body, published: row.status === 'published' && !!row.publishedVersion })
   }
   const calls = await context.prisma.toolCall.count({ where: { runId: run.runId, toolName: { startsWith: 'kb_' } } })
-  return verifyDossier(pages, calls)
+  return verifyDossier(pages, calls, fixture)
 }

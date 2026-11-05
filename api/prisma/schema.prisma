@@ -1692,6 +1692,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  commsCrmCreateAttempts CommsCrmCreateAttempt[]
   crmRecordWatches CommsCrmRecordWatch[]
   emailSignatureTemplate EmailSignatureTemplate?
   emailSignatureFields EmailSignatureField[]
@@ -2999,6 +3000,7 @@ model ProjectMember {
 }
 
 model Team {
+  commsCrmCreateAttempts CommsCrmCreateAttempt[]
   crmRecordWatches CommsCrmRecordWatch[]
   phoneCalls PhoneCall[]
   siteAgentInstallations SiteAgentInstallation[]
@@ -5454,6 +5456,8 @@ model RunToolEffect {
   /// what "this call" means.
   toolCallId   String    @map("tool_call_id")
   toolName     String    @map("tool_name")
+  /// Canonical argument hash for receipt-backed CRM create dispatches only.
+  argumentsHash String? @map("arguments_hash")
   /// `dispatched` | `completed` | `failed` | `interrupted`. A string rather than
   /// an enum so the worker can add a state without a migration, exactly as
   /// `RunCheckpoint` treats its `reason` — `interrupted` was added that way.
@@ -7542,17 +7546,6 @@ model Executor {
   /// server. Nothing may collapse the two.
   localMcp               Json?                           @map("local_mcp")
   localMcpObservedAt     DateTime?                       @map("local_mcp_observed_at")
-  /// How hard the machine itself was working when it last said: processor,
-  /// memory, graphics (packages/schemas → ExecutorMachineStatsSchema). It
-  /// rides the heartbeat beside localMcp and is stored the same way, with the
-  /// control plane's own clock beside it so a reader can tell a live figure
-  /// from the last one a machine left behind before it went offline.
-  ///
-  /// SQL NULL means this executor has never reported its own load — a daemon
-  /// too old to sample, or a platform that answered nothing. It is never read
-  /// as idle.
-  machineStats           Json?                           @map("machine_stats")
-  machineStatsObservedAt DateTime?                       @map("machine_stats_observed_at")
   machinePublicKey       String?                         @map("machine_public_key")
   machineKeyFingerprint  String?                         @unique @map("machine_key_fingerprint")
   status                 ExecutorStatus                  @default(pending_pairing)
@@ -14368,6 +14361,35 @@ model CommsCrmAuthority {
 
   @@unique([organizationId, teamId])
   @@map("comms_crm_authorities")
+}
+
+/// Exact-create metadata plus expiring encrypted operation intent, never a record/profile authority.
+/// Retained across authority changes so an old key can never become a fresh create.
+model CommsCrmCreateAttempt {
+  id               String   @id @default(uuid()) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  teamId           String   @map("team_id") @db.Uuid
+  actorId          String   @map("actor_id")
+  subject          String
+  key              String
+  inputHash        String   @map("input_hash")
+  authorityId      String   @map("authority_id") @db.Uuid
+  authorityHash    String   @map("authority_hash")
+  objectId         String   @map("object_id")
+  schemaVersion    String   @map("schema_version")
+  state            String   @default("pending")
+  /// Encrypted original pending-operation arguments, cleared after original expiry; never a record cache.
+  pendingToken     String?  @map("pending_token")
+  pendingTokenExpiresAt DateTime? @map("pending_token_expires_at")
+  recordId         String?  @map("record_id")
+  createdAt        DateTime @default(now()) @map("created_at")
+  finishedAt       DateTime? @map("finished_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, map: "crm_create_attempt_org_fk")
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade, map: "crm_create_attempt_team_fk")
+
+  @@unique([organizationId, teamId, actorId, key], map: "crm_create_attempt_scope_key")
+  @@index([pendingTokenExpiresAt], map: "crm_create_pending_token_expiry_idx")
+  @@map("comms_crm_create_attempts")
 }
 
 // Contact identities (docs/plans/2026-09-28-comms/contact-identities/).
