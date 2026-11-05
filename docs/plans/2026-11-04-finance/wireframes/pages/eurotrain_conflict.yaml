@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10795
+        - id: row_11211
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10793
+            - id: button_11209
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_fx
-            - id: icon_10794
+            - id: icon_11210
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10792
+            - id: heading_11208
               component: heading
               props:
                 text: Eurotrain · ET-432 changed
                 level: 1
-            - id: button_10791
+            - id: button_11207
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_eurotrain_conflict
-        - id: divider_10809
+        - id: divider_11225
           component: divider
           props: {}
-        - id: split_10808
+        - id: split_11224
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10807
+            - id: stack_11223
               component: stack
               props:
                 gap: 20
@@ -110,7 +110,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: eurotrain_latest
-            - id: section_10806
+            - id: section_11222
               component: section
               props: {}
               surface: false
@@ -131,44 +131,44 @@ page:
                   sizeKey: help_size_eurotrain_conflict
                   collapsedKey: help_eurotrain_conflict
               children:
-                - id: heading_10796
+                - id: heading_11212
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_10797
+                - id: paragraph_11213
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_10798
+                - id: paragraph_11214
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_10799
+                - id: paragraph_11215
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_10800
+                - id: paragraph_11216
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_10801
+                - id: paragraph_11217
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_10802
+                - id: divider_11218
                   component: divider
                   props: {}
-                - id: heading_10803
+                - id: heading_11219
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10804
+                - id: paragraph_11220
                   component: paragraph
                   props:
                     text: Studio · Eurotrain ET-432 · €49.00 EUR
-                - id: button_10790
+                - id: button_11206
                   component: button
                   props:
                     label: Ask agent
@@ -193,7 +193,7 @@ page:
                       value: Studio · Eurotrain ET-432 · €49.00 EUR · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10805
+                - id: button_11221
                   component: button
                   props:
                     label: Close panel
@@ -207,13 +207,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10810
+        - id: text_11226
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10811
+        - id: button_11227
           component: button
           props:
             label: Switch team
@@ -224,7 +224,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10812
+        - id: nav_11228
           component: nav
           props:
             items:
@@ -250,7 +250,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10813
+        - id: nav_11229
           component: nav
           props:
             items:

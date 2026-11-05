@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20534
+        - id: row_21070
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20532
+            - id: button_21068
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_customer_refund
-            - id: icon_20533
+            - id: icon_21069
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20531
+            - id: heading_21067
               component: heading
               props:
                 text: Link existing Oak refund
                 level: 1
               size:
                 width: 180
-            - id: button_20530
+            - id: button_21066
               component: button
               props:
                 label: Chat
@@ -57,34 +57,77 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20539
+        - id: divider_21075
           component: divider
           props: {}
-        - id: paragraph_3310
-          component: paragraph
+        - id: stack_4023
+          component: stack
           props:
-            text: >-
-              Main account · 5 November · outgoing £450.00 GBP · not allocated. Link to credited INV-014; do
-              not create a second refund.
-        - id: button_3311
-          component: button
+            gap: 16
+          children:
+            - id: paragraph_3310
+              component: paragraph
+              props:
+                text: >-
+                  Main account · 5 November · outgoing £450.00 GBP · not allocated. Link to credited INV-014;
+                  do not create a second refund.
+            - id: button_3311
+              component: button
+              props:
+                label: Link existing refund
+                variant: primary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_014_refunded
+                  value: true
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_014_summary
+                  value: Credited · refund recorded · £0.00 due
+                - type: navigation
+                  targetRoute: m_customer_refund_done
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_refunded
+              equals: false
+        - id: stack_4026
+          component: stack
           props:
-            label: Link existing refund
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_customer_refund_done
+            gap: 16
+          children:
+            - id: paragraph_4024
+              component: paragraph
+              props:
+                text: This decision has already been recorded for INV-014.
+            - id: button_4025
+              component: button
+              props:
+                label: View recorded invoice
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_refunded
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20540
+        - id: text_21076
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20541
+        - id: button_21077
           component: button
           props:
             label: Switch team
@@ -95,7 +138,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20542
+        - id: button_21078
           component: button
           props:
             label: Finance menu
@@ -114,16 +157,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20535
+        - id: heading_21071
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20536
+        - id: paragraph_21072
           component: paragraph
           props:
             text: Link existing Oak refund
-        - id: button_20529
+        - id: button_21065
           component: button
           props:
             label: Ask agent
@@ -136,7 +179,7 @@ page:
               value: Link existing Oak refund · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20537
+        - id: button_21073
           component: button
           props:
             label: Close panel

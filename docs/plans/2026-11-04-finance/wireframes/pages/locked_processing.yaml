@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10455
+        - id: row_10871
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10453
+            - id: button_10869
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: locked_replace
-            - id: icon_10454
+            - id: icon_10870
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10452
+            - id: heading_10868
               component: heading
               props:
                 text: Invoice processing
                 level: 1
-            - id: button_10451
+            - id: button_10867
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_locked_processing
-        - id: divider_10462
+        - id: divider_10878
           component: divider
           props: {}
-        - id: split_10461
+        - id: split_10877
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10460
+            - id: stack_10876
               component: stack
               props:
                 gap: 20
@@ -88,7 +88,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: locked_review
-            - id: section_10459
+            - id: section_10875
               component: section
               props: {}
               surface: false
@@ -109,16 +109,16 @@ page:
                   sizeKey: help_size_locked_processing
                   collapsedKey: help_locked_processing
               children:
-                - id: heading_10456
+                - id: heading_10872
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10457
+                - id: paragraph_10873
                   component: paragraph
                   props:
                     text: Invoice processing
-                - id: button_10450
+                - id: button_10866
                   component: button
                   props:
                     label: Ask agent
@@ -143,7 +143,7 @@ page:
                       value: Invoice processing · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10458
+                - id: button_10874
                   component: button
                   props:
                     label: Close panel
@@ -157,13 +157,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10463
+        - id: text_10879
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10464
+        - id: button_10880
           component: button
           props:
             label: Switch team
@@ -174,7 +174,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10465
+        - id: nav_10881
           component: nav
           props:
             items:
@@ -200,7 +200,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10466
+        - id: nav_10882
           component: nav
           props:
             items:

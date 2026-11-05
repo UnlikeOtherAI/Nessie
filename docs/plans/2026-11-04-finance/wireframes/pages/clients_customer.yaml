@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7610
+        - id: row_8026
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7608
+            - id: button_8024
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: clients
-            - id: icon_7609
+            - id: icon_8025
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7607
+            - id: heading_8023
               component: heading
               props:
                 text: Oak & Co
                 level: 1
-            - id: button_7606
+            - id: button_8022
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_clients_customer
-        - id: divider_7617
+        - id: divider_8033
           component: divider
           props: {}
-        - id: split_7616
+        - id: split_8032
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7615
+            - id: stack_8031
               component: stack
               props:
                 gap: 20
@@ -192,7 +192,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_new
-            - id: section_7614
+            - id: section_8030
               component: section
               props: {}
               surface: false
@@ -213,16 +213,16 @@ page:
                   sizeKey: help_size_clients_customer
                   collapsedKey: help_clients_customer
               children:
-                - id: heading_7611
+                - id: heading_8027
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7612
+                - id: paragraph_8028
                   component: paragraph
                   props:
                     text: Oak & Co
-                - id: button_7605
+                - id: button_8021
                   component: button
                   props:
                     label: Ask agent
@@ -247,7 +247,7 @@ page:
                       value: Oak & Co · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7613
+                - id: button_8029
                   component: button
                   props:
                     label: Close panel
@@ -261,13 +261,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7618
+        - id: text_8034
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7619
+        - id: button_8035
           component: button
           props:
             label: Switch team
@@ -278,7 +278,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7620
+        - id: nav_8036
           component: nav
           props:
             items:
@@ -304,7 +304,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7621
+        - id: nav_8037
           component: nav
           props:
             items:

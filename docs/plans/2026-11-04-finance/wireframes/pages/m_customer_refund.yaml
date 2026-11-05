@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18653
+        - id: row_19189
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18651
+            - id: button_19187
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_credited
-            - id: icon_18652
+            - id: icon_19188
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18650
+            - id: heading_19186
               component: heading
               props:
                 text: Record refund · INV-014
                 level: 1
               size:
                 width: 180
-            - id: button_18649
+            - id: button_19185
               component: button
               props:
                 label: Chat
@@ -57,64 +57,107 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18658
+        - id: divider_19194
           component: divider
           props: {}
-        - id: paragraph_2425
-          component: paragraph
+        - id: stack_4019
+          component: stack
           props:
-            text: Oak & Co · credited invoice · £450.00 previously received
-        - id: input_2426
-          component: input
+            gap: 16
+          children:
+            - id: paragraph_2425
+              component: paragraph
+              props:
+                text: Oak & Co · credited invoice · £450.00 previously received
+            - id: input_2426
+              component: input
+              props:
+                label: Amount returned · GBP
+                value: "450.00"
+                inputType: text
+            - id: input_2427
+              component: input
+              props:
+                label: Return date
+                value: "2026-11-04"
+                inputType: date
+            - id: select_2428
+              component: select
+              props:
+                label: Account
+                options:
+                  - Main account · GBP
+                placeholder: Main account · GBP
+            - id: paragraph_2429
+              component: paragraph
+              props:
+                text: Record money already returned. This does not send a payment.
+            - id: button_2430
+              component: button
+              props:
+                label: Record refund
+                variant: primary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_014_refunded
+                  value: true
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_014_summary
+                  value: Credited · refund recorded · £0.00 due
+                - type: navigation
+                  targetRoute: m_customer_refund_done
+            - id: button_3309
+              component: button
+              props:
+                label: Link an existing £450.00 refund
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_customer_refund_existing
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_refunded
+              equals: false
+        - id: stack_4022
+          component: stack
           props:
-            label: Amount returned · GBP
-            value: "450.00"
-            inputType: text
-        - id: input_2427
-          component: input
-          props:
-            label: Return date
-            value: "2026-11-04"
-            inputType: date
-        - id: select_2428
-          component: select
-          props:
-            label: Account
-            options:
-              - Main account · GBP
-            placeholder: Main account · GBP
-        - id: paragraph_2429
-          component: paragraph
-          props:
-            text: Record money already returned. This does not send a payment.
-        - id: button_2430
-          component: button
-          props:
-            label: Record refund
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_customer_refund_done
-        - id: button_3309
-          component: button
-          props:
-            label: Link an existing £450.00 refund
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_customer_refund_existing
+            gap: 16
+          children:
+            - id: paragraph_4020
+              component: paragraph
+              props:
+                text: This decision has already been recorded for INV-014.
+            - id: button_4021
+              component: button
+              props:
+                label: View recorded invoice
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_refunded
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18659
+        - id: text_19195
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18660
+        - id: button_19196
           component: button
           props:
             label: Switch team
@@ -125,7 +168,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18661
+        - id: button_19197
           component: button
           props:
             label: Finance menu
@@ -144,16 +187,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18654
+        - id: heading_19190
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18655
+        - id: paragraph_19191
           component: paragraph
           props:
             text: Record refund · INV-014
-        - id: button_18648
+        - id: button_19184
           component: button
           props:
             label: Ask agent
@@ -166,7 +209,7 @@ page:
               value: Record refund · INV-014 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18656
+        - id: button_19192
           component: button
           props:
             label: Close panel

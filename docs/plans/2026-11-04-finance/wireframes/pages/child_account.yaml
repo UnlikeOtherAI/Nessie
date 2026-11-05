@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11824
+        - id: row_12240
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11822
+            - id: button_12238
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: business_accounts
-            - id: icon_11823
+            - id: icon_12239
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11821
+            - id: heading_12237
               component: heading
               props:
                 text: Studio cash
                 level: 1
-            - id: button_11820
+            - id: button_12236
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_child_account
-        - id: divider_11831
+        - id: divider_12247
           component: divider
           props: {}
-        - id: split_11830
+        - id: split_12246
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11829
+            - id: stack_12245
               component: stack
               props:
                 gap: 20
@@ -73,11 +73,11 @@ page:
                   props:
                     gap: 4
                   children:
-                    - id: paragraph_11832
+                    - id: paragraph_12248
                       component: paragraph
                       props:
                         text: "Business accounts → Studio cash · GBP · current balance "
-                    - id: paragraph_11833
+                    - id: paragraph_12249
                       component: paragraph
                       props:
                         text: "{{appState.child_balance}}"
@@ -110,7 +110,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: business_accounts
-            - id: section_11828
+            - id: section_12244
               component: section
               props: {}
               surface: false
@@ -131,16 +131,16 @@ page:
                   sizeKey: help_size_child_account
                   collapsedKey: help_child_account
               children:
-                - id: heading_11825
+                - id: heading_12241
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11826
+                - id: paragraph_12242
                   component: paragraph
                   props:
                     text: Studio cash
-                - id: button_11819
+                - id: button_12235
                   component: button
                   props:
                     label: Ask agent
@@ -165,7 +165,7 @@ page:
                       value: Studio cash · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11827
+                - id: button_12243
                   component: button
                   props:
                     label: Close panel
@@ -179,13 +179,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11834
+        - id: text_12250
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11835
+        - id: button_12251
           component: button
           props:
             label: Switch team
@@ -196,7 +196,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11836
+        - id: nav_12252
           component: nav
           props:
             items:
@@ -222,7 +222,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11837
+        - id: nav_12253
           component: nav
           props:
             items:

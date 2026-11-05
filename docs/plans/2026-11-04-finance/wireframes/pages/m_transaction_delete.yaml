@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14817
+        - id: row_15332
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14815
+            - id: button_15330
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction
-            - id: icon_14816
+            - id: icon_15331
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_14814
+            - id: heading_15329
               component: heading
               props:
                 text: Remove transaction?
                 level: 1
               size:
                 width: 180
-            - id: button_14813
+            - id: button_15328
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14822
+        - id: divider_15337
           component: divider
           props: {}
         - id: paragraph_649
@@ -94,13 +94,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14823
+        - id: text_15338
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14824
+        - id: button_15339
           component: button
           props:
             label: Switch team
@@ -111,7 +111,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14825
+        - id: button_15340
           component: button
           props:
             label: Finance menu
@@ -130,16 +130,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_14818
+        - id: heading_15333
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14819
+        - id: paragraph_15334
           component: paragraph
           props:
             text: Remove transaction?
-        - id: button_14812
+        - id: button_15327
           component: button
           props:
             label: Ask agent
@@ -152,7 +152,7 @@ page:
               value: Remove transaction? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14820
+        - id: button_15335
           component: button
           props:
             label: Close panel

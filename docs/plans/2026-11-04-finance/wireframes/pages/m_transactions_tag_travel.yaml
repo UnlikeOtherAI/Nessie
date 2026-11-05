@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21251
+        - id: row_21787
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21249
+            - id: button_21785
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_tags
-            - id: icon_21250
+            - id: icon_21786
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21248
+            - id: heading_21784
               component: heading
               props:
                 text: Tagged travel transactions
                 level: 1
               size:
                 width: 180
-            - id: button_21247
+            - id: button_21783
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21256
+        - id: divider_21792
           component: divider
           props: {}
         - id: paragraph_3558
@@ -65,11 +65,11 @@ page:
           props:
             gap: 4
           children:
-            - id: paragraph_21257
+            - id: paragraph_21793
               component: paragraph
               props:
                 text: "Selected tag: "
-            - id: paragraph_21258
+            - id: paragraph_21794
               component: paragraph
               props:
                 text: "{{appState.travel_tag}}"
@@ -220,13 +220,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21259
+        - id: text_21795
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21260
+        - id: button_21796
           component: button
           props:
             label: Switch team
@@ -237,7 +237,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21261
+        - id: button_21797
           component: button
           props:
             label: Finance menu
@@ -256,16 +256,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_21252
+        - id: heading_21788
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21253
+        - id: paragraph_21789
           component: paragraph
           props:
             text: Tagged travel transactions
-        - id: button_21246
+        - id: button_21782
           component: button
           props:
             label: Ask agent
@@ -278,7 +278,7 @@ page:
               value: Tagged travel transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21254
+        - id: button_21790
           component: button
           props:
             label: Close panel

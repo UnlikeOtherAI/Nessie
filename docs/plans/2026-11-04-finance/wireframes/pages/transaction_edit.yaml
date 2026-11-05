@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5663
+        - id: row_6079
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5661
+            - id: button_6077
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction
-            - id: icon_5662
+            - id: icon_6078
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5660
+            - id: heading_6076
               component: heading
               props:
                 text: Edit OfficeLab transaction
                 level: 1
-            - id: button_5659
+            - id: button_6075
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_edit
-        - id: divider_5670
+        - id: divider_6086
           component: divider
           props: {}
-        - id: split_5669
+        - id: split_6085
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5668
+            - id: stack_6084
               component: stack
               props:
                 gap: 20
@@ -168,7 +168,7 @@ page:
                       scope: app
                       key: evidence_linked
                       equals: false
-            - id: section_5667
+            - id: section_6083
               component: section
               props: {}
               surface: false
@@ -189,16 +189,16 @@ page:
                   sizeKey: help_size_transaction_edit
                   collapsedKey: help_transaction_edit
               children:
-                - id: heading_5664
+                - id: heading_6080
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5665
+                - id: paragraph_6081
                   component: paragraph
                   props:
                     text: Edit OfficeLab transaction
-                - id: button_5658
+                - id: button_6074
                   component: button
                   props:
                     label: Ask agent
@@ -223,7 +223,7 @@ page:
                       value: Edit OfficeLab transaction · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5666
+                - id: button_6082
                   component: button
                   props:
                     label: Close panel
@@ -237,13 +237,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5671
+        - id: text_6087
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5672
+        - id: button_6088
           component: button
           props:
             label: Switch team
@@ -254,7 +254,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5673
+        - id: nav_6089
           component: nav
           props:
             items:
@@ -280,7 +280,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5674
+        - id: nav_6090
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22148
+        - id: row_22763
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22146
+            - id: button_22761
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22147
+            - id: icon_22762
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22145
+            - id: heading_22760
               component: heading
               props:
                 text: Bookkeeping · review 1
                 level: 1
               size:
                 width: 180
-        - id: divider_22151
+        - id: divider_22766
           component: divider
           props: {}
-        - id: button_4050
+        - id: button_4467
           component: button
           props:
             label: Transactions
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transactions
-        - id: button_4051
+        - id: button_4468
           component: button
           props:
             label: Filter transactions
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_filters
-        - id: button_4052
+        - id: button_4469
           component: button
           props:
             label: OfficeLab · £120.00
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction
-        - id: button_4053
+        - id: button_4470
           component: button
           props:
             label: New transaction
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_new
-        - id: button_4054
+        - id: button_4471
           component: button
           props:
             label: Edit OfficeLab transaction
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_edit
-        - id: button_4055
+        - id: button_4472
           component: button
           props:
             label: Remove transaction?
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_delete
-        - id: button_4056
+        - id: button_4473
           component: button
           props:
             label: Split transaction
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_split
-        - id: button_4057
+        - id: button_4474
           component: button
           props:
             label: Transaction location
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_location
-        - id: button_4058
+        - id: button_4475
           component: button
           props:
             label: Transaction history
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_history
-        - id: button_4059
+        - id: button_4476
           component: button
           props:
             label: Transaction calendar
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_calendar
-        - id: button_4060
+        - id: button_4477
           component: button
           props:
             label: Transfer between accounts
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transfer_new
-        - id: button_4061
+        - id: button_4478
           component: button
           props:
             label: Record this transfer?

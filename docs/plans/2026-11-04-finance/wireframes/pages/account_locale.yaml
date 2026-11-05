@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7263
+        - id: row_7679
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7261
+            - id: button_7677
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reporting_preferences
-            - id: icon_7262
+            - id: icon_7678
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7260
+            - id: heading_7676
               component: heading
               props:
                 text: Your settings · language
                 level: 1
-            - id: button_7259
+            - id: button_7675
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account_locale
-        - id: divider_7270
+        - id: divider_7686
           component: divider
           props: {}
-        - id: split_7269
+        - id: split_7685
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7268
+            - id: stack_7684
               component: stack
               props:
                 gap: 20
@@ -103,7 +103,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: reporting_preferences
-            - id: section_7267
+            - id: section_7683
               component: section
               props: {}
               surface: false
@@ -124,16 +124,16 @@ page:
                   sizeKey: help_size_account_locale
                   collapsedKey: help_account_locale
               children:
-                - id: heading_7264
+                - id: heading_7680
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7265
+                - id: paragraph_7681
                   component: paragraph
                   props:
                     text: Your settings · language
-                - id: button_7258
+                - id: button_7674
                   component: button
                   props:
                     label: Ask agent
@@ -158,7 +158,7 @@ page:
                       value: Your settings · language · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7266
+                - id: button_7682
                   component: button
                   props:
                     label: Close panel
@@ -169,10 +169,10 @@ page:
                       scope: app
                       stateKey: help_account_locale
                       value: true
-        - id: divider_7271
+        - id: divider_7687
           component: divider
           props: {}
-        - id: section_7273
+        - id: section_7689
           component: section
           props:
             title: "Prototype only: show another state"
@@ -181,7 +181,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_7272
+            - id: button_7688
               component: button
               props:
                 label: Czech formatting
@@ -193,13 +193,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7274
+        - id: text_7690
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7275
+        - id: button_7691
           component: button
           props:
             label: Switch team
@@ -210,7 +210,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7276
+        - id: nav_7692
           component: nav
           props:
             items:
@@ -236,7 +236,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7277
+        - id: nav_7693
           component: nav
           props:
             items:

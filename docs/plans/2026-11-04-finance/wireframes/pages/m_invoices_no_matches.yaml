@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18448
+        - id: row_18984
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18446
+            - id: button_18982
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_18447
+            - id: icon_18983
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18445
+            - id: heading_18981
               component: heading
               props:
                 text: No matching invoices
                 level: 1
               size:
                 width: 180
-            - id: button_18444
+            - id: button_18980
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18453
+        - id: divider_18989
           component: divider
           props: {}
         - id: input_2280
@@ -82,13 +82,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18454
+        - id: text_18990
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18455
+        - id: button_18991
           component: button
           props:
             label: Switch team
@@ -99,7 +99,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18456
+        - id: button_18992
           component: button
           props:
             label: Finance menu
@@ -118,16 +118,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18449
+        - id: heading_18985
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18450
+        - id: paragraph_18986
           component: paragraph
           props:
             text: No matching invoices
-        - id: button_18443
+        - id: button_18979
           component: button
           props:
             label: Ask agent
@@ -140,7 +140,7 @@ page:
               value: No matching invoices · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18451
+        - id: button_18987
           component: button
           props:
             label: Close panel

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6975
+        - id: row_7391
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6973
+            - id: button_7389
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_6974
+            - id: icon_7390
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6972
+            - id: heading_7388
               component: heading
               props:
                 text: Statement imported
                 level: 1
-            - id: button_6971
+            - id: button_7387
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_result
-        - id: divider_6985
+        - id: divider_7401
           component: divider
           props: {}
-        - id: split_6984
+        - id: split_7400
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6983
+            - id: stack_7399
               component: stack
               props:
                 gap: 20
@@ -111,7 +111,7 @@ page:
                   component: paragraph
                   props:
                     text: Original filename, row decisions and the import reference remain available in history.
-            - id: section_6982
+            - id: section_7398
               component: section
               props: {}
               surface: false
@@ -132,31 +132,31 @@ page:
                   sizeKey: help_size_import_result
                   collapsedKey: help_import_result
               children:
-                - id: heading_6976
+                - id: heading_7392
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6977
+                - id: paragraph_7393
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_6978
+                - id: divider_7394
                   component: divider
                   props: {}
-                - id: heading_6979
+                - id: heading_7395
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6980
+                - id: paragraph_7396
                   component: paragraph
                   props:
                     text: Statement imported
-                - id: button_6970
+                - id: button_7386
                   component: button
                   props:
                     label: Ask agent
@@ -181,7 +181,7 @@ page:
                       value: Statement imported · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6981
+                - id: button_7397
                   component: button
                   props:
                     label: Close panel
@@ -195,13 +195,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6986
+        - id: text_7402
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_6987
+        - id: button_7403
           component: button
           props:
             label: Switch team
@@ -212,7 +212,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6988
+        - id: nav_7404
           component: nav
           props:
             items:
@@ -238,7 +238,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6989
+        - id: nav_7405
           component: nav
           props:
             items:

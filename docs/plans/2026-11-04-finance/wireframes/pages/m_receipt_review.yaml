@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14045
+        - id: row_14563
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14043
+            - id: button_14561
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_queue
-            - id: icon_14044
+            - id: icon_14562
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_14042
+            - id: heading_14560
               component: heading
               props:
                 text: OfficeLab · OL-1082
                 level: 1
               size:
                 width: 180
-            - id: button_14041
+            - id: button_14559
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14057
+        - id: divider_14575
           component: divider
           props: {}
         - id: badge_279
@@ -98,11 +98,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_14058
+                - id: paragraph_14576
                   component: paragraph
                   props:
                     text: OL-1082 · original retained · 2 pages
-                - id: button_14059
+                - id: button_14577
                   component: button
                   props:
                     label: Compare original
@@ -252,6 +252,18 @@ page:
                 variant: primary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: office_ready
+                  value: true
+                - type: set_state
+                  scope: app
+                  stateKey: office_category_saved
+                  value: true
+                - type: set_state
+                  scope: app
+                  stateKey: evidence_linked
+                  value: false
                 - type: navigation
                   targetRoute: m_receipt_ready_unlinked
             - id: button_303
@@ -266,13 +278,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14060
+        - id: text_14578
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14061
+        - id: button_14579
           component: button
           props:
             label: Switch team
@@ -283,7 +295,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14062
+        - id: button_14580
           component: button
           props:
             label: Finance menu
@@ -302,44 +314,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_14046
+        - id: heading_14564
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14047
+        - id: paragraph_14565
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_14048
+        - id: paragraph_14566
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_14049
+        - id: paragraph_14567
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_14050
+        - id: paragraph_14568
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_14051
+        - id: paragraph_14569
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_14052
+        - id: divider_14570
           component: divider
           props: {}
-        - id: heading_14053
+        - id: heading_14571
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14054
+        - id: paragraph_14572
           component: paragraph
           props:
             text: OfficeLab · OL-1082
-        - id: button_14040
+        - id: button_14558
           component: button
           props:
             label: Ask agent
@@ -352,7 +364,7 @@ page:
               value: OfficeLab · OL-1082 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14055
+        - id: button_14573
           component: button
           props:
             label: Close panel

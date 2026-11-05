@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7054
+        - id: row_7470
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_7053
+            - id: icon_7469
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7052
+            - id: heading_7468
               component: heading
               props:
                 text: Reports
                 level: 1
-            - id: button_7051
+            - id: button_7467
               component: button
               props:
                 label: Help / chat
@@ -46,15 +46,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_reports
-        - id: divider_7064
+        - id: divider_7480
           component: divider
           props: {}
-        - id: split_7063
+        - id: split_7479
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7062
+            - id: stack_7478
               component: stack
               props:
                 gap: 20
@@ -265,7 +265,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: report_activity
-            - id: section_7061
+            - id: section_7477
               component: section
               props: {}
               surface: false
@@ -286,30 +286,30 @@ page:
                   sizeKey: help_size_reports
                   collapsedKey: help_reports
               children:
-                - id: heading_7055
+                - id: heading_7471
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_7056
+                - id: paragraph_7472
                   component: paragraph
                   props:
                     text: >-
                       Reports name their date basis, source records and exclusions. Cash movement and invoice
                       amounts are not added together.
-                - id: divider_7057
+                - id: divider_7473
                   component: divider
                   props: {}
-                - id: heading_7058
+                - id: heading_7474
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7059
+                - id: paragraph_7475
                   component: paragraph
                   props:
                     text: Reports
-                - id: button_7050
+                - id: button_7466
                   component: button
                   props:
                     label: Ask agent
@@ -334,7 +334,7 @@ page:
                       value: Reports · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7060
+                - id: button_7476
                   component: button
                   props:
                     label: Close panel
@@ -348,13 +348,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7065
+        - id: text_7481
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7066
+        - id: button_7482
           component: button
           props:
             label: Switch team
@@ -365,7 +365,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7067
+        - id: nav_7483
           component: nav
           props:
             items:
@@ -391,7 +391,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7068
+        - id: nav_7484
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15036
+        - id: row_15551
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15034
+            - id: button_15549
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: icon_15035
+            - id: icon_15550
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15033
+            - id: heading_15548
               component: heading
               props:
                 text: Main account · balance history
                 level: 1
               size:
                 width: 180
-            - id: button_15032
+            - id: button_15547
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15041
+        - id: divider_15556
           component: divider
           props: {}
         - id: chart_797
@@ -71,7 +71,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_15044
+            - id: section_15559
               component: section
               props:
                 title: ""
@@ -80,15 +80,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15042
+                - id: paragraph_15557
                   component: paragraph
                   props:
                     text: "Date: 3 Nov 2026"
-                - id: paragraph_15043
+                - id: paragraph_15558
                   component: paragraph
                   props:
                     text: "Closing balance: £12,345.67"
-            - id: section_15047
+            - id: section_15562
               component: section
               props:
                 title: ""
@@ -97,15 +97,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15045
+                - id: paragraph_15560
                   component: paragraph
                   props:
                     text: "Date: 2 Nov 2026"
-                - id: paragraph_15046
+                - id: paragraph_15561
                   component: paragraph
                   props:
                     text: "Closing balance: £12,433.67"
-            - id: section_15050
+            - id: section_15565
               component: section
               props:
                 title: ""
@@ -114,15 +114,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15048
+                - id: paragraph_15563
                   component: paragraph
                   props:
                     text: "Date: 1 Nov 2026"
-                - id: paragraph_15049
+                - id: paragraph_15564
                   component: paragraph
                   props:
                     text: "Closing balance: £12,553.67"
-            - id: section_15053
+            - id: section_15568
               component: section
               props:
                 title: ""
@@ -131,11 +131,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_15051
+                - id: paragraph_15566
                   component: paragraph
                   props:
                     text: "Date: 31 Oct 2026"
-                - id: paragraph_15052
+                - id: paragraph_15567
                   component: paragraph
                   props:
                     text: "Closing balance: £12,879.07"
@@ -151,13 +151,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15054
+        - id: text_15569
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15055
+        - id: button_15570
           component: button
           props:
             label: Switch team
@@ -168,7 +168,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15056
+        - id: button_15571
           component: button
           props:
             label: Finance menu
@@ -187,16 +187,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_15037
+        - id: heading_15552
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15038
+        - id: paragraph_15553
           component: paragraph
           props:
             text: Main account · balance history
-        - id: button_15031
+        - id: button_15546
           component: button
           props:
             label: Ask agent
@@ -209,7 +209,7 @@ page:
               value: Main account · balance history · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15039
+        - id: button_15554
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14632
+        - id: row_15147
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14630
+            - id: button_15145
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_match
-            - id: icon_14631
+            - id: icon_15146
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_14629
+            - id: heading_15144
               component: heading
               props:
                 text: Link this transaction?
                 level: 1
               size:
                 width: 180
-            - id: button_14628
+            - id: button_15143
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14644
+        - id: divider_15159
           component: divider
           props: {}
         - id: table_537
@@ -65,7 +65,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_14647
+            - id: section_15162
               component: section
               props:
                 title: ""
@@ -74,15 +74,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_14645
+                - id: paragraph_15160
                   component: paragraph
                   props:
                     text: "Receipt: OfficeLab · OL-1082"
-                - id: paragraph_14646
+                - id: paragraph_15161
                   component: paragraph
                   props:
                     text: "Transaction: OfficeLab · Main account"
-            - id: section_14650
+            - id: section_15165
               component: section
               props:
                 title: ""
@@ -91,11 +91,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_14648
+                - id: paragraph_15163
                   component: paragraph
                   props:
                     text: "Receipt: £120.00 GBP · 2 Nov"
-                - id: paragraph_14649
+                - id: paragraph_15164
                   component: paragraph
                   props:
                     text: "Transaction: −£120.00 GBP · 2 Nov"
@@ -119,6 +119,14 @@ page:
               interaction:
                 - type: set_state
                   scope: app
+                  stateKey: office_ready
+                  value: true
+                - type: set_state
+                  scope: app
+                  stateKey: office_category_saved
+                  value: true
+                - type: set_state
+                  scope: app
                   stateKey: evidence_linked
                   value: true
                 - type: navigation
@@ -135,13 +143,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14651
+        - id: text_15166
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14652
+        - id: button_15167
           component: button
           props:
             label: Switch team
@@ -152,7 +160,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14653
+        - id: button_15168
           component: button
           props:
             label: Finance menu
@@ -171,44 +179,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_14633
+        - id: heading_15148
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14634
+        - id: paragraph_15149
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_14635
+        - id: paragraph_15150
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_14636
+        - id: paragraph_15151
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_14637
+        - id: paragraph_15152
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_14638
+        - id: paragraph_15153
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_14639
+        - id: divider_15154
           component: divider
           props: {}
-        - id: heading_14640
+        - id: heading_15155
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14641
+        - id: paragraph_15156
           component: paragraph
           props:
             text: Link this transaction?
-        - id: button_14627
+        - id: button_15142
           component: button
           props:
             label: Ask agent
@@ -221,7 +229,7 @@ page:
               value: Link this transaction? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14642
+        - id: button_15157
           component: button
           props:
             label: Close panel

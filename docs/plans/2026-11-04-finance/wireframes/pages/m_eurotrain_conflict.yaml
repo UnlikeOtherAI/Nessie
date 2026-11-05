@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19601
+        - id: row_20137
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19599
+            - id: button_20135
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_fx
-            - id: icon_19600
+            - id: icon_20136
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_19598
+            - id: heading_20134
               component: heading
               props:
                 text: Eurotrain · ET-432 changed
                 level: 1
               size:
                 width: 180
-            - id: button_19597
+            - id: button_20133
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19613
+        - id: divider_20149
           component: divider
           props: {}
         - id: alert_3489
@@ -72,7 +72,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_19617
+            - id: section_20153
               component: section
               props:
                 title: ""
@@ -81,19 +81,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_19614
+                - id: paragraph_20150
                   component: paragraph
                   props:
                     text: "Field: Amount"
-                - id: paragraph_19615
+                - id: paragraph_20151
                   component: paragraph
                   props:
                     text: "Your version: €49.00 EUR"
-                - id: paragraph_19616
+                - id: paragraph_20152
                   component: paragraph
                   props:
                     text: "Latest version: €49.00 EUR"
-            - id: section_19621
+            - id: section_20157
               component: section
               props:
                 title: ""
@@ -102,15 +102,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_19618
+                - id: paragraph_20154
                   component: paragraph
                   props:
                     text: "Field: Tags"
-                - id: paragraph_19619
+                - id: paragraph_20155
                   component: paragraph
                   props:
                     text: "Your version: Travel"
-                - id: paragraph_19620
+                - id: paragraph_20156
                   component: paragraph
                   props:
                     text: "Latest version: Travel, Client visit"
@@ -135,13 +135,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19622
+        - id: text_20158
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19623
+        - id: button_20159
           component: button
           props:
             label: Switch team
@@ -152,7 +152,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19624
+        - id: button_20160
           component: button
           props:
             label: Finance menu
@@ -171,44 +171,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_19602
+        - id: heading_20138
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_19603
+        - id: paragraph_20139
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_19604
+        - id: paragraph_20140
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_19605
+        - id: paragraph_20141
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_19606
+        - id: paragraph_20142
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_19607
+        - id: paragraph_20143
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_19608
+        - id: divider_20144
           component: divider
           props: {}
-        - id: heading_19609
+        - id: heading_20145
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19610
+        - id: paragraph_20146
           component: paragraph
           props:
             text: Studio · Eurotrain ET-432 · €49.00 EUR
-        - id: button_19596
+        - id: button_20132
           component: button
           props:
             label: Ask agent
@@ -221,7 +221,7 @@ page:
               value: Studio · Eurotrain ET-432 · €49.00 EUR · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19611
+        - id: button_20147
           component: button
           props:
             label: Close panel

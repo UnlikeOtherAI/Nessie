@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7317
+        - id: row_7733
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7315
+            - id: button_7731
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: exchange_rates
-            - id: icon_7316
+            - id: icon_7732
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7314
+            - id: heading_7730
               component: heading
               props:
                 text: Dated exchange rate
                 level: 1
-            - id: button_7313
+            - id: button_7729
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_exchange_rate_edit
-        - id: divider_7324
+        - id: divider_7740
           component: divider
           props: {}
-        - id: split_7323
+        - id: split_7739
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7322
+            - id: stack_7738
               component: stack
               props:
                 gap: 20
@@ -140,7 +140,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: exchange_rates
-            - id: section_7321
+            - id: section_7737
               component: section
               props: {}
               surface: false
@@ -161,16 +161,16 @@ page:
                   sizeKey: help_size_exchange_rate_edit
                   collapsedKey: help_exchange_rate_edit
               children:
-                - id: heading_7318
+                - id: heading_7734
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7319
+                - id: paragraph_7735
                   component: paragraph
                   props:
                     text: Studio · EUR → GBP · dated 2 November 2026 · original EUR values retained
-                - id: button_7312
+                - id: button_7728
                   component: button
                   props:
                     label: Ask agent
@@ -199,7 +199,7 @@ page:
                         team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7320
+                - id: button_7736
                   component: button
                   props:
                     label: Close panel
@@ -213,13 +213,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7325
+        - id: text_7741
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7326
+        - id: button_7742
           component: button
           props:
             label: Switch team
@@ -230,7 +230,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7327
+        - id: nav_7743
           component: nav
           props:
             items:
@@ -256,7 +256,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7328
+        - id: nav_7744
           component: nav
           props:
             items:

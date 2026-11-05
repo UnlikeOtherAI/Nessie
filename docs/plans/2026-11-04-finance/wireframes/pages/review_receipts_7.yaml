@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13389
+        - id: row_13890
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13387
+            - id: button_13888
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13388
+            - id: icon_13889
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13386
+            - id: heading_13887
               component: heading
               props:
                 text: Receipts · review 7
                 level: 1
-        - id: divider_13392
+        - id: divider_13893
           component: divider
           props: {}
-        - id: button_3999
+        - id: button_4412
           component: button
           props:
             label: Processing receipt
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: damaged_processing
-        - id: button_4000
+        - id: button_4413
           component: button
           props:
             label: Enter receipt details
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: damaged_manual
-        - id: button_4001
+        - id: button_4414
           component: button
           props:
             label: Receipt saved
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: damaged_saved
-        - id: button_4002
+        - id: button_4415
           component: button
           props:
             label: Review receipt
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: damaged_review
-        - id: button_4003
+        - id: button_4416
           component: button
           props:
             label: Paper Depot · PD-493
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: damaged_ready
-        - id: button_4004
+        - id: button_4417
           component: button
           props:
             label: Replace receipt original
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: damaged_replace
-        - id: button_4005
+        - id: button_4418
           component: button
           props:
             label: Replace locked invoice
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: locked_replace
-        - id: button_4006
+        - id: button_4419
           component: button
           props:
             label: Invoice processing
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: locked_processing
-        - id: button_4007
+        - id: button_4420
           component: button
           props:
             label: Locked_invoice · review
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: locked_review
-        - id: button_4008
+        - id: button_4421
           component: button
           props:
             label: Riverside Repairs · RR-023
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: locked_ready
-        - id: button_4009
+        - id: button_4422
           component: button
           props:
             label: Review captured pages
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_pages
-        - id: button_4010
+        - id: button_4423
           component: button
           props:
             label: Retake page 2

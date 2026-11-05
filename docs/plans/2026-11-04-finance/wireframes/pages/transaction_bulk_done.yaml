@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8513
+        - id: row_8929
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8511
+            - id: button_8927
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_8512
+            - id: icon_8928
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8510
+            - id: heading_8926
               component: heading
               props:
                 text: 1 transaction updated
                 level: 1
-            - id: button_8509
+            - id: button_8925
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_bulk_done
-        - id: divider_8520
+        - id: divider_8936
           component: divider
           props: {}
-        - id: split_8519
+        - id: split_8935
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8518
+            - id: stack_8934
               component: stack
               props:
                 gap: 20
@@ -102,7 +102,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transactions
-            - id: section_8517
+            - id: section_8933
               component: section
               props: {}
               surface: false
@@ -123,16 +123,16 @@ page:
                   sizeKey: help_size_transaction_bulk_done
                   collapsedKey: help_transaction_bulk_done
               children:
-                - id: heading_8514
+                - id: heading_8930
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8515
+                - id: paragraph_8931
                   component: paragraph
                   props:
                     text: 1 transaction updated
-                - id: button_8508
+                - id: button_8924
                   component: button
                   props:
                     label: Ask agent
@@ -157,7 +157,7 @@ page:
                       value: 1 transaction updated · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8516
+                - id: button_8932
                   component: button
                   props:
                     label: Close panel
@@ -171,13 +171,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8521
+        - id: text_8937
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_8522
+        - id: button_8938
           component: button
           props:
             label: Switch team
@@ -188,7 +188,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8523
+        - id: nav_8939
           component: nav
           props:
             items:
@@ -214,7 +214,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8524
+        - id: nav_8940
           component: nav
           props:
             items:

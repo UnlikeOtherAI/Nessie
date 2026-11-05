@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10642
+        - id: row_11058
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10640
+            - id: button_11056
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: intake
-            - id: icon_10641
+            - id: icon_11057
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10639
+            - id: heading_11055
               component: heading
               props:
                 text: Email attachment accepted
                 level: 1
-            - id: button_10638
+            - id: button_11054
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_intake_accepted
-        - id: divider_10649
+        - id: divider_11065
           component: divider
           props: {}
-        - id: split_10648
+        - id: split_11064
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10647
+            - id: stack_11063
               component: stack
               props:
                 gap: 20
@@ -93,7 +93,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: intake
-            - id: section_10646
+            - id: section_11062
               component: section
               props: {}
               surface: false
@@ -114,16 +114,16 @@ page:
                   sizeKey: help_size_intake_accepted
                   collapsedKey: help_intake_accepted
               children:
-                - id: heading_10643
+                - id: heading_11059
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10644
+                - id: paragraph_11060
                   component: paragraph
                   props:
                     text: OfficeLab
-                - id: button_10637
+                - id: button_11053
                   component: button
                   props:
                     label: Ask agent
@@ -148,7 +148,7 @@ page:
                       value: OfficeLab · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10645
+                - id: button_11061
                   component: button
                   props:
                     label: Close panel
@@ -162,13 +162,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10650
+        - id: text_11066
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10651
+        - id: button_11067
           component: button
           props:
             label: Switch team
@@ -179,7 +179,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10652
+        - id: nav_11068
           component: nav
           props:
             items:
@@ -205,7 +205,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10653
+        - id: nav_11069
           component: nav
           props:
             items:

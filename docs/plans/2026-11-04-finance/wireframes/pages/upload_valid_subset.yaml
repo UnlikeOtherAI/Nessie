@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10676
+        - id: row_11092
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10674
+            - id: button_11090
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: upload_invalid
-            - id: icon_10675
+            - id: icon_11091
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10673
+            - id: heading_11089
               component: heading
               props:
                 text: Uploading valid file
                 level: 1
-            - id: button_10672
+            - id: button_11088
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_upload_valid_subset
-        - id: divider_10683
+        - id: divider_11099
           component: divider
           props: {}
-        - id: split_10682
+        - id: split_11098
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10681
+            - id: stack_11097
               component: stack
               props:
                 gap: 20
@@ -83,7 +83,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: receipt_processing
-            - id: section_10680
+            - id: section_11096
               component: section
               props: {}
               surface: false
@@ -104,16 +104,16 @@ page:
                   sizeKey: help_size_upload_valid_subset
                   collapsedKey: help_upload_valid_subset
               children:
-                - id: heading_10677
+                - id: heading_11093
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10678
+                - id: paragraph_11094
                   component: paragraph
                   props:
                     text: Uploading valid file
-                - id: button_10671
+                - id: button_11087
                   component: button
                   props:
                     label: Ask agent
@@ -138,7 +138,7 @@ page:
                       value: Uploading valid file · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10679
+                - id: button_11095
                   component: button
                   props:
                     label: Close panel
@@ -152,13 +152,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10684
+        - id: text_11100
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10685
+        - id: button_11101
           component: button
           props:
             label: Switch team
@@ -169,7 +169,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10686
+        - id: nav_11102
           component: nav
           props:
             items:
@@ -195,7 +195,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10687
+        - id: nav_11103
           component: nav
           props:
             items:

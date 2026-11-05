@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8902
+        - id: row_9318
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8900
+            - id: button_9316
               component: button
               props:
                 label: Back
@@ -34,18 +34,18 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: receipts
-            - id: icon_8901
+                  targetRoute: supplier_bill
+            - id: icon_9317
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_8899
+            - id: heading_9315
               component: heading
               props:
                 text: Studio Power · SP-224
                 level: 1
-            - id: button_8898
+            - id: button_9314
               component: button
               props:
                 label: Help / chat
@@ -55,34 +55,34 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_bill_paid
-        - id: divider_8916
+        - id: divider_9332
           component: divider
           props: {}
-        - id: split_8915
+        - id: split_9331
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8914
+            - id: stack_9330
               component: stack
               props:
                 gap: 20
               children:
-                - id: badge_2069
+                - id: badge_3928
                   component: badge
                   props:
                     text: "Document: Ready"
                     variant: outline
-                - id: badge_2070
+                - id: badge_3929
                   component: badge
                   props:
                     text: "Payment: Paid"
                     variant: outline
-                - id: paragraph_2071
+                - id: paragraph_3930
                   component: paragraph
                   props:
                     text: £240.00 paid · £0.00 due
-                - id: table_2072
+                - id: table_3931
                   component: table
                   props:
                     columns:
@@ -95,16 +95,16 @@ page:
                         c1: "100.00"
                       - c0: 4 November · SP224B
                         c1: "140.00"
-                - id: button_2073
+                - id: button_3932
                   component: button
                   props:
-                    label: View reviewed document
+                    label: Original and reviewed fields
                     variant: secondary
                     size: lg
                   interaction:
                     - type: navigation
                       targetRoute: supplier_bill_source
-            - id: section_8913
+            - id: section_9329
               component: section
               props: {}
               surface: false
@@ -125,44 +125,44 @@ page:
                   sizeKey: help_size_supplier_bill_paid
                   collapsedKey: help_supplier_bill_paid
               children:
-                - id: heading_8903
+                - id: heading_9319
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_8904
+                - id: paragraph_9320
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_8905
+                - id: paragraph_9321
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_8906
+                - id: paragraph_9322
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_8907
+                - id: paragraph_9323
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_8908
+                - id: paragraph_9324
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_8909
+                - id: divider_9325
                   component: divider
                   props: {}
-                - id: heading_8910
+                - id: heading_9326
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8911
+                - id: paragraph_9327
                   component: paragraph
                   props:
                     text: Studio Power · SP-224
-                - id: button_8897
+                - id: button_9313
                   component: button
                   props:
                     label: Ask agent
@@ -187,7 +187,7 @@ page:
                       value: Studio Power · SP-224 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8912
+                - id: button_9328
                   component: button
                   props:
                     label: Close panel
@@ -201,13 +201,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8917
+        - id: text_9333
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_8918
+        - id: button_9334
           component: button
           props:
             label: Switch team
@@ -218,7 +218,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8919
+        - id: nav_9335
           component: nav
           props:
             items:
@@ -244,7 +244,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8920
+        - id: nav_9336
           component: nav
           props:
             items:

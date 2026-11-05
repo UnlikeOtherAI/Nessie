@@ -994,6 +994,16 @@ appState:
   help_size_invoice_issued_pdf_request: 250
   help_invoice_issued_pdf_ready: false
   help_size_invoice_issued_pdf_ready: 250
+  help_main_account_restore: false
+  help_size_main_account_restore: 250
+  help_old_cash_account: false
+  help_size_old_cash_account: 250
+  help_office_email_review: false
+  help_size_office_email_review: 250
+  help_office_email_source: false
+  help_size_office_email_source: 250
+  help_office_email_ready: false
+  help_size_office_email_ready: 250
   help_review_receipts_1: false
   help_size_review_receipts_1: 250
   help_review_receipts_2: false
@@ -1014,6 +1024,8 @@ appState:
   help_size_review_receipts_9: 250
   help_review_receipts_10: false
   help_size_review_receipts_10: 250
+  help_review_receipts_11: false
+  help_size_review_receipts_11: 250
   help_review_bookkeeping_1: false
   help_size_review_bookkeeping_1: 250
   help_review_bookkeeping_2: false
@@ -1028,6 +1040,8 @@ appState:
   help_size_review_bookkeeping_6: 250
   help_review_bookkeeping_7: false
   help_size_review_bookkeeping_7: 250
+  help_review_bookkeeping_8: false
+  help_size_review_bookkeeping_8: 250
   help_review_reconciliation_1: false
   help_size_review_reconciliation_1: 250
   help_review_reconciliation_2: false
@@ -1110,6 +1124,19 @@ appState:
   evidence_linked: true
   finance_day: "2"
   finance_day_group: "2"
+  supplier_224_paid: false
+  invoice_014_credited: false
+  invoice_014_credit_kind: none
+  invoice_014_refunded: false
+  main_archived: false
+  rent_replaced: false
+  old_cash_restored: false
+  office_ready: false
+  office_category_saved: false
+  euro_ready: false
+  internet_is_ready: false
+  office_duplicate_decision: pending
+  office_email_is_ready: false
 contexts:
   desktop:
     minWidth: 768
@@ -3076,6 +3103,26 @@ routes:
     path: /invoice-issued-pdf-ready
     page: invoice_issued_pdf_ready
     template: finance_desktop
+  - id: main_account_restore
+    path: /main-account-restore
+    page: main_account_restore
+    template: finance_desktop
+  - id: old_cash_account
+    path: /old-cash-account
+    page: old_cash_account
+    template: finance_desktop
+  - id: office_email_review
+    path: /office-email-review
+    page: office_email_review
+    template: finance_desktop
+  - id: office_email_source
+    path: /office-email-source
+    page: office_email_source
+    template: finance_desktop
+  - id: office_email_ready
+    path: /office-email-ready
+    page: office_email_ready
+    template: finance_desktop
   - id: review_receipts_1
     path: /review-receipts-1
     page: review_receipts_1
@@ -3116,6 +3163,10 @@ routes:
     path: /review-receipts-10
     page: review_receipts_10
     template: review_desktop
+  - id: review_receipts_11
+    path: /review-receipts-11
+    page: review_receipts_11
+    template: review_desktop
   - id: review_bookkeeping_1
     path: /review-bookkeeping-1
     page: review_bookkeeping_1
@@ -3143,6 +3194,10 @@ routes:
   - id: review_bookkeeping_7
     path: /review-bookkeeping-7
     page: review_bookkeeping_7
+    template: review_desktop
+  - id: review_bookkeeping_8
+    path: /review-bookkeeping-8
+    page: review_bookkeeping_8
     template: review_desktop
   - id: review_reconciliation_1
     path: /review-reconciliation-1
@@ -5236,6 +5291,26 @@ routes:
     path: /phone/invoice-issued-pdf-ready
     page: m_invoice_issued_pdf_ready
     template: finance_mobile
+  - id: m_main_account_restore
+    path: /phone/main-account-restore
+    page: m_main_account_restore
+    template: finance_mobile
+  - id: m_old_cash_account
+    path: /phone/old-cash-account
+    page: m_old_cash_account
+    template: finance_mobile
+  - id: m_office_email_review
+    path: /phone/office-email-review
+    page: m_office_email_review
+    template: finance_mobile
+  - id: m_office_email_source
+    path: /phone/office-email-source
+    page: m_office_email_source
+    template: finance_mobile
+  - id: m_office_email_ready
+    path: /phone/office-email-ready
+    page: m_office_email_ready
+    template: finance_mobile
   - id: m_review_receipts_1
     path: /phone/review-receipts-1
     page: m_review_receipts_1
@@ -5276,6 +5351,10 @@ routes:
     path: /phone/review-receipts-10
     page: m_review_receipts_10
     template: review_mobile
+  - id: m_review_receipts_11
+    path: /phone/review-receipts-11
+    page: m_review_receipts_11
+    template: review_mobile
   - id: m_review_bookkeeping_1
     path: /phone/review-bookkeeping-1
     page: m_review_bookkeeping_1
@@ -5303,6 +5382,10 @@ routes:
   - id: m_review_bookkeeping_7
     path: /phone/review-bookkeeping-7
     page: m_review_bookkeeping_7
+    template: review_mobile
+  - id: m_review_bookkeeping_8
+    path: /phone/review-bookkeeping-8
+    page: m_review_bookkeeping_8
     template: review_mobile
   - id: m_review_reconciliation_1
     path: /phone/review-reconciliation-1

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17095
+        - id: row_17625
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17093
+            - id: button_17623
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: icon_17094
+            - id: icon_17624
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_17092
+            - id: heading_17622
               component: heading
               props:
                 text: Paper Depot refund · £24.60
                 level: 1
               size:
                 width: 180
-            - id: button_17091
+            - id: button_17621
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17100
+        - id: divider_17630
           component: divider
           props: {}
         - id: paragraph_1830
@@ -80,13 +80,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17101
+        - id: text_17631
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17102
+        - id: button_17632
           component: button
           props:
             label: Switch team
@@ -97,7 +97,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17103
+        - id: button_17633
           component: button
           props:
             label: Finance menu
@@ -116,16 +116,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17096
+        - id: heading_17626
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17097
+        - id: paragraph_17627
           component: paragraph
           props:
             text: Paper Depot refund · £24.60
-        - id: button_17090
+        - id: button_17620
           component: button
           props:
             label: Ask agent
@@ -138,7 +138,7 @@ page:
               value: Paper Depot refund · £24.60 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17098
+        - id: button_17628
           component: button
           props:
             label: Close panel

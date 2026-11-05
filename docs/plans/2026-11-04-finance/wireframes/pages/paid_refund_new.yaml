@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11688
+        - id: row_12104
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11686
+            - id: button_12102
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: paid_refund_pick
-            - id: icon_11687
+            - id: icon_12103
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11685
+            - id: heading_12101
               component: heading
               props:
                 text: Review new refund
                 level: 1
-            - id: button_11684
+            - id: button_12100
               component: button
               props:
                 label: Chat
@@ -55,58 +55,101 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_paid_refund_new
-        - id: divider_11695
+        - id: divider_12111
           component: divider
           props: {}
-        - id: split_11694
+        - id: split_12110
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11693
+            - id: stack_12109
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_3814
-                  component: paragraph
+                - id: stack_4011
+                  component: stack
                   props:
-                    text: >-
-                      Create one new £1,200.00 outgoing refund. Actual incoming receipts £450.00 + £800.00 =
-                      £1,250.00; £1,200.00 was allocated to INV-014 and £50.00 remains unallocated customer
-                      credit. All original records remain.
+                    gap: 16
+                  children:
+                    - id: paragraph_3814
+                      component: paragraph
+                      props:
+                        text: >-
+                          Create one new £1,200.00 outgoing refund. Actual incoming receipts £450.00 + £800.00
+                          = £1,250.00; £1,200.00 was allocated to INV-014 and £50.00 remains unallocated
+                          customer credit. All original records remain.
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_014_overage
+                          equals: true
+                    - id: paragraph_3305
+                      component: paragraph
+                      props:
+                        text: >-
+                          Create one new £1,200.00 GBP outgoing Main-account transaction dated 5 November,
+                          linked to INV-014 credit. Original payments £450.00 and £750.00 are retained.
+                      visibility:
+                        condition:
+                          type: state_equals
+                          scope: app
+                          key: invoice_014_overage
+                          equals: false
+                    - id: button_3306
+                      component: button
+                      props:
+                        label: Create and link refund
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: set_state
+                          scope: app
+                          stateKey: paid_refund_recorded
+                          value: true
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_014_refunded
+                          value: true
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_014_summary
+                          value: Credited · refund recorded · £0.00 due
+                        - type: navigation
+                          targetRoute: paid_refund_done
                   visibility:
                     condition:
                       type: state_equals
                       scope: app
-                      key: invoice_014_overage
-                      equals: true
-                - id: paragraph_3305
-                  component: paragraph
-                  props:
-                    text: >-
-                      Create one new £1,200.00 GBP outgoing Main-account transaction dated 5 November, linked
-                      to INV-014 credit. Original payments £450.00 and £750.00 are retained.
-                  visibility:
-                    condition:
-                      type: state_equals
-                      scope: app
-                      key: invoice_014_overage
+                      key: invoice_014_refunded
                       equals: false
-                - id: button_3306
-                  component: button
+                - id: stack_4014
+                  component: stack
                   props:
-                    label: Create and link refund
-                    variant: primary
-                    size: lg
-                  interaction:
-                    - type: set_state
+                    gap: 16
+                  children:
+                    - id: paragraph_4012
+                      component: paragraph
+                      props:
+                        text: This decision has already been recorded for INV-014.
+                    - id: button_4013
+                      component: button
+                      props:
+                        label: View recorded invoice
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoice
+                  visibility:
+                    condition:
+                      type: state_equals
                       scope: app
-                      stateKey: paid_refund_recorded
-                      value: true
-                    - type: navigation
-                      targetRoute: paid_refund_done
-            - id: section_11692
+                      key: invoice_014_refunded
+                      equals: true
+            - id: section_12108
               component: section
               props: {}
               surface: false
@@ -127,16 +170,16 @@ page:
                   sizeKey: help_size_paid_refund_new
                   collapsedKey: help_paid_refund_new
               children:
-                - id: heading_11689
+                - id: heading_12105
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11690
+                - id: paragraph_12106
                   component: paragraph
                   props:
                     text: Review new refund
-                - id: button_11683
+                - id: button_12099
                   component: button
                   props:
                     label: Ask agent
@@ -161,7 +204,7 @@ page:
                       value: Review new refund · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11691
+                - id: button_12107
                   component: button
                   props:
                     label: Close panel
@@ -175,13 +218,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11696
+        - id: text_12112
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11697
+        - id: button_12113
           component: button
           props:
             label: Switch team
@@ -192,7 +235,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11698
+        - id: nav_12114
           component: nav
           props:
             items:
@@ -218,7 +261,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11699
+        - id: nav_12115
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18588
+        - id: row_19124
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18586
+            - id: button_19122
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_18587
+            - id: icon_19123
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_18585
+            - id: heading_19121
               component: heading
               props:
                 text: Supplier invoices to pay
                 level: 1
               size:
                 width: 180
-            - id: button_18584
+            - id: button_19120
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18596
+        - id: divider_19132
           component: divider
           props: {}
         - id: tab_bar_2331
@@ -122,20 +122,51 @@ page:
               size:
                 width: 16
                 minWidth: 16
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: supplier_224_paid
+              equals: false
         - id: paragraph_2339
           component: paragraph
           props:
             text: Document review and payment status are separate. Recording a payment does not send money.
+        - id: paragraph_3933
+          component: paragraph
+          props:
+            text: No unpaid supplier invoices in this sample. SP-224 is paid in full.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: supplier_224_paid
+              equals: true
+        - id: button_3934
+          component: button
+          props:
+            label: View paid SP-224
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_supplier_bill
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: supplier_224_paid
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18597
+        - id: text_19133
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18598
+        - id: button_19134
           component: button
           props:
             label: Switch team
@@ -146,7 +177,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18599
+        - id: button_19135
           component: button
           props:
             label: Finance menu
@@ -165,30 +196,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_18589
+        - id: heading_19125
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_18590
+        - id: paragraph_19126
           component: paragraph
           props:
             text: >-
               Use this list to see supplier obligations. Link a payment already present in an account before
               recording another one.
-        - id: divider_18591
+        - id: divider_19127
           component: divider
           props: {}
-        - id: heading_18592
+        - id: heading_19128
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18593
+        - id: paragraph_19129
           component: paragraph
           props:
             text: Supplier invoices to pay
-        - id: button_18583
+        - id: button_19119
           component: button
           props:
             label: Ask agent
@@ -201,7 +232,7 @@ page:
               value: Supplier invoices to pay · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18594
+        - id: button_19130
           component: button
           props:
             label: Close panel

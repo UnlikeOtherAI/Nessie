@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19030
+        - id: row_19566
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19028
+            - id: button_19564
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_payment_new_013
-            - id: icon_19029
+            - id: icon_19565
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19027
+            - id: heading_19563
               component: heading
               props:
                 text: Review new payment · INV-013
                 level: 1
               size:
                 width: 180
-            - id: button_19026
+            - id: button_19562
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_19035
+        - id: divider_19571
           component: divider
           props: {}
         - id: paragraph_2927
@@ -101,13 +101,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19036
+        - id: text_19572
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19037
+        - id: button_19573
           component: button
           props:
             label: Switch team
@@ -118,7 +118,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19038
+        - id: button_19574
           component: button
           props:
             label: Finance menu
@@ -137,16 +137,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_19031
+        - id: heading_19567
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_19032
+        - id: paragraph_19568
           component: paragraph
           props:
             text: Review new payment · INV-013
-        - id: button_19025
+        - id: button_19561
           component: button
           props:
             label: Ask agent
@@ -159,7 +159,7 @@ page:
               value: Review new payment · INV-013 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_19033
+        - id: button_19569
           component: button
           props:
             label: Close panel

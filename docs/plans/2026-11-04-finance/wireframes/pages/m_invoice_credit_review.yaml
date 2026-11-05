@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17000
+        - id: row_17530
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16998
+            - id: button_17528
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_credit
-            - id: icon_16999
+            - id: icon_17529
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16997
+            - id: heading_17527
               component: heading
               props:
                 text: Credit note · INV-014
                 level: 1
               size:
                 width: 180
-            - id: button_16996
+            - id: button_17526
               component: button
               props:
                 label: Help / chat
@@ -57,47 +57,94 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17008
+        - id: divider_17538
           component: divider
           props: {}
-        - id: paragraph_1772
-          component: paragraph
+        - id: stack_3999
+          component: stack
           props:
-            text: Oak & Co · credit £1,200.00 GBP against INV-014
-        - id: paragraph_1773
-          component: paragraph
+            gap: 16
+          children:
+            - id: paragraph_1772
+              component: paragraph
+              props:
+                text: Oak & Co · credit £1,200.00 GBP against INV-014
+            - id: paragraph_1773
+              component: paragraph
+              props:
+                text: >-
+                  £450.00 already received remains in payment history. Returning that money requires a
+                  separate refund transaction.
+            - id: button_1774
+              component: button
+              props:
+                label: Confirm credit note
+                variant: primary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_014_credited
+                  value: true
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_014_credit_kind
+                  value: partial
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_014_summary
+                  value: Credited · £450.00 refundable
+                - type: navigation
+                  targetRoute: m_invoice_credited
+            - id: button_1775
+              component: button
+              props:
+                label: Edit credit
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_credit
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_credited
+              equals: false
+        - id: stack_4002
+          component: stack
           props:
-            text: >-
-              £450.00 already received remains in payment history. Returning that money requires a separate
-              refund transaction.
-        - id: button_1774
-          component: button
-          props:
-            label: Confirm credit note
-            variant: primary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_invoice_credited
-        - id: button_1775
-          component: button
-          props:
-            label: Edit credit
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_invoice_credit
+            gap: 16
+          children:
+            - id: paragraph_4000
+              component: paragraph
+              props:
+                text: This decision has already been recorded for INV-014.
+            - id: button_4001
+              component: button
+              props:
+                label: View recorded invoice
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_credited
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17009
+        - id: text_17539
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17010
+        - id: button_17540
           component: button
           props:
             label: Switch team
@@ -108,7 +155,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17011
+        - id: button_17541
           component: button
           props:
             label: Finance menu
@@ -127,31 +174,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_17001
+        - id: heading_17531
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_17002
+        - id: paragraph_17532
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_17003
+        - id: divider_17533
           component: divider
           props: {}
-        - id: heading_17004
+        - id: heading_17534
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17005
+        - id: paragraph_17535
           component: paragraph
           props:
             text: Credit note · INV-014
-        - id: button_16995
+        - id: button_17525
           component: button
           props:
             label: Ask agent
@@ -164,7 +211,7 @@ page:
               value: Credit note · INV-014 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17006
+        - id: button_17536
           component: button
           props:
             label: Close panel

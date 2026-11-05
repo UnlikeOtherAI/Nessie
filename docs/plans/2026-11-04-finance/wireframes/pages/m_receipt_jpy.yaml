@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17718
+        - id: row_18248
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17716
+            - id: button_18246
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_17717
+            - id: icon_18247
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17715
+            - id: heading_18245
               component: heading
               props:
                 text: Tokyo Stationery · amount review
                 level: 1
               size:
                 width: 180
-            - id: button_17714
+            - id: button_18244
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17730
+        - id: divider_18260
           component: divider
           props: {}
         - id: badge_2012
@@ -99,10 +99,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_jpy_ready
-        - id: divider_17731
+        - id: divider_18261
           component: divider
           props: {}
-        - id: section_17733
+        - id: section_18263
           component: section
           props:
             title: "Prototype only: show another state"
@@ -111,7 +111,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_17732
+            - id: button_18262
               component: button
               props:
                 label: Invalid precision
@@ -123,13 +123,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17734
+        - id: text_18264
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17735
+        - id: button_18265
           component: button
           props:
             label: Switch team
@@ -140,7 +140,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17736
+        - id: button_18266
           component: button
           props:
             label: Finance menu
@@ -159,44 +159,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_17719
+        - id: heading_18249
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_17720
+        - id: paragraph_18250
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_17721
+        - id: paragraph_18251
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_17722
+        - id: paragraph_18252
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_17723
+        - id: paragraph_18253
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_17724
+        - id: paragraph_18254
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_17725
+        - id: divider_18255
           component: divider
           props: {}
-        - id: heading_17726
+        - id: heading_18256
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17727
+        - id: paragraph_18257
           component: paragraph
           props:
             text: Tokyo Stationery · amount review
-        - id: button_17713
+        - id: button_18243
           component: button
           props:
             label: Ask agent
@@ -209,7 +209,7 @@ page:
               value: Tokyo Stationery · amount review · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17728
+        - id: button_18258
           component: button
           props:
             label: Close panel

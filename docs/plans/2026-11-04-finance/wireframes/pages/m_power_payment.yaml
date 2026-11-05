@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18840
+        - id: row_19376
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18838
+            - id: button_19374
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: icon_18839
+            - id: icon_19375
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18837
+            - id: heading_19373
               component: heading
               props:
                 text: Studio Power · £100.00 payment
                 level: 1
               size:
                 width: 180
-            - id: button_18836
+            - id: button_19372
               component: button
               props:
                 label: Chat
@@ -57,36 +57,73 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18845
+        - id: divider_19381
           component: divider
           props: {}
-        - id: paragraph_2559
-          component: paragraph
+        - id: stack_3943
+          component: stack
           props:
-            text: 3 November 2026 · Main account · Utilities · £100.00 expense · SP224A
-        - id: paragraph_2560
-          component: paragraph
+            gap: 16
+          children:
+            - id: paragraph_2559
+              component: paragraph
+              props:
+                text: 3 November 2026 · Main account · Utilities · £100.00 expense · SP224A
+            - id: paragraph_2560
+              component: paragraph
+              props:
+                text: Linked to supplier invoice SP-224. £140.00 remains payable.
+            - id: button_2561
+              component: button
+              props:
+                label: Open supplier invoice
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_bill
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: supplier_224_paid
+              equals: false
+        - id: stack_3946
+          component: stack
           props:
-            text: Linked to supplier invoice SP-224. £140.00 remains payable.
-        - id: button_2561
-          component: button
-          props:
-            label: Open supplier invoice
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_supplier_bill
+            gap: 16
+          children:
+            - id: paragraph_3944
+              component: paragraph
+              props:
+                text: >-
+                  SP-224 · £240.00 paid · £0.00 due. The original £100.00 and subsequent £140.00 payment are
+                  retained.
+            - id: button_3945
+              component: button
+              props:
+                label: View supplier invoice
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_bill
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: supplier_224_paid
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18846
+        - id: text_19382
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18847
+        - id: button_19383
           component: button
           props:
             label: Switch team
@@ -97,7 +134,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18848
+        - id: button_19384
           component: button
           props:
             label: Finance menu
@@ -116,16 +153,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18841
+        - id: heading_19377
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18842
+        - id: paragraph_19378
           component: paragraph
           props:
             text: Studio Power · £100.00 payment
-        - id: button_18835
+        - id: button_19371
           component: button
           props:
             label: Ask agent
@@ -138,7 +175,7 @@ page:
               value: Studio Power · £100.00 payment · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18843
+        - id: button_19379
           component: button
           props:
             label: Close panel

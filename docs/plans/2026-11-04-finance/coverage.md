@@ -333,7 +333,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Receipts | Uploading valid file | upload_valid_subset |
 | Receipts | Original · RR-023 | locked_source |
 | Receipts | Original · RR-023 | locked_ready_source |
-| Receipts | Locked_invoice.pdf · manual details | locked_manual |
+| Receipts | Enter invoice details | locked_manual |
 | Receipts | RR-023 · review manual details | locked_manual_review |
 | Receipts | RR-023 · manually reviewed | locked_manual_ready |
 | Receipts | Retained original | damaged_original |
@@ -494,6 +494,11 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Invoices | Issued invoice preview | invoice_issued_preview |
 | Agents | CFO · issued invoice PDF | invoice_issued_pdf_request |
 | Agents | Issued INV-015.pdf | invoice_issued_pdf_ready |
+| Bookkeeping | Restore Main account? | main_account_restore |
+| Bookkeeping | Old cash box | old_cash_account |
+| Receipts | OfficeLab · separate email purchase | office_email_review |
+| Receipts | Email purchase · retained original | office_email_source |
+| Receipts | OfficeLab · email purchase ready | office_email_ready |
 | Review | Receipts · review 1 | review_receipts_1 |
 | Review | Receipts · review 2 | review_receipts_2 |
 | Review | Receipts · review 3 | review_receipts_3 |
@@ -504,6 +509,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Review | Receipts · review 8 | review_receipts_8 |
 | Review | Receipts · review 9 | review_receipts_9 |
 | Review | Receipts · review 10 | review_receipts_10 |
+| Review | Receipts · review 11 | review_receipts_11 |
 | Review | Bookkeeping · review 1 | review_bookkeeping_1 |
 | Review | Bookkeeping · review 2 | review_bookkeeping_2 |
 | Review | Bookkeeping · review 3 | review_bookkeeping_3 |
@@ -511,6 +517,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Review | Bookkeeping · review 5 | review_bookkeeping_5 |
 | Review | Bookkeeping · review 6 | review_bookkeeping_6 |
 | Review | Bookkeeping · review 7 | review_bookkeeping_7 |
+| Review | Bookkeeping · review 8 | review_bookkeeping_8 |
 | Review | Reconciliation · review 1 | review_reconciliation_1 |
 | Review | Reconciliation · review 2 | review_reconciliation_2 |
 | Review | Invoices · review 1 | review_invoices_1 |

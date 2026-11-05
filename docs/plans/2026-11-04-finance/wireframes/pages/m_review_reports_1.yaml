@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_22364
+        - id: row_22988
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_22362
+            - id: button_22986
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_22363
+            - id: icon_22987
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_22361
+            - id: heading_22985
               component: heading
               props:
                 text: Reports · review 1
                 level: 1
               size:
                 width: 180
-        - id: divider_22367
+        - id: divider_22991
           component: divider
           props: {}
-        - id: button_4330
+        - id: button_4750
           component: button
           props:
             label: Reports
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_reports
-        - id: button_4331
+        - id: button_4751
           component: button
           props:
             label: Income and spending
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_report_income
-        - id: button_4332
+        - id: button_4752
           component: button
           props:
             label: Spending by category
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_report_categories
-        - id: button_4333
+        - id: button_4753
           component: button
           props:
             label: Account balances
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_report_balances
-        - id: button_4334
+        - id: button_4754
           component: button
           props:
             label: Custom analysis
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_analysis
-        - id: button_4335
+        - id: button_4755
           component: button
           props:
             label: Build an analysis
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_analysis_new
-        - id: button_4336
+        - id: button_4756
           component: button
           props:
             label: Monthly travel by account
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_analysis_chart
-        - id: button_4337
+        - id: button_4757
           component: button
           props:
             label: No matching transactions
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_report_empty
-        - id: button_4338
+        - id: button_4758
           component: button
           props:
             label: Income and spending did not load
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_report_failed
-        - id: button_4339
+        - id: button_4759
           component: button
           props:
             label: Loading report
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_report_loading
-        - id: button_4340
+        - id: button_4760
           component: button
           props:
             label: Transaction activity
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_report_activity
-        - id: button_4341
+        - id: button_4761
           component: button
           props:
             label: October travel · source entries

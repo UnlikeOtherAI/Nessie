@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15556
+        - id: row_16071
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15554
+            - id: button_16069
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice
-            - id: icon_15555
+            - id: icon_16070
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15553
+            - id: heading_16068
               component: heading
               props:
                 text: INV-014 · history
                 level: 1
               size:
                 width: 180
-            - id: button_15552
+            - id: button_16067
               component: button
               props:
                 label: Help / chat
@@ -57,9 +57,29 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15564
+        - id: divider_16079
           component: divider
           props: {}
+        - id: paragraph_4027
+          component: paragraph
+          props:
+            text: Full credit recorded against INV-014 · £1,200.00. Original payments retained.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_credited
+              equals: true
+        - id: paragraph_4028
+          component: paragraph
+          props:
+            text: Refund recorded once and linked to the credit note.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_refunded
+              equals: true
         - id: paragraph_3574
           component: paragraph
           props:
@@ -127,13 +147,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15565
+        - id: text_16080
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15566
+        - id: button_16081
           component: button
           props:
             label: Switch team
@@ -144,7 +164,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15567
+        - id: button_16082
           component: button
           props:
             label: Finance menu
@@ -163,31 +183,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_15557
+        - id: heading_16072
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15558
+        - id: paragraph_16073
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_15559
+        - id: divider_16074
           component: divider
           props: {}
-        - id: heading_15560
+        - id: heading_16075
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15561
+        - id: paragraph_16076
           component: paragraph
           props:
             text: INV-014 · history
-        - id: button_15551
+        - id: button_16066
           component: button
           props:
             label: Ask agent
@@ -200,7 +220,7 @@ page:
               value: INV-014 · history · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15562
+        - id: button_16077
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15090
+        - id: row_15605
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15088
+            - id: button_15603
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts
-            - id: icon_15089
+            - id: icon_15604
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15087
+            - id: heading_15602
               component: heading
               props:
                 text: Archived accounts
                 level: 1
               size:
                 width: 180
-            - id: button_15086
+            - id: button_15601
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15095
+        - id: divider_15610
           component: divider
           props: {}
         - id: section_817
@@ -103,6 +103,12 @@ page:
               size:
                 width: 16
                 minWidth: 16
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: old_cash_restored
+              equals: false
         - id: section_2827
           component: section
           props: {}
@@ -146,16 +152,75 @@ page:
               size:
                 width: 16
                 minWidth: 16
+        - id: section_4040
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_account_archived_done
+          children:
+            - id: stack_4037
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_4035
+                  component: text
+                  props:
+                    text: Main account
+                - id: text_4036
+                  component: text
+                  props:
+                    text: Archived · £12,345.67 GBP · history retained
+                    variant: meta
+            - id: text_4038
+              component: text
+              props:
+                text: Open
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_4039
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: main_archived
+              equals: true
+        - id: paragraph_4041
+          component: paragraph
+          props:
+            text: Old cash box was restored and is available in active accounts.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: old_cash_restored
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15096
+        - id: text_15611
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15097
+        - id: button_15612
           component: button
           props:
             label: Switch team
@@ -166,7 +231,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15098
+        - id: button_15613
           component: button
           props:
             label: Finance menu
@@ -185,16 +250,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_15091
+        - id: heading_15606
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15092
+        - id: paragraph_15607
           component: paragraph
           props:
             text: Archived accounts
-        - id: button_15085
+        - id: button_15600
           component: button
           props:
             label: Ask agent
@@ -207,7 +272,7 @@ page:
               value: Archived accounts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15093
+        - id: button_15608
           component: button
           props:
             label: Close panel

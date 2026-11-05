@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9726
+        - id: row_10142
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9724
+            - id: button_10140
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_credited
-            - id: icon_9725
+            - id: icon_10141
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9723
+            - id: heading_10139
               component: heading
               props:
                 text: Record refund · INV-014
                 level: 1
-            - id: button_9722
+            - id: button_10138
               component: button
               props:
                 label: Chat
@@ -55,65 +55,108 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_customer_refund
-        - id: divider_9733
+        - id: divider_10149
           component: divider
           props: {}
-        - id: split_9732
+        - id: split_10148
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9731
+            - id: stack_10147
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_2425
-                  component: paragraph
+                - id: stack_4019
+                  component: stack
                   props:
-                    text: Oak & Co · credited invoice · £450.00 previously received
-                - id: input_2426
-                  component: input
+                    gap: 16
+                  children:
+                    - id: paragraph_2425
+                      component: paragraph
+                      props:
+                        text: Oak & Co · credited invoice · £450.00 previously received
+                    - id: input_2426
+                      component: input
+                      props:
+                        label: Amount returned · GBP
+                        value: "450.00"
+                        inputType: text
+                    - id: input_2427
+                      component: input
+                      props:
+                        label: Return date
+                        value: "2026-11-04"
+                        inputType: date
+                    - id: select_2428
+                      component: select
+                      props:
+                        label: Account
+                        options:
+                          - Main account · GBP
+                        placeholder: Main account · GBP
+                    - id: paragraph_2429
+                      component: paragraph
+                      props:
+                        text: Record money already returned. This does not send a payment.
+                    - id: button_2430
+                      component: button
+                      props:
+                        label: Record refund
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_014_refunded
+                          value: true
+                        - type: set_state
+                          scope: app
+                          stateKey: invoice_014_summary
+                          value: Credited · refund recorded · £0.00 due
+                        - type: navigation
+                          targetRoute: customer_refund_done
+                    - id: button_3309
+                      component: button
+                      props:
+                        label: Link an existing £450.00 refund
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: customer_refund_existing
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: invoice_014_refunded
+                      equals: false
+                - id: stack_4022
+                  component: stack
                   props:
-                    label: Amount returned · GBP
-                    value: "450.00"
-                    inputType: text
-                - id: input_2427
-                  component: input
-                  props:
-                    label: Return date
-                    value: "2026-11-04"
-                    inputType: date
-                - id: select_2428
-                  component: select
-                  props:
-                    label: Account
-                    options:
-                      - Main account · GBP
-                    placeholder: Main account · GBP
-                - id: paragraph_2429
-                  component: paragraph
-                  props:
-                    text: Record money already returned. This does not send a payment.
-                - id: button_2430
-                  component: button
-                  props:
-                    label: Record refund
-                    variant: primary
-                    size: lg
-                  interaction:
-                    - type: navigation
-                      targetRoute: customer_refund_done
-                - id: button_3309
-                  component: button
-                  props:
-                    label: Link an existing £450.00 refund
-                    variant: secondary
-                    size: lg
-                  interaction:
-                    - type: navigation
-                      targetRoute: customer_refund_existing
-            - id: section_9730
+                    gap: 16
+                  children:
+                    - id: paragraph_4020
+                      component: paragraph
+                      props:
+                        text: This decision has already been recorded for INV-014.
+                    - id: button_4021
+                      component: button
+                      props:
+                        label: View recorded invoice
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoice
+                  visibility:
+                    condition:
+                      type: state_equals
+                      scope: app
+                      key: invoice_014_refunded
+                      equals: true
+            - id: section_10146
               component: section
               props: {}
               surface: false
@@ -134,16 +177,16 @@ page:
                   sizeKey: help_size_customer_refund
                   collapsedKey: help_customer_refund
               children:
-                - id: heading_9727
+                - id: heading_10143
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9728
+                - id: paragraph_10144
                   component: paragraph
                   props:
                     text: Record refund · INV-014
-                - id: button_9721
+                - id: button_10137
                   component: button
                   props:
                     label: Ask agent
@@ -168,7 +211,7 @@ page:
                       value: Record refund · INV-014 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9729
+                - id: button_10145
                   component: button
                   props:
                     label: Close panel
@@ -182,13 +225,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9734
+        - id: text_10150
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9735
+        - id: button_10151
           component: button
           props:
             label: Switch team
@@ -199,7 +242,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9736
+        - id: nav_10152
           component: nav
           props:
             items:
@@ -225,7 +268,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9737
+        - id: nav_10153
           component: nav
           props:
             items:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10727
+        - id: row_11143
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10725
+            - id: button_11141
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: upload_partial
-            - id: icon_10726
+            - id: icon_11142
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10724
+            - id: heading_11140
               component: heading
               props:
-                text: Locked_invoice.pdf · manual details
+                text: Enter invoice details
                 level: 1
-            - id: button_10723
+            - id: button_11139
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_locked_manual
-        - id: divider_10734
+        - id: divider_11150
           component: divider
           props: {}
-        - id: split_10733
+        - id: split_11149
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10732
+            - id: stack_11148
               component: stack
               props:
                 gap: 20
@@ -122,13 +122,13 @@ page:
                 - id: button_3071
                   component: button
                   props:
-                    label: Upload an unlocked original instead
+                    label: Upload unlocked original
                     variant: secondary
                     size: lg
                   interaction:
                     - type: navigation
                       targetRoute: locked_replace
-            - id: section_10731
+            - id: section_11147
               component: section
               props: {}
               surface: false
@@ -149,16 +149,16 @@ page:
                   sizeKey: help_size_locked_manual
                   collapsedKey: help_locked_manual
               children:
-                - id: heading_10728
+                - id: heading_11144
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10729
+                - id: paragraph_11145
                   component: paragraph
                   props:
-                    text: Locked_invoice.pdf · manual details
-                - id: button_10722
+                    text: Enter invoice details
+                - id: button_11138
                   component: button
                   props:
                     label: Ask agent
@@ -168,7 +168,7 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Locked_invoice.pdf · manual details · Studio team
+                      value: Enter invoice details · Studio team
                     - type: set_state
                       scope: app
                       stateKey: finance_task
@@ -180,10 +180,10 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Locked_invoice.pdf · manual details · Studio team
+                      value: Enter invoice details · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10730
+                - id: button_11146
                   component: button
                   props:
                     label: Close panel
@@ -197,13 +197,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10735
+        - id: text_11151
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10736
+        - id: button_11152
           component: button
           props:
             label: Switch team
@@ -214,7 +214,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10737
+        - id: nav_11153
           component: nav
           props:
             items:
@@ -240,7 +240,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10738
+        - id: nav_11154
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18809
+        - id: row_19345
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18807
+            - id: button_19343
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_ready_linked
-            - id: icon_18808
+            - id: icon_19344
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_18806
+            - id: heading_19342
               component: heading
               props:
                 text: OfficeLab · Xero draft created
                 level: 1
               size:
                 width: 180
-            - id: button_18805
+            - id: button_19341
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18817
+        - id: divider_19353
           component: divider
           props: {}
         - id: badge_2520
@@ -101,13 +101,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18818
+        - id: text_19354
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18819
+        - id: button_19355
           component: button
           props:
             label: Switch team
@@ -118,7 +118,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18820
+        - id: button_19356
           component: button
           props:
             label: Finance menu
@@ -137,30 +137,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_18810
+        - id: heading_19346
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_18811
+        - id: paragraph_19347
           component: paragraph
           props:
             text: >-
               Compare the supplier, date and amounts with the original. Ready means reviewed, not paid or
               reconciled.
-        - id: divider_18812
+        - id: divider_19348
           component: divider
           props: {}
-        - id: heading_18813
+        - id: heading_19349
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18814
+        - id: paragraph_19350
           component: paragraph
           props:
             text: OfficeLab · Xero draft created
-        - id: button_18804
+        - id: button_19340
           component: button
           props:
             label: Ask agent
@@ -173,7 +173,7 @@ page:
               value: OfficeLab · Xero draft created · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18815
+        - id: button_19351
           component: button
           props:
             label: Close panel

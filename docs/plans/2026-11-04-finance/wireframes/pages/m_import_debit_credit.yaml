@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18256
+        - id: row_18792
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18254
+            - id: button_18790
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_mapping
-            - id: icon_18255
+            - id: icon_18791
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18253
+            - id: heading_18789
               component: heading
               props:
                 text: Map debit and credit columns
                 level: 1
               size:
                 width: 180
-            - id: button_18252
+            - id: button_18788
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18264
+        - id: divider_18800
           component: divider
           props: {}
         - id: select_2241
@@ -87,7 +87,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_18267
+            - id: section_18803
               component: section
               props:
                 title: ""
@@ -96,15 +96,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_18265
+                - id: paragraph_18801
                   component: paragraph
                   props:
                     text: "Debit: 120.00"
-                - id: paragraph_18266
+                - id: paragraph_18802
                   component: paragraph
                   props:
                     text: "Interpretation: Expense −£120.00"
-            - id: section_18270
+            - id: section_18806
               component: section
               props:
                 title: ""
@@ -113,11 +113,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_18268
+                - id: paragraph_18804
                   component: paragraph
                   props:
                     text: "Credit: 450.00"
-                - id: paragraph_18269
+                - id: paragraph_18805
                   component: paragraph
                   props:
                     text: "Interpretation: Income +£450.00"
@@ -153,13 +153,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18271
+        - id: text_18807
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18272
+        - id: button_18808
           component: button
           props:
             label: Switch team
@@ -170,7 +170,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18273
+        - id: button_18809
           component: button
           props:
             label: Finance menu
@@ -189,31 +189,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_18257
+        - id: heading_18793
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_18258
+        - id: paragraph_18794
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_18259
+        - id: divider_18795
           component: divider
           props: {}
-        - id: heading_18260
+        - id: heading_18796
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18261
+        - id: paragraph_18797
           component: paragraph
           props:
             text: Map debit and credit columns
-        - id: button_18251
+        - id: button_18787
           component: button
           props:
             label: Ask agent
@@ -226,7 +226,7 @@ page:
               value: Map debit and credit columns · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18262
+        - id: button_18798
           component: button
           props:
             label: Close panel

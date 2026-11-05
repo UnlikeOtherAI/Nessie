@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20618
+        - id: row_21154
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20616
+            - id: button_21152
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_business_accounts
-            - id: icon_20617
+            - id: icon_21153
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20615
+            - id: heading_21151
               component: heading
               props:
                 text: Studio cash
                 level: 1
               size:
                 width: 180
-            - id: button_20614
+            - id: button_21150
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20623
+        - id: divider_21159
           component: divider
           props: {}
         - id: paragraph_3383
@@ -65,11 +65,11 @@ page:
           props:
             gap: 4
           children:
-            - id: paragraph_20624
+            - id: paragraph_21160
               component: paragraph
               props:
                 text: "Business accounts → Studio cash · GBP · current balance "
-            - id: paragraph_20625
+            - id: paragraph_21161
               component: paragraph
               props:
                 text: "{{appState.child_balance}}"
@@ -105,13 +105,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20626
+        - id: text_21162
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20627
+        - id: button_21163
           component: button
           props:
             label: Switch team
@@ -122,7 +122,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20628
+        - id: button_21164
           component: button
           props:
             label: Finance menu
@@ -141,16 +141,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20619
+        - id: heading_21155
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20620
+        - id: paragraph_21156
           component: paragraph
           props:
             text: Studio cash
-        - id: button_20613
+        - id: button_21149
           component: button
           props:
             label: Ask agent
@@ -163,7 +163,7 @@ page:
               value: Studio cash · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20621
+        - id: button_21157
           component: button
           props:
             label: Close panel

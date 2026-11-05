@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13722
+        - id: row_14241
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13720
+            - id: button_14239
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13721
+            - id: icon_14240
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13719
+            - id: heading_14238
               component: heading
               props:
                 text: Access · review 2
                 level: 1
-        - id: divider_13725
+        - id: divider_14244
           component: divider
           props: {}
-        - id: button_4438
+        - id: button_4858
           component: button
           props:
             label: Accounts · Retail
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: retail_accounts
-        - id: button_4439
+        - id: button_4859
           component: button
           props:
             label: Invoices · Retail
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: retail_invoices
-        - id: button_4440
+        - id: button_4860
           component: button
           props:
             label: Suppliers · Retail
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: retail_suppliers
-        - id: button_4441
+        - id: button_4861
           component: button
           props:
             label: Scheduled entries · Retail
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: retail_schedules
-        - id: button_4442
+        - id: button_4862
           component: button
           props:
             label: Reports · Retail
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: retail_reports
-        - id: button_4443
+        - id: button_4863
           component: button
           props:
             label: Preferences · Retail
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: retail_preferences
-        - id: button_4444
+        - id: button_4864
           component: button
           props:
             label: Finance · shared access
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: readonly_finance
-        - id: button_4445
+        - id: button_4865
           component: button
           props:
             label: Finance · shared access menu
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: readonly_menu
-        - id: button_4446
+        - id: button_4866
           component: button
           props:
             label: Current shared team
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: readonly_teams
-        - id: button_4447
+        - id: button_4867
           component: button
           props:
             label: Finance · Retail ready
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: retail_configured
-        - id: button_4448
+        - id: button_4868
           component: button
           props:
             label: New Retail account
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: retail_account_new
-        - id: button_4449
+        - id: button_4869
           component: button
           props:
             label: Retail till

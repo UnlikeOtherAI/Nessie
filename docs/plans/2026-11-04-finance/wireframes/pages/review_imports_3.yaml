@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13632
+        - id: row_14151
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13630
+            - id: button_14149
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13631
+            - id: icon_14150
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13629
+            - id: heading_14148
               component: heading
               props:
                 text: Imports · review 3
                 level: 1
-        - id: divider_13635
+        - id: divider_14154
           component: divider
           props: {}
-        - id: button_4326
+        - id: button_4746
           component: button
           props:
             label: Import 5 selected transactions?
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: import_excluded_confirm
-        - id: button_4327
+        - id: button_4747
           component: button
           props:
             label: 5 transactions imported

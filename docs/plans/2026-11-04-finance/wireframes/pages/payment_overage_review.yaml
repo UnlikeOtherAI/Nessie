@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11586
+        - id: row_12002
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11584
+            - id: button_12000
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: payment_overage
-            - id: icon_11585
+            - id: icon_12001
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11583
+            - id: heading_11999
               component: heading
               props:
                 text: Review £800.00 allocation
                 level: 1
-            - id: button_11582
+            - id: button_11998
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_payment_overage_review
-        - id: divider_11593
+        - id: divider_12009
           component: divider
           props: {}
-        - id: split_11592
+        - id: split_12008
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11591
+            - id: stack_12007
               component: stack
               props:
                 gap: 20
@@ -114,7 +114,7 @@ page:
                       value: false
                     - type: navigation
                       targetRoute: payment_overage_done
-            - id: section_11590
+            - id: section_12006
               component: section
               props: {}
               surface: false
@@ -135,16 +135,16 @@ page:
                   sizeKey: help_size_payment_overage_review
                   collapsedKey: help_payment_overage_review
               children:
-                - id: heading_11587
+                - id: heading_12003
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11588
+                - id: paragraph_12004
                   component: paragraph
                   props:
                     text: Review £800.00 allocation
-                - id: button_11581
+                - id: button_11997
                   component: button
                   props:
                     label: Ask agent
@@ -169,7 +169,7 @@ page:
                       value: Review £800.00 allocation · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11589
+                - id: button_12005
                   component: button
                   props:
                     label: Close panel
@@ -183,13 +183,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11594
+        - id: text_12010
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11595
+        - id: button_12011
           component: button
           props:
             label: Switch team
@@ -200,7 +200,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11596
+        - id: nav_12012
           component: nav
           props:
             items:
@@ -226,7 +226,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11597
+        - id: nav_12013
           component: nav
           props:
             items:

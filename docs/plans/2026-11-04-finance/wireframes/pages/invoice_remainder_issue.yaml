@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11982
+        - id: row_12398
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11980
+            - id: button_12396
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_remainder_draft
-            - id: icon_11981
+            - id: icon_12397
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11979
+            - id: heading_12395
               component: heading
               props:
                 text: Issue remaining-line INV-015?
                 level: 1
-            - id: button_11978
+            - id: button_12394
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_remainder_issue
-        - id: divider_11989
+        - id: divider_12405
           component: divider
           props: {}
-        - id: split_11988
+        - id: split_12404
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11987
+            - id: stack_12403
               component: stack
               props:
                 gap: 20
@@ -125,7 +125,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_remainder_issue_pdf
-            - id: section_11986
+            - id: section_12402
               component: section
               props: {}
               surface: false
@@ -146,16 +146,16 @@ page:
                   sizeKey: help_size_invoice_remainder_issue
                   collapsedKey: help_invoice_remainder_issue
               children:
-                - id: heading_11983
+                - id: heading_12399
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11984
+                - id: paragraph_12400
                   component: paragraph
                   props:
                     text: Issue remaining-line INV-015?
-                - id: button_11977
+                - id: button_12393
                   component: button
                   props:
                     label: Ask agent
@@ -180,7 +180,7 @@ page:
                       value: Issue remaining-line INV-015? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11985
+                - id: button_12401
                   component: button
                   props:
                     label: Close panel
@@ -194,13 +194,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11990
+        - id: text_12406
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11991
+        - id: button_12407
           component: button
           props:
             label: Switch team
@@ -211,7 +211,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11992
+        - id: nav_12408
           component: nav
           props:
             items:
@@ -237,7 +237,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11993
+        - id: nav_12409
           component: nav
           props:
             items:

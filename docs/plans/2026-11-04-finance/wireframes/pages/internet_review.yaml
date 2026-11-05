@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9686
+        - id: row_10102
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9684
+            - id: button_10100
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_queue
-            - id: icon_9685
+            - id: icon_10101
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9683
+            - id: heading_10099
               component: heading
               props:
                 text: Studio internet · SI-028
                 level: 1
-            - id: button_9682
+            - id: button_10098
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_internet_review
-        - id: divider_9696
+        - id: divider_10112
           component: divider
           props: {}
-        - id: split_9695
+        - id: split_10111
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9694
+            - id: stack_10110
               component: stack
               props:
                 gap: 20
@@ -123,9 +123,13 @@ page:
                     variant: primary
                     size: lg
                   interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: internet_is_ready
+                      value: true
                     - type: navigation
                       targetRoute: internet_ready
-            - id: section_9693
+            - id: section_10109
               component: section
               props: {}
               surface: false
@@ -146,30 +150,30 @@ page:
                   sizeKey: help_size_internet_review
                   collapsedKey: help_internet_review
               children:
-                - id: heading_9687
+                - id: heading_10103
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_9688
+                - id: paragraph_10104
                   component: paragraph
                   props:
                     text: >-
                       Compare the supplier, date and amounts with the original. Ready means reviewed, not paid
                       or reconciled.
-                - id: divider_9689
+                - id: divider_10105
                   component: divider
                   props: {}
-                - id: heading_9690
+                - id: heading_10106
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9691
+                - id: paragraph_10107
                   component: paragraph
                   props:
                     text: Studio internet · SI-028
-                - id: button_9681
+                - id: button_10097
                   component: button
                   props:
                     label: Ask agent
@@ -194,7 +198,7 @@ page:
                       value: Studio internet · SI-028 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9692
+                - id: button_10108
                   component: button
                   props:
                     label: Close panel
@@ -208,13 +212,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9697
+        - id: text_10113
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9698
+        - id: button_10114
           component: button
           props:
             label: Switch team
@@ -225,7 +229,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9699
+        - id: nav_10115
           component: nav
           props:
             items:
@@ -251,7 +255,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9700
+        - id: nav_10116
           component: nav
           props:
             items:

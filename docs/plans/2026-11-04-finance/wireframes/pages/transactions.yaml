@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5585
+        - id: row_6001
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_5583
+            - id: icon_5999
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5582
+            - id: heading_5998
               component: heading
               props:
                 text: Transactions
                 level: 1
-            - id: button_5584
+            - id: button_6000
               component: button
               props:
                 label: New transaction
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_new
-            - id: button_5581
+            - id: button_5997
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions
-        - id: divider_5595
+        - id: divider_6011
           component: divider
           props: {}
-        - id: split_5594
+        - id: split_6010
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5593
+            - id: stack_6009
               component: stack
               props:
                 gap: 20
@@ -447,7 +447,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transaction_bulk
-            - id: section_5592
+            - id: section_6008
               component: section
               props: {}
               surface: false
@@ -468,30 +468,30 @@ page:
                   sizeKey: help_size_transactions
                   collapsedKey: help_transactions
               children:
-                - id: heading_5586
+                - id: heading_6002
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5587
+                - id: paragraph_6003
                   component: paragraph
                   props:
                     text: >-
                       Transactions record money in and out. Transfers move money between your accounts and do
                       not count as income or spending.
-                - id: divider_5588
+                - id: divider_6004
                   component: divider
                   props: {}
-                - id: heading_5589
+                - id: heading_6005
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5590
+                - id: paragraph_6006
                   component: paragraph
                   props:
                     text: Transactions
-                - id: button_5580
+                - id: button_5996
                   component: button
                   props:
                     label: Ask agent
@@ -516,7 +516,7 @@ page:
                       value: Transactions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5591
+                - id: button_6007
                   component: button
                   props:
                     label: Close panel
@@ -527,10 +527,10 @@ page:
                       scope: app
                       stateKey: help_transactions
                       value: true
-        - id: divider_5596
+        - id: divider_6012
           component: divider
           props: {}
-        - id: section_5599
+        - id: section_6015
           component: section
           props:
             title: "Prototype only: show another state"
@@ -539,7 +539,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_5597
+            - id: button_6013
               component: button
               props:
                 label: No search matches
@@ -548,7 +548,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions_no_matches
-            - id: button_5598
+            - id: button_6014
               component: button
               props:
                 label: Another list page
@@ -560,13 +560,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5600
+        - id: text_6016
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_5601
+        - id: button_6017
           component: button
           props:
             label: Switch team
@@ -577,7 +577,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5602
+        - id: nav_6018
           component: nav
           props:
             items:
@@ -603,7 +603,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5603
+        - id: nav_6019
           component: nav
           props:
             items:

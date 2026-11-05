@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_15539
+        - id: row_16054
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_15537
+            - id: button_16052
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_cancel
-            - id: icon_15538
+            - id: icon_16053
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_15536
+            - id: heading_16051
               component: heading
               props:
                 text: Credit INV-014
                 level: 1
               size:
                 width: 180
-            - id: button_15535
+            - id: button_16050
               component: button
               props:
                 label: Help / chat
@@ -57,62 +57,97 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_15547
+        - id: divider_16062
           component: divider
           props: {}
-        - id: input_1023
-          component: input
+        - id: stack_4003
+          component: stack
           props:
-            label: Credit amount · GBP
-            value: "1200.00"
-            inputType: text
-        - id: input_1024
-          component: input
-          props:
-            label: Reason
-            value: Project cancelled
-            inputType: text
-        - id: paragraph_1025
-          component: paragraph
-          props:
-            text: >-
-              The credit links to INV-014. A refund is recorded separately when money is returned; the £450.00
-              payment stays in history.
-        - id: row_1028
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
+            gap: 16
           children:
-            - id: button_1026
+            - id: input_1023
+              component: input
+              props:
+                label: Credit amount · GBP
+                value: "1200.00"
+                inputType: text
+            - id: input_1024
+              component: input
+              props:
+                label: Reason
+                value: Project cancelled
+                inputType: text
+            - id: paragraph_1025
+              component: paragraph
+              props:
+                text: >-
+                  The credit links to INV-014. A refund is recorded separately when money is returned; the
+                  £450.00 payment stays in history.
+            - id: row_1028
+              component: row
+              props:
+                gap: 12
+                wrap: true
+                align: center
+              children:
+                - id: button_1026
+                  component: button
+                  props:
+                    label: Review credit note
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: m_invoice_credit_review
+                - id: button_1027
+                  component: button
+                  props:
+                    label: Ask agent to prepare the credit
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: m_agent_credit
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_credited
+              equals: false
+        - id: stack_4006
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: paragraph_4004
+              component: paragraph
+              props:
+                text: This decision has already been recorded for INV-014.
+            - id: button_4005
               component: button
               props:
-                label: Review credit note
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_invoice_credit_review
-            - id: button_1027
-              component: button
-              props:
-                label: Ask agent to prepare the credit
+                label: View recorded invoice
                 variant: secondary
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_agent_credit
+                  targetRoute: m_invoice
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_credited
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_15548
+        - id: text_16063
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_15549
+        - id: button_16064
           component: button
           props:
             label: Switch team
@@ -123,7 +158,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_15550
+        - id: button_16065
           component: button
           props:
             label: Finance menu
@@ -142,31 +177,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_15540
+        - id: heading_16055
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_15541
+        - id: paragraph_16056
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_15542
+        - id: divider_16057
           component: divider
           props: {}
-        - id: heading_15543
+        - id: heading_16058
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_15544
+        - id: paragraph_16059
           component: paragraph
           props:
             text: Credit INV-014
-        - id: button_15534
+        - id: button_16049
           component: button
           props:
             label: Ask agent
@@ -179,7 +214,7 @@ page:
               value: Credit INV-014 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_15545
+        - id: button_16060
           component: button
           props:
             label: Close panel

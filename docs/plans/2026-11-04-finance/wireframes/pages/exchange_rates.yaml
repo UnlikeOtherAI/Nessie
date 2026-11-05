@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7300
+        - id: row_7716
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7298
+            - id: button_7714
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_7299
+            - id: icon_7715
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7297
+            - id: heading_7713
               component: heading
               props:
                 text: Exchange rates
                 level: 1
-            - id: button_7296
+            - id: button_7712
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_exchange_rates
-        - id: divider_7307
+        - id: divider_7723
           component: divider
           props: {}
-        - id: split_7306
+        - id: split_7722
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7305
+            - id: stack_7721
               component: stack
               props:
                 gap: 20
@@ -146,7 +146,7 @@ page:
                     text: >-
                       Amounts without a rate stay out of GBP totals. Original amounts and currencies do not
                       change.
-            - id: section_7304
+            - id: section_7720
               component: section
               props: {}
               surface: false
@@ -167,16 +167,16 @@ page:
                   sizeKey: help_size_exchange_rates
                   collapsedKey: help_exchange_rates
               children:
-                - id: heading_7301
+                - id: heading_7717
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7302
+                - id: paragraph_7718
                   component: paragraph
                   props:
                     text: Studio · EUR → GBP · dated 2 November 2026 · original EUR values retained
-                - id: button_7295
+                - id: button_7711
                   component: button
                   props:
                     label: Ask agent
@@ -205,7 +205,7 @@ page:
                         team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7303
+                - id: button_7719
                   component: button
                   props:
                     label: Close panel
@@ -219,13 +219,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7308
+        - id: text_7724
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7309
+        - id: button_7725
           component: button
           props:
             label: Switch team
@@ -236,7 +236,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7310
+        - id: nav_7726
           component: nav
           props:
             items:
@@ -262,7 +262,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7311
+        - id: nav_7727
           component: nav
           props:
             items:

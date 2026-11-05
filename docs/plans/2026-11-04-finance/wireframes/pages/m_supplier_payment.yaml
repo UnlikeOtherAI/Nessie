@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17847
+        - id: row_18383
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17845
+            - id: button_18381
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_bill
-            - id: icon_17846
+            - id: icon_18382
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_17844
+            - id: heading_18380
               component: heading
               props:
                 text: Studio Power · payment
                 level: 1
               size:
                 width: 180
-            - id: button_17843
+            - id: button_18379
               component: button
               props:
                 label: Chat
@@ -57,66 +57,103 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17852
+        - id: divider_18388
           component: divider
           props: {}
-        - id: paragraph_2045
-          component: paragraph
+        - id: stack_3939
+          component: stack
           props:
-            text: Main account · expense · 3 November 2026 · −£100.00 GBP
-        - id: section_2051
-          component: section
-          props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 8
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: m_supplier_bill
+            gap: 16
           children:
-            - id: stack_2048
-              component: stack
+            - id: paragraph_2045
+              component: paragraph
               props:
-                gap: 4
-              size:
-                width: 100%
+                text: Main account · expense · 3 November 2026 · −£100.00 GBP
+            - id: section_2051
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_bill
               children:
-                - id: text_2046
+                - id: stack_2048
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_2046
+                      component: text
+                      props:
+                        text: Allocated to SP-224
+                    - id: text_2047
+                      component: text
+                      props:
+                        text: Supplier invoice total £240.00 · £140.00 still due
+                        variant: meta
+                - id: text_2049
                   component: text
                   props:
-                    text: Allocated to SP-224
-                - id: text_2047
-                  component: text
+                    text: Open invoice
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_2050
+                  component: icon
                   props:
-                    text: Supplier invoice total £240.00 · £140.00 still due
-                    variant: meta
-            - id: text_2049
-              component: text
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: supplier_224_paid
+              equals: false
+        - id: stack_3942
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: paragraph_3940
+              component: paragraph
               props:
-                text: Open invoice
-              size:
-                width: 98
-                minWidth: 86
-            - id: icon_2050
-              component: icon
+                text: >-
+                  SP-224 · £240.00 paid · £0.00 due. The original £100.00 and subsequent £140.00 payment are
+                  retained.
+            - id: button_3941
+              component: button
               props:
-                name: chevron-right
-              size:
-                width: 16
-                minWidth: 16
+                label: View supplier invoice
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_bill
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: supplier_224_paid
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17853
+        - id: text_18389
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17854
+        - id: button_18390
           component: button
           props:
             label: Switch team
@@ -127,7 +164,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17855
+        - id: button_18391
           component: button
           props:
             label: Finance menu
@@ -146,16 +183,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17848
+        - id: heading_18384
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17849
+        - id: paragraph_18385
           component: paragraph
           props:
             text: Studio Power · payment
-        - id: button_17842
+        - id: button_18378
           component: button
           props:
             label: Ask agent
@@ -168,7 +205,7 @@ page:
               value: Studio Power · payment · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17850
+        - id: button_18386
           component: button
           props:
             label: Close panel

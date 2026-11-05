@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7159
+        - id: row_7575
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7157
+            - id: button_7573
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: analysis
-            - id: icon_7158
+            - id: icon_7574
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7156
+            - id: heading_7572
               component: heading
               props:
                 text: Monthly travel by account
                 level: 1
-            - id: button_7155
+            - id: button_7571
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_analysis_chart
-        - id: divider_7166
+        - id: divider_7582
           component: divider
           props: {}
-        - id: split_7165
+        - id: split_7581
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7164
+            - id: stack_7580
               component: stack
               props:
                 gap: 20
@@ -138,7 +138,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: analysis_sources
-            - id: section_7163
+            - id: section_7579
               component: section
               props: {}
               surface: false
@@ -159,16 +159,16 @@ page:
                   sizeKey: help_size_analysis_chart
                   collapsedKey: help_analysis_chart
               children:
-                - id: heading_7160
+                - id: heading_7576
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7161
+                - id: paragraph_7577
                   component: paragraph
                   props:
                     text: Monthly travel by account
-                - id: button_7154
+                - id: button_7570
                   component: button
                   props:
                     label: Ask agent
@@ -193,7 +193,7 @@ page:
                       value: Monthly travel by account · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7162
+                - id: button_7578
                   component: button
                   props:
                     label: Close panel
@@ -207,13 +207,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7167
+        - id: text_7583
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7168
+        - id: button_7584
           component: button
           props:
             label: Switch team
@@ -224,7 +224,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7169
+        - id: nav_7585
           component: nav
           props:
             items:
@@ -250,7 +250,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7170
+        - id: nav_7586
           component: nav
           props:
             items:
