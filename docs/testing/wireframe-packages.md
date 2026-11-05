@@ -48,3 +48,8 @@ opens component previews and configuration source, and verifies a shared footer
 module edit from a different page. Match Before/After screenshots on the package
 reading pane at desktop and phone widths. The component preview and Files sheet
 are new states with no prior equivalent.
+
+The [5 November file-menu evidence](../evidence/wireframe-file-menu-20261105/)
+records Maxis browser results, actual base/final captures, and the separate
+unmocked local API walkthrough. It also identifies the signed-in publication
+and real-provider checks that remain outside the local proof.

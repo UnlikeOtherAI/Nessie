@@ -1,0 +1,44 @@
+[
+  {
+    "width": 1440,
+    "navigation": true,
+    "sharedStyle": true,
+    "sharedComponent": true,
+    "conflictRecovery": true,
+    "reconnect": true,
+    "privateChat": true,
+    "fileMenu": true,
+    "componentPreview": true,
+    "presenceJump": true,
+    "reloadAndBack": true,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "navigation": true,
+    "sharedStyle": true,
+    "sharedComponent": true,
+    "conflictRecovery": true,
+    "reconnect": true,
+    "privateChat": true,
+    "fileMenu": true,
+    "componentPreview": true,
+    "presenceJump": true,
+    "reloadAndBack": true,
+    "errors": []
+  },
+  {
+    "scope": "project",
+    "baseline": false,
+    "fileNavigation": true,
+    "reload": true,
+    "errors": []
+  },
+  {
+    "scope": "readonly",
+    "baseline": false,
+    "fileNavigation": true,
+    "reload": true,
+    "errors": []
+  }
+]
