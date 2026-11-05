@@ -1,0 +1,147 @@
+# Managed WhatsApp in Clients
+
+Status: **requested; provider research complete, implementation outstanding**.
+On 5 November 2026 the user required WhatsApp registration to happen inside
+Nessie, with the same managed provider and credit arrangement as Twilio SMS.
+The existing Meta number registration is recorded in
+[WhatsApp setup](../testing/whatsapp-setup.md); it does not establish a working
+Clients channel or customer onboarding flow.
+
+## The customer flow
+
+**Home:** Clients > Channels, reusing the existing channel detail and Inbox.
+**Doorway:** Add channel > WhatsApp. An eligible existing phone number also
+offers the same connection flow from its detail; it does not fork that flow.
+
+1. Choose a number the selected team already owns, or enter a number the
+   customer controls. Confirm its WhatsApp display name.
+2. Open Meta's Embedded Signup to sign in, choose or create the customer's
+   business portfolio and WhatsApp Business Account (WABA), and grant access.
+   Show the number-verification code when needed. A Nessie SMS number's code
+   arrives through its existing Inbox; do not replace its inbound webhook.
+3. Nessie finishes provider registration and configures inbound and delivery
+   callbacks. Closing or reloading the browser does not abandon that work.
+4. Show the connected channel only after the server confirms the correct
+   provider account, number and callbacks. Reuse Inbox for conversations and
+   Outbox for individually reviewed messages.
+
+Customers do not create a developer app, copy a token, enter provider account
+IDs, or configure webhook URLs. Meta's business consent and required ownership
+verification remain part of signup. Customer-specific verification, display-name
+review or account restrictions must remain visible with a supported next step.
+
+Nessie uses Twilio as the underlying provider. Customers use the existing UOA
+team-credit account. No separate customer Twilio subscription or Nessie-owned
+credit balance is introduced.
+
+## Verified Twilio contract
+
+Checked against official documentation through Playwright on 5 November 2026.
+These are provider requirements; the surface and recovery design above are
+Nessie's product decisions.
+
+- [Tech Provider integration](https://www.twilio.com/docs/whatsapp/isv/tech-provider-program/integration-guide)
+  requires Meta Tech Provider approval and a Twilio Partner Solution. The
+  current guide calls for a **new Meta app**, so the existing multi-use Nessie
+  app must not be repurposed without resolving that provider requirement.
+- The first sender requires **Embedded Signup V4**. The current V4-specific
+  instructions require an OTP even for the first Twilio SMS-capable number;
+  earlier generic wording about skipping verification must not be used as
+  the implementation contract. Additional Twilio SMS-capable senders can use
+  automatic verification through the Senders API. See
+  [registering senders](https://www.twilio.com/docs/whatsapp/isv/register-senders).
+- One WABA maps to one Twilio account or subaccount. Each customer business or
+  brand needs its dedicated subaccount; its additional senders reuse that WABA.
+  This provider relationship does not grant any cross-team visibility in Nessie.
+- Embedded Signup uses the approved Meta application/configuration and Twilio
+  Partner Solution ID. The browser returns WABA and phone-number IDs; Nessie
+  separately collects the actual E.164 phone number. The partner flow uses
+  Twilio APIs and does not require customer-supplied Meta access tokens.
+- [Senders API v2](https://www.twilio.com/docs/whatsapp/api/senders) accepts
+  JSON at `POST https://messaging.twilio.com/v2/Channels/Senders`, including
+  `sender_id`, `configuration.waba_id`, profile and webhook settings. Creation
+  is asynchronous and returns an `XE` sender SID. Message-status callbacks
+  report messages, not registration completion; read the sender's status.
+- Meta requires approved, static HTTPS origins for Embedded Signup. Nessie's
+  organisation subdomains cannot be covered by a wildcard. Use an approved
+  fixed connection origin with a short-lived, server-bound handoff back to the
+  selected team's route; never accept arbitrary return URLs.
+- Twilio's [Self Sign-up](https://www.twilio.com/docs/whatsapp/self-sign-up)
+  is for direct customers. It is not the ISV onboarding path. Existing numbers
+  or WABAs need the documented migration/partner process; registration in one
+  provider is not registration in another.
+
+## Authority and recovery
+
+Bind each durable onboarding operation to the initiating stable UOA subject,
+organisation, selected team, authorized number and provider customer binding.
+Recheck live membership and channel-management entitlement on every human
+write. Persist product-specific provider references and encrypted credentials,
+never copies of UOA profiles or membership records.
+
+Treat the browser's signup event as progress, not authority. Accept events only
+from the exact approved Facebook origins and active signup window. Verify the
+result through the provider, including account/WABA/number association, before
+binding an endpoint. A supplied WABA ID alone must never authorize attachment
+to another customer's business. Reject replay, number changes and team drift.
+
+Registration runs durably with a stable operation identity. On a timeout after
+creation, reconcile provider resources before issuing another create. Recover
+from page closure, delayed provider approval and worker restart. Never delete
+a sender, number or pending operation merely to retry. Preserve existing SMS
+routing and allocation; automatically moving a number to a subaccount could
+break SMS and is not an acceptable onboarding shortcut.
+
+Webhook intake verifies the provider signature using the owning account's
+protected credential and the canonical public callback URL. Bind inbound and
+status events to the immutable provider/account/sender references, enforce the
+selected-team boundary, deduplicate provider events and handle reordered
+receipts. Reuse Clients conversations, grants and Outbox delivery recovery.
+Uncertain sending stays read-only and is never automatically dispatched again.
+
+## Credits and message policy
+
+UOA remains the sole authority for customer pricing, credit reservation,
+settlement, funding and billing identity under the
+[customer billing standard](../standards/customer-billing.md). Reuse its account,
+actor assertions, entitlement checks and funding recovery. Do not reuse SMS
+segment quantities or rates for WhatsApp, calculate a local markup, or persist
+a second balance.
+
+The vendored UOA protocol at `c905303c89e49754bdd203aae7f9cd98bb0cd405`
+contains SMS and voice contracts but no WhatsApp quote/reserve/receipt contract.
+The upstream protocol source was checked too. The required UOA-owned WhatsApp
+contract and implementation must land before paid sending can be admitted;
+Nessie must not invent upstream paths or edit its protected vendored package.
+
+Enforce the provider's customer-service window and approved-template rules
+server-side. An Outbox free-text draft does not override them. Template review,
+exact approved wording, recipient permission, language, customer credit
+authorization and channel responder grants all apply at actual dispatch.
+The existing AWS template-approval adapter is separate from Twilio delivery;
+an AWS approval cannot be presumed valid for a Twilio-connected WABA.
+
+## Remaining delivery gates
+
+- Complete Meta Tech Provider App Review with truthful data-handling answers
+  and required sending/template demonstrations. Obtain the Twilio Partner
+  Solution after Meta approval and configure Embedded Signup V4 on approved
+  HTTPS origins. These are one-time Nessie operator steps, not customer setup.
+- Establish the supported provider route for the already registered
+  UnlikeOtherAI number, preserving its working SMS channel.
+- Add the UOA-owned WhatsApp pricing and prepaid contract, then integrate it
+  through Nessie's existing billing boundary.
+- Implement durable onboarding, protected provider bindings, signed inbound
+  intake, actual sending, message-policy checks, templates and receipts. The
+  existing Facebook/Instagram webhook decoder cannot be used for WhatsApp.
+- Exercise first registration, additional number, cancellation, rejected or
+  delayed verification, page closure/reload, uncertain registration, revoked
+  access and wrong-team attempts. Verify actual inbound, a person's Send,
+  approved-template send, credit refusal/recovery and late/duplicate receipts.
+- Run focused Turbo gates and the real browser entry points on desktop and
+  phone. Add the gate to the focused-gates catalog and capture matching changed
+  states. Synthetic provider journeys supplement real authorized delivery;
+  they do not establish that production WhatsApp works.
+
+Until these gates pass, the full WhatsApp capability and the WhatsApp part of
+the [Outbox brief](2026-11-05-clients-outbox.md) remain unfinished.

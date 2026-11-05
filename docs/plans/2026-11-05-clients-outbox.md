@@ -8,7 +8,11 @@ WhatsApp has no Clients sender on this deployment: preparation refuses it
 rather than offering a Send that cannot work. Its original design remains an
 illustration, not a sending capability. Completing WhatsApp business-number
 registration, connecting its sender and verifying delivery are also required
-for the requested full functionality; that work remains outstanding.
+for the requested full functionality. The UnlikeOtherAI team's production
+number is now registered in Meta; actual sending remains outstanding. The
+user also requires [managed WhatsApp onboarding](2026-11-05-managed-whatsapp.md)
+with Twilio and UOA team credits, so customers can connect their number from
+Clients without configuring a developer app, credentials or webhooks.
 Verification is recorded in
 [the Outbox testing guide](../testing/clients-outbox.md).
 

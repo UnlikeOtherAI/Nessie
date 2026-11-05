@@ -62,6 +62,13 @@ prepared here; WhatsApp delivery remains a separate channel integration. The
 [services standard](standards/clients-services.md) and
 [outreach standard](standards/outreach.md) own these contracts and their gates.
 
+The requested [managed WhatsApp flow](plans/2026-11-05-managed-whatsapp.md)
+connects a customer's number from Clients through Meta Embedded Signup and
+Twilio, using UOA-managed team credits as SMS does. Nessie owns provider
+registration, webhooks and recovery. The UnlikeOtherAI production number is
+registered in Meta, but provider approval, the WhatsApp billing contract and
+the Clients transport remain outstanding; customer onboarding is not shipped.
+
 DeepCRM is the only CRM storage provider. There is no CRM onboarding or provider
 choice. HubSpot remains an agent connector: agents may orchestrate authorized
 transfers between it and DeepCRM. The dedicated HubSpot sync page, runtime routes
