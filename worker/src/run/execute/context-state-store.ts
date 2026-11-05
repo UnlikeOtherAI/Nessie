@@ -70,41 +70,53 @@ export const commitContextView = async (
   if (Buffer.byteLength(json, 'utf8') > MAX_WORKING_VIEW_BYTES) {
     throw new ContextDurabilityError('Working view exceeds its durable byte allowance')
   }
-  await prisma.$transaction(async tx => {
-    await holdContextExecutor(tx, runId)
-    const prior = contextKey === 'root'
-      ? await tx.run.findUnique({ where: { id: runId }, select: { contextView: true } })
-      : { contextView: (await tx.runWorkerContext.findUnique({ where: { runId_workerKey: { runId,
-        workerKey: contextKey } } }))?.view }
-    if (prior?.contextView) {
-      const previous = prior.contextView as unknown as StoredContextView
-      validateContextManifest(previous.manifest)
-      const oldProtected = previous.manifest.blocks.filter(block => block.retention === 'protected')
-      const nextProtected = view.manifest.blocks.filter(block => block.retention === 'protected')
-      if (hashJsonValue(oldProtected) !== hashJsonValue(JSON.parse(JSON.stringify(nextProtected.slice(0,
-        oldProtected.length))))) {
-        throw new ContextDurabilityError('An admitted protected assignment changed before commit')
-      }
+  // A timed-out transaction rolled back the view. Retry the database commit,
+  // never the inference or tool effects that produced it. Every attempt takes
+  // the current executor fence and the same expected revision again.
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await prisma.$transaction(async tx => {
+        await holdContextExecutor(tx, runId)
+        const prior = contextKey === 'root'
+          ? await tx.run.findUnique({ where: { id: runId }, select: { contextView: true } })
+          : { contextView: (await tx.runWorkerContext.findUnique({ where: { runId_workerKey: { runId,
+            workerKey: contextKey } } }))?.view }
+        if (prior?.contextView) {
+          const previous = prior.contextView as unknown as StoredContextView
+          validateContextManifest(previous.manifest)
+          const oldProtected = previous.manifest.blocks.filter(block => block.retention === 'protected')
+          const nextProtected = view.manifest.blocks.filter(block => block.retention === 'protected')
+          if (hashJsonValue(oldProtected) !== hashJsonValue(JSON.parse(JSON.stringify(nextProtected.slice(0,
+            oldProtected.length))))) {
+            throw new ContextDurabilityError('An admitted protected assignment changed before commit')
+          }
+        }
+        if (contextKey !== 'root') await tx.runWorkerContext.upsert({
+          where: { runId_workerKey: { runId, workerKey: contextKey } },
+          create: { runId, workerKey: contextKey }, update: {},
+        })
+        const workers = await tx.runWorkerContext.aggregate({ where: { runId, workerKey: { not: contextKey } },
+          _sum: { viewBytes: true } })
+        const root = contextKey === 'root' ? 0 : Buffer.byteLength(JSON.stringify((await tx.run
+          .findUniqueOrThrow({ where: { id: runId }, select: { contextView: true } })).contextView ?? {}), 'utf8')
+        if (Buffer.byteLength(json, 'utf8') + root + (workers._sum.viewBytes ?? 0) > MAX_WORKING_VIEW_BYTES) {
+          throw new ContextDurabilityError('Run working views exceed their aggregate byte allowance')
+        }
+        const updated = contextKey === 'root'
+          ? await tx.run.updateMany({ where: { id: runId, contextViewRevision: expectedRevision },
+            data: { contextView: JSON.parse(json) as Prisma.InputJsonValue, contextViewRevision: view.manifest.revision } })
+          : await tx.runWorkerContext.updateMany({ where: { runId, workerKey: contextKey, revision: expectedRevision },
+            data: { view: JSON.parse(json) as Prisma.InputJsonValue, revision: view.manifest.revision,
+              viewBytes: Buffer.byteLength(json, 'utf8') } })
+        if (updated.count !== 1) throw new ContextDurabilityError('Context revision changed before commit')
+      })
+      return
+    } catch (error) {
+      const retryable = error instanceof Prisma.PrismaClientKnownRequestError
+        && (error.code === 'P2028' || error.code === 'P2034')
+      if (!retryable || attempt >= 2) throw error
     }
-    if (contextKey !== 'root') await tx.runWorkerContext.upsert({
-      where: { runId_workerKey: { runId, workerKey: contextKey } },
-      create: { runId, workerKey: contextKey }, update: {},
-    })
-    const workers = await tx.runWorkerContext.aggregate({ where: { runId, workerKey: { not: contextKey } },
-      _sum: { viewBytes: true } })
-    const root = contextKey === 'root' ? 0 : Buffer.byteLength(JSON.stringify((await tx.run
-      .findUniqueOrThrow({ where: { id: runId }, select: { contextView: true } })).contextView ?? {}), 'utf8')
-    if (Buffer.byteLength(json, 'utf8') + root + (workers._sum.viewBytes ?? 0) > MAX_WORKING_VIEW_BYTES) {
-      throw new ContextDurabilityError('Run working views exceed their aggregate byte allowance')
-    }
-    const updated = contextKey === 'root'
-      ? await tx.run.updateMany({ where: { id: runId, contextViewRevision: expectedRevision },
-        data: { contextView: JSON.parse(json) as Prisma.InputJsonValue, contextViewRevision: view.manifest.revision } })
-      : await tx.runWorkerContext.updateMany({ where: { runId, workerKey: contextKey, revision: expectedRevision },
-        data: { view: JSON.parse(json) as Prisma.InputJsonValue, revision: view.manifest.revision,
-          viewBytes: Buffer.byteLength(json, 'utf8') } })
-    if (updated.count !== 1) throw new ContextDurabilityError('Context revision changed before commit')
-  })
+  }
 }
 
 /** Whole original result/group commits before its working representation can be shortened. */
