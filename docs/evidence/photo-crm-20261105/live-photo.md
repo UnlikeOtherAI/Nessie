@@ -1,8 +1,9 @@
-# Full Send photo acceptance, 5 November 2026
+# Full Send photo acceptance — pre-deployment evidence, 5 November 2026
 
-The live photo-to-CRM save is still pending. No opening hours have been saved
-by this run. The final criterion is a persisted native DeepCRM record read
-back through MCP and the ordinary Full Send record page.
+At this pre-deployment checkpoint, the live photo-to-CRM save is pending. No
+opening hours have been saved by this run. The final criterion is a persisted
+native DeepCRM record read back through MCP and the ordinary Full Send record
+page. The final PR and delivery report record the subsequent live outcome.
 
 ## Input and live refusal
 
@@ -70,3 +71,22 @@ separate from the still-pending live save. Maxis remained busy (a later sample
 had 12,133 MB available RAM and 47% CPU), so focused development checks used
 the permitted local Minis fallback. No new native build is claimed here;
 the installed executor was an existing verified release.
+
+## Integrated checks before create-recovery changes
+
+Windows Minis passed the focused Turbo run on integration source
+`23527633075a18dc95a98c59f2a4252b73115f6e`, using the dedicated migrated
+`nessie_photo_crm_20261105` PostgreSQL database and concurrency two. The only
+subsequent change during this run, `2b0f3b40b3`, wrapped a browser-fixture line
+to satisfy lint; it did not change the exercised worker/API inputs.
+
+All 43 Turbo tasks passed. The schema management gate passed 2 tests, worker
+management 47, local-inference/source lifecycle 73, public CRM MCP 10 and API
+management 11. Each gate reported zero failures and zero skipped tests; some
+MCP cases intentionally occur in both focused API commands. Worker compilation
+also passed. The actual MCP SDK/PostgreSQL tests control the native provider;
+they do not establish production DeepCRM persistence or live photo inference.
+
+Create-attempt recovery, later review fixes, final typechecks and the live
+Full Send save require their own later evidence. This checkpoint does not
+claim them.
