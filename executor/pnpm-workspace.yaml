@@ -1,4 +1,0 @@
-packages:
-  - 'packages/*'
-  - 'tray-windows'
-nodeLinker: hoisted

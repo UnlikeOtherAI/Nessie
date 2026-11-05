@@ -24,6 +24,7 @@ jobs:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           fetch-depth: 0
 
       - name: Require the current main commit
@@ -132,6 +133,8 @@ jobs:
     steps:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -207,6 +210,8 @@ jobs:
     steps:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       # Before anything is built, and naming every variable that is absent. A
       # release that cannot be notarized is a failed release, never a quietly
@@ -312,6 +317,8 @@ jobs:
     steps:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -384,6 +391,8 @@ jobs:
     steps:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -454,6 +463,8 @@ jobs:
     steps:
       - name: Checkout the tagged source
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Download release candidates
         uses: actions/download-artifact@v4

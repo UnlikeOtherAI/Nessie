@@ -59,6 +59,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           # Full history: the migration lint compares committed migration
           # folders against the merge-base with the base branch.
           fetch-depth: 0
@@ -102,6 +103,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           fetch-depth: 0
 
       - name: Determine CI scope
@@ -172,6 +174,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           # Full history, same as the lint job: `pnpm build` is lint-gated and
           # runs `pnpm lint:migrations`, which needs a merge-base against the
           # base branch. A shallow branch checkout has no `origin/main` to
@@ -269,6 +272,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           fetch-depth: 0
 
       # Resolved before Buildx so a docs-only run sets nothing up. Only the
@@ -402,6 +406,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           fetch-depth: 0
 
       - name: Determine CI scope
@@ -567,6 +572,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           fetch-depth: 0
 
       - name: Determine CI scope
@@ -676,6 +682,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           fetch-depth: 0
 
       - name: Determine CI scope
@@ -768,6 +775,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           fetch-depth: 0
 
       - name: Determine CI scope
