@@ -72,6 +72,60 @@ then addressed with explicit sample-state transitions. Financial approval
 screens name the records and amounts before the action. Completed invoice
 credits/refunds expose their linked history and hide the completed action.
 
+## Round 6 and final verification
+
+Round 6 reviewed `b311590ae008efdaf125c6eaa33ef6b52cec6ace` and closed its
+repairs at `5520abe62602b62be565e664db62ac9f3994d2d3`. The final wireframe
+source is `d0d66f8e03b834b701d9190371beb889b53680c8`; the later commit changes
+only the verifier's visible-summary selector. Five final follow-ons were
+repaired: linked re-review preserves evidence, the agent's current queue
+excludes completed records, supplier summaries retain Paid, refund text names
+historical payments, and rent editing retains Reserve bank. A manual browser
+check also caught overlapping duplicate/separate rows; combined visibility
+conditions now preserve both predicates.
+
+The sole reviewer inspected 18 final desktop/phone images and reported no
+remaining P1/P2 issue in the reviewed prototype journeys. Six rounds were used;
+there was no seventh review. This is the interface-review checkpoint requested
+by the user, and does not authorize starting the production implementation.
+
+| Check | Environment, revision and result |
+| --- | --- |
+| Full route/render/edge sweep | Maxis, headless Chrome at 1280×900 and 390×844, `85e462fc8788922b96b616c36d6cbecb5b3460b2`: all 1,094 routes inspected, 9,292 navigation/overlay actions, zero route/edge/geometry/image failures |
+| Final visibly changed routes | Maxis, final source `d0d66f8e03`: six routes, 114 actions, zero findings; both legacy invoice/access journeys also passed |
+| Continuous journeys | Maxis, final source: 76 cases passed, errors `[]`; includes upload recovery, scan order, review/link retention, duplicate/category decisions, invoice variants, actual cash/credit/refund, archive/rent edit, agents and team/access boundaries |
+| WF schema and static build | Unmodified CLI `47aaeeec9a75afc6ad57d1d93aef6c2f9f9882bf`; final source validated with zero errors/warnings and built successfully |
+| Translation lint | Maxis: passed for en-GB, en-US, cs, de, fr, it and es; no production translation catalogue changed |
+| Manual browser | Minis in-app browser, final source: opened Finance below Clients, reviewed the OfficeLab original/fields, marked Ready, returned through Receipts and observed the retained Ready/category result and one email-copy row |
+| Safari delivery | Mac dictator: requested the final Receipts URL through its localhost connection, HTTP 200 and running Safari process confirmed |
+
+The full run's route and edge checks passed, but its two older invoice
+assertions matched hidden variants as well as the visible summary. Their raw
+failures are retained in the evidence. The selector was corrected and both
+journeys passed in the final focused run. Earlier candidate failures and
+live-source rebuild races were superseded by committed, immutable snapshots;
+none is represented as a successful run.
+
+The last UI change affects only Receipts, filtered receipts and Needs review,
+at both viewports. Their final focused checks supplement the preceding full
+run. The source comparison strips generated IDs and confirms the other rendered
+page definitions are unchanged; this is not a claim of a second full sweep at
+the final SHA.
+
+Current evidence is in [evidence/journey-audit](evidence/journey-audit/README.md).
+It covers 620 visibly changed route states and 128 additional retained outcomes.
+Unchanged screens visited during journeys are not included as screenshot
+evidence. No production, database, native-app, OCR-provider or accounting-provider
+test was run for this documentation/prototype change.
+
+The immutable final preview and its source snapshot live on Maxis outside the
+checkout at `D:\BuildArtifacts\Nessie\finance-journey-audit-20261105`; port 6427
+serves it. Its local Mac address is `http://127.0.0.1:6427/web/receipts.html`.
+Authoring notes are archived there as `authoring-notes.zip`. The authoring
+worktree remains available for the pending user design review; the read-only
+review worktree can be removed. Pre-existing primary checkouts were not reset,
+switched or pulled.
+
 ## Competitive journey coverage
 
 The design combines RIO's document lifecycle with ezBookkeeping's ledger
