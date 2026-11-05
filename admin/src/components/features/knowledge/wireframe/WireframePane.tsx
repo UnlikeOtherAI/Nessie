@@ -137,7 +137,8 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
                   }} />
               </div>
               {actionError ? <p role="alert" className="px-3 py-2 text-sm text-[color:var(--danger-text)]">{t('wireframe.actionError')}</p> : null}
-              {html ? <iframe ref={iframe} title={t('wireframe.preview')} srcDoc={html} sandbox="allow-scripts"
+              {html ? <iframe key={`${path}:${query.data?.revision ?? query.data?.latestVersion?.id}`}
+                ref={iframe} title={t('wireframe.preview')} srcDoc={html} sandbox="allow-scripts"
                 className="min-h-0 w-full flex-1 border-0 bg-white" data-testid="wireframe-preview" />
                 : <pre className="min-h-0 flex-1 overflow-auto p-4 text-sm" data-testid="wireframe-source">
                   {path ? project.content.files[path] : ''}</pre>}
