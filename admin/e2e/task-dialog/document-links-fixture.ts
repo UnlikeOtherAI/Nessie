@@ -49,6 +49,7 @@ export const createDocumentLinksFixture = (taskId: string, params: URLSearchPara
     if (path.startsWith('/api/knowledge-base/pages/')) {
       const selected = pages.find((entry) => entry.id === path.split('/')[4])
       if (path.endsWith('/directory')) return selected ?? null
+      if (path.split('/').length > 5) return []
       return selected ? { ...selected, latestVersion: { id: id(90), versionNumber: 1,
         body: '<p>Current handbook content from the linked document.</p>', createdAt: selected.createdAt,
         authorId: selected.createdBy, authorType: 'user', origin: 'user_authored', changeComment: null,
