@@ -4,7 +4,7 @@ import { readMailboxExecutionAuthority } from '../../control/agent-email/authori
 import { recordEmailSourceReceipt } from '../execute/email-source-receipt.js'
 
 import { emailConversationScope, recordOrganizationWideRead } from '../execute/disclosure-basis.js'
-import { markUnknownPrivateConversationChannels } from '../execute/private-conversation-lineage.js'
+import { admitPrivateConversationLineage, conversationTurnLineage } from '../execute/private-conversation-lineage.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveActingMember, resolveEffectiveUserId, type ActingMember } from './access.js'
 import { recordMessageChannelRead } from './message-search-basis.js'
@@ -41,17 +41,24 @@ const recordMessageRead = async (
   const message = await context.prisma.message.findFirst({
     where: messageWhere,
     select: {
+      agentId: true, metadata: true, onBehalfOfUserId: true, role: true, userId: true,
       basisScopes: { select: { scopeId: true, scopeType: true } },
-      thread: { select: { channel: { select: { id: true, visibility: true } } } },
+      disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
+      thread: { select: { channel: { select: {
+        id: true, visibility: true, type: true, systemChannelType: true,
+      } } } },
     },
   })
   if (!message) return false
-  // The text below is provenance: the channel it was posted in, plus whatever
-  // basis the carrying message already had.
-  recordMessageChannelRead(context, [message.thread.channel])
-  context.consumedSources?.addAll(message.basisScopes)
+  // File bytes carry the same human author and inherited sources as their
+  // message. Losing that author made an owner's own photo unexportable to
+  // their selected local model. Legacy and delegated sources still fail closed.
+  const room = message.thread.channel
+  const channel = { ...room, visibility: room.type === 'dm' || room.systemChannelType ? 'private' : room.visibility }
+  recordMessageChannelRead(context, [channel])
   if (context.consumedSources) {
-    markUnknownPrivateConversationChannels(context.consumedSources, [message.thread.channel])
+    await admitPrivateConversationLineage(context.prisma, context.consumedSources,
+      conversationTurnLineage(message, channel))
   }
   return true
 }
