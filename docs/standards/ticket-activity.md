@@ -15,6 +15,37 @@ refusal. A route maps the typed result to a status
 turns it into words. A fourth surface that re-implements a check is the bug
 this layout exists to prevent.
 
+## Internal document and folder links
+
+The ticket dialog's Documents section owns links to existing internal documents
+and folders. Its Link document or folder action opens the shared document picker,
+including readable project documents, general knowledge and direct page shares
+inside the selected team. Links are separate from ownership: one source can appear
+on several tickets, and removing a link never archives or deletes its source.
+Linked rows open the shared Documents view through its stable item route.
+
+The shared `@nessie/team-admin` task-document-links service checks both the person
+and the board's project audience. The person's creator privileges, organisation
+role, personal shares and access to other projects never become board access.
+Every list rechecks source access and retained-version provenance, including new
+folder descendants. An inaccessible source returns an unavailable link without
+its title. A link does not grant document access.
+
+When only the person can read the source, the action asks before making a copy
+in the ticket's project Documents folder. The warning names the new audience and
+explains that future updates and original history do not follow. Cancelling adds
+nothing. Confirming uses the existing acknowledged transfer API: folders retain
+their contents, files get independent bytes, and spreadsheets get a fresh editable
+head containing their current cells. Provenance restrictions still apply; copying
+cannot release material the destination is forbidden to receive.
+
+REST: `GET/POST /api/knowledge-base/tasks/:taskId/links` and
+`DELETE /api/knowledge-base/tasks/:taskId/links/:pageId`. These routes use the
+normal ticket disclosure gate, knowledge policy and shared service. Writes also
+require project modification access; read-only Knowledge access is sufficient
+because linking does not edit the source. Audit events record the link change and the
+content-free `task.activity` event refreshes open tickets.
+
 ## Access: one predicate, asked everywhere
 
 - **`findAccessibleTask` / `isTaskAccessibleToUser` (`task-access.ts`) is the

@@ -274,7 +274,8 @@
     "chooseSpace": "Vyberte prostor pro dokumenty",
     "space": "Prostor {{label}}",
     "spaceRoot": "Kořen prostoru",
-    "chooseFile": "Vyberte soubor"
+    "chooseFile": "Vyberte soubor",
+    "chooseItem": "Vyberte dokument nebo složku"
   },
   "readablePreview": {
     "title": "Náhled obsahu",

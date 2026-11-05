@@ -274,7 +274,8 @@
     "chooseSpace": "Choose a Documents space",
     "space": "{{label}} space",
     "spaceRoot": "Space root",
-    "chooseFile": "Choose a file"
+    "chooseFile": "Choose a file",
+    "chooseItem": "Choose a document or folder"
   },
   "readablePreview": {
     "title": "Readable preview",

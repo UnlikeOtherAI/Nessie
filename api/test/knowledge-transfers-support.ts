@@ -113,6 +113,7 @@ export const seedTransferWorld = async (): Promise<TransferSeed> => {
       visibility: 'private',
     },
   })
+  await prisma.channelMember.create({ data: { channelId: channel.id, userId: ownerId } })
   await seedDefaultPolicies(prisma, organizationId, ownerId)
 
   const space = (input: {
