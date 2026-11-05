@@ -1,7 +1,7 @@
 # Final PR screenshot comparison
 
-Actual original base and final UI, with matching fixtures, locale, theme and viewport.
-Historical round comparisons are retained separately. The company-hours route is unchanged and intentionally omitted.
+Actual original base and final UI. Unchanged states retain verified captures; only later visibly changed states were recaptured.
+No unchanged navigation or company-hours journey is included.
 
 | Before | After |
 | --- | --- |
@@ -25,3 +25,5 @@ Historical round comparisons are retained separately. The company-hours route is
 | **Conflicting model · phone**<br>![Before](before/before-CRM_MODEL_CONFLICT-390.png) | **Conflicting model · phone**<br>![After](after/after-CRM_MODEL_CONFLICT-390.png) |
 | **Uncertain create result · phone**<br>![Before](before/before-create-lost-response-390.png) | **Uncertain create result · phone**<br>![After](after/after-create-lost-response-390.png) |
 | **Recovery storage unavailable · phone**<br>New failure state; no prior equivalent | **Recovery storage unavailable · phone**<br>![After](after/after-create-storage-blocked-390.png) |
+| **Add contacts recovery action · desktop**<br>![Before](before/before-contact-retry-1280.png) | **Add contacts recovery action · desktop**<br>![After](after/after-contact-retry-1280.png) |
+| **Add contacts recovery action · phone**<br>![Before](before/before-contact-retry-390.png) | **Add contacts recovery action · phone**<br>![After](after/after-contact-retry-390.png) |

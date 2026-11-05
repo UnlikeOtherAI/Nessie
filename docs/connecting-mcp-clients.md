@@ -132,9 +132,13 @@ are named `nessie_<surface>_<verb>`:
 - **CRM and photos:** `nessie_clients_crm_catalog_get` discovers the selected
   team's native objects; schema and record list/get/create/update tools expose
   typed fields, including opening hours. Fields, relationships and notes use the
-  same services as Clients. Native confirmations and approvals still need a
-  person in Clients. `nessie_clients_task_*` handles operational follow-ups and
-  `nessie_clients_crm_watch_*` the granting person's record watches. Internal agents discover DeepCRM's native MCP tools using
+  same services as Clients. `nessie_clients_crm_record_confirm` answers an exact
+  sealed record confirmation; `nessie_clients_crm_decision_list/get/answer`
+  reaches native CRM decisions under the current person's role and requester
+  checks. These tools cannot answer publication or customer-send approvals.
+  `nessie_clients_task_*` handles operational follow-ups and
+  `nessie_clients_crm_watch_*` the granting person's record watches. Internal
+  agents discover DeepCRM's native tools and typed Clients product actions in
   the signed-in person's UOA team. A photo task needs
   a model that can read images; [the verification journey](testing/clients-mcp-photo.md)
   checks the saved typed data instead of trusting a completion message.

@@ -325,7 +325,8 @@
       "businesses": "Un’azienda a cui vendi: un potenziale cliente o un cliente. Le sue persone e sedi si collegano a lei.",
       "location": "Un luogo di un’azienda: un negozio, un ufficio, una sede."
     },
-    "recovery": "Questa richiesta di creazione è in attesa di un risultato. Riprova verifica la stessa richiesta. I dettagli restano bloccati finché l’esito non è noto."
+    "recovery": "Questa richiesta di creazione è in attesa di un risultato. Riprova verifica la stessa richiesta. I dettagli restano bloccati finché l’esito non è noto.",
+    "keepOpen": "Non è stato possibile salvare i dati. Tieni aperta questa finestra e riprova."
   },
   "businesses": {
     "title": "Aziende",

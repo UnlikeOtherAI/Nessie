@@ -382,3 +382,130 @@ The wrapper verifies HTTP 200/Vite HMR, reuses only its own Vite server, runs
 the four headless routed suites, records their outcomes and stops its server.
 Native persistence, installed executor/photo acceptance and receipt/authority
 failure-path verification remain the coordinator/backend reviewer's work.
+
+## Round 5 — integrated ordinary doorways
+
+Reviewed integrated source `7fdff5a2c158db64d964e9e7b3b4627f3310fa89`.
+Its renderer source matches the prior captured UI; receipt/schema changes
+were reviewed at their canonical boundary without repeating unchanged suites.
+
+**[P2, fixed] Add contacts hides the named recovery action.** The supported
+People → Add contacts → By hand doorway hosts the shared record form with an
+external footer. `CreateCrmRecordForm` hides its own buttons for a `formId`
+host, while `AddContactsDialog` still labelled its button Add contact after
+an uncertain result. The body told the person to Retry, but no Retry was
+visible. `AddContactsDialog.tsx:203` now uses the shared form's recovery
+state to relabel that existing button; an incomplete unrelated list choice
+cannot disable reconciliation. `CreateCrmRecordBody` forwards the optional
+state callback; no new panel, route or control was added.
+
+The routed typed-person fixture passed at both widths with first/last name,
+visible Retry, preserved original values/body/key and the same resulting
+person with one creation. The actual original-base run also passed and exposed
+the lost draft. Additional incomplete-list and lost-initial-confirmation
+checks are running at this source checkpoint. Admin TypeScript, changed-file
+ESLint and seven-language translation lint passed; the final post-checkpoint
+TypeScript rerun is in progress. Terminal CRs in four owned files were
+normalised to LF as requested by the integrated whitespace check.
+
+An initial HubSpot concern was disproved by the actual supported boundary:
+`resolution.ts:17` and this standard's connector-only contract already refuse
+historical HubSpot CRM storage. No retired provider path was restored. Mock
+HubSpot success is not evidence of supported native storage.
+
+No further UI reachability or unnecessary-element finding was identified in
+this pass after checking the hours record/Fields/More fields doors, channel
+Services, template fields, ordinary Add business and Add contacts, and the
+existing header assistant for model failures. The inline recovery sentence
+and existing Retry/Confirm controls explain or resolve actual blocked work.
+Native initial-challenge response loss and pending-confirmation/cache-only
+revision recovery remain backend findings owned by the MCP reviewer; this is
+not a claim that the overall native audit is clean.
+
+Round 5 completed UI checks: typed-person recovery passed desktop and phone,
+including an incomplete unrelated list choice that cannot block Retry. The
+lost-initial-confirmation case passed: original POST returned the same retained
+challenge, no automatic Confirm or new native challenge occurred, and explicit
+Confirm completed once. These remain HTTP fixtures; native receipt/token
+retention and maintenance are separately verified by the coordinator.
+
+Visual review removed the redundant unclassified failure notice beside the
+specific held-attempt recovery instruction. Named refusal/reconnect feedback
+remains. The coordinator also caught inaccurate draft wording when the required
+local flush fails: the details are only in memory. The form now uses a plain
+seven-language message, “Your details could not be saved. Keep this window open
+and try again.” Neither pre-dispatch catch echoes an exception. The targeted
+blocked-storage rerun passed both widths with zero dispatch, editable words,
+no obsolete durable-draft claim and no raw exception text. Only those two
+visibly changed failure images were recaptured. The new contact Retry state
+has matching actual-original-base pairs for desktop and phone.
+
+The final comparison now contains 22 state/device rows. Unchanged final
+states keep their verified captures; contact Retry and corrected blocked-save
+copy use the final Round 5 source. Current changed-file TS/MJS lint,
+translations and whitespace checks pass for the UI-owned files. The integrated
+base whitespace audit separately reports terminal CRs in two sibling-owned
+worker/runtime files; they were reported to the coordinator and not edited here.
+
+Round 5 final renderer: `4ab934b734`. Final admin TypeScript passed; focused
+TS/MJS lint, all seven-language translations and UI-owned whitespace checks
+passed. The final manifest/table and complete per-side stdout now include the
+contact doorway, invalid-list recovery, lost initial confirmation and corrected
+blocked-save cases. Backend receipt/cache-drift acceptance is independently
+owned by the coordinator/MCP reviewer. No native build was run.
+
+## Round 6 — final independent UI audit
+
+Reviewed integrated revision
+`a0df0edfe91c704b40f9bd0fc8979f7c18965ffd`, after all five fix rounds.
+There are no remaining actionable UI simplicity or reachability findings in
+this review's scope. This was the sixth and final pass; no seventh round was
+started. `git diff 4ab934b734 HEAD -- admin/src` is empty, and the integrated
+original-base whitespace check passes. The latest receipt/confirmation and
+staged field-presentation contracts were read against the existing UI state
+machine. They retain the tested body/key, same-token initial-challenge recovery,
+explicit Confirm, lost-confirm original-POST reconciliation and safe-not-applied
+release. No renderer or contract mismatch was found that justified repeating
+unchanged browser suites.
+
+The existing Businesses/person record is the hours home; populated values are
+visible directly and More fields remains the optional-field doorway. Services
+stay on their channel; app, account and checked tools state the saved authority
+without clearing it. Template fields expose permitted native choices and name
+validation. Model failures use one truthful notice and the existing contextual
+assistant. Add business and Add contacts share the frozen-attempt form; their
+existing submit controls become Retry when required. The unknown-result notice
+and accurate keep-window-open failure text each name a real next action.
+No extra setup wizard, telemetry panel, debug identifier list or duplicate CRM
+view was introduced. Advanced model administration remains machine-only.
+
+Current implementation anchors at the reviewed revision:
+
+| Capability | File and symbol |
+| --- | --- |
+| Read-only hours | `CrmOpeningHoursInput.tsx:11`, `CrmOpeningHoursValue`; `CrmFieldControl.tsx:105` typed gate |
+| Preserved connector inspection | `ServiceCapabilityEditor.tsx:23`, `ConnectorPicker`; `endpoint-services.ts:26`, `withConnections` |
+| Native template field choice | `outreach-templates/FieldsSection.tsx:30`, `FieldsSection` |
+| Native field values | `outreach/record-fields.ts:46`, `createOutreachRecordFields` |
+| Truthful directory failures | `CrmDirectoryPage.tsx:203`, failed-empty branch |
+| Frozen create and confirmation | `use-crm-create-draft.ts:14`; `CreateCrmRecordForm.tsx:141`, feedback; `:147`, confirm |
+| Contact recovery doorway | `AddContactsDialog.tsx:203`, existing footer; `:287`, shared recovery callback |
+
+All source/evidence work for this reviewer is committed and pushed. The final
+comparison has 22 state/device rows and 40 images; every recorded image SHA-256
+was rechecked successfully. The final admin TypeScript, focused TS/MJS lint,
+seven-language translation checks and scoped controlled-provider browser flows
+passed on the permitted Windows Minis fallback. Earlier focused PostgreSQL
+outreach/services gates passed with zero skipped database cases, as recorded
+above. No native application build was needed or run.
+
+This is an independent UI/source and controlled-provider result. It does not
+claim that a real photo was parsed, that production Full Send accepted a write,
+that production native policy/approval succeeded, or that UI/MCP independently
+read back the real saved cafe. The coordinator owns that live acceptance and
+current integrated API/worker gates; the MCP reviewer owns remaining adapter
+coverage. The initial native challenge and cache-only confirmation source fixes
+are now present, but their actual native execution/maintenance results are not
+substituted by these browser fixtures. Maxis's partial prepared review worktree
+and both owned Minis review/baseline worktrees remain preserved for integration
+and evidence review; they are not silently cleaned before final delivery.
