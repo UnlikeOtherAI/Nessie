@@ -726,7 +726,6 @@ Covers saved content, required recipient timezone/offset, DST, intrinsic tool
 availability, ownership and fire-time admission, transaction recovery and the
 message publishing outbox; no browser or native build is involved.
 
-
 ## Enterprise sign-in assurance
 
 The [UOA authority gates](uoa-authority-gates.md#enterprise-sign-in-assurance)
