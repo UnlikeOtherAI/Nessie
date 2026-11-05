@@ -458,7 +458,7 @@ export const createRunInference = (
         options.utilityModel && !utilityOptions?.continuesMainCall
           ? { model: options.utilityModel.model, provider: options.utilityModel.provider }
           : runModel,
-        false,
+        utilityOptions?.allowEmptySuccess === true,
         false,
         // A personal subscription cannot set an output cap; it keeps its pinned natural capacity.
         personalInference ? undefined : utilityOptions?.maxOutputTokens, utilityOptions?.signal,

@@ -76,7 +76,7 @@ export const reviewDiscovery = async (input: {
     // A truncated constrained response can be a provider HTTP error, losing the
     // optional verdict altogether. Parse bounded text here so incomplete JSON is
     // metered normally and grants no refusal; real transport/usage errors still fail closed.
-    maxOutputTokens: 600, utilityPurpose: 'reviewer',
+    maxOutputTokens: 600, allowEmptySuccess: true, utilityPurpose: 'reviewer',
     ...(input.signal ? { signal: input.signal } : {}),
     invocationMetadata: output => {
       let value: unknown
