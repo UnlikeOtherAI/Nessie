@@ -30,6 +30,16 @@ both refresh credentials and assurance custody.
 
 ## Live admission
 
+Ordinary session refresh retains the new refresh token expiry returned by UOA,
+capped by the original assurance expiry. The previous transport token's expiry
+does not cap its successor: doing so would prevent UOA-authorized sliding renewal.
+This does not extend assurance, revive an expired token or change revocation checks.
+Nessie's signed UOA configuration requests seven days for an unremembered login
+and thirty days for a remembered login, with remembering enabled by default.
+This policy applies to newly issued sessions; existing credentials retain their
+issued deadlines. UOA's original assurance remains an absolute upper bound, so
+ordinary transport rotation alone does not promise indefinite sign-in.
+
 `validateUoaAssurance` performs a fresh authenticated
 `POST /org/assurance/validate` for the captured scope. It returns allowed, denied
 or unavailable; failures never reuse an allow. `recheckBy` remains an absolute
