@@ -60,6 +60,12 @@ transfers between it and DeepCRM. The dedicated HubSpot sync page, runtime route
 and direct import/consent paths are retired; historical data is retained.
 [HubSpot](hubspot-sync.md) records this boundary.
 
+Personal record watches use an eye in each DeepCRM record header. People choose
+all, structural, significant or custom saved changes and direct matches to their
+Personal Assistant conversation or an eligible agent. DeepCRM supplies the native
+record event feed; Nessie owns personal criteria and delivery inside the selected
+team. [Record watches](standards/crm-record-watches.md) defines the contract.
+
 ## Knowledge-work cooperation direction (2026-09-28)
 
 The [cooperation plan](plans/2026-09-28-outcome-led-agent-cooperation.md)
