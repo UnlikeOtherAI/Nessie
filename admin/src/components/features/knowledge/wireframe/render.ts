@@ -1,4 +1,4 @@
-import { extractAppStateDefaults, extractPageStateDefaults, parseProject, renderProject } from '@nessie/wireframes'
+import { extractAppStateDefaults, extractPageStateDefaults, parseProject, parseYaml, renderProject } from '@nessie/wireframes'
 import wireframeRuntimeUrl from '@nessie/wireframes/runtime.js?url'
 import { parseDocumentPackage } from '@nessie/schemas'
 
@@ -24,8 +24,8 @@ export const renderWireframePackage = (body: string) => {
   const paths = new Map<string, string>()
   for (const [path, source] of Object.entries(content.files)) {
     if (!path.startsWith('content/pages/')) continue
-    const pageId = parseProject({ [path]: source }).pageIds[0]
-    if (pageId) paths.set(pageId, path)
+    const document = object(parseYaml(source, path))
+    if (document.documentType === 'page' && typeof document.id === 'string') paths.set(document.id.trim(), path)
   }
   defaultPage ??= routePages.values().next().value ?? rendered.pages.keys().next().value
   return { content, parsed, rendered, routePages, paths, defaultPage }
@@ -45,6 +45,10 @@ export const wireframePreviewHtml = (project: RenderedWireframe, pageId: string)
         element.removeAttribute(attr.name)
       }
     }
+  }
+  // Engine navigation anchors stay keyboard reachable without exposing file or network URLs.
+  for (const link of document.querySelectorAll('a[data-wf-route-target]')) {
+    if (project.routePages.has(link.getAttribute('data-wf-route-target') ?? '')) link.setAttribute('href', '#')
   }
   const runtimeUrl = new URL(wireframeRuntimeUrl, window.location.href).href
   const policy = document.createElement('meta')

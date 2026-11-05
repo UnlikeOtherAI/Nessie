@@ -13,6 +13,7 @@ always-present system prompt. They import no scripts or executable assets.
 | Navigate Nessie | [navigate-nessie/SKILL.md](navigate-nessie/SKILL.md) |
 | Clients | [clients/SKILL.md](clients/SKILL.md) |
 | Set up Clients | [setup-clients/SKILL.md](setup-clients/SKILL.md) |
+| Wireframe authoring | [wireframe-authoring/SKILL.md](wireframe-authoring/SKILL.md) |
 | Author skills | [author-skills/SKILL.md](author-skills/SKILL.md) |
 
 ## Provenance and licence
@@ -66,3 +67,9 @@ Review content changes with local link checks, entrypoint metadata validation
 and a walkthrough against the relevant current source. Documentation-only
 changes do not require unrelated builds or a live provider write. Changes to
 product behavior need their focused server or UI verification separately.
+
+Wireframe authoring defaults to **Available** after content review and publication.
+Document-capable agents and the private wireframe designer discover its metadata
+through the existing skill catalogue; they read the guide on demand. Explicit
+skill exclusions and document permissions still apply. Source updates seed only
+missing drafts and never publish or replace a retained slug.
