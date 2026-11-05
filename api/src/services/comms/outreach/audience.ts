@@ -1,7 +1,5 @@
 import {
-  outreachFirstName,
   type AuthorizedActionContext,
-  type CommsCustomerSummary,
   type OutreachChannel,
   type OutreachMergeField,
 } from '@nessie/schemas'
@@ -15,6 +13,9 @@ import {
   outreachAudienceIsCurrent,
   outreachAudienceProgress,
   outreachTemplateMergeFields,
+  outreachContactLanguages,
+  outreachRequiredKeys,
+  outreachTemplateVariants,
   type CustomerRecord,
   type OutreachAudienceCandidate,
   type OutreachAudienceOutcome,
@@ -25,6 +26,7 @@ import {
 import type { ContactRecordRead } from '../contacts/record-reader.js'
 import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
 import { OUTREACH_AUDIENCE_LIMITS, type OutreachAudienceLimits, type OutreachServices } from './services.js'
+import { createOutreachRecordFields } from './record-fields.js'
 
 /**
  * Working out who a batch goes to (docs/standards/outreach.md → "The audience
@@ -37,26 +39,6 @@ import { OUTREACH_AUDIENCE_LIMITS, type OutreachAudienceLimits, type OutreachSer
  */
 
 const EDITABLE: readonly string[] = ['draft', 'proposed']
-
-/** The CRM facts a template's `crm:<attribute>` field may name: the record as the Contacts pages show it. */
-const CRM_ATTRIBUTES: Record<string, (record: CommsCustomerSummary) => string | undefined> = {
-  company: (record) => record.companyLabel,
-  display_name: (record) => record.displayName,
-  email: (record) => record.emails[0],
-  lifecycle: (record) => record.lifecycle,
-  name: (record) => record.displayName,
-  owner: (record) => record.ownerLabel,
-  phone: (record) => record.phones[0],
-}
-
-/** A record's values for the fields its template fills from the CRM or from the person's name. */
-const recordFields = (record: CommsCustomerSummary, fields: readonly OutreachMergeField[]): Record<string, string> =>
-  Object.fromEntries(fields.flatMap((field) => {
-    const value = field.source === 'contact:first_name' ? outreachFirstName(record.displayName)
-      : field.source === 'contact:name' ? record.displayName
-        : field.source.startsWith('crm:') ? CRM_ATTRIBUTES[field.source.slice(4)]?.(record) : undefined
-    return value?.trim() ? [[field.key, value.trim()]] : []
-  }))
 
 /** The first of a record's numbers or addresses the channel can write to. */
 const recordAddress = (channel: OutreachChannel, record: CustomerRecord): string | null =>
@@ -96,6 +78,8 @@ export const resolveOutreachAudience = async (
   }
   const fields = await templateFields(services, batch)
   const channel = batch.channel as OutreachChannel
+  const variants = batch.templateId ? await outreachTemplateVariants(prisma, batch.templateId, channel) : null
+  const recordFields = authority ? createOutreachRecordFields(services.contacts, actor, authority) : null
 
   while (EDITABLE.includes(batch.status) && batch.audienceState === 'resolving') {
     const progress = outreachAudienceProgress(batch)
@@ -112,6 +96,10 @@ export const resolveOutreachAudience = async (
       const ids = readable.map((ref) => ref.providerRecordId)
       const reads: Map<string, ContactRecordRead> = authority && ids.length > 0
         ? await records.read(actor, authority, ids) : new Map()
+      const languages = await outreachContactLanguages(prisma, batch, [...reads.values()].flatMap((read) => {
+        const address = read.status === 'ready' ? recordAddress(channel, read.record) : null
+        return address ? [address] : []
+      }))
       for (const recordId of ids) {
         const read = reads.get(recordId)
         // A CRM that cannot be reached is not a list of people nobody may see: stop here and say so,
@@ -122,9 +110,15 @@ export const resolveOutreachAudience = async (
         if (read.status !== 'ready') { outcome.restricted += 1; continue }
         const address = recordAddress(channel, read.record)
         if (!address) { outcome.noAddress += 1; continue }
+        const language = batch.translate
+          ? languages.get(address)?.language ?? batch.sourceLanguage : batch.sourceLanguage
+        const required = outreachRequiredKeys(batch, language, variants)
+        const values = await recordFields!(recordId, read.record,
+          fields.filter((field) => required.includes(field.key)))
+        if (!values) { outcome.restricted += 1; continue }
         const candidate: OutreachAudienceCandidate = {
           address, authorityId: authority!.id, consent: read.record.marketingConsent ?? null,
-          fields: recordFields(read.record, fields), name: read.record.displayName, providerRecordId: recordId,
+          fields: values, name: read.record.displayName, providerRecordId: recordId,
         }
         outcome.candidates.push(candidate)
       }

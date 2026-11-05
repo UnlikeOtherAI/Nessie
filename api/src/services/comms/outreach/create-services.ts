@@ -2,6 +2,7 @@ import type { CommsSmsRuntime } from '@nessie/team-admin'
 
 import type { RouteDeps } from '../../../routes/types.js'
 import { createContactServiceDeps } from '../contacts/deps.js'
+import type { resolveCrmRecordProvider } from '../crm-records/resolution.js'
 import { deepCrmConnectionFor, type resolveCustomerProvider } from '../customer-provider-resolution.js'
 import { createOutreachQuoter } from './quote.js'
 import type { OutreachAudienceLimits, OutreachServices } from './services.js'
@@ -10,6 +11,7 @@ import { createOutreachTranslator } from './translate.js'
 export type OutreachServiceOptions = {
   audienceLimits?: Partial<OutreachAudienceLimits>
   resolveProvider?: typeof resolveCustomerProvider
+  resolveRecordProvider?: typeof resolveCrmRecordProvider
   translatorFor?: OutreachServices['translatorFor']
   quoteFor?: OutreachServices['quoteFor']
 }
@@ -28,6 +30,7 @@ export const createOutreachServices = (
     personDisplays: deps.personDisplays,
     prisma: deps.prisma,
     ...(options.resolveProvider ? { resolveProvider: options.resolveProvider } : {}),
+    ...(options.resolveRecordProvider ? { resolveRecordProvider: options.resolveRecordProvider } : {}),
   }),
   prisma: deps.prisma,
   quoteFor: options.quoteFor ?? createOutreachQuoter({ assuranceResolver: deps.uoaAssuranceResolver,

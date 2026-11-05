@@ -1,4 +1,5 @@
 import type { ClientProfileRole, ClientRelationRole } from '@nessie/schemas'
+import { deepCrmArgumentsSha256 } from '@nessie/runtime'
 
 export type ProfileFieldSpec = {
   key: string; label: string; type: string; required?: boolean; multiple?: boolean;
@@ -95,4 +96,11 @@ export const clientOpeningHoursJsonSchema = () => {
         properties: Object.fromEntries(days.map((name) => [name, day])) },
       exceptions: { type: 'array', maxItems: 366, items: { type: 'object', additionalProperties: false,
         required: ['date', 'hours'], properties: { date: { type: 'string', format: 'date' }, hours: day } } } } }
+}
+
+/** JSONB reorders object keys; only the exact canonical Hours contract earns the typed presentation. */
+export const openingHoursJsonSchemaMatches = (value: unknown): boolean => {
+  try { return deepCrmArgumentsSha256({ schema: value })
+    === deepCrmArgumentsSha256({ schema: clientOpeningHoursJsonSchema() }) }
+  catch { return false }
 }

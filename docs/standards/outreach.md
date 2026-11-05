@@ -88,6 +88,26 @@ A recipient missing a value is skipped (`missing_field`), never sent
 The audience pass checks only the wording selected for that recipient's
 language, using the same variant selection as rendering. Fields in another
 language or an unapproved WhatsApp revision cannot exclude that recipient.
+Native CRM field choices come from the selected team's live contact schema.
+The audience reads selected native values through the same record provider as
+Details, under the reviewing human and exact authority. It retains only the
+merge keys required by that recipient's selected wording. Reads are bounded by
+the existing audience slice; the native provider and schema live only for that
+request, with no second CRM cache or durable record store.
+
+Text, numbers, exact decimals, booleans, dates, contact addresses, choices and
+personal names can fill wording, including their native multiple values.
+Choices use their visible labels. Structured JSON, hours, money and record
+references are not serialized into a message. Missing, redacted, malformed or
+over-500-character values remain missing; native record refusals exclude the
+recipient, and provider outages stop the pass for retry on the same batch.
+Previously stored summary aliases (`company`, `display_name`, `email`,
+`lifecycle`, `name`, `owner`, `phone`) remain readable; permitted native values
+take precedence and native redaction never falls back to a summary value.
+
+Template Fields uses the shared Select and field-error controls. It offers live
+compatible native fields by label, reports unavailable metadata with Retry,
+and explains reserved, duplicate or unusable generated names on submission.
 
 Translation happens per language before approval. `prepareOutreachRenderings`
 asks the team's translation, through the injected `OutreachTranslatePort`
@@ -600,6 +620,45 @@ refusal is the core's `OutreachError` code with its status.
     (`rejectOutreachBatchForApproval`).
   - A process without outreach services leaves its effect for another process
     to retry with the same reviewed revision. A retry never reviews new text.
+
+## Internal management tools
+
+`clients_outreach_manage` discovers selected-team channels/contact lists,
+prepares drafts and reads batch, recipient and settings
+state; `clients_template_manage` creates/updates saved wording, saves/translates
+variants and submits WhatsApp wording. Both use the same API-owned application
+services as Clients and public MCP. Their canonical schemas are separate so each
+operation fits the catalogue activation budget.
+It contains no Send or Resume action: those retain the person's existing
+Clients/approval-card decision. WhatsApp submission requests provider approval
+and sends no customer message. The live schema, policy, revision and manager
+checks remain canonical.
+
+The worker sends a typed management operation through the existing internal
+Clients transport. It cannot supply a different human/team or a native MCP
+tool name. The API re-reads the running invocation, exact human trigger,
+enabled registry row and current principal. The Personal Assistant can act
+only in that person's exact home in the selected team. A shared agent needs
+an explicit tool grant and a bound, permitted project conversation. Schedules,
+customer wakes, another home and an unavailable identity authority refuse.
+Team-shared wording/settings writes retain the source-disclosure guard. A live
+person's exact original request may authorize one canonical preparation,
+template or settings operation from only their own private sources, using the
+[same exact-request proof](clients-crm-records.md#agent-and-public-mcp-adapters).
+This rechecks current source access and server-read target identities/revisions
+at dispatch; no CRM configuration is required for templates or settings.
+Channel/list discovery uses the public tools' canonical selected-team services.
+Large wording keeps the canonical contract, and batch cancellation excludes
+volatile delivery telemetry from its target proof. There is no general share
+flag, customer-send permission or new approval route in this exception.
+
+The management definitions derive their catalogue JSON schemas from the
+canonical Zod inputs in the worker. The pinned conversion dependency belongs
+to the worker; it adds no native runtime dependency. Other builtin descriptors
+keep their existing serialization.
+
+Internal typed CRM records, schema and advanced profile operations use the same
+transport admission; see [CRM records](clients-crm-records.md#agent-and-public-mcp-adapters).
 
 ## Paired MCP programs
 

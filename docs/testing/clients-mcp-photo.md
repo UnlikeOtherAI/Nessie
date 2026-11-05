@@ -17,8 +17,11 @@ typed hours must read back through both the UI and DeepCRM MCP.
    the correct business/location and read its schema before writing. Meaning,
    weekdays and time interpretation are the model's responsibility, never
    keyword or regex intent detection.
-4. Save structured local weekday intervals and the IANA zone through DeepCRM's
-   native MCP write. Preserve other fields and existing exceptions. Unknown or
+4. Save structured local weekday intervals and the IANA zone through the
+   canonical `clients_crm_record_write` MCP-backed product action, defining a
+   typed Hours field through `clients_crm_schema_write` if needed. This keeps
+   native data authority and the UI's hours presentation together. Preserve
+   other fields and existing exceptions. Unknown or
    unreadable times remain unknown; the model asks when the business is
    ambiguous instead of picking an arbitrary record. Explicit closed days
    remain closed, distinct from missing information.
@@ -31,6 +34,43 @@ typed hours must read back through both the UI and DeepCRM MCP.
    work item or fabricate a success from test doubles.
 
 ## Outreach and services parity
+
+External programs can independently read saved photo-derived data through
+`nessie_clients_crm_catalog_get`, `nessie_clients_crm_schema_get` and
+`nessie_clients_crm_record_list/get`. Record create/update, field and object
+definitions, relationship operations and native journal reads/writes use the
+same canonical Clients services. The selected team comes from the admitted
+connection, never from a second provider/team field in the tool arguments.
+`test:mcp-crm` on `@nessie/api` runs SDK/PostgreSQL coverage for structured hours,
+read-only scopes, foreign teams, stale versions, nonwritable fields and native
+approval states. The native provider response is controlled in that gate; it
+does not establish the live photo result.
+
+The canonical internal typed record writer is `clients_crm_record_write`;
+`clients_crm_schema_write` defines a typed hours field through the same product
+writer as Fields, including its presentation metadata. Read via
+`clients_crm_read`, not a guessed static record schema. Test requester-private
+read provenance and the exact CRM-write disclosure admission as well as native
+policy/revision checks. The internal profile tools retain deliberate reviewed
+administration and cannot accept native continuations themselves. The public
+human MCP adapter can advance an exact reviewed profile confirmation through
+its canonical administrator/owner checks.
+
+For native CRM decisions, exercise `nessie_clients_crm_decision_list/get/answer`
+with the original confirmer and with a required different admin/owner for an
+approval. Foreign people/teams and generic publication, send or tool approvals
+must refuse. `nessie_clients_crm_record_confirm` accepts only its sealed exact
+record continuation and explicit `confirmed:true`; raw native arguments or
+request state cannot be supplied. A decision acknowledgement alone does not
+prove a mutation completed: read its native result back. Internal PAs cannot
+approve their own actions.
+
+Object, relationship and journal confirmations have their own public MCP
+doorways: `nessie_clients_crm_object_confirm/relation_confirm/journal_confirm`.
+Exercise the canonical sealed token for each family, then refuse another
+family's token or a changed record. The management gate runs the canonical
+journal and native object PostgreSQL suites through the public SDK as well as
+their existing revoked-human, hidden-record and changed-schema checks.
 
 Pair a test program through the normal device or OAuth flow. Keep credentials
 in memory and out of logs. Call the real `/mcp` endpoint with the SDK, discover
@@ -59,3 +99,47 @@ Record the source and deployed revisions, model route, prompt, attachment,
 tool names, record ids and independent readback. Separate real-provider
 acceptance from controlled transport tests. A provider or sign-in failure
 leaves the corresponding criterion open.
+
+## Exact own-source CRM admission
+
+`test:clients-management` on `@nessie/worker` covers the exact private-source
+CRM capability through the real authorizer and management handler. It includes
+Czech photo wording, preflight without a permit, one dispatch, opaque/replayed
+capabilities, changed operation/target/values/record revision, request or
+authority changes, stopped runs, admitted-source changes and expiry. Model
+denial, malformed output or failure, delegated attribution, unknown/other
+private authors and file/document payloads refuse. Export `DATABASE_URL` and
+use Turbo; these narrow provider/Prisma fixtures do not prove live inference
+or CRM persistence. The ordinary structural approval-proof suite runs in the
+same gate; existing approved-send return shapes remain unchanged.
+
+In Full Send, verify a person can save their own photographed hours from their
+PA conversation and read the exact saved typed field through both Clients and
+MCP. Also verify a third author's private source refuses without a CRM write.
+Schema changes still require the exact human approval and live administrator
+authority. The same gate covers template HTML beyond the photo proposal cap
+without a CRM binding, changed template wording/values, revoked sources,
+foreign authors, selected-team settings, cancellation during changing delivery
+counts and a changed reviewed profile. Profile per-call approval and the
+internal prohibition on native self-confirmation still apply.
+
+The exact-write fixtures also cover request deletion during judgement, current
+source-admission revocation and server-resolved native display-name/anchor
+changes before consumption. Real target reads retain their separate registry,
+human/team and native visibility checks; no model-supplied label is admitted.
+
+## Create-response recovery
+
+Public MCP create requires `record.idempotencyKey`, one UUID retained with the
+exact original body. Exercise accepted-create/lost-response and a retry after
+canonical finish bumped the authority cache revision: it must return the same
+native record id and leave one record. A changed value/target under that key
+must refuse; a new stale key is a fresh write and must also refuse. Revoking
+the current native read/authority grant must prevent replay from disclosing an
+old result. Internal creates instead bind the server-owned dispatch row and
+canonical argument hash; a forged tool-call id or changed body stops before CRM.
+
+The API/worker `test:clients-management` gates cover these controlled loss
+boundaries and preserve ordinary unknown-effect behavior. An unresolved double
+network loss is still unknown, never permission for a second key or deletion.
+The UI reviewer owns the routed headless create/reload/confirmation journeys.
