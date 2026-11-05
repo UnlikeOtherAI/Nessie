@@ -38,7 +38,7 @@ test('stop survives resume, records deferral, and preserves exact reads and writ
 })
 
 test('positive search and actual read leave the stalled phase; catalogue results do not', async () => {
-  for (const fact of [{ kind: 'search' as const, matches: 1 }, { kind: 'read' as const }]) {
+  for (const fact of [{ kind: 'search' as const, matches: 1 }, { kind: 'read' as const }, { kind: 'write' as const }]) {
     const controller = createDiscoveryContinuation()
     const records: Record<string, RecordedToolResult> = { a: miss(), b: miss() }
     await controller.assess([call('old')], records, stop)
@@ -122,4 +122,23 @@ test('real loop closes and records rejected calls without poisoning tool health 
   assert.equal(states.at(-1)!.toolResults.rejected!.correctable, true)
   assert.equal(states.at(-1)!.toolFailureCounts.kb_search, undefined)
   assert.equal(result.messages.filter(message => message.role === 'tool').length, 2)
+})
+
+
+test('a failed write invalidates a cached stop so its outcome can be checked without repeating it', async () => {
+  const controller = createDiscoveryContinuation()
+  const records: Record<string, RecordedToolResult> = { a: miss(), b: miss() }
+  await controller.assess([call('old')], records, stop)
+  records.write = { inputSummary: 'save dossier', output: 'transaction timed out; outcome must be checked',
+    success: false, toolName: 'kb_document_compose' }
+  let reviews = 0
+  await controller.assess([{ ...call('verify', 'kb_list'), arguments: { spaceId: 'known-target' } }], records,
+    async evidence => {
+      reviews += 1
+      assert.equal(evidence.recent.at(-1)!.tool, 'kb_document_compose')
+      return { decision: 'continue', reason: 'Check the scoped target before repeating an uncertain write.' }
+    })
+  assert.equal(reviews, 1)
+  assert.equal(controller.deferred('kb_list', { spaceId: 'known-target' }, 'verify'), null)
+  assert.equal(controller.snapshot().reviews, 2, 'write recovery does not reset the critic allowance')
 })
