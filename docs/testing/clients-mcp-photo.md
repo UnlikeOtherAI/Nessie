@@ -51,8 +51,19 @@ The canonical internal typed record writer is `clients_crm_record_write`;
 writer as Fields, including its presentation metadata. Read via
 `clients_crm_read`, not a guessed static record schema. Test requester-private
 read provenance and the exact CRM-write disclosure admission as well as native
-policy/revision checks. The separate profile tools retain deliberate reviewed
-administration and cannot accept native continuations.
+policy/revision checks. The internal profile tools retain deliberate reviewed
+administration and cannot accept native continuations themselves. The public
+human MCP adapter can advance an exact reviewed profile confirmation through
+its canonical administrator/owner checks.
+
+For native CRM decisions, exercise `nessie_clients_crm_decision_list/get/answer`
+with the original confirmer and with a required different admin/owner for an
+approval. Foreign people/teams and generic publication, send or tool approvals
+must refuse. `nessie_clients_crm_record_confirm` accepts only its sealed exact
+record continuation and explicit `confirmed:true`; raw native arguments or
+request state cannot be supplied. A decision acknowledgement alone does not
+prove a mutation completed: read its native result back. Internal PAs cannot
+approve their own actions.
 
 Pair a test program through the normal device or OAuth flow. Keep credentials
 in memory and out of logs. Call the real `/mcp` endpoint with the SDK, discover
