@@ -755,7 +755,7 @@ when one changes, the same turn updates it, not this section.
   and an `input_required` answer is an approval card whose continuation runs
   as the presser.
   Read [`docs/standards/deepcrm.md`](docs/standards/deepcrm.md)
-  before writing code here; typed product MCP and exact-create recovery follow [Clients CRM](docs/standards/clients-crm-records.md).
+  before writing code here; typed MCP, exact-create recovery and bounded human CRM decisions follow [Clients CRM](docs/standards/clients-crm-records.md).
 - **Xero is a first-party connector.** Named draft tools keep draft semantics;
   the common sender validates credential targets and tenant scope without a
   blanket financial-effect restriction. Read [Xero](docs/standards/xero.md).
