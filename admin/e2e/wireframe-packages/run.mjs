@@ -42,6 +42,20 @@ try {
     }
     const preview = tab => tab.frameLocator('[data-testid="wireframe-preview"]')
     const expectText = (tab, text) => preview(tab).getByText(text, { exact: true }).first().waitFor()
+    const openFiles = async () => {
+      if (width >= 1024) return
+      const button = page.getByRole('button', { name: 'Files', exact: true })
+      if (await button.isVisible()) await button.click()
+      else {
+        await page.getByRole('button', { name: 'More page actions', exact: true }).click()
+        await page.getByRole('menuitem', { name: 'Files', exact: true }).click()
+      }
+    }
+    const selectFile = async path => {
+      await openFiles()
+      await page.locator(`[data-wireframe-file="${path}"]:visible`).click()
+      await page.waitForURL(url => url.searchParams.get('wfFile') === path)
+    }
     const openChat = async () => {
       if (width < 1024) {
         await page.getByRole('button', { name: 'More page actions', exact: true }).click()
@@ -51,8 +65,6 @@ try {
     try {
       await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=${width < 1024 ? 'columns' : 'tree'}`)
       await page.getByRole('button', { name: /New document/ }).first().waitFor()
-      await capture('empty-folder')
-      if (baseline) { results.push({ width, baseline, errors }); continue }
       // Vite's startup preamble is inline; enforce the hosted script policy
       // after startup, before creating the iframe and loading its runtime.
       await page.evaluate(() => {
@@ -63,16 +75,26 @@ try {
       await page.getByRole('button', { name: 'New wireframe', exact: true }).first().click()
       const dialog = page.getByTestId('wireframe-create-dialog')
       await dialog.getByRole('textbox').fill('Website')
-      await capture('create')
       await dialog.getByRole('button', { name: 'Create', exact: true }).click()
       await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
-      assert.equal(await page.getByTestId('wireframe-page-select').inputValue(), 'home')
+      if (baseline) {
+        await capture('cards'); results.push({ width, baseline, errors }); continue
+      }
+      assert.equal(await page.getByTestId('wireframe-page-select').count(), 0)
+      await page.waitForURL(url => url.searchParams.get('wfFile') === 'content/pages/home.yaml')
       assert.equal(state.content.settings.mode, 'card')
       await capture('cards')
-      await preview(page).getByRole('button', { name: 'About', exact: true }).click()
-      await page.waitForFunction(() => document.querySelector('[data-testid="wireframe-page-select"]')?.value === 'about')
+      await selectFile('content/pages/about.yaml')
       await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
-      await observer.goto(page.url())
+      await page.reload()
+      await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
+      await page.goBack()
+      await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
+      await preview(page).getByRole('button', { name: 'About', exact: true }).click()
+      await page.waitForURL(url => url.searchParams.get('wfFile') === 'content/pages/about.yaml')
+      await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
+      const observerUrl = new URL(page.url()); observerUrl.searchParams.set('wfFile', 'content/pages/home.yaml')
+      await observer.goto(observerUrl.href)
       await preview(observer).getByRole('heading', { name: 'Home', exact: true }).waitFor()
       state.pages.push(page, observer)
       await page.getByRole('radio', { name: 'Lines', exact: true }).click()
@@ -80,7 +102,7 @@ try {
       await observer.waitForFunction(() => document.querySelector('[role="radio"][aria-checked="true"]')
         ?.textContent?.includes('Lines'))
       state.content = applyPackageDelta(state.content, { revision: state.page.revision, operations: [{
-        type: 'edit_file', path: 'content/components.yaml', find: 'Shared footer', replace: 'Changed on another device',
+        type: 'edit_file', path: 'content/components/footer.yaml', find: 'Shared footer', replace: 'Changed on another device',
       }] })
       state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
       await publishPackage(state)
@@ -100,11 +122,17 @@ try {
       await page.waitForFunction(() => document.querySelector('[role="radio"][aria-checked="true"]')
         ?.textContent?.includes('Cards'))
       await dropLanes(page, { down: true })
-      state.content.files['content/components.yaml'] = state.content.files['content/components.yaml']
+      state.content.files['content/components/footer.yaml'] = state.content.files['content/components/footer.yaml']
         .replace('Changed on another device', 'Recovered after reconnect')
       state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
       await page.evaluate(() => { window.__collab.down = false })
       await expectText(page, 'Recovered after reconnect')
+      await selectFile('content/components/footer.yaml')
+      await expectText(page, 'Recovered after reconnect')
+      await capture('component')
+      await selectFile('content/templates.yaml')
+      await page.getByTestId('wireframe-source').getByText('templates', { exact: false }).waitFor()
+      await selectFile('content/pages/about.yaml')
       await openChat()
       const drawer = page.locator('[data-testid="workspace-drawer"]:visible')
       await drawer.getByText('Your chat is private.', { exact: false }).waitFor()
@@ -128,7 +156,7 @@ try {
       assert.deepEqual(errors, [])
       assert.deepEqual(securityErrors, [])
       results.push({ width, navigation: true, sharedStyle: true, sharedComponent: true,
-        conflictRecovery: true, reconnect: true, privateChat: true, errors })
+        conflictRecovery: true, reconnect: true, privateChat: true, fileMenu: true, componentPreview: true, reloadAndBack: true, errors })
     } catch (error) {
       await capture('failure').catch(() => {})
       await writeFile(resolve(output, `failure-${width}.json`), JSON.stringify({
