@@ -54,11 +54,13 @@ dbTest('journal confirmation reauthorizes the exact human, team, object, record 
         from_object_type: 'person', to_object_type: 'company', cardinality: 'many_to_one', archived_at: null }],
       object_types: ['person', 'company'].map(slug => ({ id: `${slug}-object`, slug,
         plural_name: slug, primary_attribute: 'name' })) })
-    if (tool === 'crm_record_get') return readable ? ok({
-      record: { id: redirected ? 'merged-record' : args.id, object_type: args.id === recordId ? 'person' : 'company',
-        display_name: args.id === recordId ? 'Casey' : 'Native company',
-        version: 1, data: { name: 'Casey', ...(args.id === recordId ? { company: null } : {}) }, redacted_attributes: [] },
-    }) : { ...ok({ code: 'POLICY_DENIED' }), isError: true }
+    if (tool === 'crm_record_get') {
+      const person = args.id === recordId || args.id === 'merged-record'
+      return readable ? ok({ record: { id: redirected ? 'merged-record' : args.id,
+        object_type: person ? 'person' : 'company', display_name: person ? 'Casey' : 'Native company',
+        version: 1, data: { name: 'Casey', ...(person ? { company: null } : {}) }, redacted_attributes: [] },
+      }) : { ...ok({ code: 'POLICY_DENIED' }), isError: true }
+    }
     if (tool === 'crm_note_add') return continuation ? ok({ record: { id: 'note-1' } }) : {
       content: [], resultType: 'input_required', requestState: 'journal-confirmation',
       inputRequests: { confirm: { method: 'elicitation/create', params: { message: 'Save the note?',
