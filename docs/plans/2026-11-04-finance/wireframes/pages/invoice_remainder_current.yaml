@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11943
+        - id: row_12129
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11941
+            - id: button_12127
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_11942
+            - id: icon_12128
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11940
+            - id: heading_12126
               component: heading
               props:
                 text: INV-015 · current remaining-line state
                 level: 1
-            - id: button_11939
+            - id: button_12125
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_remainder_current
-        - id: divider_11950
+        - id: divider_12136
           component: divider
           props: {}
-        - id: split_11949
+        - id: split_12135
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11948
+            - id: stack_12134
               component: stack
               props:
                 gap: 20
@@ -85,6 +85,10 @@ page:
                     variant: secondary
                     size: lg
                   interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: invoice_015_view
+                      value: remaining_paid
                     - type: set_state
                       scope: app
                       stateKey: invoice_015_variant
@@ -120,7 +124,7 @@ page:
                       scope: app
                       key: invoice_015_status
                       equals: issued
-            - id: section_11947
+            - id: section_12133
               component: section
               props: {}
               surface: false
@@ -141,16 +145,16 @@ page:
                   sizeKey: help_size_invoice_remainder_current
                   collapsedKey: help_invoice_remainder_current
               children:
-                - id: heading_11944
+                - id: heading_12130
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11945
+                - id: paragraph_12131
                   component: paragraph
                   props:
                     text: INV-015 · current remaining-line state
-                - id: button_11938
+                - id: button_12124
                   component: button
                   props:
                     label: Ask agent
@@ -175,7 +179,7 @@ page:
                       value: INV-015 · current remaining-line state · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11946
+                - id: button_12132
                   component: button
                   props:
                     label: Close panel
@@ -189,13 +193,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11951
+        - id: text_12137
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11952
+        - id: button_12138
           component: button
           props:
             label: Switch team
@@ -206,7 +210,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11953
+        - id: nav_12139
           component: nav
           props:
             items:
@@ -232,7 +236,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11954
+        - id: nav_12140
           component: nav
           props:
             items:

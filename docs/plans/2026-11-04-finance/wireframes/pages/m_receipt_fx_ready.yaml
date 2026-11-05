@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17199
+        - id: row_17629
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17197
+            - id: button_17627
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_17198
+            - id: icon_17628
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_17196
+            - id: heading_17626
               component: heading
               props:
                 text: Eurotrain · ET-432
                 level: 1
               size:
                 width: 180
-            - id: button_17195
+            - id: button_17625
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17211
+        - id: divider_17641
           component: divider
           props: {}
         - id: badge_1998
@@ -85,13 +85,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17212
+        - id: text_17642
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17213
+        - id: button_17643
           component: button
           props:
             label: Switch team
@@ -102,7 +102,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17214
+        - id: button_17644
           component: button
           props:
             label: Finance menu
@@ -121,44 +121,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_17200
+        - id: heading_17630
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_17201
+        - id: paragraph_17631
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_17202
+        - id: paragraph_17632
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_17203
+        - id: paragraph_17633
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_17204
+        - id: paragraph_17634
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_17205
+        - id: paragraph_17635
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_17206
+        - id: divider_17636
           component: divider
           props: {}
-        - id: heading_17207
+        - id: heading_17637
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17208
+        - id: paragraph_17638
           component: paragraph
           props:
             text: Eurotrain · ET-432
-        - id: button_17194
+        - id: button_17624
           component: button
           props:
             label: Ask agent
@@ -171,7 +171,7 @@ page:
               value: Eurotrain · ET-432 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17209
+        - id: button_17639
           component: button
           props:
             label: Close panel

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13070
+        - id: row_13483
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13068
+            - id: button_13481
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13069
+            - id: icon_13482
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13067
+            - id: heading_13480
               component: heading
               props:
                 text: Invoices · review 1
                 level: 1
-        - id: divider_13073
+        - id: divider_13486
           component: divider
           props: {}
-        - id: button_3984
+        - id: button_4140
           component: button
           props:
             label: Invoices
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoices
-        - id: button_3985
+        - id: button_4141
           component: button
           props:
             label: Filter invoices
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_filters
-        - id: button_3986
+        - id: button_4142
           component: button
           props:
             label: New invoice
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_new
-        - id: button_3987
+        - id: button_4143
           component: button
           props:
             label: Choose customer
@@ -84,16 +84,20 @@ page:
           interaction:
             - type: navigation
               targetRoute: customer_picker
-        - id: button_3988
+        - id: button_4144
           component: button
           props:
             label: INV-015 · Oak & Co
             variant: link
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_view
+              value: standard_draft
             - type: navigation
               targetRoute: invoice_draft
-        - id: button_3989
+        - id: button_4145
           component: button
           props:
             label: Invoice preview
@@ -102,7 +106,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_preview
-        - id: button_3990
+        - id: button_4146
           component: button
           props:
             label: Issue INV-015?
@@ -111,7 +115,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_issue
-        - id: button_3991
+        - id: button_4147
           component: button
           props:
             label: INV-015 · Oak & Co
@@ -120,7 +124,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_issued
-        - id: button_3992
+        - id: button_4148
           component: button
           props:
             label: INV-014 · Oak & Co
@@ -129,7 +133,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice
-        - id: button_3993
+        - id: button_4149
           component: button
           props:
             label: Record invoice payment
@@ -138,7 +142,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: payment_new
-        - id: button_3994
+        - id: button_4150
           component: button
           props:
             label: Invoice payment · £450.00
@@ -147,7 +151,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_payment
-        - id: button_3995
+        - id: button_4151
           component: button
           props:
             label: INV-014 · paid

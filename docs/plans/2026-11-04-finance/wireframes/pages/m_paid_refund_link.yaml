@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20036
+        - id: row_20469
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20034
+            - id: button_20467
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_paid_refund_pick
-            - id: icon_20035
+            - id: icon_20468
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20033
+            - id: heading_20466
               component: heading
               props:
                 text: Review existing refund
                 level: 1
               size:
                 width: 180
-            - id: button_20032
+            - id: button_20465
               component: button
               props:
                 label: Chat
@@ -57,15 +57,34 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20041
+        - id: divider_20474
           component: divider
           props: {}
+        - id: paragraph_3815
+          component: paragraph
+          props:
+            text: >-
+              Link the existing £1,200.00 outgoing refund. Actual incoming receipts £450.00 + £800.00 =
+              £1,250.00; £1,200.00 was allocated to INV-014 and £50.00 remains unallocated customer credit.
+              All original records remain.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_overage
+              equals: true
         - id: paragraph_3303
           component: paragraph
           props:
             text: >-
               Allocate an existing £1,200.00 GBP outgoing Main-account transaction dated 5 November, linked to
               INV-014 credit. Original payments £450.00 and £750.00 are retained.
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_overage
+              equals: false
         - id: button_3304
           component: button
           props:
@@ -82,13 +101,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20042
+        - id: text_20475
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20043
+        - id: button_20476
           component: button
           props:
             label: Switch team
@@ -99,7 +118,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20044
+        - id: button_20477
           component: button
           props:
             label: Finance menu
@@ -118,16 +137,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20037
+        - id: heading_20470
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20038
+        - id: paragraph_20471
           component: paragraph
           props:
             text: Review existing refund
-        - id: button_20031
+        - id: button_20464
           component: button
           props:
             label: Ask agent
@@ -140,7 +159,7 @@ page:
               value: Review existing refund · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20039
+        - id: button_20472
           component: button
           props:
             label: Close panel

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_19393
+        - id: row_19826
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_19391
+            - id: button_19824
               component: button
               props:
                 label: Back
@@ -36,21 +36,25 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_pdf_request
-            - id: icon_19392
+            - id: icon_19825
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_19390
+            - id: heading_19823
               component: heading
               props:
                 text: INV-015.pdf
                 level: 1
               size:
                 width: 180
-        - id: divider_19396
+        - id: divider_19829
           component: divider
           props: {}
+        - id: paragraph_3813
+          component: paragraph
+          props:
+            text: Draft PDF · not an issued invoice. Creating or viewing it does not issue or send INV-015.
         - id: paragraph_3141
           component: paragraph
           props:
@@ -71,18 +75,22 @@ page:
             variant: secondary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_view
+              value: standard_draft
             - type: navigation
-              targetRoute: m_invoice_issued
+              targetRoute: m_invoice_draft
   injectables:
     - injectableId: team_label
       content:
-        - id: text_19397
+        - id: text_19830
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_19398
+        - id: button_19831
           component: button
           props:
             label: Switch team
@@ -93,7 +101,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_19399
+        - id: button_19832
           component: button
           props:
             label: Finance menu

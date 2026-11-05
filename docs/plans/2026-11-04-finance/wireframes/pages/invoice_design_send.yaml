@@ -19,33 +19,49 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12011
+        - id: row_12197
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12009
+            - id: button_12195
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_015_view
+                  value: design_draft
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_015_variant
+                  value: design
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_015_status
+                  value: draft
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_015_summary
+                  value: Draft · £540.00
                 - type: navigation
                   targetRoute: invoice_design_draft
-            - id: icon_12010
+            - id: icon_12196
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12008
+            - id: heading_12194
               component: heading
               props:
                 text: Send Design services INV-015
                 level: 1
-            - id: button_12007
+            - id: button_12193
               component: button
               props:
                 label: Chat
@@ -55,15 +71,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_send
-        - id: divider_12018
+        - id: divider_12204
           component: divider
           props: {}
-        - id: split_12017
+        - id: split_12203
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12016
+            - id: stack_12202
               component: stack
               props:
                 gap: 20
@@ -114,8 +130,8 @@ page:
                     size: lg
                   interaction:
                     - type: navigation
-                      targetRoute: invoice_design_pdf
-            - id: section_12015
+                      targetRoute: invoice_design_send_pdf
+            - id: section_12201
               component: section
               props: {}
               surface: false
@@ -136,16 +152,16 @@ page:
                   sizeKey: help_size_invoice_design_send
                   collapsedKey: help_invoice_design_send
               children:
-                - id: heading_12012
+                - id: heading_12198
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12013
+                - id: paragraph_12199
                   component: paragraph
                   props:
                     text: Send Design services INV-015
-                - id: button_12006
+                - id: button_12192
                   component: button
                   props:
                     label: Ask agent
@@ -170,7 +186,7 @@ page:
                       value: Send Design services INV-015 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12014
+                - id: button_12200
                   component: button
                   props:
                     label: Close panel
@@ -184,13 +200,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12019
+        - id: text_12205
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12020
+        - id: button_12206
           component: button
           props:
             label: Switch team
@@ -201,7 +217,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12021
+        - id: nav_12207
           component: nav
           props:
             items:
@@ -227,7 +243,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12022
+        - id: nav_12208
           component: nav
           props:
             items:

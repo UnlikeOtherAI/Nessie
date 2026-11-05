@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20439
+        - id: row_20877
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20437
+            - id: button_20875
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_design_only
-            - id: icon_20438
+            - id: icon_20876
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20436
+            - id: heading_20874
               component: heading
               props:
                 text: Edit retained Design services
                 level: 1
               size:
                 width: 180
-            - id: button_20435
+            - id: button_20873
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20444
+        - id: divider_20882
           component: divider
           props: {}
         - id: input_3460
@@ -89,18 +89,34 @@ page:
             variant: primary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_view
+              value: design_draft
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_variant
+              value: design
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_status
+              value: draft
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_summary
+              value: Draft · £540.00
             - type: navigation
               targetRoute: m_invoice_design_draft
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20445
+        - id: text_20883
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20446
+        - id: button_20884
           component: button
           props:
             label: Switch team
@@ -111,7 +127,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20447
+        - id: button_20885
           component: button
           props:
             label: Finance menu
@@ -130,16 +146,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20440
+        - id: heading_20878
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20441
+        - id: paragraph_20879
           component: paragraph
           props:
             text: Edit retained Design services
-        - id: button_20434
+        - id: button_20872
           component: button
           props:
             label: Ask agent
@@ -152,7 +168,7 @@ page:
               value: Edit retained Design services · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20442
+        - id: button_20880
           component: button
           props:
             label: Close panel

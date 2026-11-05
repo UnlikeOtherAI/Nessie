@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7817
+        - id: row_7991
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7815
+            - id: button_7989
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_7816
+            - id: icon_7990
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7814
+            - id: heading_7988
               component: heading
               props:
                 text: Split OfficeLab transaction
                 level: 1
-            - id: button_7813
+            - id: button_7987
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_office_split
-        - id: divider_7824
+        - id: divider_7998
           component: divider
           props: {}
-        - id: split_7823
+        - id: split_7997
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7822
+            - id: stack_7996
               component: stack
               props:
                 gap: 20
@@ -155,7 +155,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_ready_linked
-            - id: section_7821
+            - id: section_7995
               component: section
               props: {}
               surface: false
@@ -176,16 +176,16 @@ page:
                   sizeKey: help_size_office_split
                   collapsedKey: help_office_split
               children:
-                - id: heading_7818
+                - id: heading_7992
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7819
+                - id: paragraph_7993
                   component: paragraph
                   props:
                     text: Split OfficeLab transaction
-                - id: button_7812
+                - id: button_7986
                   component: button
                   props:
                     label: Ask agent
@@ -210,7 +210,7 @@ page:
                       value: Split OfficeLab transaction · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7820
+                - id: button_7994
                   component: button
                   props:
                     label: Close panel
@@ -224,13 +224,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7825
+        - id: text_7999
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7826
+        - id: button_8000
           component: button
           props:
             label: Switch team
@@ -241,7 +241,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7827
+        - id: nav_8001
           component: nav
           props:
             items:
@@ -267,7 +267,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7828
+        - id: nav_8002
           component: nav
           props:
             items:

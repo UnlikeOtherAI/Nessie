@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18541
+        - id: row_18971
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18539
+            - id: button_18969
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_card_payment
-            - id: icon_18540
+            - id: icon_18970
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18538
+            - id: heading_18968
               component: heading
               props:
                 text: Review Company card payment
                 level: 1
               size:
                 width: 180
-            - id: button_18537
+            - id: button_18967
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18546
+        - id: divider_18976
           component: divider
           props: {}
         - id: table_2917
@@ -65,7 +65,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_18550
+            - id: section_18980
               component: section
               props:
                 title: ""
@@ -74,19 +74,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_18547
+                - id: paragraph_18977
                   component: paragraph
                   props:
                     text: "Account: Main account"
-                - id: paragraph_18548
+                - id: paragraph_18978
                   component: paragraph
                   props:
                     text: "Movement: −£100.00"
-                - id: paragraph_18549
+                - id: paragraph_18979
                   component: paragraph
                   props:
                     text: "Resulting balance: £12,245.67"
-            - id: section_18554
+            - id: section_18984
               component: section
               props:
                 title: ""
@@ -95,15 +95,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_18551
+                - id: paragraph_18981
                   component: paragraph
                   props:
                     text: "Account: Company card"
-                - id: paragraph_18552
+                - id: paragraph_18982
                   component: paragraph
                   props:
                     text: "Movement: +£100.00"
-                - id: paragraph_18553
+                - id: paragraph_18983
                   component: paragraph
                   props:
                     text: "Resulting balance: −£585.20"
@@ -139,13 +139,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18555
+        - id: text_18985
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18556
+        - id: button_18986
           component: button
           props:
             label: Switch team
@@ -156,7 +156,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18557
+        - id: button_18987
           component: button
           props:
             label: Finance menu
@@ -175,16 +175,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18542
+        - id: heading_18972
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18543
+        - id: paragraph_18973
           component: paragraph
           props:
             text: Review Company card payment
-        - id: button_18536
+        - id: button_18966
           component: button
           props:
             label: Ask agent
@@ -197,7 +197,7 @@ page:
               value: Review Company card payment · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18544
+        - id: button_18974
           component: button
           props:
             label: Close panel

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12062
+        - id: row_12248
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12060
+            - id: button_12246
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_design_issued
-            - id: icon_12061
+            - id: icon_12247
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12059
+            - id: heading_12245
               component: heading
               props:
                 text: Payment · Design services INV-015
                 level: 1
-            - id: button_12058
+            - id: button_12244
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_design_payment
-        - id: divider_12069
+        - id: divider_12255
           component: divider
           props: {}
-        - id: split_12068
+        - id: split_12254
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12067
+            - id: stack_12253
               component: stack
               props:
                 gap: 20
@@ -83,7 +83,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_design_payment_review
-            - id: section_12066
+            - id: section_12252
               component: section
               props: {}
               surface: false
@@ -104,16 +104,16 @@ page:
                   sizeKey: help_size_invoice_design_payment
                   collapsedKey: help_invoice_design_payment
               children:
-                - id: heading_12063
+                - id: heading_12249
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12064
+                - id: paragraph_12250
                   component: paragraph
                   props:
                     text: Payment · Design services INV-015
-                - id: button_12057
+                - id: button_12243
                   component: button
                   props:
                     label: Ask agent
@@ -138,7 +138,7 @@ page:
                       value: Payment · Design services INV-015 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12065
+                - id: button_12251
                   component: button
                   props:
                     label: Close panel
@@ -152,13 +152,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12070
+        - id: text_12256
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12071
+        - id: button_12257
           component: button
           props:
             label: Switch team
@@ -169,7 +169,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12072
+        - id: nav_12258
           component: nav
           props:
             items:
@@ -195,7 +195,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12073
+        - id: nav_12259
           component: nav
           props:
             items:

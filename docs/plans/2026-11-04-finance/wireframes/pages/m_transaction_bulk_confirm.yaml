@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17043
+        - id: row_17473
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17041
+            - id: button_17471
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_bulk
-            - id: icon_17042
+            - id: icon_17472
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_17040
+            - id: heading_17470
               component: heading
               props:
                 text: Apply transaction changes?
                 level: 1
               size:
                 width: 180
-            - id: button_17039
+            - id: button_17469
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17048
+        - id: divider_17478
           component: divider
           props: {}
         - id: paragraph_1942
@@ -69,7 +69,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_17053
+            - id: section_17483
               component: section
               props:
                 title: ""
@@ -78,23 +78,23 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_17049
+                - id: paragraph_17479
                   component: paragraph
                   props:
                     text: "Selected record: OfficeLab OL-1082"
-                - id: paragraph_17050
+                - id: paragraph_17480
                   component: paragraph
                   props:
                     text: "Date: 2 Nov"
-                - id: paragraph_17051
+                - id: paragraph_17481
                   component: paragraph
                   props:
                     text: "Amount: −£120.00 GBP"
-                - id: paragraph_17052
+                - id: paragraph_17482
                   component: paragraph
                   props:
                     text: "Current category: Office supplies"
-            - id: section_17058
+            - id: section_17488
               component: section
               props:
                 title: ""
@@ -103,19 +103,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_17054
+                - id: paragraph_17484
                   component: paragraph
                   props:
                     text: "Selected record: Studio Power SP224A"
-                - id: paragraph_17055
+                - id: paragraph_17485
                   component: paragraph
                   props:
                     text: "Date: 3 Nov"
-                - id: paragraph_17056
+                - id: paragraph_17486
                   component: paragraph
                   props:
                     text: "Amount: −£100.00 GBP"
-                - id: paragraph_17057
+                - id: paragraph_17487
                   component: paragraph
                   props:
                     text: "Current category: Utilities"
@@ -147,13 +147,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17059
+        - id: text_17489
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17060
+        - id: button_17490
           component: button
           props:
             label: Switch team
@@ -164,7 +164,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17061
+        - id: button_17491
           component: button
           props:
             label: Finance menu
@@ -183,16 +183,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17044
+        - id: heading_17474
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17045
+        - id: paragraph_17475
           component: paragraph
           props:
             text: Apply transaction changes?
-        - id: button_17038
+        - id: button_17468
           component: button
           props:
             label: Ask agent
@@ -205,7 +205,7 @@ page:
               value: Apply transaction changes? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17046
+        - id: button_17476
           component: button
           props:
             label: Close panel

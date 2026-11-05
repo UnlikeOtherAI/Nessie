@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11875
+        - id: row_12061
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11873
+            - id: button_12059
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_remainder_payment
-            - id: icon_11874
+            - id: icon_12060
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11872
+            - id: heading_12058
               component: heading
               props:
                 text: Review £60.00 incoming entry
                 level: 1
-            - id: button_11871
+            - id: button_12057
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_remainder_payment_review
-        - id: divider_11882
+        - id: divider_12068
           component: divider
           props: {}
-        - id: split_11881
+        - id: split_12067
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11880
+            - id: stack_12066
               component: stack
               props:
                 gap: 20
@@ -83,6 +83,10 @@ page:
                   interaction:
                     - type: set_state
                       scope: app
+                      stateKey: invoice_015_view
+                      value: remaining_paid
+                    - type: set_state
+                      scope: app
                       stateKey: invoice_015_variant
                       value: remaining
                     - type: set_state
@@ -95,7 +99,7 @@ page:
                       value: Paid · £0.00 outstanding · £60.00 invoice
                     - type: navigation
                       targetRoute: invoice_remainder_paid
-            - id: section_11879
+            - id: section_12065
               component: section
               props: {}
               surface: false
@@ -116,16 +120,16 @@ page:
                   sizeKey: help_size_invoice_remainder_payment_review
                   collapsedKey: help_invoice_remainder_payment_review
               children:
-                - id: heading_11876
+                - id: heading_12062
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11877
+                - id: paragraph_12063
                   component: paragraph
                   props:
                     text: Review £60.00 incoming entry
-                - id: button_11870
+                - id: button_12056
                   component: button
                   props:
                     label: Ask agent
@@ -150,7 +154,7 @@ page:
                       value: Review £60.00 incoming entry · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_11878
+                - id: button_12064
                   component: button
                   props:
                     label: Close panel
@@ -164,13 +168,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11883
+        - id: text_12069
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11884
+        - id: button_12070
           component: button
           props:
             label: Switch team
@@ -181,7 +185,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_11885
+        - id: nav_12071
           component: nav
           props:
             items:
@@ -207,7 +211,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11886
+        - id: nav_12072
           component: nav
           props:
             items:

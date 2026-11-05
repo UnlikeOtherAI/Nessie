@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18527
+        - id: row_18957
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18525
+            - id: button_18955
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_card
-            - id: icon_18526
+            - id: icon_18956
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18524
+            - id: heading_18954
               component: heading
               props:
                 text: Record Company card payment
                 level: 1
               size:
                 width: 180
-            - id: button_18523
+            - id: button_18953
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18532
+        - id: divider_18962
           component: divider
           props: {}
         - id: paragraph_2912
@@ -94,13 +94,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18533
+        - id: text_18963
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18534
+        - id: button_18964
           component: button
           props:
             label: Switch team
@@ -111,7 +111,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18535
+        - id: button_18965
           component: button
           props:
             label: Finance menu
@@ -130,16 +130,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18528
+        - id: heading_18958
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18529
+        - id: paragraph_18959
           component: paragraph
           props:
             text: Record Company card payment
-        - id: button_18522
+        - id: button_18952
           component: button
           props:
             label: Ask agent
@@ -152,7 +152,7 @@ page:
               value: Record Company card payment · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18530
+        - id: button_18960
           component: button
           props:
             label: Close panel

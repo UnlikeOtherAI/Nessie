@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12407
+        - id: row_12601
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12405
+            - id: button_12599
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: retail_configured
-            - id: icon_12406
+            - id: icon_12600
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12404
+            - id: heading_12598
               component: heading
               props:
                 text: New Retail account
                 level: 1
-        - id: divider_12410
+        - id: divider_12604
           component: divider
           props: {}
         - id: input_3614
@@ -74,18 +74,22 @@ page:
             variant: primary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: retail_account_created
+              value: true
             - type: navigation
               targetRoute: retail_account
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12411
+        - id: text_12605
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_12412
+        - id: button_12606
           component: button
           props:
             label: Switch team
@@ -96,7 +100,7 @@ page:
               targetRoute: retail_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12413
+        - id: nav_12607
           component: nav
           props:
             items:
@@ -122,7 +126,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12414
+        - id: nav_12608
           component: nav
           props:
             items:

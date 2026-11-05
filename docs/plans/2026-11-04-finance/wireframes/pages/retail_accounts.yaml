@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10762
+        - id: row_10943
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10760
+            - id: button_10941
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: retail_empty
-            - id: icon_10761
+            - id: icon_10942
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10759
+            - id: heading_10940
               component: heading
               props:
                 text: Accounts · Retail
                 level: 1
-        - id: divider_10765
+        - id: divider_10946
           component: divider
           props: {}
         - id: paragraph_3120
@@ -96,7 +96,7 @@ page:
             condition:
               type: state_equals
               scope: app
-              key: retail_setup_done
+              key: retail_account_created
               equals: true
         - id: button_3632
           component: button
@@ -116,13 +116,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10766
+        - id: text_10947
           component: text
           props:
             text: Northstar · Retail
     - injectableId: team_switch_control
       content:
-        - id: button_10767
+        - id: button_10948
           component: button
           props:
             label: Switch team
@@ -133,7 +133,7 @@ page:
               targetRoute: retail_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10768
+        - id: nav_10949
           component: nav
           props:
             items:
@@ -159,7 +159,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10769
+        - id: nav_10950
           component: nav
           props:
             items:

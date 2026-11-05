@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20120
+        - id: row_20553
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20118
+            - id: button_20551
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_tags
-            - id: icon_20119
+            - id: icon_20552
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20117
+            - id: heading_20550
               component: heading
               props:
                 text: Studio · tagged transactions
                 level: 1
               size:
                 width: 180
-            - id: button_20116
+            - id: button_20549
               component: button
               props:
                 label: Chat
@@ -57,14 +57,100 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20125
+        - id: divider_20558
           component: divider
           props: {}
-        - id: paragraph_3510
+        - id: paragraph_3816
           component: paragraph
           props:
-            text: "Tag: Studio · Main account · GBP"
-        - id: section_3516
+            text: Studio tag · all 5 matching Main-account GBP movements
+        - id: section_3822
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_rent_transaction
+          children:
+            - id: stack_3819
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_3817
+                  component: text
+                  props:
+                    text: Studio rent
+                - id: text_3818
+                  component: text
+                  props:
+                    text: 1 Nov
+                    variant: meta
+            - id: text_3820
+              component: text
+              props:
+                text: −£800.00
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_3821
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: section_3828
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_main_refund
+          children:
+            - id: stack_3825
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_3823
+                  component: text
+                  props:
+                    text: Paper Depot refund
+                - id: text_3824
+                  component: text
+                  props:
+                    text: 1 Nov
+                    variant: meta
+            - id: text_3826
+              component: text
+              props:
+                text: +£24.60
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_3827
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: section_3834
           component: section
           props: {}
           surface: false
@@ -77,37 +163,80 @@ page:
             - type: navigation
               targetRoute: m_tag_studio_transaction
           children:
-            - id: stack_3513
+            - id: stack_3831
               component: stack
               props:
                 gap: 4
               size:
                 width: 100%
               children:
-                - id: text_3511
+                - id: text_3829
                   component: text
                   props:
                     text: OfficeLab OL-1082
-                - id: text_3512
+                - id: text_3830
                   component: text
                   props:
-                    text: 2 Nov · Office supplies
+                    text: 2 Nov
                     variant: meta
-            - id: text_3514
+            - id: text_3832
               component: text
               props:
                 text: −£120.00
               size:
                 width: 98
                 minWidth: 86
-            - id: icon_3515
+            - id: icon_3833
               component: icon
               props:
                 name: chevron-right
               size:
                 width: 16
                 minWidth: 16
-        - id: section_3522
+        - id: section_3840
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_refund
+          children:
+            - id: stack_3837
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_3835
+                  component: text
+                  props:
+                    text: OfficeLab refund
+                - id: text_3836
+                  component: text
+                  props:
+                    text: 3 Nov
+                    variant: meta
+            - id: text_3838
+              component: text
+              props:
+                text: +£12.00
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_3839
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: section_3846
           component: section
           props: {}
           surface: false
@@ -120,37 +249,37 @@ page:
             - type: navigation
               targetRoute: m_tag_studio_power_payment
           children:
-            - id: stack_3519
+            - id: stack_3843
               component: stack
               props:
                 gap: 4
               size:
                 width: 100%
               children:
-                - id: text_3517
+                - id: text_3841
                   component: text
                   props:
                     text: Studio Power SP224A
-                - id: text_3518
+                - id: text_3842
                   component: text
                   props:
-                    text: 3 Nov · Utilities
+                    text: 3 Nov
                     variant: meta
-            - id: text_3520
+            - id: text_3844
               component: text
               props:
                 text: −£100.00
               size:
                 width: 98
                 minWidth: 86
-            - id: icon_3521
+            - id: icon_3845
               component: icon
               props:
                 name: chevron-right
               size:
                 width: 16
                 minWidth: 16
-        - id: button_3523
+        - id: button_3847
           component: button
           props:
             label: Back to tags
@@ -162,13 +291,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20126
+        - id: text_20559
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20127
+        - id: button_20560
           component: button
           props:
             label: Switch team
@@ -179,7 +308,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20128
+        - id: button_20561
           component: button
           props:
             label: Finance menu
@@ -198,16 +327,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20121
+        - id: heading_20554
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20122
+        - id: paragraph_20555
           component: paragraph
           props:
             text: Studio · tagged transactions
-        - id: button_20115
+        - id: button_20548
           component: button
           props:
             label: Ask agent
@@ -220,7 +349,7 @@ page:
               value: Studio · tagged transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20123
+        - id: button_20556
           component: button
           props:
             label: Close panel

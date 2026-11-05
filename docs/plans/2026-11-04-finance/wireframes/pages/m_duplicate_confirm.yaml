@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_14040
+        - id: row_14462
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_14038
+            - id: button_14460
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicate_compare
-            - id: icon_14039
+            - id: icon_14461
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_14037
+            - id: heading_14459
               component: heading
               props:
                 text: Keep the first upload?
                 level: 1
               size:
                 width: 180
-            - id: button_14036
+            - id: button_14458
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_14052
+        - id: divider_14474
           component: divider
           props: {}
         - id: paragraph_480
@@ -94,13 +94,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_14053
+        - id: text_14475
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_14054
+        - id: button_14476
           component: button
           props:
             label: Switch team
@@ -111,7 +111,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_14055
+        - id: button_14477
           component: button
           props:
             label: Finance menu
@@ -130,44 +130,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_14041
+        - id: heading_14463
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_14042
+        - id: paragraph_14464
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_14043
+        - id: paragraph_14465
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_14044
+        - id: paragraph_14466
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_14045
+        - id: paragraph_14467
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_14046
+        - id: paragraph_14468
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_14047
+        - id: divider_14469
           component: divider
           props: {}
-        - id: heading_14048
+        - id: heading_14470
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_14049
+        - id: paragraph_14471
           component: paragraph
           props:
             text: Keep the first upload?
-        - id: button_14035
+        - id: button_14457
           component: button
           props:
             label: Ask agent
@@ -180,7 +180,7 @@ page:
               value: Keep the first upload? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_14050
+        - id: button_14472
           component: button
           props:
             label: Close panel

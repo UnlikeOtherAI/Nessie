@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7173
+        - id: row_7345
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7171
+            - id: button_7343
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: category_edit
-            - id: icon_7172
+            - id: icon_7344
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7170
+            - id: heading_7342
               component: heading
               props:
                 text: Archive Office supplies?
                 level: 1
-            - id: button_7169
+            - id: button_7341
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_category_archive
-        - id: divider_7180
+        - id: divider_7352
           component: divider
           props: {}
-        - id: split_7179
+        - id: split_7351
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7178
+            - id: stack_7350
               component: stack
               props:
                 gap: 20
@@ -105,7 +105,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: categories
-            - id: section_7177
+            - id: section_7349
               component: section
               props: {}
               surface: false
@@ -126,16 +126,16 @@ page:
                   sizeKey: help_size_category_archive
                   collapsedKey: help_category_archive
               children:
-                - id: heading_7174
+                - id: heading_7346
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7175
+                - id: paragraph_7347
                   component: paragraph
                   props:
                     text: Archive Office supplies?
-                - id: button_7168
+                - id: button_7340
                   component: button
                   props:
                     label: Ask agent
@@ -160,7 +160,7 @@ page:
                       value: Archive Office supplies? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7176
+                - id: button_7348
                   component: button
                   props:
                     label: Close panel
@@ -174,13 +174,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7181
+        - id: text_7353
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7182
+        - id: button_7354
           component: button
           props:
             label: Switch team
@@ -191,7 +191,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7183
+        - id: nav_7355
           component: nav
           props:
             items:
@@ -217,7 +217,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7184
+        - id: nav_7356
           component: nav
           props:
             items:

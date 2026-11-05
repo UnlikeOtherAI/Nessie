@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18829
+        - id: row_19262
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18827
+            - id: button_19260
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_failed
-            - id: icon_18828
+            - id: icon_19261
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_18826
+            - id: heading_19259
               component: heading
               props:
                 text: Replace Damaged_scan.pdf
                 level: 1
               size:
                 width: 180
-            - id: button_18825
+            - id: button_19258
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18834
+        - id: divider_19267
           component: divider
           props: {}
         - id: paragraph_3082
@@ -95,13 +95,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18835
+        - id: text_19268
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18836
+        - id: button_19269
           component: button
           props:
             label: Switch team
@@ -112,7 +112,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18837
+        - id: button_19270
           component: button
           props:
             label: Finance menu
@@ -131,16 +131,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18830
+        - id: heading_19263
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18831
+        - id: paragraph_19264
           component: paragraph
           props:
             text: Replace Damaged_scan.pdf
-        - id: button_18824
+        - id: button_19257
           component: button
           props:
             label: Ask agent
@@ -153,7 +153,7 @@ page:
               value: Replace Damaged_scan.pdf · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18832
+        - id: button_19265
           component: button
           props:
             label: Close panel

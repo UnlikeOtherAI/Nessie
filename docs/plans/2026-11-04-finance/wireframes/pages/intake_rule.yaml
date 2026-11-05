@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7279
+        - id: row_7451
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7277
+            - id: button_7449
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: intake
-            - id: icon_7278
+            - id: icon_7450
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7276
+            - id: heading_7448
               component: heading
               props:
                 text: Receipt forwarding rule
                 level: 1
-            - id: button_7275
+            - id: button_7447
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_intake_rule
-        - id: divider_7286
+        - id: divider_7458
           component: divider
           props: {}
-        - id: split_7285
+        - id: split_7457
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7284
+            - id: stack_7456
               component: stack
               props:
                 gap: 20
@@ -126,7 +126,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: connections
-            - id: section_7283
+            - id: section_7455
               component: section
               props: {}
               surface: false
@@ -147,16 +147,16 @@ page:
                   sizeKey: help_size_intake_rule
                   collapsedKey: help_intake_rule
               children:
-                - id: heading_7280
+                - id: heading_7452
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7281
+                - id: paragraph_7453
                   component: paragraph
                   props:
                     text: Receipt forwarding rule
-                - id: button_7274
+                - id: button_7446
                   component: button
                   props:
                     label: Ask agent
@@ -181,7 +181,7 @@ page:
                       value: Receipt forwarding rule · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7282
+                - id: button_7454
                   component: button
                   props:
                     label: Close panel
@@ -195,13 +195,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7287
+        - id: text_7459
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_7288
+        - id: button_7460
           component: button
           props:
             label: Switch team
@@ -212,7 +212,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7289
+        - id: nav_7461
           component: nav
           props:
             items:
@@ -238,7 +238,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7290
+        - id: nav_7462
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20190
+        - id: row_20625
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20188
+            - id: button_20623
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_child_account
-            - id: icon_20189
+            - id: icon_20624
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20187
+            - id: heading_20622
               component: heading
               props:
                 text: Studio cash · transactions
                 level: 1
               size:
                 width: 180
-            - id: button_20186
+            - id: button_20621
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20195
+        - id: divider_20630
           component: divider
           props: {}
         - id: paragraph_3377
@@ -100,15 +100,26 @@ page:
               key: child_recorded
               equals: true
         - id: paragraph_3381
-          component: paragraph
+          component: row
           props:
-            text: >-
-              Current child balance: {{appState.child_balance}} GBP. Main-account and other child entries are
-              excluded.
-          stateBindings:
-            text: >-
-              Current child balance: {{appState.child_balance}} GBP. Main-account and other child entries are
-              excluded.
+            gap: 4
+            wrap: true
+            align: center
+          children:
+            - id: text_20631
+              component: text
+              props:
+                text: "Current child balance: "
+            - id: text_20632
+              component: text
+              props:
+                text: "{{appState.child_balance}}"
+              stateBindings:
+                text: "{{appState.child_balance}}"
+            - id: text_20633
+              component: text
+              props:
+                text: " GBP. Main-account and other child entries are excluded."
         - id: button_3382
           component: button
           props:
@@ -121,13 +132,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20196
+        - id: text_20634
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20197
+        - id: button_20635
           component: button
           props:
             label: Switch team
@@ -138,7 +149,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20198
+        - id: button_20636
           component: button
           props:
             label: Finance menu
@@ -157,16 +168,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20191
+        - id: heading_20626
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20192
+        - id: paragraph_20627
           component: paragraph
           props:
             text: Studio cash · transactions
-        - id: button_20185
+        - id: button_20620
           component: button
           props:
             label: Ask agent
@@ -179,7 +190,7 @@ page:
               value: Studio cash · transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20193
+        - id: button_20628
           component: button
           props:
             label: Close panel

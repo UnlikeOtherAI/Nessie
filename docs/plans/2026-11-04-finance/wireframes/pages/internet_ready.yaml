@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9505
+        - id: row_9683
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9503
+            - id: button_9681
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_9504
+            - id: icon_9682
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9502
+            - id: heading_9680
               component: heading
               props:
                 text: Studio internet · SI-028
                 level: 1
-            - id: button_9501
+            - id: button_9679
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_internet_ready
-        - id: divider_9515
+        - id: divider_9693
           component: divider
           props: {}
-        - id: split_9514
+        - id: split_9692
           component: split
           props:
             gap: 20
           children:
-            - id: stack_9513
+            - id: stack_9691
               component: stack
               props:
                 gap: 20
@@ -90,7 +90,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: receipts
-            - id: section_9512
+            - id: section_9690
               component: section
               props: {}
               surface: false
@@ -111,30 +111,30 @@ page:
                   sizeKey: help_size_internet_ready
                   collapsedKey: help_internet_ready
               children:
-                - id: heading_9506
+                - id: heading_9684
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_9507
+                - id: paragraph_9685
                   component: paragraph
                   props:
                     text: >-
                       Compare the supplier, date and amounts with the original. Ready means reviewed, not paid
                       or reconciled.
-                - id: divider_9508
+                - id: divider_9686
                   component: divider
                   props: {}
-                - id: heading_9509
+                - id: heading_9687
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_9510
+                - id: paragraph_9688
                   component: paragraph
                   props:
                     text: Studio internet · SI-028
-                - id: button_9500
+                - id: button_9678
                   component: button
                   props:
                     label: Ask agent
@@ -159,7 +159,7 @@ page:
                       value: Studio internet · SI-028 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_9511
+                - id: button_9689
                   component: button
                   props:
                     label: Close panel
@@ -173,13 +173,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9516
+        - id: text_9694
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9517
+        - id: button_9695
           component: button
           props:
             label: Switch team
@@ -190,7 +190,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9518
+        - id: nav_9696
           component: nav
           props:
             items:
@@ -216,7 +216,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9519
+        - id: nav_9697
           component: nav
           props:
             items:

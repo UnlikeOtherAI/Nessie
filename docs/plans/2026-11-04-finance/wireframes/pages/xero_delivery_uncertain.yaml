@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10931
+        - id: row_11112
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10929
+            - id: button_11110
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_xero
-            - id: icon_10930
+            - id: icon_11111
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10928
+            - id: heading_11109
               component: heading
               props:
                 text: Check Xero draft
                 level: 1
-        - id: divider_10934
+        - id: divider_11115
           component: divider
           props: {}
         - id: alert_3164
@@ -76,13 +76,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10935
+        - id: text_11116
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10936
+        - id: button_11117
           component: button
           props:
             label: Switch team
@@ -93,7 +93,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10937
+        - id: nav_11118
           component: nav
           props:
             items:
@@ -119,7 +119,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10938
+        - id: nav_11119
           component: nav
           props:
             items:

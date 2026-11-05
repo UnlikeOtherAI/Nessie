@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9660
+        - id: row_9838
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9658
+            - id: button_9836
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_ready_linked
-            - id: icon_9659
+            - id: icon_9837
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9657
+            - id: heading_9835
               component: heading
               props:
                 text: Prepare OfficeLab draft bill
                 level: 1
-        - id: divider_9663
+        - id: divider_9841
           component: divider
           props: {}
         - id: paragraph_2515
@@ -83,10 +83,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_ready_linked
-        - id: divider_9664
+        - id: divider_9842
           component: divider
           props: {}
-        - id: section_9667
+        - id: section_9845
           component: section
           props:
             title: "Prototype only: show another state"
@@ -95,7 +95,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_9665
+            - id: button_9843
               component: button
               props:
                 label: Response lost
@@ -104,7 +104,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: xero_delivery_uncertain
-            - id: button_9666
+            - id: button_9844
               component: button
               props:
                 label: Connection rejected
@@ -116,13 +116,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9668
+        - id: text_9846
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_9669
+        - id: button_9847
           component: button
           props:
             label: Switch team
@@ -133,7 +133,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_9670
+        - id: nav_9848
           component: nav
           props:
             items:
@@ -159,7 +159,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_9671
+        - id: nav_9849
           component: nav
           props:
             items:

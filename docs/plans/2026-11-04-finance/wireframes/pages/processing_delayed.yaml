@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10421
+        - id: row_10602
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10419
+            - id: button_10600
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_processing
-            - id: icon_10420
+            - id: icon_10601
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10418
+            - id: heading_10599
               component: heading
               props:
                 text: OfficeLab.pdf · still processing
                 level: 1
-            - id: button_10417
+            - id: button_10598
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_processing_delayed
-        - id: divider_10428
+        - id: divider_10609
           component: divider
           props: {}
-        - id: split_10427
+        - id: split_10608
           component: split
           props:
             gap: 20
           children:
-            - id: stack_10426
+            - id: stack_10607
               component: stack
               props:
                 gap: 20
@@ -93,7 +93,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: receipt_processing
-            - id: section_10425
+            - id: section_10606
               component: section
               props: {}
               surface: false
@@ -114,16 +114,16 @@ page:
                   sizeKey: help_size_processing_delayed
                   collapsedKey: help_processing_delayed
               children:
-                - id: heading_10422
+                - id: heading_10603
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_10423
+                - id: paragraph_10604
                   component: paragraph
                   props:
                     text: The original is saved
-                - id: button_10416
+                - id: button_10597
                   component: button
                   props:
                     label: Ask agent
@@ -148,7 +148,7 @@ page:
                       value: The original is saved · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_10424
+                - id: button_10605
                   component: button
                   props:
                     label: Close panel
@@ -162,13 +162,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10429
+        - id: text_10610
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_10430
+        - id: button_10611
           component: button
           props:
             label: Switch team
@@ -179,7 +179,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_10431
+        - id: nav_10612
           component: nav
           props:
             items:
@@ -205,7 +205,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_10432
+        - id: nav_10613
           component: nav
           props:
             items:

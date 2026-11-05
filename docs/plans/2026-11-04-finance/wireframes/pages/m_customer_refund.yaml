@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_18200
+        - id: row_18630
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_18198
+            - id: button_18628
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_credited
-            - id: icon_18199
+            - id: icon_18629
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_18197
+            - id: heading_18627
               component: heading
               props:
                 text: Record refund · INV-014
                 level: 1
               size:
                 width: 180
-            - id: button_18196
+            - id: button_18626
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_18205
+        - id: divider_18635
           component: divider
           props: {}
         - id: paragraph_2425
@@ -108,13 +108,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_18206
+        - id: text_18636
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_18207
+        - id: button_18637
           component: button
           props:
             label: Switch team
@@ -125,7 +125,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_18208
+        - id: button_18638
           component: button
           props:
             label: Finance menu
@@ -144,16 +144,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_18201
+        - id: heading_18631
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_18202
+        - id: paragraph_18632
           component: paragraph
           props:
             text: Record refund · INV-014
-        - id: button_18195
+        - id: button_18625
           component: button
           props:
             label: Ask agent
@@ -166,7 +166,7 @@ page:
               value: Record refund · INV-014 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_18203
+        - id: button_18633
           component: button
           props:
             label: Close panel

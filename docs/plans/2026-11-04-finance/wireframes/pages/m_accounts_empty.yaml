@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_17894
+        - id: row_18324
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_17892
+            - id: button_18322
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview_empty
-            - id: icon_17893
+            - id: icon_18323
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_17891
+            - id: heading_18321
               component: heading
               props:
                 text: Accounts
                 level: 1
               size:
                 width: 180
-            - id: button_17890
+            - id: button_18320
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_17899
+        - id: divider_18329
           component: divider
           props: {}
         - id: paragraph_2261
@@ -76,13 +76,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_17900
+        - id: text_18330
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_17901
+        - id: button_18331
           component: button
           props:
             label: Switch team
@@ -93,7 +93,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_17902
+        - id: button_18332
           component: button
           props:
             label: Finance menu
@@ -112,16 +112,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_17895
+        - id: heading_18325
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_17896
+        - id: paragraph_18326
           component: paragraph
           props:
             text: Accounts
-        - id: button_17889
+        - id: button_18319
           component: button
           props:
             label: Ask agent
@@ -134,7 +134,7 @@ page:
               value: Accounts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_17897
+        - id: button_18327
           component: button
           props:
             label: Close panel

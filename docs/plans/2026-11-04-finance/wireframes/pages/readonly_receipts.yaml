@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11022
+        - id: row_11203
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11020
+            - id: button_11201
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: readonly_finance
-            - id: icon_11021
+            - id: icon_11202
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_11019
+            - id: heading_11200
               component: heading
               props:
                 text: Shared receipts
                 level: 1
-            - id: button_11018
+            - id: button_11199
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_readonly_receipts
-        - id: divider_11029
+        - id: divider_11210
           component: divider
           props: {}
-        - id: split_11028
+        - id: split_11209
           component: split
           props:
             gap: 20
           children:
-            - id: stack_11027
+            - id: stack_11208
               component: stack
               props:
                 gap: 20
@@ -109,7 +109,7 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_11026
+            - id: section_11207
               component: section
               props: {}
               surface: false
@@ -130,16 +130,16 @@ page:
                   sizeKey: help_size_readonly_receipts
                   collapsedKey: help_readonly_receipts
               children:
-                - id: heading_11023
+                - id: heading_11204
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_11024
+                - id: paragraph_11205
                   component: paragraph
                   props:
                     text: Shared receipts
-                - id: button_11017
+                - id: button_11198
                   component: button
                   props:
                     label: Ask agent
@@ -152,7 +152,7 @@ page:
                       value: Shared receipts · Studio team
                     - type: navigation
                       targetRoute: readonly_agent
-                - id: button_11025
+                - id: button_11206
                   component: button
                   props:
                     label: Close panel
@@ -166,13 +166,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11030
+        - id: text_11211
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_11031
+        - id: button_11212
           component: button
           props:
             label: Switch team
@@ -183,7 +183,7 @@ page:
               targetRoute: readonly_teams
     - injectableId: global_navigation
       content:
-        - id: nav_11032
+        - id: nav_11213
           component: nav
           props:
             items:
@@ -209,7 +209,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_11033
+        - id: nav_11214
           component: nav
           props:
             items:

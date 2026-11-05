@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12489
+        - id: row_12686
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12487
+            - id: button_12684
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_new
-            - id: icon_12488
+            - id: icon_12685
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12486
+            - id: heading_12683
               component: heading
               props:
                 text: OfficeLab · attached evidence
                 level: 1
-            - id: button_12485
+            - id: button_12682
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_new_transaction_evidence
-        - id: divider_12496
+        - id: divider_12693
           component: divider
           props: {}
-        - id: split_12495
+        - id: split_12692
           component: split
           props:
             gap: 20
           children:
-            - id: stack_12494
+            - id: stack_12691
               component: stack
               props:
                 gap: 20
@@ -159,7 +159,7 @@ page:
                       scope: app
                       key: evidence_linked
                       equals: false
-            - id: section_12493
+            - id: section_12690
               component: section
               props: {}
               surface: false
@@ -180,16 +180,16 @@ page:
                   sizeKey: help_size_new_transaction_evidence
                   collapsedKey: help_new_transaction_evidence
               children:
-                - id: heading_12490
+                - id: heading_12687
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_12491
+                - id: paragraph_12688
                   component: paragraph
                   props:
                     text: OfficeLab · attached evidence
-                - id: button_12484
+                - id: button_12681
                   component: button
                   props:
                     label: Ask agent
@@ -214,7 +214,7 @@ page:
                       value: OfficeLab · attached evidence · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_12492
+                - id: button_12689
                   component: button
                   props:
                     label: Close panel
@@ -228,13 +228,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12497
+        - id: text_12694
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_12498
+        - id: button_12695
           component: button
           props:
             label: Switch team
@@ -245,7 +245,7 @@ page:
               targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_12499
+        - id: nav_12696
           component: nav
           props:
             items:
@@ -271,7 +271,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_12500
+        - id: nav_12697
           component: nav
           props:
             items:

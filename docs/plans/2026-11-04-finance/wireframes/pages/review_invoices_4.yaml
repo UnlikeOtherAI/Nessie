@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13097
+        - id: row_13510
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13095
+            - id: button_13508
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13096
+            - id: icon_13509
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13094
+            - id: heading_13507
               component: heading
               props:
                 text: Invoices · review 4
                 level: 1
-        - id: divider_13100
+        - id: divider_13513
           component: divider
           props: {}
-        - id: button_4023
+        - id: button_4179
           component: button
           props:
             label: INV-013 · paid
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_013_paid
-        - id: button_4024
+        - id: button_4180
           component: button
           props:
             label: INV-012 · paid
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_012
-        - id: button_4025
+        - id: button_4181
           component: button
           props:
             label: Review new payment · INV-013
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: payment_review_013
-        - id: button_4026
+        - id: button_4182
           component: button
           props:
             label: Existing payment · INV-013
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: payment_pick_013
-        - id: button_4027
+        - id: button_4183
           component: button
           props:
             label: Link existing £300.00?
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: payment_link_013
-        - id: button_4028
+        - id: button_4184
           component: button
           props:
             label: Allocate an £800.00 receipt
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: payment_overage
-        - id: button_4029
+        - id: button_4185
           component: button
           props:
             label: Review £800.00 allocation
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: payment_overage_review
-        - id: button_4030
+        - id: button_4186
           component: button
           props:
             label: INV-014 paid · £50.00 unallocated
@@ -130,9 +130,13 @@ page:
               scope: app
               stateKey: invoice_014_summary
               value: Paid · £0.00 remaining · £50.00 unallocated
+            - type: set_state
+              scope: app
+              stateKey: invoice_014_standard_paid
+              value: false
             - type: navigation
               targetRoute: payment_overage_done
-        - id: button_4031
+        - id: button_4187
           component: button
           props:
             label: Credit paid INV-014
@@ -141,7 +145,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: paid_invoice_credit
-        - id: button_4032
+        - id: button_4188
           component: button
           props:
             label: INV-014 · credit recorded
@@ -154,7 +158,7 @@ page:
               value: true
             - type: navigation
               targetRoute: paid_invoice_credited
-        - id: button_4033
+        - id: button_4189
           component: button
           props:
             label: Refund paid INV-014
@@ -163,7 +167,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: paid_refund_pick
-        - id: button_4034
+        - id: button_4190
           component: button
           props:
             label: Review existing refund

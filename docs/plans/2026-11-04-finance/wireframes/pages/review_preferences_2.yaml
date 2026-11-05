@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13214
+        - id: row_13636
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13212
+            - id: button_13634
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_13213
+            - id: icon_13635
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13211
+            - id: heading_13633
               component: heading
               props:
                 text: Preferences · review 2
                 level: 1
-        - id: divider_13217
+        - id: divider_13639
           component: divider
           props: {}
-        - id: button_4166
+        - id: button_4334
           component: button
           props:
             label: Team receipt address
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: intake_copied
-        - id: button_4167
+        - id: button_4335
           component: button
           props:
             label: Receipt forwarding rule
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: intake_rule
-        - id: button_4168
+        - id: button_4336
           component: button
           props:
             label: Forwarding rule saved
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: intake_rule_saved
-        - id: button_4169
+        - id: button_4337
           component: button
           props:
             label: Invoice details
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_settings
-        - id: button_4170
+        - id: button_4338
           component: button
           props:
             label: Edit Travel
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: category_travel
-        - id: button_4171
+        - id: button_4339
           component: button
           props:
             label: Archive Travel?
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: category_travel_archive
-        - id: button_4172
+        - id: button_4340
           component: button
           props:
             label: Edit Client income
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: category_income
-        - id: button_4173
+        - id: button_4341
           component: button
           props:
             label: Archive Client income?
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: category_income_archive
-        - id: button_4174
+        - id: button_4342
           component: button
           props:
             label: New category
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: category_new
-        - id: button_4175
+        - id: button_4343
           component: button
           props:
             label: Work travel · tag saved

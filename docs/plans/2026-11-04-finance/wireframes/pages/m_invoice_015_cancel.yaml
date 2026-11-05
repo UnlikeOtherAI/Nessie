@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16744
+        - id: row_17170
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16742
+            - id: button_17168
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_issued
-            - id: icon_16743
+            - id: icon_17169
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16741
+            - id: heading_17167
               component: heading
               props:
                 text: Cancel INV-015?
                 level: 1
               size:
                 width: 180
-            - id: button_16740
+            - id: button_17166
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16752
+        - id: divider_17178
           component: divider
           props: {}
         - id: paragraph_1862
@@ -86,6 +86,10 @@ page:
               interaction:
                 - type: set_state
                   scope: app
+                  stateKey: invoice_015_view
+                  value: standard_cancelled
+                - type: set_state
+                  scope: app
                   stateKey: invoice_015_status
                   value: cancelled
                 - type: set_state
@@ -106,13 +110,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16753
+        - id: text_17179
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16754
+        - id: button_17180
           component: button
           props:
             label: Switch team
@@ -123,7 +127,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16755
+        - id: button_17181
           component: button
           props:
             label: Finance menu
@@ -142,31 +146,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_16745
+        - id: heading_17171
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_16746
+        - id: paragraph_17172
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_16747
+        - id: divider_17173
           component: divider
           props: {}
-        - id: heading_16748
+        - id: heading_17174
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_16749
+        - id: paragraph_17175
           component: paragraph
           props:
             text: Cancel INV-015?
-        - id: button_16739
+        - id: button_17165
           component: button
           props:
             label: Ask agent
@@ -179,7 +183,7 @@ page:
               value: Cancel INV-015? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_16750
+        - id: button_17176
           component: button
           props:
             label: Close panel

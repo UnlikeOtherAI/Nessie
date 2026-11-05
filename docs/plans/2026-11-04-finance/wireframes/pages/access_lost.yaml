@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7649
+        - id: row_7823
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_7648
+            - id: icon_7822
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7647
+            - id: heading_7821
               component: heading
               props:
                 text: Your access changed
                 level: 1
-        - id: divider_7652
+        - id: divider_7826
           component: divider
           props: {}
         - id: alert_2438

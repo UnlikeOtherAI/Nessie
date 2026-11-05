@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12962
+        - id: row_13375
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12960
+            - id: button_13373
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_12961
+            - id: icon_13374
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12959
+            - id: heading_13372
               component: heading
               props:
                 text: Receipts · review 8
                 level: 1
-        - id: divider_12965
+        - id: divider_13378
           component: divider
           props: {}
-        - id: button_3833
+        - id: button_3989
           component: button
           props:
             label: Review captured page
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_one_page
-        - id: button_3834
+        - id: button_3990
           component: button
           props:
             label: Review page order
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_reordered
-        - id: button_3835
+        - id: button_3991
           component: button
           props:
             label: Camera unavailable
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: scan_denied
-        - id: button_3836
+        - id: button_3992
           component: button
           props:
             label: Some files cannot be uploaded
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: upload_invalid
-        - id: button_3837
+        - id: button_3993
           component: button
           props:
             label: Checking upload result
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: upload_interrupted
-        - id: button_3838
+        - id: button_3994
           component: button
           props:
             label: OfficeLab.pdf · still processing
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: processing_delayed
-        - id: button_3839
+        - id: button_3995
           component: button
           props:
             label: Email attachment accepted
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: intake_accepted
-        - id: button_3840
+        - id: button_3996
           component: button
           props:
             label: Email attachment needs attention
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: intake_rejected
-        - id: button_3841
+        - id: button_3997
           component: button
           props:
             label: Uploading valid file
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: upload_valid_subset
-        - id: button_3842
+        - id: button_3998
           component: button
           props:
             label: Original · RR-023
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: locked_source
-        - id: button_3843
+        - id: button_3999
           component: button
           props:
             label: Original · RR-023
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: locked_ready_source
-        - id: button_3844
+        - id: button_4000
           component: button
           props:
             label: Locked_invoice.pdf · manual details

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_20148
+        - id: row_20581
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_20146
+            - id: button_20579
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_business_accounts
-            - id: icon_20147
+            - id: icon_20580
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_20145
+            - id: heading_20578
               component: heading
               props:
                 text: New child account
                 level: 1
               size:
                 width: 180
-            - id: button_20144
+            - id: button_20577
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_20153
+        - id: divider_20586
           component: divider
           props: {}
         - id: input_3360
@@ -99,13 +99,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_20154
+        - id: text_20587
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_20155
+        - id: button_20588
           component: button
           props:
             label: Switch team
@@ -116,7 +116,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_20156
+        - id: button_20589
           component: button
           props:
             label: Finance menu
@@ -135,16 +135,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_20149
+        - id: heading_20582
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_20150
+        - id: paragraph_20583
           component: paragraph
           props:
             text: New child account
-        - id: button_20143
+        - id: button_20576
           component: button
           props:
             label: Ask agent
@@ -157,7 +157,7 @@ page:
               value: New child account · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_20151
+        - id: button_20584
           component: button
           props:
             label: Close panel

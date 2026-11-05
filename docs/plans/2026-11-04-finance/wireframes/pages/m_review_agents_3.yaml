@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21755
+        - id: row_22404
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21753
+            - id: button_22402
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_21754
+            - id: icon_22403
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21752
+            - id: heading_22401
               component: heading
               props:
                 text: Agents · review 3
                 level: 1
               size:
                 width: 180
-        - id: divider_21758
+        - id: divider_22407
           component: divider
           props: {}
-        - id: button_4222
+        - id: button_4390
           component: button
           props:
             label: CFO · organise tags
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_tags
-        - id: button_4223
+        - id: button_4391
           component: button
           props:
             label: CFO · review four documents
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_agent_review_queue
-        - id: button_4224
+        - id: button_4392
           component: button
           props:
             label: Check invoice delivery
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_delivery_uncertain
-        - id: button_4225
+        - id: button_4393
           component: button
           props:
             label: Check reminder delivery
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_reminder_uncertain
-        - id: button_4226
+        - id: button_4394
           component: button
           props:
             label: Check Xero draft
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_xero_delivery_uncertain
-        - id: button_4227
+        - id: button_4395
           component: button
           props:
             label: Invoice email not sent
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_invoice_delivery_failed
-        - id: button_4228
+        - id: button_4396
           component: button
           props:
             label: Reminder not sent
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_reminder_failed
-        - id: button_4229
+        - id: button_4397
           component: button
           props:
             label: Xero draft not created
@@ -123,3 +123,21 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_xero_delivery_failed
+        - id: button_4398
+          component: button
+          props:
+            label: CFO · issued invoice PDF
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_invoice_issued_pdf_request
+        - id: button_4399
+          component: button
+          props:
+            label: Issued INV-015.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_invoice_issued_pdf_ready

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_21231
+        - id: row_21680
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_21229
+            - id: button_21678
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions_filtered
-            - id: icon_21230
+            - id: icon_21679
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_21228
+            - id: heading_21677
               component: heading
               props:
                 text: OfficeLab · £120.00
                 level: 1
               size:
                 width: 180
-            - id: button_21227
+            - id: button_21676
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_21239
+        - id: divider_21688
           component: divider
           props: {}
         - id: badge_603
@@ -70,7 +70,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_21242
+            - id: section_21691
               component: section
               props:
                 title: ""
@@ -79,15 +79,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_21240
+                - id: paragraph_21689
                   component: paragraph
                   props:
                     text: "Field: Account"
-                - id: paragraph_21241
+                - id: paragraph_21690
                   component: paragraph
                   props:
                     text: "Value: Main account · GBP"
-            - id: section_21245
+            - id: section_21694
               component: section
               props:
                 title: ""
@@ -96,15 +96,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_21243
+                - id: paragraph_21692
                   component: paragraph
                   props:
                     text: "Field: Date"
-                - id: paragraph_21244
+                - id: paragraph_21693
                   component: paragraph
                   props:
                     text: "Value: 2 November 2026"
-            - id: section_21248
+            - id: section_21697
               component: section
               props:
                 title: ""
@@ -113,15 +113,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_21246
+                - id: paragraph_21695
                   component: paragraph
                   props:
                     text: "Field: Amount"
-                - id: paragraph_21247
+                - id: paragraph_21696
                   component: paragraph
                   props:
                     text: "Value: −£120.00"
-            - id: section_21251
+            - id: section_21700
               component: section
               props:
                 title: ""
@@ -130,15 +130,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_21249
+                - id: paragraph_21698
                   component: paragraph
                   props:
                     text: "Field: Category"
-                - id: paragraph_21250
+                - id: paragraph_21699
                   component: paragraph
                   props:
                     text: "Value: Office supplies"
-            - id: section_21254
+            - id: section_21703
               component: section
               props:
                 title: ""
@@ -147,11 +147,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_21252
+                - id: paragraph_21701
                   component: paragraph
                   props:
                     text: "Field: Reference"
-                - id: paragraph_21253
+                - id: paragraph_21702
                   component: paragraph
                   props:
                     text: "Value: OL-1082"
@@ -270,13 +270,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_21255
+        - id: text_21704
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_21256
+        - id: button_21705
           component: button
           props:
             label: Switch team
@@ -287,7 +287,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_21257
+        - id: button_21706
           component: button
           props:
             label: Finance menu
@@ -306,30 +306,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_21232
+        - id: heading_21681
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_21233
+        - id: paragraph_21682
           component: paragraph
           props:
             text: >-
               A linked receipt supplies evidence. Editing the transaction never silently changes its source
               document.
-        - id: divider_21234
+        - id: divider_21683
           component: divider
           props: {}
-        - id: heading_21235
+        - id: heading_21684
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_21236
+        - id: paragraph_21685
           component: paragraph
           props:
             text: OfficeLab · £120.00
-        - id: button_21226
+        - id: button_21675
           component: button
           props:
             label: Ask agent
@@ -342,7 +342,7 @@ page:
               value: OfficeLab · £120.00 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_21237
+        - id: button_21686
           component: button
           props:
             label: Close panel

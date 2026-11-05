@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_16228
+        - id: row_16652
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_16226
+            - id: button_16650
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview
-            - id: icon_16227
+            - id: icon_16651
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_16225
+            - id: heading_16649
               component: heading
               props:
                 text: CFO · conversation
                 level: 1
               size:
                 width: 180
-            - id: button_16224
+            - id: button_16648
               component: button
               props:
                 label: Help
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_16233
+        - id: divider_16657
           component: divider
           props: {}
         - id: button_2505
@@ -70,11 +70,22 @@ page:
             - type: navigation
               targetRoute: m_agent_picker
         - id: text_1612
-          component: text
+          component: row
           props:
-            text: "Context: {{appState.finance_context}}"
-          stateBindings:
-            text: "{{appState.finance_context}}"
+            gap: 4
+            wrap: true
+            align: center
+          children:
+            - id: text_16658
+              component: text
+              props:
+                text: "Context: "
+            - id: text_16659
+              component: text
+              props:
+                text: "{{appState.finance_context}}"
+              stateBindings:
+                text: "{{appState.finance_context}}"
         - id: badge_1613
           component: badge
           props:
@@ -145,13 +156,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_16234
+        - id: text_16660
           component: text
           props:
             text: Northstar · Studio
     - injectableId: team_switch_control
       content:
-        - id: button_16235
+        - id: button_16661
           component: button
           props:
             label: Switch team
@@ -162,7 +173,7 @@ page:
               targetRoute: m_team_switch
     - injectableId: mobile_menu_control
       content:
-        - id: button_16236
+        - id: button_16662
           component: button
           props:
             label: Finance menu
@@ -181,18 +192,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_16229
+        - id: heading_16653
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_16230
+        - id: paragraph_16654
           component: paragraph
           props:
             text: >-
               Your existing CFO conversation receives the current page or selected records. The agent uses
               your current team access and granted tools.
-        - id: button_16231
+        - id: button_16655
           component: button
           props:
             label: Close panel
