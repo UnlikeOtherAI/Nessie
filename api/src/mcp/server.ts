@@ -11,6 +11,7 @@ import { McpScopeError } from './scopes.js'
 import { NESSIE_MCP_SERVER } from './server-identity.js'
 import { boardTools } from './tools/boards.js'
 import { clientsContactTools } from './tools/clients-contacts.js'
+import { clientsCrmTools } from './tools/clients-crm.js'
 import { clientsConversationTools } from './tools/clients-conversations.js'
 import { clientsNewsletterTools } from './tools/clients-newsletter.js'
 import { clientsSendTools } from './tools/clients-send.js'
@@ -50,6 +51,7 @@ export const nessieMcpTools = (): McpToolDefinition[] => [
   ...clientsConversationTools(),
   ...clientsSendTools(),
   ...clientsContactTools(),
+  ...clientsCrmTools(),
   ...clientsNewsletterTools(),
   ...clientsOutreachTools(),
   ...clientsTemplateTools(),
@@ -113,6 +115,8 @@ export const buildNessieMcpServer = (connection: McpConnection): McpServer => {
         + 'Clients is the team’s customer side: nessie_clients_conversation_list is its inbox across '
         + 'email, SMS, Facebook, Instagram and website chat; contacts, contact lists, newsletters '
         + '(prepared here, sent by a person) and contact forms sit beside it. '
+        + 'Native CRM records and typed fields are available through nessie_clients_crm_catalog_get; '
+        + 'read its model and revisions before creating or editing records with nessie_clients_crm_record_create/update. '
         + 'Outreach batches, saved message templates and channel service setup are also available: '
         + 'nessie_clients_outreach_list, nessie_clients_template_list and nessie_clients_service_channels_list. '
         + 'Review a batch before sending its exact revision; sending or resuming needs clients_send. '

@@ -32,6 +32,17 @@ typed hours must read back through both the UI and DeepCRM MCP.
 
 ## Outreach and services parity
 
+External programs can independently read saved photo-derived data through
+`nessie_clients_crm_catalog_get`, `nessie_clients_crm_schema_get` and
+`nessie_clients_crm_record_list/get`. Record create/update, field and object
+definitions, relationship operations and native journal reads/writes use the
+same canonical Clients services. The selected team comes from the admitted
+connection, never from a second provider/team field in the tool arguments.
+`test:mcp-crm` on `@nessie/api` runs SDK/PostgreSQL coverage for structured hours,
+read-only scopes, foreign teams, stale versions, nonwritable fields and native
+approval states. The native provider response is controlled in that gate; it
+does not establish the live photo result.
+
 Pair a test program through the normal device or OAuth flow. Keep credentials
 in memory and out of logs. Call the real `/mcp` endpoint with the SDK, discover
 tools with `tools/list`, and perform the same work the UI exercises:

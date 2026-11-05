@@ -27,6 +27,7 @@ import { OutreachForbiddenError } from '../services/comms/outreach/authority.js'
 import type { OutreachServices } from '../services/comms/outreach/services.js'
 import { CommsTranslationError } from '../services/comms/translation.js'
 import type { WhatsAppTemplateRuntime } from '../services/comms/whatsapp-templates/client.js'
+import { createMcpCrmRuntime, type McpCrmRuntime } from './clients-crm-runtime.js'
 
 /**
  * What the Clients tools are built with: the same contact, stage, send and
@@ -40,6 +41,7 @@ import type { WhatsAppTemplateRuntime } from '../services/comms/whatsapp-templat
  * (docs/standards/clients-meta-channels.md).
  */
 export type McpClientsRuntime = {
+  crm?: McpCrmRuntime
   contacts: ContactServiceDeps
   outreach: OutreachServices
   services: ReturnType<typeof createCommsEndpointServiceAccess>
@@ -60,6 +62,7 @@ export const createMcpClientsRuntime = (
   input: { meta: CommsMetaRuntime | null; sms: CommsSmsRuntime | null; stages: CommsStagesReader;
     logger?: Parameters<typeof createOutreachServices>[1]['logger']; whatsapp?: WhatsAppTemplateRuntime | null },
 ): McpClientsRuntime => ({
+  crm: createMcpCrmRuntime(deps),
   contacts: createContactServiceDeps({
     prisma: deps.prisma,
     encryptionKeyRing: deps.encryptionKeyRing,
