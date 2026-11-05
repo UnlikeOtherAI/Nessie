@@ -26,6 +26,7 @@ export const CreateCrmRecordForm = ({
   onCancel,
   onCreated,
   onPendingChange,
+  onRecoveryChange,
   initialValues,
   draftContext,
   submitLabel,
@@ -40,17 +41,18 @@ export const CreateCrmRecordForm = ({
   onCancel?: () => void
   onCreated?: (id: string, name: string) => void
   onPendingChange?: (pending: boolean) => void
+  onRecoveryChange?: (recovering: boolean) => void
   /** The button, in the words of the host that asked for the record: "Create person" for a contact's. */
   submitLabel?: string | undefined
 }) => {
-  const { t } = useTranslation('commsCrm')
+  const { t, i18n } = useTranslation('commsCrm')
   const { t: common } = useTranslation('common')
   const identity = useCrmIdentity()
   const draft = useCrmCreateDraft(identity, schema, initialValues, draftContext)
   const { readDraft, setDraft, flush } = draft
   const changed = draft.draft.values
   const attempt = draft.draft.attempt
-  const [storageError, setStorageError] = useState('')
+  const [storageError, setStorageError] = useState(false)
   const [showChallenge, setShowChallenge] = useState(true)
   const preparing = useRef(false)
   const [persisting, setPersisting] = useState(false)
@@ -89,6 +91,8 @@ export const CreateCrmRecordForm = ({
   useEffect(() => {
     onPendingChange?.(frozen)
   }, [frozen, onPendingChange])
+  const recovering = Boolean(attempt) && !frozen
+  useEffect(() => { onRecoveryChange?.(recovering) }, [recovering, onRecoveryChange])
   const valueOf = (field: CrmField): unknown =>
     field.key === schema.nameField && affiliation ? nameValue : changed[field.key]
   const editable = (field: CrmField): boolean => !field.readOnly
@@ -122,10 +126,10 @@ export const CreateCrmRecordForm = ({
     draft.setDraft({ values: changed, attempt: { body, result: null, reconcile: true } })
     try {
       await draft.flush({ requireLocal: true })
-      setStorageError('')
-    } catch (error) {
+      setStorageError(false)
+    } catch {
       draft.setDraft({ values: changed, attempt: null })
-      setStorageError(error instanceof Error ? error.message : t('fields.failed'))
+      setStorageError(true)
       return
     } finally {
       preparing.current = false
@@ -134,7 +138,10 @@ export const CreateCrmRecordForm = ({
     await action.run({ method: 'post', path: '/records', body })
   }
 
-  const feedback = { ...action, result: showChallenge && !attempt?.reconcile
+  const feedback = { ...action,
+    // The held-attempt notice supplies the action for an unclassified transport failure.
+    error: attempt && !i18n.exists(`fields.errors.${action.error}`, { ns: 'commsCrm' }) ? '' : action.error,
+    result: showChallenge && !attempt?.reconcile
     && action.result?.state === 'approval_required' && attempt?.result?.state === 'confirmation'
     ? attempt.result : action.result }
   const confirm = async () => {
@@ -148,8 +155,8 @@ export const CreateCrmRecordForm = ({
       await flush({ requireLocal: true })
       await action.run({ method: 'post', path: '/continue',
         body: { continuation: result.continuation, confirmed: true } })
-    } catch (error) {
-      setStorageError(error instanceof Error ? error.message : t('fields.failed'))
+    } catch {
+      setStorageError(true)
     } finally {
       preparing.current = false
       setPersisting(false)
@@ -162,7 +169,7 @@ export const CreateCrmRecordForm = ({
         action.dismiss()
         setShowChallenge(false)
       }} />
-      {storageError ? <Notice role="alert" tone="danger">{storageError}</Notice> : null}
+      {storageError ? <Notice role="alert" tone="danger">{t('create.keepOpen')}</Notice> : null}
       {attempt && !frozen ? <Notice role="status" tone="warning">{t('create.recovery')}</Notice> : null}
       {invalidKeys.length > 0 ? (
         <Notice role="alert" tone="danger">{t('profiles.invalidValues')}</Notice>

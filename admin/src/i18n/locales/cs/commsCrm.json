@@ -329,7 +329,8 @@
       "businesses": "Firma, které prodáváte: zájemce nebo klient. Její lidé a místa se k ní propojí.",
       "location": "Místo, které firma má: obchod, kancelář, provozovna."
     },
-    "recovery": "Čekáme na výsledek vytvoření záznamu. Opakování ověří stejný požadavek. Údaje zůstanou uzamčené, dokud nebude výsledek znám."
+    "recovery": "Čekáme na výsledek vytvoření záznamu. Opakování ověří stejný požadavek. Údaje zůstanou uzamčené, dokud nebude výsledek znám.",
+    "keepOpen": "Údaje se nepodařilo uložit. Nechte toto okno otevřené a zkuste to znovu."
   },
   "businesses": {
     "title": "Firmy",
