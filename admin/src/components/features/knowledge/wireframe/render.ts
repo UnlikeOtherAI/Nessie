@@ -46,6 +46,10 @@ export const wireframePreviewHtml = (project: RenderedWireframe, pageId: string)
       }
     }
   }
+  // Engine navigation anchors stay keyboard reachable without exposing file or network URLs.
+  for (const link of document.querySelectorAll('a[data-wf-route-target]')) {
+    if (project.routePages.has(link.getAttribute('data-wf-route-target') ?? '')) link.setAttribute('href', '#')
+  }
   const runtimeUrl = new URL(wireframeRuntimeUrl, window.location.href).href
   const policy = document.createElement('meta')
   policy.httpEquiv = 'Content-Security-Policy'
