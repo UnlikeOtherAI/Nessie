@@ -144,7 +144,8 @@ export const useCrmDirectory = (
 export const useCrmAction = (
   scope: CrmScope,
   onDone: (result: Extract<CrmMutationResult, { state: 'done' }>) => void,
-  options?: { basePath?: string; continuationPath?: string; recovered?: CrmMutationResult | null },
+  options?: { basePath?: string; continuationPath?: string; recovered?: CrmMutationResult | null;
+    onRefused?: (failure: ApiClientError) => void },
 ) => {
   const api = useApiClient()
   const queryClient = useQueryClient()
@@ -204,6 +205,7 @@ export const useCrmAction = (
     } catch (failure) {
       if (live.current.mounted && live.current.fence === fence) {
         setError(failure instanceof ApiClientError ? (failure.code ?? 'failed') : 'failed')
+        if (failure instanceof ApiClientError) options?.onRefused?.(failure)
         await queryClient.invalidateQueries({ queryKey: commsCrmKeys.all })
       }
       return null
