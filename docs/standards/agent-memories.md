@@ -481,7 +481,6 @@ instructions, and loaded, detail, shared, empty, disconnected, loading and error
 memory states. Set `AGENT_MEMORY_EVIDENCE` to an external directory;
 `AGENT_MEMORY_PHASE=before` captures those states on the base revision.
 
-
 ## Original user-message indexing
 
 Original incoming messages are indexed verbatim with their embedding and source
@@ -493,3 +492,8 @@ deliberate search results identify that distinction. Ordinary recall excludes
 a raw copy whose source message is the current request, before admission and
 recall logging; the stored copy, earlier messages and authorised exact-ID reads
 are preserved. The labels count in the existing rendered memory budget.
+
+The guide asks for focused memory_search when a procedure, decision or preference
+is missing from the index. Batch independent questions in one tool turn (limit 3);
+skip self-contained requests. No classifier/planner call, boolean or type enum is added.
+An authorized index may offer memory_read. A read receipt proves retrieval only.
