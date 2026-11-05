@@ -463,6 +463,18 @@ Failed or still-pending Hours definitions do not change the saved presentation
 or authority cache revision. Successful direct or confirmed definitions save
 the native definition and then its typed presentation through the same finish.
 
+Hours-schema equality uses canonical JSON object keys, since JSONB may reorder
+them. A changed contract stays ordinary JSON. If a native Hours definition
+committed but its response was lost, a fresh reviewed schema request can finish
+presentation only when the existing stored custom field exactly matches its
+key, label, description, multiplicity, required/default/unique state and Hours
+JSON contract. It never redefines, deletes or adopts a mismatched field.
+
+An uncertain recorded human Confirm is reconciled with that same sealed
+continuation, original expiry and native idempotency key, not an unconfirmed
+Create whose preflight could issue another challenge. The recorded exact human
+decision remains mandatory; no first-time automatic confirmation is introduced.
+
 Ordinary record creation persists a caller/team/authority/object-scoped draft
 before sending. Its attempt holds the original authority version, schema
 version, values and UUID idempotency key. Cache-only authority revision changes

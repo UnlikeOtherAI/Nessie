@@ -1,6 +1,16 @@
 import type { CommsCrmAuthority } from '@prisma/client'
-import type { CrmFieldDefinition } from '@nessie/schemas'
+import type { CrmField, CrmFieldDefinition } from '@nessie/schemas'
 import { readProfileMapping } from './access.js'
+import { openingHoursJsonSchemaMatches } from './profile-definitions.js'
+
+/** Reconcile a late accepted definition without redefining or adopting an unrelated existing field. */
+export const openingHoursDefinitionMatches = (existing: CrmField, requested: CrmFieldDefinition): boolean =>
+  requested.type === 'hours' && ['json', 'hours'].includes(existing.type)
+  && existing.key === requested.key && existing.label === requested.label
+  && existing.description === requested.description && existing.multiple === requested.multiple
+  && existing.custom && existing.archivable && !existing.required && !existing.hasDefault
+  && existing.config?.nativeWritable === true && existing.config?.nativeUnique !== true
+  && openingHoursJsonSchemaMatches(existing.config?.schema)
 
 /** Product field presentation is committed only after the corresponding native definition succeeds. */
 export const fieldPresentationAfterMutation = (authority: CommsCrmAuthority, provider: 'deepcrm' | 'hubspot',

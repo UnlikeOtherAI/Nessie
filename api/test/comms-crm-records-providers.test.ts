@@ -7,6 +7,7 @@ import { crmEmailHasGlobalUniqueness } from '../src/services/comms/crm-records/s
 import { createHubSpotRecordProvider } from '../src/services/comms/crm-records/hubspot.js'
 import { validateCrmValues } from '../src/services/comms/crm-records/provider.js'
 import { CustomerProviderError } from '@nessie/team-admin'
+import { clientOpeningHoursJsonSchema } from '../src/services/comms/crm-records/profile-definitions.js'
 
 const ok = (structuredContent: unknown): McpToolResult => ({ content: [], structuredContent })
 
@@ -78,6 +79,24 @@ test('a lost native create response reconciles with exactly the same idempotency
   assert.equal(attempts.length, 2)
   assert.deepEqual(attempts[0], attempts[1])
   assert.equal(attempts[0]?.idempotency_key, 'same-attempt-key')
+})
+
+test('JSONB object-key order preserves exact typed Hours while a changed contract stays JSON', async () => {
+  const reverseKeys = (value: unknown): unknown => Array.isArray(value) ? value.map(reverseKeys)
+    : value !== null && typeof value === 'object' ? Object.fromEntries(Object.entries(value).reverse()
+      .map(([key, item]) => [key, reverseKeys(item)])) : value
+  const shaped = schema()
+  const config = { schema: reverseKeys(clientOpeningHoursJsonSchema()) }
+  shaped.attributes.push(attribute('opening_hours', 'json', { config }))
+  const provider = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+    presentations: [{ objectId: shaped.id, fieldKey: 'opening_hours', type: 'hours', multiple: false,
+      model: 'opening_hours' }], call: async () => ok(shaped) })
+  assert.equal((await provider.schema()).fields.find(item => item.key === 'opening_hours')?.type, 'hours')
+  const changed = createDeepCrmRecordProvider({ objectType: 'company', protectedFields: [],
+    presentations: [{ objectId: shaped.id, fieldKey: 'opening_hours', type: 'hours', multiple: false,
+      model: 'opening_hours' }], call: async () => ok({ ...shaped, attributes: [attribute('name'),
+      attribute('opening_hours', 'json', { config: { schema: { type: 'object', additionalProperties: true } } })] }) })
+  assert.equal((await changed.schema()).fields.find(item => item.key === 'opening_hours')?.type, 'json')
 })
 
 test('DeepCRM email absence needs a native unique field across hidden record ACLs', async () => {

@@ -25,7 +25,7 @@ type Deps = {
 
 /** A sealed exact human continuation keeps its native protocol; a known create tolerates only cache revision drift. */
 export const createCrmConfirmation = (deps: Deps) => async (
-  actor: AuthorizedActionContext, scope: CrmScope, continuation: string,
+  actor: AuthorizedActionContext, scope: CrmScope, continuation: string, heldAuthority?: CommsCrmAuthority,
 ): Promise<CrmMutationResult> => {
   let pending: CrmConfirmation
   try { pending = readCrmConfirmation(deps.encryptionKeyRing, continuation) }
@@ -78,9 +78,7 @@ export const createCrmConfirmation = (deps: Deps) => async (
     }))
   }
   if (!pending.createAttemptId) return deps.locked(actor, scope, pending.authorityVersion, perform)
-  return withCustomerAuthorityLock(deps.prisma, { organizationId: actor.tenant.organizationId, teamId: scope.teamId },
-    async () => {
-      const authority = await deps.authorityFor(actor, scope)
+  const continueKnownCreate = async (authority: CommsCrmAuthority): Promise<CrmMutationResult> => {
       const receipt = await deps.prisma.commsCrmCreateAttempt.findFirst({ where: { id: pending.createAttemptId,
         organizationId: actor.tenant.organizationId, teamId: scope.teamId, actorId: actor.actor.actorId } })
       const schema = await deps.schemaFor(actor, scope, authority)
@@ -103,5 +101,9 @@ export const createCrmConfirmation = (deps: Deps) => async (
       if (!['pending', 'confirming', 'awaiting_human'].includes(receipt.state))
         throw new CrmRecordError(409, 'CRM_CONFIRMATION_INVALID')
       return perform(authority)
-    }, { timeout: 65000 })
+  }
+  // Only the service's exact-attempt path supplies an authority whose team lock it already holds.
+  if (heldAuthority) return continueKnownCreate(heldAuthority)
+  return withCustomerAuthorityLock(deps.prisma, { organizationId: actor.tenant.organizationId, teamId: scope.teamId },
+    async () => continueKnownCreate(await deps.authorityFor(actor, scope)), { timeout: 65000 })
 }

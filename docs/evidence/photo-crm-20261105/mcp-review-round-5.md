@@ -43,6 +43,24 @@ Hours definition and successful confirmed presentation. The focused gate owns
 these cases; syntax/diff checks pass, execution awaits coordinator verification.
 The two reviewer-owned tool files were normalized to LF as requested.
 
+Follow-up review corrected confirming-state Retry to use the recorded exact
+human continuation instead of unconfirmed Create. Its regression models a
+provider that always challenges unconfirmed calls, commits the first Confirm
+and loses that response: recovery must use the identical continuation, retain
+one challenge and one record. Exact deployed DeepCRM SHA `4b36421288493df4f262519a8b98df1cc651feba`
+was also read: standard `crm_record_create` directly calls the record service,
+without structural confirmation/`withApproval`; record authorization precedes
+key replay. The regression therefore does not invent a claim that today's
+standard company create elicits a confirmation.
+
+A separate direct photo blocker was found: JSON.stringify-based Hours-schema
+comparison depended on object-key order although native JSONB reorders keys.
+Typed Hours now recognizes the exact canonical JSON contract regardless of key
+order; changed schemas stay JSON. A late accepted native definition can finish
+its product presentation after a fresh reviewed schema read only when all
+relevant native field identity/definition facts exactly match. A conflicting
+existing field refuses and the native definition is never issued twice.
+
 ## Remaining round 5 work
 
 The approved primary exact-write proof can now be applied to bounded PA
