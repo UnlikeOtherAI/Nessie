@@ -1,0 +1,132 @@
+documentType: page
+specVersion: "1.1"
+id: m_agent_tags
+page:
+  id: m_agent_tags
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_18085
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_18083
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_tags
+            - id: icon_18084
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_18082
+              component: heading
+              props:
+                text: CFO · organise tags
+                level: 1
+              size:
+                width: 180
+        - id: divider_18088
+          component: divider
+          props: {}
+        - id: paragraph_3129
+          component: paragraph
+          props:
+            text: >-
+              Studio tags: November and Business travel. Proposed rename: Business travel → Work travel. Show
+              affected transactions before applying; amounts and categories do not change.
+        - id: table_3130
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: section_18092
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_18089
+                  component: paragraph
+                  props:
+                    text: "Record: Eurotrain ET-432"
+                - id: paragraph_18090
+                  component: paragraph
+                  props:
+                    text: "Current tag: Business travel"
+                - id: paragraph_18091
+                  component: paragraph
+                  props:
+                    text: "Proposed tag: Work travel"
+        - id: button_3131
+          component: button
+          props:
+            label: Keep current tags
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_tags
+        - id: button_3132
+          component: button
+          props:
+            label: Apply reviewed tag rename
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_tags_saved
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_18093
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_18094
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_18095
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu

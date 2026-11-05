@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4167
+        - id: row_4841
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4165
+            - id: button_4839
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: duplicates
-            - id: icon_4166
+            - id: icon_4840
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4164
+            - id: heading_4838
               component: heading
               props:
                 text: Duplicate decisions
                 level: 1
-            - id: button_4163
+            - id: button_4837
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_duplicate_history
-        - id: divider_4181
+        - id: divider_4855
           component: divider
           props: {}
-        - id: split_4180
+        - id: split_4854
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4179
+            - id: stack_4853
               component: stack
               props:
                 gap: 20
@@ -137,7 +137,7 @@ page:
                             - id: text_501
                               component: text
                               props:
-                                text: Cafe purchases · kept separate
+                                text: OfficeLab · original duplicate comparison
                             - id: text_502
                               component: text
                               props:
@@ -151,7 +151,11 @@ page:
                           component: icon
                           props:
                             name: chevron-right
-            - id: section_4178
+                - id: paragraph_3070
+                  component: paragraph
+                  props:
+                    text: OfficeLab · original duplicate comparison
+            - id: section_4852
               component: section
               props: {}
               surface: false
@@ -172,44 +176,44 @@ page:
                   sizeKey: help_size_duplicate_history
                   collapsedKey: help_duplicate_history
               children:
-                - id: heading_4168
+                - id: heading_4842
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4169
+                - id: paragraph_4843
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_4170
+                - id: paragraph_4844
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_4171
+                - id: paragraph_4845
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_4172
+                - id: paragraph_4846
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_4173
+                - id: paragraph_4847
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_4174
+                - id: divider_4848
                   component: divider
                   props: {}
-                - id: heading_4175
+                - id: heading_4849
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4176
+                - id: paragraph_4850
                   component: paragraph
                   props:
                     text: Duplicate decisions
-                - id: button_4162
+                - id: button_4836
                   component: button
                   props:
                     label: Ask agent
@@ -220,9 +224,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Duplicate decisions · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Duplicate decisions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4177
+                - id: button_4851
                   component: button
                   props:
                     label: Close panel
@@ -236,13 +252,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4182
+        - id: text_4856
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_4857
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4183
+        - id: nav_4858
           component: nav
           props:
             items:
@@ -268,7 +295,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4184
+        - id: nav_4859
           component: nav
           props:
             items:

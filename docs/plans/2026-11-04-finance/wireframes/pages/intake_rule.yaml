@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6132
+        - id: row_6920
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6130
+            - id: button_6918
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: intake
-            - id: icon_6131
+            - id: icon_6919
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6129
+            - id: heading_6917
               component: heading
               props:
                 text: Receipt forwarding rule
                 level: 1
-            - id: button_6128
+            - id: button_6916
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_intake_rule
-        - id: divider_6139
+        - id: divider_6927
           component: divider
           props: {}
-        - id: split_6138
+        - id: split_6926
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6137
+            - id: stack_6925
               component: stack
               props:
                 gap: 20
@@ -126,7 +126,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: connections
-            - id: section_6136
+            - id: section_6924
               component: section
               props: {}
               surface: false
@@ -147,16 +147,16 @@ page:
                   sizeKey: help_size_intake_rule
                   collapsedKey: help_intake_rule
               children:
-                - id: heading_6133
+                - id: heading_6921
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6134
+                - id: paragraph_6922
                   component: paragraph
                   props:
                     text: Receipt forwarding rule
-                - id: button_6127
+                - id: button_6915
                   component: button
                   props:
                     label: Ask agent
@@ -167,9 +167,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Receipt forwarding rule · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Receipt forwarding rule · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6135
+                - id: button_6923
                   component: button
                   props:
                     label: Close panel
@@ -183,13 +195,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6140
+        - id: text_6928
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_6929
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6141
+        - id: nav_6930
           component: nav
           props:
             items:
@@ -215,7 +238,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6142
+        - id: nav_6931
           component: nav
           props:
             items:

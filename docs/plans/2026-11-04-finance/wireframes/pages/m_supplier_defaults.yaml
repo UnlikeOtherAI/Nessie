@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10620
+        - id: row_13946
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10618
+            - id: button_13944
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier
-            - id: icon_10619
+            - id: icon_13945
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10617
+            - id: heading_13943
               component: heading
               props:
                 text: OfficeLab · defaults
                 level: 1
               size:
                 width: 180
-            - id: button_10616
+            - id: button_13942
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10625
+        - id: divider_13951
           component: divider
           props: {}
         - id: tab_bar_1121
@@ -130,10 +130,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10626
+        - id: text_13952
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_13953
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_13954
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -144,16 +166,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10621
+        - id: heading_13947
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10622
+        - id: paragraph_13948
           component: paragraph
           props:
             text: OfficeLab · defaults
-        - id: button_10615
+        - id: button_13941
           component: button
           props:
             label: Ask agent
@@ -166,7 +188,7 @@ page:
               value: OfficeLab · defaults · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10623
+        - id: button_13949
           component: button
           props:
             label: Close panel

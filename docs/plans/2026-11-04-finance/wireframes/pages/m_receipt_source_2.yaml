@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9517
+        - id: row_12680
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9515
+            - id: button_12678
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_source
-            - id: icon_9516
+            - id: icon_12679
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9514
+            - id: heading_12677
               component: heading
               props:
                 text: Original receipt · page 2
                 level: 1
               size:
                 width: 180
-            - id: button_9512
+            - id: button_12675
               component: button
               props:
                 label: Ask agent
@@ -59,9 +59,21 @@ page:
                   scope: app
                   stateKey: finance_context
                   value: Original receipt · page 2 · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Ask agent
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Original receipt · page 2 · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-        - id: divider_9529
+        - id: divider_12692
           component: divider
           props: {}
         - id: image_451
@@ -94,10 +106,41 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
+        - id: button_3074
+          component: button
+          props:
+            label: Download original
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_receipt_source_2_download
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9530
+        - id: text_12693
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_12694
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_12695
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu

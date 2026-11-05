@@ -19,74 +19,167 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6903
+        - id: row_7744
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6901
+            - id: button_7742
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: "{{appState.finance_actor}} · conversation · Studio team"
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Back
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_6902
+            - id: icon_7743
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6900
+            - id: heading_7741
               component: heading
               props:
-                text: CFO · request received
+                text: "{{appState.finance_actor}} · conversation"
                 level: 1
-        - id: divider_6906
+              stateBindings:
+                text: "{{appState.finance_actor}} · conversation"
+        - id: divider_7747
           component: divider
           props: {}
-        - id: text_1907
-          component: text
+        - id: paragraph_3112
+          component: paragraph
           props:
             text: "{{appState.finance_context}}"
           stateBindings:
             text: "{{appState.finance_context}}"
-        - id: paragraph_1908
+        - id: paragraph_3113
           component: paragraph
           props:
-            text: >-
-              Your message stays in this conversation with the current team and record selection. In
-              production the agent responds to your request; this prototype shows the representative review,
-              file and chart paths below.
-        - id: row_1913
-          component: row
+            text: Your request remains attached to this record or selection in the current team.
+        - id: paragraph_3114
+          component: paragraph
           props:
+            text: "Requested action: {{appState.finance_task}}"
+          stateBindings:
+            text: "Requested action: {{appState.finance_task}}"
+        - id: button_3116
+          component: button
+          props:
+            label: Continue conversation
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: "{{appState.finance_actor}} · conversation · Studio team"
+            - type: set_state
+              scope: app
+              stateKey: finance_task
+              value: Continue conversation
+            - type: set_state
+              scope: app
+              stateKey: finance_actor
+              value: CFO
+            - type: navigation
+              targetRoute: agent_request
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: finance_actor
+              equals: CFO
+        - id: button_3117
+          component: button
+          props:
+            label: Continue conversation
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: agent_personal
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: finance_actor
+              equals: Personal assistant
+        - id: divider_7748
+          component: divider
+          props: {}
+        - id: section_7752
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
             gap: 12
-            wrap: true
-            align: center
           children:
-            - id: button_1912
+            - id: button_7749
               component: button
               props:
-                label: Back to message
-                variant: secondary
+                label: Receipt-category proposal for three selected receipts
+                variant: link
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: agent_request
+                  targetRoute: agent_review
+            - id: button_7750
+              component: button
+              props:
+                label: File request for ready receipts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_export
+            - id: button_7751
+              component: button
+              props:
+                label: Custom chart request
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_chart
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6907
+        - id: text_7753
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_7754
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6908
+        - id: nav_7755
           component: nav
           props:
             items:
@@ -112,7 +205,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6909
+        - id: nav_7756
           component: nav
           props:
             items:

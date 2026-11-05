@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9649
+        - id: row_12826
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9647
+            - id: button_12824
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicates
-            - id: icon_9648
+            - id: icon_12825
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9646
+            - id: heading_12823
               component: heading
               props:
                 text: Duplicate decisions
                 level: 1
               size:
                 width: 180
-            - id: button_9645
+            - id: button_12822
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9661
+        - id: divider_12838
           component: divider
           props: {}
         - id: section_507
@@ -135,7 +135,7 @@ page:
                     - id: text_501
                       component: text
                       props:
-                        text: Cafe purchases · kept separate
+                        text: OfficeLab · original duplicate comparison
                     - id: text_502
                       component: text
                       props:
@@ -155,13 +155,39 @@ page:
                   size:
                     width: 16
                     minWidth: 16
+        - id: paragraph_3070
+          component: paragraph
+          props:
+            text: OfficeLab · original duplicate comparison
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9662
+        - id: text_12839
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_12840
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_12841
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -172,44 +198,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_9650
+        - id: heading_12827
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9651
+        - id: paragraph_12828
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_9652
+        - id: paragraph_12829
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_9653
+        - id: paragraph_12830
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_9654
+        - id: paragraph_12831
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_9655
+        - id: paragraph_12832
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_9656
+        - id: divider_12833
           component: divider
           props: {}
-        - id: heading_9657
+        - id: heading_12834
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9658
+        - id: paragraph_12835
           component: paragraph
           props:
             text: Duplicate decisions
-        - id: button_9644
+        - id: button_12821
           component: button
           props:
             label: Ask agent
@@ -222,7 +248,7 @@ page:
               value: Duplicate decisions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9659
+        - id: button_12836
           component: button
           props:
             label: Close panel

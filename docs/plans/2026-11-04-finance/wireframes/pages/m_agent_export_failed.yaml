@@ -20,35 +20,47 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11560
+        - id: row_15078
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11558
+            - id: button_15076
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: File creation needs attention · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Back
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_11559
+            - id: icon_15077
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11557
+            - id: heading_15075
               component: heading
               props:
                 text: File creation needs attention
                 level: 1
               size:
                 width: 180
-        - id: divider_11563
+        - id: divider_15081
           component: divider
           props: {}
         - id: alert_1703
@@ -90,7 +102,29 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11564
+        - id: text_15082
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_15083
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_15084
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu

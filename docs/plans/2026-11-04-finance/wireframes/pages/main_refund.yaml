@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6665
+        - id: row_7492
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6663
+            - id: button_7490
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account
-            - id: icon_6664
+            - id: icon_7491
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6662
+            - id: heading_7489
               component: heading
               props:
                 text: Paper Depot refund · £24.60
                 level: 1
-            - id: button_6661
+            - id: button_7488
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_main_refund
-        - id: divider_6672
+        - id: divider_7499
           component: divider
           props: {}
-        - id: split_6671
+        - id: split_7498
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6670
+            - id: stack_7497
               component: stack
               props:
                 gap: 20
@@ -87,7 +87,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: reconcile_match
-            - id: section_6669
+            - id: section_7496
               component: section
               props: {}
               surface: false
@@ -108,16 +108,16 @@ page:
                   sizeKey: help_size_main_refund
                   collapsedKey: help_main_refund
               children:
-                - id: heading_6666
+                - id: heading_7493
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6667
+                - id: paragraph_7494
                   component: paragraph
                   props:
                     text: Paper Depot refund · £24.60
-                - id: button_6660
+                - id: button_7487
                   component: button
                   props:
                     label: Ask agent
@@ -128,9 +128,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Paper Depot refund · £24.60 · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Paper Depot refund · £24.60 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6668
+                - id: button_7495
                   component: button
                   props:
                     label: Close panel
@@ -144,13 +156,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6673
+        - id: text_7500
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_7501
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6674
+        - id: nav_7502
           component: nav
           props:
             items:
@@ -176,7 +199,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6675
+        - id: nav_7503
           component: nav
           props:
             items:

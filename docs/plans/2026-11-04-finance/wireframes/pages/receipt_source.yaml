@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3988
+        - id: row_4654
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3986
+            - id: button_4652
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_3987
+            - id: icon_4653
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3985
+            - id: heading_4651
               component: heading
               props:
                 text: Original receipt
                 level: 1
-            - id: button_3983
+            - id: button_4649
               component: button
               props:
                 label: Ask agent
@@ -56,9 +56,21 @@ page:
                   scope: app
                   stateKey: finance_context
                   value: Original receipt · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Ask agent
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Original receipt · Studio team
                 - type: navigation
                   targetRoute: agent_request
-        - id: divider_4000
+        - id: divider_4666
           component: divider
           props: {}
         - id: paragraph_446
@@ -96,16 +108,36 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
+        - id: button_3071
+          component: button
+          props:
+            label: Download original
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: receipt_source_download
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4001
+        - id: text_4667
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_4668
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4002
+        - id: nav_4669
           component: nav
           props:
             items:
@@ -131,7 +163,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4003
+        - id: nav_4670
           component: nav
           props:
             items:

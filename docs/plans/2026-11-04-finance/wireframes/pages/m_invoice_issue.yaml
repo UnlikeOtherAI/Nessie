@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10382
+        - id: row_13661
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10380
+            - id: button_13659
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_draft
-            - id: icon_10381
+            - id: icon_13660
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10379
+            - id: heading_13658
               component: heading
               props:
                 text: Issue INV-015?
                 level: 1
               size:
                 width: 180
-            - id: button_10378
+            - id: button_13657
               component: button
               props:
                 label: Help / chat
@@ -57,13 +57,68 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10390
+        - id: divider_13669
           component: divider
           props: {}
         - id: paragraph_967
           component: paragraph
           props:
             text: Oak & Co · £600.00 GBP · due 18 November 2026
+        - id: table_3379
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: section_13674
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_13670
+                  component: paragraph
+                  props:
+                    text: "Line: Design services"
+                - id: paragraph_13671
+                  component: paragraph
+                  props:
+                    text: "Net: £450.00"
+                - id: paragraph_13672
+                  component: paragraph
+                  props:
+                    text: "VAT: £90.00"
+                - id: paragraph_13673
+                  component: paragraph
+                  props:
+                    text: "Total: £540.00"
+            - id: section_13679
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_13675
+                  component: paragraph
+                  props:
+                    text: "Line: Printed handbook"
+                - id: paragraph_13676
+                  component: paragraph
+                  props:
+                    text: "Net: £60.00"
+                - id: paragraph_13677
+                  component: paragraph
+                  props:
+                    text: "VAT: £0.00"
+                - id: paragraph_13678
+                  component: paragraph
+                  props:
+                    text: "Total: £60.00"
         - id: alert_968
           component: alert
           props:
@@ -102,13 +157,41 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_draft
+        - id: paragraph_3380
+          component: paragraph
+          props:
+            text: >-
+              Invoice line basis: £510.00 net + £90.00 VAT = £600.00 GBP. Both lines remain on the issued
+              document and its PDF.
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10391
+        - id: text_13680
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_13681
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_13682
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -119,31 +202,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10383
+        - id: heading_13662
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10384
+        - id: paragraph_13663
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_10385
+        - id: divider_13664
           component: divider
           props: {}
-        - id: heading_10386
+        - id: heading_13665
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10387
+        - id: paragraph_13666
           component: paragraph
           props:
             text: Issue INV-015?
-        - id: button_10377
+        - id: button_13656
           component: button
           props:
             label: Ask agent
@@ -156,7 +239,7 @@ page:
               value: Issue INV-015? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10388
+        - id: button_13667
           component: button
           props:
             label: Close panel

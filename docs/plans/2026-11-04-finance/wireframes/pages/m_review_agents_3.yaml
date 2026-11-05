@@ -1,0 +1,125 @@
+documentType: page
+specVersion: "1.1"
+id: m_review_agents_3
+page:
+  id: m_review_agents_3
+  template: review_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_19568
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_19566
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_review_map
+            - id: icon_19567
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_19565
+              component: heading
+              props:
+                text: Agents · review 3
+                level: 1
+              size:
+                width: 180
+        - id: divider_19571
+          component: divider
+          props: {}
+        - id: button_3873
+          component: button
+          props:
+            label: CFO · organise tags
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_tags
+        - id: button_3874
+          component: button
+          props:
+            label: CFO · review four documents
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_review_queue
+        - id: button_3875
+          component: button
+          props:
+            label: Check invoice delivery
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_invoice_delivery_uncertain
+        - id: button_3876
+          component: button
+          props:
+            label: Check reminder delivery
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_reminder_uncertain
+        - id: button_3877
+          component: button
+          props:
+            label: Check Xero draft
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_xero_delivery_uncertain
+        - id: button_3878
+          component: button
+          props:
+            label: Invoice email not sent
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_invoice_delivery_failed
+        - id: button_3879
+          component: button
+          props:
+            label: Reminder not sent
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_reminder_failed
+        - id: button_3880
+          component: button
+          props:
+            label: Xero draft not created
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_xero_delivery_failed

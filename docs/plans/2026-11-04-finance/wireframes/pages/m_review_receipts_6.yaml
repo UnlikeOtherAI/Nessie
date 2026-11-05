@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13551
+        - id: row_19289
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13549
+            - id: button_19287
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_13550
+            - id: icon_19288
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13548
+            - id: heading_19286
               component: heading
               props:
                 text: Receipts · review 6
                 level: 1
               size:
                 width: 180
-        - id: divider_13554
+        - id: divider_19292
           component: divider
           props: {}
-        - id: button_3010
+        - id: button_3506
           component: button
           props:
             label: Studio internet · SI-028
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_internet_review
-        - id: button_3011
+        - id: button_3507
           component: button
           props:
             label: Studio internet · SI-028
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_internet_ready
-        - id: button_3012
+        - id: button_3508
           component: button
           props:
             label: OfficeLab · Xero draft created
@@ -78,3 +78,84 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_receipt_xero_sent
+        - id: button_3509
+          component: button
+          props:
+            label: OL-1082 · original · view only
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_readonly_source
+        - id: button_3510
+          component: button
+          props:
+            label: OL-1082 · original · page 2
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_readonly_source_2
+        - id: button_3511
+          component: button
+          props:
+            label: OfficeLab.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_readonly_source_download
+        - id: button_3512
+          component: button
+          props:
+            label: OfficeLab.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_readonly_source_2_download
+        - id: button_3513
+          component: button
+          props:
+            label: OfficeLab · original
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_linked_receipt_source
+        - id: button_3514
+          component: button
+          props:
+            label: OfficeLab · original · page 2
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_linked_receipt_source_2
+        - id: button_3515
+          component: button
+          props:
+            label: Edit OfficeLab · OL-1082
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_linked_receipt_edit
+        - id: button_3516
+          component: button
+          props:
+            label: Original · CN-1082
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_credit_note_source
+        - id: button_3517
+          component: button
+          props:
+            label: CN-1082.pdf
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_credit_note_download

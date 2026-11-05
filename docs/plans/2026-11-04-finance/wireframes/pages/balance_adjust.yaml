@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4748
+        - id: row_5454
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4746
+            - id: button_5452
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_edit
-            - id: icon_4747
+            - id: icon_5453
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4745
+            - id: heading_5451
               component: heading
               props:
                 text: Adjust recorded balance
                 level: 1
-            - id: button_4744
+            - id: button_5450
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_balance_adjust
-        - id: divider_4755
+        - id: divider_5461
           component: divider
           props: {}
-        - id: split_4754
+        - id: split_5460
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4753
+            - id: stack_5459
               component: stack
               props:
                 gap: 20
@@ -115,7 +115,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: account
-            - id: section_4752
+            - id: section_5458
               component: section
               props: {}
               surface: false
@@ -136,16 +136,16 @@ page:
                   sizeKey: help_size_balance_adjust
                   collapsedKey: help_balance_adjust
               children:
-                - id: heading_4749
+                - id: heading_5455
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4750
+                - id: paragraph_5456
                   component: paragraph
                   props:
                     text: Adjust recorded balance
-                - id: button_4743
+                - id: button_5449
                   component: button
                   props:
                     label: Ask agent
@@ -156,9 +156,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Adjust recorded balance · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Adjust recorded balance · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4751
+                - id: button_5457
                   component: button
                   props:
                     label: Close panel
@@ -172,13 +184,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4756
+        - id: text_5462
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_5463
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4757
+        - id: nav_5464
           component: nav
           props:
             items:
@@ -204,7 +227,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4758
+        - id: nav_5465
           component: nav
           props:
             items:

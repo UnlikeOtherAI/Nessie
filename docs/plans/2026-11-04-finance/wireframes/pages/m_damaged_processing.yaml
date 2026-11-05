@@ -1,0 +1,170 @@
+documentType: page
+specVersion: "1.1"
+id: m_damaged_processing
+page:
+  id: m_damaged_processing
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_17473
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_17471
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_failed
+            - id: icon_17472
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_17470
+              component: heading
+              props:
+                text: Damaged_scan.pdf · processing
+                level: 1
+              size:
+                width: 180
+            - id: button_17469
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_17478
+          component: divider
+          props: {}
+        - id: badge_2971
+          component: badge
+          props:
+            text: Processing
+            variant: outline
+        - id: paragraph_2972
+          component: paragraph
+          props:
+            text: >-
+              The original Damaged_scan.pdf remains attached to this same document. Retry has not created a
+              second receipt.
+        - id: button_2973
+          component: button
+          props:
+            label: Enter details manually
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_damaged_manual
+        - id: button_2974
+          component: button
+          props:
+            label: Check processing outcome
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_damaged_review
+        - id: button_2975
+          component: button
+          props:
+            label: Replace this original
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_damaged_replace
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_17479
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_17480
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_17481
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_17474
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_17475
+          component: paragraph
+          props:
+            text: Damaged_scan.pdf
+        - id: button_17468
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Damaged_scan.pdf · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_17476
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7217
+        - id: row_8080
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7215
+            - id: button_8078
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_7216
+            - id: icon_8079
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7214
+            - id: heading_8077
               component: heading
               props:
                 text: Kuwait Supplies · amount review
                 level: 1
-            - id: button_7213
+            - id: button_8076
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_kwd
-        - id: divider_7231
+        - id: divider_8094
           component: divider
           props: {}
-        - id: split_7230
+        - id: split_8093
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7229
+            - id: stack_8092
               component: stack
               props:
                 gap: 20
@@ -107,7 +107,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_kwd_ready
-            - id: section_7228
+            - id: section_8091
               component: section
               props: {}
               surface: false
@@ -128,44 +128,44 @@ page:
                   sizeKey: help_size_receipt_kwd
                   collapsedKey: help_receipt_kwd
               children:
-                - id: heading_7218
+                - id: heading_8081
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_7219
+                - id: paragraph_8082
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_7220
+                - id: paragraph_8083
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_7221
+                - id: paragraph_8084
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_7222
+                - id: paragraph_8085
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_7223
+                - id: paragraph_8086
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_7224
+                - id: divider_8087
                   component: divider
                   props: {}
-                - id: heading_7225
+                - id: heading_8088
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7226
+                - id: paragraph_8089
                   component: paragraph
                   props:
                     text: Kuwait Supplies · amount review
-                - id: button_7212
+                - id: button_8075
                   component: button
                   props:
                     label: Ask agent
@@ -176,9 +176,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Kuwait Supplies · amount review · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Kuwait Supplies · amount review · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7227
+                - id: button_8090
                   component: button
                   props:
                     label: Close panel
@@ -189,10 +201,10 @@ page:
                       scope: app
                       stateKey: help_receipt_kwd
                       value: true
-        - id: divider_7232
+        - id: divider_8095
           component: divider
           props: {}
-        - id: section_7234
+        - id: section_8097
           component: section
           props:
             title: "Prototype only: show another state"
@@ -201,7 +213,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_7233
+            - id: button_8096
               component: button
               props:
                 label: Invalid precision
@@ -213,13 +225,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7235
+        - id: text_8098
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_8099
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7236
+        - id: nav_8100
           component: nav
           props:
             items:
@@ -245,7 +268,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7237
+        - id: nav_8101
           component: nav
           props:
             items:

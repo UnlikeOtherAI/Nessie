@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11463
+        - id: row_14967
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11461
+            - id: button_14965
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_bulk
-            - id: icon_11462
+            - id: icon_14966
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11460
+            - id: heading_14964
               component: heading
               props:
                 text: Review receipt suggestions
                 level: 1
               size:
                 width: 180
-        - id: divider_11466
+        - id: divider_14970
           component: divider
           props: {}
         - id: paragraph_1654
@@ -75,7 +75,7 @@ page:
               props:
                 gap: 16
               children:
-                - id: section_11470
+                - id: section_14974
                   component: section
                   props:
                     title: ""
@@ -84,19 +84,19 @@ page:
                     type: stack
                     gap: 12
                   children:
-                    - id: paragraph_11467
+                    - id: paragraph_14971
                       component: paragraph
                       props:
                         text: "Receipt: OfficeLab"
-                    - id: paragraph_11468
+                    - id: paragraph_14972
                       component: paragraph
                       props:
                         text: "Current: Uncategorised"
-                    - id: paragraph_11469
+                    - id: paragraph_14973
                       component: paragraph
                       props:
                         text: "Proposed: Office supplies"
-                - id: section_11474
+                - id: section_14978
                   component: section
                   props:
                     title: ""
@@ -105,15 +105,15 @@ page:
                     type: stack
                     gap: 12
                   children:
-                    - id: paragraph_11471
+                    - id: paragraph_14975
                       component: paragraph
                       props:
                         text: "Receipt: Eurotrain"
-                    - id: paragraph_11472
+                    - id: paragraph_14976
                       component: paragraph
                       props:
                         text: "Current: Uncategorised"
-                    - id: paragraph_11473
+                    - id: paragraph_14977
                       component: paragraph
                       props:
                         text: "Proposed: Travel"
@@ -144,6 +144,18 @@ page:
                 variant: secondary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Review receipt suggestions · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Change the request
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
                 - type: navigation
                   targetRoute: m_agent_request
             - id: button_1661
@@ -158,7 +170,29 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11475
+        - id: text_14979
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_14980
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_14981
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu

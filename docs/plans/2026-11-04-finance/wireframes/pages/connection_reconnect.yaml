@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6212
+        - id: row_7005
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6210
+            - id: button_7003
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: connections
-            - id: icon_6211
+            - id: icon_7004
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6209
+            - id: heading_7002
               component: heading
               props:
                 text: Reconnect Studio mailbox
                 level: 1
-            - id: button_6208
+            - id: button_7001
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_connection_reconnect
-        - id: divider_6219
+        - id: divider_7012
           component: divider
           props: {}
-        - id: split_6218
+        - id: split_7011
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6217
+            - id: stack_7010
               component: stack
               props:
                 gap: 20
@@ -100,7 +100,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: preferences
-            - id: section_6216
+            - id: section_7009
               component: section
               props: {}
               surface: false
@@ -121,16 +121,16 @@ page:
                   sizeKey: help_size_connection_reconnect
                   collapsedKey: help_connection_reconnect
               children:
-                - id: heading_6213
+                - id: heading_7006
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6214
+                - id: paragraph_7007
                   component: paragraph
                   props:
                     text: Reconnect Studio mailbox
-                - id: button_6207
+                - id: button_7000
                   component: button
                   props:
                     label: Ask agent
@@ -141,9 +141,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Reconnect Studio mailbox · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Reconnect Studio mailbox · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6215
+                - id: button_7008
                   component: button
                   props:
                     label: Close panel
@@ -157,13 +169,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6220
+        - id: text_7013
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_7014
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6221
+        - id: nav_7015
           component: nav
           props:
             items:
@@ -189,7 +212,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6222
+        - id: nav_7016
           component: nav
           props:
             items:

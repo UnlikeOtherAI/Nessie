@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4716
+        - id: row_5420
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4714
+            - id: button_5418
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts
-            - id: icon_4715
+            - id: icon_5419
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4713
+            - id: heading_5417
               component: heading
               props:
                 text: Archived accounts
                 level: 1
-            - id: button_4712
+            - id: button_5416
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_accounts_archived
-        - id: divider_4723
+        - id: divider_5427
           component: divider
           props: {}
-        - id: split_4722
+        - id: split_5426
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4721
+            - id: stack_5425
               component: stack
               props:
                 gap: 20
@@ -142,7 +142,7 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_4720
+            - id: section_5424
               component: section
               props: {}
               surface: false
@@ -163,16 +163,16 @@ page:
                   sizeKey: help_size_accounts_archived
                   collapsedKey: help_accounts_archived
               children:
-                - id: heading_4717
+                - id: heading_5421
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4718
+                - id: paragraph_5422
                   component: paragraph
                   props:
                     text: Archived accounts
-                - id: button_4711
+                - id: button_5415
                   component: button
                   props:
                     label: Ask agent
@@ -183,9 +183,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Archived accounts · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Archived accounts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4719
+                - id: button_5423
                   component: button
                   props:
                     label: Close panel
@@ -199,13 +211,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4724
+        - id: text_5428
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_5429
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_4725
+        - id: nav_5430
           component: nav
           props:
             items:
@@ -231,7 +254,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4726
+        - id: nav_5431
           component: nav
           props:
             items:

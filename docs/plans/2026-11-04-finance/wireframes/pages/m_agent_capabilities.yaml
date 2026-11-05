@@ -20,35 +20,47 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11453
+        - id: row_14955
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11451
+            - id: button_14953
               component: button
               props:
                 label: Back
                 variant: ghost
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: What the agent can do · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Back
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_11452
+            - id: icon_14954
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11450
+            - id: heading_14952
               component: heading
               props:
                 text: What the agent can do
                 level: 1
               size:
                 width: 180
-        - id: divider_11456
+        - id: divider_14958
           component: divider
           props: {}
         - id: paragraph_1621
@@ -117,6 +129,18 @@ page:
                 padding: 14
                 align: center
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: What the agent can do · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Ask about this page
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
                 - type: navigation
                   targetRoute: m_agent_request
               children:
@@ -160,6 +184,18 @@ page:
                 padding: 14
                 align: center
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: What the agent can do · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Ask about this page
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
                 - type: navigation
                   targetRoute: m_agent_request
               children:
@@ -248,6 +284,18 @@ page:
                 padding: 14
                 align: center
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: What the agent can do · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Ask about this page
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
                 - type: navigation
                   targetRoute: m_agent_request
               children:
@@ -288,7 +336,29 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11457
+        - id: text_14959
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_14960
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_14961
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu

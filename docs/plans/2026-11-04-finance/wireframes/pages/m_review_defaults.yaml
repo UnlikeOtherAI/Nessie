@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11297
+        - id: row_14769
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11295
+            - id: button_14767
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_11296
+            - id: icon_14768
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11294
+            - id: heading_14766
               component: heading
               props:
                 text: Receipt review defaults
                 level: 1
               size:
                 width: 180
-            - id: button_11293
+            - id: button_14765
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11302
+        - id: divider_14774
           component: divider
           props: {}
         - id: checkbox_1527
@@ -102,10 +102,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11303
+        - id: text_14775
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_14776
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_14777
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -116,16 +138,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11298
+        - id: heading_14770
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11299
+        - id: paragraph_14771
           component: paragraph
           props:
             text: Receipt review defaults
-        - id: button_11292
+        - id: button_14764
           component: button
           props:
             label: Ask agent
@@ -138,7 +160,7 @@ page:
               value: Receipt review defaults · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11300
+        - id: button_14772
           component: button
           props:
             label: Close panel

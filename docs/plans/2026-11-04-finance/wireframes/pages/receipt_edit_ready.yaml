@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3802
+        - id: row_4459
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3800
+            - id: button_4457
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_ready_unlinked
-            - id: icon_3801
+            - id: icon_4458
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3799
+            - id: heading_4456
               component: heading
               props:
                 text: Edit reviewed receipt
                 level: 1
-            - id: button_3798
+            - id: button_4455
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_edit_ready
-        - id: divider_3816
+        - id: divider_4473
           component: divider
           props: {}
-        - id: split_3815
+        - id: split_4472
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3814
+            - id: stack_4471
               component: stack
               props:
                 gap: 20
@@ -202,7 +202,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_delete
-            - id: section_3813
+            - id: section_4470
               component: section
               props: {}
               surface: false
@@ -223,44 +223,44 @@ page:
                   sizeKey: help_size_receipt_edit_ready
                   collapsedKey: help_receipt_edit_ready
               children:
-                - id: heading_3803
+                - id: heading_4460
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3804
+                - id: paragraph_4461
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_3805
+                - id: paragraph_4462
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_3806
+                - id: paragraph_4463
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_3807
+                - id: paragraph_4464
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_3808
+                - id: paragraph_4465
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_3809
+                - id: divider_4466
                   component: divider
                   props: {}
-                - id: heading_3810
+                - id: heading_4467
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3811
+                - id: paragraph_4468
                   component: paragraph
                   props:
                     text: Edit reviewed receipt
-                - id: button_3797
+                - id: button_4454
                   component: button
                   props:
                     label: Ask agent
@@ -271,9 +271,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Edit reviewed receipt · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Edit reviewed receipt · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3812
+                - id: button_4469
                   component: button
                   props:
                     label: Close panel
@@ -287,13 +299,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3817
+        - id: text_4474
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_4475
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_3818
+        - id: nav_4476
           component: nav
           props:
             items:
@@ -319,7 +342,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_3819
+        - id: nav_4477
           component: nav
           props:
             items:

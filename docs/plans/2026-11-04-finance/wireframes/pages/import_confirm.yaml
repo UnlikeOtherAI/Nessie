@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5646
+        - id: row_6401
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5644
+            - id: button_6399
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_preview
-            - id: icon_5645
+            - id: icon_6400
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5643
+            - id: heading_6398
               component: heading
               props:
                 text: Import 5 transactions?
                 level: 1
-            - id: button_5642
+            - id: button_6397
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_confirm
-        - id: divider_5656
+        - id: divider_6411
           component: divider
           props: {}
-        - id: split_5655
+        - id: split_6410
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5654
+            - id: stack_6409
               component: stack
               props:
                 gap: 20
@@ -72,6 +72,32 @@ page:
                   component: paragraph
                   props:
                     text: Main account · GBP · 1–4 November 2026
+                - id: table_3206
+                  component: table
+                  props:
+                    columns:
+                      - key: c0
+                        label: Entry
+                      - key: c1
+                        label: Date
+                      - key: c2
+                        label: Main account · GBP
+                    rows:
+                      - c0: Studio Cleaners
+                        c1: 3 Nov
+                        c2: −£64.00
+                      - c0: Window Care
+                        c1: 3 Nov
+                        c2: −£36.00
+                      - c0: Desk Repairs
+                        c1: 2 Nov
+                        c2: −£85.00
+                      - c0: Printer Supplies
+                        c1: 2 Nov
+                        c2: −£42.00
+                      - c0: Studio Insurance
+                        c1: 1 Nov
+                        c2: −£90.00
                 - id: paragraph_1271
                   component: paragraph
                   props:
@@ -105,7 +131,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: import_preview
-            - id: section_5653
+            - id: section_6408
               component: section
               props: {}
               surface: false
@@ -126,31 +152,31 @@ page:
                   sizeKey: help_size_import_confirm
                   collapsedKey: help_import_confirm
               children:
-                - id: heading_5647
+                - id: heading_6402
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5648
+                - id: paragraph_6403
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_5649
+                - id: divider_6404
                   component: divider
                   props: {}
-                - id: heading_5650
+                - id: heading_6405
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5651
+                - id: paragraph_6406
                   component: paragraph
                   props:
                     text: Import 5 transactions?
-                - id: button_5641
+                - id: button_6396
                   component: button
                   props:
                     label: Ask agent
@@ -161,9 +187,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Import 5 transactions? · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Import 5 transactions? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5652
+                - id: button_6407
                   component: button
                   props:
                     label: Close panel
@@ -177,13 +215,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5657
+        - id: text_6412
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_6413
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5658
+        - id: nav_6414
           component: nav
           props:
             items:
@@ -209,7 +258,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5659
+        - id: nav_6415
           component: nav
           props:
             items:

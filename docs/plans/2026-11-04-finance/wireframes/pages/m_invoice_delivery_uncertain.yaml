@@ -1,0 +1,107 @@
+documentType: page
+specVersion: "1.1"
+id: m_invoice_delivery_uncertain
+page:
+  id: m_invoice_delivery_uncertain
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_18129
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_18127
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_send
+            - id: icon_18128
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_18126
+              component: heading
+              props:
+                text: Check invoice delivery
+                level: 1
+              size:
+                width: 180
+        - id: divider_18132
+          component: divider
+          props: {}
+        - id: alert_3138
+          component: alert
+          props:
+            text: >-
+              The reviewed INV-015 email to accounts@oak.example may already have been sent. Check its
+              existing message reference before retrying.
+            variant: warning
+        - id: button_3139
+          component: button
+          props:
+            label: Check existing outcome
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_sent
+        - id: button_3140
+          component: button
+          props:
+            label: Return to reviewed request
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_send
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_18133
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_18134
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_18135
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu

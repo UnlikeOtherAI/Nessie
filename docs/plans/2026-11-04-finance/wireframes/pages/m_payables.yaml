@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13104
+        - id: row_16849
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13102
+            - id: button_16847
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_13103
+            - id: icon_16848
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_13101
+            - id: heading_16846
               component: heading
               props:
                 text: Supplier invoices to pay
                 level: 1
               size:
                 width: 180
-            - id: button_13100
+            - id: button_16845
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13112
+        - id: divider_16857
           component: divider
           props: {}
         - id: tab_bar_2331
@@ -129,10 +129,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13113
+        - id: text_16858
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_16859
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_16860
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -143,30 +165,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_13105
+        - id: heading_16850
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_13106
+        - id: paragraph_16851
           component: paragraph
           props:
             text: >-
               Use this list to see supplier obligations. Link a payment already present in an account before
               recording another one.
-        - id: divider_13107
+        - id: divider_16852
           component: divider
           props: {}
-        - id: heading_13108
+        - id: heading_16853
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13109
+        - id: paragraph_16854
           component: paragraph
           props:
             text: Supplier invoices to pay
-        - id: button_13099
+        - id: button_16844
           component: button
           props:
             label: Ask agent
@@ -179,7 +201,7 @@ page:
               value: Supplier invoices to pay · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13110
+        - id: button_16855
           component: button
           props:
             label: Close panel

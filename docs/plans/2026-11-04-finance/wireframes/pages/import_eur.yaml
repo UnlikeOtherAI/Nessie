@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7863
+        - id: row_8758
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7861
+            - id: button_8756
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_upload
-            - id: icon_7862
+            - id: icon_8757
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7860
+            - id: heading_8755
               component: heading
               props:
                 text: Review Euro account import
                 level: 1
-            - id: button_7859
+            - id: button_8754
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_eur
-        - id: divider_7873
+        - id: divider_8768
           component: divider
           props: {}
-        - id: split_7872
+        - id: split_8767
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7871
+            - id: stack_8766
               component: stack
               props:
                 gap: 20
@@ -81,7 +81,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: import_eur_done
-            - id: section_7870
+            - id: section_8765
               component: section
               props: {}
               surface: false
@@ -102,31 +102,31 @@ page:
                   sizeKey: help_size_import_eur
                   collapsedKey: help_import_eur
               children:
-                - id: heading_7864
+                - id: heading_8759
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_7865
+                - id: paragraph_8760
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_7866
+                - id: divider_8761
                   component: divider
                   props: {}
-                - id: heading_7867
+                - id: heading_8762
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7868
+                - id: paragraph_8763
                   component: paragraph
                   props:
                     text: Review Euro account import
-                - id: button_7858
+                - id: button_8753
                   component: button
                   props:
                     label: Ask agent
@@ -137,9 +137,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Review Euro account import · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Review Euro account import · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7869
+                - id: button_8764
                   component: button
                   props:
                     label: Close panel
@@ -153,13 +165,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7874
+        - id: text_8769
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_8770
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7875
+        - id: nav_8771
           component: nav
           props:
             items:
@@ -185,7 +208,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7876
+        - id: nav_8772
           component: nav
           props:
             items:

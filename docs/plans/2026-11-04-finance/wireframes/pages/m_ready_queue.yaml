@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9060
+        - id: row_12169
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_9059
+            - id: icon_12168
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9058
+            - id: heading_12167
               component: heading
               props:
                 text: Ready receipts
                 level: 1
               size:
                 width: 240
-            - id: button_9057
+            - id: button_12166
               component: button
               props:
                 label: Help / chat
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9072
+        - id: divider_12181
           component: divider
           props: {}
         - id: tab_bar_206
@@ -183,10 +183,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9073
+        - id: text_12182
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_12183
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_12184
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -197,44 +219,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_9061
+        - id: heading_12170
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9062
+        - id: paragraph_12171
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_9063
+        - id: paragraph_12172
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_9064
+        - id: paragraph_12173
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_9065
+        - id: paragraph_12174
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_9066
+        - id: paragraph_12175
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_9067
+        - id: divider_12176
           component: divider
           props: {}
-        - id: heading_9068
+        - id: heading_12177
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9069
+        - id: paragraph_12178
           component: paragraph
           props:
             text: Ready receipts
-        - id: button_9056
+        - id: button_12165
           component: button
           props:
             label: Ask agent
@@ -247,7 +269,7 @@ page:
               value: Ready receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9070
+        - id: button_12179
           component: button
           props:
             label: Close panel

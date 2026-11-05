@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12732
+        - id: row_16421
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12730
+            - id: button_16419
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedule_custom
-            - id: icon_12731
+            - id: icon_16420
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12729
+            - id: heading_16418
               component: heading
               props:
                 text: Check schedule interval
                 level: 1
               size:
                 width: 180
-            - id: button_12728
+            - id: button_16417
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12740
+        - id: divider_16429
           component: divider
           props: {}
         - id: alert_2190
@@ -99,10 +99,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12741
+        - id: text_16430
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_16431
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_16432
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -113,31 +135,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_12733
+        - id: heading_16422
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12734
+        - id: paragraph_16423
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: divider_12735
+        - id: divider_16424
           component: divider
           props: {}
-        - id: heading_12736
+        - id: heading_16425
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12737
+        - id: paragraph_16426
           component: paragraph
           props:
             text: Check schedule interval
-        - id: button_12727
+        - id: button_16416
           component: button
           props:
             label: Ask agent
@@ -150,7 +172,7 @@ page:
               value: Check schedule interval · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12738
+        - id: button_16427
           component: button
           props:
             label: Close panel

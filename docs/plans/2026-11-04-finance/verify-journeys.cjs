@@ -1,0 +1,139 @@
+// User journeys for the WF design contract; no live uploads or accounting API.
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { createRequire } = require('node:module');
+const wf = createRequire(path.join(process.env.WF_CLI_ROOT, 'package.json'));
+const { chromium } = wf('playwright');
+const base = process.env.WF_PREVIEW_URL || 'http://127.0.0.1:6417';
+const out = process.env.WF_EVIDENCE_DIR;
+assert(out, 'WF_EVIDENCE_DIR is required');
+fs.mkdirSync(out, { recursive: true });
+const results = [];
+const errors = [];
+const screenshots = new Map();
+
+async function run(browser, mobile) {
+  const prefix = mobile ? 'm_' : '';
+  const context = await browser.newContext({ viewport: { width: mobile ? 390 : 1280, height: mobile ? 844 : 900 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  const route = id => prefix + id;
+  const url = id => `${base}/${mobile ? 'mobile/' + route(id) + '_mobile' : 'web/' + id}.html`;
+  const ready = id => page.waitForFunction(expected => window.WF_RUNTIME_CONTEXT?.routeId === expected, route(id));
+  const capture = async id => {
+    const file = `${route(id)}.jpg`;
+    await page.screenshot({ path: path.join(out, file), type: 'jpeg', quality: 82, fullPage: true });
+    screenshots.set(route(id), { id: route(id), file, mobile });
+  };
+  const start = async id => {
+    await page.goto(url(id));
+    await page.evaluate(() => sessionStorage.clear());
+    await page.reload();
+    await ready(id);
+    await capture(id);
+  };
+  const click = async (label, target) => {
+    await page.getByText(label, { exact: true }).click();
+    await ready(target);
+    await capture(target);
+  };
+  const visible = async locator => (await Promise.all((await locator.all()).map(item=>item.isVisible()))).some(Boolean);
+  const see = async value => assert(await visible(page.getByText(value, { exact: false })), `Missing visible content: ${value}`);
+  const absent = async label => assert(!(await visible(page.getByText(label, { exact: true }))), `Forbidden action remains: ${label}`);
+  const test = async (id, fn) => {
+    try { await fn(); results.push({ id: prefix + id, passed: true }); }
+    catch (error) { const finding = { id: prefix + id, message: String(error.message || error) }; errors.push(finding); console.log(JSON.stringify(finding)); }
+  };
+
+  await test('upload_partial_recovery', async () => {
+    await start('receipts');
+    await click('Add receipts', 'upload');
+    await click('Upload 2 files', 'upload_progress');
+    await click('View upload result', 'upload_partial');
+    await see('OfficeLab.pdf was uploaded');
+    await click('Choose an unlocked copy', 'locked_replace');
+    await see('Locked_invoice.pdf');
+    await absent('Upload 2 files');
+    await click('Upload unlocked copy', 'locked_processing');
+    await see('Locked_invoice');
+    await click('Review extracted document', 'locked_review');
+    await see('Riverside Repairs');
+    await click('Mark ready', 'locked_ready');
+    await see('£180.00');
+  });
+  await test('failed_receipt_identity', async () => {
+    await start('problems');
+    await page.getByRole('button').filter({ hasText: 'Damaged_scan.pdf' }).click();
+    await ready('receipt_failed');
+    await click('Retry processing', 'damaged_processing');
+    await see('Damaged_scan.pdf');
+    await absent('OfficeLab.pdf');
+    await click('Enter details manually', 'damaged_manual');
+    await see('Paper Depot');
+    await click('Save for review', 'damaged_saved');
+    await see('Damaged_scan.pdf');
+  });
+  await test('multiline_invoice_preservation', async () => {
+    await start('invoice_multiline_draft');
+    await see('Printed handbook');
+    await click('Issue invoice', 'invoice_issue');
+    await see('Printed handbook');
+    await see('£90.00');
+    await click('Issue invoice', 'invoice_issued');
+    await see('Printed handbook');
+    await see('£90.00');
+    await click('Preview invoice', 'invoice_preview');
+    await see('Printed handbook');
+  });
+  await test('readonly_attachment_return', async () => {
+    await start('permission_readonly');
+    await click('View original', 'readonly_source');
+    await click('Next page', 'readonly_source_2');
+    await click('Return to receipt', 'permission_readonly');
+    await absent('Mark ready');
+    await absent('Edit receipt');
+    await click('Ask agent to explain this receipt', 'readonly_agent');
+    await absent('Apply these 2 category changes');
+    await see('view-only');
+  });
+  await test('revoked_team_recovery', async () => {
+    await start('access_lost');
+    await click('Choose another team', 'permitted_teams');
+    await click('Open Retail', 'retail_empty');
+    await see('Retail');
+    const destinations = await page.locator('a[data-wf-route-target],[data-wf-interactions]').evaluateAll(elements => elements.flatMap(el => {
+      const actions = JSON.parse(el.getAttribute('data-wf-interactions') || '[]');
+      return [el.getAttribute('data-wf-route-target'), ...actions.map(a => a.targetRoute)].filter(Boolean);
+    }));
+    for (const target of ['receipts','transactions','accounts','invoices','suppliers','clients']) assert(!destinations.includes(route(target)), `Retail doorway opens Studio: ${target}`);
+  });
+  await test('invoice_pdf_context', async () => {
+    await start('invoice_preview');
+    await click('Ask agent for a PDF', 'invoice_pdf_request');
+    await see('INV-015');
+    await absent('Create this file');
+    await click('Create invoice PDF', 'invoice_pdf_ready');
+    await see('INV-015.pdf');
+    await absent('ready-receipts-november.xlsx');
+  });
+  await test('software_recovery_identity', async () => {
+    await start('schedule_failed');
+    await click('Review missed entry', 'software_missed_entry');
+    await see('Software supplier');
+    await absent('Split amount');
+    await click('Save transaction', 'software_missed_saved');
+    await see('1 November 2026');
+    await see('€29.00');
+  });
+  await context.close();
+}
+
+(async () => {
+  const browser = await chromium.launch({ channel: process.env.WF_BROWSER_CHANNEL || 'chrome', headless: true });
+  try { await run(browser, false); await run(browser, true); } finally { await browser.close(); }
+  const report = { sourceRevision: process.env.WF_SOURCE_REVISION, results, errors, screenshots: [...screenshots.values()] };
+  fs.writeFileSync(path.join(out, 'journeys.json'), JSON.stringify(report, null, 2));
+  console.log(JSON.stringify({ passed: results.length, errors }, null, 2));
+  if (errors.length) process.exitCode = 1;
+})().catch(error => { console.error(error); process.exitCode = 1; });

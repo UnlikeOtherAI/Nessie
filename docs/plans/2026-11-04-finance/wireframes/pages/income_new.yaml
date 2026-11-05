@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7736
+        - id: row_8624
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7734
+            - id: button_8622
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: templates
-            - id: icon_7735
+            - id: icon_8623
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7733
+            - id: heading_8621
               component: heading
               props:
                 text: Record consulting income
                 level: 1
-            - id: button_7732
+            - id: button_8620
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_income_new
-        - id: divider_7743
+        - id: divider_8631
           component: divider
           props: {}
-        - id: split_7742
+        - id: split_8630
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7741
+            - id: stack_8629
               component: stack
               props:
                 gap: 20
@@ -101,7 +101,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: income_saved
-            - id: section_7740
+            - id: section_8628
               component: section
               props: {}
               surface: false
@@ -122,16 +122,16 @@ page:
                   sizeKey: help_size_income_new
                   collapsedKey: help_income_new
               children:
-                - id: heading_7737
+                - id: heading_8625
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7738
+                - id: paragraph_8626
                   component: paragraph
                   props:
                     text: Record consulting income
-                - id: button_7731
+                - id: button_8619
                   component: button
                   props:
                     label: Ask agent
@@ -142,9 +142,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Record consulting income · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Record consulting income · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7739
+                - id: button_8627
                   component: button
                   props:
                     label: Close panel
@@ -158,13 +170,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7744
+        - id: text_8632
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_8633
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7745
+        - id: nav_8634
           component: nav
           props:
             items:
@@ -190,7 +213,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7746
+        - id: nav_8635
           component: nav
           props:
             items:

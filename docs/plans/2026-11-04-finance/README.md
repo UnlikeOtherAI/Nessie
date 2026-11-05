@@ -62,7 +62,7 @@ No production Finance code or live flag mutation before user review. No embedded
 
 WF CLI schema validation and static build must pass. Headless Playwright must visit every route, click each navigation/action edge and check relevant multi-step journeys at 1280px and 390px. Review findings and adopted/deferred decisions are recorded alongside the prototype. Screenshots are evidence of this mock interface only; they do not prove backend functionality.
 
-The prototype contains 330 named screens and states, including the grouped review index, each with desktop and phone routes. The review map links every state; ordinary navigation starts at Finance overview. Error examples and fixed asynchronous outcomes live in the review map or a labelled prototype strip, separate from proposed product controls.
+The prototype contains 468 named screens and states, including the grouped review index, each with desktop and phone routes. The review map links every state; ordinary navigation starts at Finance overview. Error examples and fixed asynchronous outcomes live in the review map or a labelled prototype strip, separate from proposed product controls.
 
 This is a scenario prototype. Forms accept edits, but most Continue/Save actions open a curated sample outcome rather than calculating or storing arbitrary input. Invoice send/payment examples retain their illustrated status during navigation. Chat demonstrates request, proposal, approval and file outcomes; it does not invoke a live agent. Sample file previews do not generate real exports. These limits must not be represented as completed production capabilities.
 

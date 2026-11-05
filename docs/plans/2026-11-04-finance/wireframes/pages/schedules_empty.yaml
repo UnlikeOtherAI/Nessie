@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7968
+        - id: row_8869
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7966
+            - id: button_8867
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview_empty
-            - id: icon_7967
+            - id: icon_8868
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7965
+            - id: heading_8866
               component: heading
               props:
                 text: Scheduled entries
                 level: 1
-            - id: button_7964
+            - id: button_8865
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_schedules_empty
-        - id: divider_7975
+        - id: divider_8876
           component: divider
           props: {}
-        - id: split_7974
+        - id: split_8875
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7973
+            - id: stack_8874
               component: stack
               props:
                 gap: 20
@@ -81,7 +81,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: schedule_new
-            - id: section_7972
+            - id: section_8873
               component: section
               props: {}
               surface: false
@@ -102,16 +102,16 @@ page:
                   sizeKey: help_size_schedules_empty
                   collapsedKey: help_schedules_empty
               children:
-                - id: heading_7969
+                - id: heading_8870
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7970
+                - id: paragraph_8871
                   component: paragraph
                   props:
                     text: Scheduled entries
-                - id: button_7963
+                - id: button_8864
                   component: button
                   props:
                     label: Ask agent
@@ -122,9 +122,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Scheduled entries · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Scheduled entries · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7971
+                - id: button_8872
                   component: button
                   props:
                     label: Close panel
@@ -138,13 +150,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7976
+        - id: text_8877
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_8878
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_7977
+        - id: nav_8879
           component: nav
           props:
             items:
@@ -170,7 +193,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7978
+        - id: nav_8880
           component: nav
           props:
             items:

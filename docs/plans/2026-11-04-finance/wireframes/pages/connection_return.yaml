@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6228
+        - id: row_7022
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6226
+            - id: button_7020
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: connection_reconnect
-            - id: icon_6227
+            - id: icon_7021
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6225
+            - id: heading_7019
               component: heading
               props:
                 text: Check restored connection
                 level: 1
-            - id: button_6224
+            - id: button_7018
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_connection_return
-        - id: divider_6235
+        - id: divider_7029
           component: divider
           props: {}
-        - id: split_6234
+        - id: split_7028
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6233
+            - id: stack_7027
               component: stack
               props:
                 gap: 20
@@ -97,7 +97,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: connection_reconnect
-            - id: section_6232
+            - id: section_7026
               component: section
               props: {}
               surface: false
@@ -118,16 +118,16 @@ page:
                   sizeKey: help_size_connection_return
                   collapsedKey: help_connection_return
               children:
-                - id: heading_6229
+                - id: heading_7023
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6230
+                - id: paragraph_7024
                   component: paragraph
                   props:
                     text: Check restored connection
-                - id: button_6223
+                - id: button_7017
                   component: button
                   props:
                     label: Ask agent
@@ -138,9 +138,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Check restored connection · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Check restored connection · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6231
+                - id: button_7025
                   component: button
                   props:
                     label: Close panel
@@ -154,13 +166,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6236
+        - id: text_7030
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_7031
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_6237
+        - id: nav_7032
           component: nav
           props:
             items:
@@ -186,7 +209,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6238
+        - id: nav_7033
           component: nav
           props:
             items:

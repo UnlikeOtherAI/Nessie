@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8758
+        - id: row_11802
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8756
+            - id: button_11800
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_8757
+            - id: icon_11801
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8755
+            - id: heading_11799
               component: heading
               props:
                 text: Reconciliation · review 2
                 level: 1
-        - id: divider_8761
+        - id: divider_11805
           component: divider
           props: {}
-        - id: button_3080
+        - id: button_3632
           component: button
           props:
             label: Reconcile Company card
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: reconcile_card
-        - id: button_3081
+        - id: button_3633
           component: button
           props:
             label: Company card · ready to reconcile
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: reconcile_card_ready
-        - id: button_3082
+        - id: button_3634
           component: button
           props:
             label: Company card · Statement to 3 November
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: statement_card
-        - id: button_3083
+        - id: button_3635
           component: button
           props:
             label: October statement
@@ -84,3 +84,30 @@ page:
           interaction:
             - type: navigation
               targetRoute: statement_october
+        - id: button_3636
+          component: button
+          props:
+            label: Correct OfficeLab expense
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: expense_correction
+        - id: button_3637
+          component: button
+          props:
+            label: Review OfficeLab correction
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: expense_correction_review
+        - id: button_3638
+          component: button
+          props:
+            label: OfficeLab correction recorded
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: expense_correction_done

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9750
+        - id: row_12937
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9748
+            - id: button_12935
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_9749
+            - id: icon_12936
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9747
+            - id: heading_12934
               component: heading
               props:
                 text: Selected receipts
                 level: 1
               size:
                 width: 180
-            - id: button_9746
+            - id: button_12933
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9762
+        - id: divider_12949
           component: divider
           props: {}
         - id: paragraph_542
@@ -122,10 +122,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9763
+        - id: text_12950
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_12951
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_12952
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -136,44 +158,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_9751
+        - id: heading_12938
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9752
+        - id: paragraph_12939
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_9753
+        - id: paragraph_12940
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_9754
+        - id: paragraph_12941
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_9755
+        - id: paragraph_12942
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_9756
+        - id: paragraph_12943
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_9757
+        - id: divider_12944
           component: divider
           props: {}
-        - id: heading_9758
+        - id: heading_12945
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9759
+        - id: paragraph_12946
           component: paragraph
           props:
             text: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe
-        - id: button_9745
+        - id: button_12932
           component: button
           props:
             label: Ask agent
@@ -186,7 +208,7 @@ page:
               value: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9760
+        - id: button_12947
           component: button
           props:
             label: Close panel

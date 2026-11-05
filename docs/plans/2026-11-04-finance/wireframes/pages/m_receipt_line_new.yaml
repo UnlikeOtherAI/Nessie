@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9252
+        - id: row_12388
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9250
+            - id: button_12386
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_lines
-            - id: icon_9251
+            - id: icon_12387
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9249
+            - id: heading_12385
               component: heading
               props:
                 text: Add receipt line
                 level: 1
               size:
                 width: 180
-            - id: button_9248
+            - id: button_12384
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9264
+        - id: divider_12400
           component: divider
           props: {}
         - id: input_336
@@ -127,10 +127,32 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9265
+        - id: text_12401
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_12402
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_12403
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
   overlays:
     - id: page_help
       type: drawer_right
@@ -141,44 +163,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_9253
+        - id: heading_12389
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9254
+        - id: paragraph_12390
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_9255
+        - id: paragraph_12391
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_9256
+        - id: paragraph_12392
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_9257
+        - id: paragraph_12393
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_9258
+        - id: paragraph_12394
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_9259
+        - id: divider_12395
           component: divider
           props: {}
-        - id: heading_9260
+        - id: heading_12396
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9261
+        - id: paragraph_12397
           component: paragraph
           props:
             text: Add receipt line
-        - id: button_9247
+        - id: button_12383
           component: button
           props:
             label: Ask agent
@@ -191,7 +213,7 @@ page:
               value: Add receipt line · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9262
+        - id: button_12398
           component: button
           props:
             label: Close panel

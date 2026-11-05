@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5351
+        - id: row_6091
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5349
+            - id: button_6089
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier_merge
-            - id: icon_5350
+            - id: icon_6090
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5348
+            - id: heading_6088
               component: heading
               props:
                 text: Confirm supplier merge
                 level: 1
-            - id: button_5347
+            - id: button_6087
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_merge_confirm
-        - id: divider_5358
+        - id: divider_6098
           component: divider
           props: {}
-        - id: split_5357
+        - id: split_6097
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5356
+            - id: stack_6096
               component: stack
               props:
                 gap: 20
@@ -74,6 +74,27 @@ page:
                     text: >-
                       OfficeLab will own the 2 selected documents. No amounts, transactions or payments
                       change.
+                - id: table_3230
+                  component: table
+                  props:
+                    columns:
+                      - key: c0
+                        label: Source supplier
+                      - key: c1
+                        label: Document
+                      - key: c2
+                        label: Amount
+                      - key: c3
+                        label: Destination
+                    rows:
+                      - c0: Office Lab Ltd.
+                        c1: OL-1082
+                        c2: £120.00 GBP
+                        c3: OfficeLab
+                      - c0: Office Lab Ltd.
+                        c1: CN-1082
+                        c2: £12.00 GBP credit
+                        c3: OfficeLab
                 - id: row_1138
                   component: row
                   props:
@@ -99,7 +120,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: suppliers
-            - id: section_5355
+            - id: section_6095
               component: section
               props: {}
               surface: false
@@ -120,16 +141,16 @@ page:
                   sizeKey: help_size_supplier_merge_confirm
                   collapsedKey: help_supplier_merge_confirm
               children:
-                - id: heading_5352
+                - id: heading_6092
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5353
+                - id: paragraph_6093
                   component: paragraph
                   props:
                     text: Confirm supplier merge
-                - id: button_5346
+                - id: button_6086
                   component: button
                   props:
                     label: Ask agent
@@ -140,9 +161,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Confirm supplier merge · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Confirm supplier merge · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5354
+                - id: button_6094
                   component: button
                   props:
                     label: Close panel
@@ -156,13 +189,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5359
+        - id: text_6099
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_6100
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_5360
+        - id: nav_6101
           component: nav
           props:
             items:
@@ -188,7 +232,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5361
+        - id: nav_6102
           component: nav
           props:
             items:

@@ -1,0 +1,86 @@
+documentType: page
+specVersion: "1.1"
+id: m_retail_clients
+page:
+  id: m_retail_clients
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_17929
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: icon_17928
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_17927
+              component: heading
+              props:
+                text: Clients · Retail
+                level: 1
+              size:
+                width: 240
+        - id: divider_17932
+          component: divider
+          props: {}
+        - id: paragraph_3086
+          component: paragraph
+          props:
+            text: Retail has no client records. Studio client records and their Finance links are not shown.
+        - id: button_3087
+          component: button
+          props:
+            label: Return to Retail Finance
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_empty
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_17933
+          component: text
+          props:
+            text: Northstar · Retail
+    - injectableId: team_switch_control
+      content:
+        - id: button_17934
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_17935
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_retail_menu

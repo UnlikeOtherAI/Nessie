@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8000
+        - id: row_8903
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7998
+            - id: button_8901
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_7999
+            - id: icon_8902
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7997
+            - id: heading_8900
               component: heading
               props:
                 text: Transactions · next page
                 level: 1
-            - id: button_7996
+            - id: button_8899
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions_page_2
-        - id: divider_8007
+        - id: divider_8910
           component: divider
           props: {}
-        - id: split_8006
+        - id: split_8909
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8005
+            - id: stack_8908
               component: stack
               props:
                 gap: 20
@@ -155,7 +155,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transactions
-            - id: section_8004
+            - id: section_8907
               component: section
               props: {}
               surface: false
@@ -176,16 +176,16 @@ page:
                   sizeKey: help_size_transactions_page_2
                   collapsedKey: help_transactions_page_2
               children:
-                - id: heading_8001
+                - id: heading_8904
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8002
+                - id: paragraph_8905
                   component: paragraph
                   props:
                     text: Transactions · next page
-                - id: button_7995
+                - id: button_8898
                   component: button
                   props:
                     label: Ask agent
@@ -196,9 +196,21 @@ page:
                       scope: app
                       stateKey: finance_context
                       value: Transactions · next page · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Transactions · next page · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8003
+                - id: button_8906
                   component: button
                   props:
                     label: Close panel
@@ -212,13 +224,24 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8008
+        - id: text_8911
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_8912
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
     - injectableId: global_navigation
       content:
-        - id: nav_8009
+        - id: nav_8913
           component: nav
           props:
             items:
@@ -244,7 +267,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8010
+        - id: nav_8914
           component: nav
           props:
             items:

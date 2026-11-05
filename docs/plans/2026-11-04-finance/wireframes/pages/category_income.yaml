@@ -1,0 +1,262 @@
+documentType: page
+specVersion: "1.1"
+id: category_income
+page:
+  id: category_income
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_10647
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_10645
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: categories
+            - id: icon_10646
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_10644
+              component: heading
+              props:
+                text: Edit Client income
+                level: 1
+            - id: button_10643
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: toggle
+                  scope: app
+                  stateKey: help_category_income
+        - id: divider_10654
+          component: divider
+          props: {}
+        - id: split_10653
+          component: split
+          props:
+            gap: 20
+          children:
+            - id: stack_10652
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: input_3173
+                  component: input
+                  props:
+                    label: Name
+                    value: Client income
+                    inputType: text
+                - id: select_3174
+                  component: select
+                  props:
+                    label: Type
+                    options:
+                      - Income
+                    placeholder: Income
+                - id: select_3175
+                  component: select
+                  props:
+                    label: Parent
+                    options:
+                      - Income
+                    placeholder: Income
+                - id: button_3176
+                  component: button
+                  props:
+                    label: Save category
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: categories
+                - id: button_3177
+                  component: button
+                  props:
+                    label: Archive Client income
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: category_income_archive
+            - id: section_10651
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_category_income
+                  collapsedKey: help_category_income
+              children:
+                - id: heading_10648
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_10649
+                  component: paragraph
+                  props:
+                    text: Edit Client income
+                - id: button_10642
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Edit Client income · Studio team
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_task
+                      value: Ask agent
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_actor
+                      value: CFO
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Edit Client income · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_10650
+                  component: button
+                  props:
+                    label: Close panel
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_category_income
+                      value: true
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_10655
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_10656
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: team_switch
+    - injectableId: global_navigation
+      content:
+        - id: nav_10657
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_10658
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: true

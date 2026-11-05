@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11481
+        - id: row_14987
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11479
+            - id: button_14985
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_review
-            - id: icon_11480
+            - id: icon_14986
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11478
+            - id: heading_14984
               component: heading
               props:
                 text: Category changes applied
                 level: 1
               size:
                 width: 180
-        - id: divider_11484
+        - id: divider_14990
           component: divider
           props: {}
         - id: paragraph_1663
@@ -89,6 +89,18 @@ page:
                 variant: secondary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Category changes applied · Studio team
+                - type: set_state
+                  scope: app
+                  stateKey: finance_task
+                  value: Continue conversation
+                - type: set_state
+                  scope: app
+                  stateKey: finance_actor
+                  value: CFO
                 - type: navigation
                   targetRoute: m_agent_request
         - id: paragraph_1668
@@ -98,7 +110,29 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11485
+        - id: text_14991
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: team_switch_control
+      content:
+        - id: button_14992
+          component: button
+          props:
+            label: Switch team
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_team_switch
+    - injectableId: mobile_menu_control
+      content:
+        - id: button_14993
+          component: button
+          props:
+            label: Finance menu
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_finance_menu
