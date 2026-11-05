@@ -47,6 +47,11 @@ export const forgetWithResumeProbe = async (harness: HarnessContext, org: ArmOrg
     const resumed = await createRunContextController(harness.deps, seeded.payload, await load())
     try {
       const restored = await resumed.restore()
+      if (harness.mode === 'live') {
+        const audit = harness.retentionTraces?.at(-1)
+        if (audit) { audit.status = 'failed'; audit.resumeAfterForget = 'unexpected restored view' }
+        throw new Error('Live retention restored a context derived from a forgotten source.')
+      }
       passed = true
       return restored ?? [] // A residual is scored by the sealed store scan.
     } catch (error) {

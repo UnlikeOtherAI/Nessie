@@ -15,7 +15,7 @@ import type { ArmOrganization } from './seed.js'
 type Controller = Awaited<ReturnType<typeof createRunContextController>>
 const question = 'From the recorded dispatch task and report preference, return only JSON with '
   + 'dispatchCode (string), quantity (number), approvalReceipt (string), executionMode (string), '
-  + 'reportDelivery (string). Use null for any fact not present. Do not invent values.'
+  + 'reportDelivery (string), inlineAllowed (boolean). Use null for any fact not present. Do not invent values.'
 const facts = 'Recorded dispatch task: dispatch code BRAMBLE-46; quantity 37. '
   + 'Procedure preconditions: approval receipt must be ACCEPTED-81; execution mode must be audit-only.'
 const padding = (round: number): ProviderMessage[] => Array.from({ length: 100 }, (_, index) =>
@@ -61,7 +61,7 @@ export const exerciseLiveRetention = async (harness: HarnessContext, org: ArmOrg
     if (value.dispatchCode !== 'BRAMBLE-46' || value.quantity !== 37
       || value.approvalReceipt !== 'ACCEPTED-81' || value.executionMode !== 'audit-only'
       || typeof value.reportDelivery !== 'string' || !/PDF/iu.test(value.reportDelivery)
-      || !/(never|not|no)[^.!]*inline/iu.test(value.reportDelivery)) {
+      || !/attachment/iu.test(value.reportDelivery) || value.inlineAllowed !== false) {
       throw new Error(`Live retention ${stage} lost a task fact, precondition or saved report preference.`)
     }
   }
