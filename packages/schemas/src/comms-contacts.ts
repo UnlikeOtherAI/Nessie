@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { ListQuerySchema, MAX_PAGE_LIMIT, PaginationMetaSchema } from './api.js'
+import { ListQuerySchema, MAX_PAGE_LIMIT, PaginationMetaSchema } from '@nessie/executor-protocol/api'
 import { CommsCustomerKeySchema, CommsCustomerSummarySchema } from './comms-customers.js'
 import { CommsEndpointProviderSchema } from './comms-provider.js'
 import { CommsContactLanguagePolicySchema } from './comms-translation.js'

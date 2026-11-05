@@ -4,7 +4,7 @@ import test from 'node:test'
 import {
   ExecutorProfileSchema,
   ImplementedExecutorOperationKeySchema,
-} from '../executor.js'
+} from '@nessie/executor-protocol/executor'
 import {
   EXECUTOR_MINIMUM_OS_MAJOR_VERSIONS,
   EXECUTOR_WORKSPACE_ONLY_OPERATION_KEYS,
@@ -13,7 +13,7 @@ import {
   ExecutorPlatformSchema,
   ExecutorSandboxBackendSchema,
   ExecutorSupervisorSchema,
-} from '../executor-platform.js'
+} from '@nessie/executor-protocol/executor-platform'
 
 const accepted: Array<[string, unknown]> = [
   ['macOS 15 on Apple Silicon', { architecture: 'arm64', os: 'macos', osMajorVersion: 15 }],

@@ -7,6 +7,9 @@ import { BUILTIN_TOOL_DEFINITIONS, CLIENTS_AFFILIATION_CONFIRM_TOOL_ID,
 import { CLIENTS_CRM_SUGGESTIONS_TOOL_ID, CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID,
   CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID } from '@nessie/runtime'
 import { CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_REPLY_PURPOSE, CLIENTS_TEMPLATE_LIST_TOOL_ID,
+  CLIENTS_CRM_WATCH_TOOL_ID, CLIENTS_OUTREACH_MANAGE_TOOL_ID,
+  CLIENTS_TEMPLATE_MANAGE_TOOL_ID, CLIENTS_CRM_PROFILE_READ_TOOL_ID, CLIENTS_CRM_PROFILE_WRITE_TOOL_ID,
+  CLIENTS_CRM_READ_TOOL_ID, CLIENTS_CRM_RECORD_WRITE_TOOL_ID, CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID,
   CLIENTS_SERVICE_REQUEST_TOOL_ID, CLIENTS_SERVICES_TOOL_ID,
   type ToolCategoryId } from '@nessie/schemas'
 import { agentHasClientChannel } from '@nessie/team-admin'
@@ -45,7 +48,12 @@ const DEFINITIONS = new Map(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, too
 export const clientsReplyRunHolds = (toolName: string): boolean => {
   if (toolName === TOOL_CATALOG_NAME || toolName === 'system_tool_feedback') return true
   // Texting someone first acts on another conversation: a customer's message never reaches it.
-  if (toolName === 'clients_tasks' || toolName === CLIENTS_TEXT_TOOL_ID || toolName === CLIENTS_IDENTITY_ASSIGN_TOOL_ID
+  if (toolName === CLIENTS_CRM_WATCH_TOOL_ID || toolName === CLIENTS_OUTREACH_MANAGE_TOOL_ID
+    || toolName === CLIENTS_TEMPLATE_MANAGE_TOOL_ID || toolName === CLIENTS_CRM_PROFILE_READ_TOOL_ID
+    || toolName === CLIENTS_CRM_PROFILE_WRITE_TOOL_ID
+    || toolName === CLIENTS_CRM_READ_TOOL_ID || toolName === CLIENTS_CRM_RECORD_WRITE_TOOL_ID
+    || toolName === CLIENTS_CRM_SCHEMA_WRITE_TOOL_ID
+    || toolName === 'clients_tasks' || toolName === CLIENTS_TEXT_TOOL_ID || toolName === CLIENTS_IDENTITY_ASSIGN_TOOL_ID
     || toolName === CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID || toolName === CLIENTS_IDENTITY_LOOKUP_TOOL_ID
     || toolName === CLIENTS_AFFILIATION_PREPARE_TOOL_ID || toolName === CLIENTS_AFFILIATION_CREATE_TOOL_ID
     || toolName === CLIENTS_AFFILIATION_CONFIRM_TOOL_ID

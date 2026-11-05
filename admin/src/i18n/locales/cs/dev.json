@@ -53,12 +53,6 @@
     "computers": "Počítače",
     "sessions": "Relace"
   },
-  "load": {
-    "cpu": "CPU {{value}}",
-    "memory": "RAM {{value}}",
-    "gpu": "GPU {{value}}",
-    "unknown": "Zatím žádné údaje"
-  },
   "presence": {
     "offline": "Neodpovídá",
     "paused": "Vypnuto",

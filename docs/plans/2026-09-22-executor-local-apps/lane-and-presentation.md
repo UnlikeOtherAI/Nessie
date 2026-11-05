@@ -43,7 +43,7 @@ pending state and the request.
 
 ### One source for the numbers
 
-New `packages/schemas/src/executor-timing.ts`:
+New `executor/packages/protocol/src/executor-timing.ts`:
 
 ```ts
 export const EXECUTOR_MCP_START_TIMEOUT_MS = 10_000

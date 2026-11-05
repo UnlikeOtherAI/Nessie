@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { KnowledgeHomeSchema, KnowledgeRootSpaceSchema, KnowledgeSharedRowSchema } from './knowledge-finder.js'
 import { KnowledgePageSummarySchema } from './knowledge-page-summary.js'
-import { KnowledgeSpaceResponseSchema } from './knowledge.js'
+import { KnowledgeSpaceResponseSchema } from '@nessie/executor-protocol/knowledge'
 
 /** One current, entitled metadata row; never a document body or whole tree. */
 export const KnowledgeDirectoryPageSchema = z.object({

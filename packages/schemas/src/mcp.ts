@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { CapabilityPurposeDescriptorSchema } from './capability-purpose.js'
+import { CapabilityPurposeDescriptorSchema } from '@nessie/executor-protocol/capability-purpose'
 
 /**
  * MCP universal client + connector plugin system — type contracts (Slice B).

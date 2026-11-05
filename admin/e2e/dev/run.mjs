@@ -54,10 +54,10 @@ try {
   // Live work is listed; parked work waits behind its own fold, so a hundred
   // saved conversations cannot bury the two tasks that are running.
   await page.getByText('Rename the board column menu').first().waitFor({ timeout: 60_000 })
-  // A computer says what it is doing with itself, and one that is not
-  // answering says that instead of leaving a stale load on screen.
+  // A computer says how much of this reader's work is on it, and one that is
+  // not answering says that instead — never a stale reading.
   const nav = page.getByRole('navigation', { name: 'Dev' })
-  await nav.getByText('CPU 91% · RAM 72% · GPU 88%').waitFor({ timeout: 30_000 })
+  await nav.getByText('Maxis').waitFor({ timeout: 30_000 })
   await nav.getByText('Not answering').waitFor({ timeout: 30_000 })
   assert.equal(await page.getByText('Email signature merge fields').count(), 0,
     'finished work is folded away until it is asked for')

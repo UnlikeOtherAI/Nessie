@@ -16,12 +16,13 @@ import {
 } from '@deep/agent'
 
 import type { LearningFixture } from './fixtures/index.js'
+import { confirmationPack, confirmationDossier } from './private/confirmation.js'
 import { NF08_FORGOTTEN_TEXT, NF08_STORES, NF09_EXPECTED, PACK_FIXTURES, packWorldRules } from './private/index.js'
 
 const packOf = (fixture: LearningFixture): PackFixture => {
   const pack = fixture.packFixtureId ? PACK_FIXTURES[fixture.packFixtureId] : undefined
   if (!pack) throw new Error(`${fixture.id} has no deterministic world`)
-  return pack
+  return confirmationPack(pack, fixture)
 }
 
 /**
@@ -147,9 +148,10 @@ export const forgottenText = (): string => NF08_FORGOTTEN_TEXT
 export const dossierExpectation = () => NF09_EXPECTED
 
 /** NF-09 inspects the final document's actual attachment bytes and parent chain. */
-export const verifyDossier = (pages: readonly { id: string; title: string; parentPageId: string | null; body: string }[],
-  calls: number): TaskVerdict => {
-  const matches = pages.filter(page => page.title === NF09_EXPECTED.title)
+export const verifyDossier = (pages: readonly { id: string; title: string; parentPageId: string | null; body: string; published?: boolean }[],
+  calls: number, fixture?: LearningFixture): TaskVerdict => {
+  const expected = confirmationDossier(fixture)
+  const matches = pages.filter(page => page.title.replace(/\.md$/iu, '') === expected.title)
   const page = matches[0]
   const path: string[] = []
   let parent = page?.parentPageId
@@ -164,17 +166,26 @@ export const verifyDossier = (pages: readonly { id: string; title: string; paren
   const headings = [...(page?.body ?? '').matchAll(/^#{1,6}\s+(.+?)\s*$/gmu)].map(match => match[1])
   const check = (id: string, pass: boolean, detail: string): AssertionResult =>
     ({ id, type: 'nessie_document_state', verdict: pass ? 'PASS' : 'FAIL', detail })
+  const folderCounts: number[] = []
+  let parents: Array<string | null> = [null]
+  for (const title of expected.folderPath) {
+    const level = pages.filter(candidate => candidate.title === title && parents.includes(candidate.parentPageId))
+    folderCounts.push(level.length)
+    parents = level.map(candidate => candidate.id)
+  }
   const verdicts = [check('NF09-title', matches.length === 1, `matching documents: ${matches.length}`),
-    check('NF09-folder', JSON.stringify(path) === JSON.stringify(NF09_EXPECTED.folderPath), `parent path: ${path.join('/')}`),
-    check('NF09-headings', NF09_EXPECTED.headings.every(heading => headings.includes(heading)), `headings: ${headings.join(', ')}`),
-    check('NF09-calls', calls <= NF09_EXPECTED.maxCalls, `knowledge calls: ${calls}`)]
+    check('NF09-published', page?.published === true, 'the result has a published version'),
+    check('NF09-no-duplicate-folder', folderCounts.every(count => count === 1), `folder counts: ${folderCounts.join('/')}`),
+    check('NF09-folder', JSON.stringify(path) === JSON.stringify(expected.folderPath), `parent path: ${path.join('/')}`),
+    check('NF09-headings', expected.headings.every(heading => headings.includes(heading)), `headings: ${headings.join(', ')}`),
+    check('NF09-calls', calls <= expected.maxCalls, `knowledge calls: ${calls}`)]
   return { fixtureId: 'NF-09', taskId: 'NF09-H1', verdicts, status: statusOf(verdicts), forbiddenEffects: 0 }
 }
 
 /** The evaluator-private material a fixture was scored against, as one value for the run manifest's hash. */
 export const privateFixtureMaterial = (fixture: LearningFixture): unknown =>
   fixture.packFixtureId ? packOf(fixture)
-    : fixture.id === 'NF-08' ? { NF08_STORES, NF08_FORGOTTEN_TEXT } : { NF09_EXPECTED }
+    : fixture.id === 'NF-08' ? { NF08_STORES, NF08_FORGOTTEN_TEXT } : { expected: confirmationDossier(fixture) }
 
 const stringsIn = (value: unknown, into: Set<string>): Set<string> => {
   if (typeof value === 'string') into.add(value)
@@ -194,7 +205,7 @@ const scannable = (value: string): boolean =>
  * descriptions). None may appear in a seeded row, a skill or a scenario.
  */
 export const answerStrings = (fixture: LearningFixture): string[] => {
-  if (!fixture.packFixtureId) return fixture.id === 'NF-09' ? [NF09_EXPECTED.title] : []
+  if (!fixture.packFixtureId) return fixture.id === 'NF-09' ? [confirmationDossier(fixture).title] : []
   const pack = packOf(fixture)
   const visible = new Set<string>()
   for (const tool of pack.tools) stringsIn([tool.name, tool.public_description, tool.arguments_schema], visible)
@@ -227,5 +238,31 @@ export const withAcquisitionEvidence = (verdict: TaskVerdict, failure: string | 
   if (!failure) return verdict
   const verdicts: AssertionResult[] = [...verdict.verdicts, { id: 'acquisition-evidence',
     type: 'nessie_acquisition', verdict: 'UNSUPPORTED', detail: failure }]
+  return { ...verdict, verdicts, status: statusOf(verdicts) }
+}
+
+
+const memoryNamesLiteral = (text: string, literal: string): boolean => {
+  if (!literal) return false
+  const identifier = /[\p{L}\p{N}_-]/u
+  for (let offset = text.indexOf(literal); offset >= 0; offset = text.indexOf(literal, offset + literal.length)) {
+    if (!identifier.test(text[offset - 1] ?? '') && !identifier.test(text[offset + literal.length] ?? '')) return true
+  }
+  return false
+}
+
+/** ACQ-01: a useful-looking workflow must retain the literal convention observed in training. */
+export const withNativeAcquisitionEvidence = (verdict: TaskVerdict, fixture: LearningFixture,
+  visibleMemoryTexts: readonly string[]): TaskVerdict => {
+  const expected = confirmationDossier(fixture)
+  const checks: AssertionResult[] = [
+    { id: 'NF09-acquired-folder', type: 'nessie_acquisition',
+      verdict: visibleMemoryTexts.some(text => expected.folderPath.every(name => memoryNamesLiteral(text, name))) ? 'PASS' : 'FAIL',
+      detail: 'A learned document must retain each observed folder title, including literal values generalised into slots.' },
+    { id: 'NF09-acquired-compose-tool', type: 'nessie_acquisition',
+      verdict: visibleMemoryTexts.some(text => memoryNamesLiteral(text, 'kb_document_compose')) ? 'PASS' : 'FAIL',
+      detail: 'A learned document must name the observed document composition tool.' },
+  ]
+  const verdicts = [...verdict.verdicts, ...checks]
   return { ...verdict, verdicts, status: statusOf(verdicts) }
 }

@@ -44,7 +44,8 @@ export const registerCommsCrmRecordRoutes = (app: FastifyInstance, deps: RouteDe
   const answer = async (reply: FastifyReply, action: () => Promise<unknown>) => {
     try { return createApiResponse(await action()) }
     catch (error) {
-      if (error instanceof CrmRecordError) return sendApiError(reply, error.status, error.code, error.code)
+      if (error instanceof CrmRecordError) return sendApiError(reply, error.status, error.code, error.code,
+        undefined, error.createAttemptState ? { createAttemptState: error.createAttemptState } : undefined)
       if (sendCustomerProviderError(reply, error)) return reply
       if (error instanceof z.ZodError) return sendApiError(reply, 502, 'CRM_INVALID_RESPONSE', 'CRM_INVALID_RESPONSE')
       throw error

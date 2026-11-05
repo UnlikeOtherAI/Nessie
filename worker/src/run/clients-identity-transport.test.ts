@@ -39,3 +39,37 @@ test('an idempotent assignment can survive one disconnected replica', async () =
     assert.equal(calls, 2)
   } finally { globalThis.fetch = originalFetch }
 })
+
+test('an exact CRM create retries its identical dispatch after response loss with one origin', async () => {
+  const originalFetch = globalThis.fetch
+  const bodies: string[] = []
+  globalThis.fetch = (async (_url, init) => {
+    bodies.push(String(init?.body))
+    if (bodies.length === 1) throw new TypeError('accepted response lost')
+    return new Response(JSON.stringify({ data: { state: 'done', recordId: 'original-record' } }), { status: 200 })
+  }) as typeof fetch
+  try {
+    const execute = createClientsIdentityTransport({ origins: ['http://replica-one/'], secret: 'fixture-secret' })
+    const result = await execute({ ...request('client_management'), toolCallId: 'server-dispatched-call',
+      action: { operation: 'client_management', management: { tool: 'clients_crm_record_write', input: {
+        action: 'create', object: { kind: 'businesses' }, record: { authorityVersion: 'v1', schemaVersion: 's1',
+          values: { name: 'Café z fotky' } } } } } })
+    assert.deepEqual(result, { state: 'done', recordId: 'original-record' })
+    assert.equal(bodies.length, 2)
+    assert.equal(bodies[0], bodies[1])
+  } finally { globalThis.fetch = originalFetch }
+})
+
+test('a management write without an exact create receipt is not retried after disconnection', async () => {
+  const originalFetch = globalThis.fetch
+  let calls = 0
+  globalThis.fetch = (async () => { calls += 1; throw new TypeError('response lost') }) as typeof fetch
+  try {
+    const execute = createClientsIdentityTransport({ origins: ['http://one/', 'http://two/'],
+      secret: 'fixture-secret' })
+    await assert.rejects(execute({ ...request('client_management'), action: { operation: 'client_management',
+      management: { tool: 'clients_outreach_manage', input: { action: 'settings_update',
+        patch: { maxRecipientsPerBatch: 25 } } } } }), /result is unknown/)
+    assert.equal(calls, 1)
+  } finally { globalThis.fetch = originalFetch }
+})

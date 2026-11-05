@@ -47,7 +47,7 @@ const windowsRuntimeOptions = process.platform === 'win32'
   : {}
 
 const outputDirectory = resolve(desktopDirectory, 'src-tauri/resources/executor-runtime')
-if (process.platform === 'darwin') await prepareMacExecutorRuntime(repositoryDirectory, outputDirectory)
+if (process.platform === 'darwin') await prepareMacExecutorRuntime(join(repositoryDirectory, 'executor'), outputDirectory)
 else await prepareExecutorRuntime({
   entryPoint: resolve(repositoryDirectory, 'executor/src/index.ts'),
   outputDirectory,

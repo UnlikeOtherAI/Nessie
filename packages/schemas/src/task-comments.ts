@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
 import { BoardSourceProviderSchema } from './board-sources.js'
-import { AgentIdSchema, TaskIdSchema, UserIdSchema } from './ids.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { AgentIdSchema, TaskIdSchema, UserIdSchema } from '@nessie/executor-protocol/ids'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { TASK_ATTACHMENT_LINK_MAX, TaskAttachmentRecordSchema } from './task-attachments.js'
 import { DelegatedTicketOwnerSchema } from './delegated-ticket.js'
 

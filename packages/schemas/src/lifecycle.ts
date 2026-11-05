@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { HumanAuthorizationOriginSchema } from './access-context.js'
+import { HumanAuthorizationOriginSchema } from '@nessie/executor-protocol/access-context'
 
 export const AgentStatusSchema = z.enum([
   'idle',

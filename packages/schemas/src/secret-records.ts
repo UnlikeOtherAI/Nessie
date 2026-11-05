@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { TimestampSchema } from './schema-primitives.js'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /** Mirrors `SECRET_SCOPE_ORDER` in `secret-precedence.ts` (broadest first). */
 const SecretRecordScopeTypeSchema = z.enum(['organization', 'team', 'project', 'personal'])

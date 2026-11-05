@@ -6,6 +6,34 @@ import { Input, Select } from '../../../shared/FormControls'
 const clock = (minute: number) => minute < 0 ? ''
   : `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`
 const minutes = (text: string) => { const [hours, mins] = text.split(':').map(Number); return hours! * 60 + mins! }
+
+/** The typed schedule stays readable when the viewer cannot edit its field. */
+export const CrmOpeningHoursValue = ({ value }: { value: ClientOpeningHours }) => {
+  const { i18n, t } = useTranslation('commsCrm')
+  const dayText = (day: ClientHoursDay) => day.state !== 'intervals' ? t(`profiles.hours.${day.state}`)
+    : day.intervals.map((interval) => `${clock(interval.start)}–${clock(interval.end === 1440 ? 0 : interval.end)}`
+      + (interval.endDayOffset || interval.end === 1440 ? ` (${t('profiles.hours.nextDay')})` : '')).join(', ')
+  const dateText = (date: string) => new Intl.DateTimeFormat(i18n.language, {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  }).format(new Date(`${date}T00:00:00Z`))
+  return <dl className="grid gap-2 text-sm">
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3">
+      <dt className="text-[color:var(--tx2)]">{t('profiles.hours.timeZone')}</dt>
+      <dd className="break-words">{value.timeZone}</dd>
+    </div>
+    {CLIENT_WEEKDAYS.map((day) => <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3" key={day}>
+      <dt className="text-[color:var(--tx2)]">{t(`profiles.hours.days.${day}`)}</dt>
+      <dd>{dayText(value.weekly[day])}</dd>
+    </div>)}
+    {value.exceptions.map((exception) => <div
+      className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 border-t border-[color:var(--sep)] pt-2"
+      key={exception.date}>
+      <dt className="text-[color:var(--tx2)]"><time dateTime={exception.date}>{dateText(exception.date)}</time></dt>
+      <dd>{dayText(exception.hours)}</dd>
+    </div>)}
+  </dl>
+}
+
 const DayInput = ({ value, onChange, disabled }: {
   value: ClientHoursDay; onChange: (next: ClientHoursDay) => void; disabled?: boolean
 }) => {

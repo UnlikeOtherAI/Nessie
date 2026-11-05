@@ -1,0 +1,559 @@
+{
+  "baseRevision": "a7a752b53210534275fd052b6c9852f9fd37090a",
+  "rendererRevision": "4ab934b734",
+  "captureStartHead": "a091608aeb47b7d4736678d9a0347ce5c54245fc",
+  "rendererNote": "Unchanged states retain verified f03669d3b4 captures. Contact Retry and corrected blocked-save copy were captured from the working source committed as 4ab934b734; only these visibly changed states were recaptured.",
+  "host": "Windows 11 Minis; permitted fallback after Maxis disk/memory overload",
+  "browser": "Headless Chromium via Playwright",
+  "theme": "nessie",
+  "locale": "en-GB",
+  "boundary": "Real router/components with intercepted HTTP; no production or native persistence claim",
+  "logs": {
+    "before": "before/run.log",
+    "after": "after/run.log"
+  },
+  "pairs": [
+    {
+      "state": "hours",
+      "label": "Read-only opening hours",
+      "width": 1280,
+      "height": 900,
+      "before": {
+        "file": "before/before-hours-1280.png",
+        "sha256": "18090e5af809b06885d6765ba7c3d3841fcb6fb75ee35cf60f7b1c47c348e904"
+      },
+      "after": {
+        "file": "after/after-hours-1280.png",
+        "sha256": "d329c2efb7ab5b0dff33fef0951f27178571f85de137afcc885b310b5887b530"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "connector-open",
+      "label": "Saved app and account",
+      "width": 1280,
+      "height": 900,
+      "before": {
+        "file": "before/before-connector-open-1280.png",
+        "sha256": "daa7d9979c57e69584b4f8d6d86911aeb79821b07cc16e9720a5d09ac0e695ae"
+      },
+      "after": {
+        "file": "after/after-connector-open-1280.png",
+        "sha256": "233446fa0f5a606a3c2f88370a22e828e2bb003d84048fb6a33692e3042cb7b2"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "template-reserved-name",
+      "label": "Reserved field name",
+      "width": 1280,
+      "height": 900,
+      "before": {
+        "file": "before/before-template-reserved-name-1280.png",
+        "sha256": "7ed729d749c27d5fa6d1c7601441ff839c8940a3947b47b748e0899e64e1cc25"
+      },
+      "after": {
+        "file": "after/after-template-reserved-name-1280.png",
+        "sha256": "674b8b59e94bf75c398e45f30994db97e7867d6f37113750ee75654238bd3d1b"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "template-crm-field",
+      "label": "Native CRM field choice",
+      "width": 1280,
+      "height": 900,
+      "before": {
+        "file": "before/before-template-crm-field-1280.png",
+        "sha256": "747430f48f5f41e3e23150ad6e01018acb14e50e0fe9e1415c435fa637cf4089"
+      },
+      "after": {
+        "file": "after/after-template-crm-field-1280.png",
+        "sha256": "278596bceb3c9b4bfe6a9aafa18c205fb14a1511fd1c23350d204090ea7180f3"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "template-crm-unavailable",
+      "label": "Native field metadata unavailable",
+      "width": 1280,
+      "height": 900,
+      "before": {
+        "note": "New failure state; no prior equivalent"
+      },
+      "after": {
+        "file": "after/after-template-crm-unavailable-1280.png",
+        "sha256": "0fe35f00fbe84c52590925c63f85fb50e2d558e5e5720cba029b8e590ec41b7d"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "CRM_MODEL_UNCONFIGURED",
+      "label": "Unconfigured record type",
+      "width": 1280,
+      "height": 900,
+      "before": {
+        "file": "before/before-CRM_MODEL_UNCONFIGURED-1280.png",
+        "sha256": "dc26367ace0d4215e3beb9241e458e9e306a80d058584bb4a371ff9e71ca2b8c"
+      },
+      "after": {
+        "file": "after/after-CRM_MODEL_UNCONFIGURED-1280.png",
+        "sha256": "07632c4157c1591903130219169c35ab756e85ea1957f5e6bec7db4f89e3ed26"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "CRM_MAPPING_INVALID",
+      "label": "Incompatible live schema",
+      "width": 1280,
+      "height": 900,
+      "before": {
+        "file": "before/before-CRM_MAPPING_INVALID-1280.png",
+        "sha256": "dc26367ace0d4215e3beb9241e458e9e306a80d058584bb4a371ff9e71ca2b8c"
+      },
+      "after": {
+        "file": "after/after-CRM_MAPPING_INVALID-1280.png",
+        "sha256": "b7376dd87fcdb87c0d11da393daf56ecaf821ffd3fbd9b5ac6bbb6ff4259c007"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "CRM_MODEL_CONFLICT",
+      "label": "Conflicting model",
+      "width": 1280,
+      "height": 900,
+      "before": {
+        "file": "before/before-CRM_MODEL_CONFLICT-1280.png",
+        "sha256": "dc26367ace0d4215e3beb9241e458e9e306a80d058584bb4a371ff9e71ca2b8c"
+      },
+      "after": {
+        "file": "after/after-CRM_MODEL_CONFLICT-1280.png",
+        "sha256": "a4d245905993c3e716dee73f2519d3a790a1a7fba3c4faeb93a0cc29a97f46a0"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "create-lost-response",
+      "label": "Uncertain create result",
+      "width": 1280,
+      "height": 900,
+      "before": {
+        "file": "before/before-create-lost-response-1280.png",
+        "sha256": "0474c2f685d14681b7f994a522913af46aef0abd219a6dad8a00a35014519de8"
+      },
+      "after": {
+        "file": "after/after-create-lost-response-1280.png",
+        "sha256": "3b4d9de870ef86e7e1097bcd12243ea8951b13b0bd00e01ef9cc5ee1745a0fba"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "create-storage-blocked",
+      "label": "Recovery storage unavailable",
+      "width": 1280,
+      "height": 900,
+      "before": {
+        "note": "New failure state; no prior equivalent"
+      },
+      "after": {
+        "file": "after/after-create-storage-blocked-1280.png",
+        "sha256": "617dcfd84240787a59a5ced1f64d80687081db65536e1705c069533a6858fd33"
+      },
+      "rendererRevision": "4ab934b734"
+    },
+    {
+      "state": "hours",
+      "label": "Read-only opening hours",
+      "width": 390,
+      "height": 900,
+      "before": {
+        "file": "before/before-hours-390.png",
+        "sha256": "33c8ac753cf0dc8d8fbf4f99c2c3af91719155255edee3aaa7fe32307a63d863"
+      },
+      "after": {
+        "file": "after/after-hours-390.png",
+        "sha256": "cd15692a087a8b7b9dfe1c0570c203f66db6238b0910a41955d67e354fe72523"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "connector-open",
+      "label": "Saved app and account",
+      "width": 390,
+      "height": 900,
+      "before": {
+        "file": "before/before-connector-open-390.png",
+        "sha256": "bc5f77cc15f0bd1c51f2fdfdaa715139b7c0e837685ff1091a099dcb4d6c25e6"
+      },
+      "after": {
+        "file": "after/after-connector-open-390.png",
+        "sha256": "d05f18077858619a418df942ef3d19d07538a4c64c0fd91a02690af44384a33d"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "template-reserved-name",
+      "label": "Reserved field name",
+      "width": 390,
+      "height": 900,
+      "before": {
+        "file": "before/before-template-reserved-name-390.png",
+        "sha256": "db9a8a0ce5971e79370c5230cf4bdd816f2c44369f2389b18aa332287701f5b3"
+      },
+      "after": {
+        "file": "after/after-template-reserved-name-390.png",
+        "sha256": "8cbe6e0a5113961c11da65dcb2ca893f5427842f9df050364c9da4b7f03177d9"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "template-crm-field",
+      "label": "Native CRM field choice",
+      "width": 390,
+      "height": 900,
+      "before": {
+        "file": "before/before-template-crm-field-390.png",
+        "sha256": "b6d928c5752c7c086664c3ae4303cdedfd4cd8f61bf583a5b7ef8a6d40287634"
+      },
+      "after": {
+        "file": "after/after-template-crm-field-390.png",
+        "sha256": "36c8d67daa40e00f2f33e6064629b258f132d3550ff14e0d3ff7fd60b8ca5edd"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "template-crm-unavailable",
+      "label": "Native field metadata unavailable",
+      "width": 390,
+      "height": 900,
+      "before": {
+        "note": "New failure state; no prior equivalent"
+      },
+      "after": {
+        "file": "after/after-template-crm-unavailable-390.png",
+        "sha256": "82b97407c253b95b367ce2f3b89d5e4b2cf6044242fde645fc726384f71049c3"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "CRM_MODEL_UNCONFIGURED",
+      "label": "Unconfigured record type",
+      "width": 390,
+      "height": 900,
+      "before": {
+        "file": "before/before-CRM_MODEL_UNCONFIGURED-390.png",
+        "sha256": "f1a84696feeaf5fd8e4450c76836df53227efa9ce502e065ef7cfe5c36f81f82"
+      },
+      "after": {
+        "file": "after/after-CRM_MODEL_UNCONFIGURED-390.png",
+        "sha256": "808b18cde9b843887521245a9c0b90b3c20df1dae0a3f2ee15b68f301080c67c"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "CRM_MAPPING_INVALID",
+      "label": "Incompatible live schema",
+      "width": 390,
+      "height": 900,
+      "before": {
+        "file": "before/before-CRM_MAPPING_INVALID-390.png",
+        "sha256": "f1a84696feeaf5fd8e4450c76836df53227efa9ce502e065ef7cfe5c36f81f82"
+      },
+      "after": {
+        "file": "after/after-CRM_MAPPING_INVALID-390.png",
+        "sha256": "b6a3d54e599016310c1936a46d3176c8cab531caf05589dfdda0e793a6187359"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "CRM_MODEL_CONFLICT",
+      "label": "Conflicting model",
+      "width": 390,
+      "height": 900,
+      "before": {
+        "file": "before/before-CRM_MODEL_CONFLICT-390.png",
+        "sha256": "f1a84696feeaf5fd8e4450c76836df53227efa9ce502e065ef7cfe5c36f81f82"
+      },
+      "after": {
+        "file": "after/after-CRM_MODEL_CONFLICT-390.png",
+        "sha256": "5dde1c54c98a3e6a8fe63e9f93ed55a00bdd71f97a0946dbb3ac2297a73210e3"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "create-lost-response",
+      "label": "Uncertain create result",
+      "width": 390,
+      "height": 900,
+      "before": {
+        "file": "before/before-create-lost-response-390.png",
+        "sha256": "88b615b3ac0493366f13dc24adf89fd3065581de5aec1fe2ce1229aa26324b88"
+      },
+      "after": {
+        "file": "after/after-create-lost-response-390.png",
+        "sha256": "f97377ab7279ec438ca546b1a4897ff77827761152dbe115ec5e2de3dd44d630"
+      },
+      "rendererRevision": "f03669d3b4"
+    },
+    {
+      "state": "create-storage-blocked",
+      "label": "Recovery storage unavailable",
+      "width": 390,
+      "height": 900,
+      "before": {
+        "note": "New failure state; no prior equivalent"
+      },
+      "after": {
+        "file": "after/after-create-storage-blocked-390.png",
+        "sha256": "9d5e0b62dd1a1fdd60fb9659d905ece74c615cded6525aefdbc3076a3b95ce86"
+      },
+      "rendererRevision": "4ab934b734"
+    },
+    {
+      "state": "contact-retry",
+      "label": "Add contacts recovery action",
+      "width": 1280,
+      "height": 900,
+      "rendererRevision": "4ab934b734",
+      "before": {
+        "file": "before/before-contact-retry-1280.png",
+        "sha256": "fed0bc4462fb95dee84eb54766b56e18dd6f7e7fcddc857730729ab766df0f55"
+      },
+      "after": {
+        "file": "after/after-contact-retry-1280.png",
+        "sha256": "99dd8158bb40ba85f93b044f613b0c95b27bf450cc408dd13a2b7fea1543d799"
+      }
+    },
+    {
+      "state": "contact-retry",
+      "label": "Add contacts recovery action",
+      "width": 390,
+      "height": 900,
+      "rendererRevision": "4ab934b734",
+      "before": {
+        "file": "before/before-contact-retry-390.png",
+        "sha256": "89e6b065efc8427136085307ffa1c0b12f960b3847b04829c9186576315a6e36"
+      },
+      "after": {
+        "file": "after/after-contact-retry-390.png",
+        "sha256": "31a4aef570d234f6b17806b9ac5ae6359b0fc79489b7b774ec1f4f7583e911cc"
+      }
+    }
+  ],
+  "rendererFiles": [
+    {
+      "file": "admin/src/components/features/comms/add-contacts/AddContactsDialog.tsx",
+      "sha256": "42a4209541344273e72df4c0a8b7db7b497989cc6c922f42ed44a746199895e3"
+    },
+    {
+      "file": "admin/src/components/features/comms/crm-records/CreateCrmRecordBody.tsx",
+      "sha256": "6b9c9a9abb093abf47e48341308aef00a0aec123c47c2115a3efa55bb06d6a2a"
+    },
+    {
+      "file": "admin/src/components/features/comms/crm-records/CreateCrmRecordForm.tsx",
+      "sha256": "46d1055a722b1b14acba44e4322161c5e8e576cddeff36da187ac3f1083cc6e9"
+    },
+    {
+      "file": "admin/src/components/features/comms/crm-records/CrmDirectoryPage.tsx",
+      "sha256": "74a466707fe68dba3b99143e391385b703fc2eb6f1afd845823d833928104013"
+    },
+    {
+      "file": "admin/src/components/features/comms/crm-records/CrmFieldControl.tsx",
+      "sha256": "2d03fd33600c949108ed3110269f6df5d33aaba3347b35b06e73402b8a45d9b7"
+    },
+    {
+      "file": "admin/src/components/features/comms/crm-records/CrmOpeningHoursInput.tsx",
+      "sha256": "7d06b33f6c26aac1483f2a47743ee4062aa4fc489a7fd7f607dd7d8e7981e50b"
+    },
+    {
+      "file": "admin/src/components/features/comms/crm-records/use-crm-create-draft.ts",
+      "sha256": "fa881b5ded066b027040997788248d59075f6de02086e08793468feaa80092f7"
+    },
+    {
+      "file": "admin/src/components/features/comms/outreach-templates/FieldsSection.tsx",
+      "sha256": "e54e0a220acc99f3014afa692b540b029a760ba965930c45b3e29b2e9613b7ec"
+    },
+    {
+      "file": "admin/src/components/features/comms/outreach-templates/TemplateScreen.tsx",
+      "sha256": "e0523232ad0702e58a896c6d6d17037495ee34a67aefddadbdb90246573b70db"
+    },
+    {
+      "file": "admin/src/components/features/comms/services/ServiceCapabilityEditor.tsx",
+      "sha256": "9c8a4ebabaa15a4d2a808c7d6003e786791e9ba47aad09d782e36549fa4616c2"
+    },
+    {
+      "file": "admin/src/components/features/comms/services/service-draft.ts",
+      "sha256": "6d3a9f01fcd1fdc0170bacdc1d1ec7d3249669b3458497ab8258266b989e8f6a"
+    },
+    {
+      "file": "admin/src/facades/comms-crm/hooks.ts",
+      "sha256": "0df983fff933978f20fe420fb17cc7c64f2b691706eb62228599e2fbca445d07"
+    },
+    {
+      "file": "admin/src/facades/comms-crm/records.ts",
+      "sha256": "7f41c57ff0ddad28852fbfb759a44a51d840423447a8c9dc98f5bafd9467d963"
+    },
+    {
+      "file": "admin/src/i18n/locales/cs/commsCrm.json",
+      "sha256": "329de64e758a387b07915fcd74cefb34a0a286daadd0215b77af72a630ab40c8"
+    },
+    {
+      "file": "admin/src/i18n/locales/cs/outreachTemplates.json",
+      "sha256": "7e79c5450d9b602f3e10c55143c5879d2b7043c46bde99815d3865ad6dfda6d6"
+    },
+    {
+      "file": "admin/src/i18n/locales/de/commsCrm.json",
+      "sha256": "da81160133421ccf9e54cc6c46f520b24fffd488944e30878a3ca7216577bdcb"
+    },
+    {
+      "file": "admin/src/i18n/locales/de/outreachTemplates.json",
+      "sha256": "9221c89036ab549d3bf17c7176b227adb5772a8b3c3a9f669c2f537602631b1f"
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/commsCrm.json",
+      "sha256": "b7d9096b7089ff3210bf3c13dd01d8c35593cfdf5e21637ec0a811b1300f14e5"
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/outreachTemplates.json",
+      "sha256": "d016da5add6c1919466ed4304a44f16e00e9e225bf97ae8ff6e057151f2b8c31"
+    },
+    {
+      "file": "admin/src/i18n/locales/en-US/commsCrm.json",
+      "sha256": "4d5577102c4d5df55161eb897be27da53c24052665c8d00cecce0256966b7d68"
+    },
+    {
+      "file": "admin/src/i18n/locales/en-US/outreachTemplates.json",
+      "sha256": "4f61c2bb301042dae0c4b0cf9a691bb2200bb41a4ab7af2fe0f50ae14e71bf89"
+    },
+    {
+      "file": "admin/src/i18n/locales/es/commsCrm.json",
+      "sha256": "7d428c60b70f23b4b0f977618387261fdd84b95a03f25ddd3c21d6a4a3cc80d7"
+    },
+    {
+      "file": "admin/src/i18n/locales/es/outreachTemplates.json",
+      "sha256": "fd8ff168c12ecfb5494088f3b225136492180bc1fab3ce1cd2d3eaf50417dc91"
+    },
+    {
+      "file": "admin/src/i18n/locales/fr/commsCrm.json",
+      "sha256": "624b4aeedac4fee566691e1d64e805c5db1bfc6c3c4c8836dff2634a60db53f1"
+    },
+    {
+      "file": "admin/src/i18n/locales/fr/outreachTemplates.json",
+      "sha256": "51eb48759b31c0f75209ab32c30d910cc36bc965172df08482d59cd1487c29d2"
+    },
+    {
+      "file": "admin/src/i18n/locales/it/commsCrm.json",
+      "sha256": "0b3ca18d565692120d8bb13f88606e98594a7c76d3bef413c02937979d163947"
+    },
+    {
+      "file": "admin/src/i18n/locales/it/outreachTemplates.json",
+      "sha256": "5ad3ae38bcf5637ef88abbb44a204d64aac021c9ef8147921804ff4c89b98ade"
+    }
+  ],
+  "originalRendererFiles": [
+    {
+      "file": "admin/src/components/features/comms/crm-records/CreateCrmRecordBody.tsx",
+      "sha256": "a63c097a6541c32ecacf75af0aca5d280b89a0c265b7c4818b9c879fcfcc276c"
+    },
+    {
+      "file": "admin/src/components/features/comms/crm-records/CreateCrmRecordForm.tsx",
+      "sha256": "b0c2192a0b894d76f5a51b095043239971c2abcf1d4f10f3c03506802d60b673"
+    },
+    {
+      "file": "admin/src/components/features/comms/crm-records/CrmDirectoryPage.tsx",
+      "sha256": "74a466707fe68dba3b99143e391385b703fc2eb6f1afd845823d833928104013"
+    },
+    {
+      "file": "admin/src/components/features/comms/crm-records/CrmFieldControl.tsx",
+      "sha256": "2d03fd33600c949108ed3110269f6df5d33aaba3347b35b06e73402b8a45d9b7"
+    },
+    {
+      "file": "admin/src/components/features/comms/crm-records/CrmOpeningHoursInput.tsx",
+      "sha256": "7d06b33f6c26aac1483f2a47743ee4062aa4fc489a7fd7f607dd7d8e7981e50b"
+    },
+    {
+      "file": "admin/src/components/features/comms/crm-records/use-crm-create-draft.ts",
+      "sha256": "0e4f136ddd1357474ae5423cf6dedd5a8279ebc2057d520d0f7f5b8b1074218b"
+    },
+    {
+      "file": "admin/src/components/features/comms/outreach-templates/FieldsSection.tsx",
+      "sha256": "e54e0a220acc99f3014afa692b540b029a760ba965930c45b3e29b2e9613b7ec"
+    },
+    {
+      "file": "admin/src/components/features/comms/outreach-templates/TemplateScreen.tsx",
+      "sha256": "e0523232ad0702e58a896c6d6d17037495ee34a67aefddadbdb90246573b70db"
+    },
+    {
+      "file": "admin/src/components/features/comms/services/ServiceCapabilityEditor.tsx",
+      "sha256": "9c8a4ebabaa15a4d2a808c7d6003e786791e9ba47aad09d782e36549fa4616c2"
+    },
+    {
+      "file": "admin/src/components/features/comms/services/service-draft.ts",
+      "sha256": "6d3a9f01fcd1fdc0170bacdc1d1ec7d3249669b3458497ab8258266b989e8f6a"
+    },
+    {
+      "file": "admin/src/facades/comms-crm/hooks.ts",
+      "sha256": "0df983fff933978f20fe420fb17cc7c64f2b691706eb62228599e2fbca445d07"
+    },
+    {
+      "file": "admin/src/facades/comms-crm/records.ts",
+      "sha256": "7f41c57ff0ddad28852fbfb759a44a51d840423447a8c9dc98f5bafd9467d963"
+    },
+    {
+      "file": "admin/src/i18n/locales/cs/commsCrm.json",
+      "sha256": "0f890ed0c28c2fd25474c0108642486da9c88d39a87b844befe49d92bcbafb7b"
+    },
+    {
+      "file": "admin/src/i18n/locales/cs/outreachTemplates.json",
+      "sha256": "7e79c5450d9b602f3e10c55143c5879d2b7043c46bde99815d3865ad6dfda6d6"
+    },
+    {
+      "file": "admin/src/i18n/locales/de/commsCrm.json",
+      "sha256": "61b9f9d8f7e1f594c3532efc64496e6e11935bd16d35720fa762bc6c1c3033bd"
+    },
+    {
+      "file": "admin/src/i18n/locales/de/outreachTemplates.json",
+      "sha256": "9221c89036ab549d3bf17c7176b227adb5772a8b3c3a9f669c2f537602631b1f"
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/commsCrm.json",
+      "sha256": "81fb235342108735b00970e19957875bdfacb8b39865ed4d00b822fc8f0771c4"
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/outreachTemplates.json",
+      "sha256": "d016da5add6c1919466ed4304a44f16e00e9e225bf97ae8ff6e057151f2b8c31"
+    },
+    {
+      "file": "admin/src/i18n/locales/en-US/commsCrm.json",
+      "sha256": "ba71ddbb5c6b326d9cb63f8eeb56a7e8f277035d5735ec17f1b0f34a28e90e1d"
+    },
+    {
+      "file": "admin/src/i18n/locales/en-US/outreachTemplates.json",
+      "sha256": "4f61c2bb301042dae0c4b0cf9a691bb2200bb41a4ab7af2fe0f50ae14e71bf89"
+    },
+    {
+      "file": "admin/src/i18n/locales/es/commsCrm.json",
+      "sha256": "06b234bf67d0a81014c176920225f8b77d56da735e00c49bae12a1ad910b5cca"
+    },
+    {
+      "file": "admin/src/i18n/locales/es/outreachTemplates.json",
+      "sha256": "fd8ff168c12ecfb5494088f3b225136492180bc1fab3ce1cd2d3eaf50417dc91"
+    },
+    {
+      "file": "admin/src/i18n/locales/fr/commsCrm.json",
+      "sha256": "00dbee3b4f09b8bba843338669cf914a1731cb8a52c12f17a9a9f07e555765d0"
+    },
+    {
+      "file": "admin/src/i18n/locales/fr/outreachTemplates.json",
+      "sha256": "51eb48759b31c0f75209ab32c30d910cc36bc965172df08482d59cd1487c29d2"
+    },
+    {
+      "file": "admin/src/i18n/locales/it/commsCrm.json",
+      "sha256": "99cdde5df6bd2c0d4f7d648062718f76c2026a4ec9ef23fc2e0cb82c85697aef"
+    },
+    {
+      "file": "admin/src/i18n/locales/it/outreachTemplates.json",
+      "sha256": "5ad3ae38bcf5637ef88abbb44a204d64aac021c9ef8147921804ff4c89b98ade"
+    }
+  ]
+}

@@ -64,6 +64,7 @@ export const listApprovalRequests = async (
   actorContext: AuthorizedActionContext,
   filters?: {
     status?: string
+    action?: string
     agentId?: string
     channelId?: string
     cursor?: string
@@ -77,6 +78,7 @@ export const listApprovalRequests = async (
     AND: [approvalVisibilityWhere(actorContext)],
   }
   if (filters?.status) where['status'] = filters.status
+  if (filters?.action) where['action'] = filters.action
   if (filters?.agentId) where['agentId'] = filters.agentId
   if (filters?.channelId) where['channelId'] = filters.channelId
 

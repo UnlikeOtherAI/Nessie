@@ -1,9 +1,11 @@
 // Native CI runs before dependency installation. Read pnpm's v9 lockfile
 // sections directly so the gate needs only Node and the checked-out source.
 import { posix } from 'node:path';
+import { EXECUTOR_DEVELOPMENT_ONLY_DEPENDENCIES, lockDependencySnapshot }
+  from '../executor/scripts/native-lockfile.mjs';
 
-export const EXECUTOR_PACKAGE_INPUTS = ['packages/db/', 'packages/local-inference-host/',
-  'packages/runtime/', 'packages/schemas/'];
+export const EXECUTOR_PACKAGE_INPUTS = ['executor/packages/protocol/', 'executor/packages/local-inference-host/',
+  'executor/packages/support/'];
 export const NATIVE_CONFIG_FILES = ['package.json', 'pnpm-workspace.yaml',
   'pnpm-lock.yaml', 'tsconfig.json', 'tsconfig.base.json'];
 const OTHER_PLATFORM_INPUTS = ['executor/menubar-macos/', 'executor/packaging/macos/',
@@ -17,95 +19,16 @@ const SERVER_ADMIN_SCHEMA_FILES = ['packages/schemas/src/site-agent-routes.ts',
   'packages/schemas/src/clients-profile-model.ts', 'packages/schemas/src/crm-journal.ts',
   'packages/schemas/src/crm-record-watch.ts'];
 
-const scalar = (value) => value.startsWith("'") ? value.slice(1, -1).replaceAll("''", "'")
-  : value.startsWith('"') ? JSON.parse(value) : value;
 const normalized = (text) => text.split(/\r?\n/).filter((line) => line.trim()
   && !line.trimStart().startsWith('#')).join('\n');
 
-function lockSections(source) {
-  if (!source || !/^lockfileVersion: ['"]?9\.0['"]?\s*$/m.test(source)) return null;
-  const result = { importers: new Map(), packages: new Map(), snapshots: new Map(), header: new Map() };
-  let section = '';
-  let entry = '';
-  for (const line of source.split(/\r?\n/)) {
-    const top = /^(\S[^:]*):/.exec(line);
-    if (top) { section = top[1]; entry = ''; }
-    const records = result[section];
-    if (records instanceof Map && section !== 'header') {
-      const nested = /^  (\S.*):(?:\s.*)?$/.exec(line);
-      if (nested) entry = scalar(nested[1]);
-      if (entry) records.set(entry, `${records.get(entry) ?? ''}${line}\n`);
-    } else result.header.set(section, `${result.header.get(section) ?? ''}${line}\n`);
-  }
-  return result;
-}
-
-function dependencies(block, importer) {
-  const result = [];
-  let category = '';
-  let name = '';
-  for (const line of (block ?? '').split('\n')) {
-    const group = /^    (dependencies|devDependencies|optionalDependencies):/.exec(line);
-    if (group) { category = group[1]; continue; }
-    if (/^    \S/.test(line)) category = '';
-    if (!category) continue;
-    const member = /^      (\S.*?):(?: (.+))?$/.exec(line);
-    if (member) {
-      name = scalar(member[1]);
-      if (!importer && member[2]) result.push([category, name, scalar(member[2])]);
-    }
-    const version = /^        version: (.+)$/.exec(line);
-    if (importer && version) result.push([category, name, scalar(version[1])]);
-  }
-  return result;
-}
-
-function dependencySnapshot(source, platform) {
-  const lock = lockSections(source);
-  if (!lock) return null;
-  const selected = new Map();
-  const visited = new Set();
-  const visitPackage = (name, version) => {
-    const reference = /^(@[^/]+\/[^@]+|[^@]+)@/.test(version.split('(')[0]) ? version : `${name}@${version}`;
-    const key = `snapshots/${reference}`;
-    if (visited.has(key)) return;
-    visited.add(key);
-    const snapshot = lock.snapshots.get(reference);
-    const packageKey = reference.split('(')[0];
-    selected.set(`packages/${packageKey}`, normalized(lock.packages.get(packageKey) ?? '<missing>'));
-    selected.set(key, normalized(snapshot ?? '<missing>'));
-    // Snapshot records have the same indentation as importer records, but
-    // dependency values are inline instead of nested specifier/version pairs.
-    for (const [, child, resolved] of dependencies(snapshot, false)) visitPackage(child, resolved);
-  };
-  const visitImporter = (directory, names) => {
-    const key = `importers/${directory}${names ? `/${names.join(',')}` : ''}`;
-    if (visited.has(key)) return;
-    visited.add(key);
-    const entries = dependencies(lock.importers.get(directory), true)
-      .filter(([, name]) => !names || names.includes(name));
-    selected.set(key, JSON.stringify(entries.sort((a, b) => a.join('/').localeCompare(b.join('/')))));
-    for (const [, name, version] of entries) {
-      if (version.startsWith('link:')) visitImporter(posix.normalize(posix.join(directory, version.slice(5))));
-      else visitPackage(name, version);
-    }
-  };
-  visitImporter('desktop');
-  if (platform === 'windows') {
-    visitImporter('executor');
-    visitImporter('executor/tray-windows');
-    visitImporter('.', ROOT_BUILD_TOOLS);
-    visitImporter('api', ['prisma']); // Generator used by the executor build.
-  }
-  for (const name of ['lockfileVersion', 'settings']) {
-    selected.set(name, normalized(lock.header.get(name) ?? ''));
-  }
-  return JSON.stringify([...selected].sort(([a], [b]) => a.localeCompare(b)));
-}
-
 export function nativeLockfileChanged(before, after, platform = 'windows') {
-  const oldSnapshot = dependencySnapshot(before, platform);
-  const newSnapshot = dependencySnapshot(after, platform);
+  const roots = [{ directory: 'desktop' }];
+  if (platform === 'windows') roots.push({ directory: 'executor' },
+    { directory: 'executor/tray-windows' }, { directory: '.', names: ROOT_BUILD_TOOLS });
+  const ignored = { executor: EXECUTOR_DEVELOPMENT_ONLY_DEPENDENCIES };
+  const oldSnapshot = lockDependencySnapshot(before, roots, ignored);
+  const newSnapshot = lockDependencySnapshot(after, roots, ignored);
   return oldSnapshot === null || newSnapshot === null || oldSnapshot !== newSnapshot;
 }
 
@@ -134,6 +57,10 @@ function packageBuildFields(source, file, platform) {
     'imports', 'bin', 'dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies',
     'peerDependenciesMeta', 'engines', 'os', 'cpu'].filter((name) => name in manifest)
     .map((name) => [name, manifest[name]]));
+  if (file === 'executor/package.json' && fields.devDependencies) {
+    fields.devDependencies = Object.fromEntries(Object.entries(fields.devDependencies)
+      .filter(([name]) => !EXECUTOR_DEVELOPMENT_ONLY_DEPENDENCIES.includes(name)));
+  }
   // Test/lint/dev commands do not change the package consumed by a native build.
   const buildScript = (name) => file === 'desktop/package.json'
     ? ['prepare', 'preinstall', 'install', 'postinstall',
@@ -164,7 +91,8 @@ function workflowBuildRecipe(text, platform) {
 }
 
 // Configuration controls selected tasks; it never selects CI or native release work.
-export const isTurboConfiguration = (file) => /(?:^|\/)turbo\.jsonc?$/.test(file);
+export const isTurboConfiguration = (file) => /(?:^|\/)turbo\.jsonc?$/.test(file)
+  || file === 'executor/scripts/turbo.public.json';
 
 export function nativeConfigurationChanged(file, before, after, platform = 'windows') {
   if (isTurboConfiguration(file)) return false;
@@ -194,6 +122,7 @@ function nativeSchemaIndexChanged(before, after) {
 export function filterNativeInputs(files, readBefore, readAfter, platform = 'windows', release = false) {
   return files.filter((file) => {
     if (isTurboConfiguration(file) || isNativeDocumentation(file) || isOtherPlatformInput(file)) return false;
+    if (['executor/scripts/native-lockfile.mjs', 'executor/scripts/native-ci-inputs.mjs'].includes(file)) return false;
     if (SERVER_ADMIN_SCHEMA_FILES.includes(file)) return false;
     if (file === 'packages/schemas/src/index.ts') return nativeSchemaIndexChanged(readBefore(file), readAfter(file));
     if (isTestInput(file) && (release || EXECUTOR_PACKAGE_INPUTS.some((prefix) => file.startsWith(prefix)))) return false;

@@ -132,26 +132,18 @@ const liveItems = (input: DevMenuInput): SidebarMenuItem[] => {
 }
 
 /**
- * One computer, with what it is doing with itself on its second line. A
- * machine that is not answering says so there instead, because a load from
- * before it went quiet is a number a person would act on.
+ * One computer: its name, and on the second line how much of this reader's
+ * work is on it or why it cannot take any. A machine that is not answering
+ * says so there, because the row's job is to tell a person whether to send
+ * work to it.
  */
 const computerRow = (computer: DevComputer, input: DevMenuInput): SidebarMenuItem => {
-  const percent = (load: number): string => `${Math.round(load * 100)}%`
   const online = computer.status === 'online' || computer.status === 'draining'
-  const readings = online ? [
-    computer.load.cpu === undefined ? null : input.t('load.cpu', { value: percent(computer.load.cpu) }),
-    computer.load.memory === undefined ? null : input.t('load.memory', { value: percent(computer.load.memory) }),
-    computer.load.gpu === undefined ? null : input.t('load.gpu', { value: percent(computer.load.gpu) }),
-  ].filter((reading): reading is string => reading !== null) : []
-  const line = !online
-    ? input.t(`presence.${computer.status}`)
-    : readings.length ? readings.join(' · ') : input.t('load.unknown')
+  const line = online
+    ? input.t('computer.running', { count: computer.running })
+    : input.t(`presence.${computer.status}`)
   return {
     ariaLabel: input.t('computer.label', { name: computer.name, readings: line }),
-    ...(computer.running ? {
-      count: { label: input.t('computer.running', { count: computer.running }), text: String(computer.running) },
-    } : {}),
     id: `dev-computer-${computer.id}`,
     kind: 'row',
     label: computer.name,

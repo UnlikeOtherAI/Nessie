@@ -64,6 +64,15 @@ membership, selected team, document entitlement, exact version/hash and retained
 basis must still pass. A person's permitted private document must not be
 misreported as revoked merely because the bot does not own that space.
 
+Context source checks renew the same captured human through the worker's existing
+authority admission before consuming its bounded entitlement receipt. A long
+provider or native tool call cannot turn receipt expiry into a false revocation.
+The loop checkpoints each completed tool exchange, including its persisted audit
+IDs, before the next working-view admission. If that admission commits but a
+later read or checkpoint fails, recovery uses the same closed exchange rather
+than replaying it with new audit IDs. The transcript hash guard, current-source
+checks, executor fence and revision compare-and-swap still apply.
+
 Final provider serialization records a content-free receipt in the existing
 invocation/usage metadata: exact serialized payload hash/UTF-8 size, actual message
 ordering, tool schema, system prefix and cache-hint hashes. OpenAI chat receipts

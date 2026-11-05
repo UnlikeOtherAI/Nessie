@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AuthorizedActionContextSchema } from './access-context.js'
+import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 
 /**
  * DeepCRM as a source of agent tools (docs/plans/2026-09-28-deepcrm-agent-tools).

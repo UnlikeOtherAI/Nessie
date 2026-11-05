@@ -5,7 +5,7 @@ import {
   CodingRootNameSchema,
   ExecutorCodingAgentNameSchema,
   ExecutorCodingMergeCommandSchema,
-} from './executor-coding-sessions.js'
+} from '@nessie/executor-protocol/executor-coding-sessions'
 import { TicketEndOnSchema, TicketFollowKindSchema } from './ticket-triggers.js'
 
 /**

@@ -19,7 +19,7 @@ import { NonEmptyStringSchema } from './shared.js'
 // ─── Inference control plane ──────────────────────────────────────────────
 //
 // These contracts describe the same provider/inference wire shapes as
-// `packages/schemas/src/inference-core.ts`. Where the api layer has no
+// `executor/packages/protocol/src/inference-core.ts`. Where the api layer has no
 // stricter requirement of its own the shared schema is re-exported directly;
 // api-only tightening (a uuid invocation id, defaulted tool-call arrays, a
 // non-empty tool description) is expressed as a composition over the shared

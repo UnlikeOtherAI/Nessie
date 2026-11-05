@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { PaginationMetaSchema } from './api.js'
+import { PaginationMetaSchema } from '@nessie/executor-protocol/api'
 import { ClientLanguageTagSchema } from './comms-translation.js'
 import { UiLanguageSchema } from './identity.js'
 import { OutreachMergeValuesSchema } from './outreach-merge.js'

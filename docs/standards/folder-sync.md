@@ -22,7 +22,7 @@ admin's Sync tab with its doorways and bell arm.
 
 | Area | Code |
 |---|---|
-| Wire contracts | `packages/schemas/src/executor-folder-sync.ts` (domain, limits, error codes, states, report, heartbeat), `-projections.ts` (`SyncSpace`, `SyncPage`, `JournalRow`), `-conflicts.ts` (kinds, reason codes, matrix map, `ConflictReport`), `-daemon.ts` (every daemon request and answer), `-person.ts` (person routes, console state and commands, `sync verify`) |
+| Wire contracts | `executor/packages/protocol/src/executor-folder-sync.ts` (domain, limits, error codes, states, report, heartbeat), `-projections.ts` (`SyncSpace`, `SyncPage`, `JournalRow`), `-conflicts.ts` (kinds, reason codes, matrix map, `ConflictReport`), `-daemon.ts` (every daemon request and answer), `-person.ts` (person routes, console state and commands, `sync verify`) |
 | Change journal | `packages/knowledge/src/change-journal.ts` |
 | Document ⇄ Markdown | `packages/knowledge/src/sync-projection/` |
 | Server service | `packages/executor-manage/src/folder-sync-*.ts` |
@@ -32,7 +32,7 @@ admin's Sync tab with its doorways and bell arm.
 | Multipart bytes | `packages/runtime/src/files/multipart-store.ts` (part of `FileService`) |
 | Retention sweeps | `packages/executor-manage/src/folder-sync-sweeps.ts`, ticked by `worker/src/control/folder-sync-sweeps.ts` |
 | Engine | `executor/src/folder-sync/` — `reconciler.ts` and `reconcile-*.ts` are pure; `engine*.ts` (the pass, with the folder's identity in `engine-folder.ts`), `local-fs.ts`, `transport.ts` do the I/O |
-| Console | `packages/executor-console/sync.js`, `sync-words.js`, `sync-reasons-words.js`; native bridges in `executor/tray-windows/src-tauri/src/console_commands.rs` and `executor/menubar-macos/Sources/App/ExecutorConsoleBridge.swift` |
+| Console | `executor/packages/executor-console/sync.js`, `sync-words.js`, `sync-reasons-words.js`; native bridges in `executor/tray-windows/src-tauri/src/console_commands.rs` and `executor/menubar-macos/Sources/App/ExecutorConsoleBridge.swift` |
 
 The engine's own types, `SyncEntry` and the `ReconcileAction` union, are in
 `executor/src/folder-sync/types.ts`.

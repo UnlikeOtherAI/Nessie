@@ -39,8 +39,8 @@ test('Windows-native scope includes every shipped Windows source tree', () => {
     'executor/service-windows/src/main.rs',
     'executor/packaging/windows/nessie-executor.wxs',
     'executor/guest/kernel/PIN',
-    'packages/executor-console/main.js',
-    'packages/runtime/src/index.ts',
+    'executor/packages/executor-console/main.js',
+    'executor/packages/support/src/url-safety.ts',
   ]) {
     assert.equal(isWindowsNative(file), true, file);
   }
@@ -50,6 +50,8 @@ test('Windows-native scope leaves unrelated product code to its own checks', () 
   for (const file of [
     'admin/src/App.tsx',
     'api/src/routes/projects.ts',
+    'packages/runtime/src/index.ts',
+    'packages/schemas/src/index.ts',
     'packages/runtime/test/budget.test.ts',
     'executor/menubar-macos/Sources/App/main.swift',
     'executor/packaging/macos/build-dmg.mjs',

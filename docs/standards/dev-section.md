@@ -49,58 +49,35 @@ copy of it.
 
 **Sessions** is the work itself, in the four groups below.
 
-## What a computer says about itself
+## What a computer says about itself — not yet
 
-`ExecutorMachineStatsSchema` (`packages/schemas/src/executor-machine-stats.ts`):
-processor load and core count, memory used and total, each graphics card's
-load and video memory, the disk the executor's state lives on, and uptime. The
-daemon samples it (`executor/src/machine-stats.ts`) and it rides the heartbeat
-beside `localMcp`, for the same reason that one does — it changes constantly
-and without a policy change, so putting it in the signed descriptor would cost
-a reviewed revision every twenty seconds. It is stored on the executor row the
-same way, with the control plane's clock beside it.
+The Computers fold shows a machine's name, whether it is answering and how
+much of this reader's work is on it. It does not yet say how hard the machine
+is working, and the row is built to carry that the moment it can.
 
-Three rules hold throughout, and they are the whole design:
+That reading — processor, memory, each graphics card and its video memory — is
+the executor's to take, so its wire contract belongs in
+`@nessie/executor-protocol` in the
+[public executor repository](https://github.com/UnlikeOtherAI/nessie-executor),
+which `executor/` is a submodule of. A sampler written against that contract,
+and verified on real hardware, is described in
+[the handover on the pull request](https://github.com/UnlikeOtherAI/Nessie/pull/1570);
+it is not in this repository because nothing of the executor is any more.
 
-1. **Absent means the machine did not say, never zero.** A probe that fails,
-   times out or does not exist leaves its field out. A silent "0% GPU" on a
-   machine that is pinned is worse than an empty space, because a person acts
-   on a number. The probes, none of which needs elevation:
+Three rules it was written to, which the next attempt should keep:
 
-   | Platform | Load | Video memory | Adapter name |
-   | --- | --- | --- | --- |
-   | NVIDIA, anywhere | `nvidia-smi` | yes | yes |
-   | macOS | `ioreg` IOAccelerator `Device Utilization %` | in-use only (one shared pool) | `model`, e.g. "Apple M4" |
-   | Windows, other | busiest GPU engine performance counter | no | busiest PCI video controller |
-   | Linux, AMD | `gpu_busy_percent` | yes | card number |
-   | Linux, Intel | time out of the RC6 idle state | no | "Integrated graphics" |
-
-   Two of these are easy to get subtly wrong, and both were:
-
-   - **Windows lists virtual display drivers as video controllers.** Taking
-     the first one named a build box's AMD Radeon "USB Mobile Monitor Virtual
-     Display". A real card is on the PCI bus and reports its memory; the
-     busiest such one is the answer.
-   - **macOS `model` is the chip, `IOGLBundleName` is its renderer.** The
-     second reads "AppleMetalOpenGLRenderer", which tells a person nothing.
+1. **Absent means the machine did not say, never zero.** Platforms differ, and
+   a probe that fails, times out or does not exist leaves its field out. A
+   silent "0% GPU" on a machine that is pinned is worse than an empty space,
+   because a person acts on a number.
 2. **It never reports what is running.** No process names, no window titles,
    no paths, no per-application figures — only the machine's own totals.
-   People share build boxes, and the load is what answers "can I send work
-   there now" without saying whose work is already there. That is why anyone
-   who may see the computer is answered it, not only its administrators.
-3. **Memory is asked for properly, because `os.freemem()` lies on two
-   platforms.** macOS counts only untouched pages as free, so `total - free`
-   reads 99% on an idle Mac; Linux has the same problem with cache. macOS is
-   read from `vm_stat` as active + wired + compressed, which is Activity
-   Monitor's figure, and Linux from `/proc/meminfo` `MemAvailable`. Windows'
-   `os.freemem()` is already the available figure and matches
-   `Win32_OperatingSystem` exactly. A machine reported as out of memory when
-   it is idle is the worst kind of wrong number, because somebody would route
-   work away from it.
-4. **It costs the heartbeat nothing it cannot afford.** Everything cheap is
-   read in-process from `os`; the graphics probe, the one thing that needs a
-   child process, runs on a slow clock of its own, is answered from its last
-   reading in between, and stops trying after three failures in a row.
+   People share build boxes, and the load answers "can I send work there now"
+   without saying whose work is already there. That is why anyone who may see
+   the computer should be answered it, not only its administrators.
+3. **It costs the heartbeat nothing it cannot afford.** Everything cheap is
+   read in-process; the graphics probe, the one thing needing a child process,
+   belongs on a slow clock of its own.
 
 ## What it reads
 
@@ -150,12 +127,6 @@ list is where that question is asked.
 column exists to make: live work is listed while parked work waits behind its
 own fold, and the watch screen's only text field is the terminal library's own
 accessibility helper, into which typing changes nothing.
-
-The sampler has been run against real hardware on macOS (`Apple M4`, GPU 34%,
-2.7 GB in use, memory 80% rather than the 99.7% `os.freemem()` claimed) and on
-Windows (`AMD Radeon 780M Graphics`, 11%). **The Linux paths — AMD
-`gpu_busy_percent` and the Intel RC6 fallback — have not been run on a real
-machine**; umac was offline.
 
 This gate is catalogued here rather than in
 [focused gates](../testing/focused-gates.md), which is at its 1000-line cap:

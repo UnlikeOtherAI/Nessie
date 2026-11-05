@@ -25,6 +25,7 @@ macos/**/xcshareddata/
 !admin/public/nessie-computer-icon.png
 tmp/
 coverage/
+.artifacts/
 # Labelled captures of the sidebar menus: pictures, outlines and comparison
 # reports, written by admin/e2e/sidebar-menus and compared on the same machine.
 e2e/screenshots/sidebar-menus/

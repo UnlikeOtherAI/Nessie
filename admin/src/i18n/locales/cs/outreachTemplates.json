@@ -151,7 +151,10 @@
     "add": "Přidat pole",
     "addNamed": "Přidat {{key}}",
     "remove": "Odebrat",
-    "failed": "Pole se neuložila."
+    "failed": "Pole se neuložila.",
+    "keyTaken": "Tento název pole se už používá. Zvolte jiný.",
+    "keyInvalid": "Použijte název obsahující alespoň jedno písmeno A až Z.",
+    "noCrmFields": "Žádné pole CRM nelze použít ve zprávě."
   },
   "composer": {
     "insert": "Vložit šablonu",

@@ -1,6 +1,6 @@
 import type {
   ExecutorCodingAgentName, ExecutorCodingSessionStatus, ExecutorHostSessionListSchema,
-  ExecutorMachineStats, ExecutorRecordResponse,
+  ExecutorRecordResponse,
 } from '@nessie/schemas'
 import type { z } from 'zod'
 
@@ -100,55 +100,31 @@ export const devLiveCount = (tasks: readonly DevTask[]): number =>
 
 /**
  * One computer as Dev lists it: what it is called, whether it is answering,
- * and how hard it is working. The load is the computer's own — the one fact
- * that answers "can I send work there now" — and it names nothing running on
- * it, which is what lets a teammate see it on a machine that is not theirs.
+ * and how much of this reader's work is on it.
+ *
+ * It says nothing yet about how hard the machine is working. That reading —
+ * processor, memory, graphics — is the executor's to take and travels in
+ * `@nessie/executor-protocol`, which now lives in the public executor
+ * repository; the row is built to carry it the moment the protocol does.
  */
 export type DevComputer = {
   id: string
-  /** Fractions of capacity, 0 to 1; absent where the machine did not say. */
-  load: { cpu?: number; gpu?: number; memory?: number }
   name: string
   /** How many pieces of live work Dev is listing on it. */
   running: number
-  /** The clock on the reading, so a stale figure can be read as stale. */
-  statsObservedAt: string | null
   status: ExecutorRecordResponse['status']
-}
-
-/**
- * The busiest card, not an average of them: a rig with one card pinned and
- * three idle is busy, and the mean would say it is a quarter busy.
- */
-const gpuLoadOf = (stats: ExecutorMachineStats | undefined): number | undefined => {
-  const loads = (stats?.gpus ?? []).map((gpu) => gpu.load).filter((load): load is number => load !== undefined)
-  return loads.length ? Math.max(...loads) : undefined
-}
-
-const memoryLoadOf = (stats: ExecutorMachineStats | undefined): number | undefined => {
-  const memory = stats?.memory
-  return memory && memory.totalBytes > 0 ? memory.usedBytes / memory.totalBytes : undefined
 }
 
 export const toDevComputer = (
   executor: ExecutorRecordResponse, tasks: readonly DevTask[],
-): DevComputer => {
-  const stats = executor.machineStats?.stats
-  return {
-    id: executor.id,
-    load: {
-      ...(stats?.cpu ? { cpu: stats.cpu.load } : {}),
-      ...(gpuLoadOf(stats) === undefined ? {} : { gpu: gpuLoadOf(stats) }),
-      ...(memoryLoadOf(stats) === undefined ? {} : { memory: memoryLoadOf(stats) }),
-    },
-    name: executor.label,
-    running: tasks.filter((task) => (
-      task.computerId === executor.id && (task.stage === 'running' || task.stage === 'attention')
-    )).length,
-    statsObservedAt: executor.machineStats?.observedAt ?? null,
-    status: executor.status,
-  }
-}
+): DevComputer => ({
+  id: executor.id,
+  name: executor.label,
+  running: tasks.filter((task) => (
+    task.computerId === executor.id && (task.stage === 'running' || task.stage === 'attention')
+  )).length,
+  status: executor.status,
+})
 
 /**
  * The computers worth listing in Dev: the ones that can do coding work, with
