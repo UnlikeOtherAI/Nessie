@@ -356,3 +356,15 @@ test('the packer fills cards, then procedures, then thoughts and learned entries
     ['t-1', 'learned-1'], 'one of each before a second of either')
   assert.ok(tight.tokens <= 60)
 })
+
+
+test('automatic recall labels a captured request before truncating its body', () => {
+  const id = '33333333-3333-4333-8333-333333333333'
+  const rendered = buildMemoryContext({ memories: [{ id, similarity: 0.9,
+    content: `Prepare a dossier. ${'Unverified request. '.repeat(100)}`,
+    metadata: { memory_origin: 'user_authored_team_message' } }] })
+  assert.match(rendered.text!, /User message \(statement\/request, not verified completion\)/)
+  assert.ok(rendered.text!.includes(`[memory ${id}]`), 'retain the exact reference within the entry cap')
+  assert.ok(rendered.text!.includes('Prepare a dossier.'))
+  assert.ok(!rendered.text!.includes('Unverified request. '.repeat(20)))
+})

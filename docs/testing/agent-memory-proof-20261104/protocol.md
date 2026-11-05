@@ -220,3 +220,16 @@ source/index and the absence of capture-model invocations in a normal chat;
 report the change in raw-message enrichment rather than claiming its old
 optional fields are still produced. This adds no memory classifier or query
 planning call.
+
+
+## Automatic raw-message provenance correction
+
+Self-review after the 6b40 selection run began found that raw-message labels
+were present in deliberate search results but absent from automatic memory
+entries. Add the same statement/request distinction before automatic-entry
+truncation. Its characters count in the existing section packer; retain the
+exact memory reference. The running selection study stays on 6b40 and is not
+relabeled with this later revision. Its scripted histories do not use the raw
+user-message capture path; inspect the actual retained evidence before using
+that equivalence in the report. This correction needs focused rendering checks
+and a new normal-browser recall flow on the final build.

@@ -1,5 +1,6 @@
 import { learningMetadataOf, type SearchResult } from '@nessie/memory'
 
+import { memoryRecordKind } from '../memory-record-kind.js'
 import type { MemoryEntry } from './memory-budget.js'
 
 export type RecalledThought = Pick<SearchResult, 'content' | 'id' | 'similarity'> & {
@@ -9,7 +10,9 @@ export const memoryIndexEntry = (memory: RecalledThought): MemoryEntry => {
   const learning = learningMetadataOf(memory.metadata)
   return {
     id: memory.id,
-    text: learning ? `${learning.descriptor} (applies: ${learning.applicability.slice(0, 120)})` : memory.content.trim(),
+    text: learning ? `${learning.descriptor} (applies: ${learning.applicability.slice(0, 120)})`
+      : memoryRecordKind(memory.metadata) === 'user_message'
+        ? `User message (statement/request, not verified completion): ${memory.content.trim()}` : memory.content.trim(),
     reference: learning ? `[memory ${memory.id}, ${learning.state === 'active' ? 'active' : 'candidate'}]`
       : `[memory ${memory.id}]`,
     ...(learning ? { score: typeof memory.relevanceSimilarity === 'number'
