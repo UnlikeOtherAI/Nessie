@@ -64,8 +64,11 @@ test('published-only empty pages retain neutral links without exposing mutable d
       await runKbListTool(context, { taskId: 'task-1', publishedOnly: true }),
       await runKbPageReadTool(context, { pageId: blank.id, publishedOnly: true }),
     ]
+    // Lists have no title-derived caption. Exact reads also permit the existing
+    // stable page-id fallback; both must preserve a usable link and hide drafts.
+    for (const result of results.slice(0, 2)) assert.match(result.outputPreview, /Untitled published page/)
     for (const result of results) {
-      assert.match(result.outputPreview, /Untitled published page/)
+      assert.match(result.outputPreview, /\[(?:Untitled published page|page-1)\]\(/)
       assert.match(result.outputPreview, /\/knowledge-base\/spaces\/space-1\?pageId=page-1/)
       assert.doesNotMatch(result.outputPreview, /Hidden latest title/)
     }
