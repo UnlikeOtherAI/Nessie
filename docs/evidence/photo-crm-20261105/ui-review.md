@@ -1,7 +1,8 @@
 # Full Send CRM interface review
 
-The saved hours belong on the existing location record, reached through
-Clients → Businesses → Locations → the cafe. A new photo-processing screen,
+The saved hours belong on the existing business record, reached through
+Clients → Businesses → the cafe. A deliberate location record uses the same
+record surface through Locations. A new photo-processing screen,
 extraction log or technical status panel would add no useful decision to this
 task. The photo, the agent's answer, and independently readable record values
 are sufficient evidence.
@@ -60,7 +61,7 @@ Verification and paired screenshots are recorded below after execution.
 
 ## Round 2 — actionable setup controls
 
-**[P2, implemented; verification running] Inspecting a saved connector service clears its account and
+**[P2, fixed and verified] Inspecting a saved connector service clears its account and
 tools.** `ServiceCapabilityEditor.tsx:28–45`, `ConnectorPicker`, starts its app
 choice at an empty string even when `draft.instanceId` is saved. The only label
 is Current connection; the account picker and tool checkboxes are hidden.
@@ -77,7 +78,7 @@ explicit current-connection option when it is unavailable. Do not broaden the
 saved tool grant or create another connection-management screen. This finding
 is source-confirmed; the existing screenshot does not show its edit state.
 
-**[P2, implemented; verification running] Template fields require internal CRM keys and hide invalid
+**[P2, fixed and verified] Template fields require internal CRM keys and hide invalid
 names behind a disabled button.** `outreach-templates/FieldsSection.tsx:35–36`
 accepts CRM keys by a spelling regex; lines 91–100 show a free-text CRM field
 input and disable Add without an inline reason. Reproduction: Outreach →
@@ -168,3 +169,99 @@ for en-GB, en-US, cs, de, fr, it and es; the fix adds no new strings.
 package, install or release is part of this UI change. The live Full Send
 photo → native DeepCRM → MCP/UI readback criterion is independently owned by
 the coordinator and remains unclaimed here.
+
+## Paired screenshots
+
+Only the changed record-hours field, service editor and template-field states appear here.
+
+| State and device | Before | After |
+| --- | --- | --- |
+| read-only opening hours · desktop | ![Before](before/before-hours-1280.png) | ![After](after/after-hours-1280.png) |
+| read-only opening hours · phone | ![Before](before/before-hours-390.png) | ![After](after/after-hours-390.png) |
+| connector-open · desktop | ![Before](before/before-connector-open-1280.png) | ![After](after/after-connector-open-1280.png) |
+| connector-inspect · desktop | ![Before](before/before-connector-inspect-1280.png) | ![After](after/after-connector-inspect-1280.png) |
+| template-reserved-name · desktop | ![Before](before/before-template-reserved-name-1280.png) | ![After](after/after-template-reserved-name-1280.png) |
+| template-crm-field · desktop | ![Before](before/before-template-crm-field-1280.png) | ![After](after/after-template-crm-field-1280.png) |
+| template-crm-unavailable · desktop | New live field-metadata failure state; no prior equivalent. | ![After](after/after-template-crm-unavailable-1280.png) |
+| connector-open · phone | ![Before](before/before-connector-open-390.png) | ![After](after/after-connector-open-390.png) |
+| connector-inspect · phone | ![Before](before/before-connector-inspect-390.png) | ![After](after/after-connector-inspect-390.png) |
+| template-reserved-name · phone | ![Before](before/before-template-reserved-name-390.png) | ![After](after/after-template-reserved-name-390.png) |
+| template-crm-field · phone | ![Before](before/before-template-crm-field-390.png) | ![After](after/after-template-crm-field-390.png) |
+| template-crm-unavailable · phone | New live field-metadata failure state; no prior equivalent. | ![After](after/after-template-crm-unavailable-390.png) |
+
+## Round 3 — inspect saved authority and recover from CRM setup errors
+
+Base: `90ea13d6fd20feeb4e029ff7731d72ddc272deb0`. Source changes are
+bounded to the existing service DTO/editor and CRM directory failure states.
+
+**[P2, fixed] The saved connected app remained unidentified until guessed.**
+Open Clients → Channels → an existing channel → Edit a connector service.
+The old dialog initially showed Current connection instead of the saved app,
+account or checked tools. `createCommsEndpointServiceAccess.withConnections`
+(`api/src/services/comms/endpoint-services.ts:28`) now projects optional
+read-only `connectorContext` from the exact saved instances through canonical
+MCP reach and catalogue visibility. It selects no credentials/transport and
+stores no copied labels. `ConnectorPicker` in
+`admin/src/components/features/comms/services/ServiceCapabilityEditor.tsx:25`
+opens the shared picker at that app, retains the saved account and tools, and
+never writes merely because the manager inspects them. An inaccessible app
+retains the existing generic label, never a previously cached server label.
+The corresponding PostgreSQL case checks live rename, other-team refusal and
+hidden-catalogue refusal; that gate is still running at this source checkpoint.
+
+**[P2, fixed] A loading app could expose the preceding app's choices.**
+The shared `useApp` hook retains previous query data during selection changes.
+The picker now excludes placeholder data and keeps selected tool names visible
+when a live tool disappears. This changes no saved scope.
+
+**[P2, fixed] Locations pointed to a removed profile setup and claimed empty.**
+Reproduce by opening Locations when its directory scope reports
+`CRM_MODEL_UNCONFIGURED`, `CRM_MAPPING_INVALID` or `CRM_MODEL_CONFLICT`.
+The old text sent a person to an unavailable setup screen; its table also said
+No locations yet despite a failed read. `CrmDirectoryPage` at
+`admin/src/components/features/comms/crm-records/CrmDirectoryPage.tsx:234`
+now omits that false empty table. All seven locale files distinguish the three
+states and direct review through the existing header assistant. No wizard,
+page, new recovery button or telemetry was added.
+
+The round-3 routed headless fixture passed desktop and phone initial saved
+connection inspection, app browsing without a PUT, template field selection,
+validation and metadata recovery. The three directory failures and recovery
+to a successful empty read passed at both widths. Paired screenshots compare
+the actual base revision above with the final source using matching HTTP data,
+locale, theme and viewport. These fixture checks do not establish live native
+persistence. A new ordinary Businesses route case, with advanced mapping
+`objects: {}`, is running separately for the photo workflow. API outreach and
+service gates have not yet completed; no API pass is claimed here.
+
+Round 3 renderer: `7b452d350a`. Focused ESLint and all seven-language
+translation lint passed. The ordinary Businesses list → Review cafe (Falkirk)
+link passed at both widths with an empty advanced mapping. Valued hours were
+immediately visible; More fields remained the existing doorway for unfilled
+optional fields. The journey also verified redaction, editable controls,
+malformed/empty values and uninterpreted JSON, with no writes, page errors or
+overflow. Its unchanged record layout is intentionally not added to the paired
+UI screenshot set. The rerun adds a delayed app response to check that earlier
+accounts/tools are not rendered as choices for the next app.
+
+| Round 3 state and device | Before | After |
+| --- | --- | --- |
+| context-connector-open · desktop | ![Before](before/before-context-connector-open-1280.png) | ![After](after/after-context-connector-open-1280.png) |
+| CRM_MODEL_UNCONFIGURED · desktop | ![Before](before/before-CRM_MODEL_UNCONFIGURED-1280.png) | ![After](after/after-CRM_MODEL_UNCONFIGURED-1280.png) |
+| CRM_MAPPING_INVALID · desktop | ![Before](before/before-CRM_MAPPING_INVALID-1280.png) | ![After](after/after-CRM_MAPPING_INVALID-1280.png) |
+| CRM_MODEL_CONFLICT · desktop | ![Before](before/before-CRM_MODEL_CONFLICT-1280.png) | ![After](after/after-CRM_MODEL_CONFLICT-1280.png) |
+| context-connector-open · phone | ![Before](before/before-context-connector-open-390.png) | ![After](after/after-context-connector-open-390.png) |
+| CRM_MODEL_UNCONFIGURED · phone | ![Before](before/before-CRM_MODEL_UNCONFIGURED-390.png) | ![After](after/after-CRM_MODEL_UNCONFIGURED-390.png) |
+| CRM_MAPPING_INVALID · phone | ![Before](before/before-CRM_MAPPING_INVALID-390.png) | ![After](after/after-CRM_MAPPING_INVALID-390.png) |
+| CRM_MODEL_CONFLICT · phone | ![Before](before/before-CRM_MODEL_CONFLICT-390.png) | ![After](after/after-CRM_MODEL_CONFLICT-390.png) |
+
+The Round 2/3 focused Turbo run completed successfully on Minis at
+`d887e5e4f2`: 44/44 tasks, API outreach 33/33 and customer services 6/6,
+team-admin outreach 35/35 and customer services 5/5, plus both schema gates.
+All database cases ran against the separate migrated
+`nessie_photo_crm_ui_20261105` database; none skipped. The new custom native
+field/redaction/language-only snapshot/outage-recovery case and live connector
+rename/other-team/hidden-catalogue refusal passed. The first attempt failed
+before API execution because private pinned SDK build outputs were absent;
+a fresh run after preparing their official pinned sources passed. No old SDK
+distribution archive was substituted.

@@ -43,7 +43,9 @@ runDatabaseTest('first-party receipts admit saved owner files, refuse foreign ow
 
 runDatabaseTest('first-party receipts inherit private message provenance and refuse another team', async (t) => {
   const f = await seedSpreadsheetRun('receipt-private')
+  const foreign = await seedSpreadsheetRun('receipt-private-author')
   t.after(f.cleanup)
+  t.after(foreign.cleanup)
   f.context.actorContext = { ...f.context.actorContext,
     actor: { actorType: 'user', actorId: f.userId, roles: ['owner'] },
   }
@@ -70,13 +72,14 @@ runDatabaseTest('first-party receipts inherit private message provenance and ref
   assert.equal(maySendToOwner(sink), true, 'an owner may send their own message file to their selected model')
   const source = await f.prisma.messageDisclosureSource.create({ data: {
     organizationId: f.organizationId, messageId: message.id, sourceChannelId: channel.id,
-    sourceAuthorUserId: randomUUID(),
+    sourceAuthorUserId: foreign.userId,
   } })
   const inherited = createConsumedSourceSink()
   assert.ok(await admitRunAttachmentRead(f.prisma, { ...scope, consumedSources: inherited }, attachment.id))
   assert.equal(maySendToOwner(inherited), false, 'reading a file retains another private author')
   await f.prisma.messageDisclosureSource.delete({ where: { id: source.id } })
-  await f.prisma.message.update({ where: { id: message.id }, data: { role: 'assistant', userId: null } })
+  await f.prisma.message.update({ where: { id: message.id },
+    data: { role: 'assistant', userId: null, agentId: f.context.agentId } })
   const legacy = createConsumedSourceSink()
   assert.ok(await admitRunAttachmentRead(f.prisma, { ...scope, consumedSources: legacy }, attachment.id))
   assert.equal(maySendToOwner(legacy), false, 'a legacy file never borrows its uploader as its source author')

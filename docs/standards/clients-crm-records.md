@@ -434,3 +434,8 @@ Ordinary status/error codes are not that proof. Native approvals/confirmations
 remain human decisions; a retained continuation carries the create receipt id.
 After an uncertain confirmation response, retry the original create body first
 to read/reconcile its accepted result. No automatic confirmation is performed.
+
+Directory failures distinguish an unconfigured record type, incompatible live
+schema and conflicting setup. They point to the existing assistant for review,
+not a removed setup page. A failed empty read never claims there are no
+records; the empty-state action returns only after a successful empty read.
