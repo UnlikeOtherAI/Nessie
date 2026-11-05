@@ -14364,8 +14364,7 @@ model CommsCrmCreateAttempt {
   recordId         String?  @map("record_id")
   createdAt        DateTime @default(now()) @map("created_at")
   finishedAt       DateTime? @map("finished_at")
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade,
-    map: "crm_create_attempt_org_fk")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, map: "crm_create_attempt_org_fk")
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade, map: "crm_create_attempt_team_fk")
 
   @@unique([organizationId, teamId, actorId, key], map: "crm_create_attempt_scope_key")
