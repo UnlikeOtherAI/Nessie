@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { parseOrganizationId, parseTeamId, type AuthorizedActionContext,
-  type CommsContactAgentRequest } from '@nessie/schemas'
+  type CommsContactAgentRequest, type CrmField } from '@nessie/schemas'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { authorizeCrmWriteDisclosure, consumeCrmWriteDisclosure,
   type CrmWriteDisclosureCall } from './crm-write-disclosure.js'
@@ -46,7 +46,7 @@ const fixture = () => {
     prompts: [] as string[], now: 1_000, sourcesAllowed: true,
     schema: { kind: 'businesses', teamId: TEAM, provider: 'deepcrm', objectType: 'company',
       nameField: 'name', authorityVersion, schemaVersion: 'schema-1', authorityId: 'authority-1',
-      objectId: 'company-native-id', canConfigure: false, fields: [] },
+      objectId: 'company-native-id', canConfigure: false, fields: [] as CrmField[] },
     record: { id: 'cafe-1', displayName: 'Native Falkirk café', version: '7', values: {}, redactedKeys: [] },
   }
   const prisma = {
@@ -252,6 +252,19 @@ test('named-record judgement uses a permitted native label/version and dispatch 
   assert.equal((await noRead.mint({ clientsIdentityOperation: async () => {
     throw new Error('Read grant revoked')
   } })).status, 'denied')
+})
+
+test('a wide company schema does not inflate the exact typed-hours proposal with unrelated definitions', async () => {
+  const f = fixture()
+  const field: CrmField = { key: 'hours', type: 'hours', label: 'Opening hours', description: '', multiple: false,
+    required: false, readOnly: false, custom: true, archivable: true, options: [], hasDefault: false }
+  f.current.schema.fields = [field, ...Array.from({ length: 200 }, (_, index) => ({ ...field,
+    key: `unrelated_${index}`, type: 'json' as const, config: { schema: { description: 'large'.repeat(20_000) } } }))]
+  const admission = await f.mint()
+  assert.equal(admission.status, 'authorized')
+  assert.ok(Buffer.byteLength(f.current.prompts[0]!) < 5_000, 'ordinary company/hours proposal stays bounded')
+  assert.doesNotMatch(f.current.prompts[0]!, /unrelated_0|large/)
+  assert.match(f.current.prompts[0]!, /Opening hours/)
 })
 
 test('expiry is absolute, one-use and cannot be renewed by rewinding the test clock', async () => {

@@ -83,3 +83,10 @@ grant refuses. The read uses its own `clients_crm_read` registry/grant admission
 The existing nested-worker authorizer was separated along its ownership seam
 to keep the touched main-loop module within the 500-line limit; its tool ceiling
 and absence of live-person/identity grants are unchanged.
+
+Target evidence includes only the authoritative object identity/revisions and
+definitions of the exact mutated field keys, plus a permitted record label/id/
+revision for updates. The full native schema remains canonical API validation
+input. A wide-company fixture with 200 unrelated large JSON definitions checks
+that a normal typed-hours proposal remains below 5 KiB; operation values are
+never truncated to make a proposal fit.
