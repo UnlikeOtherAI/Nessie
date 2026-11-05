@@ -114,3 +114,15 @@ test('legacy singleton component filenames and unused module expansion remain sa
     specVersion: '1.1', components: definitions })
   assert.throws(() => validateWireframePackage(content), /too large/)
 })
+
+test('module validation preserves references to project components', () => {
+  const content = starter()
+  const root = JSON.parse(content.files['content/components.yaml']!)
+  root.components.global_label = { root: { id: 'global_label', component: 'text', props: { text: 'Global label' } } }
+  content.files['content/components.yaml'] = JSON.stringify(root)
+  const module = JSON.parse(content.files['content/components/footer.yaml']!)
+  module.components.footer.root = { id: 'footer', use: 'global_label' }
+  content.files['content/components/footer.yaml'] = JSON.stringify(module)
+  validateWireframePackage(content)
+  for (const html of render(content.files).pages.values()) assert.match(html, /Global label/)
+})

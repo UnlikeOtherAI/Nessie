@@ -21,6 +21,7 @@ export const validateWireframePackage = (content: DocumentPackage): void => {
   const files = Object.fromEntries(Object.entries(content.files).map(([path, body]) => [path.slice(8), body]))
   const identities = new Set<string>()
   const budget = { left: 50_000 }
+  const moduleIds = new Map<string, string[]>()
   for (const [path, body] of Object.entries(files)) {
     const raw = parseYaml(body, path)
     assertBoundedTree(raw, new Set(), budget)
@@ -33,6 +34,7 @@ export const validateWireframePackage = (content: DocumentPackage): void => {
     if (path.startsWith('pages/') !== (kind === 'page')) {
       throw new Error('Page documents must live under content/pages/')
     }
+    if (kind === 'components') moduleIds.set(path, Object.keys(object(document.components)))
     const key = ['page', 'dataset'].includes(String(kind)) ? `${kind}:${id}`
       : kind === 'components' ? (/^components\//iu.test(path) ? `components:${path}` : 'components') : String(kind)
     if (identities.has(key)) throw new Error(`Duplicate wireframe document: ${key}`)
@@ -44,9 +46,9 @@ export const validateWireframePackage = (content: DocumentPackage): void => {
   }
   const resolvedBudget = { left: 200_000 }
   let total = 0
-  for (const definitions of documentMap.componentRegistriesByFile?.values() ?? []) {
+  for (const [path, definitions] of documentMap.componentRegistriesByFile ?? []) {
     assertBoundedTree(definitions, new Set(), resolvedBudget)
-    total += assertComponentExpansion(Object.values(definitions), definitions)
+    total += assertComponentExpansion((moduleIds.get(path) ?? []).map(id => definitions[id]), definitions)
     if (total > 200_000) throw new Error('Expanded wireframe package is too large')
   }
   for (const id of pageIds) {

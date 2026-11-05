@@ -18,7 +18,7 @@ export const componentPreview = (project: RenderedWireframe, path: string): {
     let value = base; while (occupied(value)) value += '_preview'; return value
   }
   const registry = project.parsed.documentMap.componentRegistriesByFile?.get(path.slice(8)) ?? {}
-  assertComponentExpansion(Object.values(registry), registry)
+  assertComponentExpansion(Object.keys(object(module.components)).map(id => registry[id]), registry)
   const componentIds = [...(project.parsed.documentMap.componentRegistriesByPage?.values() ?? [])]
     .flatMap(definitions => Object.keys(definitions))
   const alias = unique('nessie_preview', value => aliases.has(value)
