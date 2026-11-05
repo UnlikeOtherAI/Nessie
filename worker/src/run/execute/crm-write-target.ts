@@ -22,6 +22,9 @@ export const loadCrmWriteTarget = async (call: CrmWriteDisclosureCall,
     || input.object.objectId !== undefined && schema.objectId !== input.object.objectId
     || input.action === 'update' && (detail?.record.id !== input.object.recordId
       || detail.record.version !== input.record.version)) throw new Error('The CRM target changed.')
-  return { schema, ...(detail ? { record: { id: detail.record.id, displayName: detail.record.displayName,
+  const keys = new Set('record' in input ? Object.keys(input.record.values)
+    : 'field' in input ? [input.field.field.key] : [input.fieldKey])
+  return { schema: { ...schema, fields: schema.fields.filter(field => keys.has(field.key)) },
+    ...(detail ? { record: { id: detail.record.id, displayName: detail.record.displayName,
     version: detail.record.version } } : {}) }
 }
