@@ -207,7 +207,7 @@ opens the shared picker at that app, retains the saved account and tools, and
 never writes merely because the manager inspects them. An inaccessible app
 retains the existing generic label, never a previously cached server label.
 The corresponding PostgreSQL case checks live rename, other-team refusal and
-hidden-catalogue refusal; that gate is still running at this source checkpoint.
+hidden-catalogue refusal; its focused PostgreSQL gate passed.
 
 **[P2, fixed] A loading app could expose the preceding app's choices.**
 The shared `useApp` hook retains previous query data during selection changes.
@@ -230,9 +230,8 @@ validation and metadata recovery. The three directory failures and recovery
 to a successful empty read passed at both widths. Paired screenshots compare
 the actual base revision above with the final source using matching HTTP data,
 locale, theme and viewport. These fixture checks do not establish live native
-persistence. A new ordinary Businesses route case, with advanced mapping
-`objects: {}`, is running separately for the photo workflow. API outreach and
-service gates have not yet completed; no API pass is claimed here.
+persistence. The ordinary Businesses route case and API outreach/service gates
+subsequently passed as recorded below.
 
 Round 3 renderer: `7b452d350a`. Focused ESLint and all seven-language
 translation lint passed. The ordinary Businesses list → Review cafe (Falkirk)
@@ -265,3 +264,48 @@ rename/other-team/hidden-catalogue refusal passed. The first attempt failed
 before API execution because private pinned SDK build outputs were absent;
 a fresh run after preparing their official pinned sources passed. No old SDK
 distribution archive was substituted.
+
+## Round 4 — recover the original create request
+
+Base application source: `7b452d350a` (later base commits changed this report
+only). **[P1, fixed in UI; native receipt verification owned by MCP reviewer]**
+After the native CRM accepted a create, a lost response caused the ordinary
+form's refetch to see a newer authority revision. The form remounted with a
+new draft key, erased the name and lost the submitted request identity.
+`CreateCrmRecordBody` at
+`admin/src/components/features/comms/crm-records/CreateCrmRecordBody.tsx:120`
+now keys the form by caller and exact target, rather than cache revision.
+`useCrmCreateDraft` at
+`admin/src/components/features/comms/crm-records/use-crm-create-draft.ts:14`
+keeps the original request body and UUID beside the draft through remounts.
+`CreateCrmRecordForm` persists that attempt with the existing required-local
+flush before dispatch, locks its details while the outcome is uncertain and
+uses Retry for the original request. It does not silently change a key or send
+edited values under a submitted key.
+
+The MCP reviewer owns the native scoped attempt receipt and optional canonical
+`idempotencyKey` contract. The UI releases a refused attempt for editing only
+when that server supplies structural `details.createAttemptState ===
+'not_applied'` proof. Ordinary error codes and transport failures retain it.
+Dismissing a confirmation keeps its key and continuation, and reopening never
+automatically continues it. No new page or technical status panel was added.
+The inline uncertainty sentence explains why the details are locked and what
+Retry does, in all seven languages.
+
+On Windows 11 Minis (permitted Maxis-overload fallback), the routed headless
+Chromium evaluation passed at 1280×900 and 390×900: accepted create plus lost
+response, cache-only authority bump, normal Retry with another lost response,
+full reload/reopen, identical original body/key, and successful recovery of the
+same record. Exactly one fixture creation was recorded. Blocked localStorage
+prevented dispatch and retained editable words at both widths. A server-proven
+not-applied refusal allowed correction and a fresh key; a pending native
+confirmation survived dismissal/reload and continued exactly once only after
+Confirm. There were no page errors or horizontal overflow in the screenshot
+flows. The exact base fixture passed and exposed the empty form after loss.
+All changed fields/actions were exercised through ordinary routed controls.
+These HTTP fixtures establish UI behavior, not native persistence or production
+reconciliation. Focused ESLint, translation lint and admin TypeScript passed;
+API TypeScript is running. The screenshot pairs cover only lost-response
+creation; blocked recovery storage is a new failure state without an old
+equivalent. Healthy creation and the existing confirmation layout are unchanged
+and are intentionally not captured.
