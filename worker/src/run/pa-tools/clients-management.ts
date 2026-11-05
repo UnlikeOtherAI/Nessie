@@ -29,7 +29,7 @@ export const runClientsManagementTool = async (toolName: string, context: Builti
       organizationId: context.channel.organizationId, teamId, toolCallId: context.toolCallId ?? '',
       toolName, args, sources: context.consumedSources,
     })
-    if (!consumed) throw new Error('The exact CRM write authorization expired or changed. Read the record again.')
+    if (!consumed) throw new Error('The exact Clients write authorization expired or changed. Read its target again.')
   } else if (teamWrite) {
     assertTeamWriteDestination(context, { organizationId: context.channel.organizationId, teamId },
       'These changes are shared with the team. Restricted source content cannot be copied here.')
@@ -37,8 +37,7 @@ export const runClientsManagementTool = async (toolName: string, context: Builti
   const request: CommsContactAgentRequest = { agentId: context.agentId, runId: context.run.id,
     actorContext: context.actorContext, action, ...(context.toolCallId ? { toolCallId: context.toolCallId } : {}) }
   const result = await context.clientsIdentityOperation(request)
-  context.consumedSources?.add(management.tool === 'clients_crm_watch' || management.tool === 'clients_crm_read'
-    ? { scopeType: 'user', scopeId: resolveEffectiveUserId(context)! }
-    : { scopeType: 'team', scopeId: teamId })
+  // Canonical DTOs do not prove all returned material is team-common (native visibility and private setup apply).
+  context.consumedSources?.add({ scopeType: 'user', scopeId: resolveEffectiveUserId(context)! })
   return { outputPreview: JSON.stringify(result) }
 }

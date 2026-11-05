@@ -39,7 +39,9 @@ export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description: 'Per-call human approval covers exact field_define/update/archive or object_define arguments. '
       + 'Uses the live catalogue and authority/schema revisions. Defining typed hours also saves the product’s '
       + 'hours presentation, so UI and MCP edit the same structured values. Native admin/protected-field '
-      + 'checks and native approvals remain. A single typed custom field needs no whole-profile installation.',
+      + 'checks and native approvals remain. A single typed custom field needs no whole-profile installation. '
+      + 'After a lost Hours-definition response, read fresh schema and repeat the exact reviewed definition '
+      + 'with fresh revisions to reconcile its presentation; an existing raw JSON field alone is not completion.',
     requiresApproval: true, inputSchema: ClientsCrmSchemaWriteInputSchema,
   },
   {
@@ -47,6 +49,7 @@ export const CLIENTS_MANAGEMENT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     summary: 'Prepare outreach batches and read delivery reports; never sends.',
     description: 'Work in Clients → Outreach as the live requesting person, inside their selected team. '
       + 'Use batch_list to resolve IDs and batch_get before changing an existing batch. '
+      + 'Use channels_list/contact_lists to resolve sender and audience names. '
       + 'Actions: batch_list/get/create/update/review/cancel, recipients_list and settings_get/update. '
       + 'Drafts, fields and revisions match the UI. Inspect the canonical action schema from tool_catalog. '
       + 'Actual Send/Resume stays with a person in Clients or the existing clients_batch_propose approval card. '

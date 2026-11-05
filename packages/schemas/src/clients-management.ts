@@ -21,6 +21,8 @@ const Id = z.string().uuid()
 
 /** Preparation and reporting only. Sending keeps its existing person-approved pathway. */
 export const ClientsOutreachManageInputSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('channels_list') }).strict(),
+  z.object({ action: z.literal('contact_lists') }).strict(),
   z.object({ action: z.literal('batch_list'), query: OutreachBatchListQuerySchema.optional() }).strict(),
   z.object({ action: z.literal('batch_get'), batchId: Id }).strict(),
   z.object({ action: z.literal('batch_create'), batch: OutreachBatchCreateSchema }).strict(),
@@ -75,7 +77,8 @@ export const ClientsManagementOperationSchema = z.object({ operation: z.literal(
 export type ClientsManagementOperation = z.infer<typeof ClientsManagementOperationSchema>
 
 const READ_ACTIONS: readonly string[] = [
-  'batch_list', 'batch_get', 'recipients_list', 'settings_get', 'template_list', 'template_get',
+  'channels_list', 'contact_lists', 'batch_list', 'batch_get', 'recipients_list', 'settings_get',
+  'template_list', 'template_get',
 ]
 export const clientsOutreachActionWrites = (action: z.infer<typeof ClientsOutreachManageInputSchema>['action']
   | z.infer<typeof ClientsTemplateManageInputSchema>['action']) => !READ_ACTIONS.includes(action)

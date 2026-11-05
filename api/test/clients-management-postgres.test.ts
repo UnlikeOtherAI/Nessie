@@ -25,7 +25,7 @@ dbTest('a live PA prepares native outreach wording and public MCP reads the same
     userId: seed.manager.id, role: 'user', content: 'Ulož mi prosím páteční text.' } })
   const run = await prisma.run.create({ data: { agentId: home.agentId, threadId: home.threadId,
     triggerMessageId: trigger.id, status: 'running' } })
-  for (const toolId of ['clients_template_manage', 'clients_crm_watch', 'clients_crm_record_write'])
+  for (const toolId of ['clients_template_manage', 'clients_outreach_manage', 'clients_crm_watch', 'clients_crm_record_write'])
     await prisma.toolRegistryEntry.create({ data: {
     organizationId: seed.organizationId, scopeKey: 'builtin', toolId, builtin: true, enabled: true,
     handlerKind: 'builtin', label: toolId, description: 'Isolated management fixture',
@@ -33,9 +33,10 @@ dbTest('a live PA prepares native outreach wording and public MCP reads the same
   } })
   const actor = { ...world.actor(), actionContext: { ...world.actor().actionContext,
     agentId: home.agentId, toolId: 'clients_template_manage', channelId: home.channelId } }
-  const request = (input: unknown): CommsContactAgentRequest => ({ agentId: home.agentId, runId: run.id,
-    actorContext: actor, action: ClientsManagementOperationSchema.parse({ operation: 'client_management',
-      management: { tool: 'clients_template_manage', input } }) })
+  const request = (input: unknown, tool = 'clients_template_manage'): CommsContactAgentRequest => ({
+    agentId: home.agentId, runId: run.id,
+    actorContext: { ...actor, actionContext: { ...actor.actionContext, toolId: tool } },
+    action: ClientsManagementOperationSchema.parse({ operation: 'client_management', management: { tool, input } }) })
   const execute = createCommsContactAgentOperation(deps)
   const created = await execute(request({ action: 'template_create', template: {
     name: 'Páteční časy — Falkirk', purpose: 'service', defaultLanguage: 'cs',
@@ -54,6 +55,18 @@ dbTest('a live PA prepares native outreach wording and public MCP reads the same
   await server.connect(service)
   await client.connect(caller)
   t.after(async () => { await client.close(); await server.close() })
+  const internalChannels = await execute(request({ action: 'channels_list' }, 'clients_outreach_manage'))
+  const publicChannels = await client.callTool({ name: 'nessie_clients_channel_list', arguments: {} })
+  assert.deepEqual(JSON.parse((publicChannels.content as { text: string }[])[0]!.text), internalChannels)
+  const list = await prisma.commsContactList.create({ data: { organizationId: seed.organizationId,
+    teamId: seed.teamA, name: 'Selected-team discovery', createdByUserId: seed.manager.id } })
+  await prisma.commsContactList.create({ data: { organizationId: seed.organizationId,
+    teamId: seed.teamB, name: 'Foreign-team discovery', createdByUserId: seed.manager.id } })
+  const internalLists = await execute(request({ action: 'contact_lists' }, 'clients_outreach_manage')) as {
+    lists: { id: string }[] }
+  const publicLists = await client.callTool({ name: 'nessie_clients_contactlists_list', arguments: {} })
+  assert.deepEqual(JSON.parse((publicLists.content as { text: string }[])[0]!.text), internalLists)
+  assert.deepEqual(internalLists.lists.map(item => item.id), [list.id])
   const result = await client.callTool({ name: 'nessie_clients_template_get',
     arguments: { templateId: created.template.id } })
   assert.equal(result.isError, false)

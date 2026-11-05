@@ -288,3 +288,115 @@ test('the structured-value exception excludes data URLs, file descriptors and ar
     assert.equal(f.current.prompts.length, 0)
   }
 })
+
+const familyCall = (tool: string, args: Record<string, unknown>) => {
+  const f = fixture()
+  f.call.toolName = tool
+  f.call.actorContext.actionContext.toolId = tool
+  f.call.args = args
+  return f
+}
+const noCrm = (prisma: PrismaClient) => ({ ...prisma,
+  commsCrmAuthority: { findUnique: async () => { throw new Error('This family needs no CRM binding') } },
+}) as unknown as PrismaClient
+
+test('private PA templates retain the full canonical HTML contract without a CRM binding or photo size cap', async () => {
+  const body = `<p>${'Welcome. '.repeat(2_000)}</p>`
+  const f = familyCall('clients_template_manage', { action: 'template_create', template: {
+    name: 'Friday welcome', purpose: 'service', defaultLanguage: 'en',
+    variants: [{ channel: 'email', language: 'en', subject: 'Welcome', body }],
+  } })
+  f.current.request.content = 'plz save this whole HTML as our Friday welcome template, cheers'
+  let reads = 0
+  const admission = await f.mint({ prisma: noCrm(f.prisma),
+    clientsIdentityOperation: async () => { reads += 1; throw new Error('A new template has no existing target') } })
+  assert.equal(admission.status, 'authorized')
+  assert.ok(Buffer.byteLength(f.current.prompts[0]!) > 16_384)
+  assert.ok(f.current.prompts[0]!.includes(body))
+  assert.equal(reads, 0)
+  if (admission.status === 'authorized') {
+    assert.equal(await consumeCrmWriteDisclosure(admission.permit, f.call), true)
+    assert.equal(await consumeCrmWriteDisclosure(admission.permit, f.call), false)
+  }
+})
+
+test('family changes bind canonical target wording and reject changed values, revocation and foreign sources', async () => {
+  const make = () => familyCall('clients_template_manage', { action: 'variant_save', templateId: OTHER,
+    variant: { channel: 'sms', language: 'cs', body: 'Čau, v pátek otvíráme dřív.' } })
+  for (const change of ['target', 'values', 'source', 'foreign', 'deleted'] as const) {
+    const f = make()
+    const current = { template: { id: OTHER, name: 'Native Friday notice', purpose: 'service',
+      mergeFields: [], defaultLanguage: 'cs', archivedAt: null, createdAt: authorityVersion,
+      updatedAt: authorityVersion, variants: [] } }
+    const admission = await f.mint({ prisma: noCrm(f.prisma), clientsIdentityOperation: async request => {
+      assert.equal(request.actorContext.actionContext.toolId, 'clients_template_manage'); return current
+    } })
+    assert.equal(admission.status, 'authorized')
+    assert.match(f.current.prompts[0]!, /Native Friday notice/)
+    if (change === 'target') current.template.name = 'A different template'
+    if (change === 'values') f.call.args.variant = { channel: 'sms', language: 'cs', body: 'Different words' }
+    if (change === 'source') f.current.sourcesAllowed = false
+    if (change === 'foreign') f.sources.addPrivateConversationSource({ sourceAuthorUserId: OTHER, sourceChannelId: OTHER })
+    if (change === 'deleted') f.current.request.deletedAt = new Date()
+    if (admission.status === 'authorized') assert.equal(await consumeCrmWriteDisclosure(admission.permit, f.call), false)
+  }
+})
+
+test('outreach settings use their own selected-team contract and a canonical read is still required', async () => {
+  const f = familyCall('clients_outreach_manage', { action: 'settings_update', patch: { maxRecipientsPerBatch: 50 } })
+  const settings = { maxRecipientsPerBatch: 500, smsOptOutLine: {} }
+  const admission = await f.mint({ prisma: noCrm(f.prisma), clientsIdentityOperation: async request => {
+    assert.equal(request.action.operation === 'client_management' && request.action.management.input.action,
+      'settings_get'); return settings
+  } })
+  assert.equal(admission.status, 'authorized')
+  settings.maxRecipientsPerBatch = 100
+  if (admission.status === 'authorized') assert.equal(await consumeCrmWriteDisclosure(admission.permit, f.call), false)
+  const denied = familyCall('clients_outreach_manage', f.call.args)
+  assert.equal((await denied.mint({ prisma: noCrm(denied.prisma), clientsIdentityOperation: async () => {
+    throw new Error('Read grant revoked')
+  } })).status, 'denied')
+})
+
+test('batch cancellation binds the named batch revision without volatile delivery telemetry', async () => {
+  const f = familyCall('clients_outreach_manage', { action: 'batch_cancel', batchId: OTHER })
+  const count = { recipients: 2, pending: 2, sent: 0, failed: 0, unknown: 0, skipped: 0, replied: 0 }
+  const batch = { id: OTHER, name: 'Friday notice', channel: 'email', purpose: 'service', status: 'sending',
+    endpoint: { id: MESSAGE, label: 'Support', address: 'support@example.test' }, templateId: null,
+    sourceLanguage: 'en', translate: false, revision: 7, scheduledFor: null, counts: count, paused: null,
+    cancelRequested: false, proposedByAgentId: null, createdAt: authorityVersion, updatedAt: authorityVersion,
+    sentAt: null, completedAt: null, subject: 'Friday', body: 'We open early', fields: {},
+    audience: { kind: 'addresses', items: [{ to: 'customer@example.test' }] },
+    audienceProgress: { looked: 0, recipients: 0, skipped: {}, state: 'none', total: 0 },
+    renderings: [], estimate: null, approvalId: null }
+  // The canonical presenter supplies default skipped counters even on an unfinished audience.
+  const admission = await f.mint({ prisma: noCrm(f.prisma), clientsIdentityOperation: async () => batch })
+  assert.equal(admission.status, 'authorized')
+  batch.counts.sent += 1
+  batch.counts.pending -= 1
+  batch.updatedAt = '2026-11-05T09:00:00.000Z'
+  if (admission.status === 'authorized') assert.equal(await consumeCrmWriteDisclosure(admission.permit, f.call), true)
+})
+
+test('profile proposals bind current authority and reviewed schema; native self-confirm remains impossible', async () => {
+  const f = familyCall('clients_crm_profile_write', { action: 'install', installation: {
+    authorityVersion, schemaVersion: 'schema-1', proposalHash: 'proposal-1', confirmed: true } })
+  const catalog = { teamId: TEAM, provider: 'deepcrm', authorityId: 'authority-1', authorityVersion,
+    schemaVersion: 'schema-1', canConfigure: true, objects: [], relations: [], mapping: null,
+    capabilities: { records: { state: 'ready' }, objectDefinition: { state: 'ready' },
+      associationMetadata: { state: 'ready' }, associationWrite: { state: 'ready' } } }
+  const proposal = { authorityId: 'authority-1', authorityVersion, schemaVersion: 'schema-1',
+    proposalHash: 'proposal-1', steps: [{ key: 'object:person', label: 'People', state: 'create',
+      compatibilityHash: 'h1' }], supported: true }
+  const execute = async (request: CommsContactAgentRequest) => {
+    assert.equal(request.actorContext.actionContext.toolId, 'clients_crm_profile_read')
+    return request.action.operation === 'client_management' && request.action.management.input.action === 'catalog'
+      ? catalog : proposal
+  }
+  const admission = await f.mint({ clientsIdentityOperation: execute })
+  assert.equal(admission.status, 'authorized')
+  proposal.steps[0]!.label = 'Another model'
+  if (admission.status === 'authorized') assert.equal(await consumeCrmWriteDisclosure(admission.permit, f.call), false)
+  f.call.args = { action: 'advance', advance: { setupId: OTHER, confirmed: true, acceptContinuation: true } }
+  assert.equal((await f.mint({ clientsIdentityOperation: execute })).status, 'denied')
+})
