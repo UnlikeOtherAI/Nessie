@@ -51,3 +51,23 @@ test('search returns an escaped exact-page link alongside its identifiers and sn
   assert.match(result.outputPreview, /Plan evidence excerpt/)
   assert.doesNotMatch(result.outputPreview, /link=/)
 })
+
+test('published-only empty pages retain neutral links without exposing mutable draft titles', async () => {
+  for (const kind of ['file', 'document'] as const) {
+    const blank = buildPageRow({ kind, title: 'Hidden latest title', body: '',
+      taskId: 'task-1', publishedVersionId: 'version-1' })
+    // Match Prisma's included published relation, distinct from mutable page metadata.
+    Object.assign(blank, { publishedVersion: blank.versions[0] })
+    const context = makeContext(buildFakePrisma({ page: blank, space }))
+    const results = [
+      await runKbListTool(context, { spaceId: space.id, publishedOnly: true }),
+      await runKbListTool(context, { taskId: 'task-1', publishedOnly: true }),
+      await runKbPageReadTool(context, { pageId: blank.id, publishedOnly: true }),
+    ]
+    for (const result of results) {
+      assert.match(result.outputPreview, /Untitled published page/)
+      assert.match(result.outputPreview, /\/knowledge-base\/spaces\/space-1\?pageId=page-1/)
+      assert.doesNotMatch(result.outputPreview, /Hidden latest title/)
+    }
+  }
+})

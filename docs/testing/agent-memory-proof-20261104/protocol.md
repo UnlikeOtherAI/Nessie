@@ -359,3 +359,31 @@ Use a 1,200-token critic ceiling prospectively, still at most four calls, with
 no repair call. Main-task output and learning-study limits, scoring, margins,
 and confirmation rules stay unchanged. Preserve all earlier attempts and
 register new source-specific browser follow-ups before their first calls.
+
+## 5 November: deterministic learned-document markup
+
+The fe5 NF-01 first writer answer finished normally at 1,487 output tokens.
+It supplied all seven required Markdown sections, but only the first HTML
+anchor, so the unchanged shared validator refused it. Serialize the canonical
+anchors for complete, unambiguous headings rather than asking the writer to
+generate this mechanical markup. Do not invent missing section bodies,
+interpret headings inside code fences or HTML comments, or accept conflicting
+anchors. Apply the original candidate schema again after serialization; the
+final 1,600-character limit, source gates, tool evidence and shared validator
+remain unchanged. Original and generalized copies are serialized separately.
+
+Keep the failed original record. A new source-specific six-case NF-01/NF-09
+selection component will test the same fixtures, three repetitions, with the
+same writer and reader caps. It is a repair check, not unseen confirmation
+or evidence of a six-arm learning gain. No additional inference call is added.
+
+The fe5 browser evidence question also overclaimed what a successful
+memory_read receipt establishes. Clarify in the existing exact-read evidence
+field that it proves retrieval only, not an earlier KB search or task success.
+Retest the same user question on the new revision; do not rewrite episodes.
+
+The supported published-only list failed on an empty published page because
+its safe projection had no derived title. Use a neutral link caption in the
+knowledge tool presentation and preserve the published-only projection.
+Verify listing, exact reading and the returned link through the ordinary UI;
+do not fall back to mutable draft metadata.
