@@ -166,6 +166,7 @@ export const runKbSearchTool = async (
       : 'Accessible knowledge pages across spaces; no space, project or ticket filter was supplied.'
     return {
       inputSummary: `query=${query}`,
+      knowledgeDiscovery: { kind: 'search', matches: 0 },
       outputPreview: `No knowledge-base pages matched "${query}".\nSearch scope: ${scope} `
         + 'This is a search miss, not proof that no document exists.',
       toolName: 'kb_search',
@@ -195,6 +196,7 @@ export const runKbSearchTool = async (
 
   return {
     inputSummary: `query=${query}`,
+    knowledgeDiscovery: { kind: 'search', matches: readableHits.length },
     outputPreview: lines.join('\n'),
     toolName: 'kb_search',
   }
@@ -249,7 +251,7 @@ export const runKbPageReadTool = async (
       const lines = await readPreparedDocument(context, file, { kind: 'knowledge', pageId,
         versionId: version.id, origin, requestRunId: context.run.id,
         allowExternalProcessing: context.runContext?.run.personalInferenceSnapshot == null }, input)
-      return { toolName: 'kb_page_read', inputSummary: `pageId=${pageId} versionId=${version.id}`,
+      return { toolName: 'kb_page_read', knowledgeDiscovery: { kind: 'read' }, inputSummary: `pageId=${pageId} versionId=${version.id}`,
         outputPreview: [`pageId=${pageId} versionId=${version.id}`, ...lines].join('\n') }
     }
   } else if (requestsDocumentSections({ ...input,
@@ -277,6 +279,7 @@ export const runKbPageReadTool = async (
 
   return {
     inputSummary: `pageId=${pageId} versionId=${version.id} offset=${offset}`,
+    knowledgeDiscovery: { kind: 'read' },
     outputPreview: lines.join('\n'),
     toolName: 'kb_page_read',
   }

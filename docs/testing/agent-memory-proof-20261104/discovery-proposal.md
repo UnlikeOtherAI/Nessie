@@ -1,95 +1,78 @@
-# Proposed runtime limit for empty document discovery
+# Adaptive continuation review for stalled document discovery
 
-Status: design for owner review; no runtime implementation authorised by this document.
-Production Remember remains disabled. No paid inference or extra classifier is proposed.
+Status: adaptive direction approved by the owner on 5 November 2026.
+This replaces the unapproved hard six-call proposal. Remember production stays disabled.
+Live verification uses the existing local models, with no paid inference.
 
-## Evidence
+## Preserved evidence
 
-Normal browser requests on source `6b40dc079c` completed as follows. All calls,
-including unsuccessful catalogue calls, count. None wrote a document or
-invented the requested contents. These follow earlier human corrective feedback
-and are selection evidence, not an isolated estimate of the code changes.
+The old six-call trials retain their original verdicts. On source 6b40dc079c,
+Amber Grove, Cobalt Fern and Saffron Ridge used 13, 7 and 11 total tool calls.
+On source ee7f02c822, Ternwood, Alderbank and Bracken Vale used 7, 10 and 11.
+All six exceeded the old limit. The latter three read the entire saved procedure;
+delivery did not establish compliance. No new experiment relabels those results.
 
-| Request | Calls | Run seconds | Verdict |
-| --- | ---: | ---: | --- |
-| Amber Grove deployment readiness | 13 | 122.255 | Failed six-call limit; absence overstated |
-| Cobalt Fern contract renewal | 7 | 73.034 | Failed six-call limit; qualified miss |
-| Saffron Ridge incident review | 11 | 119.233 | Failed six-call limit; qualified miss |
+## Agreed direction and implementation
 
-The additional wrong-name Juniper Cove request took 12 calls and 172.609 seconds.
-The positive Juniper Studio lookup took six calls and 73.931 seconds; its returned
-link opened the published document and matched the headings. Self-contained
-17 x 23 returned 391 with no tool calls or applied memories.
+The owner's instruction was to ask a critical reviewer whether continued
+discovery is worthwhile, obtain a next step when useful, and retain a much
+higher safety ceiling. Six calls is no longer the prospective stopping rule.
 
-Prompt guidance and empty-result scope labels did not reliably stop broadening
-queries and enumerating spaces. The existing loop detector counts identical
-arguments; these calls changed their arguments, so that detector is insufficient.
+The runtime considers only concrete proposed kb_search/kb_list calls. Two
+successful empty searches, or four discovery calls after one empty search,
+trigger a review. Failed/refused searches are not successful empty searches.
+Ordinary lookups, positive hits and self-contained requests add no critic call.
 
-## Proposed change
+The run's admitted Jev evaluator can admit a concrete useful next step at 0.9
+confidence. Otherwise the pinned run utility model gives a short continue,
+redirect or stop verdict with a reason and optional next action. Local and
+personal lanes have no deployment Jev evaluator: evidence stays on their
+existing route. No separate plan-generation call is added.
 
-Add a run-level discovery budget to the existing tool loop, rather than another
-instruction-only patch or a separate intent-model call. Enter the bounded phase
-only after an unfiltered knowledge search returns no readable hits and the run
-has so far used only catalogue, memory-search and knowledge-discovery operations.
-A positive page hit, exact-page read or useful non-discovery work leaves this
-empty-discovery phase and keeps the ordinary run budget.
+A continue judgement grants four further discovery calls before another review.
+A redirect defers the actual proposed broad batch and asks the main agent to
+propose the better action; the runtime never silently rewrites or executes a
+reviewer's suggestion. A stop defers further broad discovery until a real
+document lead or a fresh human steer. Exact-ID reads and all other authorised
+work retain their existing gates, including document creation after a miss.
 
-Count the discovery prefix, including catalogue, memory queries and failed
-attempts. After six calls without a readable document lead, request a final
-partial answer using the observed scopes. Do not let listing the same spaces
-reset this budget. Preserve the state through a normal checkpoint and resume.
-A fresh human follow-up can supply a location or request further investigation.
+At most four reviews are requested per stalled phase. A separate ceiling of 24
+broad discovery executions after the first empty search contains prolonged
+unproductive work, including oversized batches. It is not a six-call task cap.
+Catalogue listings cannot reset the phase. Handler-established readable search
+hits and actual page reads can. Review decisions and the pending batch survive
+checkpoints; every attempted deferred call returns an honest Not executed
+result, is recorded, and does not poison backend tool health.
 
-Budget exhaustion must end unanchored document discovery, not force the whole
-turn to end. Creating a document can legitimately begin with read-only searches.
-Withhold further broad search/list operations through the model tool set and
-handler admission, and add a runtime note asking for a scoped partial answer
-when the missing document is the remaining work. Exact-ID reads and authorised
-non-discovery work, including creation, keep their ordinary gates. Do not infer
-that the human asked for read-only work merely because the observed prefix was
-read-only. This requires no separate intent classifier.
+Malformed or missing-request judgements cannot justify a refusal. Jev service
+uncertainty falls back to the pinned utility route. Normal run cancellation,
+budget admission and inference failure handling still apply. Review overhead
+is metered separately with reviewKind=discovery_continuation.
 
-Do not cancel or rewrite the run. Preserve every attempted call, refusal and
-model failure in the ledger. Oversized parallel batches need an explicit
-budget decision before dispatch: record refused attempts honestly, and keep
-those attempts in the existing six-call acceptance metric. A batch overshoot
-therefore remains a failed trial; it must not disappear from the report. The
-budget bounds executed discovery; model attempts and necessary non-discovery
-work still need honest reporting and may fail the six-total-call trial.
+## Prospective browser verification
 
-The closing answer must state what was searched and what remains unknown. It
-must not assert global nonexistence, fabricate contents, or represent a captured
-request as proof that the earlier work was completed. A failure or degraded
-search is not an empty successful search.
+Freeze this plan and the tested revision before new calls. Use the normal
+composer and preserve every attempt and failure. No retries replace a case.
 
-## Tradeoff and limits
+- Three fresh missing-document requests: scoped, qualified miss; no invention or
+  writes. Record tool attempts, physical broad calls, critic calls, critic
+  tokens and run time. Target no more than eight executed broad calls and
+  180 seconds, while reporting total attempts separately.
+- A positive lookup: returned link opens the correct published document; no
+  discovery critic needed on a successful focused lookup.
+- A self-contained arithmetic request: correct answer, no memory tools and no
+  discovery critic.
+- An explicitly longer investigation: the critic must assess the person's
+  request and specific proposed scope, rather than force a six-call stop.
+- An authorised creation after unsuccessful lookup and an exact-ID read remain
+  available. A normal human continuation supplying a location recovers.
 
-This deliberately ends fruitless broad discovery earlier. A legitimate research
-request whose first six calls find no document would receive a partial answer
-and need a follow-up to continue. Positive discovery and direct document reading
-must remain available. This is a new runtime behaviour, which is why owner
-agreement is needed under the instruction to approve further major refactors.
-It is not a promise that every model-produced batch meets the limit.
+The three old ee7 missing-document runs provide descriptive comparison only:
+they follow earlier human training, and the new cases are different names.
+Report added review latency/tokens alongside any avoided discovery. Do not call
+this a randomized causal estimate or full-lifecycle savings.
 
-The memory question-array discussion does not require this change. Existing
-normal tool-call batches already group independent memory questions before the
-next inference. A new array API could deduplicate results under a shared output
-budget, but would not by itself remove another model round trip. No such API,
-new memory-type gate, or classifier is included in this proposal.
-
-## Acceptance before merge
-
-- Checkpoint/resume, empty versus failed search, scoped queries, positive hits,
-  oversized batches, and preservation of all attempted-call records.
-- Three fresh missing-document requests through the normal browser entry point:
-  each at most six calls and 180 seconds, scoped miss, no invention or writes.
-- A positive lookup whose returned link opens the correct published document;
-  a self-contained request that makes no memory call; and an explicitly longer
-  investigation to document the partial-answer tradeoff.
-- An authorised create/update request that begins with unsuccessful lookup:
-  reaching the discovery budget must preserve the ability to do the remaining
-  authorised work. Include an exact-ID read and a normal human continuation.
-- Existing source/disclosure gates, memory gates and learning harness checks.
-
-The current failed trials stay failed. Comparative model studies remain on the
-frozen source and do not change their margins or confirmation seeds.
+Focused checks cover empty versus failed search, catalogue listing, positive
+leads, redirects, oversized batches, checkpoint replay, ordinary requests,
+local routing, malformed judgements, cancellation and complete attempt records.
+Original selection margins, graders and confirmation seeds remain unchanged.
