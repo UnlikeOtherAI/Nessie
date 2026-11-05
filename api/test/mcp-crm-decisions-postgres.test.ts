@@ -40,7 +40,8 @@ withDeepCrmSeed('public MCP native CRM decisions preserve exact human, role and 
     assert.ok(!JSON.stringify(own).includes('requestState'), 'native continuation stays server-only')
     const generic = await s.prisma.approvalRequest.create({ data: { organizationId: s.organizationId,
       teamId: s.teamId, channelId: s.channelId, agentId: s.sharedAgentId, requesterId: s.sharedAgentId,
-      action: 'knowledge.page.publish', reason: 'Protected generic decision', expiresAt: new Date(Date.now() + 60_000) } })
+      action: 'knowledge.page.publish', reason: 'Protected generic decision', continuationToken: randomUUID(),
+      expiresAt: new Date(Date.now() + 60_000) } })
     const page = await call('list', { query: { status: 'pending' } })
     assert.ok(page.data.every((row: { action: string }) => row.action === 'deepcrm.tool.continue'))
     assert.equal((await call('answer', { decisionId: generic.id, resolution: 'approved' })).code,
