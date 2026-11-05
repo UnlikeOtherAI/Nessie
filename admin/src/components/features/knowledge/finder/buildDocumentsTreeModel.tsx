@@ -159,7 +159,7 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
           if (page.kind === 'folder') input.browseTo(path)
           else input.onOpenDocument(page, path)
         }),
-        selection: page.id === selectedPageId ? 'current' : undefined,
+        selection: page.id === selectedPageId ? (page.kind === 'package' ? 'ancestor' : 'current') : undefined,
         // Published is the quiet default; a draft says so.
         trailing: draft ? (
           <Pill radius="chip" size="sm" title={t('draftNotPublished')} tone="warning" uppercase={false}>
