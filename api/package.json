@@ -162,6 +162,7 @@
     "test:tool-group-recovery": "node --test --test-concurrency=1 --import tsx test/tool-group-evaluation-recovery-postgres.test.ts test/tool-group-evaluation-recovery-evidence-postgres.test.ts test/tool-group-evaluation-retention-postgres.test.ts test/tool-group-campaign-funding-postgres.test.ts",
     "test:team-rename": "node --test --test-concurrency=1 --import tsx test/workspace-rename-uoa.test.ts test/project-team-rename-uoa.test.ts",
     "test:crm-storage": "node --test --test-concurrency=1 --import tsx test/deepcrm-enablement-postgres.test.ts test/deepcrm-announce-postgres.test.ts test/comms-customer-entitlement-db.test.ts test/comms-customer-import-signin-db.test.ts",
+    "test:thread-stream": "node --test --test-concurrency=1 --import tsx test/thread-stream-route.test.ts test/thread-stream-resume-replay.test.ts test/realtime-delivery-revocation.test.ts",
     "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx test/build-declaration-boundary.test.ts test/system-agent-conversation-db.test.ts test/document-package-archive.test.ts test/custom-theme-archive.test.ts test/knowledge-package-routes.test.ts test/thread-stream-route.test.ts test/thread-stream-resume-replay.test.ts"
   },
   "dependencies": {
