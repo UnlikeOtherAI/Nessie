@@ -6,6 +6,9 @@ record watches and DeepCRM event filtering. The review used the scoped first-par
 changes from Nessie PRs 1550, 1556 and 1558 and DeepCRM PR 9, then inspected the
 current owning source and its authorization boundaries. The second round found no
 remaining actionable defect in the repairs.
+The later production usability pass led to rounds three through five. The fifth
+round found no remaining actionable finding in the final source and regressions;
+it did not claim runtime or post-repair production verification.
 
 ## Findings and fixes
 
@@ -27,6 +30,14 @@ remaining actionable defect in the repairs.
   addressed this: personal notices resolve the current authorized display name,
   escape it and retain the pending cursor if that read fails. Agent notices remain
   references only, with no extra human record read or durable label cache.
+  Sol found that mandatory label enrichment could block a schema event before a
+  later deletion or merge. The repair reuses admitted page snapshots and permits a
+  pointer only after fresh feed admission when the live record is missing/merged.
+  Transient read failures still retain the pending cursor; changed visibility
+  cannot reuse a previously admitted private label.
+  The fourth round extended this to paginated erasure and required native
+  `redirected_from` proof for merge responses. Protocol and paginated regressions
+  cover both boundaries before the final review.
 
 The parent independently inspected the native allocator, transaction boundaries,
 affected relation endpoints and filtering. Sol's second pass checked both repairs,

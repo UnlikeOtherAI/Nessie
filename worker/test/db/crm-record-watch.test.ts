@@ -124,6 +124,58 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
   assert.equal(schemaNotice.content.includes('PRIVATE HUMAN VALUE'), false)
   await checkCrmRecordWatch(deps, await load())
   assert.equal(labelReads, 2, 'quiet sweeps do not read the current record')
+  for (const kind of ['delete', 'merge'] as const) {
+    await prisma.commsCrmRecordWatch.update({ where: { id: watch.id }, data: { cursor: '10',
+      health: 'ok', revision: { increment: 1 } } })
+    events = [{ ...event('11', 'schema'), group_id: randomUUID(), record: null },
+      { ...event('12', kind), group_id: randomUUID(), record: kind === 'delete'
+        ? { id: watch.recordId, object_type: 'company', display_name: 'Deleted test business' } : null }]
+    deps.readRecordLabel = async () => { labelReads += 1; return null }
+    const beforeLifecycle = await count()
+    await checkCrmRecordWatch(deps, await load())
+    assert.equal((await load()).cursor, '20', `schema then ${kind} does not block the feed`)
+    assert.equal(await count(), beforeLifecycle + 2, 'both pending mutation groups deliver')
+    await checkCrmRecordWatch(deps, await load())
+    assert.equal(await count(), beforeLifecycle + 2, 'lifecycle replay remains quiet')
+  }
+  assert.equal(labelReads, 3, 'admitted tombstone snapshots avoid an unnecessary live read')
+  await prisma.commsCrmRecordWatch.update({ where: { id: watch.id }, data: { cursor: '10',
+    health: 'ok', revision: { increment: 1 } } })
+  const schemaBeforeErase = { ...event('11', 'schema'), group_id: randomUUID(), record: null }
+  const erased = { ...event('12', 'erase'), group_id: randomUUID(),
+    record: { id: watch.recordId, object_type: 'company', display_name: '(erased)' } }
+  const pagedDeps: CrmRecordWatchDeps = { ...deps, readFeed: async (_connection, _watch, _actor, cursor) =>
+    cursor === '10' ? { changes: [schemaBeforeErase], next_cursor: '11', has_more: true }
+      : { changes: BigInt(cursor) < 12n ? [erased] : [], next_cursor: '20', has_more: false } }
+  const beforeErase = await count()
+  await checkCrmRecordWatch(pagedDeps, await load())
+  assert.equal((await load()).cursor, '11', 'schema page progresses when the live record is erased')
+  assert.equal(await count(), beforeErase + 1)
+  const erasedWatch = await load()
+  const eraseReceipt = await prisma.commsCrmWatchDelivery.findUniqueOrThrow({ where: { watchId_eventKey: {
+    watchId: watch.id, eventKey: `${erasedWatch.revision}:${schemaBeforeErase.group_id}`,
+  } } })
+  const pointerNotice = await prisma.message.findUniqueOrThrow({ where: { id: eraseReceipt.id } })
+  assert.match(pointerNotice.content, new RegExp(watch.recordId))
+  assert.equal(pointerNotice.content.includes('Test business'), false, 'erasure never recovers an old name')
+  await checkCrmRecordWatch(pagedDeps, await load())
+  assert.equal((await load()).cursor, '20')
+  assert.equal(await count(), beforeErase + 2, 'the later erase page is delivered too')
+  await checkCrmRecordWatch(pagedDeps, await load())
+  assert.equal(await count(), beforeErase + 2)
+  await prisma.commsCrmRecordWatch.update({ where: { id: watch.id }, data: { cursor: '10',
+    revision: { increment: 1 } } })
+  events = [{ ...event('11', 'schema'), group_id: randomUUID(), record: null }]
+  deps.readRecordLabel = async () => { events = []; return null }
+  const beforeVisibilityChange = await count()
+  await checkCrmRecordWatch(deps, await load())
+  assert.equal((await load()).cursor, '10')
+  assert.equal(await count(), beforeVisibilityChange, 'a missing record never bypasses current feed admission')
+  await checkCrmRecordWatch(deps, await load())
+  assert.equal((await load()).cursor, '20', 'a newly invisible event is skipped by the native feed')
+  assert.equal(await count(), beforeVisibilityChange)
+  const beforeAgentLabelReads = labelReads
+  deps.readRecordLabel = async () => { labelReads += 1; throw new Error('agent target must not read a human label') }
   const target = await prisma.agent.create({ data: { organizationId: org.id, teamId: team.id,
     projectId: project.id, ownerUserId: user.id, name: 'Account watcher',
     agentKind: 'shared', visibility: 'team' } })
@@ -137,10 +189,10 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
   assert.equal(kickoff.role, 'system')
   assert.equal(kickoff.content.includes('PRIVATE HUMAN VALUE'), false)
   assert.equal(kickoff.content.includes('untrusted.invalid'), false)
-  assert.equal(labelReads, 2, 'agent notifications receive references without a human label read')
+  assert.equal(labelReads, beforeAgentLabelReads, 'agent notifications receive references without a human label read')
   assert.match(kickoff.content, new RegExp(watch.recordId))
   assert.equal(await prisma.run.count({ where: { agentId: target.id, threadId: kickoff.threadId } }), 1)
-  assert.equal(await count(), 4)
+  assert.equal(await count(), beforeVisibilityChange + 1)
 
   // An owned historical clock makes this real sweep independent of other
   // fixtures' normally dated watches, without editing their rows or cursors.

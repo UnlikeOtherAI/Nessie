@@ -51,6 +51,9 @@ Schema-change messages to the person include the watched record's current displa
 name, read through the same delegated human authority. A failed current-record read
 keeps the pending cursor for retry. The label is escaped in the notice, never cached
 on the watch; agent notifications remain references only and perform no such read.
+An admitted snapshot in the same feed page supplies the label when available.
+Missing or merged live records use a record pointer after the pending events pass
+fresh native feed admission, so presentation cannot block later lifecycle changes.
 
 An identity refusal, unavailable agent or unjudgeable model result writes a single
 generic Personal Assistant health message per configuration revision and reason,
