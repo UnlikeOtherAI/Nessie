@@ -40,7 +40,7 @@ dbTest('package edits serialize, invalid edits roll back, and restoring advances
   const firstVersionId = page.latestVersion.id
   const edits = await Promise.allSettled(['First footer', 'Second footer'].map(replace =>
     editDocumentPackage(provider, page, { ...author, delta: { revision: page.revision,
-      operations: [{ type: 'edit_file', path: 'content/components.yaml', find: 'Shared footer', replace }] } })))
+      operations: [{ type: 'edit_file', path: 'content/components/footer.yaml', find: 'Shared footer', replace }] } })))
   assert.equal(edits.filter(result => result.status === 'fulfilled').length, 1)
   const rejected = edits.find(result => result.status === 'rejected')
   assert.ok(rejected?.status === 'rejected' && rejected.reason instanceof KnowledgePageRevisionConflictError)
