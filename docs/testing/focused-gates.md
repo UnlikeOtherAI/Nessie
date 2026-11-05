@@ -370,9 +370,6 @@ UOA authority, live person display, session renewal, menu loading and tenant ent
 Customer services, outreach batches and templates use
 [their focused gates](focused-gates/customer-services-and-outreach.md).
 
-The Clients Outbox design is verified locally and headless with
-`pnpm --filter @nessie/admin test:e2e:outbox`; see [the Outbox plan](../plans/2026-11-05-clients-outbox.md#seeing-it).
-
 Mail processing, attachments, sender inboxes, Clients composition and Gmail Send recovery
 follow the [mail verification checklist](../standards/testing.md#mail-verification),
 which retains their focused Turbo gates and local headless journeys.
