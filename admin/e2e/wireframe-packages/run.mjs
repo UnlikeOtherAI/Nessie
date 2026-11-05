@@ -84,6 +84,10 @@ try {
       await page.waitForURL(url => url.searchParams.get('wfFile') === 'content/pages/home.yaml')
       assert.equal(state.content.settings.mode, 'card')
       await capture('cards')
+      if (width < 1024) {
+        await openFiles(); await capture('files')
+        await page.locator('[data-wireframe-file="content/pages/home.yaml"]:visible').click()
+      }
       await selectFile('content/pages/about.yaml')
       await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
       await page.reload()
@@ -130,8 +134,30 @@ try {
       await selectFile('content/components/footer.yaml')
       await expectText(page, 'Recovered after reconnect')
       await capture('component')
+      // Both case-sensitive logical folders remain reachable; preview aliases
+      // must not collide with an existing dotted component id.
+      const index = JSON.parse(state.content.files['content/components.yaml'])
+      index.components['nessie_preview.leaf'] = { root: { id: 'existing', component: 'text', props: { text: 'Existing definition' } } }
+      state.content.files['content/components.yaml'] = JSON.stringify(index)
+      state.content.files['content/Components/extra.yaml'] = JSON.stringify({ documentType: 'components', id: 'extra',
+        components: { leaf: { root: { id: 'extra_text', component: 'text', props: { text: 'Extra component' } } } } })
+      state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
+      await publishPackage(state)
+      await openFiles()
+      await page.locator('[data-wireframe-folder="content/components"]:visible').waitFor()
+      await page.locator('[data-wireframe-folder="content/Components"]:visible').waitFor()
+      if (width < 1024) await page.getByRole('dialog', { name: 'Files', exact: true }).getByRole('button', { name: 'Back', exact: true }).click()
+      await selectFile('content/Components/extra.yaml')
+      await expectText(page, 'Extra component')
+      // A remote deletion of the selected file returns to the default page.
+      delete state.content.files['content/Components/extra.yaml']
+      state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
+      await publishPackage(state)
+      await page.waitForURL(url => url.searchParams.get('wfFile') === 'content/pages/home.yaml')
+      await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
       await selectFile('content/templates.yaml')
       await page.getByTestId('wireframe-source').getByText('templates', { exact: false }).waitFor()
+      await capture('source')
       await selectFile('content/pages/about.yaml')
       await openChat()
       const drawer = page.locator('[data-testid="workspace-drawer"]:visible')
@@ -153,6 +179,14 @@ try {
       await page.locator('[data-testid="workspace-drawer"]:visible').getByText('Change the shared footer',
         { exact: true }).waitFor()
 
+      if (width >= 1024) {
+        const columns = new URL(page.url()); columns.searchParams.set('view', 'columns')
+        await page.goto(columns.href)
+        await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
+        await capture('columns')
+        await selectFile('content/pages/home.yaml')
+        await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
+      }
       assert.deepEqual(errors, [])
       assert.deepEqual(securityErrors, [])
       results.push({ width, navigation: true, sharedStyle: true, sharedComponent: true,
