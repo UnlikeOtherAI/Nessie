@@ -231,6 +231,11 @@ live in `executor/windows-common`; run its tests as well as each native host.
   source. `api/test/build-declaration-boundary.test.ts` resolves every export
   of every package the API reaches and fails when one does not land in that
   package's `dist`, so a new package or subpath export needs its mapping. Keep
+  explicit mappings for executor packages under `executor/packages/`; the
+  private `packages/*` wildcard cannot locate them. Wildcard type exports are
+  checked through every matching concrete source module, never a literal `*`.
+  The focused `test:build-declarations` Turbo gate builds prerequisites and runs
+  this declaration-resolution check without connecting to Postgres. Keep
   the source-based package exports and the `^typecheck` chain: this boundary
   changes neither a package's public types nor runtime module resolution.
   Nothing imports the API, so its build emits JavaScript only: no
