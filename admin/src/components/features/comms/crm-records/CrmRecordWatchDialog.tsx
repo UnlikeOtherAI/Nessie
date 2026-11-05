@@ -103,7 +103,7 @@ export const CrmRecordWatchDialog = ({ source, onClose }: { source: WatchSource;
       <QueryState query={source.query} loadingLabel={t('loading')} errorLabel={t('watch.loadFailed')}>
         {() => <WatchForm key={generation} watch={source.query.data?.watch ?? null}
           update={source.update} targets={source.targets}
-          onClose={onClose} onReload={() => { void source.query.refetch().then(result => {
+          onClose={onClose} onReload={() => { void source.reload().then(result => {
             if (result.isSuccess) { source.update.reset(); setGeneration(value => value + 1) }
           }) }} />}
       </QueryState>

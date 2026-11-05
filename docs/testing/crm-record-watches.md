@@ -10,7 +10,8 @@ filters and revoked-source notices. Re-run `test:crm-journal` for the shared anc
 Run `pnpm --filter @nessie/admin test:e2e:crm-record-watch` headless on this
 worktree’s exclusive dev ports. It clicks the real person/business headers at
 1280×900 and 390×900, saves/reloads watches, chooses custom criteria and an agent,
-retries a failed save, reloads conflicting settings, pauses/resumes and recovers
+retries a failed save, reloads conflicting settings and changed record/schema
+metadata before retrying Save, pauses/resumes and recovers
 from failed settings reads. Set `CRM_WATCH_SHOTS_DIR` outside the checkout for
 evidence; `CRM_WATCH_BEFORE=1` captures the matching base headers. This suite is
 local-only and must never be added to CI.
