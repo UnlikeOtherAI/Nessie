@@ -76,7 +76,8 @@ runDatabaseTest('first-party receipts inherit private message provenance and ref
   assert.ok(await admitRunAttachmentRead(f.prisma, { ...scope, consumedSources: inherited }, attachment.id))
   assert.equal(maySendToOwner(inherited), false, 'reading a file retains another private author')
   await f.prisma.messageDisclosureSource.delete({ where: { id: source.id } })
-  await f.prisma.message.update({ where: { id: message.id }, data: { role: 'assistant', userId: null } })
+  await f.prisma.message.update({ where: { id: message.id },
+    data: { role: 'assistant', userId: null, agentId: f.context.agentId } })
   const legacy = createConsumedSourceSink()
   assert.ok(await admitRunAttachmentRead(f.prisma, { ...scope, consumedSources: legacy }, attachment.id))
   assert.equal(maySendToOwner(legacy), false, 'a legacy file never borrows its uploader as its source author')
